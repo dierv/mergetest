@@ -34,6 +34,7 @@ def inspect(page):
       boardImgs: [...document.querySelectorAll('#board img')].map(i => i.naturalWidth),
       boardW: Math.round(document.getElementById('board').getBoundingClientRect().width),
       boardH: Math.round(document.getElementById('board').getBoundingClientRect().height),
+      gen: (i => i ? {w: i.naturalWidth, src: i.getAttribute('src')} : null)(document.querySelector('#gen img')),
       ver: document.getElementById('ver').textContent,
       overflow: document.documentElement.scrollWidth > window.innerWidth
     })""")
@@ -55,6 +56,7 @@ with sync_playwright() as p:
         check(all('?v=' in i['src'] for i in c['imgs']), f"catena {c['id']}: versione negli indirizzi")
     check(r['board'] == 64 and len(r['boardImgs']) == 40 and all(w > 0 for w in r['boardImgs']), 'tabellone di prova 8×8 con 40 pezzi')
     check(abs(r['boardW'] - r['boardH']) <= 1, f"tabellone quadrato ({r['boardW']}×{r['boardH']})")
+    check(bool(r['gen']) and r['gen']['w'] == 512 and '?v=' in r['gen']['src'], 'generatore (Cesta del giardiniere) caricato')
     check(r['ver'].startswith('Versione del '), 'versione in fondo: ' + r['ver'])
     check(not r['overflow'], 'niente scorrimento orizzontale sul telefono')
     page.screenshot(path=os.path.join(SHOTS, 'fase0_telefono.png'), full_page=True)
