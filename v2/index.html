@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261128-2150">
+<meta name="app-version" content="20261128-2210">
 <title>Dal seme alle stelle v2 · Icone del mondo 1</title>
 <style>
   :root { --ink: #2b1d14; --card: #fffdf7; --bg: #e9f4e1; --muted: #7a6a5c; }
@@ -18,15 +18,13 @@
   p.sub { margin: 0 2px 12px; color: var(--muted); font-size: 14px; line-height: 1.35; }
   .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
   .chain { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .card { background: var(--card); border-radius: 16px; padding: 6px 4px 8px; text-align: center;
-    box-shadow: 0 2px 0 rgba(43,29,20,.08), 0 5px 14px rgba(43,29,20,.07); }
+  .card { padding: 2px 2px 6px; text-align: center; }
   .card img { width: 100%; max-width: 140px; aspect-ratio: 1; display: block; margin: 0 auto; }
   .card b { display: block; font-size: 12.5px; line-height: 1.2; margin-top: 2px; min-height: 2.4em; }
   .card small { color: var(--muted); font-size: 11px; }
-  .board { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; padding: 6px; border-radius: 16px;
-    background: #6fae4c; box-shadow: inset 0 0 0 3px #4f8d34; }
-  .cell { aspect-ratio: 1; border-radius: 9px; display: grid; place-items: center; }
-  .cell:nth-child(odd) { background: #cfeaa9; } .cell:nth-child(even) { background: #c2e297; }
+  .board { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; padding: 8px 6px; border-radius: 18px;
+    background: radial-gradient(120% 90% at 50% 35%, #b9e08f 0%, #9fd170 60%, #8cc35f 100%); }
+  .cell { aspect-ratio: 1; display: grid; place-items: center; }
   .cell img { width: 100%; height: 100%; }
   .note { font-size: 12px; color: var(--muted); margin: 6px 2px 0; }
   footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 22px; }
@@ -39,13 +37,13 @@
 
   <h2>Alla misura del tabellone</h2>
   <div class="board" id="board"></div>
-  <p class="note">Tabellone finto, 7 caselle per riga come nel gioco, solo per vedere le icone alla misura vera.</p>
+  <p class="note">Tabellone finto, 7 caselle per riga come nel gioco, senza tessere: solo le icone sul prato, alla misura vera.</p>
 
   <div id="chains"></div>
 
   <footer id="ver"></footer>
 </main>
-<script src="art/mondo1.js?v=20261128-2150"></script>
+<script src="art/mondo1.js?v=20261128-2210"></script>
 <script>
 (function () {
   'use strict';
