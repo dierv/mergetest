@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="20261128113425">
+<meta name="app-version" content="20261128114728">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
@@ -1175,6 +1175,7 @@ const ONESHOT = { 0: '↔️', 6: '♜', 7: '🏗️', 8: '🌀', 9: '✨', 10: 
       if (!(i >= 0 && i < SIZE) || !HOST[s.grid[i]] || !list.length) { if (list.length) s.queue.unshift(...list); delete s.held[k]; }
       else s.held[k] = list.slice(0, HOST[s.grid[i]]);
     });
+    capQueue(s);
     if (s.maxL > TOP || s.grid.some(v => v > TOP)) { s.maxL = TOP; s.grid = s.grid.map(v => Math.min(v, TOP)); s.done = true; }
     if (typeof s.recordAtStart !== 'number') s.recordAtStart = 0;
     if (typeof s.chests !== 'number' || s.chestV !== 2) { s.chests = 0; while (chestAt(s.chests) <= s.score) s.chests++; s.chestV = 2; }
@@ -1267,6 +1268,9 @@ const ONESHOT = { 0: '↔️', 6: '♜', 7: '🏗️', 8: '🌀', 9: '✨', 10: 
      del gruppo a cui si era arrivati: le prime tessere e il minimo che esce restano quelli. */
   /* Il prossimo pezzo: prima quelli rimessi in fila dalla scorta, poi uno nuovo. */
   function nextPiece(st) { return (st.queue && st.queue.length) ? st.queue.shift() : draw(st); }
+  /* La fila dopo il "Prossimo" tiene al massimo 10 pezzi: quelli in più si perdono (restano i primi, cioè i prossimi a uscire). */
+  const QUEUE_MAX = 10;
+  function capQueue(st) { if (st && Array.isArray(st.queue) && st.queue.length > QUEUE_MAX) st.queue.length = QUEUE_MAX; }
   /* Scorta: la 1ª casella è sempre aperta; la 2ª e la 3ª si comprano (S.extra). */
   const slotOpen = (i, st) => { st = st || S; return i === 0 || (st.extra || 0) >= i; };
   function newState(tid, keepMax, fresh) {
@@ -2744,6 +2748,7 @@ const ONESHOT = { 0: '↔️', 6: '♜', 7: '🏗️', 8: '🌀', 9: '✨', 10: 
   /* Il bollino della Galassia conta le Stelle sul tabellone: va aggiornato quando il tabellone cambia */
   function refreshGalaxies() { if (S) S.grid.forEach((v, i) => { if (v === 10) renderCell(i); }); }
   function afterMove(newNext) {
+    capQueue(S);
     setTimeout(healBoard, 1200);
     if (S && S.fresh) delete S.fresh;
     refreshGalaxies();
