@@ -31,7 +31,8 @@ def inspect(page):
         names: [...c.querySelectorAll('.card b')].map(b => b.textContent),
         imgs: [...c.querySelectorAll('img')].map(i => ({k: i.dataset.piece, w: i.naturalWidth, src: i.getAttribute('src')}))})),
       board: [...document.querySelectorAll('#board .cell')].length,
-      boardImgs: [...document.querySelectorAll('#board img')].map(i => i.naturalWidth),
+      boardImgs: [...document.querySelectorAll('#board img[data-piece]')].map(i => i.naturalWidth),
+      tiles: [...document.querySelectorAll('#board img[data-tile]')].map(i => ({t: i.dataset.tile, w: i.naturalWidth, under: !!i.parentElement.querySelector('img[data-piece]')})),
       boardW: Math.round(document.getElementById('board').getBoundingClientRect().width),
       boardH: Math.round(document.getElementById('board').getBoundingClientRect().height),
       gen: (i => i ? {w: i.naturalWidth, src: i.getAttribute('src')} : null)(document.querySelector('#gen img')),
@@ -54,7 +55,10 @@ with sync_playwright() as p:
         check([i['k'] for i in c['imgs']] == [f"{c['id']}{g}" for g in range(1, 13)], f"catena {c['id']}: 12 icone in ordine")
         check(all(i['w'] == 512 for i in c['imgs']), f"catena {c['id']}: icone caricate a 512 px")
         check(all('?v=' in i['src'] for i in c['imgs']), f"catena {c['id']}: versione negli indirizzi")
-    check(r['board'] == 64 and len(r['boardImgs']) == 40 and all(w > 0 for w in r['boardImgs']), 'tabellone di prova 8×8 con 40 pezzi')
+    check(r['board'] == 64 and len(r['boardImgs']) == 29 and all(w > 0 for w in r['boardImgs']), 'tabellone di prova 8×8 con 29 pezzi')
+    pien = [x for x in r['tiles'] if x['t'] == 'piena']; vetr = [x for x in r['tiles'] if x['t'] == 'vetro']
+    check(len(pien) == 22 and all(x['w'] == 512 and not x['under'] for x in pien), '22 tessere coprenti, senza pezzo visibile sotto')
+    check(len(vetr) == 7 and all(x['w'] == 512 and x['under'] for x in vetr), '7 tessere trasparenti, ognuna con il suo pezzo sotto')
     check(abs(r['boardW'] - r['boardH']) <= 1, f"tabellone quadrato ({r['boardW']}×{r['boardH']})")
     check(bool(r['gen']) and r['gen']['w'] == 512 and '?v=' in r['gen']['src'], 'generatore (Cesta del giardiniere) caricato')
     check(r['ver'].startswith('Versione del '), 'versione in fondo: ' + r['ver'])
