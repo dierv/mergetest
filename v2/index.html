@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261128-2210">
+<meta name="app-version" content="20261128-2225">
 <title>Dal seme alle stelle v2 · Icone del mondo 1</title>
 <style>
   :root { --ink: #2b1d14; --card: #fffdf7; --bg: #e9f4e1; --muted: #7a6a5c; }
@@ -22,9 +22,11 @@
   .card img { width: 100%; max-width: 140px; aspect-ratio: 1; display: block; margin: 0 auto; }
   .card b { display: block; font-size: 12.5px; line-height: 1.2; margin-top: 2px; min-height: 2.4em; }
   .card small { color: var(--muted); font-size: 11px; }
-  .board { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; padding: 8px 6px; border-radius: 18px;
-    background: radial-gradient(120% 90% at 50% 35%, #b9e08f 0%, #9fd170 60%, #8cc35f 100%); }
-  .cell { aspect-ratio: 1; display: grid; place-items: center; }
+  /* tabellone quadrato 8×8: un prato unico con la griglia a righe sottili, nessuna tessera dietro le icone */
+  .board { aspect-ratio: 1; padding: 6px; border-radius: 16px; background: #7fbf55; box-shadow: inset 0 0 0 3px #5f9d3c; }
+  .grid8 { width: 100%; height: 100%; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr);
+    gap: 1px; background: rgba(255, 255, 255, .45); border: 1px solid rgba(255, 255, 255, .45); border-radius: 10px; overflow: hidden; }
+  .cell { background: #a8d77c; display: grid; place-items: center; min-width: 0; min-height: 0; }
   .cell img { width: 100%; height: 100%; }
   .note { font-size: 12px; color: var(--muted); margin: 6px 2px 0; }
   footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 22px; }
@@ -36,24 +38,29 @@
   <p class="sub">Fase 0 · le 36 icone del mondo 1: tre catene da 12.</p>
 
   <h2>Alla misura del tabellone</h2>
-  <div class="board" id="board"></div>
-  <p class="note">Tabellone finto, 7 caselle per riga come nel gioco, senza tessere: solo le icone sul prato, alla misura vera.</p>
+  <div class="board"><div class="grid8" id="board"></div></div>
+  <p class="note">Tabellone finto 8×8 come nel gioco, per vedere le icone alla misura vera.</p>
 
   <div id="chains"></div>
 
   <footer id="ver"></footer>
 </main>
-<script src="art/mondo1.js?v=20261128-2210"></script>
+<script src="art/mondo1.js?v=20261128-2225"></script>
 <script>
 (function () {
   'use strict';
   const A = window.ART && window.ART[1];
   const img = (c, g) => `<img src="${A.url(c, g)}" alt="${A.name(c, g)}" data-piece="${c}${g}" decoding="async">`;
 
-  /* 3 righe da 7 con pezzi delle tre catene, qualche gruppo di uguali e qualche casella vuota */
-  const LAYOUT = ['A1', 'A1', '', 'C1', 'C1', 'B2', 'B2',
-                  'A1', 'A4', 'B5', '', 'C6', 'A9', 'B2',
-                  'C3', '', 'B8', 'A7', 'C9', 'B11', 'A12'];
+  /* 8×8 con pezzi delle tre catene, qualche gruppo di uguali e qualche casella vuota */
+  const LAYOUT = ['A1', 'A1', '',   'C1', 'C1', '',   'B2', 'B2',
+                  'A1', 'A3', '',   'C2', '',   'B3', '',   'B2',
+                  '',   'A3', 'A3', '',   'C5', 'B3', 'A6', '',
+                  'C1', '',   '',   'B5', 'C5', '',   'A6', 'C8',
+                  '',   'A4', 'B1', 'B1', '',   'C4', '',   '',
+                  'B7', '',   'B1', 'A9', 'C6', 'C4', 'B10', '',
+                  'A2', 'A2', '',   'C9', '',   'A11', '',  'C11',
+                  '',   'A2', 'B12', '',  'A12', '',  'C12', ''];
   document.getElementById('board').innerHTML = LAYOUT.map(k =>
     `<div class="cell">${k ? img(k[0], +k.slice(1)) : ''}</div>`).join('');
 

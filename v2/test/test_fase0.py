@@ -32,6 +32,8 @@ def inspect(page):
         imgs: [...c.querySelectorAll('img')].map(i => ({k: i.dataset.piece, w: i.naturalWidth, src: i.getAttribute('src')}))})),
       board: [...document.querySelectorAll('#board .cell')].length,
       boardImgs: [...document.querySelectorAll('#board img')].map(i => i.naturalWidth),
+      boardW: Math.round(document.getElementById('board').getBoundingClientRect().width),
+      boardH: Math.round(document.getElementById('board').getBoundingClientRect().height),
       ver: document.getElementById('ver').textContent,
       overflow: document.documentElement.scrollWidth > window.innerWidth
     })""")
@@ -51,7 +53,8 @@ with sync_playwright() as p:
         check([i['k'] for i in c['imgs']] == [f"{c['id']}{g}" for g in range(1, 13)], f"catena {c['id']}: 12 icone in ordine")
         check(all(i['w'] == 512 for i in c['imgs']), f"catena {c['id']}: icone caricate a 512 px")
         check(all('?v=' in i['src'] for i in c['imgs']), f"catena {c['id']}: versione negli indirizzi")
-    check(r['board'] == 21 and len(r['boardImgs']) == 18 and all(w > 0 for w in r['boardImgs']), 'tabellone di prova 7×3 con 18 pezzi')
+    check(r['board'] == 64 and len(r['boardImgs']) == 40 and all(w > 0 for w in r['boardImgs']), 'tabellone di prova 8×8 con 40 pezzi')
+    check(abs(r['boardW'] - r['boardH']) <= 1, f"tabellone quadrato ({r['boardW']}×{r['boardH']})")
     check(r['ver'].startswith('Versione del '), 'versione in fondo: ' + r['ver'])
     check(not r['overflow'], 'niente scorrimento orizzontale sul telefono')
     page.screenshot(path=os.path.join(SHOTS, 'fase0_telefono.png'), full_page=True)
