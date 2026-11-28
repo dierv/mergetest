@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#cbe8ef">
+<meta name="app-version" content="20261128-2125">
+<title>Dal seme alle stelle v2 · Prova di stile</title>
+<style>
+  :root { --ink: #2b1d14; --card: #fffdf7; --bg: #e9f4e1; --muted: #7a6a5c; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent; }
+  main { max-width: 480px; margin: 0 auto; padding: 14px 12px calc(28px + env(safe-area-inset-bottom)); }
+  h1 { font-size: 21px; margin: 4px 2px 2px; }
+  h2 { font-size: 16px; margin: 22px 2px 8px; }
+  p.sub { margin: 0 2px 12px; color: var(--muted); font-size: 14px; line-height: 1.35; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .card { background: var(--card); border-radius: 18px; padding: 10px 8px 12px; text-align: center;
+    box-shadow: 0 2px 0 rgba(43,29,20,.08), 0 6px 16px rgba(43,29,20,.07); }
+  .card img { width: 100%; max-width: 170px; aspect-ratio: 1; display: block; margin: 0 auto; }
+  .card b { display: block; font-size: 15px; margin-top: 4px; }
+  .card small { color: var(--muted); font-size: 12px; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: 0; }
+  .board { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; padding: 6px; border-radius: 16px;
+    background: #6fae4c; box-shadow: inset 0 0 0 3px #4f8d34; }
+  .cell { aspect-ratio: 1; border-radius: 9px; display: grid; place-items: center; }
+  .cell:nth-child(odd) { background: #cfeaa9; } .cell:nth-child(even) { background: #c2e297; }
+  .cell img { width: 96%; height: 96%; }
+  .note { font-size: 12px; color: var(--muted); margin: 6px 2px 0; }
+  .chains { display: grid; gap: 10px; }
+  .chain { background: var(--card); border-radius: 16px; padding: 10px 12px; }
+  .chain h3 { margin: 0 0 6px; font-size: 15px; }
+  .chain ol { margin: 0; padding-left: 22px; columns: 2; column-gap: 14px; font-size: 13.5px; line-height: 1.5; }
+  .chain li.on { font-weight: 700; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 22px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Dal seme alle stelle · v2</h1>
+  <p class="sub">Fase 0 · prova di stile in 3D: 6 icone, 2 per catena. Se lo stile va bene faccio le altre 30, i rovi e il generatore.</p>
+
+  <div class="grid" id="cards"></div>
+
+  <h2>Alla misura del tabellone</h2>
+  <div class="board" id="board"></div>
+  <p class="note">Tabellone finto, 7 caselle per riga come nel gioco, solo per vedere le icone alla misura vera.</p>
+
+  <h2>Le tre catene del mondo 1</h2>
+  <div class="chains" id="chains"></div>
+
+  <footer id="ver"></footer>
+</main>
+<script src="art/mondo1.js?v=20261128-2125"></script>
+<script>
+(function () {
+  'use strict';
+  const A = window.ART && window.ART[1];
+  const PICKS = [['A', 2], ['A', 12], ['B', 3], ['B', 9], ['C', 1], ['C', 6]];
+  const chainOf = id => A.chains.find(c => c.id === id);
+  const img = (c, g) => `<img src="${A.url(c, g)}" alt="${A.name(c, g)}" data-piece="${c}${g}" decoding="async">`;
+
+  document.getElementById('cards').innerHTML = PICKS.map(([c, g]) => {
+    const ch = chainOf(c);
+    return `<div class="card">${img(c, g)}<b>${A.name(c, g)}</b><small><span class="dot" style="background:${ch.tint}"></span>${ch.name} · ${g}º pezzo</small></div>`;
+  }).join('');
+
+  /* 3 righe da 7: qualche gruppo di pezzi uguali e qualche casella vuota, per vedere l'effetto sul tabellone */
+  const LAYOUT = ['A2', 'A2', '', 'C1', 'C1', 'C1', 'B3',
+                  'A2', 'B9', '', 'C6', '', 'B3', 'B3',
+                  'A12', '', 'C6', 'A2', 'B9', 'C1', ''];
+  document.getElementById('board').innerHTML = LAYOUT.map(k =>
+    `<div class="cell">${k ? img(k[0], +k.slice(1)) : ''}</div>`).join('');
+
+  const drawnSet = new Set(PICKS.map(([c, g]) => c + g));
+  document.getElementById('chains').innerHTML = A.chains.map(ch =>
+    `<div class="chain"><h3><span class="dot" style="background:${ch.tint}"></span>Catena ${ch.id} · ${ch.name}</h3><ol>` +
+    ch.items.map((n, i) => `<li class="${drawnSet.has(ch.id + (i + 1)) ? 'on' : ''}">${n}</li>`).join('') + '</ol></div>').join('');
+
+  const v = document.querySelector('meta[name="app-version"]').content; /* aaaammgg-hhmm, ora UTC */
+  document.getElementById('ver').textContent = `Versione del ${v.slice(6, 8)}/${v.slice(4, 6)}/${v.slice(0, 4)}, ${v.slice(9, 11)}:${v.slice(11, 13)} UTC`;
+})();
+</script>
+</body>
+</html>
