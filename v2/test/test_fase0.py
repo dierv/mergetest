@@ -1,6 +1,6 @@
 """Test della Fase 0 (prova di stile). Uso: python3 v2/test/test_fase0.py [cartella_screenshot]
 Serve il repo come GitHub Pages (/mergetest/...), apre la v2 su un telefono finto e controlla:
-pagina senza errori, 6 icone 3D caricate, tabellone, catene approvate, versione negli indirizzi,
+pagina senza errori, 36 icone caricate (3 catene da 12, nomi approvati), tabellone, versione negli indirizzi,
 e che con il gioco di oggi già aperto (service worker v1 attivo) le immagini della v2 arrivino comunque."""
 import sys, os, threading, tempfile, functools, http.server, socketserver, subprocess
 from playwright.sync_api import sync_playwright
@@ -8,9 +8,9 @@ from playwright.sync_api import sync_playwright
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 SHOTS = sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp()
 APPROVED = {
-    'A': ['Seme', 'Germoglio', 'Piantina', 'Fiore', 'Mazzolino', 'Vaso di fiori', 'Cespuglio fiorito', 'Alberello', 'Albero', 'Albero in fiore', "Casetta sull'albero", 'Albero delle stelle'],
-    'B': ['Sassolino', 'Sasso', 'Mattone', 'Pila di mattoni', 'Muretto', 'Fioriera di mattoni', 'Gradini di pietra', 'Barbecue in muratura', 'Forno a legna', 'Ponticello di pietra', 'Arco di pietra', 'Cancello delle stelle'],
-    'C': ['Goccia', "Bicchiere d'acqua", 'Bottiglia', 'Brocca', 'Secchio', 'Annaffiatoio', 'Pozzo', 'Fontanella', 'Vasca per uccelli', 'Fontana', 'Laghetto con ninfee', 'Fontana delle stelle'],
+    'A': ['Seme', 'Germoglio', 'Piantina', 'Fiore', 'Pianta fiorita', 'Cespuglietto fiorito', 'Cespuglio fiorito', 'Alberello in fiore', 'Albero in fiore', 'Grande albero in fiore', "Casetta sull'albero", 'Albero delle stelle'],
+    'B': ['Argilla', 'Mattone', 'Due mattoni', 'Pila di mattoni', 'Muretto', 'Muretto con pilastri', 'Arco di mattoni', 'Arco con lanterne', 'Arco con cancelletto di legno', 'Portale con tettoia di tegole', 'Portale con cancello di ferro', 'Cancello delle stelle'],
+    'C': ['Goccia', "Bicchiere d'acqua", 'Bottiglia', 'Brocca', 'Secchio', 'Annaffiatoio', 'Fontanella', 'Laghetto con ninfee', 'Pozzo', 'Vasca per uccelli', 'Fontana', 'Fontana delle stelle'],
 }
 fails = []
 def check(ok, msg):
@@ -26,10 +26,12 @@ V2 = f'http://127.0.0.1:{port}/mergetest/v2/'
 
 def inspect(page):
     return page.evaluate("""() => ({
-      cards: [...document.querySelectorAll('#cards img')].map(i => ({k: i.dataset.piece, w: i.naturalWidth, src: i.getAttribute('src')})),
+      chains: [...document.querySelectorAll('#chains .chain')].map(c => ({
+        id: c.dataset.chain,
+        names: [...c.querySelectorAll('.card b')].map(b => b.textContent),
+        imgs: [...c.querySelectorAll('img')].map(i => ({k: i.dataset.piece, w: i.naturalWidth, src: i.getAttribute('src')}))})),
       board: [...document.querySelectorAll('#board .cell')].length,
       boardImgs: [...document.querySelectorAll('#board img')].map(i => i.naturalWidth),
-      chains: [...document.querySelectorAll('#chains .chain')].map(c => [...c.querySelectorAll('li')].map(l => l.textContent)),
       ver: document.getElementById('ver').textContent,
       overflow: document.documentElement.scrollWidth > window.innerWidth
     })""")
@@ -43,11 +45,13 @@ with sync_playwright() as p:
     page.goto(V2); page.wait_for_load_state('networkidle')
     r = inspect(page)
     check(not errs, 'nessun errore nella pagina ' + (str(errs) if errs else ''))
-    check([c['k'] for c in r['cards']] == ['A2', 'A12', 'B3', 'B9', 'C1', 'C6'], '6 icone di prova, 2 per catena')
-    check(all(c['w'] == 512 for c in r['cards']), 'icone caricate a 512 px')
-    check(all('?v=' in c['src'] for c in r['cards']), 'versione negli indirizzi delle immagini')
-    check(r['board'] == 21 and len(r['boardImgs']) == 16 and all(w > 0 for w in r['boardImgs']), 'tabellone di prova 7×3 con 16 pezzi')
-    check(r['chains'] == [APPROVED['A'], APPROVED['B'], APPROVED['C']], 'catene uguali a quelle approvate')
+    check([c['id'] for c in r['chains']] == ['A', 'B', 'C'], 'tre catene: A, B, C')
+    for c in r['chains']:
+        check(c['names'] == APPROVED[c['id']], f"catena {c['id']}: nomi uguali a quelli approvati")
+        check([i['k'] for i in c['imgs']] == [f"{c['id']}{g}" for g in range(1, 13)], f"catena {c['id']}: 12 icone in ordine")
+        check(all(i['w'] == 512 for i in c['imgs']), f"catena {c['id']}: icone caricate a 512 px")
+        check(all('?v=' in i['src'] for i in c['imgs']), f"catena {c['id']}: versione negli indirizzi")
+    check(r['board'] == 21 and len(r['boardImgs']) == 18 and all(w > 0 for w in r['boardImgs']), 'tabellone di prova 7×3 con 18 pezzi')
     check(r['ver'].startswith('Versione del '), 'versione in fondo: ' + r['ver'])
     check(not r['overflow'], 'niente scorrimento orizzontale sul telefono')
     page.screenshot(path=os.path.join(SHOTS, 'fase0_telefono.png'), full_page=True)
@@ -66,7 +70,7 @@ with sync_playwright() as p:
     ctrl = p2.evaluate("!!(navigator.serviceWorker && navigator.serviceWorker.controller)")
     r2 = inspect(p2)
     check(ctrl, 'con il gioco di oggi installato la v2 passa dal suo service worker (caso reale)')
-    check(all(c['w'] == 512 for c in r2['cards']), 'anche così le icone della v2 si caricano')
+    check(all(i['w'] == 512 for c in r2['chains'] for i in c['imgs']), 'anche così le 36 icone della v2 si caricano')
     ctx2.close(); b.close()
 
 st = subprocess.run(['git', '-C', REPO, 'status', '--porcelain'], capture_output=True, text=True).stdout.split('\n')
