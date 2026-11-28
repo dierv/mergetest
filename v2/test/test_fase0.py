@@ -22,7 +22,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 httpd = socketserver.TCPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=root))
 port = httpd.server_address[1]; threading.Thread(target=httpd.serve_forever, daemon=True).start()
-V2 = f'http://127.0.0.1:{port}/mergetest/v2/'
+V2 = f"http://127.0.0.1:{port}/mergetest/v2/icone.html"
 
 def inspect(page):
     return page.evaluate("""() => ({

@@ -2,88 +2,605 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261128-2320">
-<title>Dal seme alle stelle v2 · Icone del mondo 1</title>
+<meta name="app-version" content="20261128-2247">
+<title>Dal seme alle stelle v2</title>
 <style>
-  :root { --ink: #2b1d14; --card: #fffdf7; --bg: #e9f4e1; --muted: #7a6a5c; }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--bg); color: var(--ink);
+  :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
+  * { box-sizing: border-box; -webkit-user-select: none; user-select: none; }
+  html, body { margin: 0; height: 100%; background: linear-gradient(#d9f0f7, #e9f4e1 40%); color: var(--ink);
     font-family: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    -webkit-tap-highlight-color: transparent; }
-  main { max-width: 520px; margin: 0 auto; padding: 14px 12px calc(28px + env(safe-area-inset-bottom)); }
-  h1 { font-size: 21px; margin: 4px 2px 2px; }
-  h2 { font-size: 16px; margin: 22px 2px 8px; }
-  p.sub { margin: 0 2px 12px; color: var(--muted); font-size: 14px; line-height: 1.35; }
-  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
-  .chain { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .card { padding: 2px 2px 6px; text-align: center; }
-  .card img { width: 100%; max-width: 140px; aspect-ratio: 1; display: block; margin: 0 auto; }
-  .card b { display: block; font-size: 12.5px; line-height: 1.2; margin-top: 2px; min-height: 2.4em; }
-  .card small { color: var(--muted); font-size: 11px; }
-  /* tabellone quadrato 8×8: un prato unico con la griglia a righe sottili, nessuna tessera dietro le icone */
-  .board { aspect-ratio: 1; padding: 6px; border-radius: 16px; background: #7fbf55; box-shadow: inset 0 0 0 3px #5f9d3c; }
+    -webkit-tap-highlight-color: transparent; overscroll-behavior: none; touch-action: manipulation; }
+  #app { max-width: 480px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column;
+    padding: calc(6px + env(safe-area-inset-top)) 8px calc(64px + env(safe-area-inset-bottom)); }
+  /* barra in alto */
+  .top { display: flex; gap: 8px; align-items: center; margin: 2px 0 8px; }
+  .chip { display: flex; align-items: center; gap: 6px; background: var(--card); border-radius: 999px; padding: 5px 12px 5px 8px;
+    box-shadow: 0 2px 0 rgba(43,29,20,.10), 0 4px 10px rgba(43,29,20,.08); font-weight: 800; font-size: 16px; position: relative; }
+  .chip .ic { font-size: 18px; }
+  .chip small { display: block; font-weight: 600; font-size: 11px; color: var(--muted); line-height: 1.1; }
+  #energy { flex: 1; }
+  #energy .num { min-width: 2.2em; }
+  #energy.pulse { animation: pulse .6s ease; }
+  @keyframes pulse { 0% { transform: scale(1); } 40% { transform: scale(1.08); box-shadow: 0 0 0 6px rgba(244,180,0,.35); } 100% { transform: scale(1); } }
+  /* tabellone */
+  .board { position: relative; width: 100%; aspect-ratio: 1; padding: 6px; border-radius: 16px; background: #7fbf55; box-shadow: inset 0 0 0 3px #5f9d3c; }
   .grid8 { width: 100%; height: 100%; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr);
-    gap: 1px; background: rgba(255, 255, 255, .45); border: 1px solid rgba(255, 255, 255, .45); border-radius: 10px; overflow: hidden; }
-  .cell { background: #a8d77c; display: grid; place-items: center; min-width: 0; min-height: 0; position: relative; }
-  .cell img.tile { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .cell img { width: 100%; height: 100%; }
-  .note { font-size: 12px; color: var(--muted); margin: 6px 2px 0; }
-  .gen { text-align: center; margin-top: 8px; }
-  .gen img { width: 30%; max-width: 150px; aspect-ratio: 1; display: block; margin: 0 auto; }
-  .gen b { font-size: 13px; }
-  footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 22px; }
+    gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; touch-action: none; }
+  .cell { position: relative; background: var(--grass); min-width: 0; min-height: 0; }
+  .cell img { position: absolute; pointer-events: none; -webkit-user-drag: none; }
+  .cell img.pc { inset: 2%; width: 96%; height: 96%; transition: opacity .15s; }
+  .cell img.tile { inset: 0; width: 100%; height: 100%; }
+  .cell.src img.pc { opacity: .3; }
+  .cell.hl img.pc { animation: wob .5s ease-in-out infinite alternate; }
+  @keyframes wob { from { transform: scale(1) rotate(-3deg); } to { transform: scale(1.08) rotate(3deg); } }
+  .cell.will-free img.pc { opacity: .45; }
+  .cell.aim { box-shadow: inset 0 0 0 3px #fff; }
+  .cell.bad { box-shadow: inset 0 0 0 3px rgba(220,60,40,.7); }
+  .res { position: absolute; right: -8%; top: -8%; width: 58%; height: 58%; border-radius: 50%; background: #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,.25); z-index: 3; pointer-events: none; }
+  .res img { position: absolute; inset: 6%; width: 88%; height: 88%; }
+  .pop { animation: pop .38s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes pop { 0% { transform: scale(.3); } 100% { transform: scale(1); } }
+  .drop { animation: drop .28s ease-out; }
+  @keyframes drop { 0% { transform: translateY(-18%) scale(.9); } 100% { transform: none; } }
+  .tile-out { animation: tileout .45s ease-in forwards; }
+  @keyframes tileout { to { transform: scale(1.25); opacity: 0; } }
+  .ghost { position: fixed; z-index: 50; pointer-events: none; transform: translate(-50%, -58%) scale(1.15); filter: drop-shadow(0 8px 10px rgba(0,0,0,.25)); }
+  .flyer { position: fixed; z-index: 40; pointer-events: none; }
+  .spark { position: fixed; z-index: 60; pointer-events: none; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%;
+    background: radial-gradient(circle, #fff 0 25%, #ffd64a 45%, rgba(255,180,0,0) 70%); }
+  .floaty { position: fixed; z-index: 61; pointer-events: none; font-weight: 900; font-size: 16px; color: #fff;
+    text-shadow: 0 1px 0 #b77900, 0 2px 6px rgba(0,0,0,.35); transform: translate(-50%, -50%); }
+  .banner { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 20; pointer-events: none;
+    font-weight: 900; font-size: 26px; color: #fff; text-shadow: 0 2px 0 #c0601a, 0 4px 12px rgba(0,0,0,.35); white-space: nowrap; animation: banner 1s ease forwards; }
+  @keyframes banner { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.6); } 20% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -70%) scale(1); } }
+  #toast { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); z-index: 30; background: rgba(43,29,20,.88); color: #fff;
+    padding: 7px 12px; border-radius: 12px; font-size: 14px; font-weight: 700; max-width: 92%; text-align: center; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  #toast.on { opacity: 1; }
+  /* zaino */
+  .bag { display: flex; align-items: center; gap: 6px; margin: 8px 0 4px; }
+  .bag .lbl { font-size: 22px; width: 34px; text-align: center; }
+  .slot { position: relative; width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,.55); box-shadow: inset 0 0 0 2px rgba(95,157,60,.35); touch-action: none; }
+  .slot img { position: absolute; inset: 2px; width: 40px; height: 40px; pointer-events: none; }
+  .slot.lock { display: grid; place-items: center; font-size: 11px; font-weight: 800; color: var(--muted); background: rgba(255,255,255,.3); line-height: 1.1; text-align: center; }
+  .slot.aim { box-shadow: inset 0 0 0 3px #fff, 0 0 0 2px #5f9d3c; }
+  /* in basso: cestino, cesta, annulla */
+  .bottom { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-top: 2px; }
+  #trash, #undoTrash { justify-self: center; width: 58px; height: 58px; border-radius: 50%; background: var(--card); display: grid; place-items: center;
+    font-size: 26px; box-shadow: 0 2px 0 rgba(43,29,20,.12), 0 4px 10px rgba(43,29,20,.1); border: 0; position: relative; }
+  #trash.aim { box-shadow: 0 0 0 4px #e5533b; transform: scale(1.08); }
+  #undoTrash { visibility: hidden; font-size: 13px; font-weight: 800; color: var(--ink); }
+  #undoTrash.on { visibility: visible; }
+  #undoTrash img { width: 30px; height: 30px; display: block; margin: -4px auto -2px; }
+  #gen { position: relative; width: 118px; height: 118px; border: 0; background: none; padding: 0; touch-action: manipulation; }
+  #gen img { width: 100%; height: 100%; display: block; pointer-events: none; transition: transform .1s; }
+  #gen:active img { transform: scale(.94); }
+  #gen.empty img { filter: saturate(.4) brightness(.92); }
+  #gen.shake { animation: shake .4s; }
+  @keyframes shake { 20% { transform: translateX(-6px) rotate(-3deg); } 40% { transform: translateX(6px) rotate(3deg); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+  #gen .cost { position: absolute; right: 4px; bottom: 10px; background: var(--card); border-radius: 999px; padding: 1px 7px; font-weight: 800; font-size: 13px; box-shadow: 0 2px 4px rgba(0,0,0,.2); }
+  /* schede */
+  .tabs { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 4px; padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    background: rgba(255,253,247,.96); box-shadow: 0 -2px 10px rgba(43,29,20,.08); z-index: 25; }
+  .tabs button { flex: 1; max-width: 150px; border: 0; background: none; font: inherit; font-weight: 800; font-size: 13px; color: var(--muted); padding: 6px 0; border-radius: 12px; }
+  .tabs button.on { background: #e1f1d2; color: var(--ink); }
+  .tabs button span { display: block; font-size: 20px; }
+  .panel { display: none; } .panel.on { display: block; }
+  #game.on { display: flex; flex-direction: column; }
+  h2 { font-size: 17px; margin: 12px 2px 8px; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+  .coll { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .coll .it { text-align: center; font-size: 11.5px; font-weight: 700; line-height: 1.15; }
+  .coll .it img { width: 100%; aspect-ratio: 1; display: block; }
+  .coll .it .q { width: 100%; aspect-ratio: 1; display: grid; place-items: center; font-size: 30px; font-weight: 900; color: rgba(43,29,20,.25);
+    border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.7), rgba(255,255,255,0) 70%); }
+  .coll .it small { color: var(--muted); font-weight: 600; }
+  .info p { font-size: 14px; line-height: 1.45; margin: 6px 2px; }
+  .btn { border: 0; border-radius: 12px; padding: 10px 14px; font: inherit; font-weight: 800; background: #fff; box-shadow: 0 2px 0 rgba(43,29,20,.12); }
+  .btn.red { background: #fde3dd; color: #a2321c; }
+  /* festa per il pezzo nuovo */
+  #party { position: fixed; inset: 0; z-index: 80; display: none; place-items: center; background: rgba(30,20,10,.45); }
+  #party.on { display: grid; }
+  #party .box { background: var(--card); border-radius: 24px; padding: 18px 22px 16px; text-align: center; width: min(86vw, 330px); animation: pop .4s cubic-bezier(.2,1.6,.4,1); }
+  #party img { width: 62%; display: block; margin: 0 auto; }
+  #party h3 { margin: 2px 0 2px; font-size: 22px; } #party .sub { color: var(--muted); font-size: 13px; }
+  #party .gift { margin: 10px 0 4px; font-weight: 900; font-size: 18px; }
+  #party .tap { font-size: 12px; color: var(--muted); }
+  /* barra dev */
+  #dev { display: none; position: fixed; right: 10px; top: 10px; width: 210px; background: #fff; border-radius: 14px; padding: 10px; z-index: 90;
+    box-shadow: 0 6px 20px rgba(0,0,0,.15); font-size: 12px; }
+  #dev.on { display: block; }
+  #dev b { display: block; margin-bottom: 6px; }
+  #dev button { margin: 2px 2px 2px 0; border: 0; border-radius: 8px; padding: 5px 7px; background: #eef5e8; font: inherit; font-weight: 700; cursor: pointer; }
+  #dev .pal { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; margin: 6px 0; }
+  #dev .pal img { width: 100%; cursor: pointer; border-radius: 6px; }
+  #dev .pal img.sel { background: #ffe9a6; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; margin: 18px 0 6px; }
 </style>
 </head>
 <body>
-<main>
-  <h1>Dal seme alle stelle · v2</h1>
-  <p class="sub">Fase 0 · le 36 icone del mondo 1: tre catene da 12.</p>
-
-  <h2>Alla misura del tabellone</h2>
-  <div class="board"><div class="grid8" id="board"></div></div>
-  <div class="gen" id="gen"></div>
-  <p class="note">Tabellone finto 8×8 come nel gioco, per vedere le icone alla misura vera. In alto le tessere: coprenti (stella) e trasparenti (pezzo bloccato sotto). Sotto, il generatore.</p>
-
-  <div id="chains"></div>
-
-  <footer id="ver"></footer>
-</main>
-<script src="art/mondo1.js?v=20261128-2320"></script>
+<div id="app">
+  <section class="panel on" id="game">
+    <div class="top">
+      <div class="chip" id="energy"><span class="ic">⚡</span><span class="num" id="eNum">100</span><span><small id="eNext">piena</small><small id="eRate">ricarica ogni 5:00</small></span></div>
+      <div class="chip" id="coins"><span class="ic">🪙</span><span id="cNum">0</span></div>
+    </div>
+    <div class="board" id="boardWrap"><div class="grid8" id="board"></div><div id="toast"></div></div>
+    <div class="bag" id="bag"><span class="lbl">🎒</span></div>
+    <div class="bottom">
+      <button id="trash" aria-label="Cestino">🗑️</button>
+      <button id="gen" aria-label="Generatore"><img id="genImg" alt="Generatore"><span class="cost">⚡1</span></button>
+      <button id="undoTrash" aria-label="Riprendi dal cestino"></button>
+    </div>
+  </section>
+  <section class="panel" id="coll"></section>
+  <section class="panel info" id="info">
+    <h2>Dal seme alle stelle · v2</h2>
+    <p><b>Fase 1</b>: tabellone, cesta, cariche, fusioni, tessere, Collezione, zaino e cestino. Ordini e mondo da ricostruire arrivano nelle prossime fasi.</p>
+    <p>Trascina un pezzo dove vuoi: 3 o più pezzi uguali che si toccano si fondono (3→1, 4→1+1, 5→2…). Le tessere si scoprono con una fusione accanto; quelle trasparenti si liberano facendo entrare il pezzo sotto in una fusione. Ogni casella liberata accorcia un po' la ricarica della cesta.</p>
+    <p><a href="icone.html">Tutte le icone del mondo 1</a></p>
+    <p><button class="btn red" id="reset">Ricomincia da capo</button></p>
+    <footer id="ver"></footer>
+  </section>
+</div>
+<nav class="tabs">
+  <button class="on" data-tab="game"><span>🧺</span>Gioco</button>
+  <button data-tab="coll"><span>📖</span>Collezione</button>
+  <button data-tab="info"><span>ℹ️</span>Info</button>
+</nav>
+<div id="party"><div class="box"><img id="pImg" alt=""><h3 id="pName"></h3><div class="sub" id="pSub"></div><div class="gift" id="pGift"></div><div class="tap">Tocca per continuare</div></div></div>
+<div id="dev"><b>Barra dev</b>
+  <button data-dev="e100">+100 ⚡</button><button data-dev="c500">+500 🪙</button><button data-dev="t5">+5 min</button>
+  <button data-dev="unveil">Scopri tessere</button><button data-dev="clear">Svuota</button><button data-dev="erase">Gomma</button>
+  <div class="pal" id="pal"></div><div id="devSel">Tocca un pezzo qui sopra, poi una casella.</div>
+  <button data-dev="reset">Resetta tutto</button>
+</div>
+<script src="art/mondo1.js?v=20261128-2247"></script>
 <script>
 (function () {
   'use strict';
-  const A = window.ART && window.ART[1];
-  const img = (c, g) => `<img src="${A.url(c, g)}" alt="${A.name(c, g)}" data-piece="${c}${g}" decoding="async">`;
+  const ART = window.ART[1];
+  const params = new URLSearchParams(location.search);
 
-  /* 8×8: in alto le caselle coperte (T = tessera coprente, v… = tessera trasparente con il pezzo sotto),
-     in basso la zona aperta vicino al generatore, con qualche gruppo di uguali */
-  const LAYOUT = ['T',   'T',   'T',   'T',   'T',   'T',   'T',   'T',
-                  'T',   'T',   'vB7', 'T',   'T',   'vC9', 'T',   'T',
-                  'T',   'vA9', 'T',   'T',   'vB10','T',   'T',   'T',
-                  'vA6', '',    'T',   'vC4', '',    'T',   'vB4', '',
-                  'A1',  'A1',  '',    'C1',  'C1',  '',    'B2',  'B2',
-                  'A1',  'A3',  '',    'C2',  '',    'B3',  '',    'B2',
-                  '',    'A3',  'A3',  '',    'C5',  'B3',  'A6',  '',
-                  'C1',  '',    'A4',  'B5',  'C5',  '',    'A2',  'C3'];
-  const cell = k => {
-    if (!k) return '<div class="cell"></div>';
-    if (k === 'T') return `<div class="cell"><img class="tile" src="${A.tiles.piena}" alt="Casella coperta" data-tile="piena"></div>`;
-    if (k[0] === 'v') return `<div class="cell">${img(k[1], +k.slice(2))}<img class="tile" src="${A.tiles.vetro}" alt="Casella bloccata" data-tile="vetro"></div>`;
-    return `<div class="cell">${img(k[0], +k.slice(1))}</div>`;
+  /* ---------- costanti (i numeri di taratura sono proposte, da verificare in Fase 4) ---------- */
+  const N = 8, SIZE = N * N, EMPTY = -1;
+  const T_NONE = 0, T_GLASS = 1, T_COVER = 2;
+  const COVERED = 38;                     /* circa 3/5 delle 64 caselle */
+  const MAX_E = 100, BASE_RATE = 300;      /* 1 ⚡ ogni 5 minuti, fino a 100 */
+  const CUT = 2, MIN_RATE = 120;           /* ogni casella liberata toglie 2 secondi alla ricarica (mai sotto i 2 minuti) */
+  const GEN_AT = { r: 8.3, c: 3.5 };       /* la cesta sta sotto il tabellone, al centro */
+  const BAG_FREE = 2, BAG_PRICES = [100, 250, 500, 1000];
+  const KEY = 'semeV2.save';
+
+  /* ---------- pezzi: codice = catena × 12 + (gradino − 1) ---------- */
+  const CH = ART.chains;                                   /* A, B, C */
+  const chainOf = p => Math.floor(p / 12), gradeOf = p => (p % 12) + 1;
+  const keyOf = p => CH[chainOf(p)].id + gradeOf(p);
+  const nameOf = p => CH[chainOf(p)].items[gradeOf(p) - 1];
+  const urlOf = p => ART.url(CH[chainOf(p)].id, gradeOf(p));
+  const codeOf = k => CH.findIndex(c => c.id === k[0]) * 12 + (+k.slice(1) - 1);
+
+  /* ---------- logica pura (uguale alla v1: tabella dell'utente) ---------- */
+  function nb(i) {
+    const r = Math.floor(i / N), c = i % N, out = [];
+    if (r > 0) out.push(i - N); if (r < N - 1) out.push(i + N);
+    if (c > 0) out.push(i - 1); if (c < N - 1) out.push(i + 1);
+    return out;
+  }
+  /* Gruppo di pezzi uguali collegati sui 4 lati, in ordine di distanza dalla partenza; le caselle coperte non contano, quelle trasparenti sì. */
+  function bfs(g, t, start, p) {
+    const seen = new Set([start]), q = [start];
+    for (let h = 0; h < q.length; h++) for (const n of nb(q[h])) if (!seen.has(n) && g[n] === p && t[n] !== T_COVER) { seen.add(n); q.push(n); }
+    return q;
+  }
+  /* 3→1, 4→1+1, 5→2, 6→2+1, 7→2+2, 8→3, 9→3+1, 10→4 … */
+  const makeOf = n => Math.floor(n * 2 / 5);
+  const usedOf = make => Math.ceil(make * 5 / 2);
+  /* Esito di un pezzo p lasciato in idx: fusioni a catena nella stessa casella (combo), tessere trasparenti tolte, coperte scoperte. */
+  function simulate(g0, t0, idx, p) {
+    const g = g0.slice(), t = t0.slice(); g[idx] = p;
+    const steps = []; let cur = p;
+    while (gradeOf(cur) < 12) {
+      const grp = bfs(g, t, idx, cur);
+      if (grp.length < 3) break;
+      const n = grp.length, make = makeOf(n), left = n - usedOf(make);
+      const from = grp.slice(1), keep = grp.slice(1, make), stay = grp.slice(make, make + left);
+      const glass = grp.filter(j => t[j] === T_GLASS);
+      glass.forEach(j => { t[j] = T_NONE; });
+      from.forEach(j => { g[j] = EMPTY; });
+      g[idx] = cur + 1; keep.forEach(j => { g[j] = cur + 1; }); stay.forEach(j => { g[j] = cur; });
+      steps.push({ p: cur, grp, from, keep, stay, make, glass });
+      cur++;
+    }
+    const reveal = [];
+    steps.forEach(s => s.grp.forEach(j => nb(j).forEach(k => { if (t[k] === T_COVER && !reveal.includes(k)) reveal.push(k); })));
+    reveal.forEach(k => { t[k] = T_GLASS; });
+    return { g, t, steps, final: cur, reveal, unlocked: steps.reduce((a, s) => a + s.glass.length, 0) };
+  }
+  /* Esito di un trascinamento: da (src, si) alla casella ti. null se non si può. */
+  function plan(state, src, si, ti) {
+    const g = state.grid.slice(), t = state.tile.slice();
+    if (t[ti] !== T_NONE) return null;
+    const p = src === 'board' ? g[si] : state.bag[si];
+    if (p === EMPTY || p === undefined) return null;
+    if (src === 'board' && si === ti) return null;
+    const q = g[ti];
+    if (src === 'board') g[si] = EMPTY;
+    const res = { p, q, ti, si, src, swap: q !== EMPTY, sims: [] };
+    if (q !== EMPTY && src === 'board') g[si] = q;            /* scambio di posto */
+    let s1 = simulate(g, t, ti, p); res.sims.push({ at: ti, ...s1 });
+    let G = s1.g, Tt = s1.t;
+    if (q !== EMPTY && src === 'board') {                     /* anche il pezzo scambiato può chiudere un gruppo dove arriva */
+      const g2 = G.slice(); const p2 = g2[si];
+      if (p2 === q) { g2[si] = EMPTY; const s2 = simulate(g2, Tt, si, q); if (s2.steps.length) { res.sims.push({ at: si, ...s2 }); G = s2.g; Tt = s2.t; } }
+    }
+    res.g = G; res.t = Tt;
+    return res;
+  }
+
+  /* ---------- tempo (spostabile nei test) ---------- */
+  let shift = 0; const now = () => Date.now() + shift;
+  const rateOf = st => Math.max(MIN_RATE, BASE_RATE - CUT * st.unlocked);
+
+  /* ---------- stato ---------- */
+  let S = null, busy = false;
+  function newGame() {
+    const grid = Array(SIZE).fill(EMPTY), tile = Array(SIZE).fill(T_NONE);
+    const order = [...Array(SIZE).keys()].map(i => ({ i, d: Math.hypot(Math.floor(i / N) - GEN_AT.r, (i % N) - GEN_AT.c) + Math.random() * 0.01 }))
+      .sort((a, b) => b.d - a.d).slice(0, COVERED);
+    order.forEach((o, k) => {                                  /* più lontano dalla cesta = pezzo più grande (gradini 1–6) */
+      const grade = Math.max(1, Math.min(6, 6 - Math.floor(k / (COVERED / 6)) + (Math.random() < .25 ? -1 : 0)));
+      tile[o.i] = T_COVER; grid[o.i] = Math.floor(Math.random() * 3) * 12 + grade - 1;
+    });
+    const t = now();
+    return { v: 1, grid, tile, energy: MAX_E, eAt: t, coins: 0, unlocked: 0, found: {}, bag: Array(BAG_FREE).fill(EMPTY), trash: null, created: t, updated: t };
+  }
+  function load() {
+    try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1 && s.grid && s.grid.length === SIZE) return s; } catch (e) {}
+    return null;
+  }
+  function save() { S.updated = now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+  /* cariche: crescono anche ad app chiusa, calcolate dall'ora salvata */
+  function tick() {
+    const r = rateOf(S) * 1000;
+    if (S.energy >= MAX_E) { S.eAt = now(); return; }
+    const k = Math.floor((now() - S.eAt) / r);
+    if (k > 0) { S.energy = Math.min(MAX_E, S.energy + k); S.eAt += k * r; if (S.energy >= MAX_E) S.eAt = now(); save(); }
+  }
+  const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+  /* ---------- interfaccia ---------- */
+  const $ = id => document.getElementById(id);
+  const boardEl = $('board'), cells = [];
+  for (let i = 0; i < SIZE; i++) { const c = document.createElement('div'); c.className = 'cell'; c.dataset.cell = i; boardEl.appendChild(c); cells.push(c); }
+  $('genImg').src = ART.generator.url;
+
+  function renderCell(i, fx) {
+    const c = cells[i], p = S.grid[i], t = S.tile[i];
+    c.innerHTML = '';
+    if (p !== EMPTY && t !== T_COVER) { const im = new Image(); im.className = 'pc' + (fx ? ' ' + fx : ''); im.src = urlOf(p); im.alt = nameOf(p); im.dataset.piece = keyOf(p); c.appendChild(im); }
+    if (t !== T_NONE) { const im = new Image(); im.className = 'tile'; im.src = t === T_COVER ? ART.tiles.piena : ART.tiles.vetro; im.dataset.tile = t === T_COVER ? 'piena' : 'vetro'; c.appendChild(im); }
+  }
+  function renderBoard() { for (let i = 0; i < SIZE; i++) renderCell(i); }
+  function renderTop() {
+    tick();
+    $('eNum').textContent = S.energy; $('cNum').textContent = S.coins;
+    const r = rateOf(S);
+    $('eNext').textContent = S.energy >= MAX_E ? 'piena' : '+1 tra ' + mmss(Math.max(0, r - (now() - S.eAt) / 1000));
+    $('eRate').textContent = 'ricarica ogni ' + mmss(r);
+    $('gen').classList.toggle('empty', S.energy < 1);
+  }
+  function renderBag() {
+    const b = $('bag'); b.querySelectorAll('.slot').forEach(x => x.remove());
+    S.bag.forEach((p, k) => {
+      const s = document.createElement('div'); s.className = 'slot'; s.dataset.slot = k;
+      if (p !== EMPTY) { const im = new Image(); im.src = urlOf(p); im.alt = nameOf(p); im.dataset.piece = keyOf(p); s.appendChild(im); }
+      b.appendChild(s);
+    });
+    const extra = S.bag.length - BAG_FREE;
+    if (extra < BAG_PRICES.length) { const s = document.createElement('div'); s.className = 'slot lock'; s.dataset.buy = 1; s.innerHTML = `+1<br>🪙${BAG_PRICES[extra]}`; b.appendChild(s); }
+  }
+  function renderTrash() {
+    const u = $('undoTrash');
+    if (S.trash) { u.innerHTML = `<img src="${urlOf(S.trash.p)}" alt="">Riprendi`; u.classList.add('on'); } else { u.innerHTML = ''; u.classList.remove('on'); }
+  }
+  function renderColl() {
+    $('coll').innerHTML = '<h2>Collezione</h2>' + CH.map((ch, ci) => `<h2><span class="dot" style="background:${ch.tint}"></span>${ch.name}</h2><div class="coll">` +
+      ch.items.map((n, g) => { const k = ch.id + (g + 1); return S.found[k] ? `<div class="it" data-found="${k}"><img src="${ART.url(ch.id, g + 1)}" alt="${n}">${n}<br><small>${g + 1}º</small></div>` : `<div class="it" data-hidden="${k}"><div class="q">?</div><small>${g + 1}º</small></div>`; }).join('') + '</div>').join('');
+  }
+  function renderAll() { renderBoard(); renderTop(); renderBag(); renderTrash(); }
+
+  let toastT = 0;
+  function toast(msg, ms) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms || 1800); }
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const center = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width }; };
+  function banner(txt) { const b = document.createElement('div'); b.className = 'banner'; b.textContent = txt; $('boardWrap').appendChild(b); setTimeout(() => b.remove(), 1000); }
+  function shake(el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+  function sparks(x, y, n, spread) {
+    for (let k = 0; k < n; k++) {
+      const s = document.createElement('div'); s.className = 'spark'; s.style.left = x + 'px'; s.style.top = y + 'px'; document.body.appendChild(s);
+      const a = Math.random() * Math.PI * 2, d = spread * (0.5 + Math.random() * 0.6);
+      s.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px) scale(.2)`, opacity: 0 }], { duration: 500 + Math.random() * 250, easing: 'ease-out' }).onfinish = () => s.remove();
+    }
+  }
+  /* Casella liberata: scintille che volano alla carica e mostrano il tempo di ricarica che scende. */
+  async function unlockFx(i, oldRate, newRate) {
+    const a = center(cells[i]), b = center($('energy'));
+    sparks(a.x, a.y, 8, a.w * .7);
+    const fly = [];
+    for (let k = 0; k < 7; k++) {
+      const s = document.createElement('div'); s.className = 'spark'; s.dataset.fx = 'ricarica'; s.style.left = a.x + 'px'; s.style.top = a.y + 'px'; document.body.appendChild(s);
+      const mx = (a.x + b.x) / 2 + (Math.random() - .5) * 120, my = Math.min(a.y, b.y) - 30 - Math.random() * 40;
+      fly.push(new Promise(res => {
+        s.animate([{ transform: 'translate(0,0) scale(1.4)' }, { transform: `translate(${mx - a.x}px,${my - a.y}px) scale(1.1)`, offset: .5 }, { transform: `translate(${b.x - a.x - 40}px,${b.y - a.y}px) scale(.6)` }],
+          { duration: 650 + k * 45, easing: 'ease-in', delay: k * 30 }).onfinish = () => { s.remove(); res(); };
+      }));
+    }
+    await Promise.all(fly);
+    const e = $('energy'); e.classList.remove('pulse'); void e.offsetWidth; e.classList.add('pulse');
+    const f = document.createElement('div'); f.className = 'floaty'; f.dataset.fx = 'ricarica'; f.textContent = `−${oldRate - newRate} s`;
+    f.style.left = (b.x + 20) + 'px'; f.style.top = (b.y + 26) + 'px'; document.body.appendChild(f);
+    f.animate([{ opacity: 0, transform: 'translate(-50%,-30%)' }, { opacity: 1, transform: 'translate(-50%,-60%)', offset: .25 }, { opacity: 1, offset: .75 }, { opacity: 0, transform: 'translate(-50%,-120%)' }], { duration: 1300 }).onfinish = () => f.remove();
+    renderTop();
+  }
+
+  /* festa per il primo pezzo di un gradino: si scopre nella Collezione e arriva un premio */
+  const partyQ = []; let partyOn = false;
+  function rewardOf(grade) { return grade % 2 ? { e: grade } : { c: grade * 10 }; }   /* dispari ⚡ = gradino, pari monete = 10 × gradino */
+  function discover(p, quiet) {
+    const k = keyOf(p); if (S.found[k]) return;
+    S.found[k] = now();
+    if (quiet || gradeOf(p) < 2) return;
+    const r = rewardOf(gradeOf(p)); if (r.e) S.energy += r.e; if (r.c) S.coins += r.c;
+    partyQ.push({ p, r }); if (!partyOn) nextParty();
+  }
+  function nextParty() {
+    const x = partyQ.shift(); if (!x) { partyOn = false; $('party').classList.remove('on'); return; }
+    partyOn = true; $('pImg').src = urlOf(x.p); $('pName').textContent = nameOf(x.p);
+    $('pSub').textContent = `Nuovo! ${CH[chainOf(x.p)].name} · ${gradeOf(x.p)}º di 12`;
+    $('pGift').textContent = x.r.e ? `+${x.r.e} ⚡` : `+${x.r.c} 🪙`;
+    $('party').classList.add('on'); renderTop();
+  }
+  $('party').addEventListener('click', () => nextParty());
+
+  /* ---------- azioni ---------- */
+  function nearestFree() {
+    let best = -1, bd = 1e9;
+    for (let i = 0; i < SIZE; i++) if (S.grid[i] === EMPTY && S.tile[i] === T_NONE) {
+      const d = Math.hypot(Math.floor(i / N) - GEN_AT.r, (i % N) - GEN_AT.c); if (d < bd - 1e-9) { bd = d; best = i; }
+    }
+    return best;
+  }
+  async function spawn() {
+    if (busy) return false; tick();
+    const gen = $('gen');
+    if (S.energy < 1) { shake(gen); toast(`Cariche finite: +1 tra ${mmss(rateOf(S) - (now() - S.eAt) / 1000)}`); return false; }
+    const i = nearestFree();
+    if (i < 0) { shake(gen); toast('Tabellone pieno: fondi o metti nello zaino'); return false; }
+    if (S.energy >= MAX_E) S.eAt = now();
+    S.energy--; const p = Math.floor(Math.random() * 3) * 12;
+    S.grid[i] = p; discover(p, true); save();
+    const a = center($('gen')), b = center(cells[i]);
+    const f = new Image(); f.src = urlOf(p); f.className = 'flyer'; f.style.width = f.style.height = b.w + 'px'; f.style.left = (a.x - b.w / 2) + 'px'; f.style.top = (a.y - b.w / 2) + 'px';
+    document.body.appendChild(f); renderTop();
+    busy = true;
+    await new Promise(res => { f.animate([{ transform: 'translate(0,0) scale(.6)' }, { transform: `translate(${(b.x - a.x) / 2}px,${(b.y - a.y) / 2 - 40}px) scale(1.1)`, offset: .5 }, { transform: `translate(${b.x - a.x}px,${b.y - a.y}px) scale(1)` }], { duration: 300, easing: 'ease-out' }).onfinish = res; });
+    f.remove(); renderCell(i, 'drop'); busy = false;
+    return true;
+  }
+  /* Animazione e applicazione dell'esito di un trascinamento già calcolato. */
+  async function apply(pl) {
+    busy = true; clearPreview();
+    const s0 = { grid: S.grid.slice(), tile: S.tile.slice() };
+    /* 1) il pezzo arriva (e lo scambiato va al posto del primo) */
+    if (pl.src === 'board') { S.grid[pl.si] = pl.swap ? pl.q : EMPTY; renderCell(pl.si, pl.swap ? 'drop' : null); }
+    else { S.bag[pl.si] = pl.swap ? pl.q : EMPTY; renderBag(); }
+    S.grid[pl.ti] = pl.p; renderCell(pl.ti, 'drop');
+    discover(pl.p, true);
+    /* 2) fusioni, passo per passo */
+    let combo = 0; const freedTiles = [];
+    for (const sim of pl.sims) {
+      for (const st of sim.steps) {
+        combo++;
+        await sleep(combo === 1 ? 140 : 260);
+        const tgt = center(cells[sim.at]);
+        await Promise.all(st.from.map(j => new Promise(res => {
+          const im = cells[j].querySelector('img.pc'); if (!im) return res();
+          const c = center(cells[j]); im.style.zIndex = 5;
+          im.animate([{ transform: 'none' }, { transform: `translate(${tgt.x - c.x}px,${tgt.y - c.y}px) scale(.7)` }], { duration: 200, easing: 'ease-in', fill: 'forwards' }).onfinish = res;
+        })));
+        st.glass.forEach(j => { S.tile[j] = T_NONE; freedTiles.push(j); });
+        st.from.forEach(j => { S.grid[j] = EMPTY; });
+        S.grid[sim.at] = st.p + 1; st.keep.forEach(j => { S.grid[j] = st.p + 1; }); st.stay.forEach(j => { S.grid[j] = st.p; });
+        st.grp.forEach(j => { if (j !== sim.at && !st.keep.includes(j) && !st.stay.includes(j)) renderCell(j); });
+        renderCell(sim.at, 'pop'); st.keep.forEach(j => renderCell(j, 'pop')); st.stay.forEach(j => renderCell(j, 'drop'));
+        st.glass.forEach(j => { const ti = document.createElement('img'); ti.className = 'tile tile-out'; ti.src = ART.tiles.vetro; cells[j].appendChild(ti); setTimeout(() => ti.remove(), 450); });
+        sparks(tgt.x, tgt.y, 10, tgt.w * .9);
+        const words = []; if (combo > 1) words.push(`Combo ×${combo}`); if (st.make > 1) words.push(st.make === 2 ? 'Doppio' : st.make === 3 ? 'Triplo' : `×${st.make}`);
+        if (words.length) banner(words.join(' · ') + '!');
+        discover(st.p + 1);
+      }
+      /* tessere coperte accanto alla fusione: diventano trasparenti */
+      sim.reveal.forEach(k => { if (S.tile[k] === T_COVER) { S.tile[k] = T_GLASS; renderCell(k, 'pop'); } });
+    }
+    /* 3) caselle liberate: la ricarica si accorcia, con le scintille verso la carica */
+    if (freedTiles.length) {
+      tick();
+      await Promise.all(freedTiles.map((j, k) => { const old = rateOf(S); S.unlocked++; const nw = rateOf(S); return sleep(k * 160).then(() => unlockFx(j, old, nw)); }));
+      save();
+    }
+    S.trash = null; renderTrash();
+    save(); renderTop(); busy = false;
+    return s0;
+  }
+  function toBag(src, si, k) {
+    if (S.bag[k] !== EMPTY) { toast('Questo posto dello zaino è occupato'); return false; }
+    const p = src === 'board' ? S.grid[si] : S.bag[si];
+    if (src === 'board') { S.grid[si] = EMPTY; renderCell(si); } else S.bag[si] = EMPTY;
+    S.bag[k] = p; S.trash = null; save(); renderBag(); renderTrash(); return true;
+  }
+  function toTrash(src, si) {
+    const p = src === 'board' ? S.grid[si] : S.bag[si];
+    if (src === 'board') { S.grid[si] = EMPTY; renderCell(si); } else { S.bag[si] = EMPTY; renderBag(); }
+    const gain = gradeOf(p); S.coins += gain; S.trash = { p, src, si, gain };
+    const t = center($('trash')); sparks(t.x, t.y, 6, 30); toast(`${nameOf(p)} nel cestino: +${gain} 🪙`);
+    save(); renderTop(); renderTrash(); return true;
+  }
+  function undoTrash() {
+    const x = S.trash; if (!x || busy) return false;
+    let dst = -1;
+    if (x.src === 'bag' && S.bag[x.si] === EMPTY) { S.bag[x.si] = x.p; renderBag(); dst = 'bag'; }
+    else if (x.src === 'board' && S.grid[x.si] === EMPTY && S.tile[x.si] === T_NONE) { S.grid[x.si] = x.p; renderCell(x.si, 'drop'); dst = x.si; }
+    else { const i = nearestFree(); if (i < 0) { toast('Non c\'è posto per riprenderlo'); return false; } S.grid[i] = x.p; renderCell(i, 'drop'); dst = i; }
+    S.coins = Math.max(0, S.coins - x.gain); S.trash = null; save(); renderTop(); renderTrash(); return true;
+  }
+  function buySlot() {
+    const extra = S.bag.length - BAG_FREE, price = BAG_PRICES[extra]; if (price === undefined) return false;
+    if (S.coins < price) { toast(`Servono ${price} 🪙 per un posto in più nello zaino`); return false; }
+    S.coins -= price; S.bag.push(EMPTY); save(); renderTop(); renderBag(); toast('Zaino più grande!'); return true;
+  }
+  function tapCell(i) {
+    const t = S.tile[i], p = S.grid[i];
+    if (t === T_COVER) return toast('Casella coperta: fai una fusione accanto per scoprirla');
+    if (t === T_GLASS) return toast(`${nameOf(p)} bloccato: fallo entrare in una fusione per liberarlo`);
+    if (p === EMPTY) return;
+    toast(`${nameOf(p)} · ${CH[chainOf(p)].name} · ${gradeOf(p)}º di 12`);
+  }
+
+  /* ---------- trascinamento (dito e mouse) ---------- */
+  let drag = null, lastHover = null;
+  function clearPreview() {
+    cells.forEach(c => c.classList.remove('hl', 'will-free', 'aim', 'bad', 'src'));
+    boardEl.querySelectorAll('.res').forEach(x => x.remove());
+    document.querySelectorAll('.slot.aim, #trash.aim').forEach(x => x.classList.remove('aim'));
+  }
+  function targetAt(x, y) {
+    const el = document.elementFromPoint(x, y); if (!el) return null;
+    const c = el.closest('[data-cell]'); if (c) return { kind: 'cell', i: +c.dataset.cell };
+    const s = el.closest('[data-slot]'); if (s) return { kind: 'slot', k: +s.dataset.slot };
+    if (el.closest('#trash')) return { kind: 'trash' };
+    return null;
+  }
+  function showPreview(tg) {
+    clearPreview(); if (!drag) return;
+    if (drag.src === 'board') cells[drag.si].classList.add('src');
+    if (!tg) return;
+    if (tg.kind === 'trash') { $('trash').classList.add('aim'); return; }
+    if (tg.kind === 'slot') { if (!(drag.src === 'bag' && drag.si === tg.k)) document.querySelector(`[data-slot="${tg.k}"]`).classList.add('aim'); return; }
+    const pl = plan(S, drag.src, drag.si, tg.i);
+    if (!pl) { if (!(drag.src === 'board' && drag.si === tg.i)) cells[tg.i].classList.add('bad'); return; }
+    cells[tg.i].classList.add('aim');
+    const sim = pl.sims[0];
+    if (sim.steps.length) {
+      sim.steps.forEach(st => st.from.forEach(j => cells[j].classList.add('hl')));
+      for (let j = 0; j < SIZE; j++) if (j !== tg.i && S.grid[j] !== EMPTY && pl.g[j] === EMPTY && !(drag.src === 'board' && j === drag.si)) cells[j].classList.add('will-free');
+      const r = document.createElement('span'); r.className = 'res'; r.innerHTML = `<img src="${urlOf(sim.final)}" alt="">`; cells[tg.i].appendChild(r);
+    }
+  }
+  function onDown(ev) {
+    if (busy || partyOn) return;
+    const c = ev.target.closest('[data-cell]'), s = ev.target.closest('[data-slot]');
+    let src = null, si = -1, p = EMPTY;
+    if (c) { si = +c.dataset.cell; if (S.tile[si] === T_NONE && S.grid[si] !== EMPTY) { src = 'board'; p = S.grid[si]; } }
+    else if (s) { si = +s.dataset.slot; if (S.bag[si] !== EMPTY) { src = 'bag'; p = S.bag[si]; } }
+    if (!c && !s) return;
+    drag = { src, si, p, x0: ev.clientX, y0: ev.clientY, id: ev.pointerId, on: false, cell: c ? si : -1 };
+    try { ev.target.setPointerCapture(ev.pointerId); } catch (e) {}
+    ev.preventDefault();
+  }
+  function onMove(ev) {
+    if (!drag || ev.pointerId !== drag.id) return;
+    if (!drag.on) {
+      if (!drag.src || Math.hypot(ev.clientX - drag.x0, ev.clientY - drag.y0) < 8) return;
+      drag.on = true; const w = cells[0].getBoundingClientRect().width;
+      const g = new Image(); g.src = urlOf(drag.p); g.className = 'ghost'; g.style.width = g.style.height = w + 'px'; document.body.appendChild(g); drag.ghost = g;
+    }
+    drag.ghost.style.left = ev.clientX + 'px'; drag.ghost.style.top = ev.clientY + 'px';
+    const tg = targetAt(ev.clientX, ev.clientY), key = tg ? JSON.stringify(tg) : '';
+    if (key !== lastHover) { lastHover = key; showPreview(tg); }
+  }
+  async function onUp(ev) {
+    if (!drag || ev.pointerId !== drag.id) return;
+    const d = drag; drag = null; lastHover = null;
+    if (d.ghost) d.ghost.remove();
+    clearPreview();
+    if (!d.on) { if (d.cell >= 0) tapCell(d.cell); return; }
+    const tg = targetAt(ev.clientX, ev.clientY);
+    await dropOn(d.src, d.si, tg);
+  }
+  async function dropOn(src, si, tg) {
+    if (busy || !tg) return false;
+    if (tg.kind === 'trash') return toTrash(src, si);
+    if (tg.kind === 'slot') { if (src === 'bag' && si === tg.k) return false; return toBag(src, si, tg.k); }
+    const pl = plan(S, src, si, tg.i);
+    if (!pl) { if (S.tile[tg.i] !== T_NONE) toast('Sulle tessere non si appoggia'); return false; }
+    await apply(pl); return true;
+  }
+  boardEl.addEventListener('pointerdown', onDown);
+  $('bag').addEventListener('pointerdown', ev => { if (ev.target.closest('[data-buy]')) { buySlot(); return; } onDown(ev); });
+  window.addEventListener('pointermove', onMove, { passive: false });
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', ev => { if (drag && drag.ghost) drag.ghost.remove(); drag = null; clearPreview(); });
+  $('gen').addEventListener('click', () => spawn());
+  $('undoTrash').addEventListener('click', () => undoTrash());
+  $('trash').addEventListener('click', () => toast('Trascina qui un pezzo per buttarlo (ti dà qualche moneta)'));
+
+  /* ---------- schede ---------- */
+  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === b.dataset.tab));
+    if (b.dataset.tab === 'coll') renderColl();
+  }));
+  let resetArm = 0;
+  $('reset').addEventListener('click', () => {
+    if (now() - resetArm > 3000) { resetArm = now(); $('reset').textContent = 'Tocca di nuovo per confermare'; setTimeout(() => { $('reset').textContent = 'Ricomincia da capo'; }, 3000); return; }
+    localStorage.removeItem(KEY); location.reload();
+  });
+  const v = document.querySelector('meta[name="app-version"]').content;
+  $('ver').textContent = `Versione del ${v.slice(6, 8)}/${v.slice(4, 6)}/${v.slice(0, 4)}, ${v.slice(9, 11)}:${v.slice(11, 13)} UTC`;
+
+  /* ---------- barra dev (schermo largo con mouse, oppure ?dev=1; mai sui telefoni) ---------- */
+  let brush = null;
+  if (params.has('dev') || matchMedia('(min-width: 1100px) and (pointer: fine)').matches) {
+    $('dev').classList.add('on');
+    $('pal').innerHTML = CH.map((ch, ci) => ch.items.map((n, g) => `<img src="${ART.url(ch.id, g + 1)}" title="${n}" data-brush="${ci * 12 + g}">`).join('')).join('');
+    $('dev').addEventListener('click', ev => {
+      const b = ev.target.closest('[data-brush]');
+      if (b) { $('dev').querySelectorAll('.sel').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); brush = +b.dataset.brush; $('devSel').textContent = 'Pennello: ' + nameOf(brush); return; }
+      const a = ev.target.dataset.dev; if (!a) return;
+      if (a === 'e100') S.energy += 100;
+      if (a === 'c500') S.coins += 500;
+      if (a === 't5') { shift += 5 * 60000; }
+      if (a === 'unveil') for (let i = 0; i < SIZE; i++) if (S.tile[i] === T_COVER) S.tile[i] = T_GLASS;
+      if (a === 'clear') for (let i = 0; i < SIZE; i++) { S.grid[i] = EMPTY; S.tile[i] = T_NONE; }
+      if (a === 'erase') { brush = 'erase'; $('devSel').textContent = 'Gomma: tocca una casella'; }
+      if (a === 'reset') { localStorage.removeItem(KEY); location.reload(); return; }
+      save(); renderAll();
+    });
+    boardEl.addEventListener('click', ev => {
+      if (brush === null) return; const c = ev.target.closest('[data-cell]'); if (!c) return; const i = +c.dataset.cell;
+      if (brush === 'erase') { S.grid[i] = EMPTY; S.tile[i] = T_NONE; } else { S.grid[i] = brush; discover(brush, true); }
+      save(); renderCell(i, 'pop');
+    });
+  }
+
+  /* ---------- avvio ---------- */
+  S = load() || newGame(); save(); renderAll();
+  setInterval(renderTop, 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) renderTop(); });
+
+  /* ---------- aggancio per i test automatici (?debug=1) ---------- */
+  if (params.has('debug')) window.__v2 = {
+    S: () => S, busy: () => busy, party: () => partyOn,
+    logic: { simulate, bfs, makeOf, usedOf, nb, plan, codeOf, keyOf },
+    act: { spawn, dropOn: (src, si, tg) => dropOn(src, si, tg), tap: tapCell, toBag, toTrash, undoTrash, buySlot, closeParty: () => { partyQ.length = 0; nextParty(); } },
+    time: { shift: ms => { shift += ms; renderTop(); }, rate: () => rateOf(S) },
+    set: fn => { fn(S); save(); renderAll(); },
+    K: { N, SIZE, EMPTY, T_NONE, T_GLASS, T_COVER, COVERED, MAX_E, BASE_RATE, CUT, KEY }
   };
-  document.getElementById('board').innerHTML = LAYOUT.map(cell).join('');
-
-  document.getElementById('gen').innerHTML = `<img src="${A.generator.url}" alt="${A.generator.name}" data-piece="generatore"><b>Generatore: ${A.generator.name}</b>`;
-
-  document.getElementById('chains').innerHTML = A.chains.map(ch =>
-    `<h2><span class="dot" style="background:${ch.tint}"></span>Catena ${ch.id} · ${ch.name}</h2><div class="chain" data-chain="${ch.id}">` +
-    ch.items.map((n, i) => `<div class="card">${img(ch.id, i + 1)}<b>${n}</b><small>${i + 1}º pezzo</small></div>`).join('') +
-    '</div>').join('');
-
-  const v = document.querySelector('meta[name="app-version"]').content; /* aaaammgg-hhmm, ora UTC */
-  document.getElementById('ver').textContent = `Versione del ${v.slice(6, 8)}/${v.slice(4, 6)}/${v.slice(0, 4)}, ${v.slice(9, 11)}:${v.slice(11, 13)} UTC`;
 })();
 </script>
 </body>

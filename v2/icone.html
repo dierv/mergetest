@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#cbe8ef">
+<meta name="app-version" content="20261128-2247">
+<title>Dal seme alle stelle v2 · Icone del mondo 1</title>
+<style>
+  :root { --ink: #2b1d14; --card: #fffdf7; --bg: #e9f4e1; --muted: #7a6a5c; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent; }
+  main { max-width: 520px; margin: 0 auto; padding: 14px 12px calc(28px + env(safe-area-inset-bottom)); }
+  h1 { font-size: 21px; margin: 4px 2px 2px; }
+  h2 { font-size: 16px; margin: 22px 2px 8px; }
+  p.sub { margin: 0 2px 12px; color: var(--muted); font-size: 14px; line-height: 1.35; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+  .chain { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .card { padding: 2px 2px 6px; text-align: center; }
+  .card img { width: 100%; max-width: 140px; aspect-ratio: 1; display: block; margin: 0 auto; }
+  .card b { display: block; font-size: 12.5px; line-height: 1.2; margin-top: 2px; min-height: 2.4em; }
+  .card small { color: var(--muted); font-size: 11px; }
+  /* tabellone quadrato 8×8: un prato unico con la griglia a righe sottili, nessuna tessera dietro le icone */
+  .board { aspect-ratio: 1; padding: 6px; border-radius: 16px; background: #7fbf55; box-shadow: inset 0 0 0 3px #5f9d3c; }
+  .grid8 { width: 100%; height: 100%; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr);
+    gap: 1px; background: rgba(255, 255, 255, .45); border: 1px solid rgba(255, 255, 255, .45); border-radius: 10px; overflow: hidden; }
+  .cell { background: #a8d77c; display: grid; place-items: center; min-width: 0; min-height: 0; position: relative; }
+  .cell img.tile { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .cell img { width: 100%; height: 100%; }
+  .note { font-size: 12px; color: var(--muted); margin: 6px 2px 0; }
+  .gen { text-align: center; margin-top: 8px; }
+  .gen img { width: 30%; max-width: 150px; aspect-ratio: 1; display: block; margin: 0 auto; }
+  .gen b { font-size: 13px; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 22px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Dal seme alle stelle · v2</h1>
+  <p class="sub">Fase 0 · le 36 icone del mondo 1: tre catene da 12.</p>
+
+  <h2>Alla misura del tabellone</h2>
+  <div class="board"><div class="grid8" id="board"></div></div>
+  <div class="gen" id="gen"></div>
+  <p class="note">Tabellone finto 8×8 come nel gioco, per vedere le icone alla misura vera. In alto le tessere: coprenti (stella) e trasparenti (pezzo bloccato sotto). Sotto, il generatore.</p>
+
+  <div id="chains"></div>
+
+  <footer id="ver"></footer>
+</main>
+<script src="art/mondo1.js?v=20261128-2247"></script>
+<script>
+(function () {
+  'use strict';
+  const A = window.ART && window.ART[1];
+  const img = (c, g) => `<img src="${A.url(c, g)}" alt="${A.name(c, g)}" data-piece="${c}${g}" decoding="async">`;
+
+  /* 8×8: in alto le caselle coperte (T = tessera coprente, v… = tessera trasparente con il pezzo sotto),
+     in basso la zona aperta vicino al generatore, con qualche gruppo di uguali */
+  const LAYOUT = ['T',   'T',   'T',   'T',   'T',   'T',   'T',   'T',
+                  'T',   'T',   'vB7', 'T',   'T',   'vC9', 'T',   'T',
+                  'T',   'vA9', 'T',   'T',   'vB10','T',   'T',   'T',
+                  'vA6', '',    'T',   'vC4', '',    'T',   'vB4', '',
+                  'A1',  'A1',  '',    'C1',  'C1',  '',    'B2',  'B2',
+                  'A1',  'A3',  '',    'C2',  '',    'B3',  '',    'B2',
+                  '',    'A3',  'A3',  '',    'C5',  'B3',  'A6',  '',
+                  'C1',  '',    'A4',  'B5',  'C5',  '',    'A2',  'C3'];
+  const cell = k => {
+    if (!k) return '<div class="cell"></div>';
+    if (k === 'T') return `<div class="cell"><img class="tile" src="${A.tiles.piena}" alt="Casella coperta" data-tile="piena"></div>`;
+    if (k[0] === 'v') return `<div class="cell">${img(k[1], +k.slice(2))}<img class="tile" src="${A.tiles.vetro}" alt="Casella bloccata" data-tile="vetro"></div>`;
+    return `<div class="cell">${img(k[0], +k.slice(1))}</div>`;
+  };
+  document.getElementById('board').innerHTML = LAYOUT.map(cell).join('');
+
+  document.getElementById('gen').innerHTML = `<img src="${A.generator.url}" alt="${A.generator.name}" data-piece="generatore"><b>Generatore: ${A.generator.name}</b>`;
+
+  document.getElementById('chains').innerHTML = A.chains.map(ch =>
+    `<h2><span class="dot" style="background:${ch.tint}"></span>Catena ${ch.id} · ${ch.name}</h2><div class="chain" data-chain="${ch.id}">` +
+    ch.items.map((n, i) => `<div class="card">${img(ch.id, i + 1)}<b>${n}</b><small>${i + 1}º pezzo</small></div>`).join('') +
+    '</div>').join('');
+
+  const v = document.querySelector('meta[name="app-version"]').content; /* aaaammgg-hhmm, ora UTC */
+  document.getElementById('ver').textContent = `Versione del ${v.slice(6, 8)}/${v.slice(4, 6)}/${v.slice(0, 4)}, ${v.slice(9, 11)}:${v.slice(11, 13)} UTC`;
+})();
+</script>
+</body>
+</html>
