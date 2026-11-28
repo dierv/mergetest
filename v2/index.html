@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261128-2247">
+<meta name="app-version" content="20261128-2314">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -24,6 +24,14 @@
   #energy .num { min-width: 2.2em; }
   #energy.pulse { animation: pulse .6s ease; }
   @keyframes pulse { 0% { transform: scale(1); } 40% { transform: scale(1.08); box-shadow: 0 0 0 6px rgba(244,180,0,.35); } 100% { transform: scale(1); } }
+  /* obiettivo del livello */
+  .goal { display: flex; align-items: center; gap: 8px; margin: 0 2px 8px; font-weight: 800; font-size: 14px; }
+  .goal .lv { background: #5f9d3c; color: #fff; border-radius: 999px; padding: 3px 10px; }
+  .goal .g { position: relative; width: 40px; height: 40px; }
+  .goal .g img { width: 100%; height: 100%; }
+  .goal .g.ok::after { content: '✓'; position: absolute; right: -4px; bottom: -2px; width: 18px; height: 18px; border-radius: 50%; background: #3fae45; color: #fff;
+    font-size: 12px; display: grid; place-items: center; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  .goal .g:not(.ok) img { opacity: .55; }
   /* tabellone */
   .board { position: relative; width: 100%; aspect-ratio: 1; padding: 6px; border-radius: 16px; background: #7fbf55; box-shadow: inset 0 0 0 3px #5f9d3c; }
   .grid8 { width: 100%; height: 100%; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr);
@@ -68,12 +76,13 @@
   .slot.aim { box-shadow: inset 0 0 0 3px #fff, 0 0 0 2px #5f9d3c; }
   /* in basso: cestino, cesta, annulla */
   .bottom { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-top: 2px; }
-  #trash, #undoTrash { justify-self: center; width: 58px; height: 58px; border-radius: 50%; background: var(--card); display: grid; place-items: center;
+  #trash { justify-self: center; width: 58px; height: 58px; border-radius: 50%; background: var(--card); display: grid; place-items: center;
     font-size: 26px; box-shadow: 0 2px 0 rgba(43,29,20,.12), 0 4px 10px rgba(43,29,20,.1); border: 0; position: relative; }
   #trash.aim { box-shadow: 0 0 0 4px #e5533b; transform: scale(1.08); }
-  #undoTrash { visibility: hidden; font-size: 13px; font-weight: 800; color: var(--ink); }
-  #undoTrash.on { visibility: visible; }
-  #undoTrash img { width: 30px; height: 30px; display: block; margin: -4px auto -2px; }
+  #trash.wait { filter: grayscale(.7); opacity: .75; }
+  #trash.shake { animation: shake .4s; }
+  #trashWait { position: absolute; right: -6px; top: -4px; background: #fff; border-radius: 999px; padding: 0 6px; font-size: 12px; font-weight: 800; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+  #trashWait:empty { display: none; }
   #gen { position: relative; width: 118px; height: 118px; border: 0; background: none; padding: 0; touch-action: manipulation; }
   #gen img { width: 100%; height: 100%; display: block; pointer-events: none; transition: transform .1s; }
   #gen:active img { transform: scale(.94); }
@@ -127,19 +136,21 @@
       <div class="chip" id="energy"><span class="ic">⚡</span><span class="num" id="eNum">100</span><span><small id="eNext">piena</small><small id="eRate">ricarica ogni 5:00</small></span></div>
       <div class="chip" id="coins"><span class="ic">🪙</span><span id="cNum">0</span></div>
     </div>
+    <div class="goal" id="goal"></div>
     <div class="board" id="boardWrap"><div class="grid8" id="board"></div><div id="toast"></div></div>
     <div class="bag" id="bag"><span class="lbl">🎒</span></div>
     <div class="bottom">
-      <button id="trash" aria-label="Cestino">🗑️</button>
+      <button id="trash" aria-label="Cestino">🗑️<span id="trashWait"></span></button>
       <button id="gen" aria-label="Generatore"><img id="genImg" alt="Generatore"><span class="cost">⚡1</span></button>
-      <button id="undoTrash" aria-label="Riprendi dal cestino"></button>
     </div>
   </section>
   <section class="panel" id="coll"></section>
   <section class="panel info" id="info">
     <h2>Dal seme alle stelle · v2</h2>
-    <p><b>Fase 1</b>: tabellone, cesta, cariche, fusioni, tessere, Collezione, zaino e cestino. Ordini e mondo da ricostruire arrivano nelle prossime fasi.</p>
-    <p>Trascina un pezzo dove vuoi: 3 o più pezzi uguali che si toccano si fondono (3→1, 4→1+1, 5→2…). Le tessere si scoprono con una fusione accanto; quelle trasparenti si liberano facendo entrare il pezzo sotto in una fusione. Ogni casella liberata accorcia un po' la ricarica della cesta.</p>
+    <p><b>Fase 1</b>: livelli, tabellone, cesta, cariche, fusioni, tessere, Collezione, zaino e cestino. Ordini e mondo da ricostruire arrivano nelle prossime fasi.</p>
+    <p>Ogni livello ha un obiettivo: il livello 1 si supera creando l'oggetto 5 di tutte e tre le catene, il 2 l'oggetto 6, e così via. Poi si passa a un tabellone nuovo portandosi i 3 oggetti.</p>
+    <p>Il cestino accetta un oggetto ogni ora, per liberare spazio se ti blocchi: l'oggetto buttato non si recupera.</p>
+    <p>Trascina un pezzo dove vuoi: 3 o più pezzi uguali che si toccano si fondono (3→1, 4→1+1, 5→2…). Sotto le tessere ci sono solo pezzi utili all'obiettivo. Le trasparenti si liberano facendo entrare il loro pezzo in una fusione; allora le coperte accanto diventano trasparenti. Ogni casella liberata accorcia un po' la ricarica della cesta.</p>
     <p><a href="icone.html">Tutte le icone del mondo 1</a></p>
     <p><button class="btn red" id="reset">Ricomincia da capo</button></p>
     <footer id="ver"></footer>
@@ -155,9 +166,9 @@
   <button data-dev="e100">+100 ⚡</button><button data-dev="c500">+500 🪙</button><button data-dev="t5">+5 min</button>
   <button data-dev="unveil">Scopri tessere</button><button data-dev="clear">Svuota</button><button data-dev="erase">Gomma</button>
   <div class="pal" id="pal"></div><div id="devSel">Tocca un pezzo qui sopra, poi una casella.</div>
-  <button data-dev="reset">Resetta tutto</button>
+  <button data-dev="level">Livello dopo</button><button data-dev="reset">Resetta tutto</button>
 </div>
-<script src="art/mondo1.js?v=20261128-2247"></script>
+<script src="art/mondo1.js?v=20261128-2314"></script>
 <script>
 (function () {
   'use strict';
@@ -167,11 +178,13 @@
   /* ---------- costanti (i numeri di taratura sono proposte, da verificare in Fase 4) ---------- */
   const N = 8, SIZE = N * N, EMPTY = -1;
   const T_NONE = 0, T_GLASS = 1, T_COVER = 2;
-  const COVERED = 38;                     /* circa 3/5 delle 64 caselle */
+  const LOW = 3;                           /* sotto le tessere si scende fino al 3º gradino; il resto si fa con la cesta (proposta) */
+  const LAST_LEVEL = 8, goalOf = lv => 4 + lv;   /* livello 1: oggetto 5 di tutte e tre le catene; poi 6, 7… fino al 12 */
   const MAX_E = 100, BASE_RATE = 300;      /* 1 ⚡ ogni 5 minuti, fino a 100 */
   const CUT = 2, MIN_RATE = 120;           /* ogni casella liberata toglie 2 secondi alla ricarica (mai sotto i 2 minuti) */
   const GEN_AT = { r: 8.3, c: 3.5 };       /* la cesta sta sotto il tabellone, al centro */
-  const BAG_FREE = 2, BAG_PRICES = [100, 250, 500, 1000];
+  const BAG_FREE = 0, BAG_PRICES = [100, 250, 500];   /* zaino tutto bloccato all'inizio */
+  const TRASH_EVERY = 3600;               /* il cestino accetta un oggetto ogni ora; l'oggetto buttato non si recupera */
   const KEY = 'semeV2.save';
 
   /* ---------- pezzi: codice = catena × 12 + (gradino − 1) ---------- */
@@ -214,8 +227,9 @@
       steps.push({ p: cur, grp, from, keep, stay, make, glass });
       cur++;
     }
+    /* le tessere accanto all'area libera sono trasparenti: liberata una trasparente, le coperte accanto diventano trasparenti */
     const reveal = [];
-    steps.forEach(s => s.grp.forEach(j => nb(j).forEach(k => { if (t[k] === T_COVER && !reveal.includes(k)) reveal.push(k); })));
+    steps.forEach(s => s.glass.forEach(j => nb(j).forEach(k => { if (t[k] === T_COVER && !reveal.includes(k)) reveal.push(k); })));
     reveal.forEach(k => { t[k] = T_GLASS; });
     return { g, t, steps, final: cur, reveal, unlocked: steps.reduce((a, s) => a + s.glass.length, 0) };
   }
@@ -246,19 +260,46 @@
 
   /* ---------- stato ---------- */
   let S = null, busy = false;
-  function newGame() {
-    const grid = Array(SIZE).fill(EMPTY), tile = Array(SIZE).fill(T_NONE);
-    const order = [...Array(SIZE).keys()].map(i => ({ i, d: Math.hypot(Math.floor(i / N) - GEN_AT.r, (i % N) - GEN_AT.c) + Math.random() * 0.01 }))
-      .sort((a, b) => b.d - a.d).slice(0, COVERED);
-    order.forEach((o, k) => {                                  /* più lontano dalla cesta = pezzo più grande (gradini 1–6) */
-      const grade = Math.max(1, Math.min(6, 6 - Math.floor(k / (COVERED / 6)) + (Math.random() < .25 ? -1 : 0)));
-      tile[o.i] = T_COVER; grid[o.i] = Math.floor(Math.random() * 3) * 12 + grade - 1;
-    });
-    const t = now();
-    return { v: 1, grid, tile, energy: MAX_E, eAt: t, coins: 0, unlocked: 0, found: {}, bag: Array(BAG_FREE).fill(EMPTY), trash: null, created: t, updated: t };
+  function frontier(t) { const add = []; for (let i = 0; i < SIZE; i++) if (t[i] === T_COVER && nb(i).some(k => t[k] === T_NONE)) add.push(i); add.forEach(i => { t[i] = T_GLASS; }); return add; }
+  function nearestFreeIn(st) {
+    let best = -1, bd = 1e9;
+    for (let i = 0; i < SIZE; i++) if (st.grid[i] === EMPTY && st.tile[i] === T_NONE) {
+      const d = Math.hypot(Math.floor(i / N) - GEN_AT.r, (i % N) - GEN_AT.c); if (d < bd - 1e-9) { bd = d; best = i; }
+    }
+    return best;
   }
+  /* Sotto le tessere solo i pezzi utili all'obiettivo: per ogni catena 3 pezzi del gradino sotto l'obiettivo fanno l'obiettivo;
+     ce ne sono 2 nascosti (meno quello portato dal livello prima) e il terzo si fa con 3 del gradino sotto, di cui 2 nascosti… fino al gradino LOW. */
+  function hiddenFor(level, carry) {
+    const G = goalOf(level), units = [];
+    for (let c = 0; c < 3; c++) {
+      const has = carry.filter(p => p === c * 12 + G - 2).length;
+      for (let g = G - 1; g >= LOW; g--) { const n = g === G - 1 ? Math.max(0, 2 - has) : 2; if (n) units.push({ p: c * 12 + g - 1, n }); }
+    }
+    return units.map(u => ({ ...u, r: Math.random() })).sort((a, b) => gradeOf(b.p) - gradeOf(a.p) || a.r - b.r);
+  }
+  function buildLevel(st, level, carry) {
+    st.level = level; st.grid = Array(SIZE).fill(EMPTY); st.tile = Array(SIZE).fill(T_NONE); st.trash = null;
+    const rows = []; let row = [];                                   /* dall'alto (lontano dalla cesta) i gradini più alti; le coppie vicine */
+    for (const u of hiddenFor(level, carry)) { if (row.reduce((a, x) => a + x.n, 0) + u.n > N) { rows.push(row); row = []; } row.push(u); }
+    if (row.length) rows.push(row);
+    rows.forEach((r, ri) => {
+      let c = Math.floor((N - r.reduce((a, x) => a + x.n, 0)) / 2);
+      r.forEach(u => { for (let k = 0; k < u.n; k++) { const i = ri * N + c++; st.grid[i] = u.p; st.tile[i] = T_COVER; } });
+    });
+    frontier(st.tile);
+    carry.forEach(p => { const i = nearestFreeIn(st); if (i >= 0) st.grid[i] = p; });
+  }
+  function newGame() {
+    const t = now();
+    const st = { v: 2, level: 1, grid: [], tile: [], energy: MAX_E, eAt: t, coins: 0, unlocked: 0, found: {}, bag: Array(BAG_FREE).fill(EMPTY), trash: null, trashAt: 0, done: false, created: t, updated: t };
+    buildLevel(st, 1, []);
+    return st;
+  }
+  const goalsOf = st => [0, 1, 2].map(c => c * 12 + goalOf(st.level) - 1);
+  const goalHave = st => goalsOf(st).map(p => st.grid.some((x, i) => x === p && st.tile[i] === T_NONE) || st.bag.includes(p));
   function load() {
-    try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1 && s.grid && s.grid.length === SIZE) return s; } catch (e) {}
+    try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 2 && s.grid && s.grid.length === SIZE) return s; } catch (e) {}
     return null;
   }
   function save() { S.updated = now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
@@ -304,14 +345,20 @@
     if (extra < BAG_PRICES.length) { const s = document.createElement('div'); s.className = 'slot lock'; s.dataset.buy = 1; s.innerHTML = `+1<br>🪙${BAG_PRICES[extra]}`; b.appendChild(s); }
   }
   function renderTrash() {
-    const u = $('undoTrash');
-    if (S.trash) { u.innerHTML = `<img src="${urlOf(S.trash.p)}" alt="">Riprendi`; u.classList.add('on'); } else { u.innerHTML = ''; u.classList.remove('on'); }
+    const w = trashWait(), b = $('trashWait');
+    b.textContent = w > 0 ? (w >= 60 ? Math.ceil(w / 60) + '′' : Math.ceil(w) + '″') : '';
+    $('trash').classList.toggle('wait', w > 0);
   }
   function renderColl() {
     $('coll').innerHTML = '<h2>Collezione</h2>' + CH.map((ch, ci) => `<h2><span class="dot" style="background:${ch.tint}"></span>${ch.name}</h2><div class="coll">` +
       ch.items.map((n, g) => { const k = ch.id + (g + 1); return S.found[k] ? `<div class="it" data-found="${k}"><img src="${ART.url(ch.id, g + 1)}" alt="${n}">${n}<br><small>${g + 1}º</small></div>` : `<div class="it" data-hidden="${k}"><div class="q">?</div><small>${g + 1}º</small></div>`; }).join('') + '</div>').join('');
   }
-  function renderAll() { renderBoard(); renderTop(); renderBag(); renderTrash(); }
+  function renderGoal() {
+    const have = goalHave(S);
+    $('goal').innerHTML = S.done ? `<span class="lv">Mondo 1 completato</span>` :
+      `<span class="lv">Livello ${S.level}</span><span>Crea:</span>` + goalsOf(S).map((p, k) => `<span class="g${have[k] ? ' ok' : ''}" data-goal="${keyOf(p)}" title="${nameOf(p)}"><img src="${urlOf(p)}" alt="${nameOf(p)}"></span>`).join('');
+  }
+  function renderAll() { renderBoard(); renderTop(); renderBag(); renderTrash(); renderGoal(); }
 
   let toastT = 0;
   function toast(msg, ms) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms || 1800); }
@@ -358,39 +405,56 @@
     partyQ.push({ p, r }); if (!partyOn) nextParty();
   }
   function nextParty() {
-    const x = partyQ.shift(); if (!x) { partyOn = false; $('party').classList.remove('on'); return; }
-    partyOn = true; $('pImg').src = urlOf(x.p); $('pName').textContent = nameOf(x.p);
+    const x = partyQ.shift(); if (!x) { partyOn = false; $('party').classList.remove('on'); flushSpawns(); return; }
+    partyOn = true;
+    if (x.level) {
+      $('pImg').src = ART.generator.url;
+      $('pName').textContent = x.last ? 'Mondo 1 completato!' : `Livello ${x.level} completato!`;
+      $('pSub').textContent = x.last ? 'Hai creato tutti gli oggetti delle stelle' : `Porti con te i 3 oggetti nel livello ${x.level + 1}`;
+      $('pGift').innerHTML = x.goals.map(p => `<img src="${urlOf(p)}" alt="" style="width:30%;display:inline-block">`).join('');
+      $('party').classList.add('on'); x.onClose && (partyClose = x.onClose); return;
+    }
+    $('pImg').src = urlOf(x.p); $('pName').textContent = nameOf(x.p);
     $('pSub').textContent = `Nuovo! ${CH[chainOf(x.p)].name} · ${gradeOf(x.p)}º di 12`;
     $('pGift').textContent = x.r.e ? `+${x.r.e} ⚡` : `+${x.r.c} 🪙`;
     $('party').classList.add('on'); renderTop();
   }
-  $('party').addEventListener('click', () => nextParty());
-
-  /* ---------- azioni ---------- */
-  function nearestFree() {
-    let best = -1, bd = 1e9;
-    for (let i = 0; i < SIZE; i++) if (S.grid[i] === EMPTY && S.tile[i] === T_NONE) {
-      const d = Math.hypot(Math.floor(i / N) - GEN_AT.r, (i % N) - GEN_AT.c); if (d < bd - 1e-9) { bd = d; best = i; }
-    }
-    return best;
-  }
-  async function spawn() {
-    if (busy) return false; tick();
-    const gen = $('gen');
-    if (S.energy < 1) { shake(gen); toast(`Cariche finite: +1 tra ${mmss(rateOf(S) - (now() - S.eAt) / 1000)}`); return false; }
-    const i = nearestFree();
-    if (i < 0) { shake(gen); toast('Tabellone pieno: fondi o metti nello zaino'); return false; }
-    if (S.energy >= MAX_E) S.eAt = now();
-    S.energy--; const p = Math.floor(Math.random() * 3) * 12;
-    S.grid[i] = p; discover(p, true); save();
-    const a = center($('gen')), b = center(cells[i]);
-    const f = new Image(); f.src = urlOf(p); f.className = 'flyer'; f.style.width = f.style.height = b.w + 'px'; f.style.left = (a.x - b.w / 2) + 'px'; f.style.top = (a.y - b.w / 2) + 'px';
-    document.body.appendChild(f); renderTop();
-    busy = true;
-    await new Promise(res => { f.animate([{ transform: 'translate(0,0) scale(.6)' }, { transform: `translate(${(b.x - a.x) / 2}px,${(b.y - a.y) / 2 - 40}px) scale(1.1)`, offset: .5 }, { transform: `translate(${b.x - a.x}px,${b.y - a.y}px) scale(1)` }], { duration: 300, easing: 'ease-out' }).onfinish = res; });
-    f.remove(); renderCell(i, 'drop'); busy = false;
+  let partyClose = null;
+  $('party').addEventListener('click', () => { const f = partyClose; partyClose = null; if (f) f(); nextParty(); });
+  /* Obiettivo raggiunto: festa, poi tabellone nuovo portando i 3 oggetti dell'obiettivo. */
+  function checkLevel() {
+    if (S.done || !goalHave(S).every(Boolean)) return false;
+    const goals = goalsOf(S), lv = S.level, last = lv >= LAST_LEVEL;
+    partyQ.push({ level: lv, last, goals, onClose: () => levelUp(goals, last) });
+    if (!partyOn) nextParty();
     return true;
   }
+  function levelUp(goals, last) {
+    if (last) { S.done = true; save(); renderAll(); return; }
+    goals.forEach(p => { const k = S.bag.indexOf(p); if (k >= 0) S.bag[k] = EMPTY; });
+    buildLevel(S, S.level + 1, goals); save(); renderAll();
+    toast(`Livello ${S.level}: crea l'oggetto ${goalOf(S.level)} di tutte e tre le catene`, 2600);
+  }
+
+  /* ---------- azioni ---------- */
+  const nearestFree = () => nearestFreeIn(S);
+  let pending = 0;
+  function spawnNow() {
+    tick(); const gen = $('gen');
+    if (S.energy < 1) { shake(gen); toast(`Cariche finite: +1 tra ${mmss(rateOf(S) - (now() - S.eAt) / 1000)}`); return false; }
+    const i = nearestFree();
+    if (i < 0) { shake(gen); toast('Tabellone pieno: fondi, metti nello zaino o butta un oggetto'); return false; }
+    if (S.energy >= MAX_E) S.eAt = now();
+    S.energy--; const p = Math.floor(Math.random() * 3) * 12;      /* sempre l'oggetto base, catena a caso */
+    S.grid[i] = p; discover(p, true); save();
+    renderCell(i, 'pop'); renderTop(); renderTrash();
+    return true;
+  }
+  function spawn() {
+    if (busy || partyOn) { if (!partyOn && pending < 30) pending++; return false; }
+    return spawnNow();
+  }
+  function flushSpawns() { while (pending > 0 && !busy && !partyOn) { pending--; if (!spawnNow()) { pending = 0; break; } } }
   /* Animazione e applicazione dell'esito di un trascinamento già calcolato. */
   async function apply(pl) {
     busy = true; clearPreview();
@@ -424,7 +488,7 @@
         discover(st.p + 1);
       }
       /* tessere coperte accanto alla fusione: diventano trasparenti */
-      sim.reveal.forEach(k => { if (S.tile[k] === T_COVER) { S.tile[k] = T_GLASS; renderCell(k, 'pop'); } });
+      sim.reveal.forEach(k => { if (S.tile[k] === T_COVER) { S.tile[k] = T_GLASS; renderCell(k, 'pop'); } });   /* coperte accanto alle liberate */
     }
     /* 3) caselle liberate: la ricarica si accorcia, con le scintille verso la carica */
     if (freedTiles.length) {
@@ -432,30 +496,27 @@
       await Promise.all(freedTiles.map((j, k) => { const old = rateOf(S); S.unlocked++; const nw = rateOf(S); return sleep(k * 160).then(() => unlockFx(j, old, nw)); }));
       save();
     }
-    S.trash = null; renderTrash();
-    save(); renderTop(); busy = false;
+    renderTrash();
+    save(); renderTop(); renderGoal(); busy = false;
+    if (!checkLevel()) flushSpawns();
     return s0;
   }
   function toBag(src, si, k) {
+    if (S.bag[k] === undefined) return false;
     if (S.bag[k] !== EMPTY) { toast('Questo posto dello zaino è occupato'); return false; }
     const p = src === 'board' ? S.grid[si] : S.bag[si];
     if (src === 'board') { S.grid[si] = EMPTY; renderCell(si); } else S.bag[si] = EMPTY;
-    S.bag[k] = p; S.trash = null; save(); renderBag(); renderTrash(); return true;
+    S.bag[k] = p; save(); renderBag(); renderTrash(); return true;
   }
+  const trashWait = () => Math.max(0, TRASH_EVERY - (now() - (S.trashAt || 0)) / 1000);
   function toTrash(src, si) {
+    const w = trashWait();
+    if (w > 0) { shake($('trash')); toast(`Il cestino si riapre tra ${mmss(w)}`); return false; }
     const p = src === 'board' ? S.grid[si] : S.bag[si];
     if (src === 'board') { S.grid[si] = EMPTY; renderCell(si); } else { S.bag[si] = EMPTY; renderBag(); }
-    const gain = gradeOf(p); S.coins += gain; S.trash = { p, src, si, gain };
-    const t = center($('trash')); sparks(t.x, t.y, 6, 30); toast(`${nameOf(p)} nel cestino: +${gain} 🪙`);
+    const gain = gradeOf(p); S.coins += gain; S.trashAt = now();
+    const t = center($('trash')); sparks(t.x, t.y, 6, 30); toast(`${nameOf(p)} buttato: +${gain} 🪙. Il prossimo tra un'ora`);
     save(); renderTop(); renderTrash(); return true;
-  }
-  function undoTrash() {
-    const x = S.trash; if (!x || busy) return false;
-    let dst = -1;
-    if (x.src === 'bag' && S.bag[x.si] === EMPTY) { S.bag[x.si] = x.p; renderBag(); dst = 'bag'; }
-    else if (x.src === 'board' && S.grid[x.si] === EMPTY && S.tile[x.si] === T_NONE) { S.grid[x.si] = x.p; renderCell(x.si, 'drop'); dst = x.si; }
-    else { const i = nearestFree(); if (i < 0) { toast('Non c\'è posto per riprenderlo'); return false; } S.grid[i] = x.p; renderCell(i, 'drop'); dst = i; }
-    S.coins = Math.max(0, S.coins - x.gain); S.trash = null; save(); renderTop(); renderTrash(); return true;
   }
   function buySlot() {
     const extra = S.bag.length - BAG_FREE, price = BAG_PRICES[extra]; if (price === undefined) return false;
@@ -544,9 +605,8 @@
   window.addEventListener('pointermove', onMove, { passive: false });
   window.addEventListener('pointerup', onUp);
   window.addEventListener('pointercancel', ev => { if (drag && drag.ghost) drag.ghost.remove(); drag = null; clearPreview(); });
-  $('gen').addEventListener('click', () => spawn());
-  $('undoTrash').addEventListener('click', () => undoTrash());
-  $('trash').addEventListener('click', () => toast('Trascina qui un pezzo per buttarlo (ti dà qualche moneta)'));
+  $('gen').addEventListener('pointerdown', ev => { ev.preventDefault(); spawn(); });
+  $('trash').addEventListener('click', () => { const w = trashWait(); toast(w > 0 ? `Il cestino si riapre tra ${mmss(w)}` : 'Trascina qui un oggetto per buttarlo (uno all\'ora, non si recupera)'); });
 
   /* ---------- schede ---------- */
   document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
@@ -578,28 +638,30 @@
       if (a === 'clear') for (let i = 0; i < SIZE; i++) { S.grid[i] = EMPTY; S.tile[i] = T_NONE; }
       if (a === 'erase') { brush = 'erase'; $('devSel').textContent = 'Gomma: tocca una casella'; }
       if (a === 'reset') { localStorage.removeItem(KEY); location.reload(); return; }
+      if (a === 'level') { levelUp(goalsOf(S), S.level >= LAST_LEVEL); return; }
       save(); renderAll();
     });
     boardEl.addEventListener('click', ev => {
       if (brush === null) return; const c = ev.target.closest('[data-cell]'); if (!c) return; const i = +c.dataset.cell;
       if (brush === 'erase') { S.grid[i] = EMPTY; S.tile[i] = T_NONE; } else { S.grid[i] = brush; discover(brush, true); }
-      save(); renderCell(i, 'pop');
+      save(); renderCell(i, 'pop'); renderGoal(); checkLevel();
     });
   }
 
   /* ---------- avvio ---------- */
   S = load() || newGame(); save(); renderAll();
-  setInterval(renderTop, 1000);
+  setInterval(() => { renderTop(); renderTrash(); }, 1000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) renderTop(); });
 
   /* ---------- aggancio per i test automatici (?debug=1) ---------- */
   if (params.has('debug')) window.__v2 = {
     S: () => S, busy: () => busy, party: () => partyOn,
     logic: { simulate, bfs, makeOf, usedOf, nb, plan, codeOf, keyOf },
-    act: { spawn, dropOn: (src, si, tg) => dropOn(src, si, tg), tap: tapCell, toBag, toTrash, undoTrash, buySlot, closeParty: () => { partyQ.length = 0; nextParty(); } },
+    level: { goals: () => goalsOf(S).map(keyOf), have: () => goalHave(S), hidden: (lv, carry) => hiddenFor(lv, carry || []), up: () => levelUp(goalsOf(S), S.level >= LAST_LEVEL), check: checkLevel, pending: () => pending },
+    act: { spawn, dropOn: (src, si, tg) => dropOn(src, si, tg), tap: tapCell, toBag, toTrash, trashWait, buySlot, closeParty: () => { partyQ.length = 0; nextParty(); } },
     time: { shift: ms => { shift += ms; renderTop(); }, rate: () => rateOf(S) },
     set: fn => { fn(S); save(); renderAll(); },
-    K: { N, SIZE, EMPTY, T_NONE, T_GLASS, T_COVER, COVERED, MAX_E, BASE_RATE, CUT, KEY }
+    K: { N, SIZE, EMPTY, T_NONE, T_GLASS, T_COVER, LOW, LAST_LEVEL, MAX_E, BASE_RATE, CUT, KEY, BAG_PRICES }
   };
 })();
 </script>
