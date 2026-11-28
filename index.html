@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="20261108071248">
+<meta name="app-version" content="20261128113425">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
@@ -91,7 +91,7 @@ body::before {
 .slot-tile { --cs: 46px; position: relative; width: var(--cs); height: var(--cs); border-radius: 30%; }
 .slot-tile.huge { --cs: 116px; }
 .slot-tile .pc { inset: 0; }
-.slot-then { font-size: .72rem; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
+.slot-then { font-size: .72rem; font-weight: 700; color: var(--ink-soft); white-space: nowrap; max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
 .slot-name { font-size: .78rem; font-weight: 700; max-width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.1; }
 .stash { display: grid; justify-items: center; gap: 4px; }
 .stash-slots { display: grid; gap: 5px; }
@@ -1371,7 +1371,9 @@ const ONESHOT = { 0: '↔️', 6: '♜', 7: '🏗️', 8: '🌀', 9: '✨', 10: 
     $('nextName').textContent = nameOf(S.cur);
     const q = S.queue || [];
     $('nextThen').hidden = !q.length;
-    $('nextThen').textContent = q.length ? 'poi ' + q.map(v => meta(v).e).join(' ') : '';
+    /* al massimo 3 pezzi in vista, poi "+N": una fila lunga non deve allargare la pagina */
+    $('nextThen').textContent = q.length ? 'poi ' + q.slice(0, 3).map(v => meta(v).e).join(' ') + (q.length > 3 ? ` +${q.length - 3}` : '') : '';
+    $('nextThen').title = q.length ? 'In fila: ' + q.map(v => meta(v).e).join(' ') : '';
     for (let i = 0; i < 3; i++) {
       const b = $('slot' + i);
       b.replaceChildren(); b.className = 'stash-slot';
