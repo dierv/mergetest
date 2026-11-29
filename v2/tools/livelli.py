@@ -9,17 +9,18 @@ Come va avanti il mondo (decisioni dell'utente del 29/11 sera, tardi):
   dopo, quelli nel cespuglio si perdono. L'obiettivo si fa con l'ultimo pezzo nascosto (G − 1, nella casella più lontana dalla cesta).
 - Giardino: 8 zone in ordine, 3 missioni per zona (3 pezzi del gradino G−2, 2 del G−1, 1 del G, con G = 4 + zona), consegnate
   quando il giocatore vuole. Dopo l'ultimo tabellone si continua su quello fino a finire il giardino.
-- Cespuglio dal 50% al 75% del tabellone, con anche i semi sotto.
+- Cespuglio dal 50% al 75% del tabellone, con anche i semi sotto. Niente compostiera: il tabellone non si deve mai riempire
+  (world() lo controlla: compost = volte in cui il giocatore sarebbe rimasto senza caselle libere e senza fusioni).
 Giocatore tipo: consegna appena può; libera le caselle del cespuglio quando ha il pezzo uguale; fonde le coppie dal gradino più basso
 senza toccare i pezzi che servono alle missioni della zona; altrimenti tocca la cesta (un seme nella casella libera più vicina)."""
 import math
 
 N, ROWS = 5, 6                                             # tabellone 5 colonne × 6 righe; casella i = riga × N + colonna
-SIZE = N * ROWS; BIN = SIZE - 1
+SIZE = N * ROWS                                            # niente più compostiera (29/11 tardi): tutte le 30 caselle sono di gioco
 GEN = (ROWS + .3, (N - 1) / 2)
-NONE, GLASS, COVER, TBIN = 0, 1, 2, 3                      # TBIN: la compostiera (non conta come casella libera)
+NONE, GLASS, COVER = 0, 1, 2
 dist = lambda i: math.hypot(i // N - GEN[0], i % N - GEN[1])
-ORDER = sorted([i for i in range(SIZE) if i != BIN], key=lambda i: (dist(i), i))   # dalla più vicina alla cesta
+ORDER = sorted(range(SIZE), key=lambda i: (dist(i), i))   # dalla più vicina alla cesta
 
 # Ricette dei tabelloni: (caselle del cespuglio, [(gradino, quanti), ...]); il gradino più alto (G−1) va nella casella più lontana.
 RICETTE = [
@@ -62,7 +63,7 @@ def build(hidden, carry):
     """hidden: gradini nascosti (in ordine crescente dalla casella coperta più vicina alla più lontana); carry: gradini dei pezzi avanzati."""
     hidden = sorted(hidden)
     covered = ORDER[len(ORDER) - len(hidden):]
-    g = [0] * SIZE; t = [NONE] * SIZE; t[BIN] = TBIN
+    g = [0] * SIZE; t = [NONE] * SIZE
     for i, gr in zip(covered, hidden):
         g[i] = gr; t[i] = COVER
     frontier(t)
@@ -134,9 +135,8 @@ class World:
                 if g[l[1]] == G and not self.how: self.how = 'coppia'
                 continue
             empty = [i for i in ORDER if t[i] == NONE and g[i] == 0]                       # 4) cesta
-            if not empty:
-                spare = [i for i in free if cnt[g[i]] > need.get(g[i], 0)]
-                g[min(spare or free, key=lambda i: g[i])] = 0; self.compost += 1; continue
+            if not empty:                                  # tabellone pieno e niente da fondere: bloccato (non deve succedere)
+                self.compost += 1; return None
             g[empty[0]] = 1; self.taps += 1
             if self.taps - t0 > cap:
                 return None

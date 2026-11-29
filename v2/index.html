@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261129-2009">
+<meta name="app-version" content="20261129-2024">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -118,12 +118,6 @@
   #toast.on { opacity: 1; }
   /* in basso: cestino, cesta, annulla */
   .bottom { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-top: 2px; }
-  /* compostiera: la casella in basso a destra del tabellone (29/11, idea dell'utente: "sacrificare la tessera in basso a destra") */
-  .cell.bin { background: radial-gradient(circle at 50% 60%, rgba(120,80,30,.22), rgba(120,80,30,.08) 70%); border-radius: 8px; }
-  .cell.bin img.binImg { position: absolute; inset: 4%; width: 92%; height: 92%; pointer-events: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
-  .cell.bin.aim { box-shadow: inset 0 0 0 3px #5f9d3c, 0 0 0 2px #fff; }
-  .binN { position: absolute; left: 50%; top: -12px; transform: translateX(-50%); z-index: 6; background: #fff; border-radius: 999px; padding: 0 6px; font-size: 13px; font-weight: 900;
-    color: #2e7d1f; box-shadow: 0 1px 4px rgba(0,0,0,.25); white-space: nowrap; pointer-events: none; }
   #gen { position: relative; width: 108px; height: 108px; border: 0; background: none; padding: 0; touch-action: manipulation; }
   #gen img { width: 100%; height: 100%; display: block; pointer-events: none; transition: transform .1s; }
   #gen:active img { transform: scale(.94); }
@@ -290,7 +284,6 @@
     <p><b>Il giardino delle stelle</b>: 8 zone, una dopo l'altra, con 3 missioni ciascuna, sotto la barra in alto. Per esempio all'ingresso «Pulire il vialetto» chiede 3 Piantine, «Fiori al cancelletto» 2 Fiori e «L'aiuola dell'ingresso» 1 Pianta fiorita. Le fai quando vuoi: i tabelloni vanno avanti da soli. Sul tabellone i pezzi che servono alle missioni sono riquadrati (in verde quando la missione è pronta); quando ci sono tutti compare «Fai!»: toccala e i pezzi vanno al giardino. Ogni missione vale 100 punti e 10 monete per gradino dei suoi pezzi; ogni fusione 10 punti per gradino del pezzo nuovo. Fatte tutte le missioni, il mondo 1 è completato.</p>
     <p><b>Cariche</b>: si parte con 100 ⚡ e con il tempo si ricaricano fino a 200. A ogni tabellone nuovo 1 ogni 4 minuti; più apri il cespuglio, più la ricarica si accorcia, fino a 1 ogni 2 minuti e mezzo. Le cariche si comprano solo quando ne hai meno di 200 e arrivano intere.</p>
     <p><b>Poteri</b>: la Cesoia si apre quando crei il Cespuglietto fiorito e divide un pezzo in 2 del gradino sotto; la Calamita si apre quando crei l'Alberello in fiore e avvicina tutti i pezzi uguali a quello che tocchi. Quando si apre un potere ricevi 3 usi; a ogni tabellone nuovo +1 uso di ogni potere aperto.</p>
-    <p><b>Compostiera</b> (la casella in basso a destra): trascinaci un oggetto che non ti serve: sparisce e ti rende metà dei semi che è costato in cariche, al massimo 20 (i semi niente).</p>
     <p><a href="icone.html">Tutte le icone del mondo 1</a></p>
     <p><button class="btn red" id="reset">Ricomincia da capo</button></p>
     <footer id="ver"></footer>
@@ -311,7 +304,7 @@
   <div class="pal" id="pal"></div><div id="devSel">Tocca un pezzo qui sopra, poi una casella.</div>
   <button data-dev="level">Pezzi delle missioni</button><button data-dev="reset">Resetta tutto</button>
 </div>
-<script src="art/mondo1.js?v=20261129-2009"></script>
+<script src="art/mondo1.js?v=20261129-2024"></script>
 <script>
 (function () {
   'use strict';
@@ -325,8 +318,7 @@
   /* Tabellone 5 colonne × 6 righe (29/11 sera, proposta dell'utente: "possiamo fare un tabellone più piccolo? tipo 5 colonne e 6 righe").
      N = colonne (passo di una riga), ROWS = righe; casella i = riga × N + colonna. */
   const N = 5, ROWS = 6, SIZE = N * ROWS, EMPTY = -1;
-  const T_NONE = 0, T_GLASS = 1, T_COVER = 2, T_BIN = 3;
-  const BIN = SIZE - 1;                    /* la casella in basso a destra è la compostiera: mai pezzi né cespuglio */
+  const T_NONE = 0, T_GLASS = 1, T_COVER = 2, T_BIN = 3;   /* T_BIN: la compostiera di prima, tolta (solo per i salvataggi vecchi) */
   const isRock = t => t === T_COVER || t === T_GLASS;
   const COVER = 22;                        /* al massimo il 75% del tabellone sotto il cespuglio (ultimo tabellone) */
   /* Mondo a tabelloni (29/11 sera, decisione dell'utente: "come Merge Smith… ogni tabellone 1 sola catena, primo mondo piante, partendo
@@ -340,9 +332,8 @@
      Il mondo intero (tabelloni + giardino) sono ~3.200 tocchi: una visita al giorno ~16 giorni, due ~8. */
   const MAX_E = 200, START_E = 100, BASE_RATE = 240, MIN_RATE = 150;
   const GEN_AT = { r: ROWS + .3, c: (N - 1) / 2 };   /* la cesta sta sotto il tabellone, al centro */
-  /* Compostiera: un oggetto buttato non si recupera e rende metà dei semi che è costato (2^(gradino−1) / 2, per difetto: i semi niente),
-     al massimo 20. */
-  const COMPOST_MAX = 20;
+  /* Niente compostiera (29/11 tardi, l'utente: "se non serve buttare per fare spazio, elimina la funzione del buttare e la rispettiva icona"):
+     col giocatore tipo il tabellone non si riempie mai (lo controlla il simulatore). */
   const KEY = 'semeV2.save';
 
   /* ---------- pezzi: codice = catena × 12 + (gradino − 1) ---------- */
@@ -446,7 +437,7 @@
     return best;
   }
   const distGen = i => Math.hypot(Math.floor(i / N) - GEN_AT.r, (i % N) - GEN_AT.c);
-  const ORDER = [...Array(SIZE).keys()].filter(i => i !== BIN).sort((a, b) => distGen(a) - distGen(b) || a - b);   /* dalla più vicina alla cesta */
+  const ORDER = [...Array(SIZE).keys()].sort((a, b) => distGen(a) - distGen(b) || a - b);   /* dalla più vicina alla cesta */
   const VAL = g => Math.pow(2, g - 1);                                   /* semi che servono per un pezzo del gradino g (fusione a 2) */
   /* Tabellone del livello L: cespuglio sulle caselle più lontane dalla cesta, con sotto i gradini della ricetta dal più vicino al più
      lontano (in fondo obiettivo − 1, per fare l'obiettivo); i pezzi liberi del livello prima (carry) nelle caselle libere più vicine
@@ -454,7 +445,7 @@
   function buildLevel(st, L, carry) {
     const R = LEVELS[L - 1], hidden = [];
     R.hidden.forEach(([g, n]) => { for (let k = 0; k < n; k++) hidden.push(g); }); hidden.sort((a, b) => a - b);
-    st.grid = Array(SIZE).fill(EMPTY); st.tile = Array(SIZE).fill(T_NONE); st.tile[BIN] = T_BIN;
+    st.grid = Array(SIZE).fill(EMPTY); st.tile = Array(SIZE).fill(T_NONE);
     const covered = ORDER.slice(ORDER.length - hidden.length);
     covered.forEach((i, k) => { st.tile[i] = T_COVER; st.grid[i] = SEED + hidden[k] - 1; });
     frontier(st.tile);
@@ -497,7 +488,7 @@
       if (s && s.v === 6 && s.grid && s.grid.length === SIZE) {
         s.powers = { shears: (s.powers || {}).shears || 0, magnet: (s.powers || {}).magnet || 0 };
         s.garden = s.garden || {}; s.bag = []; s.score = s.score || 0; s.gems = s.gems || 0;
-        if (s.tile[BIN] !== T_BIN) { const p = s.grid[BIN]; s.grid[BIN] = EMPTY; s.tile[BIN] = T_BIN; if (p !== EMPTY) { const i = nearestFreeIn(s); if (i >= 0) s.grid[i] = p; } }
+        s.tile = s.tile.map(t => t === T_BIN ? T_NONE : t);          /* la compostiera di prima diventa una casella come le altre */
         return s;
       }
       if (s && s.v >= 3 && s.v <= 5) {      /* mondo di prima (3 catene, livelli o zone): si riparte dal livello 1 del mondo nuovo, con monete, gemme, cariche, collezione, punti e poteri */
@@ -541,8 +532,7 @@
 
   function renderCell(i, fx, hidden) {
     const c = cells[i], p = S.grid[i], t = S.tile[i];
-    c.innerHTML = ''; c.classList.toggle('bin', t === T_BIN);
-    if (t === T_BIN) { const im = new Image(); im.className = 'binImg'; im.src = UI('compostiera'); im.alt = 'Compostiera'; c.appendChild(im); }
+    c.innerHTML = '';
     if (p !== EMPTY && t !== T_COVER) { const im = new Image(); im.className = 'pc' + (fx ? ' ' + fx : ''); im.src = urlOf(p); im.alt = nameOf(p); im.dataset.piece = keyOf(p); if (hidden) im.style.opacity = 0; c.appendChild(im); }
     scheduleCrust();
   }
@@ -642,7 +632,7 @@
         if (tileAt(i) !== T_COVER) continue; const r = Math.floor(i / N), c = i % N;
         [[r - 1, c, 0, c * 100 + 50, r * 100, 1000 + r * N + c], [r, c + 1, Math.PI / 2, (c + 1) * 100, r * 100 + 50, 2000 + r * (N + 1) + c + 1],
          [r + 1, c, Math.PI, c * 100 + 50, (r + 1) * 100, 1000 + (r + 1) * N + c], [r, c - 1, -Math.PI / 2, c * 100, r * 100 + 50, 2000 + r * (N + 1) + c]]
-          .forEach(([nr, nc, ang, mx, my, key]) => { if (nr >= 0 && nc >= 0 && nr < ROWS && nc < N && tileAt(nr * N + nc) !== T_COVER && tileAt(nr * N + nc) !== T_BIN) sides.push([mx, my, ang, key]); });
+          .forEach(([nr, nc, ang, mx, my, key]) => { if (nr >= 0 && nc >= 0 && nr < ROWS && nc < N && tileAt(nr * N + nc) !== T_COVER) sides.push([mx, my, ang, key]); });
       }
       const draw = sh => sides.forEach(([mx, my, ang, key]) => {
         const cp = clumpCanvas(1 + Math.floor(hsh(key, 9) * C.clumps), sh); if (!cp) return;
@@ -701,6 +691,14 @@
   /* Il cespuglio si rompe (29/11, idea dell'utente): la casella fruscia, il cespuglio rado e i rametti si allargano e svaniscono,
      le foglie volano su e cadono ondeggiando (~2 s); 3 foglioline restano sul pezzo liberato (o su quello nato dalla fusione)
      per quasi un secondo e poi scivolano via. */
+  /* foglie già decodificate una volta sola: a ogni rottura se ne usa una copia (niente decodifica mentre si gioca) */
+  const fragCache = {};
+  function fragPic(C, k) {
+    const u = C.frag(k + 1); let base = fragCache[u];
+    if (!base) { base = fragCache[u] = new Image(); base.src = u; if (base.decode) base.decode().catch(() => {}); }
+    return base.cloneNode();
+  }
+  if (ART.crust && ART.crust.frag) for (let k = 0; k < ART.crust.frags; k++) fragPic(ART.crust, k);
   function bushBreak(i, t, land, landDelay, k) {
     const { C, R, u, r, c, x, y, op, crack, rnd } = k;
     const box = document.createElement('div'); box.className = 'shatter'; box.dataset.fx = 'rottura';
@@ -711,13 +709,13 @@
       { transform: 'rotate(-2deg) scale(1.1)', opacity: .9, offset: .4 }, { transform: 'scale(1.3)', opacity: 0 }], { duration: 700, easing: 'ease-out', fill: 'forwards' });
     document.body.appendChild(box); setTimeout(() => box.remove(), 760);
     const leaf = (fx, sz, lx, ly, frames, dur, delay) => {
-      const im = new Image(); im.src = C.frag(1 + Math.floor(Math.random() * C.frags)); im.className = 'frag'; im.dataset.fx = fx;
+      const im = fragPic(C, Math.floor(Math.random() * C.frags)); im.className = 'frag'; im.dataset.fx = fx;
       im.style.width = im.style.height = sz + 'px'; im.style.left = lx + 'px'; im.style.top = ly + 'px';
       document.body.appendChild(im);
       im.animate(frames, { duration: dur, delay, fill: 'both' }).onfinish = () => im.remove();
     };
     const tr = (dx, dy, rot, sc = 1) => `translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) rotate(${rot}deg) scale(${sc})`;
-    const cx = x + u / 2, cy = y + u / 2, n = t === T_GLASS ? 7 : 10;
+    const cx = x + u / 2, cy = y + u / 2, n = t === T_GLASS ? 5 : 7;     /* 29/11 tardi: meno foglie, il telefono resta libero per la cesta */
     for (let q = 0; q < n; q++) {                                    /* foglie che volano via */
       const a = rnd(-Math.PI * .92, -Math.PI * .08), d = u * rnd(.45, 1), dx = Math.cos(a) * d, dy = Math.sin(a) * d, r0 = rnd(-180, 180), sw = u * rnd(.15, .3) * (Math.random() < .5 ? -1 : 1);
       leaf('foglia', u * rnd(.32, .46), cx + rnd(-.25, .25) * u, cy + rnd(-.25, .25) * u, [
@@ -1124,11 +1122,12 @@
     tick(); const gen = $('gen');
     if (S.energy < 1) { shake(gen); toast(`Cariche finite: +1 tra ${mmss(rateOf(S) - (now() - S.eAt) / 1000)}`); return false; }
     const i = nearestFree();
-    if (i < 0) { shake(gen); toast('Tabellone pieno: fondi o metti un oggetto nella compostiera'); return false; }
+    if (i < 0) { shake(gen); toast('Tabellone pieno: fondi due pezzi uguali o fai una missione'); return false; }
     if (S.energy >= MAX_E) S.eAt = now();
     S.energy--; const p = SEED;                                    /* sempre il seme */
     S.grid[i] = p; discover(p, true); saveSoon();
     const a = center($('genImg')), b = center(cells[i]);           /* letture prima delle scritture: niente ricalcoli inutili */
+    a.y -= a.w * .22;                                               /* parte dalla bocca della cesta */
     renderCell(i, null, true); fly(p, cells[i].querySelector('img.pc'), a, b);
     if (!$('goal').querySelector('.li.got')) renderGoal();          /* il primo seme accende la barra (poi cambia solo con le fusioni) */
     $('genImg').animate([{ transform: 'scale(.92)' }, { transform: 'none' }], { duration: 110 });
@@ -1145,9 +1144,11 @@
     f.style.width = f.style.height = b.w + 'px'; f.style.left = (a.x - b.w / 2) + 'px'; f.style.top = (a.y - b.w / 2) + 'px';
     document.body.appendChild(f);
     const dx = b.x - a.x, dy = b.y - a.y;
-    const s0 = kind === 'hop' ? .95 : .55, up = kind === 'hop' ? Math.min(44, 14 + Math.hypot(dx, dy) * .25) : 44;
-    f.animate([{ transform: `translate(0,0) scale(${s0})` }, { transform: `translate(${dx * .5}px,${dy * .5 - up}px) scale(1.12)`, offset: .5 }, { transform: `translate(${dx}px,${dy}px) scale(1)` }],
-      { duration: kind === 'hop' ? 260 : 200, easing: 'cubic-bezier(.3,.6,.5,1)' }).onfinish = () => {
+    /* dalla cesta (29/11 tardi, "mi ha ritolto l'animazione dell'oggetto che esce dal cesto": col tabellone 5×6 la prima casella è
+       subito sopra la cesta e il volo quasi non si vedeva): il pezzo salta fuori dalla cesta con un arco alto e poi scende nella casella */
+    const dist = Math.hypot(dx, dy), s0 = kind === 'hop' ? .95 : .45, up = kind === 'hop' ? Math.min(44, 14 + dist * .25) : Math.max(44, 90 - dist * .15);
+    f.animate([{ transform: `translate(0,0) scale(${s0})` }, { transform: `translate(${dx * .45}px,${dy * .45 - up}px) scale(1.15)`, offset: .5 }, { transform: `translate(${dx}px,${dy}px) scale(1)` }],
+      { duration: kind === 'hop' ? 260 : 230, easing: 'cubic-bezier(.3,.6,.5,1)' }).onfinish = () => {
       f.remove();
       if (im && im.isConnected) { im.style.opacity = ''; im.animate([{ transform: 'scale(1.15,.87)' }, { transform: 'none' }], { duration: 110 }); }
     };
@@ -1195,26 +1196,15 @@
     /* 3) caselle liberate: la ricarica si accorcia, con le scintille verso la carica */
     if (freedTiles.length) {
       tick();
-      await Promise.all(freedTiles.map((j, k) => { const old = rateOf(S); S.unlocked++; const nw = rateOf(S); return sleep(k * 160).then(() => unlockFx(j, old, nw)); }));
+      freedTiles.forEach((j, k) => { const old = rateOf(S); S.unlocked++; const nw = rateOf(S); sleep(k * 160).then(() => unlockFx(j, old, nw)); });   /* effetto senza aspettarlo: si gioca subito */
       save();
     }
     save(); renderTop(); renderGoal(); busy = false;
     checkGoal();
     return s0;
   }
-  const compostOf = p => p === EMPTY ? 0 : Math.min(COMPOST_MAX, Math.floor(VAL(gradeOf(p)) / 2));
-  function toTrash(src, si) {                                        /* compostiera: sempre aperta */
-    const p = src === 'board' ? S.grid[si] : S.bag[si]; if (p === EMPTY || p === undefined) return false;
-    if (src === 'board') { S.grid[si] = EMPTY; renderCell(si); } else S.bag[si] = EMPTY;
-    const n = compostOf(p), t = center(cells[BIN]), bi = cells[BIN].querySelector('img.binImg');
-    if (n) addGain('energy', n, t);
-    sparks(t.x, t.y, 8, 30); if (bi) bi.animate([{ transform: 'scale(1.15,.88)' }, { transform: 'none' }], { duration: 220 });
-    toast(n ? `${nameOf(p)} nella compostiera: +${n} ⚡` : `${nameOf(p)} nella compostiera (gli oggetti base non rendono cariche)`);
-    renderGoal(); save(); renderTop(); return true;
-  }
   function tapCell(i) {
     const t = S.tile[i], p = S.grid[i];
-    if (t === T_BIN) return toast(`Compostiera: trascina qui un oggetto che non ti serve. Sparisce e ti rende metà delle cariche che è costato (al massimo ${COMPOST_MAX}; gli oggetti base niente)`, 3200);
     if (t === T_COVER) return toast('Cespuglio fitto: libera la casella accanto e diventa rado');
     if (t === T_GLASS) return toast(`${nameOf(p)} nel cespuglio: lasciaci sopra un altro ${nameOf(p)} per liberarlo`);
     if (p === EMPTY) return;
@@ -1332,7 +1322,6 @@
   function clearPreview() {
     cells.forEach(c => c.classList.remove('hl', 'will-free', 'aim', 'bad', 'src', 'grab'));
     boardEl.querySelectorAll('.res').forEach(x => x.remove());
-    boardEl.querySelectorAll('.binN').forEach(x => x.remove());
   }
   /* casella sotto il dito: tutto il quadrato conta (anche le righe della griglia e il bordo del tabellone) */
   function cellAt(x, y, pad) {
@@ -1351,9 +1340,6 @@
     clearPreview(); if (!drag) return;
     if (drag.src === 'board') cells[drag.si].classList.add('src');
     if (!tg) return;
-    if (S.tile[tg.i] === T_BIN) {                                   /* sopra la compostiera: quante cariche rende */
-      cells[tg.i].classList.add('aim'); const n = compostOf(drag.p), b = document.createElement('span'); b.className = 'binN'; b.textContent = n ? `+${n} ⚡` : '+0'; cells[tg.i].appendChild(b); return;
-    }
     const pl = plan(S, drag.src, drag.si, tg.i);
     if (!pl) { if (!(drag.src === 'board' && drag.si === tg.i)) cells[tg.i].classList.add('bad'); return; }
     cells[tg.i].classList.add('aim');
@@ -1399,7 +1385,6 @@
   }
   async function dropOn(src, si, tg) {
     if (busy || !tg) return false;
-    if (tg.kind === 'cell' && S.tile[tg.i] === T_BIN) return toTrash(src, si);
     const pl = plan(S, src, si, tg.i);
     if (!pl) { const w = whyNot(S, src, si, tg.i); if (w) toast(w); return false; }
     await apply(pl); return true;
@@ -1445,7 +1430,7 @@
       if (a === 'c500') S.coins += 500;
       if (a === 't5') { shift += 5 * 60000; }
       if (a === 'unveil') for (let i = 0; i < SIZE; i++) if (S.tile[i] === T_COVER) S.tile[i] = T_GLASS;
-      if (a === 'clear') for (let i = 0; i < SIZE; i++) { S.grid[i] = EMPTY; S.tile[i] = i === BIN ? T_BIN : T_NONE; }
+      if (a === 'clear') for (let i = 0; i < SIZE; i++) { S.grid[i] = EMPTY; S.tile[i] = T_NONE; }
       if (a === 'erase') { brush = 'erase'; $('devSel').textContent = 'Gomma: tocca una casella'; }
       if (a === 'reset') { wipe(); return; }
       if (a === 'level') { const A = gArea(); if (!A || busy) return;      /* i pezzi che mancano alle missioni della zona */
@@ -1455,7 +1440,7 @@
     });
     boardEl.addEventListener('click', ev => {
       if (brush === null) return; const i = cellAt(ev.clientX, ev.clientY); if (i < 0) return;
-      if (brush === 'erase') { S.grid[i] = EMPTY; if (i !== BIN) S.tile[i] = T_NONE; } else if (i === BIN) return; else { S.grid[i] = brush; discover(brush, true); }
+      if (brush === 'erase') { S.grid[i] = EMPTY; S.tile[i] = T_NONE; } else { S.grid[i] = brush; discover(brush, true); }
       save(); renderCell(i, 'pop'); renderGoal(); checkGoal();
     });
   }
@@ -1479,11 +1464,11 @@
     cellAt: (x, y) => cellAt(x, y, 6),
     power: { pick: pickPower, use: usePower, mode: () => pmode, list: POWERS.map(w => w.id) },
     shop: { item: buyItem, power: buyPower, free: SHOP_FREE },
-    act: { spawn, dropOn: (src, si, tg) => dropOn(src, si, tg), tap: tapCell, toTrash, compostOf, closeParty: () => { partyQ.length = 0; nextParty(); } },
+    act: { spawn, dropOn: (src, si, tg) => dropOn(src, si, tg), tap: tapCell, closeParty: () => { partyQ.length = 0; nextParty(); } },
     time: { shift: ms => { shift += ms; renderTop(); }, rate: () => rateOf(S) },
     set: fn => { fn(S); save(); renderAll(); },
     fx: { crustBreak: (i, t) => crustBreak(i, t) },
-    K: { N, ROWS, SIZE, EMPTY, T_NONE, T_GLASS, T_COVER, T_BIN, BIN, COVER, MAX_E, START_E, BASE_RATE, MIN_RATE, KEY, COMPOST_MAX, NLEV, SEED, NSPOT }
+    K: { N, ROWS, SIZE, EMPTY, T_NONE, T_GLASS, T_COVER, COVER, MAX_E, START_E, BASE_RATE, MIN_RATE, KEY, NLEV, SEED, NSPOT }
   };
 })();
 </script>
