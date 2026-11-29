@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261129-1554">
+<meta name="app-version" content="20261129-1604">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -196,6 +196,8 @@
   .scene .need.ready img { opacity: 1; }
   @keyframes needGo { 50% { transform: translate(-50%, -112%) scale(1.12); } }
   .scene .hit { position: absolute; z-index: 1; border: 0; padding: 0; background: none; border-radius: 50%; transform: translate(-50%, -50%); cursor: pointer; }
+  /* iPhone con iOS vecchio (senza aspect-ratio): l'altezza la dà un riempitivo */
+  @supports not (aspect-ratio: 1 / 1) { .scene::before, .fog::before { content: ''; display: block; padding-top: var(--ar); } .fog { --ar: 62.5%; } }
   /* nebbia sopra la zona di adesso: la zona dopo si intravede */
   .fog { position: relative; width: 100%; aspect-ratio: 1024 / 640; background: #dfe8d6 center bottom / 100% auto no-repeat; overflow: hidden; }
   .fog::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, #5c8a3a 0%, rgba(232,238,226,.97) 22%, rgba(232,238,226,.9) 55%, rgba(232,238,226,.55) 100%); }
@@ -286,7 +288,7 @@
   <div class="pal" id="pal"></div><div id="devSel">Tocca un pezzo qui sopra, poi una casella.</div>
   <button data-dev="level">Finisci zona</button><button data-dev="reset">Resetta tutto</button>
 </div>
-<script src="art/mondo1.js?v=20261129-1554"></script>
+<script src="art/mondo1.js?v=20261129-1604"></script>
 <script>
 (function () {
   'use strict';
@@ -513,7 +515,7 @@
   }
   function newGame() {
     const t = now();
-    const st = { v: 5, world: 1, zone: 1, tasks: {}, gifts: [], done: false, score: 0, powers: { shears: 0, transform: 0, magnet: 0 }, gems: 0, grid: [], tile: [],
+    const st = { v: 5, zfix: 1, world: 1, zone: 1, tasks: {}, gifts: [], done: false, score: 0, powers: { shears: 0, transform: 0, magnet: 0 }, gems: 0, grid: [], tile: [],
       energy: START_E, eAt: t, coins: 0, unlocked: 0, found: {}, bag: [], created: t, updated: t };
     buildWorld(st);
     return st;
@@ -534,13 +536,12 @@
     for (let r = 0; r < 101; r++) { const got = [0, 0, 0]; let t = 0; while (got[0] < xs[0] || got[1] < xs[1] || got[2] < xs[2]) { got[Math.floor(rnd() * 3)]++; t++; } out.push(t); }
     return out.sort((x, y) => x - y)[50];
   }
-  const ZONES_AT = Date.UTC(2026, 10, 29, 15, 44);                 /* uscita della prima versione a zone */
   function load() {
     try {
       const s = JSON.parse(localStorage.getItem(KEY));
       if (s && (s.v === 3 || s.v === 4) && s.grid && s.grid.length === SIZE) {   /* livelli → zone (29/11 sera): si riparte dalla zona 1, l'ingresso (richiesta dell'utente) */
         const pw = s.powers || {};
-        const n = { v: 5, world: 1, zone: 1, tasks: {}, done: false, score: Object.values(s.scores || {}).reduce((a, b) => a + b, 0),
+        const n = { v: 5, zfix: 1, world: 1, zone: 1, tasks: {}, done: false, score: Object.values(s.scores || {}).reduce((a, b) => a + b, 0),
           powers: { shears: pw.shears || 0, transform: (pw.transform || 0) + (pw.joker || 0), magnet: pw.magnet || 0 }, gems: s.gems || 0, grid: [], tile: [],
           energy: s.energy, eAt: s.eAt, coins: s.coins || 0, unlocked: 0, found: s.found || {}, bag: [], created: s.created || now(), updated: s.updated || now() };
         buildWorld(n); return n;
@@ -548,14 +549,9 @@
       if (s && s.v === 5 && s.grid && s.grid.length === SIZE) {
         s.powers = Object.assign({ shears: 0, transform: 0, magnet: 0 }, s.powers || {}); delete s.powers.rake;
         s.tasks = s.tasks || {}; s.gifts = s.gifts || []; s.bag = []; s.score = s.score || 0; s.gems = s.gems || 0;
-        /* la prima versione a zone (29/11, 15:44 UTC) dava per fatte le zone dei livelli già passati: quei compiti si tolgono e si riparte dall'ingresso;
-           i compiti fatti davvero dopo restano */
-        if (Object.values(s.tasks).some(t => t < ZONES_AT)) {
-          Object.keys(s.tasks).forEach(k => { if (s.tasks[k] < ZONES_AT) delete s.tasks[k]; });
-          const zd = z => [0, 1, 2].every(c => s.tasks[taskKey(z, c)]);
-          let z = 1; while (z <= ZONES && zd(z)) z++;
-          s.done = z > ZONES; s.zone = Math.min(z, ZONES); s.gifts = [];
-        }
+        /* le prime versioni a zone (29/11, 15:44 e 15:54 UTC) davano per fatte le zone dei livelli già passati: una volta sola si azzerano
+           i compiti e si riparte dall'ingresso (monete, cariche, poteri, collezione, punti e tabellone restano) */
+        if (!s.zfix) { s.tasks = {}; s.zone = 1; s.done = false; s.gifts = []; s.zfix = 1; }
         if (s.tile[BIN] !== T_BIN) { const p = s.grid[BIN]; s.grid[BIN] = EMPTY; s.tile[BIN] = T_BIN; if (p !== EMPTY) { const i = nearestFreeIn(s); if (i >= 0) s.grid[i] = p; } }
         return s;
       }
@@ -563,7 +559,9 @@
     return null;
   }
   let saveT = 0;
-  function save() { clearTimeout(saveT); saveT = 0; S.updated = now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  let wiping = false;                                              /* "Ricomincia da capo": niente più salvataggi, nemmeno all'uscita */
+  function wipe() { wiping = true; clearTimeout(saveT); saveT = 0; try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); }
+  function save() { if (wiping) return; clearTimeout(saveT); saveT = 0; S.updated = now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function saveSoon() { if (!saveT) saveT = setTimeout(save, 400); }      /* tocchi rapidi: un salvataggio ogni 0,4 s */
 
   /* cariche: crescono anche ad app chiusa, calcolate dall'ora salvata */
@@ -876,7 +874,7 @@
       return `<button class="need${taskReady(c) ? ' ready' : ''}" data-task="${c}" style="left:${xy[0]};top:${xy[1]}" title="${ART.zones[z - 1].tasks[c].t}"><img src="${urlOf(p)}" alt="${nameOf(p)}"></button>`; };
     let h;
     if (sc) {
-      h = `<div class="scene" data-zone="${z}" style="aspect-ratio:${sc.w} / ${sc.h}">`;
+      h = `<div class="scene" data-zone="${z}" style="aspect-ratio:${sc.w} / ${sc.h};--ar:${(sc.h / sc.w * 100).toFixed(3)}%">`;
       if (zd) h += `<img class="sc" src="${sc.dopo}" alt="">`;
       else {
         h += `<img class="sc" src="${sc.prima}" alt="">`;
@@ -886,7 +884,7 @@
       if (cur) todo.forEach(c => { const [x, y, rx, ry] = sc.spots[c];
         h += `<button class="hit" data-task="${c}" aria-label="${ART.zones[z - 1].tasks[c].t}" style="left:${pc(x, sc.w)};top:${pc(y, sc.h)};width:${pc(rx * 1.3, sc.w)};height:${pc(ry * 1.3, sc.h)}"></button>` + need(c); });
     } else {
-      h = `<div class="scene ph" data-zone="${z}" style="aspect-ratio:1 / 1"><span class="ttl">Zona ${z} · ${ART.zones[z - 1].name}<small>disegno in arrivo</small></span>`;
+      h = `<div class="scene ph" data-zone="${z}" style="aspect-ratio:1 / 1;--ar:100%"><span class="ttl">Zona ${z} · ${ART.zones[z - 1].name}<small>disegno in arrivo</small></span>`;
       [0, 1, 2].forEach(c => { const [x, y] = PH.spots[c], d = taskDone(z, c);
         h += d ? `<img class="obj${fresh === taskKey(z, c) ? ' new' : ''}" data-fresh="${fresh === taskKey(z, c) ? c : ''}" src="${urlOf(taskPiece(z, c))}" alt="" style="left:${x}%;top:${y}%">` : `<span class="hole" style="left:${x}%;top:${y}%"></span>`;
         if (cur && !d) h += need(c); });
@@ -1398,7 +1396,7 @@
   let resetArm = 0;
   $('reset').addEventListener('click', () => {
     if (now() - resetArm > 3000) { resetArm = now(); $('reset').textContent = 'Tocca di nuovo per confermare'; setTimeout(() => { $('reset').textContent = 'Ricomincia da capo'; }, 3000); return; }
-    localStorage.removeItem(KEY); location.reload();
+    wipe();
   });
   const v = document.querySelector('meta[name="app-version"]').content;
   $('ver').textContent = `Versione del ${v.slice(6, 8)}/${v.slice(4, 6)}/${v.slice(0, 4)}, ${v.slice(9, 11)}:${v.slice(11, 13)} UTC`;
@@ -1418,7 +1416,7 @@
       if (a === 'unveil') for (let i = 0; i < SIZE; i++) if (S.tile[i] === T_COVER) S.tile[i] = T_GLASS;
       if (a === 'clear') for (let i = 0; i < SIZE; i++) { S.grid[i] = EMPTY; S.tile[i] = T_NONE; }
       if (a === 'erase') { brush = 'erase'; $('devSel').textContent = 'Gomma: tocca una casella'; }
-      if (a === 'reset') { localStorage.removeItem(KEY); location.reload(); return; }
+      if (a === 'reset') { wipe(); return; }
       if (a === 'level') { if (!S.done) { [0, 1, 2].forEach(c => { S.tasks[taskKey(S.zone, c)] = now(); }); zoneComplete(S.zone); } return; }
       save(); renderAll();
     });

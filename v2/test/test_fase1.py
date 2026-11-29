@@ -641,12 +641,18 @@ with sync_playwright() as pw:
     check(s['v'] == 5 and s['zone'] == 1 and s['tasks'] == {} and not s['done'] and s['powers'] == {'shears': 1, 'transform': 1, 'magnet': 0}
           and s['coins'] == 77 and s['energy'] == 150 and s['score'] == 350 and sum(1 for x in s['tile'] if x in (1, 2)) == 51,
           f"salvataggio dei livelli (livello 3): si riparte dall'ingresso (zona 1), con monete, cariche e poteri (Rastrello tolto, Jolly → Trasfigurazione) e il tabellone del mondo ({s['zone']}, {s['powers']})")
-    pg.evaluate("""() => { const s = JSON.parse(localStorage.getItem('semeV2.save')), old = Date.UTC(2026, 10, 29, 14, 0), nw = Date.UTC(2026, 10, 29, 16, 0);
-      Object.assign(s, { zone: 2, done: false, tasks: {'1-0': old, '1-1': old, '1-2': old, '2-1': nw}, gifts: [] });
+    pg.evaluate("""() => { const s = JSON.parse(localStorage.getItem('semeV2.save')), t = Date.now() - 60000;
+      delete s.zfix; Object.assign(s, { zone: 2, done: false, tasks: {'1-0': t, '1-1': t, '1-2': t}, gifts: [] });
       localStorage.setItem('semeV2.save', JSON.stringify(s)); Storage.prototype.setItem = () => {}; }""")
     reload_game(pg); s = S(pg)
-    check(s['zone'] == 1 and sorted(s['tasks']) == ['2-1'] and not s['done'],
-          f"salvataggio della prima versione a zone con l'ingresso dato per fatto dai livelli: si riparte dall'ingresso, i compiti fatti davvero restano ({s['zone']}, {sorted(s['tasks'])})")
+    check(s['zone'] == 1 and s['tasks'] == {} and not s['done'] and s['zfix'] == 1 and s['coins'] == 77,
+          f"salvataggio delle prime versioni a zone (ingresso dato per fatto): si riparte dall'ingresso, una volta sola ({s['zone']}, {sorted(s['tasks'])})")
+    pg.evaluate("""() => { const s = JSON.parse(localStorage.getItem('semeV2.save')); s.tasks = {'1-0': Date.now()}; localStorage.setItem('semeV2.save', JSON.stringify(s)); Storage.prototype.setItem = () => {}; }""")
+    reload_game(pg); s = S(pg)
+    check(sorted(s['tasks']) == ['1-0'], 'dopo, i compiti fatti restano')
+    pg.evaluate("__v2.tab('info')"); pg.wait_for_timeout(100)
+    pg.locator('#reset').click(); pg.locator('#reset').click(); pg.wait_for_load_state('load'); pg.wait_for_timeout(600); s = S(pg)
+    check(s['zone'] == 1 and s['tasks'] == {} and s['coins'] == 0 and s['energy'] == 100, f"\"Ricomincia da capo\": partita nuova davvero (il salvataggio all'uscita non la riscrive) ({s['coins']}, {s['energy']})")
 
     # ---------- telefono ----------
     pg.goto(URL); pg.wait_for_load_state('networkidle'); pg.evaluate("__v2.tab('game')"); pg.wait_for_timeout(100)
