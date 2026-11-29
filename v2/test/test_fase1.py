@@ -638,9 +638,15 @@ with sync_playwright() as pw:
         powers: {rake: 2, shears: 1, joker: 1, transform: 0, magnet: 0}, gems: 3, coins: 77, energy: 150, eAt: Date.now(), found: s.found, grid: Array(64).fill(-1), tile: Array(64).fill(0), unlocked: 5, tiles0: 51 };
       localStorage.setItem('semeV2.save', JSON.stringify(old)); Storage.prototype.setItem = () => {}; }""")   # niente salvataggio all'uscita: deve restare quello dei livelli
     reload_game(pg); s = S(pg)
-    check(s['v'] == 5 and s['zone'] == 3 and sorted(s['tasks']) == ['1-0', '1-1', '1-2', '2-0', '2-1', '2-2'] and s['powers'] == {'shears': 1, 'transform': 1, 'magnet': 0}
+    check(s['v'] == 5 and s['zone'] == 1 and s['tasks'] == {} and not s['done'] and s['powers'] == {'shears': 1, 'transform': 1, 'magnet': 0}
           and s['coins'] == 77 and s['energy'] == 150 and s['score'] == 350 and sum(1 for x in s['tile'] if x in (1, 2)) == 51,
-          f"salvataggio dei livelli: si riparte dalla zona 3 con le zone 1–2 fatte, monete, cariche e poteri (Rastrello tolto, Jolly → Trasfigurazione) e il tabellone del mondo ({s['zone']}, {s['powers']})")
+          f"salvataggio dei livelli (livello 3): si riparte dall'ingresso (zona 1), con monete, cariche e poteri (Rastrello tolto, Jolly → Trasfigurazione) e il tabellone del mondo ({s['zone']}, {s['powers']})")
+    pg.evaluate("""() => { const s = JSON.parse(localStorage.getItem('semeV2.save')), old = Date.UTC(2026, 10, 29, 14, 0), nw = Date.UTC(2026, 10, 29, 16, 0);
+      Object.assign(s, { zone: 2, done: false, tasks: {'1-0': old, '1-1': old, '1-2': old, '2-1': nw}, gifts: [] });
+      localStorage.setItem('semeV2.save', JSON.stringify(s)); Storage.prototype.setItem = () => {}; }""")
+    reload_game(pg); s = S(pg)
+    check(s['zone'] == 1 and sorted(s['tasks']) == ['2-1'] and not s['done'],
+          f"salvataggio della prima versione a zone con l'ingresso dato per fatto dai livelli: si riparte dall'ingresso, i compiti fatti davvero restano ({s['zone']}, {sorted(s['tasks'])})")
 
     # ---------- telefono ----------
     pg.goto(URL); pg.wait_for_load_state('networkidle'); pg.evaluate("__v2.tab('game')"); pg.wait_for_timeout(100)

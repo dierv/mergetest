@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261129-1544">
+<meta name="app-version" content="20261129-1554">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -286,7 +286,7 @@
   <div class="pal" id="pal"></div><div id="devSel">Tocca un pezzo qui sopra, poi una casella.</div>
   <button data-dev="level">Finisci zona</button><button data-dev="reset">Resetta tutto</button>
 </div>
-<script src="art/mondo1.js?v=20261129-1544"></script>
+<script src="art/mondo1.js?v=20261129-1554"></script>
 <script>
 (function () {
   'use strict';
@@ -534,20 +534,28 @@
     for (let r = 0; r < 101; r++) { const got = [0, 0, 0]; let t = 0; while (got[0] < xs[0] || got[1] < xs[1] || got[2] < xs[2]) { got[Math.floor(rnd() * 3)]++; t++; } out.push(t); }
     return out.sort((x, y) => x - y)[50];
   }
+  const ZONES_AT = Date.UTC(2026, 10, 29, 15, 44);                 /* uscita della prima versione a zone */
   function load() {
     try {
       const s = JSON.parse(localStorage.getItem(KEY));
-      if (s && (s.v === 3 || s.v === 4) && s.grid && s.grid.length === SIZE) {   /* livelli → zone (29/11 sera): si riparte dalla zona del livello a cui eri */
-        const pw = s.powers || {}, done = !!s.done, z = Math.max(1, Math.min(ZONES, s.level || 1));
-        const n = { v: 5, world: 1, zone: z, tasks: {}, done, score: Object.values(s.scores || {}).reduce((a, b) => a + b, 0),
+      if (s && (s.v === 3 || s.v === 4) && s.grid && s.grid.length === SIZE) {   /* livelli → zone (29/11 sera): si riparte dalla zona 1, l'ingresso (richiesta dell'utente) */
+        const pw = s.powers || {};
+        const n = { v: 5, world: 1, zone: 1, tasks: {}, done: false, score: Object.values(s.scores || {}).reduce((a, b) => a + b, 0),
           powers: { shears: pw.shears || 0, transform: (pw.transform || 0) + (pw.joker || 0), magnet: pw.magnet || 0 }, gems: s.gems || 0, grid: [], tile: [],
           energy: s.energy, eAt: s.eAt, coins: s.coins || 0, unlocked: 0, found: s.found || {}, bag: [], created: s.created || now(), updated: s.updated || now() };
-        for (let k = 1; k < z || (done && k <= ZONES); k++) [0, 1, 2].forEach(c => { n.tasks[taskKey(k, c)] = n.updated; });
         buildWorld(n); return n;
       }
       if (s && s.v === 5 && s.grid && s.grid.length === SIZE) {
         s.powers = Object.assign({ shears: 0, transform: 0, magnet: 0 }, s.powers || {}); delete s.powers.rake;
         s.tasks = s.tasks || {}; s.gifts = s.gifts || []; s.bag = []; s.score = s.score || 0; s.gems = s.gems || 0;
+        /* la prima versione a zone (29/11, 15:44 UTC) dava per fatte le zone dei livelli già passati: quei compiti si tolgono e si riparte dall'ingresso;
+           i compiti fatti davvero dopo restano */
+        if (Object.values(s.tasks).some(t => t < ZONES_AT)) {
+          Object.keys(s.tasks).forEach(k => { if (s.tasks[k] < ZONES_AT) delete s.tasks[k]; });
+          const zd = z => [0, 1, 2].every(c => s.tasks[taskKey(z, c)]);
+          let z = 1; while (z <= ZONES && zd(z)) z++;
+          s.done = z > ZONES; s.zone = Math.min(z, ZONES); s.gifts = [];
+        }
         if (s.tile[BIN] !== T_BIN) { const p = s.grid[BIN]; s.grid[BIN] = EMPTY; s.tile[BIN] = T_BIN; if (p !== EMPTY) { const i = nearestFreeIn(s); if (i >= 0) s.grid[i] = p; } }
         return s;
       }

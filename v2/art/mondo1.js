@@ -69,7 +69,8 @@
   };
 
   /* Scene delle zone (29/11 sera, "un giardino omogeneo come Gardenscapes, con gli oggetti e le zone nel disegno stesso"):
-     una per zona, "prima" (trascurata) e "dopo" (sistemata), 1024×1536, disegni dell'utente (originali griglie/zonaN_prima.png e zonaN_dopo.png).
+     una per zona, "prima" (trascurata) e "dopo" (sistemata), 1024×1536, disegni dell'utente (originali griglie/zonaN_prima.png e zonaN_dopo.png; il "dopo" va fatto modificando il "prima" con ChatGPT,
+     così combaciano: per la zona 1 è la seconda versione, la prima ridisegnata da capo è griglie/zona1_dopo_v1.png).
      spots = per catena (piante, mattoni, acqua) [x, y, rx, ry] in pixel: l'ellisse dove si scopre il "dopo" quando il compito è fatto
      (piena fino al 55%, poi sfuma); need = dove sta il fumetto con l'oggetto che serve. */
   const scenes = {
