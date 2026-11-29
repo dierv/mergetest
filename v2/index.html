@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261129-2227">
+<meta name="app-version" content="20261129-2236">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -175,6 +175,12 @@
     box-shadow: 0 5px 0 #c88a12, 0 9px 16px rgba(43,29,20,.35), inset 0 -7px 0 rgba(0,0,0,.18), inset 0 5px 0 rgba(255,255,255,.35); transition: transform .08s, box-shadow .08s; }
   #gen img { width: 60%; height: 60%; margin: 20%; display: block; pointer-events: none; filter: drop-shadow(0 3px 2px rgba(0,0,0,.35)); }
   #gen:active { transform: translateY(4px); box-shadow: 0 1px 0 #c88a12, 0 4px 8px rgba(43,29,20,.3), inset 0 -5px 0 rgba(0,0,0,.18), inset 0 5px 0 rgba(255,255,255,.35); }
+  /* oggetti in coda (non stavano nel tabellone nuovo): il prossimo in un tondo sul pulsante, con quanti sono */
+  #genQ { position: absolute; right: -16px; top: -12px; width: 50px; height: 50px; border-radius: 50%; background: #fffdf3; border: 3px solid #f6c445; box-shadow: 0 2px 6px rgba(0,0,0,.35);
+    display: none; place-items: center; pointer-events: none; }
+  #genQ.on { display: grid; }
+  #gen #genQ img { width: 40px; height: 40px; margin: 0; filter: none; }
+  #genQ b { position: absolute; right: -6px; bottom: -6px; min-width: 22px; padding: 0 4px; border-radius: 999px; background: #c0392b; color: #fff; font-size: 13px; font-weight: 900; line-height: 20px; text-align: center; }
   #gen.empty { background: radial-gradient(circle at 38% 28%, #e4e4e4 0, #a9a9a9 50%, #7a7a7a 100%); }
   #gen.empty img { filter: grayscale(1) brightness(1.1); }
   #gen.shake { animation: shake .4s; }
@@ -322,7 +328,7 @@
     <div class="board" id="boardWrap"><div class="grid8" id="board"></div><canvas id="crust" aria-hidden="true"></canvas></div>
     <div class="bottom">
       <div class="pill" id="energy"><span id="eNum"><img class="ic" data-ui="fulmine" alt=""><span id="eVal">100</span></span><small class="eNx"><img class="ic" data-ui="sveglia" alt=""><span id="eNext">piena</span></small><small id="eRate">ricarica ogni 5:00</small></div>
-      <div class="genCol"><button id="gen" aria-label="Un oggetto per 1 carica"><img id="genImg" alt="⚡"></button>
+      <div class="genCol"><button id="gen" aria-label="Un oggetto per 1 carica"><img id="genImg" alt="⚡"><span id="genQ"></span></button>
         <button class="pill" id="mgBtn" aria-label="Taglia la frutta"><span class="mgIc">🍑</span><b id="mgSt">gratis!</b></button></div>
       <div class="pill" id="phase">Fase: <b id="fVal">1/12</b></div>
     </div>
@@ -336,8 +342,9 @@
     <p><b>Tabelloni</b>: in alto la barra con l'obiettivo del tabellone (il riquadro rosso): si parte dalla Pianta fiorita, poi il Cespuglietto fiorito… fino all'Albero delle stelle. Il tabellone è in parte coperto dal cespuglio: nel cespuglio rado si vedono i pezzi nascosti, e si liberano lasciandoci sopra un pezzo uguale; allora il cespuglio fitto accanto diventa rado. In fondo al cespuglio c'è sempre il pezzo che serve per fare l'obiettivo. Quando crei l'obiettivo tutti i pezzi volano nella cesta, arriva il tabellone nuovo e i pezzi escono dalla cesta e ci entrano (quelli ancora nel cespuglio si perdono); in premio 10 monete per gradino dell'obiettivo.</p>
     <p><b>Il giardino delle stelle</b>: 8 zone, una dopo l'altra, con 3 missioni ciascuna, sotto la barra in alto. Per esempio all'ingresso «Pulire il vialetto» chiede 3 Piantine, «Fiori al cancelletto» 2 Fiori e «L'aiuola dell'ingresso» 1 Pianta fiorita. Le fai quando vuoi: i tabelloni vanno avanti da soli. Sul tabellone i pezzi che servono alle missioni sono riquadrati (in verde quando la missione è pronta); quando ci sono tutti compare «Fai!»: toccala e i pezzi vanno al giardino. Ogni missione vale 100 punti e 10 monete per gradino dei suoi pezzi; ogni fusione 10 punti per gradino del pezzo nuovo. Fatte tutte le missioni, il mondo 1 è completato.</p>
     <p><b>Cariche</b>: si parte con 100 ⚡ e con il tempo si ricaricano fino a 200. A ogni tabellone nuovo 1 ogni 4 minuti; più apri il cespuglio, più la ricarica si accorcia, fino a 1 ogni 2 minuti e mezzo. Le cariche si comprano solo quando ne hai meno di 200 e arrivano intere.</p>
-    <p><b>Taglia la frutta</b> (il bottone con la pesca accanto alla cesta): 30 secondi per tagliare i frutti che saltano: si tagliano strisciandoci sopra il dito. Ogni frutto vale 1 ⚡; più frutti tagliati insieme, nello stesso istante, valgono di più (2 frutti 3 ⚡, 3 frutti 5 ⚡, 4 frutti 7 ⚡…); la vespa toglie 5 ⚡ e le cesoie 2. Più passano i secondi, più diventa difficile. Un giro gratis ogni ora, giri in più con le gemme.</p>
+    <p><b>Taglia la frutta</b> (il bottone con la pesca accanto alla cesta): 30 secondi per tagliare i frutti che saltano: si tagliano strisciandoci sopra il dito. Ogni frutto vale 1 ⚡; più frutti tagliati insieme, nello stesso istante, valgono di più (2 frutti 3 ⚡, 3 frutti 5 ⚡, 4 frutti 7 ⚡…); la vespa toglie 5 ⚡ e le cesoie 2. Più passano i secondi, più diventa difficile. Un giro gratis ogni 2 ore, giri in più con le gemme.</p>
     <p><b>Poteri</b>: la Pala si apre quando crei la Pianta fiorita e libera subito un pezzo nel cespuglio rado (quello fitto non si rompe); la Cesoia si apre quando crei il Cespuglietto fiorito e divide un pezzo in 2 del gradino sotto; la Calamita si apre quando crei l'Alberello in fiore: tutti i pezzi uguali a quello che tocchi gli volano vicino e si fondono a due a due. Quando si apre un potere ricevi 3 usi; a ogni tabellone nuovo +1 uso di ogni potere aperto.</p>
+    <p><b>Oggetti in coda</b>: se al cambio di tabellone i pezzi portati non ci stanno, aspettano in coda sul pulsante del fulmine (si vede il prossimo e quanti sono); toccandolo escono prima loro, gratis, poi gli oggetti nuovi per 1 ⚡.</p>
     <p><b>Compostiera</b> (la casella in basso a destra): se resti senza posto, trascinaci un oggetto che non ti serve: sparisce e ti rende metà dei semi che è costato in cariche, al massimo 20 (i semi niente).</p>
     <p><a href="icone.html">Tutte le icone del mondo 1</a></p>
     <p><button class="btn red" id="reset">Ricomincia da capo</button></p>
@@ -363,7 +370,7 @@
   <div class="pal" id="pal"></div><div id="devSel">Tocca un pezzo qui sopra, poi una casella.</div>
   <button data-dev="level">Pezzi delle missioni</button><button data-dev="reset">Resetta tutto</button>
 </div>
-<script src="art/mondo1.js?v=20261129-2227"></script>
+<script src="art/mondo1.js?v=20261129-2236"></script>
 <script>
 (function () {
   'use strict';
@@ -523,12 +530,12 @@
     frontier(st.tile);
     st.unlocked = 0; st.tiles0 = covered.length;
     const free = ORDER.filter(i => st.tile[i] === T_NONE);
-    const c = (carry || []).filter(p => chainOf(p) === CHAIN).map(gradeOf);
-    while (c.length > free.length) {
-      c.sort((a, b) => a - b); const k = c.findIndex((g, j) => j < c.length - 1 && c[j + 1] === g && g < 12);
-      if (k < 0) c.shift(); else c.splice(k, 2, c[k] + 1);
-    }
-    c.sort((a, b) => b - a).forEach((g, k) => { st.grid[free[k]] = SEED + g - 1; });
+    /* i pezzi portati: i più alti nelle caselle libere più vicine alla cesta; quelli che non ci stanno in coda sul pulsante delle cariche
+       (29/11 notte, l'utente: "devono essere impilati in coda sul pulsante energia, così quando liberi prima metti quelli e poi i nuovi
+       consumando energia, altrimenti adesso li perdi") */
+    const c = (carry || []).filter(p => chainOf(p) === CHAIN).map(gradeOf).sort((a, b) => b - a);
+    c.slice(0, free.length).forEach((g, k) => { st.grid[free[k]] = SEED + g - 1; });
+    st.queue = c.slice(free.length).map(g => SEED + g - 1);
   }
   function newGame() {
     const t = now();
@@ -560,7 +567,7 @@
       if (s && s.v === 6 && s.grid && s.grid.length === SIZE) {
         s.powers = { shovel: (s.powers || {}).shovel || 0, shears: (s.powers || {}).shears || 0, magnet: (s.powers || {}).magnet || 0 };
         if (!s.powers.shovel && (s.level || 1) + (s.done ? 1 : 0) >= 2 && !s.shovelGift) { s.powers.shovel = 3; s.shovelGift = 1; }   /* Pala rimessa: 3 usi a chi è già oltre il 1º tabellone */
-        s.garden = s.garden || {}; s.bag = []; s.score = s.score || 0; s.gems = s.gems || 0; s.mg = s.mg || { next: 0, runs: 0, best: 0 };
+        s.garden = s.garden || {}; s.bag = []; s.score = s.score || 0; s.gems = s.gems || 0; s.mg = s.mg || { next: 0, runs: 0, best: 0 }; s.queue = s.queue || [];
         if (s.tile[BIN] !== T_BIN) { const p = s.grid[BIN]; s.grid[BIN] = EMPTY; s.tile[BIN] = T_BIN; if (p !== EMPTY) { const i = nearestFreeIn(s); if (i >= 0) s.grid[i] = p; } }
         return s;
       }
@@ -861,7 +868,10 @@
     const r = rateOf(S);
     $('eNext').textContent = S.energy >= MAX_E ? 'piena' : '+1 tra ' + mmss(Math.max(0, r - (now() - S.eAt) / 1000));
     $('eRate').textContent = 'ricarica ogni ' + mmss(Math.round(r));
-    $('gen').classList.toggle('empty', S.energy < 1); $('energy').classList.toggle('empty', S.energy < 1);
+    const qn = (S.queue || []).length, gq = $('genQ');
+    $('gen').classList.toggle('empty', S.energy < 1 && !qn); $('energy').classList.toggle('empty', S.energy < 1);
+    gq.classList.toggle('on', qn > 0);
+    if (qn && gq.dataset.k !== `${S.queue[0]}-${qn}`) { gq.dataset.k = `${S.queue[0]}-${qn}`; gq.innerHTML = `<img src="${urlOf(S.queue[0])}" alt="${nameOf(S.queue[0])}"><b>${qn}</b>`; }
     /* "Fase" (29/11 notte, l'utente: "devono partire da 1 che è il seme, fino a 12, non deve indicare i livelli del tabellone, ma il numero
        sbloccato max della catena attuale") */
     let best = 1; for (let g = 12; g >= 1; g--) if ((S.found || {})[keyOf(SEED + g - 1)]) { best = g; break; }
@@ -1176,7 +1186,7 @@
       partyQ.push(...gifts); if (partyQ.length && !partyOn) nextParty(); return;
     }
     const from = []; for (let i = 0; i < SIZE; i++) if (S.grid[i] !== EMPTY && S.tile[i] === T_NONE) from.push(i);
-    const carry = from.map(i => S.grid[i]);
+    const carry = from.map(i => S.grid[i]).concat(S.queue || []);       /* anche quelli ancora in coda */
     if (onGame) {                                                    /* 1) tutti i pezzi volano nella cesta */
       await sleep(220);
       const b = center(gen);
@@ -1208,12 +1218,13 @@
   /* ---------- azioni ---------- */
   const nearestFree = () => nearestFreeIn(S);
   function spawnNow() {
-    tick(); const gen = $('gen');
-    if (S.energy < 1) { shake(gen); toast(`Cariche finite: +1 tra ${mmss(rateOf(S) - (now() - S.eAt) / 1000)}`); return false; }
+    tick(); const gen = $('gen'), q = (S.queue || []).length;
+    if (!q && S.energy < 1) { shake(gen); toast(`Cariche finite: +1 tra ${mmss(rateOf(S) - (now() - S.eAt) / 1000)}`); return false; }
     const i = nearestFree();
     if (i < 0) { shake(gen); toast('Tabellone pieno: fondi, fai una missione o metti un oggetto nella compostiera'); return false; }
-    if (S.energy >= MAX_E) S.eAt = now();
-    S.energy--; const p = SEED + spawnGrade() - 1;                 /* un oggetto a caso, dal Seme in su secondo il tabellone */
+    let p;
+    if (q) p = S.queue.shift();                                      /* prima gli oggetti in coda, gratis */
+    else { if (S.energy >= MAX_E) S.eAt = now(); S.energy--; p = SEED + spawnGrade() - 1; }   /* poi un oggetto a caso, per 1 carica */
     S.grid[i] = p; discover(p, true); saveSoon();
     const a = center($('genImg')), b = center(cells[i]);           /* letture prima delle scritture: niente ricalcoli inutili */
     renderCell(i, null, true); fly(p, cells[i].querySelector('img.pc'), a, b, 'spawn');   /* dal centro della cesta */
@@ -1611,7 +1622,7 @@
   /* ---------- minigioco "Taglia la frutta" (29/11 notte) ----------
      L'utente: "un'attività sempre disponibile per caricare le energie, con altro minigioco a tema… tipo tagliare le pesche alla Fruit
      Ninja"; scelte: le cariche restano e il minigioco è un modo in più per averne (strada b), taglia la frutta, premio in cariche,
-     "1 ogni ora". Poi: "il minigioco deve essere semplice, anche un anziano deve capirlo e riuscire a far qualche energia senza troppa
+     "1 ogni ora" (poi "invece di 1 ora si ricarica in due ore"). Poi: "il minigioco deve essere semplice, anche un anziano deve capirlo e riuscire a far qualche energia senza troppa
      fatica": frutti grandi e lenti, basta toccarli (o strisciarci sopra). E: "vespa tienila, ma non deve rovinare il gioco, magari toglie
      1 energia mentre ogni frutto sono 2 energie": vespa rara, −1 ⚡; frutto +2 ⚡. Proposte di Claude: 30 secondi, 3 o più frutti in un
      colpo = +1 ⚡ per ogni frutto dal terzo, giri in più a 10 💎 (per le prove gratis). Frutti e vespa per ora emoji (icone dell'utente). */
@@ -1622,9 +1633,10 @@
      un limite alle combo… 2 frutti insieme valgono 3, 3 frutti valgono 5, 4 frutti valgono 7": k frutti insieme = 2k − 1. E: "non devi
      contare dalla pressione del dito… devi contare quanti frutti vengono tagliati insieme, quindi a distanza di pochissimi millisecondi uno
      dall'altro. Se passa tra un taglio e l'altro ad esempio 15ms è una combo, se no no": l'istante di ogni taglio si calcola lungo il tratto
-     di strisciata (non a ogni lettura del dito) e due tagli sono "insieme" se distano al massimo 15 ms. */
-  const MG_COMBO_MS = 15;
-  const MG_TIME = 30, MG_WAIT = 3600e3, MG_GEMS = 10, MG_FRUIT = 1, MG_WASP = 5, MG_SHEARS = 2;
+     di strisciata (non a ogni lettura del dito) e due tagli sono "insieme" se distano poco. Prima 15 ms, poi: "le combo ora son troppo
+     difficili, allarga il tempo e prova a tornare a 0,3" → 300 ms. */
+  const MG_COMBO_MS = 300;
+  const MG_TIME = 30, MG_WAIT = 7200e3, MG_GEMS = 10, MG_FRUIT = 1, MG_WASP = 5, MG_SHEARS = 2;
   const WASP = '🐝', SHEARS = '✂️';
   /* disegni dell'utente (ART.minigame), con le emoji di riserva finché non sono caricati */
   const MGA = ART.minigame || null, mgImg = u => { const im = new Image(); im.src = u; if (im.decode) im.decode().catch(() => {}); return im; };
@@ -1637,10 +1649,11 @@
   const FRUITS = [['🍑', '#ffb07c'], ['🍎', '#ff5a4e'], ['🍐', '#c8e66a'], ['🍊', '#ffa53a'], ['🍋', '#ffe55a'], ['🍒', '#d8203a'], ['🥝', '#8bc34a'], ['🍓', '#ff4d6d']];
   let mg = null, mgDur = MG_TIME, mgPrize = 0, mgW = 0, mgH = 0, mgCtx = null;
   const mgReady = () => now() >= ((S.mg || {}).next || 0);
+  const hms = s => s >= 3600 ? `${Math.floor(s / 3600)}:${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}` : mmss(s);
   function mgBtnRender() {
     const b = $('mgBtn'); if (!b) return; if (!S.mg) S.mg = { next: 0, runs: 0, best: 0 };
-    const r = mgReady(); b.classList.toggle('ready', r); $('mgSt').textContent = r ? 'gratis!' : mmss(Math.ceil((S.mg.next - now()) / 1000));
-    const w = document.querySelector('[data-mg-wait]'); if (w) w.textContent = r ? 'adesso' : mmss(Math.ceil((S.mg.next - now()) / 1000));
+    const r = mgReady(); b.classList.toggle('ready', r); $('mgSt').textContent = r ? 'gratis!' : hms(Math.ceil((S.mg.next - now()) / 1000));
+    const w = document.querySelector('[data-mg-wait]'); if (w) w.textContent = r ? 'adesso' : hms(Math.ceil((S.mg.next - now()) / 1000));
   }
   function mgCard(html) { const c = $('mgCard'); c.innerHTML = html ? `<div class="box">${html}</div>` : ''; c.classList.toggle('on', !!html); }
   function mgSize() {
@@ -1655,7 +1668,7 @@
     const free = mgReady();
     mgCard(`<div class="big">${mgPic('peach', 'bigImg', '🍑')}</div><h3>Taglia la frutta</h3><p class="sub" style="font-size:17px">Striscia il dito sui frutti per tagliarli: ognuno vale ${MG_FRUIT} ⚡. Più frutti tagliati insieme valgono di più: 2 frutti 3 ⚡, 3 frutti 5 ⚡…<br>Non tagliare la vespa ${mgPic('wasp', 'inl', WASP)} (−${MG_WASP} ⚡) e le cesoie ${mgPic('shears', 'inl', SHEARS)} (−${MG_SHEARS} ⚡).<br>Diventa sempre più difficile!</p>` +
       (free ? `<button class="btn go" data-mg="play">Gioca (gratis)</button>`
-            : `<p class="sub">Prossimo giro gratis tra <b data-mg-wait>${mmss(Math.ceil((S.mg.next - now()) / 1000))}</b></p>` +
+            : `<p class="sub">Prossimo giro gratis tra <b data-mg-wait>${hms(Math.ceil((S.mg.next - now()) / 1000))}</b></p>` +
               `<button class="btn go" data-mg="pay">${SHOP_FREE ? `<s>${MG_GEMS} 💎</s>Gioca ora (gratis per le prove)` : `Gioca ora · ${MG_GEMS} 💎`}</button>`) +
       `<button class="btn" data-mg="close">Chiudi</button>`);
     return true;
@@ -1760,7 +1773,7 @@
     if (tr.length > 1) { c.lineCap = 'round'; c.lineJoin = 'round';
       for (let q = 1; q < tr.length; q++) { c.strokeStyle = `rgba(255,255,255,${q / tr.length})`; c.lineWidth = 2 + 8 * q / tr.length; c.beginPath(); c.moveTo(tr[q - 1].x, tr[q - 1].y); c.lineTo(tr[q].x, tr[q].y); c.stroke(); } }
     mg.bits.forEach(b => { if (!b.txt) return; c.globalAlpha = Math.min(1, b.life * 2); c.font = `900 ${b.big ? 32 : 24}px system-ui, sans-serif`; c.textAlign = 'center'; c.lineWidth = 5; c.strokeStyle = '#fff'; c.strokeText(b.txt, b.x, b.y); c.fillStyle = b.col; c.fillText(b.txt, b.x, b.y); }); c.globalAlpha = 1;
-    if (mg.stroke && performance.now() - mg.lastCut > 120) mgComboEnd();   /* nessun taglio da un po': la combo si chiude (anche col dito giù) */
+    if (mg.stroke && performance.now() - mg.lastCut > MG_COMBO_MS + 60) mgComboEnd();   /* nessun taglio da un po': la combo si chiude (anche col dito giù) */
     if (mg.over && (!mg.obj.length || ts - mg.endAt > 1600)) return mgFinish();
     requestAnimationFrame(mgLoop);
   }

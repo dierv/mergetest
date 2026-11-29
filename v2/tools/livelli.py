@@ -111,24 +111,17 @@ def build(hidden, carry, board=0):
         g[i] = gr; t[i] = COVER
     frontier(t)
     free = [i for i in ORDER if t[i] == NONE and g[i] == 0]
-    carry = sorted(carry, reverse=True)
-    while len(carry) > len(free):                         # non ci stanno: si fondono le coppie, dal gradino più basso
-        carry.sort()
-        for k in range(len(carry) - 1):
-            if carry[k] == carry[k + 1]:
-                carry[k:k + 2] = [carry[k] + 1]; break
-        else:
-            carry = carry[1:]
-    for i, gr in zip(free, sorted(carry, reverse=True)):
+    carry = sorted(carry, reverse=True)                   # i più alti nelle caselle libere; quelli che non ci stanno in coda sul pulsante
+    for i, gr in zip(free, carry):
         g[i] = gr
-    return g, t
+    return g, t, carry[len(free):]
 
 
 class World:
     def __init__(self, reserve=True, seed=1):
         self.rng = random.Random(seed)                     # dalla cesta un oggetto a caso (vedi spawn)
         self.g = self.t = None; self.board = 0; self.area = 1; self.garden = [[True] * 3 for _ in range(8)]
-        self.taps = 0; self.log = []; self.compost = 0; self.reserve = reserve; self.how = ''
+        self.taps = 0; self.log = []; self.compost = 0; self.reserve = reserve; self.how = ''; self.queue = []   # queue: oggetti in coda sul pulsante
 
     def clear_bush(self):
         """a fine tabellone il cespuglio rimasto si toglie: i suoi pezzi restano e passano al tabellone dopo (29/11 notte, l'utente)"""
@@ -138,8 +131,8 @@ class World:
 
     def start(self, hidden):
         self.clear_bush()
-        carry = [self.g[i] for i in range(SIZE) if self.t[i] == NONE and self.g[i]] if self.g else []
-        self.board += 1; self.g, self.t = build(hidden, carry, self.board); self.how = ''
+        carry = ([self.g[i] for i in range(SIZE) if self.t[i] == NONE and self.g[i]] if self.g else []) + self.queue
+        self.board += 1; self.g, self.t, self.queue = build(hidden, carry, self.board); self.how = ''
 
     def step(self, last=False, cap=100000):
         """gioca il tabellone attuale fino all'obiettivo (con last: fino al giardino finito); restituisce i tocchi"""
@@ -192,6 +185,8 @@ class World:
             if not empty:                                  # tabellone pieno e niente da fondere: un pezzo nella compostiera
                 spare = [i for i in free if cnt[g[i]] > need.get(g[i], 0)]
                 g[min(spare or free, key=lambda i: g[i])] = 0; self.compost += 1; continue
+            if self.queue:                                 # prima gli oggetti in coda, gratis
+                g[empty[0]] = self.queue.pop(0); continue
             g[empty[0]] = spawn(self.board, self.rng); self.taps += 1
             if self.taps - t0 > cap:
                 return None
