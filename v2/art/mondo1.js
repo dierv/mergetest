@@ -28,24 +28,51 @@
   /* Tessere-ostacolo del mondo 1 (verde con stella e germoglio): coprente e trasparente ("vetro", il pezzo sotto si vede). */
   const tiles = { piena: `${BASE}tessera.webp${V ? '?v=' + V : ''}`, vetro: `${BASE}tessera_vetro.webp${V ? '?v=' + V : ''}` };
 
-  /* Il giardino delle stelle: dal 29/11 sera è fatto delle scene delle zone (scenes, più sotto); la vecchia mappa a tappe giardino.webp non si usa più. */
-  const garden = { name: 'Il giardino delle stelle' };
-  /* Compiti del giardino (29/11 sera, idea dell'utente: "come Gardenscapes, ma invece delle stelle usare gli oggetti"): 8 zone,
-     una dopo l'altra, ognuna con 3 compiti (piante, mattoni, acqua) che consumano l'oggetto del gradino 4 + zona (zona 1 → 5º … zona 8 → 12º).
-     Le prime due zone sono dell'utente, le altre proposte di Claude. t = cosa fare, ok = scritta quando è fatto.
-     I disegni "prima" e "dopo" di ogni compito (in arrivo) vanno in compiti/prima_Z_C.webp e compiti/dopo_Z_C.webp (Z = 1–8, C = 1–3):
-     finché non ci sono si usa l'icona dell'oggetto. */
-  const zones = [
-    { name: "L'ingresso", tasks: [{ t: 'mettere una pianta fiorita', ok: 'Pianta fiorita messa!' }, { t: 'ricostruire il muretto', ok: 'Muretto ricostruito!' }, { t: "pulire il vialetto con il secchio d'acqua", ok: 'Vialetto pulito!' }] },
-    { name: 'Il vialetto', tasks: [{ t: 'piantare il cespuglio', ok: 'Cespuglio piantato!' }, { t: 'fare i pilastri a lato del vialetto', ok: 'Pilastri fatti!' }, { t: "annaffiare l'erba secca", ok: 'Erba annaffiata!' }] },
-    { name: 'Le aiuole', tasks: [{ t: "riempire l'aiuola grande con il cespuglio fiorito", ok: 'Aiuola fiorita!' }, { t: "costruire l'arco sopra il passaggio", ok: 'Arco costruito!' }, { t: 'rimettere in funzione la fontanella', ok: 'La fontanella zampilla!' }] },
-    { name: 'Il prato', tasks: [{ t: "piantare l'alberello in mezzo al prato", ok: 'Alberello piantato!' }, { t: 'illuminare il sentiero con le lanterne', ok: 'Sentiero illuminato!' }, { t: 'riempire il laghetto e far crescere le ninfee', ok: 'Laghetto pieno di ninfee!' }] },
-    { name: 'Il frutteto', tasks: [{ t: "piantare l'albero in fiore", ok: 'Albero piantato!' }, { t: 'chiudere il frutteto con il cancelletto', ok: 'Cancelletto montato!' }, { t: 'riparare il vecchio pozzo', ok: 'Pozzo riparato!' }] },
-    { name: 'Lo stagno', tasks: [{ t: 'far crescere il grande albero vicino allo stagno', ok: 'Il grande albero è cresciuto!' }, { t: 'costruire il portale con la tettoia', ok: 'Portale costruito!' }, { t: 'mettere la vasca per gli uccellini', ok: 'Arrivano gli uccellini!' }] },
-    { name: 'La casetta', tasks: [{ t: "costruire la casetta sull'albero", ok: 'Casetta costruita!' }, { t: 'montare il cancello di ferro', ok: 'Cancello montato!' }, { t: 'far zampillare di nuovo la fontana', ok: 'La fontana zampilla!' }] },
-    { name: 'La radura delle stelle', tasks: [{ t: "piantare l'albero delle stelle", ok: "L'albero delle stelle brilla!" }, { t: 'aprire il cancello delle stelle', ok: 'Il cancello delle stelle è aperto!' }, { t: 'accendere la fontana delle stelle', ok: 'La fontana delle stelle è accesa!' }] }
+  /* Mondo 1 a livelli (29/11 sera, decisione dell'utente: "come Merge Smith", un tabellone per livello, una catena sola, "primo mondo
+     piante, partendo dal seme"). Livello L: obiettivo il gradino G = 4 + L (livello 1 → Pianta fiorita … livello 8 → Albero delle stelle).
+     Missioni (29/11 sera, idea dell'utente: "il giardino a missioni, tipo pulizia vialetto 3 fioriere, piantare l'albero servono 3 alberi";
+     scelte 1.b, 2.a, 3.a): 3 per livello, il livello finisce quando sono fatte tutte e 3, si consegnano toccando la missione ("Fai!").
+     Proposta di Claude, da cambiare a piacere: 3 pezzi del gradino G−2, 2 del G−1, 1 del G. g = gradino, n = quanti, t = nome, ok = scritta.
+     area = la zona del giardino. cover = caselle del cespuglio, le più lontane dalla cesta; hidden = [gradino, quanti], dal più basso
+     (vicino alla cesta) al più alto (in fondo): l'ultimo è sempre G − 1, così l'obiettivo si fa con l'ultimo oggetto nascosto ("nel primo
+     tabellone ci sarà 1 solo oggetto di livello 4 nascosto, gli altri tutti di lvl 1, 2"). Tarati con il simulatore (v2/tools/livelli.py):
+     circa 16, 16, 28, 57, 96, 208, 464, 768 tocchi sulla cesta, ~1.650 in tutto, missioni a circa un terzo e due terzi del livello. */
+  const worldChain = 'A';
+  const T = (g, n, t, ok) => ({ g, n, t, ok });
+  const levels = [
+    { cover: 12, hidden: [[1, 2], [2, 9], [4, 1]], area: "L'ingresso",
+      tasks: [T(3, 3, 'Pulire il vialetto', 'Vialetto pulito!'), T(4, 2, 'Fiori al cancelletto', 'Cancelletto fiorito!'), T(5, 1, "L'aiuola dell'ingresso", 'Aiuola fiorita!')] },
+    { cover: 16, hidden: [[2, 8], [3, 4], [4, 3], [5, 1]], area: 'Il vialetto',
+      tasks: [T(4, 3, 'Vasi lungo il vialetto', 'Vasi fioriti!'), T(5, 2, 'Piante alla panchina', 'Panchina fiorita!'), T(6, 1, 'La siepe bassa', 'Siepe piantata!')] },
+    { cover: 22, hidden: [[3, 13], [4, 5], [5, 3], [6, 1]], area: 'Le aiuole',
+      tasks: [T(5, 3, 'Le aiuole piccole', 'Aiuole piene!'), T(6, 2, 'Il bordo delle aiuole', 'Bordo fiorito!'), T(7, 1, "L'aiuola grande", 'Aiuola grande fiorita!')] },
+    { cover: 28, hidden: [[1, 1], [2, 1], [3, 5], [4, 8], [5, 12], [7, 1]], area: 'Il prato',
+      tasks: [T(6, 3, 'Intorno al prato', 'Prato fiorito!'), T(7, 2, 'Cespugli al dondolo', 'Dondolo fiorito!'), T(8, 1, "L'alberello del prato", 'Alberello piantato!')] },
+    { cover: 34, hidden: [[4, 16], [5, 10], [6, 7], [8, 1]], area: 'Il frutteto',
+      tasks: [T(7, 3, 'La siepe del frutteto', 'Siepe piantata!'), T(8, 2, 'Il filare di alberelli', 'Filare piantato!'), T(9, 1, "L'albero in fiore", 'Albero piantato!')] },
+    { cover: 40, hidden: [[5, 23], [6, 9], [7, 7], [9, 1]], area: 'Lo stagno',
+      tasks: [T(8, 3, 'Alberelli sulla riva', 'Riva fiorita!'), T(9, 2, 'Alberi al ponticello', 'Ponticello in fiore!'), T(10, 1, 'Il grande albero dello stagno', 'Il grande albero è cresciuto!')] },
+    { cover: 46, hidden: [[5, 11], [6, 16], [7, 18], [10, 1]], area: 'La casetta',
+      tasks: [T(9, 3, 'Il viale in fiore', 'Viale fiorito!'), T(10, 2, "Grandi alberi per l'ombra", 'Che bella ombra!'), T(11, 1, "La casetta sull'albero", 'Casetta costruita!')] },
+    { cover: 51, hidden: [[6, 12], [7, 18], [8, 20], [11, 1]], area: 'La radura delle stelle',
+      tasks: [T(10, 3, 'I grandi alberi della radura', 'Radura piena di alberi!'), T(11, 2, 'Casette per gli amici del bosco', 'Casette costruite!'), T(12, 1, "L'albero delle stelle", "L'albero delle stelle brilla!")] }
   ];
-  /* (I disegni "a basi tonde" in compiti/ del 29/11 non si usano più: il giardino è fatto di scene, vedi scenes più sotto.) */
+  /* Il giardino delle stelle (29/11 sera: "un solo giardino… tutte in unica immagine"): 8 zone, una per livello, ognuna con le sue
+     3 missioni. scene = il disegno unico dell'utente (ChatGPT, 1024×1536; originali griglie/stelle_prima.png e stelle_dopo.png, il "dopo"
+     fatto modificando il "prima"): missione c del livello L = posto k = (L − 1) × 3 + c. masks = la parte del "dopo" che ogni missione
+     scopre, boxes = il suo riquadro (per la nuvoletta), spots = [x, y, rx, ry] dei suoi oggetti insieme (dove va lo sguardo),
+     hits = un [x, y, rx, ry] per oggetto (dove si tocca), need = dove sta il fumetto. Tutto fatto con v2/tools/giardino.py.
+     Le scene dell'ingresso fatte prima (zone/) non si usano più. */
+  const vq = u => u + (V ? '?v=' + V : '');
+  const garden = {
+    name: 'Il giardino delle stelle',
+    scene: { prima: vq(`${BASE}giardino/stelle_prima.webp`), dopo: vq(`${BASE}giardino/stelle_dopo.webp`), w: 1024, h: 1536,
+      masks: [...Array(24).keys()].map(k => vq(`${BASE}giardino/m${String(k + 1).padStart(2, '0')}.png`)),
+      spots: [[420,1261,413,153],[507,1442,396,54],[181,1279,96,62],[503,1000,133,54],[799,1058,119,55],[173,1080,160,80],[297,852,207,121],[62,860,44,68],[315,882,90,49],[675,597,294,126],[842,747,82,41],[635,678,92,88],[314,542,130,47],[306,461,84,37],[134,502,79,69],[509,407,62,47],[711,349,141,78],[907,288,85,80],[441,249,158,74],[112,303,79,110],[420,258,61,85],[570,65,154,59],[571,117,254,77],[581,93,80,87]],
+      need: [[473,1127],[194,1421],[181,1254],[407,1008],[736,1027],[173,1048],[197,754],[63,833],[315,862],[723,499],[803,725],[636,643],[277,523],[260,446],[135,475],[509,388],[613,355],[907,256],[331,239],[113,259],[420,225],[475,34],[397,89],[581,58]],
+      boxes: [[1,1102,840,1421],[105,1382,910,1502],[79,1211,283,1348],[364,940,643,1060],[674,997,924,1119],[7,994,339,1166],[84,725,511,980],[12,786,113,935],[219,827,411,937],[375,465,975,729],[754,700,931,795],[537,584,734,773],[178,489,451,595],[216,418,397,504],[49,427,220,578],[441,354,577,460],[564,265,859,434],[816,202,998,375],[277,169,606,330],[27,187,198,419],[353,167,487,349],[410,0,731,131],[311,34,831,201],[495,0,667,187]],
+      hits: [[[473,1140,49,32],[628,1165,41,30],[790,1184,44,32],[421,1279,210,105],[86,1390,31,26]],[[821,1442,84,54],[194,1443,83,54]],[[181,1280,96,63]],[[605,979,32,33],[509,988,35,37],[407,1022,37,33]],[[736,1044,56,41],[863,1071,56,43]],[[173,1080,160,80]],[[197,770,50,39],[453,804,52,34],[137,942,47,33]],[[63,861,45,69]],[[315,882,90,49]],[[933,511,36,36],[723,512,39,31],[817,513,36,42],[417,690,36,34]],[[803,738,43,32],[888,756,38,34]],[[636,679,93,89]],[[277,542,86,47],[407,556,38,32]],[[260,461,38,37],[355,462,36,37]],[[135,503,80,70]],[[509,407,62,47]],[[807,334,46,63],[613,376,43,52]],[[907,289,85,81]],[[527,248,73,50],[331,261,48,54]],[[113,303,80,110]],[[420,259,61,85]],[[475,54,59,48],[658,66,68,60]],[[741,109,85,69],[397,119,80,75]],[[581,94,80,88]]] }
+  };
 
   /* Sfondo della schermata di gioco (disegno dell'utente, 1024×1536): prato calmo al centro, decorazioni ai bordi. */
   const background = { url: `${BASE}sfondo_gioco.webp${V ? '?v=' + V : ''}` };
@@ -68,19 +95,6 @@
     glassOp: .16, rimOp: .05, crackOp: 1, rim: '#0d4a0c', jag: 6
   };
 
-  /* Scene delle zone (29/11 sera, "un giardino omogeneo come Gardenscapes, con gli oggetti e le zone nel disegno stesso"):
-     una per zona, "prima" (trascurata) e "dopo" (sistemata), 1024×1536, disegni dell'utente (originali griglie/zonaN_prima.png e zonaN_dopo.png; il "dopo" va fatto modificando il "prima" con ChatGPT,
-     così combaciano: per la zona 1 è la seconda versione, la prima ridisegnata da capo è griglie/zona1_dopo_v1.png).
-     spots = per catena (piante, mattoni, acqua) [x, y, rx, ry] in pixel: dove si tocca e dove va lo sguardo; need = dove sta il fumetto
-     con l'oggetto che serve; masks = la parte del "dopo" che ogni compito scopre, con la forma vera dell'oggetto (fatte con
-     v2/tools/maschere.py dalle differenze tra prima e dopo: muretto rotto e mattoni a terra spariscono tutti, la stradina si pulisce
-     tutta); boxes = il riquadro di ogni maschera (per la nuvoletta). Senza masks si usa l'ellisse di spots. */
-  const scenes = {
-    1: { prima: q(`${BASE}zone/zona1_prima.webp`), dopo: q(`${BASE}zone/zona1_dopo.webp`), w: 1024, h: 1536,
-         spots: [[190, 645, 250, 215], [830, 625, 270, 225], [510, 520, 215, 560]], need: [[190, 475], [830, 425], [505, 640]],
-         masks: [1, 2, 3].map(k => q(`${BASE}zone/zona1_m${k}.png`)), boxes: [[0, 480, 394, 778], [606, 350, 1016, 872], [314, 0, 686, 1536]] }
-  };
-
   root.ART = root.ART || {};
-  root.ART[1] = { world: 1, title: 'Dal seme alle stelle', chains: CHAINS, url, drawn, name, generator, tiles, crust, rock, garden, zones, scenes, background };
+  root.ART[1] = { world: 1, title: 'Dal seme alle stelle', chains: CHAINS, url, drawn, name, generator, tiles, crust, rock, garden, levels, worldChain, background };
 })(typeof window !== 'undefined' ? window : globalThis);
