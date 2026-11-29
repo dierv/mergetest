@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261129-1038">
+<meta name="app-version" content="20261129-1104">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -103,7 +103,7 @@
   /* schede */
   .tabs { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 4px; padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
     background: rgba(255,253,247,.96); box-shadow: 0 -2px 10px rgba(43,29,20,.08); z-index: 25; }
-  .tabs button { flex: 1; max-width: 150px; border: 0; background: none; font: inherit; font-weight: 800; font-size: 13px; color: var(--muted); padding: 6px 0; border-radius: 12px; }
+  .tabs button { flex: 1; max-width: 150px; border: 0; background: none; font: inherit; font-weight: 800; font-size: 12px; color: var(--muted); padding: 6px 0; border-radius: 12px; }
   .tabs button.on { background: #e1f1d2; color: var(--ink); }
   .tabs button span { display: block; font-size: 20px; }
   .tabs button img { display: block; width: 30px; height: 30px; margin: -2px auto 0; }
@@ -121,6 +121,41 @@
   .info p { font-size: 14px; line-height: 1.45; margin: 6px 2px; }
   .btn { border: 0; border-radius: 12px; padding: 10px 14px; font: inherit; font-weight: 800; background: #fff; box-shadow: 0 2px 0 rgba(43,29,20,.12); }
   .btn.red { background: #fde3dd; color: #a2321c; }
+  /* consegne: a destra della cesta */
+  #orders { justify-self: stretch; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding-left: 4px; }
+  .ord { position: relative; display: flex; align-items: center; gap: 0; border: 0; border-radius: 14px; background: var(--card); padding: 3px 5px 3px 3px; width: 100%;
+    min-height: 48px; font: inherit; box-shadow: 0 2px 0 rgba(43,29,20,.12), 0 4px 10px rgba(43,29,20,.08); }
+  .ord .it { position: relative; width: 33px; height: 33px; flex: none; }
+  .ord .it img { width: 100%; height: 100%; }
+  .ord .it:not(.ok) img { opacity: .5; }
+  .ord .it.ok::after { content: '✓'; position: absolute; right: -2px; bottom: -2px; width: 15px; height: 15px; border-radius: 50%; background: #3fae45; color: #fff; font-size: 10px; display: grid; place-items: center; }
+  .ord .rw { margin-left: auto; padding-left: 2px; font-weight: 900; font-size: 12.5px; display: flex; align-items: center; gap: 1px; white-space: nowrap; }
+  .ord .rw img { width: 18px; height: 18px; }
+  .ord.ready { box-shadow: 0 0 0 3px #3fae45, 0 4px 10px rgba(43,29,20,.12); animation: ordGo 1s ease-in-out infinite; }
+  @keyframes ordGo { 50% { transform: scale(1.05); } }
+  .ord.empty { visibility: hidden; }
+  /* poteri: in alto a destra */
+  .top { justify-content: space-between; }
+  .pws { display: flex; gap: 6px; }
+  .pw { position: relative; width: 46px; height: 46px; border: 0; border-radius: 14px; background: var(--card); padding: 0; font-size: 24px; line-height: 1;
+    box-shadow: 0 2px 0 rgba(43,29,20,.12), 0 4px 10px rgba(43,29,20,.08); }
+  .pw b { position: absolute; right: -5px; bottom: -5px; min-width: 20px; height: 20px; border-radius: 999px; background: #3fae45; color: #fff; font-size: 12px; display: grid; place-items: center; padding: 0 4px; }
+  .pw.zero b { background: #b9b0a4; }
+  .pw.lock { filter: grayscale(1); opacity: .55; }
+  .pw.lock b { background: none; } .pw.lock b img { width: 18px; height: 18px; }
+  .pw.on { box-shadow: 0 0 0 3px #f2a900, 0 4px 10px rgba(43,29,20,.15); transform: scale(1.08); }
+  .board.aiming { box-shadow: inset 0 0 0 3px #f2a900, 0 0 0 3px rgba(242,169,0,.35); }
+  /* shop */
+  #shop h2 { display: flex; justify-content: space-between; align-items: center; }
+  .free { background: #fff2c2; color: #8a5a00; border-radius: 12px; padding: 8px 10px; font-size: 13px; font-weight: 700; margin: 0 2px 10px; }
+  .sh { display: flex; align-items: center; gap: 10px; background: var(--card); border-radius: 14px; padding: 8px 10px; margin: 0 2px 8px; box-shadow: 0 2px 0 rgba(43,29,20,.08); }
+  .sh .ic { width: 44px; height: 44px; font-size: 32px; line-height: 44px; text-align: center; flex: none; }
+  .sh .ic img { width: 100%; height: 100%; }
+  .sh .tx { flex: 1; font-weight: 800; font-size: 14px; line-height: 1.2; }
+  .sh .tx small { display: block; font-weight: 600; color: var(--muted); font-size: 11.5px; }
+  .sh .btn { padding: 8px 12px; background: #3fae45; color: #fff; white-space: nowrap; }
+  .sh .btn:disabled { background: #d8d2c8; color: #7a6a5c; }
+  .sh .btn s { opacity: .7; font-weight: 600; margin-right: 4px; }
   /* stelle */
   .st3 { display: inline-flex; gap: 0; line-height: 0; } .st3 img { width: 1.05em; height: 1.05em; }
   /* barra delle stelle (inversa): parte piena e si svuota a ogni tocco sulla cesta */
@@ -180,6 +215,7 @@
   <section class="panel on" id="game">
     <div class="top">
       <div class="chip" id="coins"><img class="ic" data-ui="moneta" alt="Monete"><span id="cNum">0</span></div>
+      <div class="pws" id="pws"></div>
     </div>
     <div class="goal" id="goal"></div>
     <div class="sbar" id="sbar"><div class="track"><div class="fill" id="sFill"></div><i class="mk" id="sMk"></i></div><span id="sStars"></span><small id="sTxt"></small></div>
@@ -191,13 +227,17 @@
         <button id="gen" aria-label="Generatore"><img id="genImg" alt="Generatore"><span id="eNum"><img class="ic" data-ui="fulmine" alt=""><span id="eVal">100</span></span></button>
         <div id="energy"><b><img class="ic" data-ui="sveglia" alt=""><span id="eNext">piena</span></b><small id="eRate">ricarica ogni 5:00</small></div>
       </div>
+      <div id="orders"></div>
     </div>
   </section>
   <section class="panel" id="garden"></section>
+  <section class="panel" id="shop"></section>
   <section class="panel" id="coll"></section>
   <section class="panel info" id="info">
     <h2>Dal seme alle stelle · v2</h2>
-    <p><b>Fase 2</b>: il giardino delle stelle con la stradina dei livelli, livelli da rigiocare e stelle.</p>
+    <p><b>Fase 3</b>: livelli con le mosse calcolate, consegne, poteri e shop (per ora gratis, per le prove).</p>
+    <p>Consegne: i due bigliettini a destra della cesta chiedono 1 o 2 oggetti; quando li hai sul tabellone o nello zaino tocca il bigliettino e ricevi monete, cariche o un uso di un potere.</p>
+    <p>Poteri (valgono per tutti i mondi): 🪏 Rastrello dal livello 2, libera una tessera; 🧲 Calamita dal livello 4, avvicina tutti i pezzi uguali a quello che tocchi; 🌈 Jolly dal livello 6, accanto al pezzo che tocchi ne compare uno uguale (fino all'oggetto 8). Quando si sblocca un potere ricevi 3 usi; a ogni livello nuovo finito +1 uso di ogni potere aperto.</p>
     <p>Ogni livello ha un obiettivo: il livello 1 si supera creando l'oggetto 5 di tutte e tre le catene, il 2 l'oggetto 6, e così via. I 3 oggetti vanno nel giardino e te li porti nel tabellone del livello dopo.</p>
     <p>Stelle: la barra sopra il tabellone parte piena e si svuota a ogni tocco sulla cesta. Le soglie si calcolano dal tabellone: ★★★ se usi al massimo le mosse che servono facendo circa l'80% di merge da 5, ★★ con circa il 40%, altrimenti ★. Nel Giardino tocchi un livello finito per rigiocarlo e migliorare le stelle: il tabellone del livello a cui sei arrivato resta salvato.</p>
     <p>Il cestino accetta un oggetto ogni ora, per liberare spazio se ti blocchi: l'oggetto buttato non si recupera e dà 1 🪙.</p>
@@ -211,6 +251,7 @@
 <nav class="tabs">
   <button class="on" data-tab="game"><img id="tabGen" alt="">Gioco</button>
   <button data-tab="garden"><img data-ui="cartello" alt="">Giardino</button>
+  <button data-tab="shop"><span>🛍️</span>Shop</button>
   <button data-tab="coll"><img data-ui="libro" alt="">Collezione</button>
   <button data-tab="info"><span>ℹ️</span>Info</button>
 </nav>
@@ -221,7 +262,7 @@
   <div class="pal" id="pal"></div><div id="devSel">Tocca un pezzo qui sopra, poi una casella.</div>
   <button data-dev="level">Finisci livello</button><button data-dev="reset">Resetta tutto</button>
 </div>
-<script src="art/mondo1.js?v=20261129-1038"></script>
+<script src="art/mondo1.js?v=20261129-1104"></script>
 <script>
 (function () {
   'use strict';
@@ -235,7 +276,9 @@
   const N = 8, SIZE = N * N, EMPTY = -1;
   const T_NONE = 0, T_GLASS = 1, T_COVER = 2;
   const COVER = Math.round(SIZE * 0.8);   /* il tabellone parte coperto all'80% (51 caselle su 64) */
-  const maxHidden = lv => Math.max(1, Math.floor(goalOf(lv) / 3));   /* sotto le tessere oggetti fino a 1/3 dell'obiettivo, per difetto */
+  /* mosse per ★★★ di ogni livello (29/11): il mondo dura circa 1 mese giocando intenso, 3 mesi giocando ogni tanto */
+  const TARGET3 = [40, 250, 600, 1100, 1800, 2700, 3800, 5000];
+  const ORDERS = 2;                        /* consegne aperte insieme */
   const LAST_LEVEL = 8, goalOf = lv => 4 + lv;   /* livello 1: oggetto 5 di tutte e tre le catene; poi 6, 7… fino al 12 */
   const MAX_E = 100, BASE_RATE = 300;      /* 1 ⚡ ogni 5 minuti, fino a 100 */
   const START_E = 50;                      /* cariche a inizio partita e a ogni livello nuovo */
@@ -358,22 +401,49 @@
       }
     }
     slots.sort((a, b) => distGen(b[0]) - distGen(a[0]));          /* i più lontani per primi */
-    const top = maxHidden(level), n = slots.length;
-    const chains = []; while (chains.length < n) chains.push(...[0, 1, 2].sort(() => Math.random() - .5));
-    return slots.map((cells, k) => ({ cells, p: chains[k] * 12 + (top - Math.floor(k * top / n)) - 1 }));
+    const chains = []; while (chains.length < slots.length) chains.push(...[0, 1, 2].sort(() => Math.random() - .5));
+    return slots.map((cells, k) => ({ cells, chain: chains[k] }));
   }
-  function hiddenFor(level) { return layoutFor(level).flatMap(u => u.cells.map(() => u.p)); }
+  /* Tabellone di un livello: sotto le tessere pezzi utili all'obiettivo delle tre catene (in parti uguali), a coppie uguali,
+     i più alti più lontani dalla cesta. Quanto valgono si sceglie col calcolo perché per ★★★ servano le mosse di TARGET3:
+     a ogni catena un "valore" B in oggetti base, speso come un resto (dal gradino più alto possibile, fino a obiettivo−1). */
+  const VAL = g => Math.pow(2.5, g - 1);
   function buildLevel(st, level, carry) {
     st.play = level; st.taps = 0; st.grid = Array(SIZE).fill(EMPTY); st.tile = Array(SIZE).fill(T_NONE); st.trash = null;
-    layoutFor(level).forEach(u => u.cells.forEach(i => { st.grid[i] = u.p; st.tile[i] = T_COVER; }));
+    const slots = layoutFor(level), G = goalOf(level), target = TARGET3[Math.min(level, TARGET3.length) - 1];
+    slots.forEach(u => u.cells.forEach(i => { st.tile[i] = T_COVER; }));
     frontier(st.tile);
     st.unlocked = 0; st.tiles0 = st.tile.filter(t => t !== T_NONE).length;   /* ricarica di nuovo da 5:00 */
-    carry.forEach(p => { const i = nearestFreeIn(st); if (i >= 0) st.grid[i] = p; });
-    Object.assign(st, targetsFor(st));
+    const free = []; { const tmp = { grid: st.grid.slice(), tile: st.tile }; carry.forEach(p => { const i = nearestFreeIn(tmp); if (i >= 0) { tmp.grid[i] = p; free.push([i, p]); } }); }
+    const byChain = [0, 1, 2].map(c => slots.filter(u => u.chain === c));
+    const fill = B => {
+      st.grid.fill(EMPTY);
+      byChain.forEach((list, c) => {                               /* casella per casella, dalla più lontana; al massimo 2 pezzi a un gradino dall'obiettivo (contando quello portato), così almeno uno va fatto */
+        let b = B, top = 2 - free.filter(([, p]) => chainOf(p) === c && gradeOf(p) === G - 1).length;
+        list.flatMap(u => u.cells).forEach(i => { let g = G - 1; if (top <= 0) g--; while (g > 1 && VAL(g) > b) g--; if (g === G - 1) top--; b -= VAL(g); st.grid[i] = c * 12 + g - 1; });
+      });
+      free.forEach(([i, p]) => { st.grid[i] = p; });
+      return targetsFor(st);
+    };
+    /* il valore non si somma esattamente (le fusioni lasciano avanzi): si provano 120 valori, poi si stringe attorno all'obiettivo */
+    const hi = Math.max(...byChain.map(l => l.reduce((a, u) => a + u.cells.length, 0))) * VAL(G - 1);
+    let B = 0, err = Infinity, above = null, below = null;
+    const keep = (b, r) => { if (r.t3 >= 1) { const e = Math.abs(Math.log(r.t3 / target)); if (e < err) { err = e; B = b; } } };
+    for (let i = 0; i <= 120; i++) {
+      const b = hi * Math.pow(i / 120, 3), r = fill(b); keep(b, r);
+      if (r.t3 > target) above = b; else { below = b; break; }
+    }
+    if (above !== null && below !== null) for (let it = 0; it < 24; it++) {
+      const mid = (above + below) / 2, r = fill(mid); keep(mid, r);
+      if (r.t3 > target) above = mid; else below = mid;
+    }
+    Object.assign(st, fill(B));
+    st.orders = Array.from({ length: ORDERS }, () => newOrder(level, st));
   }
+  function hiddenFor(level) { const st = { grid: [], tile: [] }; buildLevel(st, level, carryFor(level)); return st.grid.filter((p, i) => st.tile[i] !== T_NONE); }
   function newGame() {
     const t = now();
-    const st = { v: 4, level: 1, play: 1, boards: {}, stars: {}, taps: 0, grid: [], tile: [], energy: START_E, eAt: t, coins: 0, unlocked: 0, found: {}, bag: Array(BAG_FREE).fill(EMPTY), trash: null, trashAt: 0, done: false, created: t, updated: t };
+    const st = { v: 4, level: 1, play: 1, boards: {}, stars: {}, taps: 0, powers: { rake: 0, magnet: 0, joker: 0 }, gems: 0, grid: [], tile: [], energy: START_E, eAt: t, coins: 0, unlocked: 0, found: {}, bag: Array(BAG_FREE).fill(EMPTY), trash: null, trashAt: 0, done: false, created: t, updated: t };
     buildLevel(st, 1, []);
     return st;
   }
@@ -393,8 +463,8 @@
     const tot = xs[0] + xs[1] + xs[2]; if (!tot) return 0; if (tot > 3000) return 3 * Math.max(...xs);
     let a = seed >>> 0; const rnd = () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
     const out = [];
-    for (let r = 0; r < 201; r++) { const got = [0, 0, 0]; let t = 0; while (got[0] < xs[0] || got[1] < xs[1] || got[2] < xs[2]) { got[Math.floor(rnd() * 3)]++; t++; } out.push(t); }
-    return out.sort((x, y) => x - y)[100];
+    for (let r = 0; r < 101; r++) { const got = [0, 0, 0]; let t = 0; while (got[0] < xs[0] || got[1] < xs[1] || got[2] < xs[2]) { got[Math.floor(rnd() * 3)]++; t++; } out.push(t); }
+    return out.sort((x, y) => x - y)[50];
   }
   function targetsFor(st) {
     const G = goalOf(st.play), cnt = [{}, {}, {}];
@@ -404,7 +474,7 @@
     const T3 = tapsFor(cnt.map(c => baseNeed(c, G, n => Math.floor(n / 3))), seed);
     return { t3: Math.round(T5 + .2 * (T3 - T5)), t2: Math.round(T5 + .6 * (T3 - T5)) };
   }
-  const BOARD_KEYS = ['grid', 'tile', 'unlocked', 'tiles0', 'taps', 't3', 't2'];
+  const BOARD_KEYS = ['grid', 'tile', 'unlocked', 'tiles0', 'taps', 't3', 't2', 'orders'];
   const takeBoard = st => Object.fromEntries(BOARD_KEYS.map(k => [k, st[k]]));
   const putBoard = (st, b) => BOARD_KEYS.forEach(k => { st[k] = b[k]; });
   const goalHave = st => goalsOf(st).map(p => st.grid.some((x, i) => x === p && st.tile[i] === T_NONE) || st.bag.includes(p));
@@ -415,7 +485,7 @@
         s.v = 4; s.play = s.level; s.boards = {}; s.stars = {}; s.taps = 0; Object.assign(s, targetsFor(s));
         for (let k = 1; k < s.level; k++) s.stars[k] = 1; if (s.done) s.stars[s.level] = 1;
       }
-      if (s && s.v === 4 && s.grid && s.grid.length === SIZE) return s;
+      if (s && s.v === 4 && s.grid && s.grid.length === SIZE) { s.powers = s.powers || { rake: 0, magnet: 0, joker: 0 }; s.gems = s.gems || 0; return s; }
     } catch (e) {}
     return null;
   }
@@ -475,7 +545,7 @@
   }
   function renderGoal() {
     const have = goalHave(S);
-    renderBar();
+    renderBar(); renderOrders();
     if (worldDone()) { $('goal').innerHTML = `<span class="lv">Mondo 1 completato</span><span>Mondo 2 in arrivo · rigioca i livelli dal Giardino</span>`; return; }
     $('goal').innerHTML = `<span class="lv${S.play < S.level ? ' re' : ''}" data-play="${S.play}">Livello ${S.play}</span><span>Crea:</span>` +
       goalsOf(S).map((p, k) => `<span class="g${have[k] ? ' ok' : ''}" data-goal="${keyOf(p)}" title="${nameOf(p)}"><img src="${urlOf(p)}" alt="${nameOf(p)}"></span>`).join('');
@@ -518,8 +588,10 @@
     document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === name));
     if (name === 'coll') renderColl();
     if (name === 'garden') renderGarden();
+    if (name === 'shop') renderShop();
+    if (name !== 'game' && pmode) { pmode = null; renderPowers(); }
   }
-  function renderAll() { renderBoard(); renderTop(); renderBag(); renderTrash(); renderGoal(); }
+  function renderAll() { renderBoard(); renderTop(); renderBag(); renderTrash(); renderGoal(); renderPowers(); }
 
   let toastT = 0;
   function toast(msg, ms) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms || 1800); }
@@ -568,7 +640,11 @@
   function nextParty() {
     const x = partyQ.shift(); if (!x) { partyOn = false; $('party').classList.remove('on'); return; }
     partyOn = true;
-    $('pImg').style.display = x.level ? 'none' : '';
+    $('pImg').style.display = x.level || x.power ? 'none' : '';
+    if (x.power) {
+      $('pName').textContent = `Nuovo potere: ${x.power.name}!`; $('pSub').textContent = x.power.desc.charAt(0).toUpperCase() + x.power.desc.slice(1) + '. Lo trovi in alto a destra.';
+      $('pGift').innerHTML = `<div class="big3">${x.power.icon}</div>+3 usi in regalo`; $('party').classList.add('on'); renderPowers(); return;
+    }
     if (x.level) {
       $('pName').textContent = x.last ? 'Mondo 1 completato!' : `Livello ${x.level} completato!`;
       $('pSub').textContent = x.last ? 'Hai creato tutti gli oggetti delle stelle: si sblocca il mondo 2 (in arrivo)'
@@ -598,6 +674,7 @@
     goals.forEach(p => { const onBoard = S.grid.some((x, i) => x === p && S.tile[i] === T_NONE), j = S.bag.indexOf(p); if (!onBoard && j >= 0) S.bag[j] = EMPTY; });
     if (first && k >= LAST_LEVEL) S.done = true;
     else if (first) { S.level = k + 1; buildLevel(S, k + 1, goals); }
+    if (first) powerGifts(k + 1);
     else { tick(); const b = S.boards[S.level]; delete S.boards[S.level]; if (b) putBoard(S, b); else buildLevel(S, S.level, carryFor(S.level)); S.play = S.level; }
     save(); renderAll(); showTab('garden'); if (first) gardenFx(k);
   }
@@ -721,7 +798,7 @@
     if (w > 0) { shake($('trash')); toast(`Il cestino si riapre tra ${mmss(w)}`); return false; }
     const p = src === 'board' ? S.grid[si] : S.bag[si];
     if (src === 'board') { S.grid[si] = EMPTY; renderCell(si); } else { S.bag[si] = EMPTY; renderBag(); }
-    const gain = 1; S.coins += gain; S.trashAt = now();             /* 1 moneta, qualunque sia il gradino */
+    const gain = 1; S.coins += gain; S.trashAt = now(); renderOrders();   /* 1 moneta, qualunque sia il gradino */
     const t = center($('trash')); sparks(t.x, t.y, 6, 30); toast(`${nameOf(p)} buttato: +${gain} 🪙. Il prossimo tra un'ora`);
     save(); renderTop(); renderTrash(); return true;
   }
@@ -736,6 +813,163 @@
     if (t === T_GLASS) return toast(`${nameOf(p)} bloccato: fallo entrare in una fusione per liberarlo`);
     if (p === EMPTY) return;
     toast(`${nameOf(p)} · ${CH[chainOf(p)].name} · ${gradeOf(p)}º di 12`);
+  }
+
+  /* ---------- consegne: 1 o 2 oggetti in cambio di monete o cariche (o, ogni tanto, un uso di un potere) ---------- */
+  function newOrder(level, st) {
+    const G = goalOf(level), hi = Math.max(2, G - 3), lo = Math.max(2, hi - 2), items = [];
+    const n = Math.random() < .5 ? 1 : 2;
+    for (let k = 0; k < n; k++) items.push(Math.floor(Math.random() * 3) * 12 + lo + Math.floor(Math.random() * (hi - lo + 1)) - 1);
+    items.sort((a, b) => a - b);
+    const v = items.reduce((a, p) => a + VAL(gradeOf(p)), 0), open = POWERS.filter(w => powerOpen(w, st || S));
+    const r = open.length && Math.random() < 1 / 6 ? { pw: open[Math.floor(Math.random() * open.length)].id }
+      : Math.random() < .5 ? { e: Math.max(2, Math.round(v * .3)) } : { c: Math.max(5, Math.round(v * 2)) };
+    return { items, r };
+  }
+  /* dove prendere gli oggetti di una consegna (prima dal tabellone, poi dallo zaino); null se ne manca qualcuno */
+  function orderPick(o) {
+    const used = new Set(), out = [];
+    for (const p of o.items) {
+      const i = S.grid.findIndex((x, j) => x === p && S.tile[j] === T_NONE && !used.has('g' + j));
+      if (i >= 0) { used.add('g' + i); out.push({ src: 'board', i, p }); continue; }
+      const k = S.bag.findIndex((x, j) => x === p && !used.has('b' + j));
+      if (k >= 0) { used.add('b' + k); out.push({ src: 'bag', k, p }); continue; }
+      return null;
+    }
+    return out;
+  }
+  const rewardHtml = r => r.pw ? `+1 <span style="font-size:18px">${POWERS.find(w => w.id === r.pw).icon}</span>` : `+${r.e || r.c} <img src="${UI(r.e ? 'fulmine' : 'moneta')}" alt="${r.e ? '⚡' : '🪙'}">`;
+  function ensureOrders() { if (!Array.isArray(S.orders) || S.orders.length !== ORDERS) S.orders = Array.from({ length: ORDERS }, () => newOrder(S.play)); }
+  function renderOrders() {
+    ensureOrders();
+    $('orders').innerHTML = S.orders.map((o, k) => {
+      if (!o) return `<button class="ord empty" data-ord="${k}"></button>`;
+      const have = {}; const pick = orderPick(o);
+      const okList = o.items.map(p => { const n = S.grid.filter((x, j) => x === p && S.tile[j] === T_NONE).length + S.bag.filter(x => x === p).length; have[p] = (have[p] || 0) + 1; return n >= have[p]; });
+      return `<button class="ord${pick ? ' ready' : ''}" data-ord="${k}">` + o.items.map((p, j) => `<span class="it${okList[j] ? ' ok' : ''}" data-want="${keyOf(p)}"><img src="${urlOf(p)}" alt="${nameOf(p)}"></span>`).join('') +
+        `<span class="rw">${rewardHtml(o.r)}</span></button>`;
+    }).join('');
+  }
+  function deliverOrder(k) {
+    if (busy || partyOn) return false;
+    const o = S.orders[k]; if (!o) return false;
+    const pick = orderPick(o), card = document.querySelector(`[data-ord="${k}"]`);
+    if (!pick) { const miss = o.items.filter((p, j) => !card.querySelectorAll('.it')[j].classList.contains('ok')).map(nameOf); toast(`Ti manca: ${miss.join(', ')}`); return false; }
+    const to = center(card);
+    pick.forEach(x => {
+      if (x.src === 'board') { fly(x.p, null, center(cells[x.i]), { x: to.x, y: to.y, w: cells[0].getBoundingClientRect().width }); S.grid[x.i] = EMPTY; renderCell(x.i); }
+      else S.bag[x.k] = EMPTY;
+    });
+    const r = o.r; if (r.e) S.energy += r.e; if (r.c) S.coins += r.c; if (r.pw) S.powers[r.pw] = (S.powers[r.pw] || 0) + 1;
+    sparks(to.x, to.y, 12, to.w * .6);
+    const f = document.createElement('div'); f.className = 'floaty'; f.innerHTML = rewardHtml(r).replace(/<img /, '<img style="width:20px;height:20px;vertical-align:-4px" ');
+    f.style.left = to.x + 'px'; f.style.top = (to.y - 20) + 'px'; document.body.appendChild(f);
+    f.animate([{ opacity: 0, transform: 'translate(-50%,-30%)' }, { opacity: 1, transform: 'translate(-50%,-80%)', offset: .3 }, { opacity: 0, transform: 'translate(-50%,-160%)' }], { duration: 1200 }).onfinish = () => f.remove();
+    S.orders[k] = null; S.delivered = (S.delivered || 0) + 1;
+    save(); renderBag(); renderTop(); renderOrders(); renderPowers();
+    setTimeout(() => { if (S.orders && S.orders[k] === null) { S.orders[k] = newOrder(S.play); save(); renderOrders(); const c = document.querySelector(`[data-ord="${k}"]`); if (c) c.classList.add('pop'); } }, 700);
+    return true;
+  }
+
+  /* ---------- poteri (valgono per tutti i mondi): si sbloccano andando avanti, ognuno con i suoi usi ---------- */
+  const POWERS = [
+    { id: 'rake', name: 'Rastrello', icon: '🪏', at: 2, coins: 50, gems: 5, hint: 'Tocca una tessera da liberare', desc: 'libera subito una tessera a scelta' },
+    { id: 'magnet', name: 'Calamita', icon: '🧲', at: 4, coins: 80, gems: 8, hint: 'Tocca un pezzo: gli uguali gli si mettono vicino', desc: 'tutti i pezzi uguali a quello che tocchi gli si mettono vicino' },
+    { id: 'joker', name: 'Jolly', icon: '🌈', at: 6, coins: 150, gems: 15, hint: 'Tocca un pezzo (fino all\'oggetto 8): accanto ne compare uno uguale', desc: 'diventa uguale al pezzo che tocchi (fino all\'oggetto 8)' }
+  ];
+  const powerOpen = (w, st) => (st.level || 1) + (st.done ? 1 : 0) >= w.at;
+  let pmode = null;
+  function renderPowers() {
+    if (!S.powers) S.powers = { rake: 0, magnet: 0, joker: 0 };
+    $('pws').innerHTML = POWERS.map(w => { const open = powerOpen(w, S), n = S.powers[w.id] || 0;
+      return `<button class="pw${open ? '' : ' lock'}${open && !n ? ' zero' : ''}${pmode === w.id ? ' on' : ''}" data-pw="${w.id}" title="${w.name}">${w.icon}<b>${open ? n : `<img src="${UI('lucchetto')}" alt="">`}</b></button>`; }).join('');
+    $('boardWrap').classList.toggle('aiming', !!pmode);
+  }
+  function pickPower(id) {
+    const w = POWERS.find(x => x.id === id); if (!w || busy || partyOn) return false;
+    if (!powerOpen(w, S)) { toast(`${w.name}: si sblocca al livello ${w.at}`); return false; }
+    if (pmode === id) { pmode = null; renderPowers(); toast('Annullato'); return false; }
+    if (!(S.powers[id] > 0)) { toast(`${w.name} finito: lo trovi nello Shop e nelle consegne`); return false; }
+    pmode = id; renderPowers(); toast(`${w.name}: ${w.hint.charAt(0).toLowerCase() + w.hint.slice(1)}`, 2600); return true;
+  }
+  function nearestEmptyFrom(i) {                 /* casella libera più vicina a i (a passi sul tabellone, solo caselle scoperte) */
+    const seen = new Set([i]), q = [i];
+    for (let h = 0; h < q.length; h++) { const j = q[h]; if (j !== i && S.grid[j] === EMPTY && S.tile[j] === T_NONE) return j; nb(j).forEach(k => { if (!seen.has(k) && S.tile[k] === T_NONE) { seen.add(k); q.push(k); } }); }
+    return -1;
+  }
+  function usePower(id, i) {
+    const p = S.grid[i];
+    if (id === 'rake') {
+      if (S.tile[i] === T_NONE) { toast('Tocca una tessera'); return false; }
+      const old = rateOf(S); S.tile[i] = T_NONE; S.unlocked++;
+      const ti = document.createElement('img'); ti.className = 'tile tile-out'; ti.src = ART.tiles.piena; renderCell(i, 'pop'); cells[i].appendChild(ti); setTimeout(() => ti.remove(), 450);
+      frontier(S.tile).forEach(k => renderCell(k, 'pop'));
+      unlockFx(i, old, rateOf(S));
+    } else if (id === 'magnet') {
+      if (p === EMPTY || S.tile[i] !== T_NONE) { toast('Tocca un pezzo libero'); return false; }
+      const same = []; for (let j = 0; j < SIZE; j++) if (S.grid[j] === p && S.tile[j] === T_NONE) same.push(j);
+      if (same.length < 2) { toast(`Non ci sono altri ${nameOf(p)} sul tabellone`); return false; }
+      const seen = new Set([i]), order = [i];
+      for (let h = 0; h < order.length && order.length < same.length; h++) nb(order[h]).forEach(k => { if (!seen.has(k) && S.tile[k] === T_NONE && order.length < same.length) { seen.add(k); order.push(k); } });
+      const movers = same.filter(j => !order.includes(j)), slots = order.filter(j => S.grid[j] !== p);
+      if (!movers.length) { toast('Sono già tutti vicini'); return false; }
+      movers.forEach((m, k) => { const t = slots[k], q = S.grid[t];
+        fly(p, null, center(cells[m]), center(cells[t])); if (q !== EMPTY) fly(q, null, center(cells[t]), center(cells[m]));
+        S.grid[t] = p; S.grid[m] = q; });
+      setTimeout(() => { movers.forEach((m, k) => { renderCell(m); renderCell(slots[k], 'pop'); }); }, 140);
+    } else if (id === 'joker') {
+      if (p === EMPTY || S.tile[i] !== T_NONE) { toast('Tocca un pezzo libero'); return false; }
+      if (gradeOf(p) > 8) { toast('Il Jolly copia gli oggetti fino all\'8º gradino'); return false; }
+      const j = nearestEmptyFrom(i); if (j < 0) { toast('Tabellone pieno: fai spazio per il Jolly'); return false; }
+      S.grid[j] = p; renderCell(j, null, true); fly(p, cells[j].querySelector('img.pc'), center($('pws').querySelector('[data-pw="joker"]')), center(cells[j]));
+    }
+    S.powers[id]--; pmode = null; save(); renderPowers(); renderTop(); renderGoal(); checkLevel();
+    return true;
+  }
+  /* livello nuovo finito: +1 uso a ogni potere già aperto; poteri che si aprono: 3 usi in regalo e festa */
+  function powerGifts(newLevel) {
+    POWERS.forEach(w => { if (w.at < newLevel && powerOpen(w, S)) S.powers[w.id] = (S.powers[w.id] || 0) + 1; });
+    POWERS.filter(w => w.at === newLevel).forEach(w => { S.powers[w.id] = (S.powers[w.id] || 0) + 3; partyQ.push({ power: w }); });
+  }
+
+  /* ---------- shop: per ora tutto gratis, per le prove (SHOP_FREE). Le gemme con i soldi veri arrivano con gli store. ---------- */
+  const SHOP_FREE = true;
+  const GEM_PACKS = [{ g: 80, eur: '0,99 €' }, { g: 500, eur: '4,99 €' }, { g: 1200, eur: '9,99 €' }];
+  const SHOP = [
+    { id: 'e20', name: '+20 cariche', ic: 'fulmine', coins: 60, perDay: 3, sub: 'Massimo 3 al giorno. Non danno stelle: le stelle contano le mosse', buy: () => { S.energy += 20; } },
+    { id: 'e100', name: '+100 cariche', ic: 'fulmine', gems: 40, sub: 'Non danno stelle', buy: () => { S.energy += 100; } },
+    ...[0, 1, 2].map(c => ({ id: 'base' + 'ABC'[c], name: `5 × ${CH[c].items[0]} (${CH[c].name})`, img: ART.url(CH[c].id, 1), gems: 10, sub: 'Oggetti base della catena che scegli. Contano come 5 mosse',
+      buy: () => { let n = 0; for (let k = 0; k < 5; k++) { const i = nearestFree(); if (i < 0) break; S.grid[i] = c * 12; renderCell(i, 'pop'); n++; } if (!n) { toast('Tabellone pieno'); return false; } S.taps = (S.taps || 0) + n; } })),
+    { id: 'trash', name: 'Riapri subito il bidone', ic: 'bidone', gems: 5, sub: 'Per buttare un altro oggetto senza aspettare', buy: () => { S.trashAt = 0; } }
+  ];
+  function shopPrice(it) { return it.coins ? `${it.coins} 🪙` : `${it.gems} 💎`; }
+  function renderShop() {
+    let h = `<h2><span>Shop</span><span>💎 ${S.gems || 0}</span></h2>`;
+    if (SHOP_FREE) h += `<div class="free">Per le prove è tutto gratis. I prezzi barrati sono quelli che ci saranno.</div>`;
+    const row = (ic, name, sub, price, attr, dis) => `<div class="sh"><span class="ic">${ic}</span><span class="tx">${name}<small>${sub}</small></span><button class="btn" ${attr}${dis ? ' disabled' : ''}>${SHOP_FREE && !dis ? `<s>${price}</s>Gratis` : price}</button></div>`;
+    h += '<h2>Cariche e oggetti</h2>' + SHOP.filter(it => it.id[0] !== 't').map(it => row(it.img ? `<img src="${it.img}" alt="">` : `<img src="${UI(it.ic)}" alt="">`, it.name, it.sub, shopPrice(it), `data-buy-item="${it.id}"`)).join('');
+    h += '<h2>Poteri</h2>' + POWERS.map(w => row(w.icon, `${w.name} ×1`, `${w.desc.charAt(0).toUpperCase() + w.desc.slice(1)}. ${powerOpen(w, S) ? `Ne hai ${S.powers[w.id] || 0}` : `Si sblocca al livello ${w.at}`}`, `${w.coins} 🪙`, `data-buy-power="${w.id}"`)).join('');
+    h += '<h2>Altro</h2>' + SHOP.filter(it => it.id[0] === 't').map(it => row(`<img src="${UI(it.ic)}" alt="">`, it.name, it.sub, shopPrice(it), `data-buy-item="${it.id}"`)).join('');
+    h += '<h2>Gemme</h2>' + GEM_PACKS.map(gp => row('💎', `${gp.g} gemme`, 'In arrivo quando il gioco sarà negli store', gp.eur, '', true)).join('');
+    $('shop').innerHTML = h;
+  }
+  function buyItem(id) {
+    const it = SHOP.find(x => x.id === id); if (!it) return false;
+    if (!SHOP_FREE) {                                                  /* prezzi veri: monete o gemme, con il limite al giorno */
+      const day = new Date(now()).toDateString(); if (!S.shopDay || S.shopDay.d !== day) S.shopDay = { d: day, n: {} };
+      if (it.perDay && (S.shopDay.n[id] || 0) >= it.perDay) { toast('Per oggi basta: torna domani'); return false; }
+      if (it.coins && S.coins < it.coins) { toast(`Servono ${it.coins} 🪙`); return false; }
+      if (it.gems && (S.gems || 0) < it.gems) { toast(`Servono ${it.gems} 💎`); return false; }
+    }
+    if (it.buy() === false) return false;
+    if (!SHOP_FREE) { if (it.coins) S.coins -= it.coins; if (it.gems) S.gems -= it.gems; S.shopDay.n[id] = (S.shopDay.n[id] || 0) + 1; }
+    save(); renderAll(); renderShop(); toast(`${it.name}: fatto!`); return true;
+  }
+  function buyPower(id) {
+    const w = POWERS.find(x => x.id === id); if (!w) return false;
+    if (!SHOP_FREE && S.coins < w.coins) { toast(`Servono ${w.coins} 🪙`); return false; }
+    if (!SHOP_FREE) S.coins -= w.coins;
+    S.powers[id] = (S.powers[id] || 0) + 1; save(); renderAll(); renderShop(); toast(`${w.name} +1`); return true;
   }
 
   /* ---------- trascinamento (dito e mouse) ---------- */
@@ -778,6 +1012,7 @@
   }
   function onDown(ev) {
     if (busy || partyOn) return;
+    if (pmode && ev.target.closest('#boardWrap')) { const ci = cellAt(ev.clientX, ev.clientY, 6); if (ci >= 0) usePower(pmode, ci); ev.preventDefault(); return; }
     const ci = ev.target.closest('#boardWrap') ? cellAt(ev.clientX, ev.clientY, 6) : -1, s = ci < 0 && ev.target.closest('[data-slot]');
     let src = null, si = -1, p = EMPTY;
     if (ci >= 0) { si = ci; if (S.tile[si] === T_NONE && S.grid[si] !== EMPTY) { src = 'board'; p = S.grid[si]; cells[si].classList.add('grab'); } }
@@ -821,6 +1056,9 @@
   window.addEventListener('pointerup', onUp);
   window.addEventListener('pointercancel', ev => { if (drag && drag.ghost) drag.ghost.remove(); drag = null; clearPreview(); });
   $('gen').addEventListener('pointerdown', ev => { ev.preventDefault(); spawn(); });
+  $('orders').addEventListener('click', ev => { const c = ev.target.closest('[data-ord]'); if (c) deliverOrder(+c.dataset.ord); });
+  $('pws').addEventListener('click', ev => { const b = ev.target.closest('[data-pw]'); if (b) pickPower(b.dataset.pw); });
+  $('shop').addEventListener('click', ev => { const a = ev.target.closest('[data-buy-item]'), b = ev.target.closest('[data-buy-power]'); if (a) buyItem(a.dataset.buyItem); if (b) buyPower(b.dataset.buyPower); });
   $('trash').addEventListener('click', () => { const w = trashWait(); toast(w > 0 ? `Il cestino si riapre tra ${mmss(w)}` : 'Trascina qui un oggetto per buttarlo (uno all\'ora, non si recupera)'); });
 
   /* ---------- schede ---------- */
@@ -875,9 +1113,12 @@
   if (params.has('debug')) window.__v2 = {
     S: () => S, busy: () => busy, party: () => partyOn,
     logic: { mergeOnto, whyNot, bfs, makeOf, usedOf, nb, plan, codeOf, keyOf },
-    level: { goals: () => goalsOf(S).map(keyOf), have: () => goalHave(S), hidden: lv => hiddenFor(lv), maxHidden, check: checkLevel, open: openLevel, stars: starsOf, targets: () => targetsFor(S), baseNeed, carry: lv => carryFor(lv).map(keyOf) },
+    level: { goals: () => goalsOf(S).map(keyOf), have: () => goalHave(S), hidden: lv => hiddenFor(lv), target: lv => TARGET3[lv - 1], build: lv => { const st = { grid: [], tile: [] }; buildLevel(st, lv, carryFor(lv)); return st; }, check: checkLevel, open: openLevel, stars: starsOf, targets: () => targetsFor(S), baseNeed, carry: lv => carryFor(lv).map(keyOf) },
     tab: showTab,
     cellAt: (x, y) => cellAt(x, y, 6),
+    orders: { pick: k => orderPick(S.orders[k]), deliver: deliverOrder, make: lv => newOrder(lv) },
+    power: { pick: pickPower, use: usePower, mode: () => pmode, list: POWERS.map(w => w.id) },
+    shop: { item: buyItem, power: buyPower, free: SHOP_FREE },
     act: { spawn, dropOn: (src, si, tg) => dropOn(src, si, tg), tap: tapCell, toBag, toTrash, trashWait, buySlot, closeParty: () => { partyQ.length = 0; nextParty(); } },
     time: { shift: ms => { shift += ms; renderTop(); }, rate: () => rateOf(S) },
     set: fn => { fn(S); save(); renderAll(); },
