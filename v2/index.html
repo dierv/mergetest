@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261129-2222">
+<meta name="app-version" content="20261129-2227">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -336,7 +336,7 @@
     <p><b>Tabelloni</b>: in alto la barra con l'obiettivo del tabellone (il riquadro rosso): si parte dalla Pianta fiorita, poi il Cespuglietto fiorito… fino all'Albero delle stelle. Il tabellone è in parte coperto dal cespuglio: nel cespuglio rado si vedono i pezzi nascosti, e si liberano lasciandoci sopra un pezzo uguale; allora il cespuglio fitto accanto diventa rado. In fondo al cespuglio c'è sempre il pezzo che serve per fare l'obiettivo. Quando crei l'obiettivo tutti i pezzi volano nella cesta, arriva il tabellone nuovo e i pezzi escono dalla cesta e ci entrano (quelli ancora nel cespuglio si perdono); in premio 10 monete per gradino dell'obiettivo.</p>
     <p><b>Il giardino delle stelle</b>: 8 zone, una dopo l'altra, con 3 missioni ciascuna, sotto la barra in alto. Per esempio all'ingresso «Pulire il vialetto» chiede 3 Piantine, «Fiori al cancelletto» 2 Fiori e «L'aiuola dell'ingresso» 1 Pianta fiorita. Le fai quando vuoi: i tabelloni vanno avanti da soli. Sul tabellone i pezzi che servono alle missioni sono riquadrati (in verde quando la missione è pronta); quando ci sono tutti compare «Fai!»: toccala e i pezzi vanno al giardino. Ogni missione vale 100 punti e 10 monete per gradino dei suoi pezzi; ogni fusione 10 punti per gradino del pezzo nuovo. Fatte tutte le missioni, il mondo 1 è completato.</p>
     <p><b>Cariche</b>: si parte con 100 ⚡ e con il tempo si ricaricano fino a 200. A ogni tabellone nuovo 1 ogni 4 minuti; più apri il cespuglio, più la ricarica si accorcia, fino a 1 ogni 2 minuti e mezzo. Le cariche si comprano solo quando ne hai meno di 200 e arrivano intere.</p>
-    <p><b>Taglia la frutta</b> (il bottone con la pesca accanto alla cesta): 30 secondi per tagliare i frutti che saltano: si tagliano strisciandoci sopra il dito. Ogni frutto vale 1 ⚡; più frutti di fila in un colpo solo valgono di più (2 frutti 3 ⚡, 3 frutti 5 ⚡, 4 frutti 7 ⚡…); la vespa toglie 5 ⚡ e le cesoie 2. Più passano i secondi, più diventa difficile. Un giro gratis ogni ora, giri in più con le gemme.</p>
+    <p><b>Taglia la frutta</b> (il bottone con la pesca accanto alla cesta): 30 secondi per tagliare i frutti che saltano: si tagliano strisciandoci sopra il dito. Ogni frutto vale 1 ⚡; più frutti tagliati insieme, nello stesso istante, valgono di più (2 frutti 3 ⚡, 3 frutti 5 ⚡, 4 frutti 7 ⚡…); la vespa toglie 5 ⚡ e le cesoie 2. Più passano i secondi, più diventa difficile. Un giro gratis ogni ora, giri in più con le gemme.</p>
     <p><b>Poteri</b>: la Pala si apre quando crei la Pianta fiorita e libera subito un pezzo nel cespuglio rado (quello fitto non si rompe); la Cesoia si apre quando crei il Cespuglietto fiorito e divide un pezzo in 2 del gradino sotto; la Calamita si apre quando crei l'Alberello in fiore: tutti i pezzi uguali a quello che tocchi gli volano vicino e si fondono a due a due. Quando si apre un potere ricevi 3 usi; a ogni tabellone nuovo +1 uso di ogni potere aperto.</p>
     <p><b>Compostiera</b> (la casella in basso a destra): se resti senza posto, trascinaci un oggetto che non ti serve: sparisce e ti rende metà dei semi che è costato in cariche, al massimo 20 (i semi niente).</p>
     <p><a href="icone.html">Tutte le icone del mondo 1</a></p>
@@ -363,7 +363,7 @@
   <div class="pal" id="pal"></div><div id="devSel">Tocca un pezzo qui sopra, poi una casella.</div>
   <button data-dev="level">Pezzi delle missioni</button><button data-dev="reset">Resetta tutto</button>
 </div>
-<script src="art/mondo1.js?v=20261129-2222"></script>
+<script src="art/mondo1.js?v=20261129-2227"></script>
 <script>
 (function () {
   'use strict';
@@ -1619,9 +1619,11 @@
      tagliati insieme. Un'ape toglie 5, lancia anche le cesoie che tolgono 2. Deve capirsi bene quando sbagli, magari con vibrazione e
      tremolio schermo. Pian piano che passano i secondi deve essere sempre più difficile, gli ultimi secondi deve diventare quasi
      impossibile" e "il taglio si esegue solo al movimento, non vale più il solo tocco". Poi, dopo una prova con 4.000 cariche: "mettiamo
-     un limite alle combo… 2 frutti insieme valgono 3, 3 frutti valgono 5, 4 frutti valgono 7": k frutti di fila = 2k − 1; la combo conta
-     solo i frutti tagliati a meno di 0,3 s l'uno dall'altro (tenere il dito giù tutto il giro non fa una combo infinita). */
-  const MG_COMBO_MS = 300;
+     un limite alle combo… 2 frutti insieme valgono 3, 3 frutti valgono 5, 4 frutti valgono 7": k frutti insieme = 2k − 1. E: "non devi
+     contare dalla pressione del dito… devi contare quanti frutti vengono tagliati insieme, quindi a distanza di pochissimi millisecondi uno
+     dall'altro. Se passa tra un taglio e l'altro ad esempio 15ms è una combo, se no no": l'istante di ogni taglio si calcola lungo il tratto
+     di strisciata (non a ogni lettura del dito) e due tagli sono "insieme" se distano al massimo 15 ms. */
+  const MG_COMBO_MS = 15;
   const MG_TIME = 30, MG_WAIT = 3600e3, MG_GEMS = 10, MG_FRUIT = 1, MG_WASP = 5, MG_SHEARS = 2;
   const WASP = '🐝', SHEARS = '✂️';
   /* disegni dell'utente (ART.minigame), con le emoji di riserva finché non sono caricati */
@@ -1651,7 +1653,7 @@
     $('mg').classList.add('on'); mgSize(); mgCtx.clearRect(0, 0, mgW, mgH);
     $('mgTime').textContent = mmss(mgDur); $('mgCount').textContent = '⚡ 0';
     const free = mgReady();
-    mgCard(`<div class="big">${mgPic('peach', 'bigImg', '🍑')}</div><h3>Taglia la frutta</h3><p class="sub" style="font-size:17px">Striscia il dito sui frutti per tagliarli: ognuno vale ${MG_FRUIT} ⚡. Più frutti in un colpo solo valgono di più: 2 frutti 3 ⚡, 3 frutti 5 ⚡…<br>Non tagliare la vespa ${mgPic('wasp', 'inl', WASP)} (−${MG_WASP} ⚡) e le cesoie ${mgPic('shears', 'inl', SHEARS)} (−${MG_SHEARS} ⚡).<br>Diventa sempre più difficile!</p>` +
+    mgCard(`<div class="big">${mgPic('peach', 'bigImg', '🍑')}</div><h3>Taglia la frutta</h3><p class="sub" style="font-size:17px">Striscia il dito sui frutti per tagliarli: ognuno vale ${MG_FRUIT} ⚡. Più frutti tagliati insieme valgono di più: 2 frutti 3 ⚡, 3 frutti 5 ⚡…<br>Non tagliare la vespa ${mgPic('wasp', 'inl', WASP)} (−${MG_WASP} ⚡) e le cesoie ${mgPic('shears', 'inl', SHEARS)} (−${MG_SHEARS} ⚡).<br>Diventa sempre più difficile!</p>` +
       (free ? `<button class="btn go" data-mg="play">Gioca (gratis)</button>`
             : `<p class="sub">Prossimo giro gratis tra <b data-mg-wait>${mmss(Math.ceil((S.mg.next - now()) / 1000))}</b></p>` +
               `<button class="btn go" data-mg="pay">${SHOP_FREE ? `<s>${MG_GEMS} 💎</s>Gioca ora (gratis per le prove)` : `Gioca ora · ${MG_GEMS} 💎`}</button>`) +
@@ -1698,12 +1700,12 @@
     $('mgCount').animate([{ transform: 'scale(1)', color: '#d8203a' }, { transform: 'scale(1.35)', color: '#d8203a' }, { transform: 'scale(1)', color: '#d8203a' }], { duration: 450 });
     if (navigator.vibrate) try { navigator.vibrate([90, 50, 120]); } catch (e) {}
   }
-  function mgCut(o, ang) {
+  function mgCut(o, ang, at) {                                         /* at = istante del taglio (ms) */
     mg.obj.splice(mg.obj.indexOf(o), 1);
     if (o.wasp) mgOuch(o, MG_WASP);
     else if (o.shears) mgOuch(o, MG_SHEARS);
     else {
-      const tc = performance.now(); if (mg.stroke && tc - mg.lastCut > MG_COMBO_MS) mgComboEnd();
+      const tc = at === undefined ? performance.now() : at; if (mg.stroke && tc - mg.lastCut > MG_COMBO_MS) mgComboEnd();
       mg.lastCut = tc; mg.n += MG_FRUIT; mg.cut++; mg.stroke++; mg.bits.push({ txt: `+${MG_FRUIT}`, col: '#2e7d1f', x: o.x, y: o.y - o.r, vy: -70, life: .8 });
       const nx = -Math.sin(ang), ny = Math.cos(ang);
       [1, -1].forEach(sd => mg.bits.push({ half: sd, ang, f: o.f, r: o.r, x: o.x, y: o.y, vx: o.vx * .4 + nx * sd * 90, vy: Math.min(o.vy, 0) * .3 - 80 + ny * sd * 90, rot: o.rot, vr: sd * 3, life: 1.4 }));
@@ -1718,11 +1720,13 @@
     if (mg) mg.stroke = 0;
   }
   function mgStrokeEnd() { mgComboEnd(); if (mg) mg.down = false; }
-  function mgPoint(ev) { const x = ev.clientX, y = ev.clientY, p = mg.trail[mg.trail.length - 1]; mg.trail.push({ x, y, t: performance.now() });
+  function mgPoint(ev) { const x = ev.clientX, y = ev.clientY, te = ev.timeStamp || performance.now(), p = mg.trail[mg.trail.length - 1]; mg.trail.push({ x, y, t: performance.now(), te });
     if (!p || !mg.down) return;
-    const dx = x - p.x, dy = y - p.y, L2 = dx * dx + dy * dy; if (L2 < 1) return; const ang = Math.atan2(dy, dx);
-    mg.obj.slice().forEach(o => { const u = Math.max(0, Math.min(1, ((o.x - p.x) * dx + (o.y - p.y) * dy) / L2)), qx = p.x + u * dx - o.x, qy = p.y + u * dy - o.y;
-      if (qx * qx + qy * qy <= o.r * o.r * 1.21) mgCut(o, ang); }); }
+    const dx = x - p.x, dy = y - p.y, L2 = dx * dx + dy * dy; if (L2 < 1) return; const ang = Math.atan2(dy, dx), t0 = p.te || te;
+    const hit = [];                                                    /* tagli di questo tratto, in ordine lungo la strisciata, ognuno col suo istante */
+    mg.obj.forEach(o => { const u = Math.max(0, Math.min(1, ((o.x - p.x) * dx + (o.y - p.y) * dy) / L2)), qx = p.x + u * dx - o.x, qy = p.y + u * dy - o.y;
+      if (qx * qx + qy * qy <= o.r * o.r * 1.21) hit.push([u, o]); });
+    hit.sort((a, b) => a[0] - b[0]).forEach(([u, o]) => mgCut(o, ang, t0 + u * (te - t0))); }
   function mgDraw(c, o, r) {                                            /* disegno dell'utente, o l'emoji se non è ancora caricato */
     const im = o.shears ? MGS : o.wasp ? MGI && MGI.wasp : MGI && MGI.whole[o.f];
     if (o.wasp && o.vx > 0) c.scale(-1, 1);                            /* la vespa guarda dove va (il disegno guarda a sinistra) */
@@ -1756,7 +1760,7 @@
     if (tr.length > 1) { c.lineCap = 'round'; c.lineJoin = 'round';
       for (let q = 1; q < tr.length; q++) { c.strokeStyle = `rgba(255,255,255,${q / tr.length})`; c.lineWidth = 2 + 8 * q / tr.length; c.beginPath(); c.moveTo(tr[q - 1].x, tr[q - 1].y); c.lineTo(tr[q].x, tr[q].y); c.stroke(); } }
     mg.bits.forEach(b => { if (!b.txt) return; c.globalAlpha = Math.min(1, b.life * 2); c.font = `900 ${b.big ? 32 : 24}px system-ui, sans-serif`; c.textAlign = 'center'; c.lineWidth = 5; c.strokeStyle = '#fff'; c.strokeText(b.txt, b.x, b.y); c.fillStyle = b.col; c.fillText(b.txt, b.x, b.y); }); c.globalAlpha = 1;
-    if (mg.stroke && performance.now() - mg.lastCut > MG_COMBO_MS) mgComboEnd();   /* dito ancora giù: la combo si chiude lo stesso */
+    if (mg.stroke && performance.now() - mg.lastCut > 120) mgComboEnd();   /* nessun taglio da un po': la combo si chiude (anche col dito giù) */
     if (mg.over && (!mg.obj.length || ts - mg.endAt > 1600)) return mgFinish();
     requestAnimationFrame(mgLoop);
   }
@@ -1771,7 +1775,7 @@
   $('mgX').addEventListener('click', () => { if (mg) { mg.over = true; mg.endAt = -1e9; mg.obj = []; } else if (!mgPrize) mgClose(); });
   $('mgCard').addEventListener('click', ev => { const b = ev.target.closest('[data-mg]'); if (!b) return; const a = b.dataset.mg;
     if (a === 'play') mgStart(false); else if (a === 'pay') mgStart(true); else if (a === 'close') mgClose(); else if (a === 'take') mgTake(); });
-  $('mgCv').addEventListener('pointerdown', ev => { if (!mg) return; mg.down = true; mg.stroke = 0; mg.trail.push({ x: ev.clientX, y: ev.clientY, t: performance.now() });   /* il solo tocco non taglia */ try { $('mgCv').setPointerCapture(ev.pointerId); } catch (e) {} });
+  $('mgCv').addEventListener('pointerdown', ev => { if (!mg) return; mgComboEnd(); mg.down = true; mg.trail.push({ x: ev.clientX, y: ev.clientY, t: performance.now(), te: ev.timeStamp || performance.now() });   /* il solo tocco non taglia */ try { $('mgCv').setPointerCapture(ev.pointerId); } catch (e) {} });
   $('mgCv').addEventListener('pointermove', ev => { if (mg && mg.down) mgPoint(ev); });
   ['pointerup', 'pointercancel'].forEach(e => $('mgCv').addEventListener(e, () => mgStrokeEnd()));
   addEventListener('resize', () => { if ($('mg').classList.contains('on')) mgSize(); });

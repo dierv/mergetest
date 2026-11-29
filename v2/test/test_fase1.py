@@ -682,7 +682,11 @@ with sync_playwright() as pw:
     pg.evaluate(f"__v2.mg.put({W_ * .5}, {H_ * .35})"); n0 = pg.evaluate("__v2.mg.state()")
     swipe(H_ * .35); s1 = pg.evaluate("__v2.mg.state()")
     for xx in (.3, .5, .7): pg.evaluate(f"__v2.mg.put({W_ * xx}, {H_ * .5})")
-    swipe(H_ * .5); s2 = pg.evaluate("__v2.mg.state()")
+    pg.mouse.move(W_ * .1, H_ * .5); pg.mouse.down(); pg.mouse.move(W_ * .9, H_ * .5); pg.mouse.up(); pg.wait_for_timeout(200); s2 = pg.evaluate("__v2.mg.state()")   # colpo veloce: 3 tagli a pochi ms
+    for xx in (.3, .7): pg.evaluate(f"__v2.mg.put({W_ * xx}, {H_ * .58})")
+    pg.mouse.move(W_ * .1, H_ * .58); pg.mouse.down()
+    for k in range(1, 9): pg.mouse.move(W_ * (.1 + .8 * k / 8), H_ * .58); pg.wait_for_timeout(25)
+    pg.mouse.up(); pg.wait_for_timeout(200); s2b = pg.evaluate("__v2.mg.state()")                          # strisciata lenta: tagli a più di 15 ms
     pg.evaluate(f"__v2.mg.put({W_ * .5}, {H_ * .65})"); pg.mouse.click(W_ * .5, H_ * .65); pg.wait_for_timeout(60); st_tap = pg.evaluate("__v2.mg.state()")
     swipe(H_ * .65); s3 = pg.evaluate("__v2.mg.state()")
     for xx in (.3, .7): pg.evaluate(f"__v2.mg.put({W_ * xx}, {H_ * .42})")
@@ -691,9 +695,10 @@ with sync_playwright() as pw:
     pg.wait_for_timeout(450)
     for k in range(1, 9): pg.mouse.move(W_ * (.4 + .5 * k / 8), H_ * .42)
     pg.mouse.up(); pg.wait_for_timeout(60); s3b = pg.evaluate("__v2.mg.state()")
-    check(s1['n'] == n0['n'] + 1 and s1['cut'] == n0['cut'] + 1 and s2['n'] == s1['n'] + 5 and s2['cut'] == s1['cut'] + 3 and st_tap['n'] == s2['n'] and st_tap['cut'] == s2['cut']
-          and s3['n'] == s2['n'] + 1 and s3b['n'] == s3['n'] + 2 and s3b['cut'] == s3['cut'] + 2 and 'Striscia il dito' in intro and '3 frutti 5' in intro and '−5' in intro and '−2' in intro and 'cesoie' in intro,
-          f'un frutto tagliato strisciando: +1 ⚡; 3 frutti di fila in un colpo: 2 × 3 − 1 = +5; il solo tocco non taglia; col dito giù ma a mezzo secondo di distanza niente combo ({n0} → {s1} → {s2} → {st_tap} → {s3} → {s3b})')
+    check(s1['n'] == n0['n'] + 1 and s1['cut'] == n0['cut'] + 1 and s2['n'] == s1['n'] + 5 and s2['cut'] == s1['cut'] + 3 and s2b['n'] == s2['n'] + 2 and s2b['cut'] == s2['cut'] + 2
+          and st_tap['n'] == s2b['n'] and st_tap['cut'] == s2b['cut'] and s3['n'] == s2b['n'] + 1 and s3b['n'] == s3['n'] + 2 and s3b['cut'] == s3['cut'] + 2
+          and 'Striscia il dito' in intro and '3 frutti 5' in intro and '−5' in intro and '−2' in intro and 'cesoie' in intro,
+          f'+1 ⚡ a frutto; 3 frutti tagliati insieme (a pochi ms) = 2 × 3 − 1 = +5; strisciata lenta (tagli a più di 15 ms) o dito tenuto giù: niente combo; il solo tocco non taglia ({n0} → {s1} → {s2} → {s2b} → {st_tap} → {s3} → {s3b})')
     s3 = s3b
     pg.evaluate(f"__v2.mg.put({W_ * .5}, {H_ * .8}, 'wasp')"); swipe(H_ * .8); s4 = pg.evaluate("__v2.mg.state()")
     pg.evaluate(f"__v2.mg.put({W_ * .5}, {H_ * .2}, 'shears')"); swipe(H_ * .2); s5 = pg.evaluate("__v2.mg.state()")
