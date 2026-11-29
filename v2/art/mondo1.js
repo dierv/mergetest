@@ -28,26 +28,25 @@
   /* Tessere-ostacolo del mondo 1 (verde con stella e germoglio): coprente e trasparente ("vetro", il pezzo sotto si vede). */
   const tiles = { piena: `${BASE}tessera.webp${V ? '?v=' + V : ''}`, vetro: `${BASE}tessera_vetro.webp${V ? '?v=' + V : ''}` };
 
-  /* Il giardino delle stelle (disegno dell'utente, 1024×1536, seconda versione 29/11): mappa dei livelli a pagina intera.
-     Coordinate in pixel del disegno. nodes = le 8 piazzole dei livelli, dal basso in alto; gate = la piazzola grande in cima (mondo 2);
-     spots = le 3 aiuole di ogni livello (catene A, B, C); safe = la parte che deve restare sempre visibile (in frazioni del disegno). */
-  const W = 1024, H = 1536, P = ([x, y]) => ({ x: x / W * 100, y: y / H * 100 });
-  const garden = {
-    name: 'Il giardino delle stelle', url: `${BASE}giardino.webp${V ? '?v=' + V : ''}`, ratio: W / H,
-    safe: { x0: .09, x1: .91, y0: .05, y1: .90 },
-    nodes: [[398, 1262], [605, 1077], [373, 935], [625, 805], [368, 674], [623, 549], [371, 430], [607, 314]].map(P),
-    gate: P([563, 145]),
-    spots: [
-      [[215, 1212], [157, 1280], [273, 1300]],
-      [[760, 1020], [730, 1104], [838, 1076]],
-      [[215, 882], [153, 938], [257, 964]],
-      [[780, 752], [747, 830], [855, 806]],
-      [[215, 628], [153, 678], [250, 706]],
-      [[775, 502], [740, 570], [840, 552]],
-      [[225, 388], [165, 437], [260, 457]],
-      [[763, 276], [723, 328], [828, 318]]
-    ].map(l => l.map(P))
-  };
+  /* Il giardino delle stelle: dal 29/11 sera è fatto delle scene delle zone (scenes, più sotto); la vecchia mappa a tappe giardino.webp non si usa più. */
+  const garden = { name: 'Il giardino delle stelle' };
+  /* Compiti del giardino (29/11 sera, idea dell'utente: "come Gardenscapes, ma invece delle stelle usare gli oggetti"): 8 zone,
+     una dopo l'altra, ognuna con 3 compiti (piante, mattoni, acqua) che consumano l'oggetto del gradino 4 + zona (zona 1 → 5º … zona 8 → 12º).
+     Le prime due zone sono dell'utente, le altre proposte di Claude. t = cosa fare, ok = scritta quando è fatto.
+     I disegni "prima" e "dopo" di ogni compito (in arrivo) vanno in compiti/prima_Z_C.webp e compiti/dopo_Z_C.webp (Z = 1–8, C = 1–3):
+     finché non ci sono si usa l'icona dell'oggetto. */
+  const zones = [
+    { name: "L'ingresso", tasks: [{ t: 'mettere una pianta fiorita', ok: 'Pianta fiorita messa!' }, { t: 'ricostruire il muretto', ok: 'Muretto ricostruito!' }, { t: "pulire il vialetto con il secchio d'acqua", ok: 'Vialetto pulito!' }] },
+    { name: 'Il vialetto', tasks: [{ t: 'piantare il cespuglio', ok: 'Cespuglio piantato!' }, { t: 'fare i pilastri a lato del vialetto', ok: 'Pilastri fatti!' }, { t: "annaffiare l'erba secca", ok: 'Erba annaffiata!' }] },
+    { name: 'Le aiuole', tasks: [{ t: "riempire l'aiuola grande con il cespuglio fiorito", ok: 'Aiuola fiorita!' }, { t: "costruire l'arco sopra il passaggio", ok: 'Arco costruito!' }, { t: 'rimettere in funzione la fontanella', ok: 'La fontanella zampilla!' }] },
+    { name: 'Il prato', tasks: [{ t: "piantare l'alberello in mezzo al prato", ok: 'Alberello piantato!' }, { t: 'illuminare il sentiero con le lanterne', ok: 'Sentiero illuminato!' }, { t: 'riempire il laghetto e far crescere le ninfee', ok: 'Laghetto pieno di ninfee!' }] },
+    { name: 'Il frutteto', tasks: [{ t: "piantare l'albero in fiore", ok: 'Albero piantato!' }, { t: 'chiudere il frutteto con il cancelletto', ok: 'Cancelletto montato!' }, { t: 'riparare il vecchio pozzo', ok: 'Pozzo riparato!' }] },
+    { name: 'Lo stagno', tasks: [{ t: 'far crescere il grande albero vicino allo stagno', ok: 'Il grande albero è cresciuto!' }, { t: 'costruire il portale con la tettoia', ok: 'Portale costruito!' }, { t: 'mettere la vasca per gli uccellini', ok: 'Arrivano gli uccellini!' }] },
+    { name: 'La casetta', tasks: [{ t: "costruire la casetta sull'albero", ok: 'Casetta costruita!' }, { t: 'montare il cancello di ferro', ok: 'Cancello montato!' }, { t: 'far zampillare di nuovo la fontana', ok: 'La fontana zampilla!' }] },
+    { name: 'La radura delle stelle', tasks: [{ t: "piantare l'albero delle stelle", ok: "L'albero delle stelle brilla!" }, { t: 'aprire il cancello delle stelle', ok: 'Il cancello delle stelle è aperto!' }, { t: 'accendere la fontana delle stelle', ok: 'La fontana delle stelle è accesa!' }] }
+  ];
+  /* (I disegni "a basi tonde" in compiti/ del 29/11 non si usano più: il giardino è fatto di scene, vedi scenes più sotto.) */
+
   /* Sfondo della schermata di gioco (disegno dell'utente, 1024×1536): prato calmo al centro, decorazioni ai bordi. */
   const background = { url: `${BASE}sfondo_gioco.webp${V ? '?v=' + V : ''}` };
 
@@ -69,6 +68,15 @@
     glassOp: .16, rimOp: .05, crackOp: 1, rim: '#0d4a0c', jag: 6
   };
 
+  /* Scene delle zone (29/11 sera, "un giardino omogeneo come Gardenscapes, con gli oggetti e le zone nel disegno stesso"):
+     una per zona, "prima" (trascurata) e "dopo" (sistemata), 1024×1536, disegni dell'utente (originali griglie/zonaN_prima.png e zonaN_dopo.png).
+     spots = per catena (piante, mattoni, acqua) [x, y, rx, ry] in pixel: l'ellisse dove si scopre il "dopo" quando il compito è fatto
+     (piena fino al 55%, poi sfuma); need = dove sta il fumetto con l'oggetto che serve. */
+  const scenes = {
+    1: { prima: q(`${BASE}zone/zona1_prima.webp`), dopo: q(`${BASE}zone/zona1_dopo.webp`), w: 1024, h: 1536,
+         spots: [[190, 645, 250, 215], [830, 625, 270, 225], [510, 520, 215, 560]], need: [[190, 475], [830, 425], [505, 640]] }
+  };
+
   root.ART = root.ART || {};
-  root.ART[1] = { world: 1, title: 'Dal seme alle stelle', chains: CHAINS, url, drawn, name, generator, tiles, crust, rock, garden, background };
+  root.ART[1] = { world: 1, title: 'Dal seme alle stelle', chains: CHAINS, url, drawn, name, generator, tiles, crust, rock, garden, zones, scenes, background };
 })(typeof window !== 'undefined' ? window : globalThis);

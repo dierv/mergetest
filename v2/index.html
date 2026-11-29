@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261129-1429">
+<meta name="app-version" content="20261129-1544">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -35,14 +35,24 @@
   #energy small { display: block; font-size: 11px; font-weight: 600; color: var(--muted); }
   #energy.pulse { animation: pulse .6s ease; }
   @keyframes pulse { 0% { transform: scale(1); } 40% { transform: scale(1.08); box-shadow: 0 0 0 6px rgba(244,180,0,.35); } 100% { transform: scale(1); } }
-  /* obiettivo del livello */
-  .goal { display: flex; align-items: center; gap: 8px; margin: 0 2px 8px; font-weight: 800; font-size: 14px; }
-  .goal .lv { background: #5f9d3c; color: #fff; border-radius: 999px; padding: 3px 10px; }
-  .goal .g { position: relative; width: 40px; height: 40px; }
-  .goal .g img { width: 100%; height: 100%; }
-  .goal .g.ok::after { content: '✓'; position: absolute; right: -4px; bottom: -2px; width: 18px; height: 18px; border-radius: 50%; background: #3fae45; color: #fff;
-    font-size: 12px; display: grid; place-items: center; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
-  .goal .g:not(.ok) img { opacity: .55; }
+  /* compiti della zona */
+
+  /* compiti della zona, sopra il tabellone (29/11 sera) */
+  .goal { margin: 0 0 8px; background: rgba(255,253,247,.8); border-radius: 14px; box-shadow: 0 2px 8px rgba(43,29,20,.08); padding: 5px 6px 6px; }
+  .goal .zt { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-weight: 900; font-size: 14px; padding: 0 3px 4px; }
+  .goal .zt span { font-size: 12px; color: var(--muted); font-weight: 800; white-space: nowrap; }
+  .goal .zsub { font-size: 12.5px; font-weight: 700; color: var(--muted); padding: 0 3px; }
+  .tks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .tk { position: relative; display: flex; align-items: center; gap: 3px; border: 0; border-radius: 11px; background: rgba(255,255,255,.75); padding: 3px 4px 3px 2px; min-height: 46px;
+    font: inherit; font-size: 10.5px; font-weight: 700; line-height: 1.12; text-align: left; color: var(--ink); }
+  .tk img { width: 36px; height: 36px; flex: none; }
+  .tk span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .tk:not(.done):not(.ready) img { opacity: .5; }
+  .tk.done { background: #e3f3d8; color: #3d6b2a; }
+  .tk.done::after { content: '✓'; position: absolute; left: 24px; top: 26px; width: 16px; height: 16px; border-radius: 50%; background: #3fae45; color: #fff; font-size: 10px; display: grid; place-items: center; }
+  .tk.ready { box-shadow: 0 0 0 2px #3fae45, 0 0 10px rgba(63,174,69,.6); animation: tkGo 1.3s ease-in-out infinite; }
+  .tk i { position: absolute; right: -3px; top: -8px; background: #3fae45; color: #fff; font-style: normal; font-weight: 900; font-size: 11px; border-radius: 999px; padding: 1px 7px; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+  @keyframes tkGo { 0%, 100% { transform: none; } 15% { transform: translateY(-3px) scale(1.03); } 30% { transform: none; } }
   /* tabellone */
   .board { position: relative; width: 100%; aspect-ratio: 1; padding: 6px; touch-action: none; border-radius: 16px; background: #7fbf55; box-shadow: inset 0 0 0 3px #5f9d3c; }
   .grid8 { width: 100%; height: 100%; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr);
@@ -124,23 +134,6 @@
   .info p { font-size: 14px; line-height: 1.45; margin: 6px 2px; }
   .btn { border: 0; border-radius: 12px; padding: 10px 14px; font: inherit; font-weight: 800; background: #fff; box-shadow: 0 2px 0 rgba(43,29,20,.12); }
   .btn.red { background: #fde3dd; color: #a2321c; }
-  /* consegne: bigliettini ai lati della cesta */
-  .ordSlot { justify-self: center; width: 100%; max-width: 128px; padding: 0 2px; }
-  .ord { position: relative; width: 100%; aspect-ratio: 439 / 420; border: 0; padding: 24% 6% 12%; background: center / 100% 100% no-repeat;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font: inherit; color: var(--ink); }
-  .ord .its { display: flex; gap: 1px; }
-  .ord .it { position: relative; width: 38px; height: 38px; }
-  .ord .it img { width: 100%; height: 100%; }
-  .ord .it:not(.ok) img { opacity: .5; }
-  .ord .it.ok::after { content: '✓'; position: absolute; right: -2px; bottom: -2px; width: 15px; height: 15px; border-radius: 50%; background: #3fae45; color: #fff; font-size: 10px; display: grid; place-items: center; }
-  .ord .rw { font-weight: 900; font-size: 14px; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
-  .ord .rw span { display: flex; align-items: center; gap: 1px; }
-  .ord .rw img { width: 19px; height: 19px; }
-  .ord .go { position: absolute; left: 50%; bottom: 2%; transform: translateX(-50%); background: #3fae45; color: #fff; font-weight: 900; font-size: 12px; border-radius: 999px; padding: 2px 9px; box-shadow: 0 2px 4px rgba(0,0,0,.25); white-space: nowrap; }
-  .ord.wait { opacity: .75; } .ord.wait small { font-size: 10.5px; font-weight: 700; color: var(--muted); } .ord.wait b { font-size: 17px; }
-  .ord.ready { filter: drop-shadow(0 0 6px #3fae45) drop-shadow(0 0 2px #3fae45); animation: ordGo 1.1s ease-in-out infinite; }
-  @keyframes ordGo { 0%, 100% { transform: none; } 15% { transform: translateY(-9px) rotate(-3deg) scale(1.06); } 30% { transform: none; } 42% { transform: translateY(-4px) rotate(2deg); } 55% { transform: none; } }
-  .ord.empty { visibility: hidden; }
   /* poteri: in alto a destra */
   .top { justify-content: space-between; }
   .pws { display: flex; gap: 5px; }
@@ -171,56 +164,50 @@
   .sh .btn { padding: 8px 12px; background: #3fae45; color: #fff; white-space: nowrap; }
   .sh .btn:disabled { background: #d8d2c8; color: #7a6a5c; }
   .sh .btn s { opacity: .7; font-weight: 600; margin-right: 4px; }
-  /* stelle */
-  .st3 { display: inline-flex; gap: 0; line-height: 0; } .st3 img { width: 1.05em; height: 1.05em; }
-  /* barra delle stelle (inversa): parte piena e si svuota a ogni tocco sulla cesta */
-  .sbar { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 8px; margin: -2px 4px 8px; }
-  .sbar .track { position: relative; height: 14px; border-radius: 999px; background: rgba(43,29,20,.13); box-shadow: inset 0 1px 2px rgba(0,0,0,.18); }
-  .sbar .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(#ffe27a, #f2a900); box-shadow: inset 0 -2px 0 rgba(0,0,0,.12); transition: width .2s; }
-  .sbar .st3 { font-size: 21px; line-height: 1; }
-  .sbar small { grid-column: 1 / -1; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-top: 2px; display: flex; justify-content: space-between; }
-  .sbar small b { color: var(--ink); font-weight: 900; }
-  .sbar.off { visibility: hidden; }
-  .sbar.silver .fill { background: linear-gradient(#f1f3f6, #aeb6c2); }
-  .goal, .sbar { background: rgba(255,253,247,.78); border-radius: 14px; box-shadow: 0 2px 8px rgba(43,29,20,.08); }
-  .goal { padding: 3px 8px 3px 3px; } .sbar { padding: 6px 8px 4px; margin-left: 0; margin-right: 0; }
-  .goal .lv.re::before { content: '↺ '; }
-  /* giardino con la stradina dei livelli */
-  /* giardino a pagina intera: alto quanto lo schermo, i lati si tagliano sui telefoni stretti e si sfumano sugli schermi larghi */
-  #garden.on { position: fixed; left: 0; right: 0; top: 0; bottom: var(--tabsH, 72px); z-index: 5; overflow: hidden; background: #6f9e45; }
-  .gblur { position: absolute; inset: -40px; background: center / cover no-repeat; filter: blur(18px) brightness(.85) saturate(1.1); }
+  /* Giardino a scene (29/11 sera, come Gardenscapes): un disegno per zona, uno sopra l'altro con la zona 1 in basso, e si scorre in verticale.
+     Ogni compito fatto scopre il "dopo" nella sua parte del disegno (maschera morbida); a zona finita c'è tutto il "dopo".
+     Sopra la zona di adesso la nebbia con la zona dopo. Sugli schermi larghi i lati hanno il disegno sfocato. */
+  #garden.on { position: fixed; left: 0; right: 0; top: 0; bottom: var(--tabsH, 72px); z-index: 5; overflow: hidden; background: #5c8a3a; }
+  .gblur { position: absolute; inset: -40px; background: center / cover no-repeat; filter: blur(18px) brightness(.8) saturate(1.1); }
   .ghead { position: absolute; z-index: 6; top: calc(env(safe-area-inset-top) + 8px); left: 50%; transform: translateX(-50%); width: min(94%, 460px); display: flex; align-items: center; justify-content: space-between;
     gap: 8px; background: rgba(255,253,247,.9); border-radius: 16px; padding: 7px 12px; font-weight: 900; font-size: 15px; box-shadow: 0 3px 10px rgba(0,0,0,.18); }
   .ghead small { display: block; font-size: 11.5px; color: var(--muted); font-weight: 700; }
   .ghead .tot { text-align: right; line-height: 1.15; }
-  .gbox { position: absolute; overflow: hidden;
-    background: radial-gradient(ellipse at 30% 20%, #b9de8f, #8fc463 60%, #7bb352); }
-  .gbox > img.bg, .gbox > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .gbox .obj { position: absolute; width: 12%; aspect-ratio: 1; transform: translate(-50%, -64%); pointer-events: none; }
-  .gbox .obj.new { opacity: 0; }
-  .gbox .node { position: absolute; width: 12%; aspect-ratio: 1; transform: translate(-50%, -58%); border: 0; padding: 0; background: none;
-    font: inherit; font-weight: 900; font-size: 22px; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.3), 0 0 4px rgba(0,0,0,.25); }
-  .gbox .node > img.bt { position: absolute; inset: -6%; width: 112%; height: 112%; pointer-events: none; }
-  .gbox .node > .n { position: relative; }
-  .gbox .node > img.lk { position: relative; width: 62%; height: 62%; margin-top: 4%; pointer-events: none; }
-  .gbox .node.cur { animation: nodePulse 1.2s ease-in-out infinite; }
-  @keyframes nodePulse { 50% { transform: translate(-50%, -58%) scale(1.14); filter: drop-shadow(0 0 8px rgba(255,255,255,.95)); } }
-  .gbox .node.gate { width: 13%; font-size: 12px; }
-  .gbox .node.gate .lbl { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 2px); white-space: nowrap; font-size: 13px; background: rgba(43,29,20,.6); border-radius: 999px; padding: 1px 8px; }
-  .gbox .node .st3 { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 0); font-size: 16px; white-space: nowrap; filter: drop-shadow(0 1px 1px rgba(0,0,0,.3)); }
-  .gbox .node.play::after { content: '▶'; position: absolute; right: -10%; top: -10%; width: 42%; height: 42%; border-radius: 50%; background: #fff; color: #3f9a2c;
-    font-size: 11px; display: grid; place-items: center; box-shadow: 0 1px 3px rgba(0,0,0,.3); text-shadow: none; }
-  /* nessun livello in corso; Termina; conferma */
-  #idleBox { display: none; position: absolute; inset: 0; z-index: 8; place-items: center; align-content: center; gap: 10px; text-align: center; border-radius: 16px;
-    background: rgba(255,253,247,.72); font-size: 18px; }
-  .board.idle #idleBox { display: grid; }
-  #idleBox .btn { background: #3fae45; color: #fff; }
-  .goal .quit { margin-left: auto; border: 0; border-radius: 999px; padding: 5px 10px; font: inherit; font-size: 12px; font-weight: 800; background: #f3e6e2; color: #a2321c; }
-  #confirm { position: fixed; inset: 0; z-index: 85; display: none; place-items: center; background: rgba(30,20,10,.5); }
-  #confirm.on { display: grid; }
-  #confirm .box { background: var(--card); border-radius: 22px; padding: 18px 18px 14px; width: min(86vw, 330px); text-align: center; animation: pop .3s cubic-bezier(.2,1.6,.4,1); }
-  #confirm h3 { margin: 0 0 6px; font-size: 20px; } #confirm p { margin: 0 0 14px; font-size: 14px; color: var(--muted); line-height: 1.4; }
-  #confirm .row { display: flex; gap: 8px; } #confirm .row .btn { flex: 1; }
+  .gscroll { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: none; display: flex; flex-direction: column; }
+  .gscroll::-webkit-scrollbar { display: none; }
+  .gcol { position: relative; margin: auto auto 0; width: var(--gw, 100%); flex: none; }
+  .scene { position: relative; width: 100%; overflow: hidden; }
+  .scene > img.sc { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+  .scene > img.sc.new { opacity: 0; }
+  /* la zona sopra sfuma sul bordo di quella sotto, così il giardino sembra uno solo */
+  .gcol > .scene + .scene, .gcol > .fog + .scene { margin-top: -9%; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 6%); mask-image: linear-gradient(to bottom, transparent, #000 6%); }
+  .scene.ph { background: radial-gradient(ellipse at 50% 40%, #a6d47a, #7fb455 55%, #5c8a3a); }
+  .scene.ph .ttl small { display: block; font-size: 10.5px; font-weight: 700; opacity: .85; text-align: center; }
+  .scene.ph .ttl { position: absolute; left: 50%; top: 11%; text-align: center; transform: translateX(-50%); white-space: nowrap; font-weight: 900; font-size: 14px; color: #fff; background: rgba(43,29,20,.55); border-radius: 14px; padding: 3px 12px; }
+  .scene.ph .obj { position: absolute; width: 24%; aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; }
+  .scene.ph .obj.new { opacity: 0; }
+  .scene.ph .hole { position: absolute; width: 18%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; border: 3px dashed rgba(255,255,255,.85); background: rgba(80,50,20,.22); pointer-events: none; }
+  /* fumetto con l'oggetto che serve, sopra il punto del disegno; pulsa quando l'oggetto è sul tabellone */
+  .scene .need { position: absolute; z-index: 2; width: 15%; aspect-ratio: 1; transform: translate(-50%, -100%); border: 0; padding: 0; border-radius: 50%; background: #fff; cursor: pointer;
+    box-shadow: 0 2px 7px rgba(0,0,0,.35); display: grid; place-items: center; }
+  .scene .need img { width: 84%; height: 84%; opacity: .6; pointer-events: none; }
+  .scene .need::after { content: ''; position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); border: 7px solid transparent; border-top-color: #fff; border-bottom: 0; }
+  .scene .need.ready { box-shadow: 0 0 0 3px #3fae45, 0 2px 8px rgba(0,0,0,.35); animation: needGo 1.1s ease-in-out infinite; }
+  .scene .need.ready img { opacity: 1; }
+  @keyframes needGo { 50% { transform: translate(-50%, -112%) scale(1.12); } }
+  .scene .hit { position: absolute; z-index: 1; border: 0; padding: 0; background: none; border-radius: 50%; transform: translate(-50%, -50%); cursor: pointer; }
+  /* nebbia sopra la zona di adesso: la zona dopo si intravede */
+  .fog { position: relative; width: 100%; aspect-ratio: 1024 / 640; background: #dfe8d6 center bottom / 100% auto no-repeat; overflow: hidden; }
+  .fog::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, #5c8a3a 0%, rgba(232,238,226,.97) 22%, rgba(232,238,226,.9) 55%, rgba(232,238,226,.55) 100%); }
+  .fog .lk { position: absolute; z-index: 1; left: 50%; top: 52%; transform: translate(-50%, -50%); text-align: center; font-weight: 900; font-size: 15px; color: #4a3b2e; white-space: nowrap; }
+  .fog .lk img { display: block; width: 44px; height: 44px; margin: 0 auto 4px; }
+  .fog .lk small { display: block; font-weight: 700; font-size: 12px; color: var(--muted); }
+  /* pannello dei compiti in fondo al giardino, con il tasto Gioca */
+  .gpanel { position: absolute; z-index: 6; left: 50%; bottom: 8px; transform: translateX(-50%); width: min(96%, 470px); background: rgba(255,253,247,.94); border-radius: 18px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.22); padding: 7px; display: grid; grid-template-columns: 1fr auto; gap: 7px; align-items: center; }
+  .gpanel .tks { gap: 4px; }
+  .gpanel .play { background: #3fae45; color: #fff; font-size: 17px; padding: 14px 14px; border-radius: 14px; box-shadow: 0 3px 0 #2c7f31; }
+  .gpanel .fin { font-weight: 800; font-size: 13px; color: var(--muted); padding: 4px; }
   /* festa per il pezzo nuovo */
   #party { position: fixed; inset: 0; z-index: 80; display: none; place-items: center; background: rgba(30,20,10,.45); }
   #party.on { display: grid; }
@@ -229,7 +216,9 @@
   #party h3 { margin: 2px 0 2px; font-size: 22px; } #party .sub { color: var(--muted); font-size: 13px; }
   #party .gift { margin: 10px 0 4px; font-weight: 900; font-size: 18px; }
   #party .tap { font-size: 12px; color: var(--muted); }
-  #party .goals img { width: 28%; display: inline-block; }
+  #party .goals img { width: 31%; display: inline-block; }
+  #party .goals.gift img { width: 18%; }
+  #party img.zpic { width: auto; max-width: 74%; max-height: 38vh; border-radius: 14px; margin: 6px auto 4px; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
   #party .gic { width: 28px; height: 28px; vertical-align: -6px; }
   #party .big3 { font-size: 40px; letter-spacing: 2px; margin: 4px 0 0; }
   #party .gift .pts { font-size: 22px; font-weight: 900; margin: 2px 0; }
@@ -255,15 +244,14 @@
       <div class="pws" id="pws"></div>
     </div>
     <div class="goal" id="goal"></div>
-    <div class="sbar" id="sbar"><div class="track"><div class="fill" id="sFill"></div></div><span id="sStars"></span><small class="srow"><span id="sTxt"></span><b id="sPts">0 punti</b></small></div>
-    <div class="board" id="boardWrap"><div class="grid8" id="board"></div><canvas id="crust" aria-hidden="true"></canvas><div id="idleBox"></div></div>
+    <div class="board" id="boardWrap"><div class="grid8" id="board"></div><canvas id="crust" aria-hidden="true"></canvas></div>
     <div class="bottom">
-      <div class="ordSlot" id="ord0"></div>
+      <div></div>
       <div class="genCol">
         <button id="gen" aria-label="Generatore"><img id="genImg" alt="Generatore"><span id="eNum"><img class="ic" data-ui="fulmine" alt=""><span id="eVal">100</span></span></button>
         <div id="energy"><b><img class="ic" data-ui="sveglia" alt=""><span id="eNext">piena</span></b><small id="eRate">ricarica ogni 5:00</small></div>
       </div>
-      <div class="ordSlot" id="ord1"></div>
+      <div></div>
     </div>
   </section>
   <section class="panel" id="garden"></section>
@@ -271,15 +259,13 @@
   <section class="panel" id="coll"></section>
   <section class="panel info" id="info">
     <h2>Dal seme alle stelle · v2</h2>
-    <p><b>Fase 3</b>: livelli con le mosse calcolate, consegne, poteri e shop (per ora gratis, per le prove).</p>
-    <p>Consegne: i due bigliettini ai lati della cesta chiedono 1 o 2 oggetti dal 3º al 5º gradino; quando li hai sul tabellone il bigliettino salta: toccalo e ricevi il doppio delle cariche che ti è costato fare gli oggetti, più le monete. Le mosse spese per le consegne non contano per le stelle. Dopo una consegna il bigliettino nuovo arriva tra 20 minuti.</p>
-    <p>Poteri (valgono per tutti i mondi): Rastrello dal livello 2, libera una tessera (non quelle sopra i pezzi a 1 o 2 gradini dall'obiettivo); Cesoia dal livello 3, divide un pezzo in 2 del gradino sotto; Trasfigurazione dal livello 5, trasforma un pezzo nello stesso gradino di un'altra catena (se quell'oggetto l'hai già scoperto e c'è sul tabellone); Calamita dal livello 7, avvicina tutti i pezzi uguali a quello che tocchi. Quando si sblocca un potere ricevi 3 usi; a ogni livello nuovo finito +1 uso di ogni potere aperto.</p>
-    <p>Punteggio, per la classifica (prima le stelle, a parità i punti): ogni fusione vale 10 × gradino del pezzo nuovo × pezzi nuovi, doppio se è un merge da 5 o più, e nelle combo ×2, ×3…; a fine livello +10 per ogni mossa sotto la soglia di ★★. Si tiene il record di ogni livello.</p>
-    <p>Ogni livello ha un obiettivo: il livello 1 si supera creando l'oggetto 5 di tutte e tre le catene, il 2 l'oggetto 6, e così via. I 3 oggetti vanno nel giardino e te li porti nel tabellone del livello dopo.</p>
-    <p>Stelle: la barra sopra il tabellone mostra le mosse che ti restano per tenere le stelle che hai: oro finché hai ★★★, poi argento per ★★. Le soglie si calcolano dal tabellone: ★★★ se usi al massimo le mosse che servono facendo solo merge da 3, ★★ con il 30% in più, altrimenti ★. Con i merge da 5 ne usi di meno. Un livello alla volta: finito un livello torni alla mappa e scegli dove entrare, nel livello nuovo o in uno da rigiocare per migliorare stelle e punti. Puoi anche terminare il livello in corso (bottone Termina, con doppia conferma): il tabellone va perso, stelle e record restano.</p>
-    <p>Compostiera: trascinaci un oggetto che non ti serve (per esempio i pezzi di una catena che hai già finito): sparisce, non si recupera e ti rende metà delle cariche che è costato, al massimo 20 (gli oggetti base niente). Le stelle non cambiano.</p>
-    <p>Si parte con 100 ⚡; tra un livello e l'altro le cariche restano quelle che hai e con il tempo si ricaricano fino a 200. Le cariche si comprano solo quando ne hai meno di 200 e arrivano intere (per esempio 199 + 100 = 299); sopra 200 la ricarica si ferma e non si compra finché non torni a 199 o meno. Dopo il livello 8 si sblocca il mondo 2.</p>
-    <p>Afferra un pezzo da qualsiasi punto della sua casella. Per fondere lascialo <b>sopra</b> un pezzo uguale: si fondono lui, quello sotto e gli uguali che toccano quello sotto, se in tutto sono almeno 3 (3→1, 4→1+1, 5→2…). Se il pezzo nuovo forma con gli uguali che tocca un gruppo da 5, 10 o 15 si fondono ancora da soli nella stessa casella: combo. Con gruppi di altre misure non succede niente da solo, così puoi aspettare di averne 5. Lasciato su una casella vuota si sposta e basta, anche accanto a pezzi uguali; su un pezzo diverso prende il suo posto e quello che c'era si sposta nella casella libera più vicina (a pari distanza, nella direzione in cui l'hai spinto; nella casella da cui arrivi solo se è l'unica libera). Il tabellone parte coperto all'80%; sotto le tessere ci sono pezzi utili all'obiettivo, al massimo di un terzo del suo gradino. Le trasparenti si liberano facendo entrare il loro pezzo in una fusione (anche lasciandoci sopra un pezzo uguale); allora le coperte accanto diventano trasparenti. Ogni casella liberata accorcia la ricarica della cesta: a ogni livello parte da 5 minuti e arriva a 2 a tabellone tutto scoperto.</p>
+    <p><b>Il giardino delle stelle</b>: è un giardino da rimettere a posto, zona per zona, come in Gardenscapes, ma invece delle stelle servono gli oggetti che crei sul tabellone. Ogni zona ha 3 compiti, uno per catena: per esempio all'ingresso mettere una pianta fiorita, ricostruire il muretto e pulire il vialetto con il secchio d'acqua. Quando sul tabellone hai l'oggetto che serve, il compito si illumina: toccalo e l'oggetto va nel giardino, che cambia sotto i tuoi occhi. Fatti i 3 compiti la zona è finita: ricevi in regalo un oggetto per catena del gradino appena fatto e si apre la zona dopo. Zona 1: oggetti del 5º gradino; zona 2 del 6º, e così via fino all'8, con gli oggetti delle stelle.</p>
+    <p>Il tabellone è uno solo per tutto il mondo. All'inizio è quasi tutto coperto dal cespuglio: sotto ci sono coppie di oggetti uguali, piccoli vicino alla cesta e sempre più grandi verso il fondo. Una coppia si libera portandole un oggetto uguale (si fondono in 3); così il cespuglio si apre piano piano man mano che crei oggetti più grandi. Ogni casella liberata accorcia la ricarica della cesta: parte da 5 minuti e arriva a 2 quando il cespuglio è tutto tolto.</p>
+    <p>Poteri (valgono per tutti i mondi): Cesoia dalla zona 3, divide un pezzo in 2 del gradino sotto; Trasfigurazione dalla zona 5, trasforma un pezzo nello stesso gradino di un'altra catena (se quell'oggetto l'hai già scoperto e c'è sul tabellone); Calamita dalla zona 7, avvicina tutti i pezzi uguali a quello che tocchi. Quando si sblocca un potere ricevi 3 usi; a ogni zona finita +1 uso di ogni potere aperto.</p>
+    <p>Punti, per la classifica quando ci sarà: ogni fusione vale 10 × gradino del pezzo nuovo × pezzi nuovi, doppio se è un merge da 5 o più, e nelle combo ×2, ×3…; ogni compito del giardino vale 100 × gradino dell'oggetto.</p>
+    <p>Compostiera (la casella in basso a destra del tabellone): trascinaci un oggetto che non ti serve: sparisce, non si recupera e ti rende metà delle cariche che è costato, al massimo 20 (gli oggetti base niente).</p>
+    <p>Si parte con 100 ⚡ e con il tempo si ricaricano fino a 200. Le cariche si comprano solo quando ne hai meno di 200 e arrivano intere (per esempio 199 + 100 = 299); sopra 200 la ricarica si ferma e non si compra finché non torni a 199 o meno. Finita la zona 8 si sblocca il mondo 2.</p>
+    <p>Afferra un pezzo da qualsiasi punto della sua casella. Per fondere lascialo <b>sopra</b> un pezzo uguale: si fondono lui, quello sotto e gli uguali che toccano quello sotto, se in tutto sono almeno 3 (3→1, 4→1+1, 5→2…). Se il pezzo nuovo forma con gli uguali che tocca un gruppo da 5, 10 o 15 si fondono ancora da soli nella stessa casella: combo. Con gruppi di altre misure non succede niente da solo, così puoi aspettare di averne 5. Lasciato su una casella vuota si sposta e basta, anche accanto a pezzi uguali; su un pezzo diverso prende il suo posto e quello che c'era si sposta nella casella libera più vicina (a pari distanza, nella direzione in cui l'hai spinto; nella casella da cui arrivi solo se è l'unica libera). Il cespuglio rado (trasparente) si libera facendo entrare il suo pezzo in una fusione (anche lasciandoci sopra un pezzo uguale); allora il cespuglio fitto accanto diventa rado.</p>
     <p><a href="icone.html">Tutte le icone del mondo 1</a></p>
     <p><button class="btn red" id="reset">Ricomincia da capo</button></p>
     <footer id="ver"></footer>
@@ -293,15 +279,14 @@
   <button data-tab="info"><span>ℹ️</span>Info</button>
 </nav>
 <div id="toast"></div>
-<div id="confirm"><div class="box"><h3></h3><p></p><div class="row"><button class="btn" data-c="no">Annulla</button><button class="btn red" data-c="yes"></button></div></div></div>
 <div id="party"><div class="box"><img id="pImg" alt=""><h3 id="pName"></h3><div class="sub" id="pSub"></div><div class="gift" id="pGift"></div><div class="tap">Tocca per continuare</div></div></div>
 <div id="dev"><b>Barra dev</b>
   <button data-dev="e100">⚡ al massimo</button><button data-dev="c500">+500 🪙</button><button data-dev="t5">+5 min</button>
   <button data-dev="unveil">Scopri tessere</button><button data-dev="clear">Svuota</button><button data-dev="erase">Gomma</button>
   <div class="pal" id="pal"></div><div id="devSel">Tocca un pezzo qui sopra, poi una casella.</div>
-  <button data-dev="level">Finisci livello</button><button data-dev="reset">Resetta tutto</button>
+  <button data-dev="level">Finisci zona</button><button data-dev="reset">Resetta tutto</button>
 </div>
-<script src="art/mondo1.js?v=20261129-1429"></script>
+<script src="art/mondo1.js?v=20261129-1544"></script>
 <script>
 (function () {
   'use strict';
@@ -318,14 +303,13 @@
   const BIN = SIZE - 1;                    /* la casella in basso a destra è la compostiera: mai pezzi né cespuglio */
   const isRock = t => t === T_COVER || t === T_GLASS;
   const COVER = Math.round(SIZE * 0.8);   /* il tabellone parte coperto all'80% (51 caselle su 64) */
-  /* mosse per ★★★ di ogni livello (29/11): il mondo dura circa 1 mese giocando intenso, 3 mesi giocando ogni tanto */
-  const TARGET3 = [60, 375, 900, 1650, 2700, 4050, 5700, 7500];   /* +50% dal 29/11 (cariche fino a 200 e consegne più ricche) */
-  const ORDERS = 2;                        /* consegne aperte insieme */
-  const ORDER_WAIT = 20 * 60;              /* dopo una consegna, il bigliettino nuovo arriva tra 20 minuti */
-  const LAST_LEVEL = 8, goalOf = lv => 4 + lv;   /* livello 1: oggetto 5 di tutte e tre le catene; poi 6, 7… fino al 12 */
+  /* Mondo senza livelli e senza stelle (29/11 sera): un tabellone unico per tutto il mondo e 8 zone del giardino con 3 compiti ciascuna.
+     Durata: la somma dei vecchi 8 livelli (60 + 375 + … + 7.500 mosse), circa 1 mese giocando intenso, 3 mesi ogni tanto. */
+  const WORLD_TARGET = 22935;
+  const ZONES = ART.zones.length, goalOf = z => 4 + z;   /* zona 1: oggetti del 5º gradino; poi 6, 7… fino al 12 */
   const MAX_E = 200, BASE_RATE = 300;      /* 1 ⚡ ogni 5 minuti, fino a 200 */
   const START_E = 100;                     /* cariche a inizio partita (poi restano quelle che hai) */
-  const MIN_RATE = 120;                   /* a ogni livello la ricarica riparte da 5:00 e scende a 2:00 a tabellone tutto scoperto */
+  const MIN_RATE = 120;                   /* la ricarica parte da 5:00 e scende a 2:00 quando il cespuglio è tutto tolto */
   const GEN_AT = { r: 8.3, c: 3.5 };       /* la cesta sta sotto il tabellone, al centro */
   /* Compostiera (29/11, al posto del bidone di un'ora; lo zaino è stato tolto): un oggetto buttato non si recupera e rende metà delle
      cariche che è costato (2,5^(gradino−1) / 2, per difetto: gli oggetti base niente), al massimo 20, così i pezzi grandi nascosti
@@ -450,11 +434,10 @@
     }
     return best;
   }
-  /* Tabellone di un livello: coperte le 51 caselle più lontane dalla cesta; sotto ogni tessera un pezzo utile all'obiettivo
-     (delle tre catene, in parti uguali) di gradino fino a 1/3 dell'obiettivo; pezzi uguali a coppie in caselle vicine,
-     i gradini più alti più lontani dalla cesta. */
+  /* Tabellone: coperte le 51 caselle più lontane dalla cesta (tranne la compostiera), divise in coppie di caselle vicine
+     della stessa riga, date a turno alle tre catene; le coppie più lontane per prime. */
   const distGen = i => Math.hypot(Math.floor(i / N) - GEN_AT.r, (i % N) - GEN_AT.c);
-  function layoutFor(level) {
+  function layoutFor() {
     const covered = [...Array(SIZE).keys()].filter(i => i !== BIN).sort((a, b) => distGen(b) - distGen(a) || a - b).slice(0, COVER).sort((a, b) => a - b);
     const set = new Set(covered), slots = [];
     for (let r = 0; r < N; r++) {                                   /* in ogni riga: tratti di caselle coperte vicine, divisi a coppie */
@@ -470,61 +453,80 @@
     const chains = []; while (chains.length < slots.length) chains.push(...[0, 1, 2].sort(() => Math.random() - .5));
     return slots.map((cells, k) => ({ cells, chain: chains[k] }));
   }
-  /* Tabellone di un livello: sotto le tessere pezzi utili all'obiettivo delle tre catene (in parti uguali), a coppie uguali,
-     i più alti più lontani dalla cesta. Quanto valgono si sceglie col calcolo perché per ★★★ servano le mosse di TARGET3:
-     a ogni catena un "valore" B in oggetti base, speso come un resto (dal gradino più alto possibile, fino a obiettivo−1). */
+  /* Tabellone unico del mondo (29/11 sera: "tabellone unico che continua sempre, dura per tutto il mondo… il cespuglione si libera
+     pian piano, le ultime caselle conterranno oggetti di livello alto"). Sotto il cespuglio coppie di pezzi uguali (in caselle vicine),
+     delle tre catene in parti uguali: vicino alla cesta gradini bassi, salendo verso il fondo fino all'11º, a scala. Una coppia nascosta
+     si libera portandole un pezzo uguale (3 → 1 del gradino dopo): così ogni coppia "promuove" un tuo pezzo e il cespuglio si apre
+     man mano che arrivi ai gradini più alti. Quanto è ripida la scala si sceglie col calcolo perché i 24 compiti chiedano in tutto
+     circa WORLD_TARGET mosse. */
   const VAL = g => Math.pow(2.5, g - 1);
-  function buildLevel(st, level, carry) {
-    st.play = level; st.taps = 0; st.score = 0; st.grid = Array(SIZE).fill(EMPTY); st.tile = Array(SIZE).fill(T_NONE); st.trash = null;
-    const slots = layoutFor(level), G = goalOf(level), target = TARGET3[Math.min(level, TARGET3.length) - 1];
-    slots.forEach(u => u.cells.forEach(i => { st.tile[i] = T_COVER; }));
-    st.tile[BIN] = T_BIN; frontier(st.tile);
-    st.unlocked = 0; st.tiles0 = st.tile.filter(isRock).length;   /* ricarica di nuovo da 5:00 */
-    const free = []; { const tmp = { grid: st.grid.slice(), tile: st.tile }; carry.forEach(p => { const i = nearestFreeIn(tmp); if (i >= 0) { tmp.grid[i] = p; free.push([i, p]); } }); }
-    const byChain = [0, 1, 2].map(c => slots.filter(u => u.chain === c));
-    const fill = B => {
-      st.grid.fill(EMPTY);
-      byChain.forEach((list, c) => {                               /* casella per casella, dalla più lontana; al massimo 2 pezzi a un gradino dall'obiettivo (contando quello portato), così almeno uno va fatto */
-        let b = B, top = 2 - free.filter(([, p]) => chainOf(p) === c && gradeOf(p) === G - 1).length;
-        list.flatMap(u => u.cells).forEach(i => { let g = G - 1; if (top <= 0) g--; while (g > 1 && VAL(g) > b) g--; if (g === G - 1) top--; b -= VAL(g); st.grid[i] = c * 12 + g - 1; });
-      });
-      free.forEach(([i, p]) => { st.grid[i] = p; });
-      return targetsFor(st);
+  const TOP_HIDDEN = 11;
+  /* Regalo di fine zona (proposta di Claude, 29/11 sera): un pezzo per catena del gradino appena fatto. Senza, con un tabellone solo
+     il mondo durerebbe da 2,5 a 5 volte i vecchi 8 livelli (gli aiuti nascosti stanno in 51 caselle invece di 8 tabelloni). */
+  const ZONE_GIFT = 1;
+  const hiddenGrades = (n, alpha) => [...Array(n).keys()].map(j => { const f = n > 1 ? (n - 1 - j) / (n - 1) : 0; return Math.max(1, Math.min(TOP_HIDDEN, 1 + Math.round((TOP_HIDDEN - 1) * Math.pow(f, alpha)))); });
+  /* oggetti base da aggiungere a una catena per avere, uno dopo l'altro, un pezzo di ogni gradino dal 5º al 12º; P[g] = coppie nascoste
+     di gradino g (con 1 pezzo tuo diventano 1 del gradino dopo), Q[g] = pezzi nascosti da soli (con 2 tuoi diventano 1 del gradino dopo) */
+  function needPairs(P, Q, rule, gift = ZONE_GIFT) {
+    const ok = x => {
+      let carry = 0;
+      for (let k = 1; k <= 12; k++) {
+        let a = (k === 1 ? x : 0) + carry, next = 0;
+        if (k >= 5) { if (a < 1) return false; a--; a += gift; }        /* il compito lo consuma; a zona finita ne arriva uno in regalo */
+        const u = Math.min(P[k] || 0, a); a -= u; next += u;
+        const v = Math.min(Q[k] || 0, Math.floor(a / 2)); a -= 2 * v; next += v;
+        carry = next + rule(a);
+      }
+      return true;
     };
-    /* il valore non si somma esattamente (le fusioni lasciano avanzi): si provano 120 valori, poi si stringe attorno all'obiettivo */
-    const hi = Math.max(...byChain.map(l => l.reduce((a, u) => a + u.cells.length, 0))) * VAL(G - 1);
-    let B = 0, err = Infinity, above = null, below = null;
-    const keep = (b, r) => { if (r.tune >= 1) { const e = Math.abs(Math.log(r.tune / target)); if (e < err) { err = e; B = b; } } };
-    for (let i = 0; i <= 120; i++) {
-      const b = hi * Math.pow(i / 120, 3), r = fill(b); keep(b, r); if (i === 0) buildLevel.maxT3 = r.tune;   /* il massimo possibile: tutti oggetti base */
-      if (r.tune > target) above = b; else { below = b; break; }
-    }
-    if (above !== null && below !== null) for (let it = 0; it < 24; it++) {
-      const mid = (above + below) / 2, r = fill(mid); keep(mid, r);
-      if (r.tune > target) above = mid; else below = mid;
-    }
-    Object.assign(st, fill(B));
-    st.orders = Array.from({ length: ORDERS }, () => newOrder(level, st));
-  }
-  function hiddenFor(level) { const st = { grid: [], tile: [] }; buildLevel(st, level, carryFor(level)); return st.grid.filter((p, i) => isRock(st.tile[i])); }
-  function newGame() {
-    const t = now();
-    const st = { v: 4, starsV2: 1, level: 1, play: 1, stars: {}, scores: {}, taps: 0, score: 0, powers: { rake: 0, shears: 0, transform: 0, magnet: 0 }, gems: 0, grid: [], tile: [], energy: START_E, eAt: t, coins: 0, unlocked: 0, found: {}, bag: [], trash: null, trashAt: 0, done: false, created: t, updated: t };
-    buildLevel(st, 1, []);
-    return st;
-  }
-  const goalsOf = st => [0, 1, 2].map(c => c * 12 + goalOf(st.play) - 1);
-  const carryFor = level => level > 1 ? [0, 1, 2].map(c => c * 12 + goalOf(level - 1) - 1) : [];   /* i 3 oggetti del livello prima */
-  /* Stelle a mosse (tocchi sulla cesta nel livello): più mosse, meno stelle. Le soglie si calcolano dal tabellone:
-     minimo = mosse che bastano facendo solo merge da 5, massimo = solo merge da 3 (con la cesta che dà la catena a caso);
-     ★★★ entro il 20% della strada tra i due (circa l'80% di merge da 5), ★★ entro il 60% (circa il 40%), poi ★. */
-  const starsOf = (taps, t3, t2) => taps <= t3 ? 3 : taps <= t2 ? 2 : 1;
-  function baseNeed(cnt, G, rule) {              /* oggetti base da aggiungere a una catena per arrivare a 1 pezzo di gradino G */
-    const ok = x => { let carry = 0; for (let k = 1; k < G; k++) carry = rule((cnt[k] || 0) + (k === 1 ? x : 0) + carry); return carry + (cnt[G] || 0) >= 1; };
     let lo = 0, hi = 1; while (!ok(hi)) hi *= 2;
-    while (lo < hi) { const m = (lo + hi) >> 1; if (ok(m)) hi = m; else lo = m + 1; }
+    while (lo < hi) { const m = Math.floor((lo + hi) / 2); if (ok(m)) hi = m; else lo = m + 1; }
     return lo;
   }
+  const RULE5 = n => n >= 3 ? Math.floor(n * 2 / 5) : 0, RULE3 = n => Math.floor(n / 3);
+  function tuneOf(P, Q) {                        /* mosse per tutti i compiti: tra chi fa merge da 5 e chi da 3 (al 20%) */
+    const T5 = tapsFor([0, 1, 2].map(c => needPairs(P[c], Q[c], RULE5)), 7), T3 = tapsFor([0, 1, 2].map(c => needPairs(P[c], Q[c], RULE3)), 7);
+    return Math.round(T5 + .2 * (T3 - T5));
+  }
+  function buildWorld(st) {
+    st.grid = Array(SIZE).fill(EMPTY); st.tile = Array(SIZE).fill(T_NONE);
+    const slots = layoutFor();
+    slots.forEach(u => u.cells.forEach(i => { st.tile[i] = T_COVER; }));
+    st.tile[BIN] = T_BIN; frontier(st.tile);
+    st.unlocked = 0; st.tiles0 = st.tile.filter(isRock).length;
+    const byChain = [0, 1, 2].map(c => slots.filter(u => u.chain === c));   /* ognuna dalla più lontana alla più vicina */
+    const place = alpha => {
+      st.grid.fill(EMPTY); const P = [{}, {}, {}], Q = [{}, {}, {}];
+      byChain.forEach((list, c) => {
+        const gs = hiddenGrades(list.length, alpha);
+        list.forEach((u, j) => { const g = gs[j], M = u.cells.length === 2 ? P[c] : Q[c]; M[g] = (M[g] || 0) + 1; u.cells.forEach(i => { st.grid[i] = c * 12 + g - 1; }); });
+      });
+      return tuneOf(P, Q);
+    };
+    /* alpha piccolo = scala alta (tanti pezzi grandi, mondo corto); alpha grande = quasi tutti oggetti base (mondo lungo) */
+    let lo = Math.log(.15), hi = Math.log(12);
+    buildWorld.min = place(Math.exp(lo)); buildWorld.max = place(Math.exp(hi));
+    if (buildWorld.min >= WORLD_TARGET) hi = lo; else if (buildWorld.max <= WORLD_TARGET) lo = hi;
+    else for (let it = 0; it < 32; it++) { const m = (lo + hi) / 2; if (place(Math.exp(m)) > WORLD_TARGET) hi = m; else lo = m; }
+    const tl = place(Math.exp(lo)), th = place(Math.exp(hi));          /* i gradini sono interi: si sceglie la più vicina delle due */
+    st.alpha = Math.exp(Math.abs(Math.log(tl / WORLD_TARGET)) <= Math.abs(Math.log(th / WORLD_TARGET)) ? lo : hi); st.tune = place(st.alpha);
+  }
+  function newGame() {
+    const t = now();
+    const st = { v: 5, world: 1, zone: 1, tasks: {}, gifts: [], done: false, score: 0, powers: { shears: 0, transform: 0, magnet: 0 }, gems: 0, grid: [], tile: [],
+      energy: START_E, eAt: t, coins: 0, unlocked: 0, found: {}, bag: [], created: t, updated: t };
+    buildWorld(st);
+    return st;
+  }
+  /* ---------- compiti del giardino: 3 per zona, ognuno consuma l'oggetto del gradino della zona di una catena ---------- */
+  const taskKey = (z, c) => `${z}-${c}`;
+  const taskPiece = (z, c) => c * 12 + goalOf(z) - 1;
+  const taskDone = (z, c) => !!(S.tasks || {})[taskKey(z, c)];
+  const zoneDone = z => [0, 1, 2].every(c => taskDone(z, c));
+  const goalsOf = st => [0, 1, 2].map(c => taskPiece(st.zone, c));
+  const pieceCell = p => { for (let i = 0; i < SIZE; i++) if (S.grid[i] === p && S.tile[i] === T_NONE) return i; return -1; };
+  const taskReady = c => !S.done && !taskDone(S.zone, c) && pieceCell(taskPiece(S.zone, c)) >= 0;
+  const sceneOf = z => (ART.scenes || {})[z] || null;           /* disegno della zona (prima/dopo), se c'è già */
   function tapsFor(xs, seed) {                    /* tocchi che servono (mediana) perché ogni catena riceva i suoi pezzi */
     const tot = xs[0] + xs[1] + xs[2]; if (!tot) return 0; if (tot > 3000) return 3 * Math.max(...xs);
     let a = seed >>> 0; const rnd = () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -532,45 +534,21 @@
     for (let r = 0; r < 101; r++) { const got = [0, 0, 0]; let t = 0; while (got[0] < xs[0] || got[1] < xs[1] || got[2] < xs[2]) { got[Math.floor(rnd() * 3)]++; t++; } out.push(t); }
     return out.sort((x, y) => x - y)[50];
   }
-  function targetsFor(st) {
-    const G = goalOf(st.play), cnt = [{}, {}, {}];
-    st.grid.forEach(p => { if (p !== EMPTY) { const c = cnt[chainOf(p)], g = gradeOf(p); c[g] = (c[g] || 0) + 1; } });
-    const seed = st.grid.reduce((a, p, i) => a + (p + 2) * (i + 1), 7);
-    const T5 = tapsFor(cnt.map(c => baseNeed(c, G, n => n >= 3 ? Math.floor(n * 2 / 5) : 0)), seed);
-    const T3 = tapsFor(cnt.map(c => baseNeed(c, G, n => Math.floor(n / 3))), seed);
-    /* tune = quanto è lungo il livello (per tararlo su TARGET3, come prima); stelle (29/11, "impossibili" → più facili):
-       ★★★ entro le mosse di chi fa solo merge da 3, ★★ entro il 30% in più, poi ★ */
-    return { tune: Math.round(T5 + .2 * (T3 - T5)), t3: T3, t2: Math.round(T3 * 1.3) };
-  }
-  const BOARD_KEYS = ['grid', 'tile', 'unlocked', 'tiles0', 'taps', 't3', 't2', 'tune', 'orders', 'score'];
-  const goalHave = st => goalsOf(st).map(p => st.grid.some((x, i) => x === p && st.tile[i] === T_NONE) || st.bag.includes(p));
   function load() {
     try {
       const s = JSON.parse(localStorage.getItem(KEY));
-      if (s && s.v === 3 && s.grid && s.grid.length === SIZE) {          /* dalla Fase 1: stesso tabellone, livelli passati con 1 stella */
-        s.v = 4; s.starsV2 = 1; s.play = s.level; s.stars = {}; s.taps = 0; Object.assign(s, targetsFor(s));
-        for (let k = 1; k < s.level; k++) s.stars[k] = 1; if (s.done) s.stars[s.level] = 1;
+      if (s && (s.v === 3 || s.v === 4) && s.grid && s.grid.length === SIZE) {   /* livelli → zone (29/11 sera): si riparte dalla zona del livello a cui eri */
+        const pw = s.powers || {}, done = !!s.done, z = Math.max(1, Math.min(ZONES, s.level || 1));
+        const n = { v: 5, world: 1, zone: z, tasks: {}, done, score: Object.values(s.scores || {}).reduce((a, b) => a + b, 0),
+          powers: { shears: pw.shears || 0, transform: (pw.transform || 0) + (pw.joker || 0), magnet: pw.magnet || 0 }, gems: s.gems || 0, grid: [], tile: [],
+          energy: s.energy, eAt: s.eAt, coins: s.coins || 0, unlocked: 0, found: s.found || {}, bag: [], created: s.created || now(), updated: s.updated || now() };
+        for (let k = 1; k < z || (done && k <= ZONES); k++) [0, 1, 2].forEach(c => { n.tasks[taskKey(k, c)] = n.updated; });
+        buildWorld(n); return n;
       }
-      if (s && s.v === 4 && s.grid && s.grid.length === SIZE) {
-        s.powers = Object.assign({ rake: 0, shears: 0, transform: 0, magnet: 0 }, s.powers || {}); s.gems = s.gems || 0;
-        if (s.boards && Object.keys(s.boards).length) {              /* prima si potevano tenere più tabelloni: si tiene quello del livello a cui eri arrivato */
-          if (s.boards[s.level] && s.play !== s.level) { BOARD_KEYS.forEach(k => { s[k] = s.boards[s.level][k]; }); s.play = s.level; }
-        }
-        delete s.boards;
-        if (s.done && s.play === s.level && s.stars[s.level]) { clearBoard(s); s.play = 0; }   /* mondo finito: il tabellone del livello 8 non serve più */
-        if (!s.starsV2) {
-          s.starsV2 = 1;
-          if (s.play) { const r = targetsFor(s); s.t3 = (s.taps || 0) + r.t3; s.t2 = (s.taps || 0) + r.t2; s.tune = s.tune || r.tune; }
-        } s.scores = s.scores || {}; s.score = s.score || 0;
-        if (s.bag && s.bag.some(p => p !== EMPTY) && s.play) s.bag.forEach(p => { if (p === EMPTY) return; const i = nearestFreeIn(s); if (i >= 0) s.grid[i] = p; });   /* zaino tolto (29/11) */
-        s.bag = [];
-        if (s.play && s.tile[BIN] !== T_BIN) {                         /* compostiera nella casella in basso a destra (29/11) */
-          const p = s.grid[BIN], t = s.tile[BIN]; s.grid[BIN] = EMPTY; s.tile[BIN] = T_BIN;
-          if (isRock(t)) s.tiles0 = Math.max(1, (s.tiles0 || COVER) - 1);
-          if (p !== EMPTY) { const i = nearestFreeIn(s); if (i >= 0) s.grid[i] = p; }
-        }
-        if ('joker' in s.powers) { s.powers.transform = (s.powers.transform || 0) + s.powers.joker; delete s.powers.joker; }   /* il Jolly è diventato la Trasfigurazione */
-        [s.orders, ...Object.values(s.boards || {}).map(b => b.orders)].forEach(l => (l || []).forEach(o => { if (o && o.r && o.r.pw === 'joker') o.r.pw = 'transform'; }));
+      if (s && s.v === 5 && s.grid && s.grid.length === SIZE) {
+        s.powers = Object.assign({ shears: 0, transform: 0, magnet: 0 }, s.powers || {}); delete s.powers.rake;
+        s.tasks = s.tasks || {}; s.gifts = s.gifts || []; s.bag = []; s.score = s.score || 0; s.gems = s.gems || 0;
+        if (s.tile[BIN] !== T_BIN) { const p = s.grid[BIN]; s.grid[BIN] = EMPTY; s.tile[BIN] = T_BIN; if (p !== EMPTY) { const i = nearestFreeIn(s); if (i >= 0) s.grid[i] = p; } }
         return s;
       }
     } catch (e) {}
@@ -847,29 +825,27 @@
     $('eNext').textContent = S.energy >= MAX_E ? 'piena' : '+1 tra ' + mmss(Math.max(0, r - (now() - S.eAt) / 1000));
     $('eRate').textContent = 'ricarica ogni ' + mmss(Math.round(r));
     $('gen').classList.toggle('empty', S.energy < 1);
-    renderBar();
   }
   function renderColl() {
     $('coll').innerHTML = '<h2>Collezione</h2>' + CH.map((ch, ci) => `<h2><span class="dot" style="background:${ch.tint}"></span>${ch.name}</h2><div class="coll">` +
       ch.items.map((n, g) => { const k = ch.id + (g + 1); return S.found[k] ? `<div class="it" data-found="${k}"><img src="${ART.url(ch.id, g + 1)}" alt="${n}">${n}<br><small>${g + 1}º</small></div>` : `<div class="it" data-hidden="${k}"><div class="q">?</div><small>${g + 1}º</small></div>`; }).join('') + '</div>').join('');
   }
   function renderGoal() {
-    const have = goalHave(S);
-    renderBar(); renderOrders();
-    $('boardWrap').classList.toggle('idle', idle());
-    if (idle()) {
-      $('goal').innerHTML = S.done ? `<span class="lv">Mondo 1 completato</span><span>Mondo 2 in arrivo</span>` : `<span class="lv">Nessun livello in corso</span>`;
-      $('idleBox').innerHTML = `<b>${S.done ? 'Rigioca i livelli che vuoi' : 'Scegli un livello'}</b><button class="btn" data-go-map>Vai alla mappa</button>`;
-      return;
-    }
-    $('goal').innerHTML = `<span class="lv${isReplay() ? ' re' : ''}" data-play="${S.play}">Livello ${S.play}</span><span>Crea:</span>` +
-      goalsOf(S).map((p, k) => `<span class="g${have[k] ? ' ok' : ''}" data-goal="${keyOf(p)}" title="${nameOf(p)}"><img src="${urlOf(p)}" alt="${nameOf(p)}"></span>`).join('') +
-      `<button class="quit" data-quit>Termina</button>`;
+    const z = S.zone, Z = ART.zones[z - 1], pts = `<span id="sPts">${fmt(S.score || 0)} punti</span>`;
+    if (S.done) { $('goal').innerHTML = `<div class="zt"><b>Mondo 1 completato!</b>${pts}</div><div class="zsub">Il giardino delle stelle è tornato a splendere. Il mondo 2 è in arrivo: intanto puoi continuare a giocare.</div>`; return; }
+    $('goal').innerHTML = `<div class="zt"><b>Zona ${z} · ${Z.name}</b>${pts}</div>` + taskCards(z);
   }
-  /* Punteggio (per la classifica: prima le stelle, a parità vince chi ha più punti).
-     Ogni fusione: 10 × gradino del pezzo nuovo × pezzi nuovi; ×2 se è un merge da 5 o più; nelle combo ×2, ×3… A fine livello +10 per ogni mossa sotto la soglia di ★★. */
+  /* i 3 compiti della zona: oggetto che serve, cosa fare; si illumina quando l'oggetto è sul tabellone */
+  function taskCards(z) {
+    const Z = ART.zones[z - 1];
+    return `<div class="tks">` + [0, 1, 2].map(c => {
+      const p = taskPiece(z, c), d = taskDone(z, c), r = !d && pieceCell(p) >= 0;
+      return `<button class="tk${d ? ' done' : r ? ' ready' : ''}" data-task="${c}" title="${nameOf(p)}"><img src="${urlOf(p)}" alt="${nameOf(p)}"><span>${Z.tasks[c].t}</span>${r ? '<i>Fai!</i>' : ''}</button>`;
+    }).join('') + `</div>`;
+  }
+  /* Punteggio (per la classifica, quando ci sarà). Ogni fusione: 10 × gradino del pezzo nuovo × pezzi nuovi; ×2 se è un merge da 5 o più;
+     nelle combo ×2, ×3…; ogni compito del giardino 100 × gradino dell'oggetto. */
   const pointsOf = (st, combo) => 10 * gradeOf(st.p + 1) * st.make * (st.n >= 5 ? 2 : 1) * combo;
-  const movesBonus = st => Math.max(0, (st.t2 || 0) - (st.taps || 0)) * 10;
   const fmt = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   function floatPts(pts, at) {
     const f = document.createElement('div'); f.className = 'floaty pts'; f.dataset.fx = 'punti'; f.textContent = `+${fmt(pts)}`;
@@ -877,64 +853,78 @@
     f.animate([{ opacity: 0, transform: 'translate(-50%,-20%) scale(.8)' }, { opacity: 1, transform: 'translate(-50%,-70%) scale(1.1)', offset: .25 }, { opacity: 0, transform: 'translate(-50%,-170%) scale(1)' }], { duration: 1100 }).onfinish = () => f.remove();
     const el = $('sPts'); if (el) { el.textContent = `${fmt(S.score)} punti`; el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.2)' }, { transform: 'scale(1)' }], { duration: 220 }); }
   }
-  /* barra inversa: piena a inizio livello, si svuota a ogni mossa; la tacca è dove si perde la terza stella, a vuoto resta ★ */
-  function renderBar() {
-    const b = $('sbar'); b.classList.toggle('off', idle()); if (idle()) return;
-    /* la barra mostra le mosse che mancano per tenere le stelle che hai: oro fino a ★★★ (piena = t3), poi argento fino a ★★ */
-    const st = starsOf(S.taps, S.t3, S.t2);
-    const frac = st === 3 ? (S.t3 - S.taps) / Math.max(1, S.t3) : st === 2 ? (S.t2 - S.taps) / Math.max(1, S.t2 - S.t3) : 0;
-    $('sFill').style.width = (Math.max(0, Math.min(1, frac)) * 100) + '%';
-    $('sbar').classList.toggle('silver', st === 2);
-    if (b.dataset.stars !== String(st)) { $('sStars').innerHTML = stars3(st); b.dataset.stars = st; }
-    $('sPts').textContent = `${fmt(S.score || 0)} punti`;
-    $('sTxt').textContent = `${S.taps} mosse · ` + (st === 3 ? `ancora ${S.t3 - S.taps} per ★★★` : st === 2 ? `ancora ${S.t2 - S.taps} per ★★` : '★ assicurata');
+  /* Giardino (29/11 sera, come Gardenscapes): le zone una sopra l'altra, la 1 in basso; si vedono quelle finite, quella di adesso
+     e, nella nebbia, quella dopo. Nei disegni: "prima" sotto, "dopo" sopra, scoperto con una maschera morbida dove il compito è fatto
+     (tutto a zona finita). Per le zone senza disegno, un prato con le aiuole e gli oggetti. In fondo i 3 compiti e il tasto Gioca. */
+  const pc = (v, t) => (v / t * 100).toFixed(2) + '%';
+  const spotMask = (sc, cs) => cs.map(c => { const [x, y, rx, ry] = sc.spots[c]; return `radial-gradient(ellipse ${pc(rx, sc.w)} ${pc(ry, sc.h)} at ${pc(x, sc.w)} ${pc(y, sc.h)}, #000 55%, transparent 100%)`; }).join(', ');
+  const maskStyle = m => `-webkit-mask-image:${m};mask-image:${m}`;
+  const PH = { spots: [[25, 72], [75, 72], [50, 50]] };         /* punti delle aiuole nelle zone senza disegno (in %) */
+  function sceneHtml(z, fresh) {
+    const sc = sceneOf(z), cur = !S.done && z === S.zone, zd = zoneDone(z) && !(fresh && fresh.startsWith(z + '-'));
+    const done = [0, 1, 2].filter(c => taskDone(z, c) && fresh !== taskKey(z, c)), todo = [0, 1, 2].filter(c => !taskDone(z, c));
+    const need = c => { const p = taskPiece(z, c), xy = sc ? [pc(sc.need[c][0], sc.w), pc(sc.need[c][1], sc.h)] : PH.spots[c].map(v => (v - 9) + '%');
+      if (!sc) xy[0] = PH.spots[c][0] + '%';
+      return `<button class="need${taskReady(c) ? ' ready' : ''}" data-task="${c}" style="left:${xy[0]};top:${xy[1]}" title="${ART.zones[z - 1].tasks[c].t}"><img src="${urlOf(p)}" alt="${nameOf(p)}"></button>`; };
+    let h;
+    if (sc) {
+      h = `<div class="scene" data-zone="${z}" style="aspect-ratio:${sc.w} / ${sc.h}">`;
+      if (zd) h += `<img class="sc" src="${sc.dopo}" alt="">`;
+      else {
+        h += `<img class="sc" src="${sc.prima}" alt="">`;
+        if (done.length) h += `<img class="sc" src="${sc.dopo}" alt="" style="${maskStyle(spotMask(sc, done))}">`;
+        [0, 1, 2].forEach(c => { if (fresh === taskKey(z, c)) h += `<img class="sc new" data-fresh="${c}" src="${sc.dopo}" alt="" style="${maskStyle(spotMask(sc, [c]))}">`; });
+      }
+      if (cur) todo.forEach(c => { const [x, y, rx, ry] = sc.spots[c];
+        h += `<button class="hit" data-task="${c}" aria-label="${ART.zones[z - 1].tasks[c].t}" style="left:${pc(x, sc.w)};top:${pc(y, sc.h)};width:${pc(rx * 1.3, sc.w)};height:${pc(ry * 1.3, sc.h)}"></button>` + need(c); });
+    } else {
+      h = `<div class="scene ph" data-zone="${z}" style="aspect-ratio:1 / 1"><span class="ttl">Zona ${z} · ${ART.zones[z - 1].name}<small>disegno in arrivo</small></span>`;
+      [0, 1, 2].forEach(c => { const [x, y] = PH.spots[c], d = taskDone(z, c);
+        h += d ? `<img class="obj${fresh === taskKey(z, c) ? ' new' : ''}" data-fresh="${fresh === taskKey(z, c) ? c : ''}" src="${urlOf(taskPiece(z, c))}" alt="" style="left:${x}%;top:${y}%">` : `<span class="hole" style="left:${x}%;top:${y}%"></span>`;
+        if (cur && !d) h += need(c); });
+    }
+    return h + `</div>`;
   }
-  const stars3 = n => `<span class="st3">${[1, 2, 3].map(k => `<img class="${k <= n ? 'on' : ''}" src="${UI(k <= n ? 'stella' : 'stella_vuota')}" alt="${k <= n ? '★' : '☆'}">`).join('')}</span>`;
-  const idle = () => !S.play;                                   /* nessun livello in corso: si sceglie nella mappa */
-  const isReplay = () => S.play && (S.play < S.level || S.done);
-  /* Giardino: la stradina con le 8 tappe; accanto a ogni tappa finita i suoi 3 oggetti. */
-  function renderGarden(fresh) {
-    const G = ART.garden, tot = Object.values(S.stars).reduce((a, b) => a + b, 0);
-    const line = G.nodes.map(n => `${n.x},${n.y * 1.5}`).join(' ');
-    const pts = Object.values(S.scores || {}).reduce((a, b) => a + b, 0);
-    let h = G.url ? `<div class="gblur" style="background-image:url(${G.url})"></div>` : '';
-    h += `<div class="ghead"><span>${G.name}<small>Classifica: prima le stelle, poi i punti</small></span><span class="tot"><span class="st3"><img src="${UI('stella')}" alt=""></span> <span id="gTot">${tot}/${LAST_LEVEL * 3}</span><small id="gPts">${fmt(pts)} punti</small></span></div>`;
-    h += `<div class="gbox" id="gbox">`;
-    h += G.url ? `<img class="bg" src="${G.url}" alt="">` :
-      `<svg viewBox="0 0 100 150" preserveAspectRatio="none"><polyline points="${line}" fill="none" stroke="#e9dcc0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>` +
-      `<polyline points="${line}" fill="none" stroke="#d6c39c" stroke-width="7" stroke-dasharray="1 3" stroke-linecap="round" opacity=".7"/></svg>`;
-    const objs = [];                                                /* gli oggetti più in basso davanti a quelli più in alto */
-    for (let k = 1; k <= LAST_LEVEL; k++) if (S.stars[k]) [0, 1, 2].forEach(c => objs.push({ k, p: c * 12 + goalOf(k) - 1, s: G.spots[k - 1][c] }));
-    objs.sort((a, b) => a.s.y - b.s.y).forEach(o => { h += `<img class="obj${fresh === o.k ? ' new' : ''}" data-obj="${o.k}-${keyOf(o.p)}" src="${urlOf(o.p)}" alt="${nameOf(o.p)}" style="left:${o.s.x}%;top:${o.s.y}%">`; });
-    G.nodes.forEach((n, i) => {
-      const k = i + 1, open = k <= S.level, st = S.stars[k] || 0;
-      const cls = !open ? 'lock' : (k === S.level && !S.done ? 'cur' : 'done') + (k === S.play ? ' play' : '');
-      h += `<button class="node ${cls}" data-node="${k}" style="left:${n.x}%;top:${n.y}%"><img class="bt" src="${UI(open ? 'tappa' : 'tappa_grigia')}" alt="">` +
-        (open ? `<span class="n">${k}</span>` : `<img class="lk" src="${UI('lucchetto')}" alt="bloccato">`) + `${st ? stars3(st) : ''}</button>`;
-    });
-    if (G.gate) h += `<button class="node gate ${S.done ? '' : 'lock'}" data-gate="1" style="left:${G.gate.x}%;top:${G.gate.y}%"><img class="bt" src="${UI(S.done ? 'tappa' : 'tappa_grigia')}" alt="">` +
-      (S.done ? '' : `<img class="lk" src="${UI('lucchetto')}" alt="bloccato">`) + `<span class="lbl">Mondo 2</span></button>`;
-    $('garden').innerHTML = h + '</div>';
+  function renderGarden(fresh, focus) {
+    const pg = $('garden'), old = pg.querySelector('.gscroll'), fromBottom = old ? old.scrollHeight - old.scrollTop : null;
+    const cur = S.done ? ZONES : S.zone, next = S.done ? ZONES + 1 : S.zone + 1, sc = sceneOf(cur);
+    let h = sc ? `<div class="gblur" style="background-image:url(${zoneDone(cur) ? sc.dopo : sc.prima})"></div>` : '';
+    h += `<div class="ghead"><span>${ART.garden.name}<small>${S.done ? 'Mondo 1 completato' : `Zona ${S.zone} di ${ZONES}: ${ART.zones[S.zone - 1].name}`}</small></span><span class="tot"><b id="gPts">${fmt(S.score || 0)}</b><small>punti</small></span></div>`;
+    h += `<div class="gscroll" id="gscroll"><div class="gcol" id="gcol">`;
+    const ns = sceneOf(next), nName = next <= ZONES ? `Zona ${next} · ${ART.zones[next - 1].name}` : 'Mondo 2';
+    h += `<div class="fog" data-fog="${next}"${ns ? ` style="background-image:url(${ns.prima})"` : ''}><div class="lk"><img src="${UI('lucchetto')}" alt="">${nName}<small>${next <= ZONES ? 'si apre finendo questa zona' : S.done ? 'in arrivo' : `si apre finendo la zona ${ZONES}`}</small></div></div>`;
+    for (let z = cur; z >= 1; z--) h += sceneHtml(z, fresh);
+    h += `</div></div><div class="gpanel" id="gpanel">` + (S.done ? `<div class="fin">Mondo 1 completato! Il mondo 2 è in arrivo.</div>` : taskCards(S.zone)) + `<button class="btn play" data-play>Gioca</button></div>`;
+    pg.innerHTML = h;
     fitGarden();
+    const gs = $('gscroll');
+    if (focus) focusGarden(focus);
+    else if (fromBottom !== null) gs.scrollTop = gs.scrollHeight - fromBottom;
   }
-  /* il disegno è alto quanto lo spazio sopra le schede; largo in proporzione, centrato (sui telefoni stretti si tagliano i lati) */
+  /* porta in vista la zona (o il punto di un compito) a metà dello spazio tra intestazione e pannello */
+  function focusGarden(f, smooth) {
+    const gs = $('gscroll'), el = gs && gs.querySelector(`.scene[data-zone="${f.z}"]`); if (!el) return;
+    const sc = sceneOf(f.z), fy = f.c !== undefined ? (sc ? sc.spots[f.c][1] / sc.h : PH.spots[f.c][1] / 100) : sc ? [0, 1, 2].reduce((a, c) => a + sc.spots[c][1], 0) / 3 / sc.h : .5;
+    const hd = document.querySelector('.ghead'), gp = $('gpanel'), top = hd ? hd.offsetTop + hd.offsetHeight : 0, bot = gp ? gs.clientHeight - gp.offsetHeight - 8 : gs.clientHeight;
+    const y = $('gcol').offsetTop + el.offsetTop + fy * el.offsetHeight - (top + bot) / 2;
+    if (smooth) gs.scrollTo({ top: y, behavior: 'smooth' }); else gs.scrollTop = y;
+  }
+  /* colonna larga quanto lo schermo (al massimo 600 px); spazio in fondo per il pannello, così si vede anche la parte bassa della zona 1 */
   function fitGarden() {
-    const pg = $('garden'), box = $('gbox'); if (!box || !pg.classList.contains('on')) return;
+    const pg = $('garden'), col = $('gcol'); if (!col || !pg.classList.contains('on')) return;
     document.documentElement.style.setProperty('--tabsH', document.querySelector('.tabs').offsetHeight + 'px');
-    /* il più grande possibile che copra lo schermo, ma con la parte importante (safe) sempre visibile; il resto col disegno sfocato */
-    const G = ART.garden, sf = G.safe || { x0: 0, x1: 1, y0: 0, y1: 1 }, W = pg.clientWidth, H = pg.clientHeight, IW = 1000 * G.ratio, IH = 1000;
-    const k = Math.min(Math.max(W / IW, H / IH), W / (IW * (sf.x1 - sf.x0)), H / (IH * (sf.y1 - sf.y0)));
-    const bw = IW * k, bh = IH * k, cx = (sf.x0 + sf.x1) / 2, cy = (sf.y0 + sf.y1) / 2;
-    const left = Math.min(0, Math.max(W - bw, W / 2 - cx * bw)), top = bh >= H ? Math.min(0, Math.max(H - bh, H / 2 - cy * bh)) : (H - bh) / 2;
-    Object.assign(box.style, { width: bw + 'px', height: bh + 'px', left: (bw >= W ? left : (W - bw) / 2) + 'px', top: top + 'px' });
+    const W = pg.clientWidth, gw = Math.min(W, 600), gp = $('gpanel'), bl = pg.querySelector('.gblur');
+    col.style.setProperty('--gw', gw + 'px');
+    col.style.paddingBottom = (gp ? gp.offsetHeight + 16 : 0) + 'px';
+    if (bl) bl.style.display = gw < W ? '' : 'none';
   }
   window.addEventListener('resize', fitGarden);
-  function showTab(name) {
+  function showTab(name, fresh) {
     document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.tab === name));
     document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === name));
     $('bgGame').classList.toggle('on', name === 'game' && !!ART.background);
     if (name === 'coll') renderColl();
-    if (name === 'garden') { document.documentElement.style.setProperty('--tabsH', document.querySelector('.tabs').offsetHeight + 'px'); renderGarden(); }
+    if (name === 'garden') { document.documentElement.style.setProperty('--tabsH', document.querySelector('.tabs').offsetHeight + 'px'); renderGarden(fresh && fresh.key, fresh && fresh.focus || { z: S.done ? ZONES : S.zone }); }
     if (name === 'shop') renderShop();
     if (name !== 'game' && pmode) { pmode = null; renderPowers(); }
   }
@@ -989,19 +979,19 @@
   function nextParty() {
     const x = partyQ.shift(); curParty = x || null; if (!x) { partyOn = false; $('party').classList.remove('on'); return; }
     partyOn = true;
-    $('pImg').style.display = x.level || x.power ? 'none' : '';
+    $('pImg').style.display = x.zone || x.power ? 'none' : '';
     if (x.power) {
       $('pName').textContent = `Nuovo potere: ${x.power.name}!`; $('pSub').textContent = x.power.desc.charAt(0).toUpperCase() + x.power.desc.slice(1) + '. Lo trovi in alto a destra.';
       $('pGift').innerHTML = `<div class="big3">${powerIcon(x.power, 64)}</div>+3 usi in regalo`; $('party').classList.add('on'); renderPowers(); return;
     }
-    if (x.level) {
-      $('pName').textContent = x.last ? 'Mondo 1 completato!' : `Livello ${x.level} completato!`;
-      $('pSub').textContent = x.last ? 'Hai creato tutti gli oggetti delle stelle: si sblocca il mondo 2 (in arrivo)'
-        : x.first ? `I 3 oggetti vanno nel giardino e te li porti nel livello ${x.level + 1}` : (x.stars > x.best ? 'Nuovo record!' : `Il tuo record resta ${x.best} ★`);
-      $('pGift').innerHTML = `<div class="goals">${x.goals.map(p => `<img src="${urlOf(p)}" alt="">`).join('')}</div>` +
-        `<div class="big3" data-stars="${x.stars}">${stars3(x.stars)}</div><div class="pts" data-points="${x.points}">${fmt(x.points)} punti</div>` +
-        `<small>di cui ${fmt(x.bonus)} per le mosse risparmiate${!x.first && x.points > x.bestPts ? ' · record di punti!' : ''}</small><small>${x.taps} mosse · ★★★ entro ${x.t3}, ★★ entro ${x.t2}</small>`;
-      $('party').classList.add('on'); x.onClose && (partyClose = x.onClose); return;
+    if (x.zone) {
+      const Z = ART.zones[x.zone - 1], sc = sceneOf(x.zone);
+      $('pName').textContent = x.last ? 'Mondo 1 completato!' : `Zona completata: ${Z.name}!`;
+      $('pSub').textContent = x.last ? 'Il giardino delle stelle è tornato a splendere. Il mondo 2 è in arrivo.' : `Ora tocca a: ${ART.zones[x.zone].name}`;
+      $('pGift').innerHTML = (sc ? `<img class="zpic" src="${sc.dopo}" alt="">` : `<div class="goals">${[0, 1, 2].map(c => `<img src="${urlOf(taskPiece(x.zone, c))}" alt="">`).join('')}</div>`) +
+        (x.gift && x.gift.length ? `<small>Regalo del giardiniere, già sul tabellone:</small><div class="goals gift">${x.gift.map(p => `<img src="${urlOf(p)}" alt="${nameOf(p)}">`).join('')}</div>` : '') +
+        `<div class="pts">${fmt(S.score || 0)} punti</div>`;
+      $('party').classList.add('on'); return;
     }
     $('pImg').src = urlOf(x.p); $('pName').textContent = nameOf(x.p);
     $('pSub').textContent = `Nuovo! ${CH[chainOf(x.p)].name} · ${gradeOf(x.p)}º di 12`;
@@ -1014,86 +1004,72 @@
     if (x && x.gain) flyGain(x.gain.k, x.gain.n, from);
     if (f) f(); nextParty();
   });
-  /* Obiettivo raggiunto: festa con le stelle, poi si torna alla mappa (livello nuovo finito: i 3 oggetti vanno nel giardino
-     e il livello dopo si apre). Un livello alla volta: si sceglie nella mappa dove entrare (29/11). */
-  function checkLevel() {
-    if (idle() || !goalHave(S).every(Boolean)) return false;
-    const k = S.play, goals = goalsOf(S), stars = starsOf(S.taps, S.t3, S.t2), first = k === S.level, last = first && k >= LAST_LEVEL;
-    const bonus = movesBonus(S), points = (S.score || 0) + bonus;
-    partyQ.push({ level: k, last, first, goals, stars, best: S.stars[k] || 0, taps: S.taps, t3: S.t3, t2: S.t2, points, bonus, bestPts: (S.scores || {})[k] || 0,
-      onClose: () => finishLevel(k, goals, stars, first, points) });
+  /* Fare un compito (dal tabellone o dal giardino): l'oggetto lascia il tabellone, si va al giardino e in quel punto del disegno
+     si scopre piano il "dopo"; premio: 100 punti e 10 monete per gradino. Fatti i 3 compiti, la zona diventa tutta "dopo", festa e si apre la zona dopo. */
+  async function doTask(c) {
+    if (busy || partyOn || S.done) return false;
+    const z = S.zone, T = ART.zones[z - 1].tasks[c], p = taskPiece(z, c), G = goalOf(z);
+    if (taskDone(z, c)) { toast(T.ok); return false; }
+    const i = pieceCell(p);
+    if (i < 0) { toast(`Per ${T.t} serve: ${nameOf(p)} (${gradeOf(p)}º). Crealo sul tabellone`, 2800); return false; }
+    busy = true;
+    const card = $('game').classList.contains('on') ? document.querySelector(`#goal [data-task="${c}"]`) : null;
+    if (card) { const a = center(cells[i]), b = center(card); fly(p, null, a, { x: b.x, y: b.y, w: a.w }); }
+    S.grid[i] = EMPTY; renderCell(i);
+    S.tasks[taskKey(z, c)] = now(); S.score = (S.score || 0) + 100 * G;
+    save();
+    if (card) await sleep(260);
+    const gardenOn = $('garden').classList.contains('on');
+    if (gardenOn) renderGarden(taskKey(z, c)); else showTab('garden', { key: taskKey(z, c), focus: { z, c } });
+    focusGarden({ z, c }, gardenOn);
+    const scEl = document.querySelector(`.scene[data-zone="${z}"]`), nw = scEl && scEl.querySelector(`[data-fresh="${c}"]`);
+    if (scEl) {
+      await sleep(gardenOn ? 500 : 250);
+      const r = scEl.getBoundingClientRect(), sc = sceneOf(z), fx = sc ? sc.spots[c][0] / sc.w : PH.spots[c][0] / 100, fy = sc ? sc.spots[c][1] / sc.h : PH.spots[c][1] / 100;
+      const at = { x: r.left + fx * r.width, y: r.top + fy * r.height, w: r.width * .3 };
+      if (nw) nw.animate(sc ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translate(-50%,-50%) scale(.4)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1.15)', offset: .6 }, { opacity: 1, transform: 'translate(-50%,-50%)' }],
+        { duration: sc ? 1100 : 520, easing: 'ease-out', fill: 'forwards' });
+      scEl.querySelectorAll(`[data-task="${c}"]`).forEach(b => b.remove());
+      sparks(at.x, at.y, 18, at.w * .9); floatPts(100 * G, at);
+      addGain('coins', 10 * G, at);
+      await sleep(sc ? 1150 : 600);
+      if (zoneDone(z) && sc) {                                        /* zona finita: si scopre tutto il "dopo" */
+        const all = document.createElement('img'); all.className = 'sc'; all.src = sc.dopo; all.alt = ''; scEl.appendChild(all);
+        all.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1300, easing: 'ease-in-out', fill: 'forwards' });
+        const rr = scEl.getBoundingClientRect(); sparks(rr.left + rr.width / 2, Math.max(rr.top, 0) + Math.min(rr.height, innerHeight) / 2, 26, rr.width * .45);
+        await sleep(1350);
+      }
+    }
+    toast(T.ok, 2200);
+    busy = false;
+    if (zoneDone(z)) zoneComplete(z); else { renderGarden(); renderGoal(); }
+    save(); return true;
+  }
+  function placeGifts() {
+    if (!S.gifts || !S.gifts.length) return;
+    while (S.gifts.length) { const i = nearestFree(); if (i < 0) break; const p = S.gifts.shift(); S.grid[i] = p; discover(p, true); renderCell(i, 'pop'); }
+    save();
+  }
+  function zoneComplete(z) {
+    const last = z >= ZONES;
+    if (last) S.done = true; else S.zone = z + 1;
+    const gift = last ? [] : [0, 1, 2].map(c => taskPiece(z, c)); S.gifts = (S.gifts || []).concat(gift); placeGifts();
+    partyQ.push({ zone: z, last, gift });
+    powerGifts(last ? ZONES + 1 : z + 1);
+    save(); renderGarden(); renderGoal(); renderPowers();
+    if ($('garden').classList.contains('on')) focusGarden({ z: S.done ? ZONES : S.zone }, true);
     if (!partyOn) nextParty();
-    return true;
-  }
-  function finishLevel(k, goals, stars, first, points) {
-    S.stars[k] = Math.max(S.stars[k] || 0, stars);
-    S.scores = S.scores || {}; S.scores[k] = Math.max(S.scores[k] || 0, points || 0);
-    goals.forEach(p => { const onBoard = S.grid.some((x, i) => x === p && S.tile[i] === T_NONE), j = S.bag.indexOf(p); if (!onBoard && j >= 0) S.bag[j] = EMPTY; });
-    if (first && k >= LAST_LEVEL) S.done = true;
-    else if (first) S.level = k + 1;
-    if (first) powerGifts(k + 1);
-    endLevel(k);
-    save(); renderAll(); showTab('garden'); if (first) gardenFx(k); else toast('Scegli dove giocare', 2000);
-  }
-  /* il giardino si ricostruisce: i 3 oggetti compaiono al loro posto, poi la tappa dopo si apre */
-  async function gardenFx(k) {
-    renderGarden(k);
-    for (const im of document.querySelectorAll('.gbox .obj.new')) {
-      await sleep(260); im.classList.remove('new'); im.classList.add('pop');
-      const c = center(im); sparks(c.x, c.y, 10, c.w * .8);
-    }
-    const nx = document.querySelector(`[data-node="${k + 1}"]`); if (nx) { await sleep(200); nx.classList.add('pop'); }
-    toast(S.done ? 'Mondo 1 completato! Puoi rigiocare i livelli che vuoi' : `Tocca il livello ${k + 1} per giocare`, 2600);
-  }
-  /* Tocco su una tappa: quella in corso → tabellone; se non c'è un livello in corso, entri in quella che scegli (nuova o da rigiocare);
-     con un livello in corso le altre non si aprono (prima lo finisci o lo termini). */
-  function openLevel(k) {
-    if (busy || partyOn) return false;
-    if (k > S.level) { toast('Livello bloccato: finisci prima quelli prima'); return false; }
-    if (S.play) {
-      if (k === S.play) { showTab('game'); return true; }
-      toast(`Prima finisci il livello ${S.play}, oppure terminalo`, 2400); return false;
-    }
-    tick(); buildLevel(S, k, carryFor(k)); S.play = k; save(); renderAll(); showTab('game');
-    toast(isReplay() ? `Rigiochi il livello ${k}: crea l'oggetto ${goalOf(k)} di tutte e tre le catene` : `Livello ${k}: crea l'oggetto ${goalOf(k)} di tutte e tre le catene`, 2400);
-    return true;
-  }
-  /* fine di un tabellone (finito o terminato): via il tabellone; gli oggetti portati rimasti nello zaino si tolgono (non si accumulano) */
-  function clearBoard(st) {
-    st.grid = Array(SIZE).fill(EMPTY); st.tile = Array(SIZE).fill(T_NONE); st.taps = 0; st.score = 0; st.orders = [];
-    st.unlocked = 0; st.tiles0 = COVER; st.t3 = st.t2 = st.tune = 0;
-  }
-  function endLevel(k) {
-    tick(); carryFor(k).forEach(p => { const j = S.bag.indexOf(p); if (j >= 0) S.bag[j] = EMPTY; });
-    pmode = null; clearBoard(S); S.play = 0;
-  }
-  /* Termina il livello in corso, con doppia conferma */
-  function confirmBox(title, text, yes, onYes) {
-    const c = $('confirm'); c.querySelector('h3').textContent = title; c.querySelector('p').textContent = text;
-    c.querySelector('[data-c="yes"]').textContent = yes; c.classList.add('on'); c.onYes = onYes;
-  }
-  function askQuit() {
-    if (idle() || busy || partyOn) return false;
-    const k = S.play;
-    confirmBox(`Terminare il livello ${k}?`, 'Il tabellone di questo livello va perso. Stelle e record restano, e lo potrai ricominciare dalla mappa.', 'Termina',
-      () => setTimeout(() => confirmBox('Sei sicuro?', `Il tabellone del livello ${k} va perso e non si torna indietro.`, 'Sì, termina', () => quitLevel()), 60));
-    return true;
-  }
-  function quitLevel() {
-    if (idle()) return false;
-    const k = S.play; endLevel(k); save(); renderAll(); showTab('garden'); toast(`Livello ${k} terminato: scegli dove giocare`, 2400); return true;
   }
 
   /* ---------- azioni ---------- */
   const nearestFree = () => nearestFreeIn(S);
   function spawnNow() {
     tick(); const gen = $('gen');
-    if (idle()) { shake(gen); toast('Nessun livello in corso: scegline uno nella mappa'); return false; }
     if (S.energy < 1) { shake(gen); toast(`Cariche finite: +1 tra ${mmss(rateOf(S) - (now() - S.eAt) / 1000)}`); return false; }
     const i = nearestFree();
     if (i < 0) { shake(gen); toast('Tabellone pieno: fondi o metti un oggetto nella compostiera'); return false; }
     if (S.energy >= MAX_E) S.eAt = now();
-    S.energy--; S.taps = (S.taps || 0) + 1; const p = Math.floor(Math.random() * 3) * 12;      /* sempre l'oggetto base, catena a caso */
+    S.energy--; const p = Math.floor(Math.random() * 3) * 12;      /* sempre l'oggetto base, catena a caso */
     S.grid[i] = p; discover(p, true); saveSoon();
     const a = center($('genImg')), b = center(cells[i]);           /* letture prima delle scritture: niente ricalcoli inutili */
     renderCell(i, null, true); fly(p, cells[i].querySelector('img.pc'), a, b);
@@ -1164,8 +1140,7 @@
       await Promise.all(freedTiles.map((j, k) => { const old = rateOf(S); S.unlocked++; const nw = rateOf(S); return sleep(k * 160).then(() => unlockFx(j, old, nw)); }));
       save();
     }
-    save(); renderTop(); renderGoal(); busy = false;
-    checkLevel();
+    placeGifts(); save(); renderTop(); renderGoal(); busy = false;
     return s0;
   }
   const compostOf = p => p === EMPTY ? 0 : Math.min(COMPOST_MAX, Math.floor(VAL(gradeOf(p)) / 2));
@@ -1176,7 +1151,7 @@
     if (n) addGain('energy', n, t);
     sparks(t.x, t.y, 8, 30); if (bi) bi.animate([{ transform: 'scale(1.15,.88)' }, { transform: 'none' }], { duration: 220 });
     toast(n ? `${nameOf(p)} nella compostiera: +${n} ⚡` : `${nameOf(p)} nella compostiera (gli oggetti base non rendono cariche)`);
-    renderOrders(); save(); renderTop(); return true;
+    placeGifts(); renderGoal(); save(); renderTop(); return true;
   }
   function tapCell(i) {
     const t = S.tile[i], p = S.grid[i];
@@ -1187,106 +1162,26 @@
     toast(`${nameOf(p)} · ${CH[chainOf(p)].name} · ${gradeOf(p)}º di 12`);
   }
 
-  /* ---------- consegne: 1 o 2 oggetti in cambio di monete o cariche (o, ogni tanto, un uso di un potere) ---------- */
-  /* 1 o 2 oggetti dal 3º al 5º gradino (mai l'obiettivo); premio: cariche = il doppio delle mosse che costano, più monete = le mosse */
-  const orderCost = o => Math.round(o.items.reduce((a, p) => a + VAL(gradeOf(p)), 0));
-  function newOrder(level) {
-    const hi = Math.min(5, goalOf(level) - 1), lo = 3, items = [];
-    const n = Math.random() < .5 ? 1 : 2;
-    for (let k = 0; k < n; k++) items.push(Math.floor(Math.random() * 3) * 12 + lo + Math.floor(Math.random() * (hi - lo + 1)) - 1);
-    items.sort((a, b) => a - b);
-    const o = { items }, v = orderCost(o);
-    o.r = { e: 2 * v, c: v };
-    return o;
-  }
-  /* dove prendere gli oggetti di una consegna (prima dal tabellone, poi dallo zaino); null se ne manca qualcuno */
-  function orderPick(o) {
-    if (!o || !o.items) return null;
-    const used = new Set(), out = [];
-    for (const p of o.items) {
-      const i = S.grid.findIndex((x, j) => x === p && S.tile[j] === T_NONE && !used.has('g' + j));
-      if (i >= 0) { used.add('g' + i); out.push({ src: 'board', i, p }); continue; }
-      const k = S.bag.findIndex((x, j) => x === p && !used.has('b' + j));
-      if (k >= 0) { used.add('b' + k); out.push({ src: 'bag', k, p }); continue; }
-      return null;
-    }
-    return out;
-  }
-  const rewardHtml = r => [r.e ? `<span>+${r.e}<img src="${UI('fulmine')}" alt="⚡"></span>` : '', r.c ? `<span>+${r.c}<img src="${UI('moneta')}" alt="🪙"></span>` : '',
-    r.pw ? `<span>+1${powerIcon(POWERS.find(w => w.id === r.pw) || POWERS[0], 20)}</span>` : ''].join('');
-  function ensureOrders() {
-    if (!Array.isArray(S.orders) || S.orders.length !== ORDERS) S.orders = Array.from({ length: ORDERS }, () => newOrder(S.play));
-    S.orders.forEach((o, k) => { if (!o || (!o.items && !o.wait)) S.orders[k] = newOrder(S.play); });
-  }
-  function renderOrders() {
-    if (idle()) { for (let k = 0; k < ORDERS; k++) if ($('ord' + k)) $('ord' + k).innerHTML = ''; return; }
-    ensureOrders();
-    S.orders.forEach((o, k) => {
-      const slot = $('ord' + k); if (!slot) return;
-      if (o.wait) { slot.innerHTML = `<button class="ord wait" data-ord="${k}" style="background-image:url(${UI('bigliettino_carta')})"><small>Nuova consegna tra</small><b class="cd">${mmss(Math.max(0, (o.wait - now()) / 1000))}</b></button>`; return; }
-      const pick = orderPick(o), have = {};
-      const okList = o.items.map(p => { const n = S.grid.filter((x, j) => x === p && S.tile[j] === T_NONE).length + S.bag.filter(x => x === p).length; have[p] = (have[p] || 0) + 1; return n >= have[p]; });
-      slot.innerHTML = `<button class="ord${pick ? ' ready' : ''}" data-ord="${k}" style="background-image:url(${UI('bigliettino_carta')})"><span class="its">` +
-        o.items.map((p, j) => `<span class="it${okList[j] ? ' ok' : ''}" data-want="${keyOf(p)}"><img src="${urlOf(p)}" alt="${nameOf(p)}"></span>`).join('') + `</span><span class="rw">${rewardHtml(o.r)}</span>` +
-        (pick ? '<span class="go">Consegna!</span>' : '') + `</button>`;
-      if (pick && !S.hintOrder) { S.hintOrder = 1; toast('Consegna pronta: tocca il bigliettino per prendere cariche e monete', 3200); }
-    });
-  }
-  /* ogni secondo: conto alla rovescia dei bigliettini vuoti; allo scadere arriva la consegna nuova */
-  function tickOrders() {
-    if (!S || idle() || !Array.isArray(S.orders)) return;
-    let changed = false;
-    S.orders.forEach((o, k) => {
-      if (!o || !o.wait) return;
-      if (now() >= o.wait) { S.orders[k] = newOrder(S.play); changed = true; }
-      else { const cd = document.querySelector(`[data-ord="${k}"] .cd`); if (cd) cd.textContent = mmss((o.wait - now()) / 1000); }
-    });
-    if (changed) { save(); renderOrders(); document.querySelectorAll('.ord:not(.wait)').forEach(c => c.classList.add('pop')); }
-  }
-  function deliverOrder(k) {
-    if (busy || partyOn) return false;
-    const o = S.orders[k]; if (!o) return false;
-    if (o.wait) { toast(`Il prossimo bigliettino arriva tra ${mmss(Math.max(0, (o.wait - now()) / 1000))}`); return false; }
-    const pick = orderPick(o), card = document.querySelector(`[data-ord="${k}"]`);
-    if (!pick) { const miss = o.items.filter((p, j) => !card.querySelectorAll('.it')[j].classList.contains('ok')).map(nameOf); toast(`Ti manca: ${miss.join(', ')}`); return false; }
-    const to = center(card);
-    pick.forEach(x => {
-      if (x.src === 'board') { fly(x.p, null, center(cells[x.i]), { x: to.x, y: to.y, w: cells[0].getBoundingClientRect().width }); S.grid[x.i] = EMPTY; renderCell(x.i); }
-      else S.bag[x.k] = EMPTY;
-    });
-    const r = o.r; if (r.e) addGain('energy', r.e, to); if (r.c) addGain('coins', r.c, to);
-    if (r.pw) { S.powers[r.pw] = (S.powers[r.pw] || 0) + 1; const pb = document.querySelector(`[data-pw="${r.pw}"]`); if (pb) { const c = center(pb); sparks(c.x, c.y, 10, 40); } }
-    S.taps = Math.max(0, (S.taps || 0) - orderCost(o));                /* le mosse spese per la consegna non contano per le stelle */
-    sparks(to.x, to.y, 12, to.w * .6);
-    const f = document.createElement('div'); f.className = 'floaty'; f.innerHTML = rewardHtml(r).replace(/<img /g, '<img style="width:20px;height:20px;vertical-align:-4px" ');
-    f.style.left = to.x + 'px'; f.style.top = (to.y - 20) + 'px'; document.body.appendChild(f);
-    f.animate([{ opacity: 0, transform: 'translate(-50%,-30%)' }, { opacity: 1, transform: 'translate(-50%,-80%)', offset: .3 }, { opacity: 0, transform: 'translate(-50%,-160%)' }], { duration: 1200 }).onfinish = () => f.remove();
-    S.orders[k] = { wait: now() + ORDER_WAIT * 1000 }; S.delivered = (S.delivered || 0) + 1;
-    save(); renderOrders(); renderPowers(); renderTop();
-    return true;
-  }
-
-  /* ---------- poteri (valgono per tutti i mondi): si sbloccano andando avanti, ognuno con i suoi usi ---------- */
+  /* ---------- poteri (globali per tutti i mondi): si sbloccano alle zone 3, 5, 7; il Rastrello è stato tolto il 29/11 sera ---------- */
   const POWERS = [
-    { id: 'rake', name: 'Rastrello', icon: '🪏', img: 'rastrello', at: 2, coins: 50, gems: 5, hint: 'Tocca una tessera da liberare (non quelle sopra i pezzi più grandi)', desc: 'libera subito una tessera a scelta, tranne quelle sopra i pezzi a 1 o 2 gradini dall\'obiettivo' },
     { id: 'shears', name: 'Cesoia', icon: '✂️', img: 'cesoie', at: 3, coins: 80, gems: 8, hint: 'Tocca un pezzo: si divide in 2 del gradino sotto', desc: 'divide un pezzo in 2 pezzi del gradino sotto (il secondo compare accanto)' },
     { id: 'transform', name: 'Trasfigurazione', icon: '✨', img: 'bacchetta', at: 5, coins: 150, gems: 15, hint: 'Tocca un pezzo: diventa lo stesso gradino di un\'altra catena', desc: 'trasforma un pezzo nello stesso gradino di un\'altra catena, se quell\'oggetto l\'hai già scoperto e c\'è sul tabellone' },
     { id: 'magnet', name: 'Calamita', icon: '🧲', img: 'calamita', at: 7, coins: 120, gems: 12, hint: 'Tocca un pezzo: gli uguali gli si mettono vicino', desc: 'tutti i pezzi uguali a quello che tocchi gli si mettono vicino' }
   ];
   const powerIcon = (w, size) => w.img ? `<img src="${UI(w.img)}" alt="${w.icon}" style="width:${size}px;height:${size}px">` : `<span style="font-size:${Math.round(size * .8)}px">${w.icon}</span>`;
-  const powerOpen = (w, st) => (st.level || 1) + (st.done ? 1 : 0) >= w.at;
+  const powerOpen = (w, st) => (st.zone || 1) + (st.done ? 1 : 0) >= w.at;
   let pmode = null;
   function renderPowers() {
-    if (!S.powers) S.powers = { rake: 0, shears: 0, transform: 0, magnet: 0 };
+    if (!S.powers) S.powers = { shears: 0, transform: 0, magnet: 0 };
     $('pws').innerHTML = POWERS.map(w => { const open = powerOpen(w, S), n = S.powers[w.id] || 0;
       return `<button class="pw${open ? '' : ' lock'}${open && !n ? ' zero' : ''}${pmode === w.id ? ' on' : ''}" data-pw="${w.id}" title="${w.name}">${powerIcon(w, 32)}<b>${open ? n : `<img src="${UI('lucchetto')}" alt="">`}</b></button>`; }).join('');
     $('boardWrap').classList.toggle('aiming', !!pmode);
   }
   function pickPower(id) {
     const w = POWERS.find(x => x.id === id); if (!w || busy || partyOn) return false;
-    if (!powerOpen(w, S)) { toast(`${w.name}: si sblocca al livello ${w.at}`); return false; }
+    if (!powerOpen(w, S)) { toast(`${w.name}: si sblocca alla zona ${w.at}`); return false; }
     if (pmode === id) { pmode = null; renderPowers(); toast('Annullato'); return false; }
-    if (!(S.powers[id] > 0)) { toast(`${w.name} finito: lo trovi nello Shop e nelle consegne`); return false; }
+    if (!(S.powers[id] > 0)) { toast(`${w.name} finito: lo trovi nello Shop`); return false; }
     pmode = id; renderPowers(); toast(`${w.name}: ${w.hint.charAt(0).toLowerCase() + w.hint.slice(1)}`, 2600); return true;
   }
   function nearestEmptyFrom(i) {                 /* casella libera più vicina a i (a passi sul tabellone, solo caselle scoperte) */
@@ -1296,14 +1191,7 @@
   }
   function usePower(id, i) {
     const p = S.grid[i];
-    if (id === 'rake') {
-      if (!isRock(S.tile[i])) { toast('Tocca una tessera'); return false; }
-      if (p !== EMPTY && gradeOf(p) >= goalOf(S.play) - 2) { toast(`Sotto c'è un pezzo troppo grande (${gradeOf(p)}º): il Rastrello non lo libera`, 2600); return false; }
-      const old = rateOf(S), was = S.tile[i]; S.tile[i] = T_NONE; S.unlocked++;
-      renderCell(i, 'pop'); crustBreak(i, was);
-      frontier(S.tile).forEach(k => renderCell(k, 'pop'));
-      unlockFx(i, old, rateOf(S));
-    } else if (id === 'magnet') {
+    if (id === 'magnet') {
       if (p === EMPTY || S.tile[i] !== T_NONE) { toast('Tocca un pezzo libero'); return false; }
       const same = []; for (let j = 0; j < SIZE; j++) if (S.grid[j] === p && S.tile[j] === T_NONE) same.push(j);
       if (same.length < 2) { toast(`Non ci sono altri ${nameOf(p)} sul tabellone`); return false; }
@@ -1332,7 +1220,7 @@
     }
     finishPower(id); return true;
   }
-  function finishPower(id) { S.powers[id]--; pmode = null; closeChooser(); save(); renderPowers(); renderTop(); renderGoal(); checkLevel(); }
+  function finishPower(id) { S.powers[id]--; pmode = null; closeChooser(); save(); renderPowers(); renderTop(); renderGoal(); }
   /* Trasfigurazione: se le altre catene possibili sono due, si sceglie quale */
   function closeChooser() { const c = document.querySelector('.tfChoose'); if (c) c.remove(); }
   function chooseTransform(i, opts) {
@@ -1349,10 +1237,10 @@
     toast(`${nameOf(old)} → ${nameOf(q)}`);
     finishPower('transform'); return true;
   }
-  /* livello nuovo finito: +1 uso a ogni potere già aperto; poteri che si aprono: 3 usi in regalo e festa */
-  function powerGifts(newLevel) {
-    POWERS.forEach(w => { if (w.at < newLevel && powerOpen(w, S)) S.powers[w.id] = (S.powers[w.id] || 0) + 1; });
-    POWERS.filter(w => w.at === newLevel).forEach(w => { S.powers[w.id] = (S.powers[w.id] || 0) + 3; partyQ.push({ power: w }); });
+  /* zona finita: +1 uso a ogni potere già aperto; poteri che si aprono con la zona nuova: 3 usi in regalo e festa */
+  function powerGifts(newZone) {
+    POWERS.forEach(w => { if (w.at < newZone && powerOpen(w, S)) S.powers[w.id] = (S.powers[w.id] || 0) + 1; });
+    POWERS.filter(w => w.at === newZone).forEach(w => { S.powers[w.id] = (S.powers[w.id] || 0) + 3; partyQ.push({ power: w }); });
   }
 
   /* ---------- shop: per ora tutto gratis, per le prove (SHOP_FREE). Le gemme con i soldi veri arrivano con gli store. ---------- */
@@ -1361,8 +1249,8 @@
   const SHOP = [
     { id: 'e20', name: '+20 cariche', ic: 'fulmine', coins: 60, perDay: 3, sub: 'Si comprano solo sotto 200 cariche. Massimo 3 al giorno', gain: ['energy', 20] },
     { id: 'e100', name: '+100 cariche', ic: 'cassetta_fulmini', gems: 40, sub: 'Si comprano solo sotto 200 cariche', gain: ['energy', 100] },
-    ...[0, 1, 2].map(c => ({ id: 'base' + 'ABC'[c], name: `5 × ${CH[c].items[0]} (${CH[c].name})`, img: ART.url(CH[c].id, 1), gems: 10, sub: 'Oggetti base della catena che scegli. Contano come 5 mosse',
-      buy: () => { let n = 0; for (let k = 0; k < 5; k++) { const i = nearestFree(); if (i < 0) break; S.grid[i] = c * 12; renderCell(i, 'pop'); n++; } if (!n) { toast('Tabellone pieno'); return false; } S.taps = (S.taps || 0) + n; } }))
+    ...[0, 1, 2].map(c => ({ id: 'base' + 'ABC'[c], name: `5 × ${CH[c].items[0]} (${CH[c].name})`, img: ART.url(CH[c].id, 1), gems: 10, sub: 'Oggetti base della catena che scegli',
+      buy: () => { let n = 0; for (let k = 0; k < 5; k++) { const i = nearestFree(); if (i < 0) break; S.grid[i] = c * 12; renderCell(i, 'pop'); n++; } if (!n) { toast('Tabellone pieno'); return false; } } }))
   ];
   const coinImg = `<img class="pic" src="${UI('moneta')}" alt="🪙">`, gemImg = `<img class="pic" src="${UI('gemma')}" alt="💎">`;
   function shopPrice(it) { return it.coins ? `${it.coins} ${coinImg}` : `${it.gems} ${gemImg}`; }
@@ -1373,7 +1261,7 @@
     tick(); const full = S.energy >= MAX_E;
     h += '<h2>Cariche e oggetti</h2>' + SHOP.filter(it => it.id[0] !== 't').map(it => row(it.img ? `<img src="${it.img}" alt="">` : `<img src="${UI(it.ic)}" alt="">`, it.name, it.sub, shopPrice(it), `data-buy-item="${it.id}"`,
       it.gain && full, it.gain && full ? 'Cariche piene' : '')).join('');
-    h += '<h2>Poteri</h2>' + POWERS.map(w => row(powerIcon(w, 44), `${w.name} ×1`, `${w.desc.charAt(0).toUpperCase() + w.desc.slice(1)}. ${powerOpen(w, S) ? `Ne hai ${S.powers[w.id] || 0}` : `Si sblocca al livello ${w.at}`}`, `${w.coins} ${coinImg}`, `data-buy-power="${w.id}"`)).join('');
+    h += '<h2>Poteri</h2>' + POWERS.map(w => row(powerIcon(w, 44), `${w.name} ×1`, `${w.desc.charAt(0).toUpperCase() + w.desc.slice(1)}. ${powerOpen(w, S) ? `Ne hai ${S.powers[w.id] || 0}` : `Si sblocca alla zona ${w.at}`}`, `${w.coins} ${coinImg}`, `data-buy-power="${w.id}"`)).join('');
     h += '<h2>Altro</h2>' + SHOP.filter(it => it.id[0] === 't').map(it => row(`<img src="${UI(it.ic)}" alt="">`, it.name, it.sub, shopPrice(it), `data-buy-item="${it.id}"`)).join('');
     h += '<h2>Gemme</h2>' + GEM_PACKS.map(gp => row(`<img src="${UI('gemma')}" alt="">`, `${gp.g} gemme`, 'In arrivo quando il gioco sarà negli store', gp.eur, '', true)).join('');
     $('shop').innerHTML = h;
@@ -1442,7 +1330,7 @@
     }
   }
   function onDown(ev) {
-    if (busy || partyOn || idle()) return;
+    if (busy || partyOn) return;
     const tf = ev.target.closest('.tfChoose button'); if (tf) { doTransform(+tf.dataset.cell, +tf.dataset.tf); ev.preventDefault(); return; }
     if (pmode && ev.target.closest('#boardWrap')) { closeChooser(); const ci = cellAt(ev.clientX, ev.clientY, 6); if (ci >= 0) usePower(pmode, ci); ev.preventDefault(); return; }
     const ci = ev.target.closest('#boardWrap') ? cellAt(ev.clientX, ev.clientY, 6) : -1, s = ci < 0 && ev.target.closest('[data-slot]');
@@ -1486,24 +1374,18 @@
   window.addEventListener('pointerup', onUp);
   window.addEventListener('pointercancel', ev => { if (drag && drag.ghost) drag.ghost.remove(); drag = null; clearPreview(); });
   $('gen').addEventListener('pointerdown', ev => { ev.preventDefault(); spawn(); });
-  document.querySelector('.bottom').addEventListener('click', ev => { const c = ev.target.closest('[data-ord]'); if (c) deliverOrder(+c.dataset.ord); });
   $('pws').addEventListener('click', ev => { const b = ev.target.closest('[data-pw]'); if (b) pickPower(b.dataset.pw); });
   $('shop').addEventListener('click', ev => { const a = ev.target.closest('[data-buy-item]'), b = ev.target.closest('[data-buy-power]'); if (a) buyItem(a.dataset.buyItem, a); if (b) buyPower(b.dataset.buyPower, b); });
-  $('goal').addEventListener('click', ev => { if (ev.target.closest('[data-quit]')) askQuit(); });
-  $('idleBox').addEventListener('click', ev => { if (ev.target.closest('[data-go-map]')) showTab('garden'); });
-  $('confirm').addEventListener('click', ev => {
-    const b = ev.target.closest('[data-c]'); if (!b && ev.target.id !== 'confirm') return;
-    const c = $('confirm'), f = c.onYes; c.classList.remove('on'); c.onYes = null;
-    if (b && b.dataset.c === 'yes' && f) f();
-  });
+  $('goal').addEventListener('click', ev => { const t = ev.target.closest('[data-task]'); if (t) doTask(+t.dataset.task); });
 
   /* ---------- schede ---------- */
   document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
     showTab(b.dataset.tab);
   }));
   $('garden').addEventListener('click', ev => {
-    if (ev.target.closest('[data-gate]')) { toast(S.done ? 'Il mondo 2 è in arrivo' : 'Il mondo 2 si sblocca finendo il livello 8'); return; }
-    const n = ev.target.closest('[data-node]'); if (n) openLevel(+n.dataset.node);
+    if (ev.target.closest('[data-play]')) { showTab('game'); return; }
+    const t = ev.target.closest('[data-task]'); if (t) { doTask(+t.dataset.task); return; }
+    const f = ev.target.closest('[data-fog]'); if (f) { const n = +f.dataset.fog; toast(n > ZONES ? (S.done ? 'Il mondo 2 è in arrivo' : `Il mondo 2 si apre finendo la zona ${ZONES}`) : `${ART.zones[n - 1].name}: si apre quando finisci i 3 compiti della zona ${n - 1}`, 2400); }
   });
   let resetArm = 0;
   $('reset').addEventListener('click', () => {
@@ -1529,20 +1411,20 @@
       if (a === 'clear') for (let i = 0; i < SIZE; i++) { S.grid[i] = EMPTY; S.tile[i] = T_NONE; }
       if (a === 'erase') { brush = 'erase'; $('devSel').textContent = 'Gomma: tocca una casella'; }
       if (a === 'reset') { localStorage.removeItem(KEY); location.reload(); return; }
-      if (a === 'level') { if (!idle()) finishLevel(S.play, goalsOf(S), starsOf(S.taps, S.t3, S.t2), S.play === S.level, (S.score || 0) + movesBonus(S)); return; }
+      if (a === 'level') { if (!S.done) { [0, 1, 2].forEach(c => { S.tasks[taskKey(S.zone, c)] = now(); }); zoneComplete(S.zone); } return; }
       save(); renderAll();
     });
     boardEl.addEventListener('click', ev => {
       if (brush === null) return; const i = cellAt(ev.clientX, ev.clientY); if (i < 0) return;
       if (brush === 'erase') { S.grid[i] = EMPTY; S.tile[i] = T_NONE; } else { S.grid[i] = brush; discover(brush, true); }
-      save(); renderCell(i, 'pop'); renderGoal(); checkLevel();
+      save(); renderCell(i, 'pop'); renderGoal();
     });
   }
 
   /* ---------- avvio ---------- */
   S = load() || newGame(); save(); renderAll();
-  $('bgGame').classList.toggle('on', !!ART.background);
-  setInterval(() => { renderTop(); tickOrders(); }, 1000);
+  showTab('garden');                                               /* il giardino è la schermata di partenza, con il tasto Gioca */
+  setInterval(() => { renderTop(); }, 1000);
   document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else renderTop(); });
   window.addEventListener('pagehide', () => save());
 
@@ -1550,18 +1432,17 @@
   if (params.has('debug')) window.__v2 = {
     S: () => S, busy: () => busy, party: () => partyOn,
     logic: { mergeOnto, whyNot, bfs, makeOf, usedOf, nb, plan, codeOf, keyOf },
-    quit: { ask: askQuit, now: quitLevel },
-    level: { goals: () => goalsOf(S).map(keyOf), have: () => goalHave(S), hidden: lv => hiddenFor(lv), target: lv => TARGET3[lv - 1], build: lv => { const st = { grid: [], tile: [] }; buildLevel(st, lv, carryFor(lv)); st.t3max = buildLevel.maxT3; return st; }, check: checkLevel, open: openLevel, stars: starsOf, targets: () => targetsFor(S), baseNeed, carry: lv => carryFor(lv).map(keyOf) },
+    world: { gifts: () => (S.gifts || []).map(keyOf), goals: () => goalsOf(S).map(keyOf), build: () => { const st = {}; buildWorld(st); st.min = buildWorld.min; st.max = buildWorld.max; return st; }, needPairs, hiddenGrades, target: WORLD_TARGET },
+    task: { do: c => doTask(c), ready: c => taskReady(c), done: (z, c) => taskDone(z, c), complete: z => zoneComplete(z) },
     tab: showTab,
     cellAt: (x, y) => cellAt(x, y, 6),
-    orders: { pick: k => orderPick(S.orders[k]), deliver: deliverOrder, make: lv => newOrder(lv) },
     power: { pick: pickPower, use: usePower, mode: () => pmode, list: POWERS.map(w => w.id) },
     shop: { item: buyItem, power: buyPower, free: SHOP_FREE },
     act: { spawn, dropOn: (src, si, tg) => dropOn(src, si, tg), tap: tapCell, toTrash, compostOf, closeParty: () => { partyQ.length = 0; nextParty(); } },
     time: { shift: ms => { shift += ms; renderTop(); }, rate: () => rateOf(S) },
     set: fn => { fn(S); save(); renderAll(); },
     fx: { crustBreak: (i, t) => crustBreak(i, t) },
-    K: { N, SIZE, EMPTY, T_NONE, T_GLASS, T_COVER, T_BIN, BIN, COVER, LAST_LEVEL, MAX_E, START_E, BASE_RATE, MIN_RATE, KEY, COMPOST_MAX }
+    K: { N, SIZE, EMPTY, T_NONE, T_GLASS, T_COVER, T_BIN, BIN, COVER, MAX_E, START_E, BASE_RATE, MIN_RATE, KEY, COMPOST_MAX, ZONES }
   };
 })();
 </script>
