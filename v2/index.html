@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261128-2314">
+<meta name="app-version" content="20261129-0913">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -168,7 +168,7 @@
   <div class="pal" id="pal"></div><div id="devSel">Tocca un pezzo qui sopra, poi una casella.</div>
   <button data-dev="level">Livello dopo</button><button data-dev="reset">Resetta tutto</button>
 </div>
-<script src="art/mondo1.js?v=20261128-2314"></script>
+<script src="art/mondo1.js?v=20261129-0913"></script>
 <script>
 (function () {
   'use strict';
@@ -302,7 +302,9 @@
     try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 2 && s.grid && s.grid.length === SIZE) return s; } catch (e) {}
     return null;
   }
-  function save() { S.updated = now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  let saveT = 0;
+  function save() { clearTimeout(saveT); saveT = 0; S.updated = now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function saveSoon() { if (!saveT) saveT = setTimeout(save, 400); }      /* tocchi rapidi: un salvataggio ogni 0,4 s */
 
   /* cariche: crescono anche ad app chiusa, calcolate dall'ora salvata */
   function tick() {
@@ -319,10 +321,10 @@
   for (let i = 0; i < SIZE; i++) { const c = document.createElement('div'); c.className = 'cell'; c.dataset.cell = i; boardEl.appendChild(c); cells.push(c); }
   $('genImg').src = ART.generator.url;
 
-  function renderCell(i, fx) {
+  function renderCell(i, fx, hidden) {
     const c = cells[i], p = S.grid[i], t = S.tile[i];
     c.innerHTML = '';
-    if (p !== EMPTY && t !== T_COVER) { const im = new Image(); im.className = 'pc' + (fx ? ' ' + fx : ''); im.src = urlOf(p); im.alt = nameOf(p); im.dataset.piece = keyOf(p); c.appendChild(im); }
+    if (p !== EMPTY && t !== T_COVER) { const im = new Image(); im.className = 'pc' + (fx ? ' ' + fx : ''); im.src = urlOf(p); im.alt = nameOf(p); im.dataset.piece = keyOf(p); if (hidden) im.style.opacity = 0; c.appendChild(im); }
     if (t !== T_NONE) { const im = new Image(); im.className = 'tile'; im.src = t === T_COVER ? ART.tiles.piena : ART.tiles.vetro; im.dataset.tile = t === T_COVER ? 'piena' : 'vetro'; c.appendChild(im); }
   }
   function renderBoard() { for (let i = 0; i < SIZE; i++) renderCell(i); }
@@ -405,7 +407,7 @@
     partyQ.push({ p, r }); if (!partyOn) nextParty();
   }
   function nextParty() {
-    const x = partyQ.shift(); if (!x) { partyOn = false; $('party').classList.remove('on'); flushSpawns(); return; }
+    const x = partyQ.shift(); if (!x) { partyOn = false; $('party').classList.remove('on'); return; }
     partyOn = true;
     if (x.level) {
       $('pImg').src = ART.generator.url;
@@ -438,7 +440,6 @@
 
   /* ---------- azioni ---------- */
   const nearestFree = () => nearestFreeIn(S);
-  let pending = 0;
   function spawnNow() {
     tick(); const gen = $('gen');
     if (S.energy < 1) { shake(gen); toast(`Cariche finite: +1 tra ${mmss(rateOf(S) - (now() - S.eAt) / 1000)}`); return false; }
@@ -446,15 +447,27 @@
     if (i < 0) { shake(gen); toast('Tabellone pieno: fondi, metti nello zaino o butta un oggetto'); return false; }
     if (S.energy >= MAX_E) S.eAt = now();
     S.energy--; const p = Math.floor(Math.random() * 3) * 12;      /* sempre l'oggetto base, catena a caso */
-    S.grid[i] = p; discover(p, true); save();
-    renderCell(i, 'pop'); renderTop(); renderTrash();
+    S.grid[i] = p; discover(p, true); saveSoon();
+    const a = center($('genImg')), b = center(cells[i]);           /* letture prima delle scritture: niente ricalcoli inutili */
+    renderCell(i, null, true); fly(p, cells[i].querySelector('img.pc'), a, b);
+    $('genImg').animate([{ transform: 'scale(.9)' }, { transform: 'scale(1.05)' }, { transform: 'none' }], { duration: 160 });
+    renderTop();
     return true;
   }
-  function spawn() {
-    if (busy || partyOn) { if (!partyOn && pending < 30) pending++; return false; }
-    return spawnNow();
+  /* volo dalla cesta alla casella: ad arco, ~0,25 s; il pezzo nella casella compare all'arrivo */
+  function fly(p, im, a, b) {
+    const f = new Image(); f.src = urlOf(p); f.className = 'flyer'; f.dataset.fx = 'volo';
+    f.style.width = f.style.height = b.w + 'px'; f.style.left = (a.x - b.w / 2) + 'px'; f.style.top = (a.y - b.w / 2) + 'px';
+    document.body.appendChild(f);
+    const dx = b.x - a.x, dy = b.y - a.y;
+    f.animate([{ transform: 'translate(0,0) scale(.55)' }, { transform: `translate(${dx * .5}px,${dy * .5 - 36}px) scale(1.12)`, offset: .55 }, { transform: `translate(${dx}px,${dy}px) scale(1)` }],
+      { duration: 250, easing: 'cubic-bezier(.3,.6,.4,1)' }).onfinish = () => {
+      f.remove();
+      if (im && im.isConnected) { im.style.opacity = ''; im.animate([{ transform: 'scale(1.18,.84)' }, { transform: 'scale(.94,1.06)' }, { transform: 'none' }], { duration: 170 }); }
+    };
   }
-  function flushSpawns() { while (pending > 0 && !busy && !partyOn) { pending--; if (!spawnNow()) { pending = 0; break; } } }
+  /* la cesta funziona anche mentre una fusione si anima: scrive solo in caselle vuote, la fusione solo nelle sue */
+  function spawn() { if (partyOn) return false; return spawnNow(); }
   /* Animazione e applicazione dell'esito di un trascinamento già calcolato. */
   async function apply(pl) {
     busy = true; clearPreview();
@@ -498,7 +511,7 @@
     }
     renderTrash();
     save(); renderTop(); renderGoal(); busy = false;
-    if (!checkLevel()) flushSpawns();
+    checkLevel();
     return s0;
   }
   function toBag(src, si, k) {
@@ -651,13 +664,14 @@
   /* ---------- avvio ---------- */
   S = load() || newGame(); save(); renderAll();
   setInterval(() => { renderTop(); renderTrash(); }, 1000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) renderTop(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else renderTop(); });
+  window.addEventListener('pagehide', () => save());
 
   /* ---------- aggancio per i test automatici (?debug=1) ---------- */
   if (params.has('debug')) window.__v2 = {
     S: () => S, busy: () => busy, party: () => partyOn,
     logic: { simulate, bfs, makeOf, usedOf, nb, plan, codeOf, keyOf },
-    level: { goals: () => goalsOf(S).map(keyOf), have: () => goalHave(S), hidden: (lv, carry) => hiddenFor(lv, carry || []), up: () => levelUp(goalsOf(S), S.level >= LAST_LEVEL), check: checkLevel, pending: () => pending },
+    level: { goals: () => goalsOf(S).map(keyOf), have: () => goalHave(S), hidden: (lv, carry) => hiddenFor(lv, carry || []), up: () => levelUp(goalsOf(S), S.level >= LAST_LEVEL), check: checkLevel },
     act: { spawn, dropOn: (src, si, tg) => dropOn(src, si, tg), tap: tapCell, toBag, toTrash, trashWait, buySlot, closeParty: () => { partyQ.length = 0; nextParty(); } },
     time: { shift: ms => { shift += ms; renderTop(); }, rate: () => rateOf(S) },
     set: fn => { fn(S); save(); renderAll(); },

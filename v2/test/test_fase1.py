@@ -159,8 +159,32 @@ with sync_playwright() as pw:
     setup(pg, board(A1=[40, 41, 63]))
     mouse_drag(pg, cell_xy(pg, 63), cell_xy(pg, 42)); pg.wait_for_timeout(60)
     for _ in range(3): pg.locator('#gen').click(delay=0)
-    q = pg.evaluate("__v2.level.pending()"); wait_idle(pg); s = S(pg)
-    check(q == 3 and sum(1 for x in s['grid'] if x != EMPTY and x % 12 == 0) == 3, 'tocchi durante una fusione: i pezzi escono appena finisce (nessun tocco perso)')
+    mid = pg.evaluate("[__v2.busy(), __v2.S().grid.filter(x => x === 0 || x === 12 || x === 24).length]")
+    wait_idle(pg); s = S(pg)
+    check(mid[0] and mid[1] >= 3 and s['grid'][42] == code('A2') and sum(1 for x in s['grid'] if x != EMPTY and x % 12 == 0) == 3,
+          f'la cesta funziona anche mentre una fusione si anima: pezzi subito e fusione giusta ({mid})')
+
+    # ---------- 3b2) 10 tocchi al secondo col dito, con il volo dalla cesta ----------
+    cdp0 = ctx.new_cdp_session(pg)
+    setup(pg, extra='S.energy = 100;')
+    gx, gy = sel_xy(pg, '#gen'); seen_fly = 0
+    pg.evaluate("window.__flies = 0; new MutationObserver(m => m.forEach(r => r.addedNodes.forEach(n => n.dataset && n.dataset.fx === 'volo' && __flies++))).observe(document.body, {childList: true})")
+    import time as _t
+    t0 = _t.time()
+    for k in range(20):
+        cdp0.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': gx + (k % 3) * 6 - 6, 'y': gy}]})
+        cdp0.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+        if k == 9: mid = pg.evaluate("__v2.S().grid.filter(x => x >= 0).length")
+        _t.sleep(max(0, t0 + (k + 1) * 0.1 - _t.time()))
+    s = S(pg); n = sum(1 for x in s['grid'] if x != EMPTY)
+    flies = pg.evaluate("__flies"); pg.wait_for_timeout(450)
+    hidden = pg.evaluate("[...document.querySelectorAll('#board img.pc')].filter(i => i.style.opacity === '0').length")
+    check(n == 20 and s['energy'] == 80 and mid == 10, f'10 tocchi al secondo per 2 secondi = 20 pezzi, nessuno perso ({n} pezzi, a metà {mid})')
+    check(flies == 20 and hidden == 0, f'ogni pezzo vola dalla cesta alla casella e poi si vede ({flies} voli, {hidden} ancora nascosti)')
+    cost = pg.evaluate("""() => { __v2.set(S => { S.grid.fill(-1); S.tile.fill(0); S.energy = 100; });
+      const t = performance.now(); for (let k = 0; k < 30; k++) __v2.act.spawn(); return (performance.now() - t) / 30; }""")
+    check(cost < 6, f'un tocco sulla cesta costa {cost:.2f} ms (ben sotto i 100 ms tra un tocco e l\'altro)')
+    pg.wait_for_timeout(400)
 
     # ---------- 3c-d) spostamento e scambio (mouse) ----------
     setup(pg, board(A1=[56], B1=[57]))
