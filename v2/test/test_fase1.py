@@ -395,15 +395,7 @@ with sync_playwright() as pw:
     if pg.evaluate("__v2.party()"): pg.locator('#party').click()
     pg.wait_for_timeout(1400); s = S(pg)
     check('Nuovo potere: Rastrello' in ptx and '+3' in ptx and s['powers'] == {'rake': 3, 'shears': 0, 'transform': 0, 'magnet': 0}, f'al livello 2 si sblocca il Rastrello con 3 usi in regalo ({ptx.splitlines()[:1]}, {s["powers"]})')
-    carried = sorted(['ABC'[x // 12] + str(x % 12 + 1) for i, x in enumerate(s['grid']) if x != EMPTY and s['tile'][i] == 0])
-    hid = [x for i, x in enumerate(s['grid']) if s['tile'][i] != 0]
-    check(s['level'] == 2 and s['play'] == 2 and pg.evaluate("__v2.level.goals()") == ['A6', 'B6', 'C6'], 'livello 2: obiettivo oggetto 6')
-    check(carried == ['A5', 'B5', 'C5'], f'tabellone nuovo con i 3 oggetti del livello prima ({carried})')
-    check(len(hid) == 51 and max(x % 12 + 1 for x in hid) <= 5 and 230 <= s['tune'] <= 420, f"livello 2: coperto all'80%, sotto oggetti fino al 5º, tarato su {s['tune']} mosse (obiettivo 375, al massimo ~270 coi 3 oggetti portati)")
-    check(s['unlocked'] == 0 and pg.evaluate("__v2.time.rate()") == 300, 'livello nuovo: la ricarica riparte da 5:00')
-    check(s['bag'] == [-1, 26], 'lo zaino resta')
-    check(s['energy'] == en + 5, f"le cariche restano quelle che hai (più i 5 ⚡ del C5 nuovo: {s['energy']} = {en} + 5)")
-    check(s['taps'] == 0 and 0 < s['t3'] < s['t2'], f"livello nuovo: barra delle stelle di nuovo piena (★★★ entro {s['t3']}, ★★ entro {s['t2']})")
+    check(s['level'] == 2 and s['play'] == 0 and all(x == EMPTY for x in s['grid']), f"finito il livello si torna alla mappa: nessun livello in corso, il 2 aperto (play {s['play']})")
     gon = pg.evaluate("document.getElementById('garden').classList.contains('on')")
     objs = pg.locator('[data-obj^="1-"]').count(); newleft = pg.locator('.gbox .obj.new').count()
     n1 = pg.locator('[data-node="1"] .st3 img.on').count()
@@ -419,6 +411,23 @@ with sync_playwright() as pw:
     imgs = pg.evaluate("[...document.querySelectorAll('img[data-ui], #garden img, #tabGen')].map(i => [i.getAttribute('src'), i.complete && i.naturalWidth > 0])")
     check(imgs and all(ok for _, ok in imgs) and any('giardino.webp' in u for u, _ in imgs) and pg.locator('[data-gate]').count() == 1,
           f'icone dell\'interfaccia e disegno del giardino caricati ({len(imgs)} immagini), piazzola del mondo 2 in cima')
+    pg.evaluate("__v2.tab('game')"); pg.wait_for_timeout(80)
+    idle_ = pg.evaluate("document.getElementById('boardWrap').classList.contains('idle')") and 'Vai alla mappa' in pg.locator('#idleBox').inner_text()
+    g0 = S(pg)['grid']; pg.locator('#gen').click(); pg.wait_for_timeout(80)
+    check(idle_ and S(pg)['grid'] == g0 and 'Nessun livello' in pg.locator('#toast').inner_text() and pg.locator('.ord').count() == 0,
+          'senza un livello in corso il tabellone dice "Scegli un livello / Vai alla mappa", la cesta non dà pezzi, niente bigliettini')
+    pg.locator('[data-go-map]').click(); pg.wait_for_timeout(100)
+    pg.locator('[data-node="2"]').click(force=True); pg.wait_for_timeout(200); s = S(pg)
+    carried = sorted(['ABC'[x // 12] + str(x % 12 + 1) for i, x in enumerate(s['grid']) if x != EMPTY and s['tile'][i] == 0])
+    hid = [x for i, x in enumerate(s['grid']) if s['tile'][i] != 0]
+    check(s['level'] == 2 and s['play'] == 2 and pg.evaluate("__v2.level.goals()") == ['A6', 'B6', 'C6'] and pg.evaluate("document.getElementById('game').classList.contains('on')"),
+          'dalla mappa entri nel livello 2: obiettivo oggetto 6')
+    check(carried == ['A5', 'B5', 'C5'], f'tabellone nuovo con i 3 oggetti del livello prima ({carried})')
+    check(len(hid) == 51 and max(x % 12 + 1 for x in hid) <= 5 and 230 <= s['tune'] <= 420, f"livello 2: coperto all'80%, sotto oggetti fino al 5º, tarato su {s['tune']} mosse (obiettivo 375, al massimo ~270 coi 3 oggetti portati)")
+    check(s['unlocked'] == 0 and pg.evaluate("__v2.time.rate()") == 300, 'livello nuovo: la ricarica riparte da 5:00')
+    check(s['bag'] == [-1, 26], 'lo zaino resta')
+    check(s['energy'] == en + 5, f"le cariche restano quelle che hai (più i 5 ⚡ del C5 nuovo: {s['energy']} = {en} + 5)")
+    check(s['taps'] == 0 and 0 < s['t3'] < s['t2'], f"livello nuovo: barra delle stelle di nuovo piena (★★★ entro {s['t3']}, ★★ entro {s['t2']})")
 
     # ---------- barra delle stelle (inversa) ----------
     pg.evaluate("__v2.tab('game')")
@@ -460,16 +469,28 @@ with sync_playwright() as pw:
     pg.evaluate("__v2.set(S => { S.taps = 0; })")
     pg.screenshot(path=os.path.join(SHOTS, 'fase2_barra.png'))
 
-    # ---------- rigiocare un livello dalla stradina ----------
+    # ---------- un livello alla volta: rigiocare, terminare con doppia conferma ----------
     pg.evaluate("__v2.set(S => { S.stars = {1: 1}; })")
     before = S(pg); pg.evaluate("__v2.tab('garden')")
-    pg.locator('[data-node="3"]').click(); pg.wait_for_timeout(100)
+    pg.locator('[data-node="3"]').click(force=True); pg.wait_for_timeout(100)
     check(S(pg)['play'] == 2 and 'bloccato' in pg.locator('#toast').inner_text(), 'tappa bloccata: non si apre e lo dice')
-    pg.locator('[data-node="1"]').click(); pg.wait_for_timeout(150); s = S(pg)
+    pg.locator('[data-node="1"]').click(force=True); pg.wait_for_timeout(100)
+    check(S(pg)['play'] == 2 and S(pg)['grid'] == before['grid'] and 'Prima finisci il livello 2' in pg.locator('#toast').inner_text(),
+          'con il livello 2 in corso il livello 1 non si apre: prima lo finisci o lo termini')
+    pg.locator('[data-node="2"]').click(force=True); pg.wait_for_timeout(100)
+    check(pg.evaluate("document.getElementById('game').classList.contains('on')") and S(pg)['grid'] == before['grid'], 'tocco sulla tappa in corso: torni al tuo tabellone')
+    pg.locator('[data-quit]').click(); pg.wait_for_timeout(80); t1_ = pg.locator('#confirm h3').inner_text()
+    pg.locator('#confirm [data-c="no"]').click(); pg.wait_for_timeout(80)
+    ok_cancel = S(pg)['play'] == 2 and not pg.locator('#confirm').is_visible()
+    pg.locator('[data-quit]').click(); pg.wait_for_timeout(80); pg.locator('#confirm [data-c="yes"]').click(); pg.wait_for_timeout(150)
+    t2_ = pg.locator('#confirm h3').inner_text(); mid_ = S(pg)['play']
+    pg.locator('#confirm [data-c="yes"]').click(); pg.wait_for_timeout(250); s = S(pg)
+    check('Terminare il livello 2' in t1_ and ok_cancel and t2_ == 'Sei sicuro?' and mid_ == 2 and s['play'] == 0 and s['stars'] == {'1': 1} and s['level'] == 2
+          and pg.evaluate("document.getElementById('garden').classList.contains('on')"), f'Termina: con "Annulla" non succede niente; servono due conferme, poi si torna alla mappa (stelle restano)')
+    pg.locator('[data-node="1"]').click(force=True); pg.wait_for_timeout(150); s = S(pg)
     re_ok = s['play'] == 1 and s['level'] == 2 and sum(1 for x in s['tile'] if x) == 51 and abs(s['tune'] - 60) <= 10 and s['taps'] == 0
-    check(re_ok and pg.evaluate("document.getElementById('game').classList.contains('on')") and 'Rigiochi' in pg.locator('#toast').inner_text(),
-          'tocco sulla tappa 1 finita: la rigiochi su un tabellone nuovo del livello 1')
-    check(s['boards'].get('2', {}).get('grid') == before['grid'] and 're' in pg.locator('#goal .lv').get_attribute('class'), 'il tabellone del livello 2 resta salvato a parte')
+    check(re_ok and pg.evaluate("document.getElementById('game').classList.contains('on')") and 'Rigiochi' in pg.locator('#toast').inner_text() and 're' in pg.locator('#goal .lv').get_attribute('class'),
+          'senza un livello in corso, tocco sulla tappa 1: la rigiochi su un tabellone nuovo')
     setup(pg, board(A5=[0], B5=[1], C4=[40, 41, 63]), extra='S.taps = 150; S.t3 = 130; S.t2 = 170;')
     mouse_drag(pg, cell_xy(pg, 63), cell_xy(pg, 41)); ptxt = ''
     for _ in range(80):
@@ -481,9 +502,11 @@ with sync_playwright() as pw:
     check('Livello 1 completato' in ptxt and pstars == '2' and 'Nuovo record' in ptxt, f'livello rigiocato con 150 mosse: 2 stelle, nuovo record ({ptxt.splitlines()[:2]})')
     if pg.evaluate("__v2.party()"): pg.locator('#party').click()
     pg.wait_for_timeout(300); s = S(pg)
-    check(s['play'] == 2 and s['grid'] == before['grid'] and s['tile'] == before['tile'] and s['boards'] == {} and s['stars'] == {'1': 2},
-          'finito il livello rigiocato torni al tuo tabellone del livello 2, com\'era; record della tappa 1 = 2 stelle')
+    check(s['play'] == 0 and s['stars'] == {'1': 2} and pg.evaluate("document.getElementById('garden').classList.contains('on')"),
+          'finito il livello rigiocato si torna alla mappa; record della tappa 1 = 2 stelle')
     check(pg.locator('[data-node="1"] .st3 img.on').count() == 2, 'la stradina mostra le stelle nuove')
+    pg.locator('[data-node="2"]').click(force=True); pg.wait_for_timeout(200); s = S(pg)
+    check(s['play'] == 2 and sum(1 for x in s['tile'] if x) == 51, 'poi scegli di nuovo il livello 2 (tabellone nuovo)')
     pg.evaluate("__v2.tab('game')")
     pg.evaluate("__v2.set(S => { S.grid[20] = 2; S.tile[20] = 0; })")
 
@@ -591,7 +614,7 @@ with sync_playwright() as pw:
 
     # ---------- 3q) salvataggio ----------
     before = S(pg); pg.reload(); pg.wait_for_load_state('networkidle'); after = S(pg)
-    check(all(before[k] == after[k] for k in ('grid', 'tile', 'bag', 'coins', 'unlocked', 'found', 'level', 'play', 'boards', 'stars', 'taps', 't3', 't2', 'orders', 'powers', 'score', 'scores', 'trashAt')), 'dopo aver ricaricato la pagina tutto è come prima')
+    check(all(before[k] == after[k] for k in ('grid', 'tile', 'bag', 'coins', 'unlocked', 'found', 'level', 'play', 'stars', 'taps', 't3', 't2', 'orders', 'powers', 'score', 'scores', 'trashAt')), 'dopo aver ricaricato la pagina tutto è come prima')
 
     # ---------- 3r-s) tocco e Collezione ----------
     pg.locator('[data-cell="20"]').click(); pg.wait_for_timeout(100)
