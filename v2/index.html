@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261129-1418">
+<meta name="app-version" content="20261129-1429">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -279,7 +279,7 @@
     <p>Stelle: la barra sopra il tabellone mostra le mosse che ti restano per tenere le stelle che hai: oro finché hai ★★★, poi argento per ★★. Le soglie si calcolano dal tabellone: ★★★ se usi al massimo le mosse che servono facendo solo merge da 3, ★★ con il 30% in più, altrimenti ★. Con i merge da 5 ne usi di meno. Un livello alla volta: finito un livello torni alla mappa e scegli dove entrare, nel livello nuovo o in uno da rigiocare per migliorare stelle e punti. Puoi anche terminare il livello in corso (bottone Termina, con doppia conferma): il tabellone va perso, stelle e record restano.</p>
     <p>Compostiera: trascinaci un oggetto che non ti serve (per esempio i pezzi di una catena che hai già finito): sparisce, non si recupera e ti rende metà delle cariche che è costato, al massimo 20 (gli oggetti base niente). Le stelle non cambiano.</p>
     <p>Si parte con 100 ⚡; tra un livello e l'altro le cariche restano quelle che hai e con il tempo si ricaricano fino a 200. Le cariche si comprano solo quando ne hai meno di 200 e arrivano intere (per esempio 199 + 100 = 299); sopra 200 la ricarica si ferma e non si compra finché non torni a 199 o meno. Dopo il livello 8 si sblocca il mondo 2.</p>
-    <p>Afferra un pezzo da qualsiasi punto della sua casella. Per fondere lascialo <b>sopra</b> un pezzo uguale: si fondono lui, quello sotto e gli uguali che toccano quello sotto, se in tutto sono almeno 3 (3→1, 4→1+1, 5→2…). Se il pezzo nuovo tocca almeno altri 3 uguali (4 o più in tutto) si fondono ancora da soli nella stessa casella: combo. Con solo 2 uguali vicini (3 in tutto) non succede niente da solo, così puoi aspettare di averne 5. Lasciato su una casella vuota si sposta e basta, anche accanto a pezzi uguali; su un pezzo diverso prende il suo posto e quello che c'era si sposta nella casella libera più vicina (a pari distanza, nella direzione in cui l'hai spinto; nella casella da cui arrivi solo se è l'unica libera). Il tabellone parte coperto all'80%; sotto le tessere ci sono pezzi utili all'obiettivo, al massimo di un terzo del suo gradino. Le trasparenti si liberano facendo entrare il loro pezzo in una fusione (anche lasciandoci sopra un pezzo uguale); allora le coperte accanto diventano trasparenti. Ogni casella liberata accorcia la ricarica della cesta: a ogni livello parte da 5 minuti e arriva a 2 a tabellone tutto scoperto.</p>
+    <p>Afferra un pezzo da qualsiasi punto della sua casella. Per fondere lascialo <b>sopra</b> un pezzo uguale: si fondono lui, quello sotto e gli uguali che toccano quello sotto, se in tutto sono almeno 3 (3→1, 4→1+1, 5→2…). Se il pezzo nuovo forma con gli uguali che tocca un gruppo da 5, 10 o 15 si fondono ancora da soli nella stessa casella: combo. Con gruppi di altre misure non succede niente da solo, così puoi aspettare di averne 5. Lasciato su una casella vuota si sposta e basta, anche accanto a pezzi uguali; su un pezzo diverso prende il suo posto e quello che c'era si sposta nella casella libera più vicina (a pari distanza, nella direzione in cui l'hai spinto; nella casella da cui arrivi solo se è l'unica libera). Il tabellone parte coperto all'80%; sotto le tessere ci sono pezzi utili all'obiettivo, al massimo di un terzo del suo gradino. Le trasparenti si liberano facendo entrare il loro pezzo in una fusione (anche lasciandoci sopra un pezzo uguale); allora le coperte accanto diventano trasparenti. Ogni casella liberata accorcia la ricarica della cesta: a ogni livello parte da 5 minuti e arriva a 2 a tabellone tutto scoperto.</p>
     <p><a href="icone.html">Tutte le icone del mondo 1</a></p>
     <p><button class="btn red" id="reset">Ricomincia da capo</button></p>
     <footer id="ver"></footer>
@@ -301,7 +301,7 @@
   <div class="pal" id="pal"></div><div id="devSel">Tocca un pezzo qui sopra, poi una casella.</div>
   <button data-dev="level">Finisci livello</button><button data-dev="reset">Resetta tutto</button>
 </div>
-<script src="art/mondo1.js?v=20261129-1418"></script>
+<script src="art/mondo1.js?v=20261129-1429"></script>
 <script>
 (function () {
   'use strict';
@@ -314,7 +314,7 @@
   /* ---------- costanti (i numeri di taratura sono proposte, da verificare in Fase 4) ---------- */
   const N = 8, SIZE = N * N, EMPTY = -1;
   const T_NONE = 0, T_GLASS = 1, T_COVER = 2, T_BIN = 3;
-  const COMBO_MIN = 4;                     /* combo automatica solo se il pezzo nuovo tocca almeno 3 uguali (4 in tutto), 29/11 */
+  const COMBO_STEP = 5;                    /* combo automatica solo con gruppi da 5, 10, 15… (29/11: "deve averne 5 o 10 o 15 per fare le combo, altrimenti non farle") */
   const BIN = SIZE - 1;                    /* la casella in basso a destra è la compostiera: mai pezzi né cespuglio */
   const isRock = t => t === T_COVER || t === T_GLASS;
   const COVER = Math.round(SIZE * 0.8);   /* il tabellone parte coperto all'80% (51 caselle su 64) */
@@ -378,7 +378,7 @@
       cur++;
       if (gradeOf(cur) >= 12) break;
       grp = bfs(g, t, idx, cur); n = grp.length;
-      if (n < COMBO_MIN) break;                                   /* con solo 3 uguali niente combo: si può aspettare il merge da 5 */
+      if (n % COMBO_STEP) break;                                  /* con 3, 4, 6… niente combo: si aspetta il gruppo da 5 */
     }
     const reveal = [];
     steps.forEach(st => st.glass.forEach(j => nb(j).forEach(k => { if (t[k] === T_COVER && !reveal.includes(k)) reveal.push(k); })));
