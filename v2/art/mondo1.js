@@ -51,6 +51,13 @@
   /* Sfondo della schermata di gioco (disegno dell'utente, 1024×1536): prato calmo al centro, decorazioni ai bordi. */
   const background = { url: `${BASE}sfondo_gioco.webp${V ? '?v=' + V : ''}` };
 
+  /* Crosta di roccia (disegni dell'utente, 29/11) al posto delle tessere: una lastra unica, 8 crepe per le caselle trasparenti, 12 frammenti per quando si rompe. */
+  const crust = {
+    slab: `${BASE}roccia/lastra.webp${V ? '?v=' + V : ''}`,
+    crack: k => `${BASE}roccia/crepa${k}.webp${V ? '?v=' + V : ''}`, cracks: 8,
+    frag: k => `${BASE}roccia/frammento${k}.webp${V ? '?v=' + V : ''}`, frags: 12
+  };
+
   root.ART = root.ART || {};
-  root.ART[1] = { world: 1, title: 'Dal seme alle stelle', chains: CHAINS, url, drawn, name, generator, tiles, garden, background };
+  root.ART[1] = { world: 1, title: 'Dal seme alle stelle', chains: CHAINS, url, drawn, name, generator, tiles, crust, garden, background };
 })(typeof window !== 'undefined' ? window : globalThis);

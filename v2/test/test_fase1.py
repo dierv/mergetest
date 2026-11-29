@@ -319,14 +319,20 @@ with sync_playwright() as pw:
     check(s['grid'][56] == code('A1') and s['grid'][32] == code('C1') and s['tile'][32] == 1 and 'vetro' in pg.locator('#toast').inner_text(), 'pezzo diverso sopra una trasparente: torna al suo posto')
     mouse_drag(pg, cell_xy(pg, 63), cell_xy(pg, 33)); wait_idle(pg); s = S(pg)
     check(s['grid'][33] == code('C1') and s['tile'][32] == 1 and s['grid'][32] == code('C1'), 'lasciato accanto alla trasparente uguale: si sposta, la tessera resta')
-    mouse_drag(pg, cell_xy(pg, 33), cell_xy(pg, 32)); fx = 0; fl = []
+    crust0 = pg.evaluate("[document.querySelectorAll('#crust [data-crust]').length, document.querySelectorAll('#crust [data-crack]').length]")
+    mouse_drag(pg, cell_xy(pg, 33), cell_xy(pg, 32)); fx = 0; fl = []; frags = 0
     for _ in range(60):
+        frags = max(frags, pg.locator('.frag[data-fx="frammento"]').count())
         fx = max(fx, pg.locator('.spark[data-fx="ricarica"]').count()); fl = fl or pg.locator('.floaty[data-fx="ricarica"]').all_inner_texts()
         if fl: break
         pg.wait_for_timeout(50)
     wait_idle(pg); s = S(pg)
     check(s['grid'][32] == code('C2') and s['tile'][32] == 0 and s['grid'][40] == EMPTY and s['grid'][33] == EMPTY, 'lasciato SOPRA il pezzo uguale sotto la trasparente: si fondono e la tessera sparisce')
     check(s['tile'][24] == 1, 'la coperta accanto alla trasparente liberata diventa trasparente (B4 visibile)')
+    pg.wait_for_timeout(100)
+    crust1 = pg.evaluate("[document.querySelectorAll('#crust [data-crust]').length, document.querySelectorAll('#crust [data-crack]').length, [...document.querySelectorAll('#crust [data-crack]')].map(e => +e.dataset.crack)]")
+    check(crust0 == [3, 1] and crust1[0] == 2 and crust1[2] == [24] and frags >= 3,
+          f'crosta di roccia: un pezzo di roccia per ogni casella coperta o crepata; quando si libera si rompe in frammenti; la crepa passa sulla casella accanto ({crust0} → {crust1[:2]}, {frags} frammenti)')
     check(s['tile'][34] == 2, 'una coperta accanto alla fusione ma non a una trasparente liberata resta coperta')
     r1 = pg.evaluate("__v2.time.rate()")
     check(s['unlocked'] == 1 and abs(r1 - (300 - 180 / 51)) < 1e-6 and 'ricarica ogni 4:56' in pg.locator('#eRate').inner_text(), f'casella liberata: ricarica da 5:00 a 4:56 (−180 s / 51 tessere = {300 - r1:.2f} s)')
@@ -595,19 +601,26 @@ with sync_playwright() as pw:
     # ---------- shop (gratis per le prove) ----------
     pg.evaluate("__v2.tab('shop')"); pg.wait_for_timeout(100)
     s = S(pg); e0, c0, r0, tp0 = s['energy'], s['coins'], s['powers']['rake'], s['taps']
-    setup(pg, extra='S.trashAt = Date.now();')
-    pg.evaluate("__v2.tab('shop')")
+    setup(pg, extra='S.trashAt = Date.now(); S.energy = 150;')
+    pg.evaluate("__v2.tab('shop')"); e0 = 150
     free_txt = pg.locator('#shop .free').inner_text()
     pg.locator('[data-buy-item="e20"]').click(); pg.locator('[data-buy-power="rake"]').click(); pg.locator('[data-buy-item="baseB"]').click(); pg.locator('[data-buy-item="trash"]').click()
     pg.wait_for_timeout(200); s = S(pg)
     b1 = sum(1 for x in s['grid'] if x == code('B1'))
-    check('gratis' in free_txt and s['energy'] == e0 + 20 and s['coins'] == c0 and s['powers']['rake'] == r0 + 1 and b1 == 5 and s['taps'] == tp0 + 5 and s['trashAt'] == 0,
+    check('gratis' in free_txt and s['energy'] == 170 and s['coins'] == c0 and s['powers']['rake'] == r0 + 1 and b1 == 5 and s['taps'] == tp0 + 5 and s['trashAt'] == 0,
           f'shop gratis: +20 cariche, +1 Rastrello, 5 argille (contano 5 mosse), bidone riaperto, monete non toccate')
     check(pg.locator('#shop .btn[disabled]').count() == 3 and '0,99' in pg.locator('#shop').inner_text(), 'gemme con soldi veri: si vedono ma arrivano con gli store')
     pg.wait_for_timeout(1600); e1 = S(pg)['energy']; pg.locator('[data-buy-item="e100"]').click(); pg.wait_for_timeout(120)
     fl = pg.locator('[data-fx="guadagno-energy"]').count(); shown_ = pg.locator('#shop [data-cnt="energy"] b').inner_text(); pg.wait_for_timeout(1600)
-    check(pg.locator('#shop [data-cnt]').count() == 3 and fl >= 3 and shown_ == str(e1) and pg.locator('#shop [data-cnt="energy"] b').inner_text() == str(e1 + 100) and pg.locator('#toast').is_visible(),
+    check(pg.locator('#shop [data-cnt]').count() == 3 and fl >= 3 and shown_ == str(e1) and pg.locator('#shop [data-cnt="energy"] b').inner_text() == '200' and pg.locator('#toast').is_visible(),
           f'nello shop si vedono monete, cariche e gemme; comprando, le cariche volano al contatore e il messaggio si vede ({fl}, {shown_})')
+    dis = pg.evaluate("[...document.querySelectorAll('[data-buy-item=\"e20\"], [data-buy-item=\"e100\"]')].map(b => [b.disabled, b.textContent])")
+    check(S(pg)['energy'] == 200 and e1 == 170 and all(d and 'piene' in t for d, t in dis), f'le cariche non superano mai 200: 150 + 20 = 170, + 100 → 200; poi "Cariche piene" ({dis})')
+    pg.evaluate("__v2.tab('game')"); pg.locator('[data-ord]').first.count()
+    pg.evaluate("__v2.set(S => { S.orders = [{items: [1], r: {e: 50, c: 5}}, {items: [13], r: {e: 50, c: 5}}]; S.grid[40] = 1; S.tile[40] = 0; })")
+    pg.locator('[data-ord="0"]').click(force=True); pg.wait_for_timeout(1500)
+    check(S(pg)['energy'] == 200 and pg.locator('#eVal').inner_text() == '200', 'anche i premi delle consegne si fermano a 200')
+    pg.evaluate("__v2.tab('shop')")
     pg.screenshot(path=os.path.join(SHOTS, 'fase3_shop.png'), full_page=True)
     pg.evaluate("__v2.tab('game')")
     pg.evaluate("__v2.set(S => { S.grid[20] = 2; S.tile[20] = 0; })")
@@ -688,7 +701,7 @@ with sync_playwright() as pw:
     p2.goto(f'http://127.0.0.1:{port}/mergetest/')
     scope = p2.evaluate("() => Promise.race([navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(() => navigator.serviceWorker.ready).then(r => r.scope), new Promise(r => setTimeout(() => r(null), 20000))])")
     p2.goto(URL); p2.wait_for_load_state('networkidle'); p2.reload(); p2.wait_for_load_state('networkidle')
-    ok2 = p2.evaluate("!!navigator.serviceWorker.controller && !!window.__v2 && document.querySelectorAll('#board img.tile').length == 51")
+    ok2 = p2.evaluate("!!navigator.serviceWorker.controller && !!window.__v2 && document.querySelectorAll('#crust [data-crust]').length == 51")
     check(bool(scope) and ok2 and not e2, 'con il service worker del gioco di oggi attivo la v2 si apre e funziona')
     c2.close(); br.close()
 

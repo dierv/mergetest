@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261129-1301">
+<meta name="app-version" content="20261129-1311">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -51,6 +51,9 @@
   .cell img { position: absolute; pointer-events: none; -webkit-user-drag: none; }
   .cell img.pc { inset: 2%; width: 96%; height: 96%; }
   .cell img.tile { inset: 0; width: 100%; height: 100%; }
+  #crust { position: absolute; left: 6px; top: 6px; width: calc(100% - 12px); height: calc(100% - 12px); z-index: 2; pointer-events: none; border-radius: 10px; overflow: hidden;
+    filter: drop-shadow(0 3px 3px rgba(0,0,0,.35)); }
+  .frag { position: fixed; z-index: 45; pointer-events: none; will-change: transform; filter: drop-shadow(0 2px 2px rgba(0,0,0,.3)); }
   .cell.src img.pc { opacity: .3; }
   .cell.grab img.pc { transform: scale(1.12); transition: transform .08s; }
   .cell.hl img.pc { animation: wob .5s ease-in-out infinite alternate; }
@@ -259,7 +262,7 @@
     </div>
     <div class="goal" id="goal"></div>
     <div class="sbar" id="sbar"><div class="track"><div class="fill" id="sFill"></div></div><span id="sStars"></span><small class="srow"><span id="sTxt"></span><b id="sPts">0 punti</b></small></div>
-    <div class="board" id="boardWrap"><div class="grid8" id="board"></div><div id="idleBox"></div></div>
+    <div class="board" id="boardWrap"><div class="grid8" id="board"></div><svg id="crust" viewBox="0 0 800 800" preserveAspectRatio="none" aria-hidden="true"></svg><div id="idleBox"></div></div>
     <div class="bag" id="bag"><img class="lbl" data-ui="zaino" alt="Zaino"><button id="trash" aria-label="Cestino"><img data-ui="bidone" alt=""><span id="trashWait"></span></button></div>
     <div class="bottom">
       <div class="ordSlot" id="ord0"></div>
@@ -282,7 +285,7 @@
     <p>Ogni livello ha un obiettivo: il livello 1 si supera creando l'oggetto 5 di tutte e tre le catene, il 2 l'oggetto 6, e così via. I 3 oggetti vanno nel giardino e te li porti nel tabellone del livello dopo.</p>
     <p>Stelle: la barra sopra il tabellone mostra le mosse che ti restano per tenere le stelle che hai: oro finché hai ★★★, poi argento per ★★. Le soglie si calcolano dal tabellone: ★★★ se usi al massimo le mosse che servono facendo solo merge da 3, ★★ con il 30% in più, altrimenti ★. Con i merge da 5 ne usi di meno. Un livello alla volta: finito un livello torni alla mappa e scegli dove entrare, nel livello nuovo o in uno da rigiocare per migliorare stelle e punti. Puoi anche terminare il livello in corso (bottone Termina, con doppia conferma): il tabellone va perso, stelle e record restano.</p>
     <p>Il cestino accetta un oggetto ogni ora, per liberare spazio se ti blocchi: l'oggetto buttato non si recupera e dà 1 🪙.</p>
-    <p>Si parte con 100 ⚡; tra un livello e l'altro le cariche restano quelle che hai e con il tempo si ricaricano fino a 200. Dopo il livello 8 si sblocca il mondo 2.</p>
+    <p>Si parte con 100 ⚡; tra un livello e l'altro le cariche restano quelle che hai e con il tempo si ricaricano fino a 200. Le cariche non superano mai 200, nemmeno con premi, consegne o acquisti. Dopo il livello 8 si sblocca il mondo 2.</p>
     <p>Afferra un pezzo da qualsiasi punto della sua casella. Per fondere lascialo <b>sopra</b> un pezzo uguale: si fondono lui, quello sotto e gli uguali che toccano quello sotto, se in tutto sono almeno 3 (3→1, 4→1+1, 5→2…). Se il pezzo nuovo tocca altri uguali (almeno 3 in tutto) si fondono ancora da soli nella stessa casella: combo. Lasciato su una casella vuota si sposta e basta, anche accanto a pezzi uguali; su un pezzo diverso si scambiano di posto. Il tabellone parte coperto all'80%; sotto le tessere ci sono pezzi utili all'obiettivo, al massimo di un terzo del suo gradino. Le trasparenti si liberano facendo entrare il loro pezzo in una fusione (anche lasciandoci sopra un pezzo uguale); allora le coperte accanto diventano trasparenti. Ogni casella liberata accorcia la ricarica della cesta: a ogni livello parte da 5 minuti e arriva a 2 a tabellone tutto scoperto.</p>
     <p><a href="icone.html">Tutte le icone del mondo 1</a></p>
     <p><button class="btn red" id="reset">Ricomincia da capo</button></p>
@@ -300,12 +303,12 @@
 <div id="confirm"><div class="box"><h3></h3><p></p><div class="row"><button class="btn" data-c="no">Annulla</button><button class="btn red" data-c="yes"></button></div></div></div>
 <div id="party"><div class="box"><img id="pImg" alt=""><h3 id="pName"></h3><div class="sub" id="pSub"></div><div class="gift" id="pGift"></div><div class="tap">Tocca per continuare</div></div></div>
 <div id="dev"><b>Barra dev</b>
-  <button data-dev="e100">+100 ⚡</button><button data-dev="c500">+500 🪙</button><button data-dev="t5">+5 min</button>
+  <button data-dev="e100">⚡ al massimo</button><button data-dev="c500">+500 🪙</button><button data-dev="t5">+5 min</button>
   <button data-dev="unveil">Scopri tessere</button><button data-dev="clear">Svuota</button><button data-dev="erase">Gomma</button>
   <div class="pal" id="pal"></div><div id="devSel">Tocca un pezzo qui sopra, poi una casella.</div>
   <button data-dev="level">Finisci livello</button><button data-dev="reset">Resetta tutto</button>
 </div>
-<script src="art/mondo1.js?v=20261129-1301"></script>
+<script src="art/mondo1.js?v=20261129-1311"></script>
 <script>
 (function () {
   'use strict';
@@ -531,6 +534,7 @@
       }
       if (s && s.v === 4 && s.grid && s.grid.length === SIZE) {
         s.powers = Object.assign({ rake: 0, shears: 0, transform: 0, magnet: 0 }, s.powers || {}); s.gems = s.gems || 0;
+        s.energy = Math.min(s.energy, MAX_E);                          /* mai oltre 200 (anche con acquisti fatti prima della regola) */
         if (s.boards && Object.keys(s.boards).length) {              /* prima si potevano tenere più tabelloni: si tiene quello del livello a cui eri arrivato */
           if (s.boards[s.level] && s.play !== s.level) { BOARD_KEYS.forEach(k => { s[k] = s.boards[s.level][k]; }); s.play = s.level; }
         }
@@ -571,9 +575,47 @@
     const c = cells[i], p = S.grid[i], t = S.tile[i];
     c.innerHTML = '';
     if (p !== EMPTY && t !== T_COVER) { const im = new Image(); im.className = 'pc' + (fx ? ' ' + fx : ''); im.src = urlOf(p); im.alt = nameOf(p); im.dataset.piece = keyOf(p); if (hidden) im.style.opacity = 0; c.appendChild(im); }
-    if (t !== T_NONE) { const im = new Image(); im.className = 'tile'; im.src = t === T_COVER ? ART.tiles.piena : ART.tiles.vetro; im.dataset.tile = t === T_COVER ? 'piena' : 'vetro'; c.appendChild(im); }
+    scheduleCrust();
   }
   function renderBoard() { for (let i = 0; i < SIZE; i++) renderCell(i); }
+  /* Crosta di roccia: un'unica lastra sopra le caselle coperte, tutta unita; bordo frastagliato verso le caselle libere (rumore + spostamento),
+     un bordino scuro sotto per lo spessore; sulle caselle trasparenti la roccia è più sottile e crepata e sotto si vede il pezzo. */
+  let crustT = 0;
+  function scheduleCrust() { if (!crustT) crustT = requestAnimationFrame(() => { crustT = 0; renderCrust(); }); }
+  function renderCrust() {
+    const C = ART.crust, svg = $('crust'); if (!C || !svg) return;
+    let rects = '', rim = '', cracks = '';
+    for (let i = 0; i < SIZE; i++) {
+      const t = S.tile[i]; if (t === T_NONE) continue;
+      const r = Math.floor(i / N), c = i % N;
+      const x0 = c === 0 ? -60 : c * 100 - 3, y0 = r === 0 ? -60 : r * 100 - 3, x1 = c === N - 1 ? 860 : c * 100 + 103, y1 = r === N - 1 ? 860 : r * 100 + 103;
+      const box = `x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}"`;
+      rects += `<rect data-crust="${i}" ${box} fill="#fff"${t === T_GLASS ? ' fill-opacity=".36"' : ''}/>`;
+      rim += `<rect ${box} fill="#fff"${t === T_GLASS ? ' fill-opacity=".12"' : ''}/>`;
+      if (t === T_GLASS) cracks += `<image data-crack="${i}" href="${C.crack(i % C.cracks + 1)}" x="${c * 100 + 6}" y="${r * 100 + 6}" width="88" height="88" opacity=".72"/>`;
+    }
+    const area = 'x="-80" y="-80" width="960" height="960"';
+    svg.innerHTML = `<defs><filter id="cRough" filterUnits="userSpaceOnUse" ${area}><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="5"/>` +
+      `<feDisplacementMap in="SourceGraphic" scale="24" xChannelSelector="R" yChannelSelector="G"/></filter>` +
+      `<mask id="cMask" maskUnits="userSpaceOnUse" ${area}><g filter="url(#cRough)">${rects}</g></mask>` +
+      `<mask id="cRim" maskUnits="userSpaceOnUse" ${area}><g transform="translate(0 8)"><g filter="url(#cRough)">${rim}</g></g></mask></defs>` +
+      `<rect ${area} fill="#174f25" mask="url(#cRim)"/>` +
+      `<image href="${C.slab}" x="0" y="0" width="800" height="800" preserveAspectRatio="xMidYMid slice" mask="url(#cMask)"/>${cracks}`;
+  }
+  /* la roccia si rompe: frammenti che saltano via dalla casella */
+  function crustBreak(i) {
+    const C = ART.crust; if (!C) return; const c = center(cells[i]);
+    for (let k = 0; k < 5; k++) {
+      const im = new Image(); im.src = C.frag(1 + Math.floor(Math.random() * C.frags)); im.className = 'frag'; im.dataset.fx = 'frammento';
+      const sz = c.w * (.28 + Math.random() * .22); im.style.width = im.style.height = sz + 'px'; im.style.left = c.x + 'px'; im.style.top = c.y + 'px';
+      document.body.appendChild(im);
+      const a = Math.random() * Math.PI * 2, d = c.w * (.5 + Math.random() * .6), rot = (Math.random() - .5) * 600, dx = Math.cos(a) * d, dy = Math.sin(a) * d;
+      im.animate([{ transform: 'translate(-50%,-50%) rotate(0deg)', opacity: 1 },
+        { transform: `translate(calc(-50% + ${dx}px),calc(-50% + ${dy - c.w * .55}px)) rotate(${rot / 2}deg)`, opacity: 1, offset: .4 },
+        { transform: `translate(calc(-50% + ${dx * 1.5}px),calc(-50% + ${dy + c.w * 1.1}px)) rotate(${rot}deg) scale(.75)`, opacity: 0 }],
+        { duration: 650 + Math.random() * 300, easing: 'cubic-bezier(.25,.6,.45,1)' }).onfinish = () => im.remove();
+    }
+  }
   /* Guadagni: lo stato cambia subito, ma il numero mostrato resta indietro finché le icone non arrivano al contatore. */
   const shown = { coins: null, energy: null, gems: null }, inFlight = { coins: 0, energy: 0, gems: 0 };
   const GAIN_ICON = { coins: 'moneta', energy: 'fulmine', gems: 'gemma' };
@@ -587,6 +629,7 @@
     return $('game').classList.contains('on') ? (k === 'coins' ? $('coins') : k === 'energy' ? $('eNum') : null) : null;
   }
   function addGain(k, amount, from) {
+    if (k === 'energy') { tick(); amount = Math.max(0, Math.min(amount, MAX_E - S.energy)); }   /* le cariche non superano mai 200 (29/11) */
     if (!amount) return;
     if (shown[k] === null) shown[k] = S[k] || 0;
     S[k] = (S[k] || 0) + amount;
@@ -931,7 +974,7 @@
         S.grid[sim.at] = st.p + 1; st.keep.forEach(j => { S.grid[j] = st.p + 1; }); st.stay.forEach(j => { S.grid[j] = st.p; });
         st.grp.forEach(j => { if (j !== sim.at && !st.keep.includes(j) && !st.stay.includes(j)) renderCell(j); });
         renderCell(sim.at, 'pop'); st.keep.forEach(j => renderCell(j, 'pop')); st.stay.forEach(j => renderCell(j, 'drop'));
-        st.glass.forEach(j => { const ti = document.createElement('img'); ti.className = 'tile tile-out'; ti.src = ART.tiles.vetro; cells[j].appendChild(ti); setTimeout(() => ti.remove(), 450); });
+        st.glass.forEach(j => crustBreak(j));
         sparks(tgt.x, tgt.y, 10, tgt.w * .9);
         { const pts = pointsOf(st, combo); S.score = (S.score || 0) + pts; floatPts(pts, tgt); }
         const words = []; if (combo > 1) words.push(`Combo ×${combo}`); if (st.make > 1) words.push(st.make === 2 ? 'Doppio' : st.make === 3 ? 'Triplo' : `×${st.make}`);
@@ -1095,7 +1138,7 @@
       if (S.tile[i] === T_NONE) { toast('Tocca una tessera'); return false; }
       if (p !== EMPTY && gradeOf(p) >= goalOf(S.play) - 2) { toast(`Sotto c'è un pezzo troppo grande (${gradeOf(p)}º): il Rastrello non lo libera`, 2600); return false; }
       const old = rateOf(S); S.tile[i] = T_NONE; S.unlocked++;
-      const ti = document.createElement('img'); ti.className = 'tile tile-out'; ti.src = ART.tiles.piena; renderCell(i, 'pop'); cells[i].appendChild(ti); setTimeout(() => ti.remove(), 450);
+      renderCell(i, 'pop'); crustBreak(i);
       frontier(S.tile).forEach(k => renderCell(k, 'pop'));
       unlockFx(i, old, rateOf(S));
     } else if (id === 'magnet') {
@@ -1154,8 +1197,8 @@
   const SHOP_FREE = true;
   const GEM_PACKS = [{ g: 80, eur: '0,99 €' }, { g: 500, eur: '4,99 €' }, { g: 1200, eur: '9,99 €' }];
   const SHOP = [
-    { id: 'e20', name: '+20 cariche', ic: 'fulmine', coins: 60, perDay: 3, sub: 'Massimo 3 al giorno. Non danno stelle: le stelle contano le mosse', gain: ['energy', 20] },
-    { id: 'e100', name: '+100 cariche', ic: 'cassetta_fulmini', gems: 40, sub: 'Non danno stelle', gain: ['energy', 100] },
+    { id: 'e20', name: '+20 cariche', ic: 'fulmine', coins: 60, perDay: 3, sub: 'Fino a 200 al massimo. Massimo 3 al giorno', gain: ['energy', 20] },
+    { id: 'e100', name: '+100 cariche', ic: 'cassetta_fulmini', gems: 40, sub: 'Fino a 200 al massimo', gain: ['energy', 100] },
     ...[0, 1, 2].map(c => ({ id: 'base' + 'ABC'[c], name: `5 × ${CH[c].items[0]} (${CH[c].name})`, img: ART.url(CH[c].id, 1), gems: 10, sub: 'Oggetti base della catena che scegli. Contano come 5 mosse',
       buy: () => { let n = 0; for (let k = 0; k < 5; k++) { const i = nearestFree(); if (i < 0) break; S.grid[i] = c * 12; renderCell(i, 'pop'); n++; } if (!n) { toast('Tabellone pieno'); return false; } S.taps = (S.taps || 0) + n; } })),
     { id: 'trash', name: 'Riapri subito il bidone', ic: 'bidone', gems: 5, sub: 'Per buttare un altro oggetto senza aspettare', buy: () => { S.trashAt = 0; } }
@@ -1165,8 +1208,10 @@
   function renderShop() {
     let h = `<div class="shTop"><b>Shop</b>` + ['coins', 'energy', 'gems'].map(k => `<span class="cnt" data-cnt="${k}"><img src="${UI(GAIN_ICON[k])}" alt=""><b>${dispVal(k)}</b></span>`).join('') + `</div>`;
     if (SHOP_FREE) h += `<div class="free">Per le prove è tutto gratis. I prezzi barrati sono quelli che ci saranno.</div>`;
-    const row = (ic, name, sub, price, attr, dis) => `<div class="sh"><span class="ic">${ic}</span><span class="tx">${name}<small>${sub}</small></span><button class="btn" ${attr}${dis ? ' disabled' : ''}>${SHOP_FREE && !dis ? `<s>${price}</s>Gratis` : price}</button></div>`;
-    h += '<h2>Cariche e oggetti</h2>' + SHOP.filter(it => it.id[0] !== 't').map(it => row(it.img ? `<img src="${it.img}" alt="">` : `<img src="${UI(it.ic)}" alt="">`, it.name, it.sub, shopPrice(it), `data-buy-item="${it.id}"`)).join('');
+    const row = (ic, name, sub, price, attr, dis, lab) => `<div class="sh"><span class="ic">${ic}</span><span class="tx">${name}<small>${sub}</small></span><button class="btn" ${attr}${dis ? ' disabled' : ''}>${lab || (SHOP_FREE && !dis ? `<s>${price}</s>Gratis` : price)}</button></div>`;
+    tick(); const full = S.energy >= MAX_E;
+    h += '<h2>Cariche e oggetti</h2>' + SHOP.filter(it => it.id[0] !== 't').map(it => row(it.img ? `<img src="${it.img}" alt="">` : `<img src="${UI(it.ic)}" alt="">`, it.name, it.sub, shopPrice(it), `data-buy-item="${it.id}"`,
+      it.gain && full, it.gain && full ? 'Cariche piene' : '')).join('');
     h += '<h2>Poteri</h2>' + POWERS.map(w => row(powerIcon(w, 44), `${w.name} ×1`, `${w.desc.charAt(0).toUpperCase() + w.desc.slice(1)}. ${powerOpen(w, S) ? `Ne hai ${S.powers[w.id] || 0}` : `Si sblocca al livello ${w.at}`}`, `${w.coins} ${coinImg}`, `data-buy-power="${w.id}"`)).join('');
     h += '<h2>Altro</h2>' + SHOP.filter(it => it.id[0] === 't').map(it => row(`<img src="${UI(it.ic)}" alt="">`, it.name, it.sub, shopPrice(it), `data-buy-item="${it.id}"`)).join('');
     h += '<h2>Gemme</h2>' + GEM_PACKS.map(gp => row(`<img src="${UI('gemma')}" alt="">`, `${gp.g} gemme`, 'In arrivo quando il gioco sarà negli store', gp.eur, '', true)).join('');
@@ -1181,10 +1226,11 @@
       if (it.coins && S.coins < it.coins) { toast(`Servono ${it.coins} 🪙`); return false; }
       if (it.gems && (S.gems || 0) < it.gems) { toast(`Servono ${it.gems} 💎`); return false; }
     }
+    if (it.gain && it.gain[0] === 'energy') { tick(); if (S.energy >= MAX_E) { toast(`Hai già ${MAX_E} cariche: di più non si può`); return false; } }
     if (it.buy && it.buy() === false) return false;
     if (!SHOP_FREE) { if (it.coins) S.coins -= it.coins; if (it.gems) S.gems -= it.gems; S.shopDay.n[id] = (S.shopDay.n[id] || 0) + 1; }
-    renderAll(); renderShop();
     if (it.gain) addGain(it.gain[0], it.gain[1], from); else sparks(from.x, from.y, 12, 50);
+    renderAll(); renderShop();
     save(); toast(`${it.name}: fatto!`); return true;
   }
   function buyPower(id, el) {
@@ -1318,7 +1364,7 @@
       const b = ev.target.closest('[data-brush]');
       if (b) { $('dev').querySelectorAll('.sel').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); brush = +b.dataset.brush; $('devSel').textContent = 'Pennello: ' + nameOf(brush); return; }
       const a = ev.target.dataset.dev; if (!a) return;
-      if (a === 'e100') S.energy += 100;
+      if (a === 'e100') S.energy = MAX_E;
       if (a === 'c500') S.coins += 500;
       if (a === 't5') { shift += 5 * 60000; }
       if (a === 'unveil') for (let i = 0; i < SIZE; i++) if (S.tile[i] === T_COVER) S.tile[i] = T_GLASS;
