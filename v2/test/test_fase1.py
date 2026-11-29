@@ -594,6 +594,16 @@ with sync_playwright() as pw:
     check(heads == ['Nuovo potere: Cesoia!'] and s['level'] == 3 and s['powers'] == {'shovel': 1, 'shears': 3, 'magnet': 0},
           f'creato il Cespuglietto fiorito: tabellone nuovo e "Nuovo potere: Cesoia" con 3 usi ({heads})')
     setup(pg, board(A1=[12], A3=[7]), TB)
+    pg.locator('[data-pw="shears"]').click(); pg.wait_for_timeout(80)
+    aim = pg.evaluate("""(() => { const b = document.getElementById('boardWrap').getBoundingClientRect(), e = document.getElementById('energy').getBoundingClientRect(),
+      g = document.getElementById('gen').getBoundingClientRect(), p = document.getElementById('pwBig').getBoundingClientRect(), top = document.querySelector('.top').getBoundingClientRect();
+      const at = (x, y) => { const el = document.elementFromPoint(x, y); return el ? (el.id || el.className) : ''; };
+      return [at(b.left + b.width / 2, b.top + b.height / 2).includes('cell'), at(e.left + e.width / 2, e.top + e.height / 2), at(top.left + 20, top.top + 10),
+        Math.abs((p.left + p.width / 2) - (g.left + g.width / 2)) < 2 && Math.abs((p.top + p.height / 2) - (g.top + g.height / 2)) < 2, p.width >= 96, document.getElementById('pwBig').dataset.big]; })()""")
+    pg.mouse.click(*pg.evaluate("(() => { const e = document.getElementById('energy').getBoundingClientRect(); return [e.left + 10, e.top + 10]; })()")); pg.wait_for_timeout(80)
+    off = pg.evaluate("[__v2.power.mode(), document.getElementById('pwShade').classList.contains('on')]"); t_off = pg.locator('#toast').inner_text()
+    check(aim == [True, 'pwShade', 'pwShade', True, True, 'shears'] and off == [None, False] and 'Annullato' in t_off,
+          f'potere scelto: tutto scuro tranne il tabellone, la Cesoia grande sopra il pulsante del fulmine; toccando lo scuro si annulla ({aim}, {off})')
     pg.locator('[data-pw="shears"]').click(); pg.mouse.click(*cell_xy(pg, 12)); pg.wait_for_timeout(100)
     tb_ = pg.locator('#toast').inner_text()
     pg.mouse.click(*cell_xy(pg, 7)); pg.wait_for_timeout(350); s = S(pg)
@@ -675,9 +685,16 @@ with sync_playwright() as pw:
     swipe(H_ * .5); s2 = pg.evaluate("__v2.mg.state()")
     pg.evaluate(f"__v2.mg.put({W_ * .5}, {H_ * .65})"); pg.mouse.click(W_ * .5, H_ * .65); pg.wait_for_timeout(60); st_tap = pg.evaluate("__v2.mg.state()")
     swipe(H_ * .65); s3 = pg.evaluate("__v2.mg.state()")
-    check(s1['n'] == n0['n'] + 1 and s1['cut'] == n0['cut'] + 1 and s2['n'] == s1['n'] + 9 and s2['cut'] == s1['cut'] + 3 and st_tap['n'] == s2['n'] and st_tap['cut'] == s2['cut']
-          and s3['n'] == s2['n'] + 1 and 'Striscia il dito' in intro and 'vale 1' in intro and '−5' in intro and '−2' in intro and 'cesoie' in intro,
-          f'un frutto tagliato strisciando: +1 ⚡; 3 frutti in un colpo: ×3 = +9; il solo tocco non taglia ({n0} → {s1} → {s2} → {st_tap} → {s3})')
+    for xx in (.3, .7): pg.evaluate(f"__v2.mg.put({W_ * xx}, {H_ * .42})")
+    pg.mouse.move(W_ * .1, H_ * .42); pg.mouse.down()
+    for k in range(1, 5): pg.mouse.move(W_ * (.1 + .3 * k / 4), H_ * .42)
+    pg.wait_for_timeout(450)
+    for k in range(1, 9): pg.mouse.move(W_ * (.4 + .5 * k / 8), H_ * .42)
+    pg.mouse.up(); pg.wait_for_timeout(60); s3b = pg.evaluate("__v2.mg.state()")
+    check(s1['n'] == n0['n'] + 1 and s1['cut'] == n0['cut'] + 1 and s2['n'] == s1['n'] + 5 and s2['cut'] == s1['cut'] + 3 and st_tap['n'] == s2['n'] and st_tap['cut'] == s2['cut']
+          and s3['n'] == s2['n'] + 1 and s3b['n'] == s3['n'] + 2 and s3b['cut'] == s3['cut'] + 2 and 'Striscia il dito' in intro and '3 frutti 5' in intro and '−5' in intro and '−2' in intro and 'cesoie' in intro,
+          f'un frutto tagliato strisciando: +1 ⚡; 3 frutti di fila in un colpo: 2 × 3 − 1 = +5; il solo tocco non taglia; col dito giù ma a mezzo secondo di distanza niente combo ({n0} → {s1} → {s2} → {st_tap} → {s3} → {s3b})')
+    s3 = s3b
     pg.evaluate(f"__v2.mg.put({W_ * .5}, {H_ * .8}, 'wasp')"); swipe(H_ * .8); s4 = pg.evaluate("__v2.mg.state()")
     pg.evaluate(f"__v2.mg.put({W_ * .5}, {H_ * .2}, 'shears')"); swipe(H_ * .2); s5 = pg.evaluate("__v2.mg.state()")
     anim = pg.evaluate("document.getElementById('mgFlash').getAnimations().length + document.getElementById('mg').getAnimations().length")
