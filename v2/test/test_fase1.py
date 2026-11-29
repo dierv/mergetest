@@ -138,8 +138,12 @@ with sync_playwright() as pw:
     hid = sorted(['ABC'[s['grid'][i] // 12] + str(s['grid'][i] % 12 + 1) for i in tiled])
     check(s['level'] == 1 and pg.evaluate("__v2.level.goals()") == ['A5', 'B5', 'C5'], 'livello 1: obiettivo oggetto 5 di tutte e tre le catene')
     check(pg.locator('[data-goal]').count() == 3 and 'Livello 1' in pg.locator('#goal').inner_text(), 'striscia dell\'obiettivo con i tre pezzi da creare')
-    check(hid == sorted(['A4', 'A4', 'A3', 'A3', 'B4', 'B4', 'B3', 'B3', 'C4', 'C4', 'C3', 'C3']), f'sotto le tessere solo i pezzi utili: 2 del 4º e 2 del 3º per catena ({len(tiled)} tessere)')
-    check(all(any(j in tiled and s['grid'][j] == s['grid'][i] for j in nbs(i)) for i in tiled), 'i pezzi nascosti sono a coppie vicine')
+    from collections import Counter as _C
+    per = _C(x[0] for x in hid)
+    check(len(tiled) == 51 and all(x[1:] == '1' for x in hid), f'tabellone coperto all\'80% ({len(tiled)} su 64) e sotto solo oggetti base (1/3 di 5 → 1)')
+    check(set(per) == {'A', 'B', 'C'} and min(per.values()) >= 13, f'pezzi nascosti delle tre catene in parti simili ({dict(per)})')
+    alone = [i for i in tiled if not any(j in tiled and s['grid'][j] == s['grid'][i] for j in nbs(i))]
+    check(len(alone) <= 8, f'pezzi nascosti quasi tutti a coppie vicine ({len(alone)} da soli)')
     fr = [i for i in tiled if any(s['tile'][k] == 0 for k in nbs(i))]
     check(all(s['tile'][i] == 1 for i in fr) and all(s['tile'][i] == 2 for i in tiled if i not in fr) and s['tile'].count(2) > 0,
           f"tessere accanto all'area libera trasparenti ({s['tile'].count(1)}), le altre coperte ({s['tile'].count(2)})")
@@ -242,15 +246,18 @@ with sync_playwright() as pw:
     check(s['grid'][33] == code('C2') and s['tile'][32] == 0 and s['grid'][32] == EMPTY, 'il pezzo sotto la tessera trasparente entra nella fusione e la tessera sparisce')
     check(s['tile'][24] == 1, 'la coperta accanto alla trasparente liberata diventa trasparente (B4 visibile)')
     check(s['tile'][34] == 2, 'una coperta accanto alla fusione ma non a una trasparente liberata resta coperta')
-    check(s['unlocked'] == 1 and pg.evaluate("__v2.time.rate()") == 298 and 'ricarica ogni 4:58' in pg.locator('#eRate').inner_text(), 'casella liberata: ricarica da 5:00 a 4:58')
-    check(fx > 0 and any('2 s' in x for x in fl), f'effetto: scintille verso la carica e "−2 s" ({fx} scintille, {fl})')
+    r1 = pg.evaluate("__v2.time.rate()")
+    check(s['unlocked'] == 1 and abs(r1 - (300 - 180 / 51)) < 1e-6 and 'ricarica ogni 4:56' in pg.locator('#eRate').inner_text(), f'casella liberata: ricarica da 5:00 a 4:56 (−180 s / 51 tessere = {300 - r1:.2f} s)')
+    check(fx > 0 and any('3,5 s' in x for x in fl), f'effetto: scintille verso la carica e "−3,5 s" ({fx} scintille, {fl})')
+    pg.evaluate("__v2.set(S => { S.unlocked = 51; })")
+    check(pg.evaluate("__v2.time.rate()") == 120 and 'ricarica ogni 2:00' in pg.locator('#eRate').inner_text(), 'tabellone tutto scoperto: ricarica ogni 2:00')
     pg.screenshot(path=os.path.join(SHOTS, 'fase1_tessere.png'))
 
     # ---------- 3l-m) cariche ad app chiusa, cariche finite ----------
     pg.evaluate("__v2.set(S => { S.energy = 50; S.unlocked = 0; S.eAt = Date.now() - 25 * 60000 - 1000; })"); pg.reload(); pg.wait_for_load_state('networkidle')
     check(S(pg)['energy'] == 55, 'app chiusa per 25 minuti: +5 ⚡')
-    pg.evaluate("__v2.set(S => { S.energy = 50; S.unlocked = 10; S.eAt = Date.now() - 28 * 60000 - 1000; })"); pg.reload(); pg.wait_for_load_state('networkidle')
-    check(S(pg)['energy'] == 56 and pg.evaluate("__v2.time.rate()") == 280, 'con 10 caselle liberate (ricarica 4:40): 28 minuti = +6 ⚡')
+    pg.evaluate("__v2.set(S => { S.energy = 50; S.unlocked = 17; S.eAt = Date.now() - 20 * 60000 - 1000; })"); pg.reload(); pg.wait_for_load_state('networkidle')
+    check(S(pg)['energy'] == 55 and pg.evaluate("__v2.time.rate()") == 240, 'con un terzo del tabellone scoperto (ricarica 4:00): 20 minuti = +5 ⚡')
     pg.evaluate("__v2.set(S => { S.energy = 98; S.eAt = Date.now() - 1000 * 60000; })"); pg.reload(); pg.wait_for_load_state('networkidle')
     check(S(pg)['energy'] == 100, 'mai oltre 100 con la ricarica')
     pg.evaluate("__v2.set(S => { S.energy = 0; S.eAt = Date.now(); })")
@@ -305,7 +312,9 @@ with sync_playwright() as pw:
     check(lvl_party, f'festa "Livello 1 completato!" ({[x.splitlines()[0] for x in texts]})')
     check(s['level'] == 2 and pg.evaluate("__v2.level.goals()") == ['A6', 'B6', 'C6'], 'livello 2: obiettivo oggetto 6')
     check(carried == ['A5', 'B5', 'C5'], f'tabellone nuovo con i 3 oggetti del livello prima ({carried})')
-    check(len(hid) == 15 and sorted(x % 12 + 1 for x in hid).count(5) == 3, f'livello 2: 15 tessere, un solo oggetto 5 nascosto per catena (gli altri due: quello portato e quello da fare)')
+    check(len(hid) == 51 and max(x % 12 + 1 for x in hid) == 2 and pg.evaluate("[1,2,3,4,5,6,7,8].map(__v2.level.maxHidden)") == [1, 2, 2, 2, 3, 3, 3, 4],
+          'livello 2: coperto all\'80%, sotto oggetti fino al 2º (1/3 di 6); poi 2, 2, 3, 3, 3, 4')
+    check(s['unlocked'] == 0 and pg.evaluate("__v2.time.rate()") == 300, 'livello nuovo: la ricarica riparte da 5:00')
     check(s['bag'] == [-1, 26] and s['energy'] == en + 5, f"zaino e cariche restano (più i 5 ⚡ del C5 nuovo: {s['energy']} = {en} + 5)")
     pg.evaluate("__v2.set(S => { S.grid[20] = 2; S.tile[20] = 0; })")
 
@@ -364,7 +373,7 @@ with sync_playwright() as pw:
     p2.goto(f'http://127.0.0.1:{port}/mergetest/')
     scope = p2.evaluate("() => Promise.race([navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(() => navigator.serviceWorker.ready).then(r => r.scope), new Promise(r => setTimeout(() => r(null), 20000))])")
     p2.goto(URL); p2.wait_for_load_state('networkidle'); p2.reload(); p2.wait_for_load_state('networkidle')
-    ok2 = p2.evaluate("!!navigator.serviceWorker.controller && !!window.__v2 && document.querySelectorAll('#board img.tile').length == 12")
+    ok2 = p2.evaluate("!!navigator.serviceWorker.controller && !!window.__v2 && document.querySelectorAll('#board img.tile').length == 51")
     check(bool(scope) and ok2 and not e2, 'con il service worker del gioco di oggi attivo la v2 si apre e funziona')
     c2.close(); br.close()
 

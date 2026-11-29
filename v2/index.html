@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261129-0913">
+<meta name="app-version" content="20261129-0919">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -150,7 +150,7 @@
     <p><b>Fase 1</b>: livelli, tabellone, cesta, cariche, fusioni, tessere, Collezione, zaino e cestino. Ordini e mondo da ricostruire arrivano nelle prossime fasi.</p>
     <p>Ogni livello ha un obiettivo: il livello 1 si supera creando l'oggetto 5 di tutte e tre le catene, il 2 l'oggetto 6, e così via. Poi si passa a un tabellone nuovo portandosi i 3 oggetti.</p>
     <p>Il cestino accetta un oggetto ogni ora, per liberare spazio se ti blocchi: l'oggetto buttato non si recupera.</p>
-    <p>Trascina un pezzo dove vuoi: 3 o più pezzi uguali che si toccano si fondono (3→1, 4→1+1, 5→2…). Sotto le tessere ci sono solo pezzi utili all'obiettivo. Le trasparenti si liberano facendo entrare il loro pezzo in una fusione; allora le coperte accanto diventano trasparenti. Ogni casella liberata accorcia un po' la ricarica della cesta.</p>
+    <p>Trascina un pezzo dove vuoi: 3 o più pezzi uguali che si toccano si fondono (3→1, 4→1+1, 5→2…). Il tabellone parte coperto all'80%; sotto le tessere ci sono pezzi utili all'obiettivo, al massimo di un terzo del suo gradino. Le trasparenti si liberano facendo entrare il loro pezzo in una fusione; allora le coperte accanto diventano trasparenti. Ogni casella liberata accorcia la ricarica della cesta: a ogni livello parte da 5 minuti e arriva a 2 a tabellone tutto scoperto.</p>
     <p><a href="icone.html">Tutte le icone del mondo 1</a></p>
     <p><button class="btn red" id="reset">Ricomincia da capo</button></p>
     <footer id="ver"></footer>
@@ -168,7 +168,7 @@
   <div class="pal" id="pal"></div><div id="devSel">Tocca un pezzo qui sopra, poi una casella.</div>
   <button data-dev="level">Livello dopo</button><button data-dev="reset">Resetta tutto</button>
 </div>
-<script src="art/mondo1.js?v=20261129-0913"></script>
+<script src="art/mondo1.js?v=20261129-0919"></script>
 <script>
 (function () {
   'use strict';
@@ -178,10 +178,11 @@
   /* ---------- costanti (i numeri di taratura sono proposte, da verificare in Fase 4) ---------- */
   const N = 8, SIZE = N * N, EMPTY = -1;
   const T_NONE = 0, T_GLASS = 1, T_COVER = 2;
-  const LOW = 3;                           /* sotto le tessere si scende fino al 3º gradino; il resto si fa con la cesta (proposta) */
+  const COVER = Math.round(SIZE * 0.8);   /* il tabellone parte coperto all'80% (51 caselle su 64) */
+  const maxHidden = lv => Math.max(1, Math.floor(goalOf(lv) / 3));   /* sotto le tessere oggetti fino a 1/3 dell'obiettivo, per difetto */
   const LAST_LEVEL = 8, goalOf = lv => 4 + lv;   /* livello 1: oggetto 5 di tutte e tre le catene; poi 6, 7… fino al 12 */
   const MAX_E = 100, BASE_RATE = 300;      /* 1 ⚡ ogni 5 minuti, fino a 100 */
-  const CUT = 2, MIN_RATE = 120;           /* ogni casella liberata toglie 2 secondi alla ricarica (mai sotto i 2 minuti) */
+  const MIN_RATE = 120;                   /* a ogni livello la ricarica riparte da 5:00 e scende a 2:00 a tabellone tutto scoperto */
   const GEN_AT = { r: 8.3, c: 3.5 };       /* la cesta sta sotto il tabellone, al centro */
   const BAG_FREE = 0, BAG_PRICES = [100, 250, 500];   /* zaino tutto bloccato all'inizio */
   const TRASH_EVERY = 3600;               /* il cestino accetta un oggetto ogni ora; l'oggetto buttato non si recupera */
@@ -256,7 +257,7 @@
 
   /* ---------- tempo (spostabile nei test) ---------- */
   let shift = 0; const now = () => Date.now() + shift;
-  const rateOf = st => Math.max(MIN_RATE, BASE_RATE - CUT * st.unlocked);
+  const rateOf = st => BASE_RATE - (BASE_RATE - MIN_RATE) * Math.min(1, st.unlocked / (st.tiles0 || COVER));
 
   /* ---------- stato ---------- */
   let S = null, busy = false;
@@ -268,38 +269,45 @@
     }
     return best;
   }
-  /* Sotto le tessere solo i pezzi utili all'obiettivo: per ogni catena 3 pezzi del gradino sotto l'obiettivo fanno l'obiettivo;
-     ce ne sono 2 nascosti (meno quello portato dal livello prima) e il terzo si fa con 3 del gradino sotto, di cui 2 nascosti… fino al gradino LOW. */
-  function hiddenFor(level, carry) {
-    const G = goalOf(level), units = [];
-    for (let c = 0; c < 3; c++) {
-      const has = carry.filter(p => p === c * 12 + G - 2).length;
-      for (let g = G - 1; g >= LOW; g--) { const n = g === G - 1 ? Math.max(0, 2 - has) : 2; if (n) units.push({ p: c * 12 + g - 1, n }); }
+  /* Tabellone di un livello: coperte le 51 caselle più lontane dalla cesta; sotto ogni tessera un pezzo utile all'obiettivo
+     (delle tre catene, in parti uguali) di gradino fino a 1/3 dell'obiettivo; pezzi uguali a coppie in caselle vicine,
+     i gradini più alti più lontani dalla cesta. */
+  const distGen = i => Math.hypot(Math.floor(i / N) - GEN_AT.r, (i % N) - GEN_AT.c);
+  function layoutFor(level) {
+    const covered = [...Array(SIZE).keys()].sort((a, b) => distGen(b) - distGen(a) || a - b).slice(0, COVER).sort((a, b) => a - b);
+    const set = new Set(covered), slots = [];
+    for (let r = 0; r < N; r++) {                                   /* in ogni riga: tratti di caselle coperte vicine, divisi a coppie */
+      let run = [];
+      for (let c = 0; c <= N; c++) {
+        const i = r * N + c;
+        if (c < N && set.has(i)) { run.push(i); continue; }
+        for (let k = 0; k < run.length; k += 2) slots.push(run.slice(k, k + 2));
+        run = [];
+      }
     }
-    return units.map(u => ({ ...u, r: Math.random() })).sort((a, b) => gradeOf(b.p) - gradeOf(a.p) || a.r - b.r);
+    slots.sort((a, b) => distGen(b[0]) - distGen(a[0]));          /* i più lontani per primi */
+    const top = maxHidden(level), n = slots.length;
+    const chains = []; while (chains.length < n) chains.push(...[0, 1, 2].sort(() => Math.random() - .5));
+    return slots.map((cells, k) => ({ cells, p: chains[k] * 12 + (top - Math.floor(k * top / n)) - 1 }));
   }
+  function hiddenFor(level) { return layoutFor(level).flatMap(u => u.cells.map(() => u.p)); }
   function buildLevel(st, level, carry) {
     st.level = level; st.grid = Array(SIZE).fill(EMPTY); st.tile = Array(SIZE).fill(T_NONE); st.trash = null;
-    const rows = []; let row = [];                                   /* dall'alto (lontano dalla cesta) i gradini più alti; le coppie vicine */
-    for (const u of hiddenFor(level, carry)) { if (row.reduce((a, x) => a + x.n, 0) + u.n > N) { rows.push(row); row = []; } row.push(u); }
-    if (row.length) rows.push(row);
-    rows.forEach((r, ri) => {
-      let c = Math.floor((N - r.reduce((a, x) => a + x.n, 0)) / 2);
-      r.forEach(u => { for (let k = 0; k < u.n; k++) { const i = ri * N + c++; st.grid[i] = u.p; st.tile[i] = T_COVER; } });
-    });
+    layoutFor(level).forEach(u => u.cells.forEach(i => { st.grid[i] = u.p; st.tile[i] = T_COVER; }));
     frontier(st.tile);
+    st.unlocked = 0; st.tiles0 = st.tile.filter(t => t !== T_NONE).length;   /* ricarica di nuovo da 5:00 */
     carry.forEach(p => { const i = nearestFreeIn(st); if (i >= 0) st.grid[i] = p; });
   }
   function newGame() {
     const t = now();
-    const st = { v: 2, level: 1, grid: [], tile: [], energy: MAX_E, eAt: t, coins: 0, unlocked: 0, found: {}, bag: Array(BAG_FREE).fill(EMPTY), trash: null, trashAt: 0, done: false, created: t, updated: t };
+    const st = { v: 3, level: 1, grid: [], tile: [], energy: MAX_E, eAt: t, coins: 0, unlocked: 0, found: {}, bag: Array(BAG_FREE).fill(EMPTY), trash: null, trashAt: 0, done: false, created: t, updated: t };
     buildLevel(st, 1, []);
     return st;
   }
   const goalsOf = st => [0, 1, 2].map(c => c * 12 + goalOf(st.level) - 1);
   const goalHave = st => goalsOf(st).map(p => st.grid.some((x, i) => x === p && st.tile[i] === T_NONE) || st.bag.includes(p));
   function load() {
-    try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 2 && s.grid && s.grid.length === SIZE) return s; } catch (e) {}
+    try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 3 && s.grid && s.grid.length === SIZE) return s; } catch (e) {}
     return null;
   }
   let saveT = 0;
@@ -333,7 +341,7 @@
     $('eNum').textContent = S.energy; $('cNum').textContent = S.coins;
     const r = rateOf(S);
     $('eNext').textContent = S.energy >= MAX_E ? 'piena' : '+1 tra ' + mmss(Math.max(0, r - (now() - S.eAt) / 1000));
-    $('eRate').textContent = 'ricarica ogni ' + mmss(r);
+    $('eRate').textContent = 'ricarica ogni ' + mmss(Math.round(r));
     $('gen').classList.toggle('empty', S.energy < 1);
   }
   function renderBag() {
@@ -390,7 +398,7 @@
     }
     await Promise.all(fly);
     const e = $('energy'); e.classList.remove('pulse'); void e.offsetWidth; e.classList.add('pulse');
-    const f = document.createElement('div'); f.className = 'floaty'; f.dataset.fx = 'ricarica'; f.textContent = `−${oldRate - newRate} s`;
+    const f = document.createElement('div'); f.className = 'floaty'; f.dataset.fx = 'ricarica'; f.textContent = `−${(oldRate - newRate).toFixed(1).replace('.', ',').replace(',0', '')} s`;
     f.style.left = (b.x + 20) + 'px'; f.style.top = (b.y + 26) + 'px'; document.body.appendChild(f);
     f.animate([{ opacity: 0, transform: 'translate(-50%,-30%)' }, { opacity: 1, transform: 'translate(-50%,-60%)', offset: .25 }, { opacity: 1, offset: .75 }, { opacity: 0, transform: 'translate(-50%,-120%)' }], { duration: 1300 }).onfinish = () => f.remove();
     renderTop();
@@ -671,11 +679,11 @@
   if (params.has('debug')) window.__v2 = {
     S: () => S, busy: () => busy, party: () => partyOn,
     logic: { simulate, bfs, makeOf, usedOf, nb, plan, codeOf, keyOf },
-    level: { goals: () => goalsOf(S).map(keyOf), have: () => goalHave(S), hidden: (lv, carry) => hiddenFor(lv, carry || []), up: () => levelUp(goalsOf(S), S.level >= LAST_LEVEL), check: checkLevel },
+    level: { goals: () => goalsOf(S).map(keyOf), have: () => goalHave(S), hidden: lv => hiddenFor(lv), maxHidden, up: () => levelUp(goalsOf(S), S.level >= LAST_LEVEL), check: checkLevel },
     act: { spawn, dropOn: (src, si, tg) => dropOn(src, si, tg), tap: tapCell, toBag, toTrash, trashWait, buySlot, closeParty: () => { partyQ.length = 0; nextParty(); } },
     time: { shift: ms => { shift += ms; renderTop(); }, rate: () => rateOf(S) },
     set: fn => { fn(S); save(); renderAll(); },
-    K: { N, SIZE, EMPTY, T_NONE, T_GLASS, T_COVER, LOW, LAST_LEVEL, MAX_E, BASE_RATE, CUT, KEY, BAG_PRICES }
+    K: { N, SIZE, EMPTY, T_NONE, T_GLASS, T_COVER, COVER, LAST_LEVEL, MAX_E, BASE_RATE, MIN_RATE, KEY, BAG_PRICES }
   };
 })();
 </script>
