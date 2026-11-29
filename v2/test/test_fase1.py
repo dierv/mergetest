@@ -59,7 +59,7 @@ def ref_merge(g, t, idx, p):
         cur += 1; steps += 1
         if cur % 12 + 1 >= 12: break
         order = group(cur); n = len(order)
-        if n < 3: break
+        if n < 4: break                       # combo automatica solo con 4 o più (29/11)
     for j in freed:
         for nn in nbs(j):
             if t[nn] == 2: t[nn] = 1
@@ -310,13 +310,18 @@ with sync_playwright() as pw:
     check(s['score'] == sc0 + 120, f"punti del merge da 5: 10 × 3º gradino × 2 pezzi × 2 = +120 ({s['score'] - sc0})")
     check(s['grid'][41] == code('C3') and sum(1 for x in s['grid'] if x == code('C3')) == 2 and code('C2') not in s['grid'], '5 uguali → 2 nuovi')
 
-    # ---------- 3h) combo: il pezzo nuovo vicino ad altri uguali si fonde ancora ----------
-    setup(pg, board(A1=[41, 42, 63], A2=[34, 26])); sc0 = S(pg)['score']
-    pg.evaluate("window.__pts = []; new MutationObserver(m => m.forEach(r => r.addedNodes.forEach(n => n.dataset && n.dataset.fx === 'punti' && __pts.push(n.textContent)))).observe(document.body, {childList: true})")
+    # ---------- 3h) combo: il pezzo nuovo si fonde ancora da solo solo se tocca almeno 3 uguali (4 in tutto) ----------
+    setup(pg, board(A1=[41, 42, 63], A2=[34, 26]))
     pg.evaluate("window.__banners = []; new MutationObserver(m => m.forEach(r => r.addedNodes.forEach(n => n.classList && n.classList.contains('banner') && __banners.push(n.textContent)))).observe(document.getElementById('boardWrap'), {childList: true})")
+    mouse_drag(pg, cell_xy(pg, 63), cell_xy(pg, 42)); pg.wait_for_timeout(900); wait_idle(pg); s = S(pg); banners = pg.evaluate("window.__banners")
+    check(s['grid'][42] == code('A2') and s['grid'][34] == code('A2') and s['grid'][26] == code('A2') and not any('Combo' in x for x in banners),
+          f'niente combo con solo 3: il Germoglio nuovo tocca 2 Germogli ma resta lì, così si può aspettare il merge da 5 ({banners})')
+    setup(pg, board(A1=[41, 42, 63], A2=[34, 26, 43])); sc0 = S(pg)['score']
+    pg.evaluate("window.__pts = []; new MutationObserver(m => m.forEach(r => r.addedNodes.forEach(n => n.dataset && n.dataset.fx === 'punti' && __pts.push(n.textContent)))).observe(document.body, {childList: true})")
+    pg.evaluate("window.__banners = []")
     mouse_drag(pg, cell_xy(pg, 63), cell_xy(pg, 42)); pg.wait_for_timeout(1500)
     wait_idle(pg); s = S(pg); banners = pg.evaluate("window.__banners")
-    check(s['grid'][42] == code('A3') and code('A2') not in s['grid'] and code('A1') not in s['grid'], 'combo: 3 Semi → Germoglio, che tocca 2 Germogli → Piantina nella stessa casella')
+    check(s['grid'][42] == code('A3') and s['grid'].count(code('A2')) == 1 and code('A1') not in s['grid'], 'combo: 3 Semi → Germoglio, che tocca 3 Germogli (4 in tutto) → Piantina nella stessa casella, 1 Germoglio resta')
     check(any('Combo ×2' in x for x in banners), f'scritta "Combo ×2!" ({banners})')
     check(s['score'] == sc0 + 80 and pg.evaluate("__pts") == ['+20', '+60'] and pg.locator('#sPts').inner_text() == ('{:,}'.format(s['score']).replace(',', '.') + ' punti'),
           f"punti della combo: +20 poi Piantina ×2 = +60, scritte sul tabellone e totale sopra ({s['score'] - sc0}, {pg.evaluate('__pts')})")
