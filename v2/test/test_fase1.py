@@ -159,39 +159,40 @@ with sync_playwright() as pw:
     from collections import Counter as _C
     per = _C(x[0] for x in hid)
     check(len(tiled) == 51, f'tabellone coperto all\'80% ({len(tiled)} su 64)')
-    check(abs(s['t3'] - 40) <= 6 and s['t3'] <= 50 and max(int(x[1:]) for x in hid) <= 4, f"livello 1: ★★★ entro circa 40 mosse ({s['t3']}), bastano le 50 cariche iniziali; sotto oggetti fino al 4º")
+    check(abs(s['tune'] - 60) <= 9 and s['tune'] <= 100 and max(int(x[1:]) for x in hid) <= 4, f"livello 1 tarato su circa 60 mosse ({s['tune']}), bastano le 100 cariche iniziali; sotto oggetti fino al 4º")
+    check(s['t3'] >= s['tune'] and s['t2'] == int(s['t3'] * 1.3 + .5), f"stelle più facili: ★★★ entro {s['t3']} mosse (solo merge da 3), ★★ entro {s['t2']} (+30%)")
     check(set(per) == {'A', 'B', 'C'} and min(per.values()) >= 13, f'pezzi nascosti delle tre catene in parti simili ({dict(per)})')
     dg = lambda i: ((i // N - 8.3) ** 2 + (i % N - 3.5) ** 2) ** .5
     hi_ = [dg(i) for i in tiled if s['grid'][i] % 12 > 0]; lo_ = [dg(i) for i in tiled if s['grid'][i] % 12 == 0]
     check(hi_ and sum(hi_) / len(hi_) > sum(lo_) / len(lo_), 'i pezzi più alti stanno più lontano dalla cesta')
-    T3 = [40, 250, 600, 1100, 1800, 2700, 3800, 5000]; got = []; okc = True
+    T3 = [60, 375, 900, 1650, 2700, 4050, 5700, 7500]; got = []; mx = []; okc = True
     for lv in range(1, 9):
-        b_ = pg.evaluate(f"__v2.level.build({lv})"); got.append(b_['t3'])
+        b_ = pg.evaluate(f"__v2.level.build({lv})"); got.append(b_['tune']); mx.append(b_['t3max'])
         for c in range(3):
             n_top = sum(1 for i in range(SIZE) if b_['tile'][i] and b_['grid'][i] == c * 12 + 4 + lv - 2)
             okc &= n_top <= (2 if lv == 1 else 1)
-    check(all(abs(g_ - t_) / t_ <= .12 for g_, t_ in zip(got, T3)) and okc, f'mosse per ★★★ dei livelli 1–8 calcolate dai pezzi nascosti: {got} (obiettivo {T3}); mai abbastanza pezzi a un gradino dall\'obiettivo per finire senza mosse')
+    check(all(abs(g_ - t_) / t_ <= .12 or (t_ > m_ and abs(g_ - m_) / m_ <= .05) for g_, t_, m_ in zip(got, T3, mx)) and okc, f'mosse per ★★★ dei livelli 1–8 calcolate dai pezzi nascosti: {got} (obiettivo {T3}; dove non ci si arriva, il massimo possibile con soli oggetti base: {mx}); mai abbastanza pezzi a un gradino dall\'obiettivo per finire senza mosse')
     fr = [i for i in tiled if any(s['tile'][k] == 0 for k in nbs(i))]
     check(all(s['tile'][i] == 1 for i in fr) and all(s['tile'][i] == 2 for i in tiled if i not in fr) and s['tile'].count(2) > 0,
           f"tessere accanto all'area libera trasparenti ({s['tile'].count(1)}), le altre coperte ({s['tile'].count(2)})")
     check(all(s['grid'][i] == EMPTY for i in range(SIZE) if s['tile'][i] == 0), 'area libera vuota')
-    check(s['energy'] == 50 and pg.locator('#eVal').inner_text() == '50' and pg.evaluate("__v2.time.rate()") == 300, 'si parte con 50 ⚡ e ricarica ogni 5:00')
+    check(s['energy'] == 100 and pg.locator('#eVal').inner_text() == '100' and pg.evaluate("__v2.time.rate()") == 300, 'si parte con 100 ⚡ e ricarica ogni 5:00')
     check(s['bag'] == [] and pg.locator('[data-slot]').count() == 0 and '100' in pg.locator('[data-buy]').inner_text(), 'zaino tutto bloccato: primo posto a 100 🪙')
 
     # ---------- 3b) cesta: un pezzo a ogni tocco, subito ----------
     pg.locator('#gen').click(); s = S(pg)
     spawned = [i for i in range(SIZE) if s['tile'][i] == 0 and s['grid'][i] != EMPTY]
-    check(s['energy'] == 49 and len(spawned) == 1 and spawned[0] in (59, 60) and s['grid'][spawned[0]] % 12 == 0, f'la cesta costa 1 ⚡ e mette subito un oggetto base nella casella libera più vicina ({spawned})')
+    check(s['energy'] == 99 and len(spawned) == 1 and spawned[0] in (59, 60) and s['grid'][spawned[0]] % 12 == 0, f'la cesta costa 1 ⚡ e mette subito un oggetto base nella casella libera più vicina ({spawned})')
     gb_ = pg.locator('#gen').bounding_box(); eb_ = pg.locator('#eVal').bounding_box(); tb_ = pg.locator('#energy').bounding_box()
-    check(pg.locator('#eVal').inner_text() == '49' and pg.locator('#gen #eVal').count() == 1 and gb_['y'] < eb_['y'] < gb_['y'] + gb_['height'],
-          'numerone delle cariche sopra la cesta: 50 → 49 al primo tocco')
+    check(pg.locator('#eVal').inner_text() == '99' and pg.locator('#gen #eVal').count() == 1 and gb_['y'] < eb_['y'] < gb_['y'] + gb_['height'],
+          'numerone delle cariche sopra la cesta: 100 → 99 al primo tocco')
     check(tb_['y'] >= gb_['y'] + gb_['height'] - 2 and abs((tb_['x'] + tb_['width'] / 2) - (gb_['x'] + gb_['width'] / 2)) < 4 and '+1 tra' in pg.locator('#energy').inner_text(),
           'timer della ricarica sotto la cesta')
     check(pg.locator('.top #energy').count() == 0, 'niente più carica in alto (è sulla cesta)')
     for _ in range(6): pg.locator('#gen').click(delay=0)
-    check(pg.locator('#eVal').inner_text() == '43', 'il numerone scende a ogni tocco (43)')
+    check(pg.locator('#eVal').inner_text() == '93', 'il numerone scende a ogni tocco (93)')
     s = S(pg); n = sum(1 for i in range(SIZE) if s['tile'][i] == 0 and s['grid'][i] != EMPTY)
-    check(n == 7 and s['energy'] == 43 and all(s['grid'][i] % 12 == 0 for i in range(SIZE) if s['tile'][i] == 0 and s['grid'][i] != EMPTY), '6 tocchi rapidi = 6 pezzi subito, sempre oggetti base')
+    check(n == 7 and s['energy'] == 93 and all(s['grid'][i] % 12 == 0 for i in range(SIZE) if s['tile'][i] == 0 and s['grid'][i] != EMPTY), '6 tocchi rapidi = 6 pezzi subito, sempre oggetti base')
     txt = pg.locator('#eNext').inner_text()
     check(txt.startswith('+1 tra 4:5') or txt.startswith('+1 tra 5:00'), f'timer della prossima carica ({txt})')
     setup(pg, board(A1=[40, 41, 63]))
@@ -339,8 +340,8 @@ with sync_playwright() as pw:
     check(S(pg)['energy'] == 55, 'app chiusa per 25 minuti: +5 ⚡')
     pg.evaluate("__v2.set(S => { S.energy = 50; S.unlocked = 17; S.eAt = Date.now() - 20 * 60000 - 1000; })"); pg.reload(); pg.wait_for_load_state('networkidle')
     check(S(pg)['energy'] == 55 and pg.evaluate("__v2.time.rate()") == 240, 'con un terzo del tabellone scoperto (ricarica 4:00): 20 minuti = +5 ⚡')
-    pg.evaluate("__v2.set(S => { S.energy = 98; S.eAt = Date.now() - 1000 * 60000; })"); pg.reload(); pg.wait_for_load_state('networkidle')
-    check(S(pg)['energy'] == 100, 'mai oltre 100 con la ricarica')
+    pg.evaluate("__v2.set(S => { S.energy = 198; S.eAt = Date.now() - 1000 * 60000; })"); pg.reload(); pg.wait_for_load_state('networkidle')
+    check(S(pg)['energy'] == 200, 'mai oltre 200 con la ricarica')
     pg.evaluate("__v2.set(S => { S.energy = 0; S.eAt = Date.now(); })")
     before = S(pg)['grid']; pg.locator('#gen').click(); pg.wait_for_timeout(150)
     check(S(pg)['grid'] == before and 'Cariche finite' in pg.locator('#toast').inner_text(), 'senza cariche la cesta non dà pezzi e lo dice')
@@ -393,12 +394,12 @@ with sync_playwright() as pw:
     pg.wait_for_timeout(300); ptx = pg.locator('#party').inner_text() if pg.evaluate("__v2.party()") else ''
     if pg.evaluate("__v2.party()"): pg.locator('#party').click()
     pg.wait_for_timeout(1400); s = S(pg)
-    check('Nuovo potere: Rastrello' in ptx and '+3' in ptx and s['powers'] == {'rake': 3, 'magnet': 0, 'transform': 0}, f'al livello 2 si sblocca il Rastrello con 3 usi in regalo ({ptx.splitlines()[:1]}, {s["powers"]})')
+    check('Nuovo potere: Rastrello' in ptx and '+3' in ptx and s['powers'] == {'rake': 3, 'shears': 0, 'transform': 0, 'magnet': 0}, f'al livello 2 si sblocca il Rastrello con 3 usi in regalo ({ptx.splitlines()[:1]}, {s["powers"]})')
     carried = sorted(['ABC'[x // 12] + str(x % 12 + 1) for i, x in enumerate(s['grid']) if x != EMPTY and s['tile'][i] == 0])
     hid = [x for i, x in enumerate(s['grid']) if s['tile'][i] != 0]
     check(s['level'] == 2 and s['play'] == 2 and pg.evaluate("__v2.level.goals()") == ['A6', 'B6', 'C6'], 'livello 2: obiettivo oggetto 6')
     check(carried == ['A5', 'B5', 'C5'], f'tabellone nuovo con i 3 oggetti del livello prima ({carried})')
-    check(len(hid) == 51 and max(x % 12 + 1 for x in hid) <= 5 and abs(s['t3'] - 250) / 250 <= .12, f"livello 2: coperto all'80%, sotto oggetti fino al 5º, ★★★ entro circa 250 mosse ({s['t3']})")
+    check(len(hid) == 51 and max(x % 12 + 1 for x in hid) <= 5 and 230 <= s['tune'] <= 420, f"livello 2: coperto all'80%, sotto oggetti fino al 5º, tarato su {s['tune']} mosse (obiettivo 375, al massimo ~270 coi 3 oggetti portati)")
     check(s['unlocked'] == 0 and pg.evaluate("__v2.time.rate()") == 300, 'livello nuovo: la ricarica riparte da 5:00')
     check(s['bag'] == [-1, 26], 'lo zaino resta')
     check(s['energy'] == en + 5, f"le cariche restano quelle che hai (più i 5 ⚡ del C5 nuovo: {s['energy']} = {en} + 5)")
@@ -427,8 +428,11 @@ with sync_playwright() as pw:
     check(abs(b0[0] - 100) < .01 and b0[1] == 3 and f'ancora {t3} per ★★★' in b0[2], f'a inizio livello la barra è piena con 3 stelle ({b0})')
     pg.locator('#gen').click(); b1 = bar()
     check(b1[0] < 100 and '1 mosse' in b1[2] and f'ancora {t3 - 1} per' in b1[2], f'ogni tocco sulla cesta la svuota un po\' ({b1})')
+    pg.evaluate(f"__v2.set(S => {{ S.taps = {(t3 + 1) // 2}; }})"); bh = bar()
+    check(abs(bh[0] - (t3 - (t3 + 1) // 2) / t3 * 100) < .6, f'la barra è proporzionale alle mosse che mancano per ★★★ (a metà: {bh[0]:.0f}%)')
     pg.evaluate(f"__v2.set(S => {{ S.taps = {t3 + 1}; }})"); b2 = bar()
-    check(b2[1] == 2 and f'ancora {t2 - t3 - 1} per ★★' in b2[2], f'oltre la tacca si perde la terza stella ({b2})')
+    silver = pg.evaluate("document.getElementById('sbar').classList.contains('silver')")
+    check(b2[1] == 2 and f'ancora {t2 - t3 - 1} per ★★' in b2[2] and silver and b2[0] > 90, f'finite le mosse per ★★★ si perde la terza stella e la barra (argento) riparte piena per ★★ ({b2})')
     pg.evaluate(f"__v2.set(S => {{ S.taps = {t2 + 1}; }})"); b3 = bar()
     check(b3[1] == 1 and b3[0] == 0 and '★ assicurata' in b3[2], f'barra vuota: resta 1 stella ({b3})')
     check(pg.evaluate(f"[[{t3}, {t3}, {t2}], [{t3 + 1}, {t3}, {t2}], [{t2}, {t3}, {t2}], [{t2 + 1}, {t3}, {t2}]].map(a => __v2.level.stars(...a))") == [3, 2, 2, 1], 'stelle: fino a ★★★ entro, poi ★★, poi ★')
@@ -452,7 +456,7 @@ with sync_playwright() as pw:
     py = [[need_py(c, G, lambda n: (2 * n) // 5 if n >= 3 else 0), need_py(c, G, lambda n: n // 3)] for c, G in cases2]
     check(js == py, 'oggetti base che servono per arrivare all\'obiettivo (solo merge da 5 e solo da 3): uguali al riferimento su 300 casi')
     lv1 = pg.evaluate("(() => { const b = __v2.S(); const keep = JSON.stringify(b); __v2.set(S => { S.play = 1; S.grid = Array(64).fill(-1); }); const r = []; for (let k = 0; k < 3; k++) for (let j = 0; j < 17; j++) __v2.S().grid[k * 17 + j] = k * 12; r.push(__v2.level.targets()); __v2.set(S => Object.assign(S, JSON.parse(keep))); return r[0]; })()")
-    check(110 <= lv1['t3'] <= 150 and 150 <= lv1['t2'] <= 200, f"livello 1 con 17 oggetti base per catena: ★★★ entro {lv1['t3']} mosse, ★★ entro {lv1['t2']}")
+    check(185 <= lv1['t3'] <= 240 and lv1['t2'] == int(lv1['t3'] * 1.3 + .5) and 110 <= lv1['tune'] <= 150, f"livello 1 con 17 oggetti base per catena: ★★★ entro {lv1['t3']} mosse (solo merge da 3), ★★ entro {lv1['t2']}")
     pg.evaluate("__v2.set(S => { S.taps = 0; })")
     pg.screenshot(path=os.path.join(SHOTS, 'fase2_barra.png'))
 
@@ -462,7 +466,7 @@ with sync_playwright() as pw:
     pg.locator('[data-node="3"]').click(); pg.wait_for_timeout(100)
     check(S(pg)['play'] == 2 and 'bloccato' in pg.locator('#toast').inner_text(), 'tappa bloccata: non si apre e lo dice')
     pg.locator('[data-node="1"]').click(); pg.wait_for_timeout(150); s = S(pg)
-    re_ok = s['play'] == 1 and s['level'] == 2 and sum(1 for x in s['tile'] if x) == 51 and abs(s['t3'] - 40) <= 8 and s['taps'] == 0
+    re_ok = s['play'] == 1 and s['level'] == 2 and sum(1 for x in s['tile'] if x) == 51 and abs(s['tune'] - 60) <= 10 and s['taps'] == 0
     check(re_ok and pg.evaluate("document.getElementById('game').classList.contains('on')") and 'Rigiochi' in pg.locator('#toast').inner_text(),
           'tocco sulla tappa 1 finita: la rigiochi su un tabellone nuovo del livello 1')
     check(s['boards'].get('2', {}).get('grid') == before['grid'] and 're' in pg.locator('#goal .lv').get_attribute('class'), 'il tabellone del livello 2 resta salvato a parte')
@@ -485,39 +489,42 @@ with sync_playwright() as pw:
 
     # ---------- consegne ----------
     pg.evaluate("__v2.tab('game')")
-    setup(pg, board(A2=[40], B2=[41]), extra="S.bag = [25, -1]; S.orders = [{items: [1], r: {c: 10}}, {items: [13, 25], r: {e: 3}}];")
+    setup(pg, board(A2=[40], B2=[41]), extra="S.bag = [25, -1]; S.taps = 100; S.hintOrder = 0; S.orders = [{items: [1], r: {c: 10}}, {items: [13, 25], r: {e: 3}}];")
     c0, e0 = S(pg)['coins'], S(pg)['energy']
-    ready = pg.locator('.ord.ready').count()
+    ready = pg.locator('.ord.ready').count(); go_ = pg.locator('.ord.ready .go').count(); hint_ = pg.locator('#toast').inner_text()
     pg.locator('[data-ord="0"]').click(force=True); pg.wait_for_timeout(100); s = S(pg)
     flying = pg.locator('[data-fx="guadagno-coins"]').count(); lag = pg.locator('#cNum').inner_text()
-    ok1 = s['coins'] == c0 + 10 and s['grid'][40] == EMPTY and s['orders'][0] is None
+    ok1 = s['coins'] == c0 + 10 and s['grid'][40] == EMPTY and s['orders'][0].get('wait')
     pg.wait_for_timeout(1500)
     check(flying >= 3 and lag == str(c0) and pg.locator('#cNum').inner_text() == str(c0 + 10), f'le monete volano dal bigliettino al contatore, che sale quando arrivano ({flying} monete, {lag} → {pg.locator("#cNum").inner_text()})')
     pg.locator('[data-ord="1"]').click(force=True); pg.wait_for_timeout(100); s = S(pg)
     ok2 = s['energy'] == e0 + 3 and s['grid'][41] == EMPTY and s['bag'][0] == EMPTY
-    check(ready == 2 and ok1 and ok2, f'consegne: quando hai gli oggetti (tabellone o zaino) il bigliettino si accende; toccandolo li consegni e ricevi monete o cariche ({ready}, {ok1}, {ok2})')
-    pg.wait_for_timeout(900); s = S(pg)
-    check(all(o and all(2 <= x % 12 + 1 <= 3 for x in o['items']) for o in s['orders']), f"dopo poco arrivano consegne nuove, al livello 2 con oggetti 2º–3º ({s['orders']})")
+    check(ready == 2 and go_ == 2 and 'Consegna pronta' in hint_ and ok1 and ok2, f'consegne: quando hai gli oggetti (tabellone o zaino) il bigliettino salta con "Consegna!" (la prima volta un messaggio lo spiega); toccandolo li consegni e ricevi il premio ({ready}, {ok1}, {ok2})')
+    check(s['taps'] == 100 - 3 - 5, f"le mosse spese per le consegne si tolgono dal contatore delle stelle (100 − 3 − 5 = {s['taps']})")
+    cd_ = pg.locator('[data-ord="0"] .cd').inner_text()
+    pg.locator('[data-ord="0"]').click(force=True); pg.wait_for_timeout(100)
+    check(cd_ in ('20:00', '19:59', '19:58') and 'tra' in pg.locator('#toast').inner_text() and S(pg)['coins'] == c0 + 10, f'dopo la consegna il bigliettino è vuoto con il conto alla rovescia di 20 minuti ({cd_})')
+    pg.evaluate("__v2.time.shift(20 * 60000 + 1000)"); pg.wait_for_timeout(1300); s = S(pg)
+    check(all(o.get('items') and all(3 <= x % 12 + 1 <= 5 for x in o['items']) for o in s['orders']), f"dopo 20 minuti arrivano consegne nuove, al livello 2 con oggetti dal 3º al 5º ({s['orders']})")
     pg.evaluate(f"__v2.set(S => {{ S.orders[0] = {{items: [{code('A4')}], r: {{c: 20}}}}; }})"); c1 = S(pg)['coins']
     pg.locator('[data-ord="0"]').click(force=True); pg.wait_for_timeout(100)
     check(S(pg)['coins'] == c1 and 'Ti manca: Fiore' in pg.locator('#toast').inner_text(), 'consegna senza gli oggetti: non parte e dice cosa manca')
     mk = pg.evaluate("[1,2,3,4,5,6,7,8].map(lv => Array.from({length: 150}, () => __v2.orders.make(lv)))")
     bad_o = 0
     for lv, lst in enumerate(mk, 1):
-        G = 4 + lv; hi = max(2, G - 3); lo = max(2, hi - 2)
+        G = 4 + lv; hi = min(5, G - 1); lo = 3
         for o in lst:
-            v = sum(2.5 ** (x % 12) for x in o['items'])
+            v = int(sum(2.5 ** (x % 12) for x in o['items']) + .5)
             r = o['r']
-            ok = 1 <= len(o['items']) <= 2 and all(lo <= x % 12 + 1 <= hi for x in o['items']) and \
-                 (r.get('e') == max(2, int(v * .3 + .5)) or r.get('c') == max(5, int(v * 2 + .5)) or r.get('pw') == 'rake')
+            ok = 1 <= len(o['items']) <= 2 and all(lo <= x % 12 + 1 <= hi for x in o['items']) and r.get('e') == 2 * v and r.get('c') == v
             bad_o += not ok
-    check(bad_o == 0, f'consegne dei livelli 1–8: 1 o 2 oggetti fino a 3 gradini sotto l\'obiettivo; premio = 30% delle mosse in cariche o 2 monete per mossa ({bad_o} sbagliate su 1200)')
+    check(bad_o == 0, f'consegne dei livelli 1–8: 1 o 2 oggetti dal 3º al 5º (mai l\'obiettivo); premio = il doppio delle mosse in cariche più le monete ({bad_o} sbagliate su 1200)')
 
     # ---------- poteri ----------
     cls = pg.evaluate("[...document.querySelectorAll('[data-pw]')].map(b => b.className)")
     pg.locator('[data-pw="magnet"]').click(); pg.wait_for_timeout(80)
-    check(len(cls) == 3 and 'lock' not in cls[0] and 'lock' in cls[1] and 'lock' in cls[2] and 'livello 4' in pg.locator('#toast').inner_text(),
-          f'poteri in alto: Rastrello aperto, Calamita e Trasfigurazione col lucchetto (si sbloccano ai livelli 4 e 6)')
+    check(len(cls) == 4 and pg.evaluate("[...document.querySelectorAll('[data-pw]')].map(b => b.dataset.pw)") == ['rake', 'shears', 'transform', 'magnet'] and 'lock' not in cls[0] and all('lock' in c for c in cls[1:]) and 'livello 7' in pg.locator('#toast').inner_text(),
+          f'poteri in alto in ordine di sblocco: Rastrello aperto, Cesoia, Trasfigurazione e Calamita col lucchetto (livelli 3, 5, 7)')
     setup(pg, board(A1=[9, 40]), [2] * 24 + [1] * 8 + [0] * 32); cov = 9; s = S(pg)
     u0 = s['unlocked']
     pg.locator('[data-pw="rake"]').click(); pg.wait_for_timeout(50)
@@ -525,7 +532,20 @@ with sync_playwright() as pw:
     pg.mouse.click(*cell_xy(pg, cov)); pg.wait_for_timeout(200); s = S(pg)
     check(aim and s['tile'][cov] == 0 and s['powers']['rake'] == 2 and s['unlocked'] == u0 + 1 and all(s['tile'][k] != 2 for k in nbs(cov)),
           'Rastrello: tocchi una tessera coperta e sparisce, le coperte accanto diventano trasparenti, la ricarica si accorcia')
-    pg.evaluate("__v2.set(S => { S.level = 6; S.powers = {rake: 2, magnet: 1, transform: 2}; })")
+    setup(pg, board(A4=[12], A2=[11]), [2] * 24 + [1] * 8 + [0] * 32)
+    pg.locator('[data-pw="rake"]').click(); pg.mouse.click(*cell_xy(pg, 12)); pg.wait_for_timeout(150)
+    tbig = pg.locator('#toast').inner_text(); s = S(pg)
+    check(s['tile'][12] == 2 and s['powers']['rake'] == 2 and 'troppo grande' in tbig, f'Rastrello: non libera le tessere sopra i pezzi a 1 o 2 gradini dall\'obiettivo (al livello 2: dal 4º in su) ({tbig})')
+    pg.mouse.click(*cell_xy(pg, 11)); pg.wait_for_timeout(150); s = S(pg)
+    check(s['tile'][11] == 0 and s['powers']['rake'] == 1, 'sopra un pezzo piccolo invece sì')
+    pg.evaluate("__v2.set(S => { S.level = 7; S.powers = {rake: 2, shears: 1, transform: 2, magnet: 1}; })")
+    setup(pg, board(A1=[30], A3=[20]))
+    pg.locator('[data-pw="shears"]').click(); pg.mouse.click(*cell_xy(pg, 30)); pg.wait_for_timeout(100)
+    tb_ = pg.locator('#toast').inner_text()
+    pg.mouse.click(*cell_xy(pg, 20)); pg.wait_for_timeout(350); s = S(pg)
+    a2 = [i for i in range(SIZE) if s['grid'][i] == code('A2')]
+    check('base' in tb_ and len(a2) == 2 and 20 in a2 and any(i in nbs(20) for i in a2 if i != 20) and code('A3') not in s['grid'] and s['powers']['shears'] == 0,
+          f'Cesoia: un oggetto base non si divide; la Piantina diventa 2 Germogli, il secondo accanto ({a2})')
     setup(pg, board(A3=[0, 7, 56, 63]))
     pg.locator('[data-pw="magnet"]').click(); pg.mouse.click(*cell_xy(pg, 0)); pg.wait_for_timeout(300); s = S(pg)
     pos = [i for i in range(SIZE) if s['grid'][i] == code('A3')]

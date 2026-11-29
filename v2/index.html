@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261129-1211">
+<meta name="app-version" content="20261129-1250">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -136,15 +136,18 @@
   .ord .it img { width: 100%; height: 100%; }
   .ord .it:not(.ok) img { opacity: .5; }
   .ord .it.ok::after { content: '✓'; position: absolute; right: -2px; bottom: -2px; width: 15px; height: 15px; border-radius: 50%; background: #3fae45; color: #fff; font-size: 10px; display: grid; place-items: center; }
-  .ord .rw { font-weight: 900; font-size: 14px; display: flex; align-items: center; gap: 2px; white-space: nowrap; }
-  .ord .rw img { width: 20px; height: 20px; }
-  .ord.ready { filter: drop-shadow(0 0 5px #3fae45) drop-shadow(0 0 2px #3fae45); animation: ordGo 1s ease-in-out infinite; }
-  @keyframes ordGo { 50% { transform: scale(1.05) rotate(-1deg); } }
+  .ord .rw { font-weight: 900; font-size: 14px; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .ord .rw span { display: flex; align-items: center; gap: 1px; }
+  .ord .rw img { width: 19px; height: 19px; }
+  .ord .go { position: absolute; left: 50%; bottom: 2%; transform: translateX(-50%); background: #3fae45; color: #fff; font-weight: 900; font-size: 12px; border-radius: 999px; padding: 2px 9px; box-shadow: 0 2px 4px rgba(0,0,0,.25); white-space: nowrap; }
+  .ord.wait { opacity: .75; } .ord.wait small { font-size: 10.5px; font-weight: 700; color: var(--muted); } .ord.wait b { font-size: 17px; }
+  .ord.ready { filter: drop-shadow(0 0 6px #3fae45) drop-shadow(0 0 2px #3fae45); animation: ordGo 1.1s ease-in-out infinite; }
+  @keyframes ordGo { 0%, 100% { transform: none; } 15% { transform: translateY(-9px) rotate(-3deg) scale(1.06); } 30% { transform: none; } 42% { transform: translateY(-4px) rotate(2deg); } 55% { transform: none; } }
   .ord.empty { visibility: hidden; }
   /* poteri: in alto a destra */
   .top { justify-content: space-between; }
-  .pws { display: flex; gap: 6px; }
-  .pw { position: relative; width: 46px; height: 46px; border: 0; border-radius: 14px; background: var(--card); padding: 0; font-size: 24px; line-height: 1;
+  .pws { display: flex; gap: 5px; }
+  .pw { position: relative; width: 44px; height: 44px; border: 0; border-radius: 14px; background: var(--card); padding: 0; font-size: 24px; line-height: 1;
     box-shadow: 0 2px 0 rgba(43,29,20,.12), 0 4px 10px rgba(43,29,20,.08); }
   .pw b { position: absolute; right: -5px; bottom: -5px; min-width: 20px; height: 20px; border-radius: 999px; background: #3fae45; color: #fff; font-size: 12px; display: grid; place-items: center; padding: 0 4px; }
   .pw.zero b { background: #b9b0a4; }
@@ -177,11 +180,11 @@
   .sbar { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 8px; margin: -2px 4px 8px; }
   .sbar .track { position: relative; height: 14px; border-radius: 999px; background: rgba(43,29,20,.13); box-shadow: inset 0 1px 2px rgba(0,0,0,.18); }
   .sbar .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(#ffe27a, #f2a900); box-shadow: inset 0 -2px 0 rgba(0,0,0,.12); transition: width .2s; }
-  .sbar .mk { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1.5px; background: #fff; border-radius: 2px; box-shadow: 0 0 0 1px rgba(43,29,20,.3); }
   .sbar .st3 { font-size: 21px; line-height: 1; }
   .sbar small { grid-column: 1 / -1; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-top: 2px; display: flex; justify-content: space-between; }
   .sbar small b { color: var(--ink); font-weight: 900; }
   .sbar.off { visibility: hidden; }
+  .sbar.silver .fill { background: linear-gradient(#f1f3f6, #aeb6c2); }
   .goal, .sbar { background: rgba(255,253,247,.78); border-radius: 14px; box-shadow: 0 2px 8px rgba(43,29,20,.08); }
   .goal { padding: 3px 8px 3px 3px; } .sbar { padding: 6px 8px 4px; margin-left: 0; margin-right: 0; }
   .goal .lv.re::before { content: '↺ '; }
@@ -244,7 +247,7 @@
       <div class="pws" id="pws"></div>
     </div>
     <div class="goal" id="goal"></div>
-    <div class="sbar" id="sbar"><div class="track"><div class="fill" id="sFill"></div><i class="mk" id="sMk"></i></div><span id="sStars"></span><small class="srow"><span id="sTxt"></span><b id="sPts">0 punti</b></small></div>
+    <div class="sbar" id="sbar"><div class="track"><div class="fill" id="sFill"></div></div><span id="sStars"></span><small class="srow"><span id="sTxt"></span><b id="sPts">0 punti</b></small></div>
     <div class="board" id="boardWrap"><div class="grid8" id="board"></div></div>
     <div class="bag" id="bag"><img class="lbl" data-ui="zaino" alt="Zaino"><button id="trash" aria-label="Cestino"><img data-ui="bidone" alt=""><span id="trashWait"></span></button></div>
     <div class="bottom">
@@ -262,13 +265,13 @@
   <section class="panel info" id="info">
     <h2>Dal seme alle stelle · v2</h2>
     <p><b>Fase 3</b>: livelli con le mosse calcolate, consegne, poteri e shop (per ora gratis, per le prove).</p>
-    <p>Consegne: i due bigliettini a destra della cesta chiedono 1 o 2 oggetti; quando li hai sul tabellone o nello zaino tocca il bigliettino e ricevi monete, cariche o un uso di un potere.</p>
-    <p>Poteri (valgono per tutti i mondi): Rastrello dal livello 2, libera una tessera; Calamita dal livello 4, avvicina tutti i pezzi uguali a quello che tocchi; Trasfigurazione dal livello 6, trasforma un pezzo nello stesso gradino di un'altra catena (se quell'oggetto l'hai già scoperto e c'è sul tabellone). Quando si sblocca un potere ricevi 3 usi; a ogni livello nuovo finito +1 uso di ogni potere aperto.</p>
+    <p>Consegne: i due bigliettini ai lati della cesta chiedono 1 o 2 oggetti dal 3º al 5º gradino; quando li hai sul tabellone o nello zaino il bigliettino salta: toccalo e ricevi il doppio delle cariche che ti è costato fare gli oggetti, più le monete. Le mosse spese per le consegne non contano per le stelle. Dopo una consegna il bigliettino nuovo arriva tra 20 minuti.</p>
+    <p>Poteri (valgono per tutti i mondi): Rastrello dal livello 2, libera una tessera (non quelle sopra i pezzi a 1 o 2 gradini dall'obiettivo); Cesoia dal livello 3, divide un pezzo in 2 del gradino sotto; Trasfigurazione dal livello 5, trasforma un pezzo nello stesso gradino di un'altra catena (se quell'oggetto l'hai già scoperto e c'è sul tabellone); Calamita dal livello 7, avvicina tutti i pezzi uguali a quello che tocchi. Quando si sblocca un potere ricevi 3 usi; a ogni livello nuovo finito +1 uso di ogni potere aperto.</p>
     <p>Punteggio, per la classifica (prima le stelle, a parità i punti): ogni fusione vale 10 × gradino del pezzo nuovo × pezzi nuovi, doppio se è un merge da 5 o più, e nelle combo ×2, ×3…; a fine livello +10 per ogni mossa sotto la soglia di ★★. Si tiene il record di ogni livello.</p>
     <p>Ogni livello ha un obiettivo: il livello 1 si supera creando l'oggetto 5 di tutte e tre le catene, il 2 l'oggetto 6, e così via. I 3 oggetti vanno nel giardino e te li porti nel tabellone del livello dopo.</p>
-    <p>Stelle: la barra sopra il tabellone parte piena e si svuota a ogni tocco sulla cesta. Le soglie si calcolano dal tabellone: ★★★ se usi al massimo le mosse che servono facendo circa l'80% di merge da 5, ★★ con circa il 40%, altrimenti ★. Nel Giardino tocchi un livello finito per rigiocarlo e migliorare le stelle: il tabellone del livello a cui sei arrivato resta salvato.</p>
+    <p>Stelle: la barra sopra il tabellone mostra le mosse che ti restano per tenere le stelle che hai: oro finché hai ★★★, poi argento per ★★. Le soglie si calcolano dal tabellone: ★★★ se usi al massimo le mosse che servono facendo solo merge da 3, ★★ con il 30% in più, altrimenti ★. Con i merge da 5 ne usi di meno. Nel Giardino tocchi un livello finito per rigiocarlo e migliorare le stelle: il tabellone del livello a cui sei arrivato resta salvato.</p>
     <p>Il cestino accetta un oggetto ogni ora, per liberare spazio se ti blocchi: l'oggetto buttato non si recupera e dà 1 🪙.</p>
-    <p>Si parte con 50 ⚡; tra un livello e l'altro le cariche restano quelle che hai e con il tempo si ricaricano fino a 100. Dopo il livello 8 si sblocca il mondo 2.</p>
+    <p>Si parte con 100 ⚡; tra un livello e l'altro le cariche restano quelle che hai e con il tempo si ricaricano fino a 200. Dopo il livello 8 si sblocca il mondo 2.</p>
     <p>Afferra un pezzo da qualsiasi punto della sua casella. Per fondere lascialo <b>sopra</b> un pezzo uguale: si fondono lui, quello sotto e gli uguali che toccano quello sotto, se in tutto sono almeno 3 (3→1, 4→1+1, 5→2…). Se il pezzo nuovo tocca altri uguali (almeno 3 in tutto) si fondono ancora da soli nella stessa casella: combo. Lasciato su una casella vuota si sposta e basta, anche accanto a pezzi uguali; su un pezzo diverso si scambiano di posto. Il tabellone parte coperto all'80%; sotto le tessere ci sono pezzi utili all'obiettivo, al massimo di un terzo del suo gradino. Le trasparenti si liberano facendo entrare il loro pezzo in una fusione (anche lasciandoci sopra un pezzo uguale); allora le coperte accanto diventano trasparenti. Ogni casella liberata accorcia la ricarica della cesta: a ogni livello parte da 5 minuti e arriva a 2 a tabellone tutto scoperto.</p>
     <p><a href="icone.html">Tutte le icone del mondo 1</a></p>
     <p><button class="btn red" id="reset">Ricomincia da capo</button></p>
@@ -290,7 +293,7 @@
   <div class="pal" id="pal"></div><div id="devSel">Tocca un pezzo qui sopra, poi una casella.</div>
   <button data-dev="level">Finisci livello</button><button data-dev="reset">Resetta tutto</button>
 </div>
-<script src="art/mondo1.js?v=20261129-1211"></script>
+<script src="art/mondo1.js?v=20261129-1250"></script>
 <script>
 (function () {
   'use strict';
@@ -305,11 +308,12 @@
   const T_NONE = 0, T_GLASS = 1, T_COVER = 2;
   const COVER = Math.round(SIZE * 0.8);   /* il tabellone parte coperto all'80% (51 caselle su 64) */
   /* mosse per ★★★ di ogni livello (29/11): il mondo dura circa 1 mese giocando intenso, 3 mesi giocando ogni tanto */
-  const TARGET3 = [40, 250, 600, 1100, 1800, 2700, 3800, 5000];
+  const TARGET3 = [60, 375, 900, 1650, 2700, 4050, 5700, 7500];   /* +50% dal 29/11 (cariche fino a 200 e consegne più ricche) */
   const ORDERS = 2;                        /* consegne aperte insieme */
+  const ORDER_WAIT = 20 * 60;              /* dopo una consegna, il bigliettino nuovo arriva tra 20 minuti */
   const LAST_LEVEL = 8, goalOf = lv => 4 + lv;   /* livello 1: oggetto 5 di tutte e tre le catene; poi 6, 7… fino al 12 */
-  const MAX_E = 100, BASE_RATE = 300;      /* 1 ⚡ ogni 5 minuti, fino a 100 */
-  const START_E = 50;                      /* cariche a inizio partita e a ogni livello nuovo */
+  const MAX_E = 200, BASE_RATE = 300;      /* 1 ⚡ ogni 5 minuti, fino a 200 */
+  const START_E = 100;                     /* cariche a inizio partita (poi restano quelle che hai) */
   const MIN_RATE = 120;                   /* a ogni livello la ricarica riparte da 5:00 e scende a 2:00 a tabellone tutto scoperto */
   const GEN_AT = { r: 8.3, c: 3.5 };       /* la cesta sta sotto il tabellone, al centro */
   const BAG_FREE = 0, BAG_PRICES = [100, 250, 500];   /* zaino tutto bloccato all'inizio */
@@ -456,14 +460,14 @@
     /* il valore non si somma esattamente (le fusioni lasciano avanzi): si provano 120 valori, poi si stringe attorno all'obiettivo */
     const hi = Math.max(...byChain.map(l => l.reduce((a, u) => a + u.cells.length, 0))) * VAL(G - 1);
     let B = 0, err = Infinity, above = null, below = null;
-    const keep = (b, r) => { if (r.t3 >= 1) { const e = Math.abs(Math.log(r.t3 / target)); if (e < err) { err = e; B = b; } } };
+    const keep = (b, r) => { if (r.tune >= 1) { const e = Math.abs(Math.log(r.tune / target)); if (e < err) { err = e; B = b; } } };
     for (let i = 0; i <= 120; i++) {
-      const b = hi * Math.pow(i / 120, 3), r = fill(b); keep(b, r);
-      if (r.t3 > target) above = b; else { below = b; break; }
+      const b = hi * Math.pow(i / 120, 3), r = fill(b); keep(b, r); if (i === 0) buildLevel.maxT3 = r.tune;   /* il massimo possibile: tutti oggetti base */
+      if (r.tune > target) above = b; else { below = b; break; }
     }
     if (above !== null && below !== null) for (let it = 0; it < 24; it++) {
       const mid = (above + below) / 2, r = fill(mid); keep(mid, r);
-      if (r.t3 > target) above = mid; else below = mid;
+      if (r.tune > target) above = mid; else below = mid;
     }
     Object.assign(st, fill(B));
     st.orders = Array.from({ length: ORDERS }, () => newOrder(level, st));
@@ -471,7 +475,7 @@
   function hiddenFor(level) { const st = { grid: [], tile: [] }; buildLevel(st, level, carryFor(level)); return st.grid.filter((p, i) => st.tile[i] !== T_NONE); }
   function newGame() {
     const t = now();
-    const st = { v: 4, level: 1, play: 1, boards: {}, stars: {}, scores: {}, taps: 0, score: 0, powers: { rake: 0, magnet: 0, transform: 0 }, gems: 0, grid: [], tile: [], energy: START_E, eAt: t, coins: 0, unlocked: 0, found: {}, bag: Array(BAG_FREE).fill(EMPTY), trash: null, trashAt: 0, done: false, created: t, updated: t };
+    const st = { v: 4, starsV2: 1, level: 1, play: 1, boards: {}, stars: {}, scores: {}, taps: 0, score: 0, powers: { rake: 0, shears: 0, transform: 0, magnet: 0 }, gems: 0, grid: [], tile: [], energy: START_E, eAt: t, coins: 0, unlocked: 0, found: {}, bag: Array(BAG_FREE).fill(EMPTY), trash: null, trashAt: 0, done: false, created: t, updated: t };
     buildLevel(st, 1, []);
     return st;
   }
@@ -500,9 +504,11 @@
     const seed = st.grid.reduce((a, p, i) => a + (p + 2) * (i + 1), 7);
     const T5 = tapsFor(cnt.map(c => baseNeed(c, G, n => n >= 3 ? Math.floor(n * 2 / 5) : 0)), seed);
     const T3 = tapsFor(cnt.map(c => baseNeed(c, G, n => Math.floor(n / 3))), seed);
-    return { t3: Math.round(T5 + .2 * (T3 - T5)), t2: Math.round(T5 + .6 * (T3 - T5)) };
+    /* tune = quanto è lungo il livello (per tararlo su TARGET3, come prima); stelle (29/11, "impossibili" → più facili):
+       ★★★ entro le mosse di chi fa solo merge da 3, ★★ entro il 30% in più, poi ★ */
+    return { tune: Math.round(T5 + .2 * (T3 - T5)), t3: T3, t2: Math.round(T3 * 1.3) };
   }
-  const BOARD_KEYS = ['grid', 'tile', 'unlocked', 'tiles0', 'taps', 't3', 't2', 'orders', 'score'];
+  const BOARD_KEYS = ['grid', 'tile', 'unlocked', 'tiles0', 'taps', 't3', 't2', 'tune', 'orders', 'score'];
   const takeBoard = st => Object.fromEntries(BOARD_KEYS.map(k => [k, st[k]]));
   const putBoard = (st, b) => BOARD_KEYS.forEach(k => { st[k] = b[k]; });
   const goalHave = st => goalsOf(st).map(p => st.grid.some((x, i) => x === p && st.tile[i] === T_NONE) || st.bag.includes(p));
@@ -510,11 +516,16 @@
     try {
       const s = JSON.parse(localStorage.getItem(KEY));
       if (s && s.v === 3 && s.grid && s.grid.length === SIZE) {          /* dalla Fase 1: stesso tabellone, livelli passati con 1 stella */
-        s.v = 4; s.play = s.level; s.boards = {}; s.stars = {}; s.taps = 0; Object.assign(s, targetsFor(s));
+        s.v = 4; s.starsV2 = 1; s.play = s.level; s.boards = {}; s.stars = {}; s.taps = 0; Object.assign(s, targetsFor(s));
         for (let k = 1; k < s.level; k++) s.stars[k] = 1; if (s.done) s.stars[s.level] = 1;
       }
       if (s && s.v === 4 && s.grid && s.grid.length === SIZE) {
-        s.powers = s.powers || { rake: 0, magnet: 0, transform: 0 }; s.gems = s.gems || 0; s.scores = s.scores || {}; s.score = s.score || 0;
+        s.powers = Object.assign({ rake: 0, shears: 0, transform: 0, magnet: 0 }, s.powers || {}); s.gems = s.gems || 0;
+        if (!s.starsV2) {
+          s.starsV2 = 1;
+          [s, ...Object.entries(s.boards || {}).map(([lv, b]) => Object.assign(b, { play: +lv }))].forEach(b => { const r = targetsFor(b); b.t3 = (b.taps || 0) + r.t3; b.t2 = (b.taps || 0) + r.t2; b.tune = b.tune || r.tune; });
+          Object.values(s.boards || {}).forEach(b => { delete b.play; });
+        } s.scores = s.scores || {}; s.score = s.score || 0;
         if ('joker' in s.powers) { s.powers.transform = (s.powers.transform || 0) + s.powers.joker; delete s.powers.joker; }   /* il Jolly è diventato la Trasfigurazione */
         [s.orders, ...Object.values(s.boards || {}).map(b => b.orders)].forEach(l => (l || []).forEach(o => { if (o && o.r && o.r.pw === 'joker') o.r.pw = 'transform'; }));
         return s;
@@ -634,9 +645,11 @@
   /* barra inversa: piena a inizio livello, si svuota a ogni mossa; la tacca è dove si perde la terza stella, a vuoto resta ★ */
   function renderBar() {
     const b = $('sbar'); b.classList.toggle('off', worldDone()); if (worldDone()) return;
-    const st = starsOf(S.taps, S.t3, S.t2), span = Math.max(1, S.t2);
-    $('sFill').style.width = (Math.max(0, S.t2 - S.taps) / span * 100) + '%';
-    $('sMk').style.left = (Math.max(0, S.t2 - S.t3) / span * 100) + '%';
+    /* la barra mostra le mosse che mancano per tenere le stelle che hai: oro fino a ★★★ (piena = t3), poi argento fino a ★★ */
+    const st = starsOf(S.taps, S.t3, S.t2);
+    const frac = st === 3 ? (S.t3 - S.taps) / Math.max(1, S.t3) : st === 2 ? (S.t2 - S.taps) / Math.max(1, S.t2 - S.t3) : 0;
+    $('sFill').style.width = (Math.max(0, Math.min(1, frac)) * 100) + '%';
+    $('sbar').classList.toggle('silver', st === 2);
     if (b.dataset.stars !== String(st)) { $('sStars').innerHTML = stars3(st); b.dataset.stars = st; }
     $('sPts').textContent = `${fmt(S.score || 0)} punti`;
     $('sTxt').textContent = `${S.taps} mosse · ` + (st === 3 ? `ancora ${S.t3 - S.taps} per ★★★` : st === 2 ? `ancora ${S.t2 - S.taps} per ★★` : '★ assicurata');
@@ -924,18 +937,20 @@
   }
 
   /* ---------- consegne: 1 o 2 oggetti in cambio di monete o cariche (o, ogni tanto, un uso di un potere) ---------- */
-  function newOrder(level, st) {
-    const G = goalOf(level), hi = Math.max(2, G - 3), lo = Math.max(2, hi - 2), items = [];
+  /* 1 o 2 oggetti dal 3º al 5º gradino (mai l'obiettivo); premio: cariche = il doppio delle mosse che costano, più monete = le mosse */
+  const orderCost = o => Math.round(o.items.reduce((a, p) => a + VAL(gradeOf(p)), 0));
+  function newOrder(level) {
+    const hi = Math.min(5, goalOf(level) - 1), lo = 3, items = [];
     const n = Math.random() < .5 ? 1 : 2;
     for (let k = 0; k < n; k++) items.push(Math.floor(Math.random() * 3) * 12 + lo + Math.floor(Math.random() * (hi - lo + 1)) - 1);
     items.sort((a, b) => a - b);
-    const v = items.reduce((a, p) => a + VAL(gradeOf(p)), 0), open = POWERS.filter(w => powerOpen(w, st || S));
-    const r = open.length && Math.random() < 1 / 6 ? { pw: open[Math.floor(Math.random() * open.length)].id }
-      : Math.random() < .5 ? { e: Math.max(2, Math.round(v * .3)) } : { c: Math.max(5, Math.round(v * 2)) };
-    return { items, r };
+    const o = { items }, v = orderCost(o);
+    o.r = { e: 2 * v, c: v };
+    return o;
   }
   /* dove prendere gli oggetti di una consegna (prima dal tabellone, poi dallo zaino); null se ne manca qualcuno */
   function orderPick(o) {
+    if (!o || !o.items) return null;
     const used = new Set(), out = [];
     for (const p of o.items) {
       const i = S.grid.findIndex((x, j) => x === p && S.tile[j] === T_NONE && !used.has('g' + j));
@@ -946,22 +961,40 @@
     }
     return out;
   }
-  const rewardHtml = r => r.pw ? `+1 ${powerIcon(POWERS.find(w => w.id === r.pw) || POWERS[0], 20)}` : `+${r.e || r.c} <img src="${UI(r.e ? 'fulmine' : 'moneta')}" alt="${r.e ? '⚡' : '🪙'}">`;
-  function ensureOrders() { if (!Array.isArray(S.orders) || S.orders.length !== ORDERS) S.orders = Array.from({ length: ORDERS }, () => newOrder(S.play)); }
+  const rewardHtml = r => [r.e ? `<span>+${r.e}<img src="${UI('fulmine')}" alt="⚡"></span>` : '', r.c ? `<span>+${r.c}<img src="${UI('moneta')}" alt="🪙"></span>` : '',
+    r.pw ? `<span>+1${powerIcon(POWERS.find(w => w.id === r.pw) || POWERS[0], 20)}</span>` : ''].join('');
+  function ensureOrders() {
+    if (!Array.isArray(S.orders) || S.orders.length !== ORDERS) S.orders = Array.from({ length: ORDERS }, () => newOrder(S.play));
+    S.orders.forEach((o, k) => { if (!o || (!o.items && !o.wait)) S.orders[k] = newOrder(S.play); });
+  }
   function renderOrders() {
     ensureOrders();
     S.orders.forEach((o, k) => {
       const slot = $('ord' + k); if (!slot) return;
-      if (!o) { slot.innerHTML = `<button class="ord empty" data-ord="${k}"></button>`; return; }
+      if (o.wait) { slot.innerHTML = `<button class="ord wait" data-ord="${k}" style="background-image:url(${UI('bigliettino_carta')})"><small>Nuova consegna tra</small><b class="cd">${mmss(Math.max(0, (o.wait - now()) / 1000))}</b></button>`; return; }
       const pick = orderPick(o), have = {};
       const okList = o.items.map(p => { const n = S.grid.filter((x, j) => x === p && S.tile[j] === T_NONE).length + S.bag.filter(x => x === p).length; have[p] = (have[p] || 0) + 1; return n >= have[p]; });
       slot.innerHTML = `<button class="ord${pick ? ' ready' : ''}" data-ord="${k}" style="background-image:url(${UI('bigliettino_carta')})"><span class="its">` +
-        o.items.map((p, j) => `<span class="it${okList[j] ? ' ok' : ''}" data-want="${keyOf(p)}"><img src="${urlOf(p)}" alt="${nameOf(p)}"></span>`).join('') + `</span><span class="rw">${rewardHtml(o.r)}</span></button>`;
+        o.items.map((p, j) => `<span class="it${okList[j] ? ' ok' : ''}" data-want="${keyOf(p)}"><img src="${urlOf(p)}" alt="${nameOf(p)}"></span>`).join('') + `</span><span class="rw">${rewardHtml(o.r)}</span>` +
+        (pick ? '<span class="go">Consegna!</span>' : '') + `</button>`;
+      if (pick && !S.hintOrder) { S.hintOrder = 1; toast('Consegna pronta: tocca il bigliettino per prendere cariche e monete', 3200); }
     });
+  }
+  /* ogni secondo: conto alla rovescia dei bigliettini vuoti; allo scadere arriva la consegna nuova */
+  function tickOrders() {
+    if (!S || !Array.isArray(S.orders)) return;
+    let changed = false;
+    S.orders.forEach((o, k) => {
+      if (!o || !o.wait) return;
+      if (now() >= o.wait) { S.orders[k] = newOrder(S.play); changed = true; }
+      else { const cd = document.querySelector(`[data-ord="${k}"] .cd`); if (cd) cd.textContent = mmss((o.wait - now()) / 1000); }
+    });
+    if (changed) { save(); renderOrders(); document.querySelectorAll('.ord:not(.wait)').forEach(c => c.classList.add('pop')); }
   }
   function deliverOrder(k) {
     if (busy || partyOn) return false;
     const o = S.orders[k]; if (!o) return false;
+    if (o.wait) { toast(`Il prossimo bigliettino arriva tra ${mmss(Math.max(0, (o.wait - now()) / 1000))}`); return false; }
     const pick = orderPick(o), card = document.querySelector(`[data-ord="${k}"]`);
     if (!pick) { const miss = o.items.filter((p, j) => !card.querySelectorAll('.it')[j].classList.contains('ok')).map(nameOf); toast(`Ti manca: ${miss.join(', ')}`); return false; }
     const to = center(card);
@@ -971,29 +1004,30 @@
     });
     const r = o.r; if (r.e) addGain('energy', r.e, to); if (r.c) addGain('coins', r.c, to);
     if (r.pw) { S.powers[r.pw] = (S.powers[r.pw] || 0) + 1; const pb = document.querySelector(`[data-pw="${r.pw}"]`); if (pb) { const c = center(pb); sparks(c.x, c.y, 10, 40); } }
+    S.taps = Math.max(0, (S.taps || 0) - orderCost(o));                /* le mosse spese per la consegna non contano per le stelle */
     sparks(to.x, to.y, 12, to.w * .6);
-    const f = document.createElement('div'); f.className = 'floaty'; f.innerHTML = rewardHtml(r).replace(/<img /, '<img style="width:20px;height:20px;vertical-align:-4px" ');
+    const f = document.createElement('div'); f.className = 'floaty'; f.innerHTML = rewardHtml(r).replace(/<img /g, '<img style="width:20px;height:20px;vertical-align:-4px" ');
     f.style.left = to.x + 'px'; f.style.top = (to.y - 20) + 'px'; document.body.appendChild(f);
     f.animate([{ opacity: 0, transform: 'translate(-50%,-30%)' }, { opacity: 1, transform: 'translate(-50%,-80%)', offset: .3 }, { opacity: 0, transform: 'translate(-50%,-160%)' }], { duration: 1200 }).onfinish = () => f.remove();
-    S.orders[k] = null; S.delivered = (S.delivered || 0) + 1;
-    save(); renderBag(); renderOrders(); renderPowers();
-    setTimeout(() => { if (S.orders && S.orders[k] === null) { S.orders[k] = newOrder(S.play); save(); renderOrders(); const c = document.querySelector(`[data-ord="${k}"]`); if (c) c.classList.add('pop'); } }, 700);
+    S.orders[k] = { wait: now() + ORDER_WAIT * 1000 }; S.delivered = (S.delivered || 0) + 1;
+    save(); renderBag(); renderOrders(); renderPowers(); renderTop();
     return true;
   }
 
   /* ---------- poteri (valgono per tutti i mondi): si sbloccano andando avanti, ognuno con i suoi usi ---------- */
   const POWERS = [
-    { id: 'rake', name: 'Rastrello', icon: '🪏', img: 'rastrello', at: 2, coins: 50, gems: 5, hint: 'Tocca una tessera da liberare', desc: 'libera subito una tessera a scelta' },
-    { id: 'magnet', name: 'Calamita', icon: '🧲', img: 'calamita', at: 4, coins: 80, gems: 8, hint: 'Tocca un pezzo: gli uguali gli si mettono vicino', desc: 'tutti i pezzi uguali a quello che tocchi gli si mettono vicino' },
-    { id: 'transform', name: 'Trasfigurazione', icon: '✨', img: 'bacchetta', at: 6, coins: 150, gems: 15, hint: 'Tocca un pezzo: diventa lo stesso gradino di un\'altra catena', desc: 'trasforma un pezzo nello stesso gradino di un\'altra catena, se quell\'oggetto l\'hai già scoperto e c\'è sul tabellone' }
+    { id: 'rake', name: 'Rastrello', icon: '🪏', img: 'rastrello', at: 2, coins: 50, gems: 5, hint: 'Tocca una tessera da liberare (non quelle sopra i pezzi più grandi)', desc: 'libera subito una tessera a scelta, tranne quelle sopra i pezzi a 1 o 2 gradini dall\'obiettivo' },
+    { id: 'shears', name: 'Cesoia', icon: '✂️', img: 'cesoie', at: 3, coins: 80, gems: 8, hint: 'Tocca un pezzo: si divide in 2 del gradino sotto', desc: 'divide un pezzo in 2 pezzi del gradino sotto (il secondo compare accanto)' },
+    { id: 'transform', name: 'Trasfigurazione', icon: '✨', img: 'bacchetta', at: 5, coins: 150, gems: 15, hint: 'Tocca un pezzo: diventa lo stesso gradino di un\'altra catena', desc: 'trasforma un pezzo nello stesso gradino di un\'altra catena, se quell\'oggetto l\'hai già scoperto e c\'è sul tabellone' },
+    { id: 'magnet', name: 'Calamita', icon: '🧲', img: 'calamita', at: 7, coins: 120, gems: 12, hint: 'Tocca un pezzo: gli uguali gli si mettono vicino', desc: 'tutti i pezzi uguali a quello che tocchi gli si mettono vicino' }
   ];
   const powerIcon = (w, size) => w.img ? `<img src="${UI(w.img)}" alt="${w.icon}" style="width:${size}px;height:${size}px">` : `<span style="font-size:${Math.round(size * .8)}px">${w.icon}</span>`;
   const powerOpen = (w, st) => (st.level || 1) + (st.done ? 1 : 0) >= w.at;
   let pmode = null;
   function renderPowers() {
-    if (!S.powers) S.powers = { rake: 0, magnet: 0, transform: 0 };
+    if (!S.powers) S.powers = { rake: 0, shears: 0, transform: 0, magnet: 0 };
     $('pws').innerHTML = POWERS.map(w => { const open = powerOpen(w, S), n = S.powers[w.id] || 0;
-      return `<button class="pw${open ? '' : ' lock'}${open && !n ? ' zero' : ''}${pmode === w.id ? ' on' : ''}" data-pw="${w.id}" title="${w.name}">${powerIcon(w, 34)}<b>${open ? n : `<img src="${UI('lucchetto')}" alt="">`}</b></button>`; }).join('');
+      return `<button class="pw${open ? '' : ' lock'}${open && !n ? ' zero' : ''}${pmode === w.id ? ' on' : ''}" data-pw="${w.id}" title="${w.name}">${powerIcon(w, 32)}<b>${open ? n : `<img src="${UI('lucchetto')}" alt="">`}</b></button>`; }).join('');
     $('boardWrap').classList.toggle('aiming', !!pmode);
   }
   function pickPower(id) {
@@ -1012,6 +1046,7 @@
     const p = S.grid[i];
     if (id === 'rake') {
       if (S.tile[i] === T_NONE) { toast('Tocca una tessera'); return false; }
+      if (p !== EMPTY && gradeOf(p) >= goalOf(S.play) - 2) { toast(`Sotto c'è un pezzo troppo grande (${gradeOf(p)}º): il Rastrello non lo libera`, 2600); return false; }
       const old = rateOf(S); S.tile[i] = T_NONE; S.unlocked++;
       const ti = document.createElement('img'); ti.className = 'tile tile-out'; ti.src = ART.tiles.piena; renderCell(i, 'pop'); cells[i].appendChild(ti); setTimeout(() => ti.remove(), 450);
       frontier(S.tile).forEach(k => renderCell(k, 'pop'));
@@ -1028,6 +1063,13 @@
         fly(p, null, center(cells[m]), center(cells[t])); if (q !== EMPTY) fly(q, null, center(cells[t]), center(cells[m]));
         S.grid[t] = p; S.grid[m] = q; });
       setTimeout(() => { movers.forEach((m, k) => { renderCell(m); renderCell(slots[k], 'pop'); }); }, 140);
+    } else if (id === 'shears') {
+      if (p === EMPTY || S.tile[i] !== T_NONE) { toast('Tocca un pezzo libero'); return false; }
+      if (gradeOf(p) < 2) { toast('Gli oggetti base non si dividono'); return false; }
+      const j = nearestEmptyFrom(i); if (j < 0) { toast('Serve una casella libera per la metà nuova'); return false; }
+      S.grid[i] = p - 1; S.grid[j] = p - 1; renderCell(i, 'pop'); renderCell(j, null, true);
+      fly(p - 1, cells[j].querySelector('img.pc'), center(cells[i]), center(cells[j]));
+      const c = center(cells[i]); sparks(c.x, c.y, 10, c.w * .8);
     } else if (id === 'transform') {
       if (p === EMPTY || S.tile[i] !== T_NONE) { toast('Tocca un pezzo libero'); return false; }
       const g = gradeOf(p), opts = [0, 1, 2].filter(c => c !== chainOf(p)).map(c => c * 12 + g - 1)
@@ -1242,7 +1284,7 @@
   /* ---------- avvio ---------- */
   S = load() || newGame(); save(); renderAll();
   $('bgGame').classList.toggle('on', !!ART.background);
-  setInterval(() => { renderTop(); renderTrash(); }, 1000);
+  setInterval(() => { renderTop(); renderTrash(); tickOrders(); }, 1000);
   document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else renderTop(); });
   window.addEventListener('pagehide', () => save());
 
@@ -1250,7 +1292,7 @@
   if (params.has('debug')) window.__v2 = {
     S: () => S, busy: () => busy, party: () => partyOn,
     logic: { mergeOnto, whyNot, bfs, makeOf, usedOf, nb, plan, codeOf, keyOf },
-    level: { goals: () => goalsOf(S).map(keyOf), have: () => goalHave(S), hidden: lv => hiddenFor(lv), target: lv => TARGET3[lv - 1], build: lv => { const st = { grid: [], tile: [] }; buildLevel(st, lv, carryFor(lv)); return st; }, check: checkLevel, open: openLevel, stars: starsOf, targets: () => targetsFor(S), baseNeed, carry: lv => carryFor(lv).map(keyOf) },
+    level: { goals: () => goalsOf(S).map(keyOf), have: () => goalHave(S), hidden: lv => hiddenFor(lv), target: lv => TARGET3[lv - 1], build: lv => { const st = { grid: [], tile: [] }; buildLevel(st, lv, carryFor(lv)); st.t3max = buildLevel.maxT3; return st; }, check: checkLevel, open: openLevel, stars: starsOf, targets: () => targetsFor(S), baseNeed, carry: lv => carryFor(lv).map(keyOf) },
     tab: showTab,
     cellAt: (x, y) => cellAt(x, y, 6),
     orders: { pick: k => orderPick(S.orders[k]), deliver: deliverOrder, make: lv => newOrder(lv) },
