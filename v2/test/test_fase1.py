@@ -2,8 +2,9 @@
 1) regola delle fusioni: il gioco confrontato con un'implementazione indipendente in Python (casi a caso, con tessere);
 2) trascinamenti veri (mouse e dito) a caso: l'esito sul tabellone deve essere quello previsto dall'anteprima;
 3) scenari: partita nuova, cesta, spostamento, scambio, presa su tutto il quadrato, fusione solo lasciando SOPRA un uguale
-   (accanto si sposta e basta), 3/4/5 uguali, niente combo, 12º pezzo, tessere, ricarica più corta, cariche ad app chiusa,
-   zaino, cestino un oggetto all'ora, livelli, salvataggio, Collezione, tocco, telefono, gioco di oggi installato."""
+   (accanto si sposta e basta), 3/4/5 uguali, combo, 12º pezzo, tessere, ricarica più corta, cariche ad app chiusa,
+   zaino, cestino un oggetto all'ora, livelli, salvataggio, Collezione, tocco, telefono, gioco di oggi installato.
+4) Fase 2: giardino con la stradina, stelle a mosse con la barra inversa, livelli da rigiocare, salvataggio della Fase 1."""
 import sys, os, json, random, threading, tempfile, functools, http.server, socketserver, subprocess
 from playwright.sync_api import sync_playwright
 
@@ -32,27 +33,35 @@ def nbs(i):
     return out
 TABLE = {3: (1, 0), 4: (1, 1), 5: (2, 0), 6: (2, 1), 7: (2, 2), 8: (3, 0), 9: (3, 1), 10: (4, 0), 11: (4, 1), 12: (4, 2)}  # tabella dell'utente: n → (nuovi, avanzi)
 def ref_merge(g, t, idx, p):
-    """p lasciato SOPRA l'uguale in idx (il pezzo trascinato è già tolto da g). None se non si fonde."""
+    """p lasciato SOPRA l'uguale in idx (il pezzo trascinato è già tolto da g), poi combo nella stessa casella. None se non si fonde."""
     if g[idx] != p or t[idx] == 2 or p % 12 + 1 >= 12: return None
     g = list(g); t = list(t)
-    order, seen, k = [idx], {idx}, 0
-    while k < len(order):
-        for nn in nbs(order[k]):
-            if nn not in seen and g[nn] == p and t[nn] != 2: seen.add(nn); order.append(nn)
-        k += 1
-    n = len(order) + 1
+    def group(cur):
+        order, seen, k = [idx], {idx}, 0
+        while k < len(order):
+            for nn in nbs(order[k]):
+                if nn not in seen and g[nn] == cur and t[nn] != 2: seen.add(nn); order.append(nn)
+            k += 1
+        return order
+    order = group(p); n = len(order) + 1
     if n < 3: return None
-    make, left = TABLE[n] if n in TABLE else (n * 2 // 5, n - -(-(n * 2 // 5) * 5 // 2))
-    freed = [j for j in order if t[j] == 1]
-    for j in freed: t[j] = 0
-    for j in order[1:]: g[j] = EMPTY
-    g[idx] = p + 1
-    for j in order[1:make]: g[j] = p + 1
-    for j in order[make:make + left]: g[j] = p
+    first, cur, steps, freed = n, p, 0, []
+    while True:
+        make, left = TABLE[n] if n in TABLE else (n * 2 // 5, n - -(-(n * 2 // 5) * 5 // 2))
+        for j in order:
+            if t[j] == 1: t[j] = 0; freed.append(j)
+        for j in order[1:]: g[j] = EMPTY
+        g[idx] = cur + 1
+        for j in order[1:make]: g[j] = cur + 1
+        for j in order[make:make + left]: g[j] = cur
+        cur += 1; steps += 1
+        if cur % 12 + 1 >= 12: break
+        order = group(cur); n = len(order)
+        if n < 3: break
     for j in freed:
         for nn in nbs(j):
             if t[nn] == 2: t[nn] = 1
-    return g, t, n
+    return g, t, first, steps
 def ref_plan(g, t, si, ti):
     """trascinamento dal tabellone: vuota → sposta; uguale → fonde (o niente); diverso → scambia (non sotto il vetro)."""
     if t[ti] == 2 or g[si] == EMPTY or si == ti: return None
@@ -118,11 +127,12 @@ with sync_playwright() as pw:
         p = g[idx] if g[idx] != EMPTY and rng.random() < .85 else rng.randrange(36)
         if rng.random() < .3 and g[idx] != EMPTY: g[idx] = g[idx] // 12 * 12 + 11; p = g[idx]   # qualche 12º
         batch.append((g, t, idx, p))
-    out = pg.evaluate("b => b.map(([g, t, i, p]) => { const r = __v2.logic.mergeOnto(g, t, i, p); return r ? [r.g, r.t, r.steps[0].grp.length + 1] : null; })", batch)
+    out = pg.evaluate("b => b.map(([g, t, i, p]) => { const r = __v2.logic.mergeOnto(g, t, i, p); return r ? [r.g, r.t, r.steps[0].n, r.steps.length] : null; })", batch)
+    combos = 0
     for (g, t, idx, p), j in zip(batch, out):
-        r = ref_merge(g, t, idx, p); cases += 1; merges += bool(r)
-        if (j is None) != (r is None) or (r and [r[0], r[1], r[2]] != j): bad += 1
-    check(bad == 0, f'fusione lasciando sopra un uguale: uguale al riferimento su {cases} casi ({merges} fusioni)' + (f' — {bad} diversi' if bad else ''))
+        r = ref_merge(g, t, idx, p); cases += 1; merges += bool(r); combos += bool(r and r[3] > 1)
+        if (j is None) != (r is None) or (r and list(r) != j): bad += 1
+    check(bad == 0, f'fusione lasciando sopra un uguale, con le combo: uguale al riferimento su {cases} casi ({merges} fusioni, {combos} con combo)' + (f' — {bad} diversi' if bad else ''))
     bad = 0; kinds_ = {'null': 0, 'move': 0, 'swap': 0, 'merge': 0}; batch = []
     for _ in range(3000):
         g, t = rand_board(rng, fill=rng.choice([.4, .6, .8]), kinds=rng.choice([2, 3]))
@@ -268,15 +278,13 @@ with sync_playwright() as pw:
     mouse_drag(pg, cell_xy(pg, 63), cell_xy(pg, 41)); wait_idle(pg); s = S(pg)
     check(s['grid'][41] == code('C3') and sum(1 for x in s['grid'] if x == code('C3')) == 2 and code('C2') not in s['grid'], '5 uguali → 2 nuovi')
 
-    # ---------- 3h) niente combo automatica ----------
+    # ---------- 3h) combo: il pezzo nuovo vicino ad altri uguali si fonde ancora ----------
     setup(pg, board(A1=[41, 42, 63], A2=[34, 26]))
     pg.evaluate("window.__banners = []; new MutationObserver(m => m.forEach(r => r.addedNodes.forEach(n => n.classList && n.classList.contains('banner') && __banners.push(n.textContent)))).observe(document.getElementById('boardWrap'), {childList: true})")
-    mouse_drag(pg, cell_xy(pg, 63), cell_xy(pg, 42)); pg.wait_for_timeout(900)
+    mouse_drag(pg, cell_xy(pg, 63), cell_xy(pg, 42)); pg.wait_for_timeout(1500)
     wait_idle(pg); s = S(pg); banners = pg.evaluate("window.__banners")
-    check(s['grid'][42] == code('A2') and s['grid'][34] == code('A2') and s['grid'][26] == code('A2') and code('A3') not in s['grid'] and not any('Combo' in x for x in banners),
-          f'il Germoglio nuovo tocca altri 2 Germogli ma non si fondono da soli ({banners})')
-    mouse_drag(pg, cell_xy(pg, 26), cell_xy(pg, 34)); wait_idle(pg); s = S(pg)
-    check(s['grid'][34] == code('A3') and code('A2') not in s['grid'], 'si fondono quando ci lasci sopra il terzo')
+    check(s['grid'][42] == code('A3') and code('A2') not in s['grid'] and code('A1') not in s['grid'], 'combo: 3 Semi → Germoglio, che tocca 2 Germogli → Piantina nella stessa casella')
+    check(any('Combo ×2' in x for x in banners), f'scritta "Combo ×2!" ({banners})')
 
     # ---------- 3i) il 12º non si fonde ----------
     setup(pg, board(B12=[40, 41, 63]))
@@ -348,37 +356,111 @@ with sync_playwright() as pw:
     pg.evaluate("__v2.time.shift(60 * 60000 + 1000)"); pg.wait_for_timeout(1100)
     check(pg.locator('#trashWait').inner_text() == '' and pg.evaluate("__v2.act.trashWait()") == 0, 'dopo un\'ora il cestino si riapre')
 
-    # ---------- 3t) obiettivo raggiunto: tabellone nuovo con i 3 oggetti ----------
+    # ---------- 3t) obiettivo raggiunto: stelle, giardino, tabellone nuovo con i 3 oggetti ----------
     g = board(A5=[0], B5=[1], C4=[40, 41, 63])
-    setup(pg, g, extra='S.level = 1; S.bag = [-1, 26]; S.found = {A5: 1, B5: 1}; S.energy = 100; S.eAt = Date.now() - 3600000;')
+    setup(pg, g, extra='S.level = 1; S.play = 1; S.stars = {}; S.boards = {}; S.taps = 5; S.t3 = 130; S.t2 = 170; S.bag = [-1, 26]; S.found = {A5: 1, B5: 1};')
+    en = S(pg)['energy']
     mouse_drag(pg, cell_xy(pg, 63), cell_xy(pg, 41))
-    texts = []
+    texts = []; pstars = None
     for _ in range(80):
         if pg.evaluate("__v2.party()"):
             t_ = pg.locator('#party').inner_text()
             if not texts or texts[-1] != t_: texts.append(t_)
-            if 'completato' in t_: break
+            if 'completato' in t_: pstars = pg.evaluate("document.querySelector('#party .big3').dataset.stars"); break
             pg.locator('#party').click()
         pg.wait_for_timeout(60)
     lvl_party = any('Livello 1 completato' in x for x in texts)
+    check(lvl_party and pstars == '3' and '5 mosse' in texts[-1] and '130' in texts[-1], f'festa "Livello 1 completato!" con 3 stelle (5 mosse, ★★★ entro 130) ({texts[-1].splitlines()[:1] if texts else ""})')
     if pg.evaluate("__v2.party()"): pg.locator('#party').click()
-    pg.wait_for_timeout(200); s = S(pg)
+    pg.wait_for_timeout(1400); s = S(pg)
     carried = sorted(['ABC'[x // 12] + str(x % 12 + 1) for i, x in enumerate(s['grid']) if x != EMPTY and s['tile'][i] == 0])
     hid = [x for i, x in enumerate(s['grid']) if s['tile'][i] != 0]
-    check(lvl_party, f'festa "Livello 1 completato!" ({[x.splitlines()[0] for x in texts]})')
-    check(s['level'] == 2 and pg.evaluate("__v2.level.goals()") == ['A6', 'B6', 'C6'], 'livello 2: obiettivo oggetto 6')
+    check(s['level'] == 2 and s['play'] == 2 and pg.evaluate("__v2.level.goals()") == ['A6', 'B6', 'C6'], 'livello 2: obiettivo oggetto 6')
     check(carried == ['A5', 'B5', 'C5'], f'tabellone nuovo con i 3 oggetti del livello prima ({carried})')
     check(len(hid) == 51 and max(x % 12 + 1 for x in hid) == 2 and pg.evaluate("[1,2,3,4,5,6,7,8].map(__v2.level.maxHidden)") == [1, 2, 2, 2, 3, 3, 3, 4],
           'livello 2: coperto all\'80%, sotto oggetti fino al 2º (1/3 di 6); poi 2, 2, 3, 3, 3, 4')
     check(s['unlocked'] == 0 and pg.evaluate("__v2.time.rate()") == 300, 'livello nuovo: la ricarica riparte da 5:00')
     check(s['bag'] == [-1, 26], 'lo zaino resta')
-    check(s['energy'] == 50 and pg.locator('#eVal').inner_text() == '50', f"livello nuovo: le cariche tornano a 50 (erano 100 + 5 del C5 nuovo → {s['energy']})")
+    check(s['energy'] == en + 5, f"le cariche restano quelle che hai (più i 5 ⚡ del C5 nuovo: {s['energy']} = {en} + 5)")
+    check(s['taps'] == 0 and 0 < s['t3'] < s['t2'], f"livello nuovo: barra delle stelle di nuovo piena (★★★ entro {s['t3']}, ★★ entro {s['t2']})")
+    gon = pg.evaluate("document.getElementById('garden').classList.contains('on')")
+    objs = pg.locator('[data-obj^="1-"]').count(); newleft = pg.locator('.gbox .obj.new').count()
+    n1 = pg.locator('[data-node="1"] .st3 img.on').count()
+    cls = pg.evaluate("[2, 3].map(k => document.querySelector(`[data-node='${k}']`).className)")
+    check(gon and objs == 3 and newleft == 0 and s['stars'] == {'1': 3}, f'dopo la festa si apre il Giardino: i 3 oggetti del livello 1 al loro posto ({objs}), 3 stelle salvate')
+    check(n1 == 3 and 'cur' in cls[0] and 'lock' in cls[1], f'stradina: tappa 1 con ★★★, tappa 2 aperta, tappa 3 bloccata ({cls})')
+    pg.screenshot(path=os.path.join(SHOTS, 'fase2_giardino.png'), full_page=True)
+    imgs = pg.evaluate("[...document.querySelectorAll('img[data-ui], #garden img, #tabGen')].map(i => [i.getAttribute('src'), i.complete && i.naturalWidth > 0])")
+    check(imgs and all(ok for _, ok in imgs) and any('giardino.webp' in u for u, _ in imgs) and pg.locator('[data-gate]').count() == 1,
+          f'icone dell\'interfaccia e disegno del giardino caricati ({len(imgs)} immagini), piazzola del mondo 2 in cima')
+
+    # ---------- barra delle stelle (inversa) ----------
+    pg.evaluate("__v2.tab('game')")
+    t3, t2 = s['t3'], s['t2']
+    def bar(): return pg.evaluate("[parseFloat(document.getElementById('sFill').style.width), document.querySelectorAll('#sStars img.on').length, document.getElementById('sTxt').textContent]")
+    b0 = bar()
+    check(abs(b0[0] - 100) < .01 and b0[1] == 3 and f'ancora {t3} per ★★★' in b0[2], f'a inizio livello la barra è piena con 3 stelle ({b0})')
+    pg.locator('#gen').click(); b1 = bar()
+    check(b1[0] < 100 and '1 mosse' in b1[2] and f'ancora {t3 - 1} per' in b1[2], f'ogni tocco sulla cesta la svuota un po\' ({b1})')
+    pg.evaluate(f"__v2.set(S => {{ S.taps = {t3 + 1}; }})"); b2 = bar()
+    check(b2[1] == 2 and f'ancora {t2 - t3 - 1} per ★★' in b2[2], f'oltre la tacca si perde la terza stella ({b2})')
+    pg.evaluate(f"__v2.set(S => {{ S.taps = {t2 + 1}; }})"); b3 = bar()
+    check(b3[1] == 1 and b3[0] == 0 and '★ assicurata' in b3[2], f'barra vuota: resta 1 stella ({b3})')
+    check(pg.evaluate(f"[[{t3}, {t3}, {t2}], [{t3 + 1}, {t3}, {t2}], [{t2}, {t3}, {t2}], [{t2 + 1}, {t3}, {t2}]].map(a => __v2.level.stars(...a))") == [3, 2, 2, 1], 'stelle: fino a ★★★ entro, poi ★★, poi ★')
+    def need_py(cnt, G, rule):
+        def ok(x):
+            carry = 0
+            for k in range(1, G): carry = rule(cnt.get(k, 0) + (x if k == 1 else 0) + carry)
+            return carry + cnt.get(G, 0) >= 1
+        lo, hi = 0, 1
+        while not ok(hi): hi *= 2
+        while lo < hi:
+            m = (lo + hi) // 2
+            if ok(m): hi = m
+            else: lo = m + 1
+        return lo
+    rng2 = random.Random(5); cases2 = []
+    for _ in range(300):
+        G = rng2.randrange(3, 13); cnt = {k: rng2.randrange(0, 20) for k in range(1, G) if rng2.random() < .5}
+        cases2.append((cnt, G))
+    js = pg.evaluate("cs => cs.map(([c, G]) => [__v2.level.baseNeed(c, G, n => n >= 3 ? Math.floor(n * 2 / 5) : 0), __v2.level.baseNeed(c, G, n => Math.floor(n / 3))])", [[{str(k): v for k, v in c.items()}, G] for c, G in cases2])
+    py = [[need_py(c, G, lambda n: (2 * n) // 5 if n >= 3 else 0), need_py(c, G, lambda n: n // 3)] for c, G in cases2]
+    check(js == py, 'oggetti base che servono per arrivare all\'obiettivo (solo merge da 5 e solo da 3): uguali al riferimento su 300 casi')
+    lv1 = pg.evaluate("(() => { const b = __v2.S(); const keep = JSON.stringify(b); __v2.set(S => { S.play = 1; S.grid = Array(64).fill(-1); }); const r = []; for (let k = 0; k < 3; k++) for (let j = 0; j < 17; j++) __v2.S().grid[k * 17 + j] = k * 12; r.push(__v2.level.targets()); __v2.set(S => Object.assign(S, JSON.parse(keep))); return r[0]; })()")
+    check(110 <= lv1['t3'] <= 150 and 150 <= lv1['t2'] <= 200, f"livello 1 con 17 oggetti base per catena: ★★★ entro {lv1['t3']} mosse, ★★ entro {lv1['t2']}")
+    pg.evaluate("__v2.set(S => { S.taps = 0; })")
+    pg.screenshot(path=os.path.join(SHOTS, 'fase2_barra.png'))
+
+    # ---------- rigiocare un livello dalla stradina ----------
+    pg.evaluate("__v2.set(S => { S.stars = {1: 1}; })")
+    before = S(pg); pg.evaluate("__v2.tab('garden')")
+    pg.locator('[data-node="3"]').click(); pg.wait_for_timeout(100)
+    check(S(pg)['play'] == 2 and 'bloccato' in pg.locator('#toast').inner_text(), 'tappa bloccata: non si apre e lo dice')
+    pg.locator('[data-node="1"]').click(); pg.wait_for_timeout(150); s = S(pg)
+    re_ok = s['play'] == 1 and s['level'] == 2 and sum(1 for x in s['tile'] if x) == 51 and all(x % 12 == 0 for i, x in enumerate(s['grid']) if x != EMPTY)
+    check(re_ok and pg.evaluate("document.getElementById('game').classList.contains('on')") and 'Rigiochi' in pg.locator('#toast').inner_text(),
+          'tocco sulla tappa 1 finita: la rigiochi su un tabellone nuovo del livello 1')
+    check(s['boards'].get('2', {}).get('grid') == before['grid'] and 're' in pg.locator('#goal .lv').get_attribute('class'), 'il tabellone del livello 2 resta salvato a parte')
+    setup(pg, board(A5=[0], B5=[1], C4=[40, 41, 63]), extra='S.taps = 150; S.t3 = 130; S.t2 = 170;')
+    mouse_drag(pg, cell_xy(pg, 63), cell_xy(pg, 41)); ptxt = ''
+    for _ in range(80):
+        if pg.evaluate("__v2.party()"):
+            t_ = pg.locator('#party').inner_text()
+            if 'completato' in t_: ptxt = t_; pstars = pg.evaluate("document.querySelector('#party .big3').dataset.stars"); break
+            pg.locator('#party').click()
+        pg.wait_for_timeout(60)
+    check('Livello 1 completato' in ptxt and pstars == '2' and 'Nuovo record' in ptxt, f'livello rigiocato con 150 mosse: 2 stelle, nuovo record ({ptxt.splitlines()[:2]})')
+    if pg.evaluate("__v2.party()"): pg.locator('#party').click()
+    pg.wait_for_timeout(300); s = S(pg)
+    check(s['play'] == 2 and s['grid'] == before['grid'] and s['tile'] == before['tile'] and s['boards'] == {} and s['stars'] == {'1': 2},
+          'finito il livello rigiocato torni al tuo tabellone del livello 2, com\'era; record della tappa 1 = 2 stelle')
+    check(pg.locator('[data-node="1"] .st3 img.on').count() == 2, 'la stradina mostra le stelle nuove')
+    pg.evaluate("__v2.tab('game')")
     pg.evaluate("__v2.set(S => { S.grid[20] = 2; S.tile[20] = 0; })")
 
     # ---------- 3q) salvataggio ----------
     before = S(pg); pg.reload(); pg.wait_for_load_state('networkidle'); after = S(pg)
-    check(after['energy'] == 50, f"dopo il livello nuovo le cariche restano 50 anche riaprendo (niente ricarica \"arretrata\": {after['energy']})")
-    check(all(before[k] == after[k] for k in ('grid', 'tile', 'bag', 'coins', 'unlocked', 'found', 'level', 'trashAt')), 'dopo aver ricaricato la pagina tutto è come prima')
+    check(all(before[k] == after[k] for k in ('grid', 'tile', 'bag', 'coins', 'unlocked', 'found', 'level', 'play', 'boards', 'stars', 'taps', 't3', 't2', 'trashAt')), 'dopo aver ricaricato la pagina tutto è come prima')
 
     # ---------- 3r-s) tocco e Collezione ----------
     pg.locator('[data-cell="20"]').click(); pg.wait_for_timeout(100)
@@ -409,15 +491,23 @@ with sync_playwright() as pw:
     check(mism == 0, f'{done} trascinamenti veri a caso (mouse e dito): esito uguale all\'anteprima ({merged} con fusioni)')
 
     # ---------- dopo il livello 8: si sblocca il mondo 2 ----------
-    setup(pg, board(A12=[0], B12=[1], C12=[2]), extra='S.level = 8; S.done = false;')
+    setup(pg, board(A12=[0], B12=[1], C12=[2]), extra='S.level = 8; S.play = 8; S.done = false; S.taps = 0;')
     pg.evaluate("__v2.level.check()")
     try: pg.wait_for_function("__v2.party()", timeout=3000); t8 = pg.locator('#party').inner_text()
     except Exception: t8 = ''
     if pg.evaluate("__v2.party()"): pg.locator('#party').click()
-    pg.wait_for_timeout(150); s = S(pg)
-    check('Mondo 1 completato' in t8 and 'mondo 2' in t8 and s['done'] and 'Mondo 2 in arrivo' in pg.locator('#goal').inner_text(),
+    pg.wait_for_timeout(1200); s = S(pg)
+    pg.evaluate("__v2.tab('game')")
+    check('Mondo 1 completato' in t8 and 'mondo 2' in t8 and s['done'] and s['stars'].get('8') == 3 and 'Mondo 2 in arrivo' in pg.locator('#goal').inner_text(),
           f'dopo il livello 8: "Mondo 1 completato!", si sblocca il mondo 2 ({t8.splitlines()[:2]})')
-    pg.evaluate("__v2.set(S => { S.done = false; S.level = 1; })")
+
+    # ---------- salvataggio della Fase 1: si continua da dove eri ----------
+    pg.evaluate("""() => { const s = JSON.parse(localStorage.getItem('semeV2.save')); s.v = 3; s.level = 3; s.done = false;
+      ['play', 'boards', 'stars', 'taps', 't3', 't2'].forEach(k => delete s[k]); localStorage.setItem('semeV2.save', JSON.stringify(s));
+      Storage.prototype.setItem = () => {}; }""")   # niente salvataggio all'uscita: deve restare quello della Fase 1
+    pg.reload(); pg.wait_for_load_state('networkidle'); s = S(pg)
+    check(s['v'] == 4 and s['play'] == 3 and s['level'] == 3 and s['stars'] == {'1': 1, '2': 1} and s['t3'] > 0, 'il salvataggio della Fase 1 si apre: stesso livello, quelli passati con 1 stella')
+    pg.evaluate("__v2.set(S => { S.done = false; S.level = 2; S.play = 2; S.stars = {1: 2}; })")
 
     # ---------- telefono ----------
     pg.goto(URL); pg.wait_for_load_state('networkidle')

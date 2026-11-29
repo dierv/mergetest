@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261129-0944">
+<meta name="app-version" content="20261129-1038">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -18,17 +18,18 @@
   .top { display: flex; gap: 8px; align-items: center; margin: 2px 0 8px; }
   .chip { display: flex; align-items: center; gap: 6px; background: var(--card); border-radius: 999px; padding: 5px 12px 5px 8px;
     box-shadow: 0 2px 0 rgba(43,29,20,.10), 0 4px 10px rgba(43,29,20,.08); font-weight: 800; font-size: 16px; position: relative; }
-  .chip .ic { font-size: 18px; }
+  .chip .ic { width: 26px; height: 26px; margin: -3px 0; }
   .chip small { display: block; font-weight: 600; font-size: 11px; color: var(--muted); line-height: 1.1; }
   /* cariche: numerone sulla cesta, timer sotto la cesta */
   .genCol { display: flex; flex-direction: column; align-items: center; }
   #eNum { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); pointer-events: none; white-space: nowrap;
     font-size: 34px; font-weight: 900; line-height: 1; color: #fff; letter-spacing: -.5px;
     text-shadow: 0 0 3px #7a4a12, 0 2px 0 #7a4a12, 2px 0 0 #7a4a12, -2px 0 0 #7a4a12, 0 -2px 0 #7a4a12, 0 3px 6px rgba(0,0,0,.35); }
-  #eNum .ic { font-size: 22px; vertical-align: 4px; margin-right: 1px; }
+  #gen #eNum .ic { display: inline-block; transition: none; width: 26px; height: 26px; vertical-align: -1px; margin-right: -2px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
   #gen.empty #eNum { color: #ffd3c9; }
   #energy { text-align: center; line-height: 1.15; margin-top: 1px; border-radius: 10px; padding: 1px 8px; }
-  #energy b { display: block; font-size: 15px; font-weight: 800; }
+  #energy b { display: flex; align-items: center; justify-content: center; gap: 3px; font-size: 15px; font-weight: 800; }
+  #energy b .ic { width: 18px; height: 18px; }
   #energy small { display: block; font-size: 11px; font-weight: 600; color: var(--muted); }
   #energy.pulse { animation: pulse .6s ease; }
   @keyframes pulse { 0% { transform: scale(1); } 40% { transform: scale(1.08); box-shadow: 0 0 0 6px rgba(244,180,0,.35); } 100% { transform: scale(1); } }
@@ -78,15 +79,16 @@
   #toast.on { opacity: 1; }
   /* zaino */
   .bag { display: flex; align-items: center; gap: 6px; margin: 8px 0 4px; }
-  .bag .lbl { font-size: 22px; width: 34px; text-align: center; }
+  .bag .lbl { width: 38px; height: 38px; }
   .slot { position: relative; width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,.55); box-shadow: inset 0 0 0 2px rgba(95,157,60,.35); touch-action: none; }
   .slot img { position: absolute; inset: 2px; width: 40px; height: 40px; pointer-events: none; }
   .slot.lock { display: grid; place-items: center; font-size: 11px; font-weight: 800; color: var(--muted); background: rgba(255,255,255,.3); line-height: 1.1; text-align: center; }
   .slot.aim { box-shadow: inset 0 0 0 3px #fff, 0 0 0 2px #5f9d3c; }
   /* in basso: cestino, cesta, annulla */
   .bottom { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-top: 2px; }
-  #trash { justify-self: center; width: 58px; height: 58px; border-radius: 50%; background: var(--card); display: grid; place-items: center;
+  #trash { justify-self: center; width: 58px; height: 58px; border-radius: 50%; background: var(--card); display: grid; place-items: center; padding: 0;
     font-size: 26px; box-shadow: 0 2px 0 rgba(43,29,20,.12), 0 4px 10px rgba(43,29,20,.1); border: 0; position: relative; }
+  #trash img { width: 40px; height: 40px; pointer-events: none; }
   #trash.aim { box-shadow: 0 0 0 4px #e5533b; transform: scale(1.08); }
   #trash.wait { filter: grayscale(.7); opacity: .75; }
   #trash.shake { animation: shake .4s; }
@@ -104,6 +106,8 @@
   .tabs button { flex: 1; max-width: 150px; border: 0; background: none; font: inherit; font-weight: 800; font-size: 13px; color: var(--muted); padding: 6px 0; border-radius: 12px; }
   .tabs button.on { background: #e1f1d2; color: var(--ink); }
   .tabs button span { display: block; font-size: 20px; }
+  .tabs button img { display: block; width: 30px; height: 30px; margin: -2px auto 0; }
+  .slot.lock img { position: static; display: inline-block; width: 14px; height: 14px; vertical-align: -2px; }
   .panel { display: none; } .panel.on { display: block; }
   #game.on { display: flex; flex-direction: column; }
   h2 { font-size: 17px; margin: 12px 2px 8px; }
@@ -117,6 +121,36 @@
   .info p { font-size: 14px; line-height: 1.45; margin: 6px 2px; }
   .btn { border: 0; border-radius: 12px; padding: 10px 14px; font: inherit; font-weight: 800; background: #fff; box-shadow: 0 2px 0 rgba(43,29,20,.12); }
   .btn.red { background: #fde3dd; color: #a2321c; }
+  /* stelle */
+  .st3 { display: inline-flex; gap: 0; line-height: 0; } .st3 img { width: 1.05em; height: 1.05em; }
+  /* barra delle stelle (inversa): parte piena e si svuota a ogni tocco sulla cesta */
+  .sbar { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 8px; margin: -2px 4px 8px; }
+  .sbar .track { position: relative; height: 14px; border-radius: 999px; background: rgba(43,29,20,.13); box-shadow: inset 0 1px 2px rgba(0,0,0,.18); }
+  .sbar .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(#ffe27a, #f2a900); box-shadow: inset 0 -2px 0 rgba(0,0,0,.12); transition: width .2s; }
+  .sbar .mk { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1.5px; background: #fff; border-radius: 2px; box-shadow: 0 0 0 1px rgba(43,29,20,.3); }
+  .sbar .st3 { font-size: 21px; line-height: 1; }
+  .sbar small { grid-column: 1 / -1; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+  .sbar.off { visibility: hidden; }
+  .goal .lv.re::before { content: '↺ '; }
+  /* giardino con la stradina dei livelli */
+  #garden h2 { display: flex; align-items: center; justify-content: space-between; }
+  .gbox { position: relative; width: 100%; border-radius: 18px; overflow: hidden; box-shadow: inset 0 0 0 3px #5f9d3c;
+    background: radial-gradient(ellipse at 30% 20%, #b9de8f, #8fc463 60%, #7bb352); }
+  .gbox > img.bg, .gbox > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .gbox .obj { position: absolute; width: 14%; aspect-ratio: 1; transform: translate(-50%, -62%); pointer-events: none; }
+  .gbox .obj.new { opacity: 0; }
+  .gbox .node { position: absolute; width: 12%; aspect-ratio: 1; transform: translate(-50%, -58%); border: 0; padding: 0; background: none;
+    font: inherit; font-weight: 900; font-size: 22px; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.3), 0 0 4px rgba(0,0,0,.25); }
+  .gbox .node > img.bt { position: absolute; inset: -6%; width: 112%; height: 112%; pointer-events: none; }
+  .gbox .node > .n { position: relative; }
+  .gbox .node > img.lk { position: relative; width: 62%; height: 62%; margin-top: 4%; pointer-events: none; }
+  .gbox .node.cur { animation: nodePulse 1.2s ease-in-out infinite; }
+  @keyframes nodePulse { 50% { transform: translate(-50%, -58%) scale(1.14); filter: drop-shadow(0 0 8px rgba(255,255,255,.95)); } }
+  .gbox .node.gate { width: 13%; font-size: 12px; }
+  .gbox .node.gate .lbl { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 2px); white-space: nowrap; font-size: 13px; background: rgba(43,29,20,.6); border-radius: 999px; padding: 1px 8px; }
+  .gbox .node .st3 { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 0); font-size: 16px; white-space: nowrap; filter: drop-shadow(0 1px 1px rgba(0,0,0,.3)); }
+  .gbox .node.play::after { content: '▶'; position: absolute; right: -10%; top: -10%; width: 42%; height: 42%; border-radius: 50%; background: #fff; color: #3f9a2c;
+    font-size: 11px; display: grid; place-items: center; box-shadow: 0 1px 3px rgba(0,0,0,.3); text-shadow: none; }
   /* festa per il pezzo nuovo */
   #party { position: fixed; inset: 0; z-index: 80; display: none; place-items: center; background: rgba(30,20,10,.45); }
   #party.on { display: grid; }
@@ -125,6 +159,10 @@
   #party h3 { margin: 2px 0 2px; font-size: 22px; } #party .sub { color: var(--muted); font-size: 13px; }
   #party .gift { margin: 10px 0 4px; font-weight: 900; font-size: 18px; }
   #party .tap { font-size: 12px; color: var(--muted); }
+  #party .goals img { width: 28%; display: inline-block; }
+  #party .gic { width: 28px; height: 28px; vertical-align: -6px; }
+  #party .big3 { font-size: 40px; letter-spacing: 2px; margin: 4px 0 0; }
+  #party .gift small { display: block; font-size: 13px; font-weight: 700; color: var(--muted); }
   /* barra dev */
   #dev { display: none; position: fixed; right: 10px; top: 10px; width: 210px; background: #fff; border-radius: 14px; padding: 10px; z-index: 90;
     box-shadow: 0 6px 20px rgba(0,0,0,.15); font-size: 12px; }
@@ -141,35 +179,39 @@
 <div id="app">
   <section class="panel on" id="game">
     <div class="top">
-      <div class="chip" id="coins"><span class="ic">🪙</span><span id="cNum">0</span></div>
+      <div class="chip" id="coins"><img class="ic" data-ui="moneta" alt="Monete"><span id="cNum">0</span></div>
     </div>
     <div class="goal" id="goal"></div>
+    <div class="sbar" id="sbar"><div class="track"><div class="fill" id="sFill"></div><i class="mk" id="sMk"></i></div><span id="sStars"></span><small id="sTxt"></small></div>
     <div class="board" id="boardWrap"><div class="grid8" id="board"></div><div id="toast"></div></div>
-    <div class="bag" id="bag"><span class="lbl">🎒</span></div>
+    <div class="bag" id="bag"><img class="lbl" data-ui="zaino" alt="Zaino"></div>
     <div class="bottom">
-      <button id="trash" aria-label="Cestino">🗑️<span id="trashWait"></span></button>
+      <button id="trash" aria-label="Cestino"><img data-ui="bidone" alt=""><span id="trashWait"></span></button>
       <div class="genCol">
-        <button id="gen" aria-label="Generatore"><img id="genImg" alt="Generatore"><span id="eNum"><span class="ic">⚡</span><span id="eVal">100</span></span></button>
-        <div id="energy"><b id="eNext">piena</b><small id="eRate">ricarica ogni 5:00</small></div>
+        <button id="gen" aria-label="Generatore"><img id="genImg" alt="Generatore"><span id="eNum"><img class="ic" data-ui="fulmine" alt=""><span id="eVal">100</span></span></button>
+        <div id="energy"><b><img class="ic" data-ui="sveglia" alt=""><span id="eNext">piena</span></b><small id="eRate">ricarica ogni 5:00</small></div>
       </div>
     </div>
   </section>
+  <section class="panel" id="garden"></section>
   <section class="panel" id="coll"></section>
   <section class="panel info" id="info">
     <h2>Dal seme alle stelle · v2</h2>
-    <p><b>Fase 1</b>: livelli, tabellone, cesta, cariche, fusioni, tessere, Collezione, zaino e cestino. Ordini e mondo da ricostruire arrivano nelle prossime fasi.</p>
-    <p>Ogni livello ha un obiettivo: il livello 1 si supera creando l'oggetto 5 di tutte e tre le catene, il 2 l'oggetto 6, e così via. Poi si passa a un tabellone nuovo portandosi i 3 oggetti.</p>
+    <p><b>Fase 2</b>: il giardino delle stelle con la stradina dei livelli, livelli da rigiocare e stelle.</p>
+    <p>Ogni livello ha un obiettivo: il livello 1 si supera creando l'oggetto 5 di tutte e tre le catene, il 2 l'oggetto 6, e così via. I 3 oggetti vanno nel giardino e te li porti nel tabellone del livello dopo.</p>
+    <p>Stelle: la barra sopra il tabellone parte piena e si svuota a ogni tocco sulla cesta. Le soglie si calcolano dal tabellone: ★★★ se usi al massimo le mosse che servono facendo circa l'80% di merge da 5, ★★ con circa il 40%, altrimenti ★. Nel Giardino tocchi un livello finito per rigiocarlo e migliorare le stelle: il tabellone del livello a cui sei arrivato resta salvato.</p>
     <p>Il cestino accetta un oggetto ogni ora, per liberare spazio se ti blocchi: l'oggetto buttato non si recupera e dà 1 🪙.</p>
-    <p>Si parte con 50 ⚡ e a ogni livello nuovo le cariche tornano a 50; con il tempo si ricaricano fino a 100. Dopo il livello 8 si sblocca il mondo 2.</p>
-    <p>Afferra un pezzo da qualsiasi punto della sua casella. Per fondere lascialo <b>sopra</b> un pezzo uguale: si fondono lui, quello sotto e gli uguali che toccano quello sotto, se in tutto sono almeno 3 (3→1, 4→1+1, 5→2…). Lasciato su una casella vuota si sposta e basta, anche accanto a pezzi uguali; su un pezzo diverso si scambiano di posto. Il tabellone parte coperto all'80%; sotto le tessere ci sono pezzi utili all'obiettivo, al massimo di un terzo del suo gradino. Le trasparenti si liberano facendo entrare il loro pezzo in una fusione (anche lasciandoci sopra un pezzo uguale); allora le coperte accanto diventano trasparenti. Ogni casella liberata accorcia la ricarica della cesta: a ogni livello parte da 5 minuti e arriva a 2 a tabellone tutto scoperto.</p>
+    <p>Si parte con 50 ⚡; tra un livello e l'altro le cariche restano quelle che hai e con il tempo si ricaricano fino a 100. Dopo il livello 8 si sblocca il mondo 2.</p>
+    <p>Afferra un pezzo da qualsiasi punto della sua casella. Per fondere lascialo <b>sopra</b> un pezzo uguale: si fondono lui, quello sotto e gli uguali che toccano quello sotto, se in tutto sono almeno 3 (3→1, 4→1+1, 5→2…). Se il pezzo nuovo tocca altri uguali (almeno 3 in tutto) si fondono ancora da soli nella stessa casella: combo. Lasciato su una casella vuota si sposta e basta, anche accanto a pezzi uguali; su un pezzo diverso si scambiano di posto. Il tabellone parte coperto all'80%; sotto le tessere ci sono pezzi utili all'obiettivo, al massimo di un terzo del suo gradino. Le trasparenti si liberano facendo entrare il loro pezzo in una fusione (anche lasciandoci sopra un pezzo uguale); allora le coperte accanto diventano trasparenti. Ogni casella liberata accorcia la ricarica della cesta: a ogni livello parte da 5 minuti e arriva a 2 a tabellone tutto scoperto.</p>
     <p><a href="icone.html">Tutte le icone del mondo 1</a></p>
     <p><button class="btn red" id="reset">Ricomincia da capo</button></p>
     <footer id="ver"></footer>
   </section>
 </div>
 <nav class="tabs">
-  <button class="on" data-tab="game"><span>🧺</span>Gioco</button>
-  <button data-tab="coll"><span>📖</span>Collezione</button>
+  <button class="on" data-tab="game"><img id="tabGen" alt="">Gioco</button>
+  <button data-tab="garden"><img data-ui="cartello" alt="">Giardino</button>
+  <button data-tab="coll"><img data-ui="libro" alt="">Collezione</button>
   <button data-tab="info"><span>ℹ️</span>Info</button>
 </nav>
 <div id="party"><div class="box"><img id="pImg" alt=""><h3 id="pName"></h3><div class="sub" id="pSub"></div><div class="gift" id="pGift"></div><div class="tap">Tocca per continuare</div></div></div>
@@ -177,13 +219,16 @@
   <button data-dev="e100">+100 ⚡</button><button data-dev="c500">+500 🪙</button><button data-dev="t5">+5 min</button>
   <button data-dev="unveil">Scopri tessere</button><button data-dev="clear">Svuota</button><button data-dev="erase">Gomma</button>
   <div class="pal" id="pal"></div><div id="devSel">Tocca un pezzo qui sopra, poi una casella.</div>
-  <button data-dev="level">Livello dopo</button><button data-dev="reset">Resetta tutto</button>
+  <button data-dev="level">Finisci livello</button><button data-dev="reset">Resetta tutto</button>
 </div>
-<script src="art/mondo1.js?v=20261129-0944"></script>
+<script src="art/mondo1.js?v=20261129-1038"></script>
 <script>
 (function () {
   'use strict';
   const ART = window.ART[1];
+  const VER = document.querySelector('meta[name="app-version"]').content;
+  const UI = n => `art/ui/${n}.webp?v=${VER}`;           /* icone dell'interfaccia (disegnate dall'utente con ChatGPT) */
+  document.querySelectorAll('img[data-ui]').forEach(im => { im.src = UI(im.dataset.ui); });
   const params = new URLSearchParams(location.search);
 
   /* ---------- costanti (i numeri di taratura sono proposte, da verificare in Fase 4) ---------- */
@@ -224,24 +269,33 @@
   /* 3→1, 4→1+1, 5→2, 6→2+1, 7→2+2, 8→3, 9→3+1, 10→4 … */
   const makeOf = n => Math.floor(n * 2 / 5);
   const usedOf = make => Math.ceil(make * 5 / 2);
-  /* Fusione di un pezzo p lasciato SOPRA un pezzo uguale in idx (il pezzo trascinato è già tolto da g0):
+  /* Fusione di un pezzo p lasciato SOPRA un pezzo uguale in idx (il pezzo trascinato è già tolto da g0, la sua casella non fa da vicina):
      gruppo = il pezzo sotto + gli uguali collegati a lui + quello trascinato. Almeno 3, poi la tabella dell'utente.
-     Una fusione sola, niente combo. Tessere trasparenti del gruppo tolte, coperte accanto scoperte. null se non si fonde. */
+     Poi combo: se il pezzo nuovo tocca altri uguali (almeno 3 in tutto, lui compreso) si fondono ancora nella stessa casella.
+     Tessere trasparenti dei gruppi tolte, coperte accanto scoperte alla fine. null se non si fonde. */
   function mergeOnto(g0, t0, idx, p) {
     if (g0[idx] !== p || t0[idx] === T_COVER || gradeOf(p) >= 12) return null;
-    const grp = bfs(g0, t0, idx, p), n = grp.length + 1;
-    if (n < 3) return null;
-    const g = g0.slice(), t = t0.slice();
-    const make = makeOf(n), left = n - usedOf(make);
-    const from = grp.slice(1), keep = grp.slice(1, make), stay = grp.slice(make, make + left);
-    const glass = grp.filter(j => t[j] === T_GLASS);
-    glass.forEach(j => { t[j] = T_NONE; });
-    from.forEach(j => { g[j] = EMPTY; });
-    g[idx] = p + 1; keep.forEach(j => { g[j] = p + 1; }); stay.forEach(j => { g[j] = p; });
+    const first = bfs(g0, t0, idx, p);
+    if (first.length + 1 < 3) return null;
+    const g = g0.slice(), t = t0.slice(), steps = [];
+    let cur = p, grp = first, n = first.length + 1;
+    while (true) {
+      const make = makeOf(n), left = n - usedOf(make);
+      const from = grp.slice(1), keep = grp.slice(1, make), stay = grp.slice(make, make + left);
+      const glass = grp.filter(j => t[j] === T_GLASS);
+      glass.forEach(j => { t[j] = T_NONE; });
+      from.forEach(j => { g[j] = EMPTY; });
+      g[idx] = cur + 1; keep.forEach(j => { g[j] = cur + 1; }); stay.forEach(j => { g[j] = cur; });
+      steps.push({ p: cur, n, grp, from, keep, stay, make, glass, auto: steps.length > 0 });
+      cur++;
+      if (gradeOf(cur) >= 12) break;
+      grp = bfs(g, t, idx, cur); n = grp.length;
+      if (n < 3) break;
+    }
     const reveal = [];
-    glass.forEach(j => nb(j).forEach(k => { if (t[k] === T_COVER && !reveal.includes(k)) reveal.push(k); }));
+    steps.forEach(st => st.glass.forEach(j => nb(j).forEach(k => { if (t[k] === T_COVER && !reveal.includes(k)) reveal.push(k); })));
     reveal.forEach(k => { t[k] = T_GLASS; });
-    return { g, t, steps: [{ p, grp, from, keep, stay, make, glass }], final: p + 1, reveal, unlocked: glass.length };
+    return { g, t, steps, final: cur, reveal, unlocked: steps.reduce((a, st) => a + st.glass.length, 0) };
   }
   /* Esito di un trascinamento da (src, si) alla casella ti:
      casella vuota → spostamento; pezzo uguale → fusione (se ne fa almeno 3); pezzo diverso → scambio. null se non si può. */
@@ -310,22 +364,59 @@
   }
   function hiddenFor(level) { return layoutFor(level).flatMap(u => u.cells.map(() => u.p)); }
   function buildLevel(st, level, carry) {
-    st.level = level; st.grid = Array(SIZE).fill(EMPTY); st.tile = Array(SIZE).fill(T_NONE); st.trash = null;
+    st.play = level; st.taps = 0; st.grid = Array(SIZE).fill(EMPTY); st.tile = Array(SIZE).fill(T_NONE); st.trash = null;
     layoutFor(level).forEach(u => u.cells.forEach(i => { st.grid[i] = u.p; st.tile[i] = T_COVER; }));
     frontier(st.tile);
     st.unlocked = 0; st.tiles0 = st.tile.filter(t => t !== T_NONE).length;   /* ricarica di nuovo da 5:00 */
     carry.forEach(p => { const i = nearestFreeIn(st); if (i >= 0) st.grid[i] = p; });
+    Object.assign(st, targetsFor(st));
   }
   function newGame() {
     const t = now();
-    const st = { v: 3, level: 1, grid: [], tile: [], energy: START_E, eAt: t, coins: 0, unlocked: 0, found: {}, bag: Array(BAG_FREE).fill(EMPTY), trash: null, trashAt: 0, done: false, created: t, updated: t };
+    const st = { v: 4, level: 1, play: 1, boards: {}, stars: {}, taps: 0, grid: [], tile: [], energy: START_E, eAt: t, coins: 0, unlocked: 0, found: {}, bag: Array(BAG_FREE).fill(EMPTY), trash: null, trashAt: 0, done: false, created: t, updated: t };
     buildLevel(st, 1, []);
     return st;
   }
-  const goalsOf = st => [0, 1, 2].map(c => c * 12 + goalOf(st.level) - 1);
+  const goalsOf = st => [0, 1, 2].map(c => c * 12 + goalOf(st.play) - 1);
+  const carryFor = level => level > 1 ? [0, 1, 2].map(c => c * 12 + goalOf(level - 1) - 1) : [];   /* i 3 oggetti del livello prima */
+  /* Stelle a mosse (tocchi sulla cesta nel livello): più mosse, meno stelle. Le soglie si calcolano dal tabellone:
+     minimo = mosse che bastano facendo solo merge da 5, massimo = solo merge da 3 (con la cesta che dà la catena a caso);
+     ★★★ entro il 20% della strada tra i due (circa l'80% di merge da 5), ★★ entro il 60% (circa il 40%), poi ★. */
+  const starsOf = (taps, t3, t2) => taps <= t3 ? 3 : taps <= t2 ? 2 : 1;
+  function baseNeed(cnt, G, rule) {              /* oggetti base da aggiungere a una catena per arrivare a 1 pezzo di gradino G */
+    const ok = x => { let carry = 0; for (let k = 1; k < G; k++) carry = rule((cnt[k] || 0) + (k === 1 ? x : 0) + carry); return carry + (cnt[G] || 0) >= 1; };
+    let lo = 0, hi = 1; while (!ok(hi)) hi *= 2;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (ok(m)) hi = m; else lo = m + 1; }
+    return lo;
+  }
+  function tapsFor(xs, seed) {                    /* tocchi che servono (mediana) perché ogni catena riceva i suoi pezzi */
+    const tot = xs[0] + xs[1] + xs[2]; if (!tot) return 0; if (tot > 3000) return 3 * Math.max(...xs);
+    let a = seed >>> 0; const rnd = () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const out = [];
+    for (let r = 0; r < 201; r++) { const got = [0, 0, 0]; let t = 0; while (got[0] < xs[0] || got[1] < xs[1] || got[2] < xs[2]) { got[Math.floor(rnd() * 3)]++; t++; } out.push(t); }
+    return out.sort((x, y) => x - y)[100];
+  }
+  function targetsFor(st) {
+    const G = goalOf(st.play), cnt = [{}, {}, {}];
+    st.grid.forEach(p => { if (p !== EMPTY) { const c = cnt[chainOf(p)], g = gradeOf(p); c[g] = (c[g] || 0) + 1; } });
+    const seed = st.grid.reduce((a, p, i) => a + (p + 2) * (i + 1), 7);
+    const T5 = tapsFor(cnt.map(c => baseNeed(c, G, n => n >= 3 ? Math.floor(n * 2 / 5) : 0)), seed);
+    const T3 = tapsFor(cnt.map(c => baseNeed(c, G, n => Math.floor(n / 3))), seed);
+    return { t3: Math.round(T5 + .2 * (T3 - T5)), t2: Math.round(T5 + .6 * (T3 - T5)) };
+  }
+  const BOARD_KEYS = ['grid', 'tile', 'unlocked', 'tiles0', 'taps', 't3', 't2'];
+  const takeBoard = st => Object.fromEntries(BOARD_KEYS.map(k => [k, st[k]]));
+  const putBoard = (st, b) => BOARD_KEYS.forEach(k => { st[k] = b[k]; });
   const goalHave = st => goalsOf(st).map(p => st.grid.some((x, i) => x === p && st.tile[i] === T_NONE) || st.bag.includes(p));
   function load() {
-    try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 3 && s.grid && s.grid.length === SIZE) return s; } catch (e) {}
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY));
+      if (s && s.v === 3 && s.grid && s.grid.length === SIZE) {          /* dalla Fase 1: stesso tabellone, livelli passati con 1 stella */
+        s.v = 4; s.play = s.level; s.boards = {}; s.stars = {}; s.taps = 0; Object.assign(s, targetsFor(s));
+        for (let k = 1; k < s.level; k++) s.stars[k] = 1; if (s.done) s.stars[s.level] = 1;
+      }
+      if (s && s.v === 4 && s.grid && s.grid.length === SIZE) return s;
+    } catch (e) {}
     return null;
   }
   let saveT = 0;
@@ -345,7 +436,7 @@
   const $ = id => document.getElementById(id);
   const boardEl = $('board'), cells = [];
   for (let i = 0; i < SIZE; i++) { const c = document.createElement('div'); c.className = 'cell'; c.dataset.cell = i; boardEl.appendChild(c); cells.push(c); }
-  $('genImg').src = ART.generator.url;
+  $('genImg').src = ART.generator.url; $('tabGen').src = ART.generator.url;
 
   function renderCell(i, fx, hidden) {
     const c = cells[i], p = S.grid[i], t = S.tile[i];
@@ -361,6 +452,7 @@
     $('eNext').textContent = S.energy >= MAX_E ? 'piena' : '+1 tra ' + mmss(Math.max(0, r - (now() - S.eAt) / 1000));
     $('eRate').textContent = 'ricarica ogni ' + mmss(Math.round(r));
     $('gen').classList.toggle('empty', S.energy < 1);
+    renderBar();
   }
   function renderBag() {
     const b = $('bag'); b.querySelectorAll('.slot').forEach(x => x.remove());
@@ -370,7 +462,7 @@
       b.appendChild(s);
     });
     const extra = S.bag.length - BAG_FREE;
-    if (extra < BAG_PRICES.length) { const s = document.createElement('div'); s.className = 'slot lock'; s.dataset.buy = 1; s.innerHTML = `+1<br>🪙${BAG_PRICES[extra]}`; b.appendChild(s); }
+    if (extra < BAG_PRICES.length) { const s = document.createElement('div'); s.className = 'slot lock'; s.dataset.buy = 1; s.innerHTML = `<span>+1<br><img src="${UI('moneta')}" alt="🪙">${BAG_PRICES[extra]}</span>`; b.appendChild(s); }
   }
   function renderTrash() {
     const w = trashWait(), b = $('trashWait');
@@ -383,8 +475,49 @@
   }
   function renderGoal() {
     const have = goalHave(S);
-    $('goal').innerHTML = S.done ? `<span class="lv">Mondo 1 completato</span><span>Mondo 2 in arrivo</span>` :
-      `<span class="lv">Livello ${S.level}</span><span>Crea:</span>` + goalsOf(S).map((p, k) => `<span class="g${have[k] ? ' ok' : ''}" data-goal="${keyOf(p)}" title="${nameOf(p)}"><img src="${urlOf(p)}" alt="${nameOf(p)}"></span>`).join('');
+    renderBar();
+    if (worldDone()) { $('goal').innerHTML = `<span class="lv">Mondo 1 completato</span><span>Mondo 2 in arrivo · rigioca i livelli dal Giardino</span>`; return; }
+    $('goal').innerHTML = `<span class="lv${S.play < S.level ? ' re' : ''}" data-play="${S.play}">Livello ${S.play}</span><span>Crea:</span>` +
+      goalsOf(S).map((p, k) => `<span class="g${have[k] ? ' ok' : ''}" data-goal="${keyOf(p)}" title="${nameOf(p)}"><img src="${urlOf(p)}" alt="${nameOf(p)}"></span>`).join('');
+  }
+  /* barra inversa: piena a inizio livello, si svuota a ogni mossa; la tacca è dove si perde la terza stella, a vuoto resta ★ */
+  function renderBar() {
+    const b = $('sbar'); b.classList.toggle('off', worldDone()); if (worldDone()) return;
+    const st = starsOf(S.taps, S.t3, S.t2), span = Math.max(1, S.t2);
+    $('sFill').style.width = (Math.max(0, S.t2 - S.taps) / span * 100) + '%';
+    $('sMk').style.left = (Math.max(0, S.t2 - S.t3) / span * 100) + '%';
+    if (b.dataset.stars !== String(st)) { $('sStars').innerHTML = stars3(st); b.dataset.stars = st; }
+    $('sTxt').textContent = `${S.taps} mosse · ` + (st === 3 ? `ancora ${S.t3 - S.taps} per ★★★` : st === 2 ? `ancora ${S.t2 - S.taps} per ★★` : '★ assicurata');
+  }
+  const stars3 = n => `<span class="st3">${[1, 2, 3].map(k => `<img class="${k <= n ? 'on' : ''}" src="${UI(k <= n ? 'stella' : 'stella_vuota')}" alt="${k <= n ? '★' : '☆'}">`).join('')}</span>`;
+  const worldDone = () => S.done && S.play === S.level;
+  /* Giardino: la stradina con le 8 tappe; accanto a ogni tappa finita i suoi 3 oggetti. */
+  function renderGarden(fresh) {
+    const G = ART.garden, tot = Object.values(S.stars).reduce((a, b) => a + b, 0);
+    const pts = G.nodes.map(n => `${n.x},${n.y * 1.5}`).join(' ');
+    let h = `<h2><span>${G.name}</span><span><span class="st3"><img src="${UI('stella')}" alt=""></span> <span id="gTot">${tot}/${LAST_LEVEL * 3}</span></span></h2>`;
+    h += `<div class="gbox" id="gbox" style="aspect-ratio:${G.ratio}">`;
+    h += G.url ? `<img class="bg" src="${G.url}" alt="">` :
+      `<svg viewBox="0 0 100 150" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="#e9dcc0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<polyline points="${pts}" fill="none" stroke="#d6c39c" stroke-width="7" stroke-dasharray="1 3" stroke-linecap="round" opacity=".7"/></svg>`;
+    const objs = [];                                                /* gli oggetti più in basso davanti a quelli più in alto */
+    for (let k = 1; k <= LAST_LEVEL; k++) if (S.stars[k]) [0, 1, 2].forEach(c => objs.push({ k, p: c * 12 + goalOf(k) - 1, s: G.spots[k - 1][c] }));
+    objs.sort((a, b) => a.s.y - b.s.y).forEach(o => { h += `<img class="obj${fresh === o.k ? ' new' : ''}" data-obj="${o.k}-${keyOf(o.p)}" src="${urlOf(o.p)}" alt="${nameOf(o.p)}" style="left:${o.s.x}%;top:${o.s.y}%">`; });
+    G.nodes.forEach((n, i) => {
+      const k = i + 1, open = k <= S.level, st = S.stars[k] || 0;
+      const cls = !open ? 'lock' : (k === S.level && !S.done ? 'cur' : 'done') + (k === S.play && !worldDone() ? ' play' : '');
+      h += `<button class="node ${cls}" data-node="${k}" style="left:${n.x}%;top:${n.y}%"><img class="bt" src="${UI(open ? 'tappa' : 'tappa_grigia')}" alt="">` +
+        (open ? `<span class="n">${k}</span>` : `<img class="lk" src="${UI('lucchetto')}" alt="bloccato">`) + `${st ? stars3(st) : ''}</button>`;
+    });
+    if (G.gate) h += `<button class="node gate ${S.done ? '' : 'lock'}" data-gate="1" style="left:${G.gate.x}%;top:${G.gate.y}%"><img class="bt" src="${UI(S.done ? 'tappa' : 'tappa_grigia')}" alt="">` +
+      (S.done ? '' : `<img class="lk" src="${UI('lucchetto')}" alt="bloccato">`) + `<span class="lbl">Mondo 2</span></button>`;
+    $('garden').innerHTML = h + '</div>';
+  }
+  function showTab(name) {
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.tab === name));
+    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === name));
+    if (name === 'coll') renderColl();
+    if (name === 'garden') renderGarden();
   }
   function renderAll() { renderBoard(); renderTop(); renderBag(); renderTrash(); renderGoal(); }
 
@@ -435,34 +568,63 @@
   function nextParty() {
     const x = partyQ.shift(); if (!x) { partyOn = false; $('party').classList.remove('on'); return; }
     partyOn = true;
+    $('pImg').style.display = x.level ? 'none' : '';
     if (x.level) {
-      $('pImg').src = ART.generator.url;
       $('pName').textContent = x.last ? 'Mondo 1 completato!' : `Livello ${x.level} completato!`;
-      $('pSub').textContent = x.last ? 'Hai creato tutti gli oggetti delle stelle: si sblocca il mondo 2 (in arrivo)' : `Porti con te i 3 oggetti nel livello ${x.level + 1}`;
-      $('pGift').innerHTML = x.goals.map(p => `<img src="${urlOf(p)}" alt="" style="width:30%;display:inline-block">`).join('');
+      $('pSub').textContent = x.last ? 'Hai creato tutti gli oggetti delle stelle: si sblocca il mondo 2 (in arrivo)'
+        : x.first ? `I 3 oggetti vanno nel giardino e te li porti nel livello ${x.level + 1}` : (x.stars > x.best ? 'Nuovo record!' : `Il tuo record resta ${x.best} ★`);
+      $('pGift').innerHTML = `<div class="goals">${x.goals.map(p => `<img src="${urlOf(p)}" alt="">`).join('')}</div>` +
+        `<div class="big3" data-stars="${x.stars}">${stars3(x.stars)}</div><small>${x.taps} mosse · ★★★ entro ${x.t3}, ★★ entro ${x.t2}</small>`;
       $('party').classList.add('on'); x.onClose && (partyClose = x.onClose); return;
     }
     $('pImg').src = urlOf(x.p); $('pName').textContent = nameOf(x.p);
     $('pSub').textContent = `Nuovo! ${CH[chainOf(x.p)].name} · ${gradeOf(x.p)}º di 12`;
-    $('pGift').textContent = x.r.e ? `+${x.r.e} ⚡` : `+${x.r.c} 🪙`;
+    $('pGift').innerHTML = `+${x.r.e || x.r.c} <img class="gic" src="${UI(x.r.e ? 'fulmine' : 'moneta')}" alt="${x.r.e ? '⚡' : '🪙'}">`;
     $('party').classList.add('on'); renderTop();
   }
   let partyClose = null;
   $('party').addEventListener('click', () => { const f = partyClose; partyClose = null; if (f) f(); nextParty(); });
-  /* Obiettivo raggiunto: festa, poi tabellone nuovo portando i 3 oggetti dell'obiettivo. */
+  /* Obiettivo raggiunto: festa con le stelle. Livello nuovo finito: i 3 oggetti vanno nel giardino e nel tabellone del livello dopo.
+     Livello rigiocato: si torna al tabellone del livello a cui sei arrivato. */
   function checkLevel() {
-    if (S.done || !goalHave(S).every(Boolean)) return false;
-    const goals = goalsOf(S), lv = S.level, last = lv >= LAST_LEVEL;
-    partyQ.push({ level: lv, last, goals, onClose: () => levelUp(goals, last) });
+    if (worldDone() || !goalHave(S).every(Boolean)) return false;
+    const k = S.play, goals = goalsOf(S), stars = starsOf(S.taps, S.t3, S.t2), first = k === S.level, last = first && k >= LAST_LEVEL;
+    partyQ.push({ level: k, last, first, goals, stars, best: S.stars[k] || 0, taps: S.taps, t3: S.t3, t2: S.t2, onClose: () => finishLevel(k, goals, stars, first) });
     if (!partyOn) nextParty();
     return true;
   }
-  function levelUp(goals, last) {
-    if (last) { S.done = true; save(); renderAll(); return; }
-    goals.forEach(p => { const k = S.bag.indexOf(p); if (k >= 0) S.bag[k] = EMPTY; });
-    tick(); S.energy = START_E;                                   /* livello nuovo: cariche di nuovo a 50 */
-    buildLevel(S, S.level + 1, goals); save(); renderAll();
-    toast(`Livello ${S.level}: crea l'oggetto ${goalOf(S.level)} di tutte e tre le catene`, 2600);
+  function finishLevel(k, goals, stars, first) {
+    S.stars[k] = Math.max(S.stars[k] || 0, stars);
+    goals.forEach(p => { const onBoard = S.grid.some((x, i) => x === p && S.tile[i] === T_NONE), j = S.bag.indexOf(p); if (!onBoard && j >= 0) S.bag[j] = EMPTY; });
+    if (first && k >= LAST_LEVEL) S.done = true;
+    else if (first) { S.level = k + 1; buildLevel(S, k + 1, goals); }
+    else { tick(); const b = S.boards[S.level]; delete S.boards[S.level]; if (b) putBoard(S, b); else buildLevel(S, S.level, carryFor(S.level)); S.play = S.level; }
+    save(); renderAll(); showTab('garden'); if (first) gardenFx(k);
+  }
+  /* il giardino si ricostruisce: i 3 oggetti compaiono al loro posto, poi la tappa dopo si apre */
+  async function gardenFx(k) {
+    renderGarden(k);
+    const nd = document.querySelector(`[data-node="${k}"]`); if (nd && nd.scrollIntoView) nd.scrollIntoView({ block: 'center' });
+    for (const im of document.querySelectorAll('.gbox .obj.new')) {
+      await sleep(260); im.classList.remove('new'); im.classList.add('pop');
+      const c = center(im); sparks(c.x, c.y, 10, c.w * .8);
+    }
+    const nx = document.querySelector(`[data-node="${k + 1}"]`); if (nx) { await sleep(200); nx.classList.add('pop'); }
+    if (!S.done) toast(`Tocca il livello ${k + 1} per giocare`, 2400);
+  }
+  /* Tocco su una tappa: quella in corso → tabellone; una già finita → la rigiochi (tabellone nuovo, il tuo resta salvato); bloccata → no. */
+  function openLevel(k) {
+    if (busy || partyOn) return false;
+    if (k > S.level) { toast('Livello bloccato: finisci prima quelli prima'); return false; }
+    if (k === S.play && !worldDone()) { showTab('game'); return true; }
+    tick();
+    if (!worldDone() || S.play !== k) S.boards[S.play] = takeBoard(S);
+    const b = S.boards[k]; delete S.boards[k];
+    if (b && !(k === S.level && S.done)) putBoard(S, b);
+    else buildLevel(S, k, carryFor(k));
+    S.play = k; save(); renderAll(); showTab('game');
+    toast(k < S.level || S.done ? `Rigiochi il livello ${k}: crea l'oggetto ${goalOf(k)} di tutte e tre le catene` : `Livello ${k}`, 2400);
+    return true;
   }
 
   /* ---------- azioni ---------- */
@@ -473,7 +635,7 @@
     const i = nearestFree();
     if (i < 0) { shake(gen); toast('Tabellone pieno: fondi, metti nello zaino o butta un oggetto'); return false; }
     if (S.energy >= MAX_E) S.eAt = now();
-    S.energy--; const p = Math.floor(Math.random() * 3) * 12;      /* sempre l'oggetto base, catena a caso */
+    S.energy--; S.taps = (S.taps || 0) + 1; const p = Math.floor(Math.random() * 3) * 12;      /* sempre l'oggetto base, catena a caso */
     S.grid[i] = p; discover(p, true); saveSoon();
     const a = center($('genImg')), b = center(cells[i]);           /* letture prima delle scritture: niente ricalcoli inutili */
     renderCell(i, null, true); fly(p, cells[i].querySelector('img.pc'), a, b);
@@ -509,11 +671,12 @@
     else { S.bag[pl.si] = sw ? pl.q : EMPTY; renderBag(); }
     S.grid[pl.ti] = pl.p; renderCell(pl.ti, 'drop');
     discover(pl.p, true);
-    /* 2) la fusione (una sola: niente combo) */
-    const freedTiles = [];
+    /* 2) la fusione, poi le combo nella stessa casella */
+    const freedTiles = []; let combo = 0;
     for (const sim of pl.sims) {
       for (const st of sim.steps) {
-        await sleep(140);
+        combo++;
+        await sleep(combo === 1 ? 140 : 260);
         const tgt = center(cells[sim.at]);
         await Promise.all(st.from.map(j => new Promise(res => {
           const im = cells[j].querySelector('img.pc'); if (!im) return res();
@@ -527,7 +690,8 @@
         renderCell(sim.at, 'pop'); st.keep.forEach(j => renderCell(j, 'pop')); st.stay.forEach(j => renderCell(j, 'drop'));
         st.glass.forEach(j => { const ti = document.createElement('img'); ti.className = 'tile tile-out'; ti.src = ART.tiles.vetro; cells[j].appendChild(ti); setTimeout(() => ti.remove(), 450); });
         sparks(tgt.x, tgt.y, 10, tgt.w * .9);
-        if (st.make > 1) banner((st.make === 2 ? 'Doppio' : st.make === 3 ? 'Triplo' : `×${st.make}`) + '!');
+        const words = []; if (combo > 1) words.push(`Combo ×${combo}`); if (st.make > 1) words.push(st.make === 2 ? 'Doppio' : st.make === 3 ? 'Triplo' : `×${st.make}`);
+        if (words.length) banner(words.join(' · ') + '!');
         discover(st.p + 1);
       }
       /* tessere coperte accanto alla fusione: diventano trasparenti */
@@ -661,10 +825,12 @@
 
   /* ---------- schede ---------- */
   document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
-    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
-    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === b.dataset.tab));
-    if (b.dataset.tab === 'coll') renderColl();
+    showTab(b.dataset.tab);
   }));
+  $('garden').addEventListener('click', ev => {
+    if (ev.target.closest('[data-gate]')) { toast(S.done ? 'Il mondo 2 è in arrivo' : 'Il mondo 2 si sblocca finendo il livello 8'); return; }
+    const n = ev.target.closest('[data-node]'); if (n) openLevel(+n.dataset.node);
+  });
   let resetArm = 0;
   $('reset').addEventListener('click', () => {
     if (now() - resetArm > 3000) { resetArm = now(); $('reset').textContent = 'Tocca di nuovo per confermare'; setTimeout(() => { $('reset').textContent = 'Ricomincia da capo'; }, 3000); return; }
@@ -689,7 +855,7 @@
       if (a === 'clear') for (let i = 0; i < SIZE; i++) { S.grid[i] = EMPTY; S.tile[i] = T_NONE; }
       if (a === 'erase') { brush = 'erase'; $('devSel').textContent = 'Gomma: tocca una casella'; }
       if (a === 'reset') { localStorage.removeItem(KEY); location.reload(); return; }
-      if (a === 'level') { levelUp(goalsOf(S), S.level >= LAST_LEVEL); return; }
+      if (a === 'level') { if (!worldDone()) finishLevel(S.play, goalsOf(S), starsOf(S.taps, S.t3, S.t2), S.play === S.level); return; }
       save(); renderAll();
     });
     boardEl.addEventListener('click', ev => {
@@ -709,7 +875,8 @@
   if (params.has('debug')) window.__v2 = {
     S: () => S, busy: () => busy, party: () => partyOn,
     logic: { mergeOnto, whyNot, bfs, makeOf, usedOf, nb, plan, codeOf, keyOf },
-    level: { goals: () => goalsOf(S).map(keyOf), have: () => goalHave(S), hidden: lv => hiddenFor(lv), maxHidden, up: () => levelUp(goalsOf(S), S.level >= LAST_LEVEL), check: checkLevel },
+    level: { goals: () => goalsOf(S).map(keyOf), have: () => goalHave(S), hidden: lv => hiddenFor(lv), maxHidden, check: checkLevel, open: openLevel, stars: starsOf, targets: () => targetsFor(S), baseNeed, carry: lv => carryFor(lv).map(keyOf) },
+    tab: showTab,
     cellAt: (x, y) => cellAt(x, y, 6),
     act: { spawn, dropOn: (src, si, tg) => dropOn(src, si, tg), tap: tapCell, toBag, toTrash, trashWait, buySlot, closeParty: () => { partyQ.length = 0; nextParty(); } },
     time: { shift: ms => { shift += ms; renderTop(); }, rate: () => rateOf(S) },
