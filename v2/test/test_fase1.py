@@ -3,7 +3,7 @@
 2) trascinamenti veri (mouse e dito) a caso: l'esito sul tabellone deve essere quello previsto dall'anteprima;
 3) scenari: partita nuova, cesta, spostamento, scambio, presa su tutto il quadrato, fusione solo lasciando SOPRA un uguale
    (accanto si sposta e basta), 3/4/5 uguali, combo, 12º pezzo, tessere, ricarica più corta, cariche ad app chiusa,
-   zaino, cestino un oggetto all'ora, livelli, salvataggio, Collezione, tocco, telefono, gioco di oggi installato.
+   compostiera (niente zaino), livelli, salvataggio, Collezione, tocco, telefono, gioco di oggi installato.
 4) Fase 2: giardino con la stradina, stelle a mosse con la barra inversa, livelli da rigiocare, salvataggio della Fase 1.
 5) Fase 3: mosse dei livelli calcolate, consegne, poteri (Rastrello, Calamita, Trasfigurazione), shop gratis per le prove,
    punteggio, monete e cariche che volano ai contatori, giardino a pagina intera."""
@@ -181,7 +181,7 @@ with sync_playwright() as pw:
           f"tessere accanto all'area libera trasparenti ({s['tile'].count(1)}), le altre coperte ({s['tile'].count(2)})")
     check(all(s['grid'][i] == EMPTY for i in range(SIZE) if s['tile'][i] == 0), 'area libera vuota')
     check(s['energy'] == 100 and pg.locator('#eVal').inner_text() == '100' and pg.evaluate("__v2.time.rate()") == 300, 'si parte con 100 ⚡ e ricarica ogni 5:00')
-    check(s['bag'] == [] and pg.locator('[data-slot]').count() == 0 and '100' in pg.locator('[data-buy]').inner_text(), 'zaino tutto bloccato: primo posto a 100 🪙')
+    check(s['bag'] == [] and pg.locator('[data-slot], [data-buy], #bag [data-ui="zaino"]').count() == 0 and pg.locator('#trash').is_visible(), 'niente zaino: sotto il tabellone solo la compostiera')
 
     # ---------- 3b) cesta: un pezzo a ogni tocco, subito ----------
     pg.locator('#gen').click(); s = S(pg)
@@ -381,33 +381,24 @@ with sync_playwright() as pw:
     pg.locator('#gen').click(); pg.wait_for_timeout(150)
     check(S(pg)['energy'] == 10 and 'pieno' in pg.locator('#toast').inner_text(), 'tabellone pieno: la cesta trema e avvisa, nessuna carica spesa')
 
-    # ---------- 3o) zaino ----------
-    setup(pg, board(A3=[56], B2=[57]), extra='S.coins = 380; S.bag = [];')
-    pg.locator('[data-buy]').click(); s = S(pg)
-    check(len(s['bag']) == 1 and s['coins'] == 280 and '250' in pg.locator('[data-buy]').inner_text(), 'primo posto dello zaino comprato con 100 🪙 (il prossimo costa 250)')
-    mouse_drag(pg, cell_xy(pg, 56), sel_xy(pg, '[data-slot="0"]')); wait_idle(pg); s = S(pg)
-    check(s['bag'][0] == code('A3') and s['grid'][56] == EMPTY, 'pezzo trascinato nello zaino')
-    mouse_drag(pg, sel_xy(pg, '[data-slot="0"]'), cell_xy(pg, 20)); wait_idle(pg); s = S(pg)
-    check(s['bag'][0] == EMPTY and s['grid'][20] == code('A3'), 'ripreso dallo zaino trascinandolo sul tabellone')
-    pg.locator('[data-buy]').click(); s = S(pg)
-    check(len(s['bag']) == 2 and s['coins'] == 30, 'secondo posto a 250 🪙')
-    pg.evaluate("__v2.set(S => { S.coins = 500; })"); pg.locator('[data-buy]').click(); s = S(pg)
-    check(len(s['bag']) == 3 and s['coins'] == 0 and pg.locator('[data-buy]').count() == 0, 'terzo e ultimo posto a 500 🪙')
-
-    # ---------- 3p) cestino: un oggetto all'ora, non si recupera ----------
-    pg.evaluate("__v2.set(S => { S.trashAt = 0; })"); c0 = S(pg)['coins']
-    mouse_drag(pg, cell_xy(pg, 57), sel_xy(pg, '#trash')); wait_idle(pg); s = S(pg)
-    check(s['grid'][57] == EMPTY and s['coins'] == c0 + 1, 'oggetto nel cestino: sparisce e dà 1 🪙 (era un 2º gradino)')
-    check(pg.locator('#undoTrash').count() == 0 and 'Riprendi' not in pg.content(), 'nessun "Riprendi": l\'oggetto buttato non si recupera')
-    badge = pg.locator('#trashWait').inner_text()
-    mouse_drag(pg, cell_xy(pg, 20), sel_xy(pg, '#trash')); wait_idle(pg); s = S(pg)
-    check(s['grid'][20] == code('A3') and 'si riapre' in pg.locator('#toast').inner_text() and badge in ('60′', '59′'), f'secondo oggetto entro un\'ora: rifiutato, il cestino mostra l\'attesa ({badge})')
-    pg.evaluate("__v2.time.shift(60 * 60000 + 1000)"); pg.wait_for_timeout(1100)
-    check(pg.locator('#trashWait').inner_text() == '' and pg.evaluate("__v2.act.trashWait()") == 0, 'dopo un\'ora il cestino si riapre')
+    # ---------- 3o) compostiera: sempre aperta, rende metà delle cariche (massimo 20, gli oggetti base niente) ----------
+    setup(pg, board(A3=[56], A1=[58], A9=[57]), extra='S.energy = 50;')
+    a = cell_xy(pg, 56); b = sel_xy(pg, '#trash')
+    pg.mouse.move(*a); pg.mouse.down()
+    for k in range(1, 9): pg.mouse.move(a[0] + (b[0] - a[0]) * k / 8, a[1] + (b[1] - a[1]) * k / 8)
+    badge = pg.locator('#compostN').inner_text(); aim = pg.evaluate("document.getElementById('trash').classList.contains('aim')")
+    pg.mouse.up(); wait_idle(pg); t_ = pg.locator('#toast').inner_text(); pg.wait_for_timeout(1500); s = S(pg)
+    check(badge == '+3 ⚡' and aim and s['grid'][56] == EMPTY and s['energy'] == 53 and pg.locator('#eVal').inner_text() == '53' and '+3' in t_ and pg.locator('#compostN').inner_text() == '',
+          f'Piantina (3º) nella compostiera: mentre la porti segna "+3 ⚡", poi sparisce e le 3 cariche volano alla cesta ({badge}, {s["energy"]}, {t_})')
+    mouse_drag(pg, cell_xy(pg, 58), sel_xy(pg, '#trash')); wait_idle(pg); s = S(pg)
+    check(s['grid'][58] == EMPTY and s['energy'] == 53 and 'non rendono' in pg.locator('#toast').inner_text(), 'un oggetto base si butta subito (niente attesa) ma non rende cariche')
+    mouse_drag(pg, cell_xy(pg, 57), sel_xy(pg, '#trash')); wait_idle(pg); pg.wait_for_timeout(1500); s = S(pg)
+    check(s['grid'][57] == EMPTY and s['energy'] == 73, f'un pezzo grande rende al massimo 20 cariche ({s["energy"]} = 53 + 20)')
+    check(pg.evaluate("[1, 2, 3, 4, 5, 6, 12].map(g => __v2.act.compostOf(g - 1))") == [0, 1, 3, 7, 19, 20, 20] and 'Riprendi' not in pg.content(), 'resa per gradino: 0, 1, 3, 7, 19, poi 20; niente "Riprendi"')
 
     # ---------- 3t) obiettivo raggiunto: stelle, giardino, tabellone nuovo con i 3 oggetti ----------
     g = board(A5=[0], B5=[1], C4=[40, 41, 63])
-    setup(pg, g, extra='S.level = 1; S.play = 1; S.stars = {}; S.boards = {}; S.scores = {}; S.score = 300; S.taps = 5; S.t3 = 130; S.t2 = 170; S.bag = [-1, 26]; S.found = {A5: 1, B5: 1};')
+    setup(pg, g, extra='S.level = 1; S.play = 1; S.stars = {}; S.boards = {}; S.scores = {}; S.score = 300; S.taps = 5; S.t3 = 130; S.t2 = 170; S.found = {A5: 1, B5: 1};')
     en = S(pg)['energy']
     mouse_drag(pg, cell_xy(pg, 63), cell_xy(pg, 41))
     texts = []; pstars = None
@@ -456,7 +447,6 @@ with sync_playwright() as pw:
     check(carried == ['A5', 'B5', 'C5'], f'tabellone nuovo con i 3 oggetti del livello prima ({carried})')
     check(len(hid) == 51 and max(x % 12 + 1 for x in hid) <= 5 and 230 <= s['tune'] <= 420, f"livello 2: coperto all'80%, sotto oggetti fino al 5º, tarato su {s['tune']} mosse (obiettivo 375, al massimo ~270 coi 3 oggetti portati)")
     check(s['unlocked'] == 0 and pg.evaluate("__v2.time.rate()") == 300, 'livello nuovo: la ricarica riparte da 5:00')
-    check(s['bag'] == [-1, 26], 'lo zaino resta')
     check(s['energy'] == en + 5, f"le cariche restano quelle che hai (più i 5 ⚡ del C5 nuovo: {s['energy']} = {en} + 5)")
     check(s['taps'] == 0 and 0 < s['t3'] < s['t2'], f"livello nuovo: barra delle stelle di nuovo piena (★★★ entro {s['t3']}, ★★ entro {s['t2']})")
 
@@ -543,7 +533,7 @@ with sync_playwright() as pw:
 
     # ---------- consegne ----------
     pg.evaluate("__v2.tab('game')")
-    setup(pg, board(A2=[40], B2=[41]), extra="S.bag = [25, -1]; S.taps = 100; S.hintOrder = 0; S.orders = [{items: [1], r: {c: 10}}, {items: [13, 25], r: {e: 3}}];")
+    setup(pg, board(A2=[40], B2=[41], C2=[42]), extra="S.taps = 100; S.hintOrder = 0; S.orders = [{items: [1], r: {c: 10}}, {items: [13, 25], r: {e: 3}}];")
     c0, e0 = S(pg)['coins'], S(pg)['energy']
     ready = pg.locator('.ord.ready').count(); go_ = pg.locator('.ord.ready .go').count(); hint_ = pg.locator('#toast').inner_text()
     pg.locator('[data-ord="0"]').click(force=True); pg.wait_for_timeout(100); s = S(pg)
@@ -552,8 +542,8 @@ with sync_playwright() as pw:
     pg.wait_for_timeout(1500)
     check(flying >= 3 and lag == str(c0) and pg.locator('#cNum').inner_text() == str(c0 + 10), f'le monete volano dal bigliettino al contatore, che sale quando arrivano ({flying} monete, {lag} → {pg.locator("#cNum").inner_text()})')
     pg.locator('[data-ord="1"]').click(force=True); pg.wait_for_timeout(100); s = S(pg)
-    ok2 = s['energy'] == e0 + 3 and s['grid'][41] == EMPTY and s['bag'][0] == EMPTY
-    check(ready == 2 and go_ == 2 and 'Consegna pronta' in hint_ and ok1 and ok2, f'consegne: quando hai gli oggetti (tabellone o zaino) il bigliettino salta con "Consegna!" (la prima volta un messaggio lo spiega); toccandolo li consegni e ricevi il premio ({ready}, {ok1}, {ok2})')
+    ok2 = s['energy'] == e0 + 3 and s['grid'][41] == EMPTY and s['grid'][42] == EMPTY
+    check(ready == 2 and go_ == 2 and 'Consegna pronta' in hint_ and ok1 and ok2, f'consegne: quando hai gli oggetti sul tabellone il bigliettino salta con "Consegna!" (la prima volta un messaggio lo spiega); toccandolo li consegni e ricevi il premio ({ready}, {ok1}, {ok2})')
     check(s['taps'] == 100 - 3 - 5, f"le mosse spese per le consegne si tolgono dal contatore delle stelle (100 − 3 − 5 = {s['taps']})")
     cd_ = pg.locator('[data-ord="0"] .cd').inner_text()
     pg.locator('[data-ord="0"]').click(force=True); pg.wait_for_timeout(100)
@@ -626,14 +616,14 @@ with sync_playwright() as pw:
     # ---------- shop (gratis per le prove) ----------
     pg.evaluate("__v2.tab('shop')"); pg.wait_for_timeout(100)
     s = S(pg); e0, c0, r0, tp0 = s['energy'], s['coins'], s['powers']['rake'], s['taps']
-    setup(pg, extra='S.trashAt = Date.now(); S.energy = 150;')
+    setup(pg, extra='S.energy = 150;')
     pg.evaluate("__v2.tab('shop')"); e0 = 150
     free_txt = pg.locator('#shop .free').inner_text()
-    pg.locator('[data-buy-item="e20"]').click(); pg.locator('[data-buy-power="rake"]').click(); pg.locator('[data-buy-item="baseB"]').click(); pg.locator('[data-buy-item="trash"]').click()
+    pg.locator('[data-buy-item="e20"]').click(); pg.locator('[data-buy-power="rake"]').click(); pg.locator('[data-buy-item="baseB"]').click()
     pg.wait_for_timeout(200); s = S(pg)
     b1 = sum(1 for x in s['grid'] if x == code('B1'))
-    check('gratis' in free_txt and s['energy'] == 170 and s['coins'] == c0 and s['powers']['rake'] == r0 + 1 and b1 == 5 and s['taps'] == tp0 + 5 and s['trashAt'] == 0,
-          f'shop gratis: +20 cariche, +1 Rastrello, 5 argille (contano 5 mosse), bidone riaperto, monete non toccate')
+    check('gratis' in free_txt and s['energy'] == 170 and s['coins'] == c0 and s['powers']['rake'] == r0 + 1 and b1 == 5 and s['taps'] == tp0 + 5 and pg.locator('[data-buy-item="trash"]').count() == 0,
+          f'shop gratis: +20 cariche, +1 Rastrello, 5 argille (contano 5 mosse), monete non toccate; niente più "riapri il bidone"')
     check(pg.locator('#shop .btn[disabled]').count() == 3 and '0,99' in pg.locator('#shop').inner_text(), 'gemme con soldi veri: si vedono ma arrivano con gli store')
     pg.wait_for_timeout(1600); e1 = S(pg)['energy']; pg.locator('[data-buy-item="e100"]').click(); pg.wait_for_timeout(120)
     fl = pg.locator('[data-fx="guadagno-energy"]').count(); shown_ = pg.locator('#shop [data-cnt="energy"] b').inner_text(); pg.wait_for_timeout(1600)
@@ -659,6 +649,11 @@ with sync_playwright() as pw:
     # ---------- 3q) salvataggio ----------
     before = S(pg); pg.reload(); pg.wait_for_load_state('networkidle'); after = S(pg)
     check(all(before[k] == after[k] for k in ('grid', 'tile', 'bag', 'coins', 'unlocked', 'found', 'level', 'play', 'stars', 'taps', 't3', 't2', 'orders', 'powers', 'score', 'scores', 'trashAt')), 'dopo aver ricaricato la pagina tutto è come prima')
+
+    pg.evaluate("__v2.set(S => { S.bag = [25, -1, 26]; S.grid.fill(-1); S.tile.fill(0); })")
+    pg.evaluate("localStorage.setItem(__v2.K.KEY, JSON.stringify(__v2.S()))"); pg.reload(); pg.wait_for_load_state('networkidle'); s = S(pg)
+    check(s['bag'] == [] and s['grid'].count(25) == 1 and s['grid'].count(26) == 1, 'salvataggio con lo zaino pieno: lo zaino sparisce e i suoi pezzi vanno sul tabellone')
+    pg.evaluate("__v2.set(S => { S.grid[20] = 2; S.tile[20] = 0; })")
 
     # ---------- 3r-s) tocco e Collezione ----------
     pg.locator('[data-cell="20"]').click(); pg.wait_for_timeout(100)
