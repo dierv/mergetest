@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261129-1604">
+<meta name="app-version" content="20261129-1627">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -288,7 +288,7 @@
   <div class="pal" id="pal"></div><div id="devSel">Tocca un pezzo qui sopra, poi una casella.</div>
   <button data-dev="level">Finisci zona</button><button data-dev="reset">Resetta tutto</button>
 </div>
-<script src="art/mondo1.js?v=20261129-1604"></script>
+<script src="art/mondo1.js?v=20261129-1627"></script>
 <script>
 (function () {
   'use strict';
@@ -439,7 +439,7 @@
   /* Tabellone: coperte le 51 caselle più lontane dalla cesta (tranne la compostiera), divise in coppie di caselle vicine
      della stessa riga, date a turno alle tre catene; le coppie più lontane per prime. */
   const distGen = i => Math.hypot(Math.floor(i / N) - GEN_AT.r, (i % N) - GEN_AT.c);
-  function layoutFor() {
+  function layoutCells() {                                          /* le caselle del cespuglio, a coppie, dalla più lontana dalla cesta */
     const covered = [...Array(SIZE).keys()].filter(i => i !== BIN).sort((a, b) => distGen(b) - distGen(a) || a - b).slice(0, COVER).sort((a, b) => a - b);
     const set = new Set(covered), slots = [];
     for (let r = 0; r < N; r++) {                                   /* in ogni riga: tratti di caselle coperte vicine, divisi a coppie */
@@ -451,9 +451,32 @@
         run = [];
       }
     }
-    slots.sort((a, b) => distGen(b[0]) - distGen(a[0]));          /* i più lontani per primi */
-    const chains = []; while (chains.length < slots.length) chains.push(...[0, 1, 2].sort(() => Math.random() - .5));
+    return slots.sort((a, b) => distGen(b[0]) - distGen(a[0]));   /* i più lontani per primi */
+  }
+  function layoutFor() {
+    const slots = layoutCells(), chains = []; while (chains.length < slots.length) chains.push(...[0, 1, 2].sort(() => Math.random() - .5));
     return slots.map((cells, k) => ({ cells, chain: chains[k] }));
+  }
+  /* Cespuglio sparito (29/11 sera, l'utente: "hai piallato anche il tabellone!"): le caselle del cespuglio ancora da aprire
+     (tessere iniziali − caselle liberate) non c'erano più, vuote e senza cespuglio. Una volta sola si rimette il cespuglio sulle caselle
+     vuote, riga per riga dall'alto, a coppie, con i pezzi nascosti di un tabellone nuovo; i pezzi del giocatore restano dove sono. */
+  function repairWorld(st) {
+    let fixed = 0;
+    for (let i = 0; i < SIZE; i++) { const p = st.grid[i]; if (p !== EMPTY && !(Number.isInteger(p) && p >= 0 && p < 36)) { st.grid[i] = EMPTY; fixed++; } }
+    if (st.done) return fixed;
+    const rock = st.tile.filter(isRock).length;
+    let missing = (st.tiles0 || COVER) - (st.unlocked || 0) - rock;
+    const ref = {}; buildWorld(ref);                                   /* solo per prendere la scala dei pezzi nascosti */
+    const rowOf = i => Math.floor(i / N);                             /* dalla riga più in alto (lontana dalla cesta) in giù */
+    layoutCells().sort((a, b) => rowOf(a[0]) - rowOf(b[0]) || distGen(b[0]) - distGen(a[0])).forEach(cells => {
+      if (cells.every(i => isRock(st.tile[i]) && st.grid[i] === EMPTY)) { cells.forEach(i => { st.grid[i] = ref.grid[i]; }); fixed++; return; }   /* cespuglio senza pezzi sotto */
+      if (missing > 0 && cells.every(i => st.tile[i] === T_NONE && st.grid[i] === EMPTY)) {
+        cells.forEach(i => { st.tile[i] = T_COVER; st.grid[i] = ref.grid[i]; }); missing -= cells.length; fixed++;
+      }
+    });
+    st.tiles0 = st.tiles0 || COVER;
+    if (fixed) { frontier(st.tile); st.tile[BIN] = T_BIN; }
+    return fixed;
   }
   /* Tabellone unico del mondo (29/11 sera: "tabellone unico che continua sempre, dura per tutto il mondo… il cespuglione si libera
      pian piano, le ultime caselle conterranno oggetti di livello alto"). Sotto il cespuglio coppie di pezzi uguali (in caselle vicine),
@@ -515,7 +538,7 @@
   }
   function newGame() {
     const t = now();
-    const st = { v: 5, zfix: 1, world: 1, zone: 1, tasks: {}, gifts: [], done: false, score: 0, powers: { shears: 0, transform: 0, magnet: 0 }, gems: 0, grid: [], tile: [],
+    const st = { v: 5, zfix: 1, wfix: 1, world: 1, zone: 1, tasks: {}, gifts: [], done: false, score: 0, powers: { shears: 0, transform: 0, magnet: 0 }, gems: 0, grid: [], tile: [],
       energy: START_E, eAt: t, coins: 0, unlocked: 0, found: {}, bag: [], created: t, updated: t };
     buildWorld(st);
     return st;
@@ -541,7 +564,7 @@
       const s = JSON.parse(localStorage.getItem(KEY));
       if (s && (s.v === 3 || s.v === 4) && s.grid && s.grid.length === SIZE) {   /* livelli → zone (29/11 sera): si riparte dalla zona 1, l'ingresso (richiesta dell'utente) */
         const pw = s.powers || {};
-        const n = { v: 5, zfix: 1, world: 1, zone: 1, tasks: {}, done: false, score: Object.values(s.scores || {}).reduce((a, b) => a + b, 0),
+        const n = { v: 5, zfix: 1, wfix: 1, world: 1, zone: 1, tasks: {}, done: false, score: Object.values(s.scores || {}).reduce((a, b) => a + b, 0),
           powers: { shears: pw.shears || 0, transform: (pw.transform || 0) + (pw.joker || 0), magnet: pw.magnet || 0 }, gems: s.gems || 0, grid: [], tile: [],
           energy: s.energy, eAt: s.eAt, coins: s.coins || 0, unlocked: 0, found: s.found || {}, bag: [], created: s.created || now(), updated: s.updated || now() };
         buildWorld(n); return n;
@@ -552,6 +575,7 @@
         /* le prime versioni a zone (29/11, 15:44 e 15:54 UTC) davano per fatte le zone dei livelli già passati: una volta sola si azzerano
            i compiti e si riparte dall'ingresso (monete, cariche, poteri, collezione, punti e tabellone restano) */
         if (!s.zfix) { s.tasks = {}; s.zone = 1; s.done = false; s.gifts = []; s.zfix = 1; }
+        if (!s.wfix) { repairWorld(s); s.wfix = 1; }
         if (s.tile[BIN] !== T_BIN) { const p = s.grid[BIN]; s.grid[BIN] = EMPTY; s.tile[BIN] = T_BIN; if (p !== EMPTY) { const i = nearestFreeIn(s); if (i >= 0) s.grid[i] = p; } }
         return s;
       }
@@ -560,8 +584,12 @@
   }
   let saveT = 0;
   let wiping = false;                                              /* "Ricomincia da capo": niente più salvataggi, nemmeno all'uscita */
+  let stale = false;                                               /* il gioco ha salvato da un'altra scheda: questa non salva più e si ricarica */
+  const refresh = () => { if (stale && !document.hidden && document.hasFocus()) location.reload(); };   /* con due finestre affiancate: solo quella che si usa */
+  addEventListener('storage', e => { if (e.key !== KEY || wiping) return; stale = true; refresh(); });
+  addEventListener('focus', refresh);
   function wipe() { wiping = true; clearTimeout(saveT); saveT = 0; try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); }
-  function save() { if (wiping) return; clearTimeout(saveT); saveT = 0; S.updated = now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function save() { if (wiping || stale) return; clearTimeout(saveT); saveT = 0; S.updated = now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function saveSoon() { if (!saveT) saveT = setTimeout(save, 400); }      /* tocchi rapidi: un salvataggio ogni 0,4 s */
 
   /* cariche: crescono anche ad app chiusa, calcolate dall'ora salvata */
@@ -569,7 +597,7 @@
     const r = rateOf(S) * 1000;
     if (S.energy >= MAX_E) { S.eAt = now(); return; }
     const k = Math.floor((now() - S.eAt) / r);
-    if (k > 0) { S.energy = Math.min(MAX_E, S.energy + k); S.eAt += k * r; if (S.energy >= MAX_E) S.eAt = now(); save(); }
+    if (k > 0) { S.energy = Math.min(MAX_E, S.energy + k); S.eAt += k * r; if (S.energy >= MAX_E) S.eAt = now(); if (!document.hidden) save(); }   /* in secondo piano non salva: le cariche si ricalcolano dall'ora */
   }
   const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
@@ -612,7 +640,7 @@
     if (shadow) { x.globalCompositeOperation = 'source-in'; x.fillStyle = 'rgba(0,30,0,.35)'; x.fillRect(0, 0, cv.width, cv.height); }
     return (clumpCache[key] = cv);
   }
-  function scheduleCrust() { if (!crustT) crustT = requestAnimationFrame(() => { crustT = 0; renderCrust(); }); }
+  function scheduleCrust() { if (!crustT) crustT = requestAnimationFrame(() => { crustT = 0; try { renderCrust(); } catch (e) { crustSig = ''; } }); }
   const hsh = (a, b) => { let h = Math.imul(a + 1, 374761393) ^ Math.imul(b + 7, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   function crustPaths(tileAt, amp) {
     const rock = (r, c) => r < 0 || c < 0 || r >= N || c >= N || isRock(tileAt(r * N + c));
@@ -932,6 +960,7 @@
     if (name === 'coll') renderColl();
     if (name === 'garden') { document.documentElement.style.setProperty('--tabsH', document.querySelector('.tabs').offsetHeight + 'px'); renderGarden(fresh && fresh.key, fresh && fresh.focus || { z: S.done ? ZONES : S.zone }); }
     if (name === 'shop') renderShop();
+    if (name === 'game') { crustSig = ''; scheduleCrust(); }
     if (name !== 'game' && pmode) { pmode = null; renderPowers(); }
   }
   function renderAll() { renderBoard(); renderTop(); renderGoal(); renderPowers(); }
@@ -1428,10 +1457,11 @@
   }
 
   /* ---------- avvio ---------- */
-  S = load() || newGame(); save(); renderAll();
+  const raw0 = (() => { try { return localStorage.getItem(KEY); } catch (e) { return null; } })();
+  S = load() || newGame(); if (JSON.stringify(S) !== raw0) save(); renderAll();   /* salva solo se è cambiato qualcosa: niente rimbalzi tra due schede */
   showTab('garden');                                               /* il giardino è la schermata di partenza, con il tasto Gioca */
   setInterval(() => { renderTop(); }, 1000);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else renderTop(); });
+  document.addEventListener('visibilitychange', () => { if (stale) { refresh(); return; } if (document.hidden) save(); else renderTop(); });
   window.addEventListener('pagehide', () => save());
 
   /* ---------- aggancio per i test automatici (?debug=1) ---------- */

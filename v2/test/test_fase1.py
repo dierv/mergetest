@@ -650,6 +650,36 @@ with sync_playwright() as pw:
     pg.evaluate("""() => { const s = JSON.parse(localStorage.getItem('semeV2.save')); s.tasks = {'1-0': Date.now()}; localStorage.setItem('semeV2.save', JSON.stringify(s)); Storage.prototype.setItem = () => {}; }""")
     reload_game(pg); s = S(pg)
     check(sorted(s['tasks']) == ['1-0'], 'dopo, i compiti fatti restano')
+    # cespuglio sparito (29/11 sera, "hai piallato anche il tabellone"): si rimette sulle caselle vuote più lontane, una volta sola
+    pg.evaluate("""() => { const s = JSON.parse(localStorage.getItem('semeV2.save')); delete s.wfix;
+      s.tile = s.tile.map((t, i) => i === 63 ? 3 : 0); s.grid = s.grid.map((g, i) => i < 24 || i === 63 ? -1 : (i % 3 ? 0 : 13)); s.unlocked = 27; s.tiles0 = 51; s.done = false;
+      localStorage.setItem('semeV2.save', JSON.stringify(s)); Storage.prototype.setItem = () => {}; }""")
+    reload_game(pg); s = S(pg)
+    top = [s['tile'][i] for i in range(24)]; pairs = all(s['grid'][2 * k] == s['grid'][2 * k + 1] and 0 <= s['grid'][2 * k] < 36 for k in range(12))
+    rest = all(s['tile'][i] == 0 and s['grid'][i] == (0 if i % 3 else 13) for i in range(24, 63))
+    grades = sorted({s['grid'][i] % 12 + 1 for i in range(24)})
+    check(top[:16] == [2] * 16 and top[16:] == [1] * 8 and pairs and rest and s['unlocked'] == 27 and s['wfix'] == 1 and min(grades) >= 4,
+          f"cespuglio sparito: torna sulle 24 caselle vuote più lontane (prime 2 righe fitte, la terza rada), a coppie con pezzi alti {grades}; i pezzi del giocatore restano")
+    pg.evaluate("__v2.tab('game')"); pg.wait_for_timeout(300)
+    rk = pg.evaluate("+document.getElementById('crust').dataset.rock")
+    check(rk == 24, f'e si vede sul tabellone ({rk} caselle di cespuglio disegnate)')
+    pg.evaluate("""() => { const s = JSON.parse(localStorage.getItem('semeV2.save')); s.tile[0] = 0; s.grid[0] = -1; localStorage.setItem('semeV2.save', JSON.stringify(s)); Storage.prototype.setItem = () => {}; }""")
+    reload_game(pg); s = S(pg)
+    check(s['tile'][0] == 0 and s['grid'][0] == -1, 'il cespuglio si rimette una volta sola (dopo, le caselle restano come sono)')
+    d0 = pg.evaluate("+document.getElementById('crust').dataset.draws"); pg.evaluate("__v2.tab('garden')"); pg.evaluate("__v2.tab('game')"); pg.wait_for_timeout(200)
+    d1 = pg.evaluate("+document.getElementById('crust').dataset.draws")
+    check(d1 > d0, f'il cespuglio si ridisegna ogni volta che si apre il tabellone ({d0} → {d1})')
+    # due schede aperte: quella rimasta indietro non sovrascrive e si ricarica
+    p2 = ctx.new_page(); p2.goto(URL); p2.wait_for_timeout(1200)
+    pg.evaluate("window.__vecchia = 1")
+    p2.bring_to_front(); p2.evaluate("__v2.set(S => { S.coins = 4321; })"); p2.wait_for_timeout(500)
+    pg.evaluate("window.dispatchEvent(new Event('pagehide'))"); old_ok = json.loads(pg.evaluate("localStorage.getItem('semeV2.save')"))['coins'] == 4321
+    pg.bring_to_front()
+    try: pg.wait_for_function("window.__vecchia === undefined && !!window.__v2", timeout=5000); rl = True
+    except Exception: rl = False
+    pg.wait_for_timeout(500)
+    check(old_ok and rl and S(pg)['coins'] == 4321, f"due schede del gioco: quella rimasta indietro non sovrascrive e, tornando davanti, si ricarica con i dati nuovi ({S(pg)['coins']})")
+    p2.close(); pg.wait_for_timeout(300)
     pg.evaluate("__v2.tab('info')"); pg.wait_for_timeout(100)
     pg.locator('#reset').click(); pg.locator('#reset').click(); pg.wait_for_load_state('load'); pg.wait_for_timeout(600); s = S(pg)
     check(s['zone'] == 1 and s['tasks'] == {} and s['coins'] == 0 and s['energy'] == 100, f"\"Ricomincia da capo\": partita nuova davvero (il salvataggio all'uscita non la riscrive) ({s['coins']}, {s['energy']})")
