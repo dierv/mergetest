@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261129-1627">
+<meta name="app-version" content="20261129-1649">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -195,6 +195,8 @@
   .scene .need.ready { box-shadow: 0 0 0 3px #3fae45, 0 2px 8px rgba(0,0,0,.35); animation: needGo 1.1s ease-in-out infinite; }
   .scene .need.ready img { opacity: 1; }
   @keyframes needGo { 50% { transform: translate(-50%, -112%) scale(1.12); } }
+  .puff { position: fixed; z-index: 70; pointer-events: none; border-radius: 50%; opacity: 0;
+    background: radial-gradient(circle, rgba(255,255,255,.98) 0, rgba(255,253,240,.9) 38%, rgba(255,255,255,.55) 56%, rgba(255,255,255,0) 72%); }
   .scene .hit { position: absolute; z-index: 1; border: 0; padding: 0; background: none; border-radius: 50%; transform: translate(-50%, -50%); cursor: pointer; }
   /* iPhone con iOS vecchio (senza aspect-ratio): l'altezza la dà un riempitivo */
   @supports not (aspect-ratio: 1 / 1) { .scene::before, .fog::before { content: ''; display: block; padding-top: var(--ar); } .fog { --ar: 62.5%; } }
@@ -288,7 +290,7 @@
   <div class="pal" id="pal"></div><div id="devSel">Tocca un pezzo qui sopra, poi una casella.</div>
   <button data-dev="level">Finisci zona</button><button data-dev="reset">Resetta tutto</button>
 </div>
-<script src="art/mondo1.js?v=20261129-1627"></script>
+<script src="art/mondo1.js?v=20261129-1649"></script>
 <script>
 (function () {
   'use strict';
@@ -891,11 +893,13 @@
      e, nella nebbia, quella dopo. Nei disegni: "prima" sotto, "dopo" sopra, scoperto con una maschera morbida dove il compito è fatto
      (tutto a zona finita). Per le zone senza disegno, un prato con le aiuole e gli oggetti. In fondo i 3 compiti e il tasto Gioca. */
   const pc = (v, t) => (v / t * 100).toFixed(2) + '%';
-  const spotMask = (sc, cs) => cs.map(c => { const [x, y, rx, ry] = sc.spots[c]; return `radial-gradient(ellipse ${pc(rx, sc.w)} ${pc(ry, sc.h)} at ${pc(x, sc.w)} ${pc(y, sc.h)}, #000 55%, transparent 100%)`; }).join(', ');
+  const spotMask = (sc, cs) => cs.map(c => sc.masks ? `url(${sc.masks[c]})` : (([x, y, rx, ry]) => `radial-gradient(ellipse ${pc(rx, sc.w)} ${pc(ry, sc.h)} at ${pc(x, sc.w)} ${pc(y, sc.h)}, #000 55%, transparent 100%)`)(sc.spots[c])).join(', ');
+  const maskPre = {};                                               /* maschere già chieste: pronte quando serve l'animazione */
+  const preMasks = sc => (sc.masks || []).forEach(u => { if (!maskPre[u]) { maskPre[u] = new Image(); maskPre[u].src = u; } });
   const maskStyle = m => `-webkit-mask-image:${m};mask-image:${m}`;
   const PH = { spots: [[25, 72], [75, 72], [50, 50]] };         /* punti delle aiuole nelle zone senza disegno (in %) */
   function sceneHtml(z, fresh) {
-    const sc = sceneOf(z), cur = !S.done && z === S.zone, zd = zoneDone(z) && !(fresh && fresh.startsWith(z + '-'));
+    const sc = sceneOf(z), cur = !S.done && z === S.zone, zd = zoneDone(z) && !(fresh && fresh.startsWith(z + '-')); if (sc) preMasks(sc);
     const done = [0, 1, 2].filter(c => taskDone(z, c) && fresh !== taskKey(z, c)), todo = [0, 1, 2].filter(c => !taskDone(z, c));
     const need = c => { const p = taskPiece(z, c), xy = sc ? [pc(sc.need[c][0], sc.w), pc(sc.need[c][1], sc.h)] : PH.spots[c].map(v => (v - 9) + '%');
       if (!sc) xy[0] = PH.spots[c][0] + '%';
@@ -934,6 +938,26 @@
     const gs = $('gscroll');
     if (focus) focusGarden(focus);
     else if (fromBottom !== null) gs.scrollTop = gs.scrollHeight - fromBottom;
+  }
+  /* Nuvoletta sopra l'oggetto mentre cambia (29/11 sera): copre il passaggio dal vecchio al nuovo, che dura poco, così non si vedono
+     i due sovrapposti. Nuvole bianche sparse nel riquadro della maschera (lungo il centro, se è stretto e lungo come la stradina). */
+  function puff(scEl, sc, c) {
+    const r = scEl.getBoundingClientRect(), kx = r.width / (sc ? sc.w : 100), ky = r.height / (sc ? sc.h : 100);
+    const b = sc && sc.boxes ? sc.boxes[c] : sc ? (([x, y, rx, ry]) => [x - rx * .7, y - ry * .7, x + rx * .7, y + ry * .7])(sc.spots[c]) : [PH.spots[c][0] - 14, PH.spots[c][1] - 14, PH.spots[c][0] + 14, PH.spots[c][1] + 14];
+    const L = r.left + b[0] * kx, T = r.top + b[1] * ky, Wd = (b[2] - b[0]) * kx, Ht = (b[3] - b[1]) * ky;
+    const d = Math.max(56, Math.min(160, Math.min(Wd, Ht) * .8)), step = d * .55;            /* nuvole a griglia sfalsata: tutto il riquadro coperto */
+    const cols = Math.max(1, Math.round(Wd / step)), rows = Math.max(1, Math.round(Ht / step)), pts = [];
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      const x = L + Wd * (i + .5 + (j % 2 ? .25 : -.25) * (cols > 1 ? 1 : 0)) / cols + (Math.random() - .5) * step * .4, y = T + Ht * (j + .5) / rows + (Math.random() - .5) * step * .4;
+      if (y > -d && y < innerHeight + d) pts.push([x, y]);
+    }
+    pts.slice(0, 36).forEach(([x, y]) => {
+      const f = document.createElement('div'), sz = d * (.85 + Math.random() * .35); f.className = 'puff'; f.dataset.fx = 'nuvola';
+      Object.assign(f.style, { left: x + 'px', top: y + 'px', width: sz + 'px', height: sz + 'px' }); document.body.appendChild(f);
+      f.animate([{ opacity: 0, transform: 'translate(-50%,-50%) scale(.35)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1)', offset: .33 },
+        { opacity: .97, transform: 'translate(-50%,-50%) scale(1.08)', offset: .62 }, { opacity: 0, transform: 'translate(-50%,-50%) scale(1.3)' }],
+        { duration: 950, delay: Math.random() * 50, easing: 'ease-out', fill: 'both' }).onfinish = () => f.remove();
+    });
   }
   /* porta in vista la zona (o il punto di un compito) a metà dello spazio tra intestazione e pannello */
   function focusGarden(f, smooth) {
@@ -1062,12 +1086,13 @@
       await sleep(gardenOn ? 500 : 250);
       const r = scEl.getBoundingClientRect(), sc = sceneOf(z), fx = sc ? sc.spots[c][0] / sc.w : PH.spots[c][0] / 100, fy = sc ? sc.spots[c][1] / sc.h : PH.spots[c][1] / 100;
       const at = { x: r.left + fx * r.width, y: r.top + fy * r.height, w: r.width * .3 };
+      if (sc) puff(scEl, sc, c);
       if (nw) nw.animate(sc ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translate(-50%,-50%) scale(.4)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1.15)', offset: .6 }, { opacity: 1, transform: 'translate(-50%,-50%)' }],
-        { duration: sc ? 1100 : 520, easing: 'ease-out', fill: 'forwards' });
+        { duration: sc ? 180 : 520, delay: sc ? 340 : 0, easing: 'ease-out', fill: 'both' });
       scEl.querySelectorAll(`[data-task="${c}"]`).forEach(b => b.remove());
       sparks(at.x, at.y, 18, at.w * .9); floatPts(100 * G, at);
       addGain('coins', 10 * G, at);
-      await sleep(sc ? 1150 : 600);
+      await sleep(sc ? 1000 : 600);
       if (zoneDone(z) && sc) {                                        /* zona finita: si scopre tutto il "dopo" */
         const all = document.createElement('img'); all.className = 'sc'; all.src = sc.dopo; all.alt = ''; scEl.appendChild(all);
         all.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1300, easing: 'ease-in-out', fill: 'forwards' });

@@ -461,15 +461,17 @@ with sync_playwright() as pw:
     pg.wait_for_timeout(300)
     SC1 = "document.querySelector('.scene[data-zone=\"1\"]')"
     lay = pg.evaluate(f"[...{SC1}.querySelectorAll('img.sc')].map(i => [i.getAttribute('src').split('/').pop().split('?')[0], i.style.webkitMaskImage || i.style.maskImage || ''])")
-    check(s['tasks'].get('1-1') and s['grid'][40] == EMPTY and flying >= 1 and gon and len(lay) == 2 and lay[0][0] == 'zona1_prima.webp' and lay[1][0] == 'zona1_dopo.webp' and '81.05%' in lay[1][1] and 'Muretto ricostruito' in pg.locator('#toast').inner_text(),
-          f'tocco sul compito: il Muretto vola via dal tabellone, si apre il giardino e nel disegno si scopre il "dopo" dove c\'è il muretto ({[l[0] for l in lay]})')
+    check(s['tasks'].get('1-1') and s['grid'][40] == EMPTY and flying >= 1 and gon and len(lay) == 2 and lay[0][0] == 'zona1_prima.webp' and lay[1][0] == 'zona1_dopo.webp' and 'zona1_m2.png' in lay[1][1] and 'Muretto ricostruito' in pg.locator('#toast').inner_text(),
+          f'tocco sul compito: il Muretto vola via dal tabellone, si apre il giardino e nel disegno si scopre il "dopo" con la maschera del muretto ({[l[0] for l in lay]})')
     check(s['score'] == 500 and s['coins'] == c0 + 50 and '500' in pg.locator('#gPts').inner_text(), f"premio del compito: 100 punti e 10 monete per gradino (5º: +500 punti, +50 monete) ({s['score']}, {s['coins'] - c0})")
     needs = pg.evaluate(f"[...{SC1}.querySelectorAll('.need')].map(b => [b.dataset.task, b.querySelector('img').alt])")
     check(needs == [['0', 'Pianta fiorita'], ['2', 'Secchio']], f'sulle altre due parti della zona il fumetto con l\'oggetto che serve ({needs})')
     pg.evaluate(f"__v2.set(S => {{ S.grid[42] = {code('A5')}; }})"); pg.evaluate("__v2.tab('garden')"); pg.wait_for_timeout(80)
     rdy = pg.locator('.scene[data-zone="1"] .need[data-task="0"]').get_attribute('class')
-    pg.locator('.scene[data-zone="1"] .hit[data-task="0"]').click(force=True); pg.wait_for_timeout(1900); s = S(pg)
+    pg.locator('.scene[data-zone="1"] .hit[data-task="0"]').click(force=True); pg.wait_for_timeout(700); clouds = pg.locator('[data-fx="nuvola"]').count()
+    pg.wait_for_timeout(1300); s = S(pg)
     check('ready' in rdy and s['tasks'].get('1-0') and s['grid'][42] == EMPTY, 'il compito si fa anche toccando la sua parte del disegno, quando l\'oggetto è pronto (il fumetto pulsa)')
+    check(clouds >= 4 and pg.locator('[data-fx="nuvola"]').count() == 0, f'mentre l\'oggetto cambia, una nuvoletta lo copre e poi sparisce ({clouds} nuvole)')
     pg.evaluate(f"__v2.set(S => {{ S.grid[43] = {code('C5')}; }})"); pg.evaluate("__v2.tab('garden')"); pg.wait_for_timeout(80)
     pg.locator('#gpanel [data-task="2"]').click(); texts = []
     for _ in range(80):

@@ -71,11 +71,14 @@
   /* Scene delle zone (29/11 sera, "un giardino omogeneo come Gardenscapes, con gli oggetti e le zone nel disegno stesso"):
      una per zona, "prima" (trascurata) e "dopo" (sistemata), 1024×1536, disegni dell'utente (originali griglie/zonaN_prima.png e zonaN_dopo.png; il "dopo" va fatto modificando il "prima" con ChatGPT,
      così combaciano: per la zona 1 è la seconda versione, la prima ridisegnata da capo è griglie/zona1_dopo_v1.png).
-     spots = per catena (piante, mattoni, acqua) [x, y, rx, ry] in pixel: l'ellisse dove si scopre il "dopo" quando il compito è fatto
-     (piena fino al 55%, poi sfuma); need = dove sta il fumetto con l'oggetto che serve. */
+     spots = per catena (piante, mattoni, acqua) [x, y, rx, ry] in pixel: dove si tocca e dove va lo sguardo; need = dove sta il fumetto
+     con l'oggetto che serve; masks = la parte del "dopo" che ogni compito scopre, con la forma vera dell'oggetto (fatte con
+     v2/tools/maschere.py dalle differenze tra prima e dopo: muretto rotto e mattoni a terra spariscono tutti, la stradina si pulisce
+     tutta); boxes = il riquadro di ogni maschera (per la nuvoletta). Senza masks si usa l'ellisse di spots. */
   const scenes = {
     1: { prima: q(`${BASE}zone/zona1_prima.webp`), dopo: q(`${BASE}zone/zona1_dopo.webp`), w: 1024, h: 1536,
-         spots: [[190, 645, 250, 215], [830, 625, 270, 225], [510, 520, 215, 560]], need: [[190, 475], [830, 425], [505, 640]] }
+         spots: [[190, 645, 250, 215], [830, 625, 270, 225], [510, 520, 215, 560]], need: [[190, 475], [830, 425], [505, 640]],
+         masks: [1, 2, 3].map(k => q(`${BASE}zone/zona1_m${k}.png`)), boxes: [[0, 480, 394, 778], [606, 350, 1016, 872], [314, 0, 686, 1536]] }
   };
 
   root.ART = root.ART || {};
