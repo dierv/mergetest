@@ -227,9 +227,9 @@ with sync_playwright() as pw:
           and all(b[1] == 'after' for b in bar[5:]) and pg.locator('#goal .ln').count() == 11 and pg.locator('#goal .ln.on').count() == 0 and 'Obiettivo: Pianta fiorita' in pg.locator('#goal .lvh').inner_text() and 'ivello' not in pg.locator('#goal').inner_text(),
           'barra in alto come Merge Smith: i 12 oggetti dal Seme all\'Albero delle stelle, la Pianta fiorita nel riquadro rosso "Obiettivo!", "Obiettivo: Pianta fiorita" (niente "livello")')
     vis = pg.evaluate("(() => { const t = document.getElementById('lvtrack').getBoundingClientRect(), g = document.querySelector('#goal .tgt').getBoundingClientRect(); return g.left >= t.left - 1 && g.right <= t.right + 1; })()")
-    tks = pg.evaluate("[...document.querySelectorAll('#goal .tk')].map(b => [b.querySelector('.tt').textContent, b.querySelector('.ti b').textContent, b.querySelector('img').alt, b.className])")
-    check(vis and tks == [['Pulire il vialetto', '0/3', 'Piantina', 'tk'], ['Fiori al cancelletto', '0/2', 'Fiore', 'tk'], ["L'aiuola dell'ingresso", '0/1', 'Pianta fiorita', 'tk']],
-          f"l'obiettivo si vede nella barra; sotto le 3 missioni con l'oggetto e quanti ne hai (0/3 Piantine, 0/2 Fiori, 0/1 Pianta fiorita) ({tks})")
+    tks = pg.evaluate("[...document.querySelectorAll('#goal .tk')].map(b => [b.querySelector('.tt').textContent, b.querySelector('.tn').textContent, b.querySelector('img').alt, b.className, Math.round(b.querySelector('img').getBoundingClientRect().width), getComputedStyle(b.querySelector('img')).opacity])")
+    check(vis and tks == [['Piantina', '0/3', 'Piantina', 'tk big', 50, '1'], ['Fiore', '0/2', 'Fiore', 'tk big', 50, '1'], ['Pianta fiorita', '0/1', 'Pianta fiorita', 'tk big', 50, '1']],
+          f"l'obiettivo si vede nella barra; sotto le 3 missioni con l'oggetto grande, quanti ne hai e il suo nome (0/3 Piantina, 0/2 Fiore, 0/1 Pianta fiorita) ({tks})")
 
     # ---------- 3b) cesta: un seme a ogni tocco, subito ----------
     pg.locator('#gen').click(); s = S(pg)
@@ -455,7 +455,7 @@ with sync_playwright() as pw:
     setup(pg, board(A3=[25, 26], A1=[27]), TB, extra="S.level = 1; S.done = false; S.garden = {}; S.score = 0;")
     bar = pg.evaluate("[...document.querySelectorAll('#goal .li')].map(e => e.className.replace('li ', ''))")
     tk0 = pg.locator('#goal [data-task="0"]')
-    check(bar[:5] == ['got', 'got', 'got', 'next', 'tgt'] and pg.locator('#goal .ln.on').count() == 2 and tk0.locator('.ti b').inner_text() == '2/3' and 'ready' not in tk0.get_attribute('class'),
+    check(bar[:5] == ['got', 'got', 'got', 'next', 'tgt'] and pg.locator('#goal .ln.on').count() == 2 and tk0.locator('.tn').inner_text() == '2/3' and 'ready' not in tk0.get_attribute('class'),
           f'barra: la linea verde arriva al pezzo più grande sul tabellone (Piantina); la missione segna 2/3 ({bar[:5]})')
     marks = pg.evaluate("[...document.querySelectorAll('.cell.tkm')].map(c => [+c.dataset.cell, c.classList.contains('ok')])")
     check(marks == [[25, False], [26, False]], f'sul tabellone le 2 Piantine della missione sono riquadrate in oro, il Seme no ({marks})')
@@ -467,7 +467,7 @@ with sync_playwright() as pw:
     pg.evaluate(f"__v2.set(S => {{ S.grid[28] = {code('A3')}; }})")
     tk0 = pg.locator('#goal [data-task="0"]')
     marks = pg.evaluate("[...document.querySelectorAll('.cell.tkm')].map(c => [+c.dataset.cell, c.classList.contains('ok')])")
-    check('ready' in tk0.get_attribute('class') and tk0.locator('i').inner_text() == 'Fai!' and tk0.locator('.ti b').inner_text() == '3/3' and marks == [[25, True], [26, True], [28, True]],
+    check('ready' in tk0.get_attribute('class') and tk0.locator('i').inner_text() == 'Fai!' and tk0.locator('.tn').inner_text() == '3/3' and marks == [[25, True], [26, True], [28, True]],
           f'con 3 Piantine sul tabellone la missione si illumina con "Fai!" (3/3) e i 3 pezzi riquadrati diventano verdi ({marks})')
     pg.evaluate(f"__v2.set(S => {{ S.grid[20] = {code('A3')}; S.grid[21] = {code('A5')}; }})")
     marks = pg.evaluate("[...document.querySelectorAll('.cell.tkm')].map(c => [+c.dataset.cell, c.classList.contains('ok')])")

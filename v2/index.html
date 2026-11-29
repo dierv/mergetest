@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261129-2203">
+<meta name="app-version" content="20261129-2207">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -62,6 +62,16 @@
   .tk .ti b { position: absolute; right: -3px; bottom: -2px; min-width: 22px; padding: 0 3px; border-radius: 8px; background: #7a5218; color: #fff; font-size: 10px; line-height: 14px; text-align: center; }
   .tk .tt { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .tk:not(.done):not(.ready) .ti img { opacity: .55; }
+  /* sul tabellone (29/11 notte, l'utente: "la barra degli oggetti che serve recuperare è troppo piccola, non si capisce che oggetti bisogna
+     recuperare"): l'oggetto grande e ben visibile, quanti ne hai e il suo nome */
+  .tk.big { gap: 4px; padding: 3px 5px 3px 3px; min-height: 0; }
+  .tk.big .ti, .tk.big .ti img { width: 50px; height: 50px; }
+  .tk.big:not(.done):not(.ready) .ti img { opacity: 1; }
+  .tk.big .ti b { display: none; }
+  .tk.big .tx { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .tk.big .tn { font-size: 17px; font-weight: 900; line-height: 1; color: #5a3a0c; }
+  .tk.big.ready .tn, .tk.big.done .tn { color: #2e8a2f; }
+  .tk.big .tt { font-size: 11.5px; -webkit-line-clamp: 2; }
   .tk.done { background: #e3f3d8; color: #3d6b2a; }
   .tk.done .ti b { background: #3fae45; }
   .tk.ready { box-shadow: 0 0 0 2px #3fae45, 0 0 10px rgba(63,174,69,.6); animation: tkGo 1.3s ease-in-out infinite; }
@@ -89,8 +99,11 @@
   @keyframes wob { from { transform: scale(1) rotate(-3deg); } to { transform: scale(1.08) rotate(3deg); } }
   .cell.will-free img.pc { opacity: .45; }
   .cell.aim { box-shadow: inset 0 0 0 3px #fff; }
-  .cell.tkm::after { content: ''; position: absolute; inset: 2px; border: 2.5px solid #ffc531; border-radius: 9px; box-shadow: 0 0 6px rgba(255,190,40,.75), inset 0 0 6px rgba(255,190,40,.4); pointer-events: none; }
-  .cell.tkm.ok::after { border-color: #3fae45; box-shadow: 0 0 7px rgba(63,174,69,.85), inset 0 0 6px rgba(63,174,69,.4); }
+  /* pezzi delle missioni (29/11 notte, l'utente: "terrei un solo colore per gli oggetti missione, che potrebbe essere il verde, poi lo
+     ispessirei e metterei un'icona di check per far vedere molto bene che quell'oggetto serve") */
+  .cell.tkm::after { content: ''; position: absolute; inset: 1px; border: 4px solid #2fae3a; border-radius: 10px; box-shadow: 0 0 8px rgba(47,174,58,.85), inset 0 0 8px rgba(47,174,58,.45); pointer-events: none; z-index: 3; }
+  .cell.tkm::before { content: '✓'; position: absolute; right: 2px; top: 2px; z-index: 4; width: 20px; height: 20px; border-radius: 50%; background: #2fae3a; color: #fff;
+    font-size: 14px; font-weight: 900; line-height: 20px; text-align: center; box-shadow: 0 0 0 2px #fff, 0 1px 3px rgba(0,0,0,.35); pointer-events: none; }
   .cell.bad { box-shadow: inset 0 0 0 3px rgba(220,60,40,.7); }
   .res { position: absolute; right: -8%; top: -8%; width: 58%; height: 58%; border-radius: 50%; background: #fff;
     box-shadow: 0 2px 6px rgba(0,0,0,.25); z-index: 3; pointer-events: none; }
@@ -341,7 +354,7 @@
   <div class="pal" id="pal"></div><div id="devSel">Tocca un pezzo qui sopra, poi una casella.</div>
   <button data-dev="level">Pezzi delle missioni</button><button data-dev="reset">Resetta tutto</button>
 </div>
-<script src="art/mondo1.js?v=20261129-2203"></script>
+<script src="art/mondo1.js?v=20261129-2207"></script>
 <script>
 (function () {
   'use strict';
@@ -858,7 +871,7 @@
       row += `<span class="li ${cls}" data-g="${g}">${cls === 'tgt' ? '<em>Obiettivo!</em>' : ''}<img src="${urlOf(p)}" alt="${nameOf(p)}"></span>`;
     }
     $('goal').innerHTML = `<div class="lvh"><b>${S.done ? 'Albero delle stelle creato!' : `Obiettivo: ${nameOf(goalPiece(S.level))}`}</b><span id="sPts">${fmt(S.score || 0)} punti</span></div>` +
-      `<div class="lvtrack" id="lvtrack"><div class="lvrow">${row}</div></div>` + taskCards();
+      `<div class="lvtrack" id="lvtrack"><div class="lvrow">${row}</div></div>` + taskCards(true);
     scrollBar(); markTasks();
   }
   /* Pezzi delle missioni riquadrati sul tabellone (29/11 sera, l'utente: "riquadra anche nel tabellone i pezzi che servono per le
@@ -871,11 +884,12 @@
     cells.forEach((el, i) => { const m = mark.get(i); el.classList.toggle('tkm', m !== undefined); el.classList.toggle('ok', m === true); });
   }
   /* le 3 missioni della zona del giardino di adesso: oggetto e quanti, quanti ne hai sul tabellone, nome; "Fai!" quando ci sono tutti */
-  function taskCards() {
+  function taskCards(big) {                                          /* big: sul tabellone, l'oggetto grande col suo nome */
     const L = gArea(); if (!L) return '';
     return `<div class="tks">` + [0, 1, 2].map(c => {
-      const T = TASKS(L)[c], p = tPiece(L, c), d = tDone(L, c), h = Math.min(T.n, tHave(L, c)), r = !d && h >= T.n;
-      return `<button class="tk${d ? ' done' : r ? ' ready' : ''}" data-task="${c}" title="${T.n} × ${nameOf(p)}"><span class="ti"><img src="${urlOf(p)}" alt="${nameOf(p)}"><b>${d ? '✓' : `${h}/${T.n}`}</b></span><span class="tt">${T.t}</span>${r ? '<i>Fai!</i>' : ''}</button>`;
+      const T = TASKS(L)[c], p = tPiece(L, c), d = tDone(L, c), h = Math.min(T.n, tHave(L, c)), r = !d && h >= T.n, cnt = d ? '✓' : `${h}/${T.n}`;
+      return `<button class="tk${big ? ' big' : ''}${d ? ' done' : r ? ' ready' : ''}" data-task="${c}" title="${T.t}: ${T.n} × ${nameOf(p)}"><span class="ti"><img src="${urlOf(p)}" alt="${nameOf(p)}"><b>${cnt}</b></span>` +
+        (big ? `<span class="tx"><span class="tn">${cnt}</span><span class="tt">${nameOf(p)}</span></span>` : `<span class="tt">${T.t}</span>`) + `${r ? '<i>Fai!</i>' : ''}</button>`;
     }).join('') + `</div>`;
   }
   function scrollBar() {                                            /* l'obiettivo verso destra, con davanti i pezzi che portano a lui */
