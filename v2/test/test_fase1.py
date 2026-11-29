@@ -225,9 +225,9 @@ with sync_playwright() as pw:
     check(n == 20 and s['energy'] == 80 and mid == 10, f'10 tocchi al secondo per 2 secondi = 20 pezzi, nessuno perso ({n} pezzi, a metà {mid})')
     check(flies == 20 and hidden == 0, f'ogni pezzo vola dalla cesta alla casella e poi si vede ({flies} voli, {hidden} ancora nascosti)')
     redraw = pg.evaluate("""async () => { __v2.set(S => { S.grid.fill(-1); S.energy = 100; }); await new Promise(r => setTimeout(r, 100));
-      let n = 0; const mo = new MutationObserver(m => { n += m.length; }); mo.observe(document.getElementById('crust'), {childList: true, subtree: true});
+      const cv = document.getElementById('crust'), d0 = +cv.dataset.draws;
       for (let k = 0; k < 10; k++) { __v2.act.spawn(); await new Promise(r => requestAnimationFrame(r)); }
-      await new Promise(r => setTimeout(r, 300)); mo.disconnect(); return n; }""")
+      await new Promise(r => setTimeout(r, 300)); return +cv.dataset.draws - d0; }""")
     check(redraw == 0, f'toccando la cesta la roccia non si ridisegna (così il volo non scatta sul telefono): {redraw} ridisegni')
     cost = pg.evaluate("""() => { __v2.set(S => { S.grid.fill(-1); S.tile.fill(0); S.energy = 100; });
       const t = performance.now(); for (let k = 0; k < 30; k++) __v2.act.spawn(); return (performance.now() - t) / 30; }""")
@@ -336,7 +336,8 @@ with sync_playwright() as pw:
     check(s['grid'][56] == code('A1') and s['grid'][32] == code('C1') and s['tile'][32] == 1 and 'vetro' in pg.locator('#toast').inner_text(), 'pezzo diverso sopra una trasparente: torna al suo posto')
     mouse_drag(pg, cell_xy(pg, 63), cell_xy(pg, 33)); wait_idle(pg); s = S(pg)
     check(s['grid'][33] == code('C1') and s['tile'][32] == 1 and s['grid'][32] == code('C1'), 'lasciato accanto alla trasparente uguale: si sposta, la tessera resta')
-    crust0 = pg.evaluate("[document.querySelectorAll('#crust [data-crust]').length, document.querySelectorAll('#crust [data-crack]').length]")
+    crust_js = "(() => { const d = document.getElementById('crust').dataset; const c = d.cracks ? d.cracks.split(',').map(Number) : []; return [+d.rock, c.length, c]; })()"
+    crust0 = pg.evaluate(crust_js)[:2]
     mouse_drag(pg, cell_xy(pg, 33), cell_xy(pg, 32)); fx = 0; fl = []; frags = 0; shat = 0
     for _ in range(60):
         frags = max(frags, pg.locator('.frag[data-fx="frammento"]').count()); shat = max(shat, pg.locator('.shatter[data-fx="rottura"] .shard').count())
@@ -347,7 +348,7 @@ with sync_playwright() as pw:
     check(s['grid'][32] == code('C2') and s['tile'][32] == 0 and s['grid'][40] == EMPTY and s['grid'][33] == EMPTY, 'lasciato SOPRA il pezzo uguale sotto la trasparente: si fondono e la tessera sparisce')
     check(s['tile'][24] == 1, 'la coperta accanto alla trasparente liberata diventa trasparente (B4 visibile)')
     pg.wait_for_timeout(100)
-    crust1 = pg.evaluate("[document.querySelectorAll('#crust [data-crust]').length, document.querySelectorAll('#crust [data-crack]').length, [...document.querySelectorAll('#crust [data-crack]')].map(e => +e.dataset.crack)]")
+    crust1 = pg.evaluate(crust_js)
     check(crust0 == [3, 1] and crust1[0] == 2 and crust1[2] == [24] and frags >= 3 and shat == 4,
           f'crosta di roccia: un pezzo di roccia per ogni casella coperta o crepata; quando si libera trema, si apre in 4 pezzi e salta in frammenti; la crepa passa sulla casella accanto ({crust0} → {crust1[:2]}, {shat} pezzi, {frags} frammenti)')
     check(s['tile'][34] == 2, 'una coperta accanto alla fusione ma non a una trasparente liberata resta coperta')
@@ -724,7 +725,7 @@ with sync_playwright() as pw:
     p2.goto(f'http://127.0.0.1:{port}/mergetest/')
     scope = p2.evaluate("() => Promise.race([navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(() => navigator.serviceWorker.ready).then(r => r.scope), new Promise(r => setTimeout(() => r(null), 20000))])")
     p2.goto(URL); p2.wait_for_load_state('networkidle'); p2.reload(); p2.wait_for_load_state('networkidle')
-    ok2 = p2.evaluate("!!navigator.serviceWorker.controller && !!window.__v2 && document.querySelectorAll('#crust [data-crust]').length == 51")
+    ok2 = p2.evaluate("!!navigator.serviceWorker.controller && !!window.__v2 && +document.getElementById('crust').dataset.rock == 51")
     check(bool(scope) and ok2 and not e2, 'con il service worker del gioco di oggi attivo la v2 si apre e funziona')
     c2.close(); br.close()
 

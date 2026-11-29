@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261129-1335">
+<meta name="app-version" content="20261129-1343">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -51,14 +51,13 @@
   .cell img { position: absolute; pointer-events: none; -webkit-user-drag: none; }
   .cell img.pc { inset: 2%; width: 96%; height: 96%; }
   .cell img.tile { inset: 0; width: 100%; height: 100%; }
-  #crust { position: absolute; left: 6px; top: 6px; width: calc(100% - 12px); height: calc(100% - 12px); z-index: 2; pointer-events: none; will-change: transform; border-radius: 10px; overflow: hidden;
-    filter: drop-shadow(0 3px 3px rgba(0,0,0,.35)); }
+  #crust { position: absolute; left: 6px; top: 6px; width: calc(100% - 12px); height: calc(100% - 12px); z-index: 2; pointer-events: none; will-change: transform; border-radius: 10px; }
   .shatter { position: fixed; z-index: 44; pointer-events: none; }
-  .shatter .shard { position: absolute; inset: 0; will-change: transform, opacity; filter: drop-shadow(0 3px 3px rgba(0,0,0,.3)); }
+  .shatter .shard { position: absolute; inset: 0; will-change: transform, opacity; }
   .shatter .shard > div { position: absolute; inset: 0; }
   .shatter i { position: absolute; inset: 0; background-repeat: no-repeat; }
   .shatter img { position: absolute; left: 6%; top: 6%; width: 88%; height: 88%; }
-  .frag { position: fixed; z-index: 45; pointer-events: none; will-change: transform; filter: drop-shadow(0 2px 2px rgba(0,0,0,.3)); }
+  .frag { position: fixed; z-index: 45; pointer-events: none; will-change: transform, opacity; }
   .cell.src img.pc { opacity: .3; }
   .cell.grab img.pc { transform: scale(1.12); transition: transform .08s; }
   .cell.hl img.pc { animation: wob .5s ease-in-out infinite alternate; }
@@ -268,7 +267,7 @@
     </div>
     <div class="goal" id="goal"></div>
     <div class="sbar" id="sbar"><div class="track"><div class="fill" id="sFill"></div></div><span id="sStars"></span><small class="srow"><span id="sTxt"></span><b id="sPts">0 punti</b></small></div>
-    <div class="board" id="boardWrap"><div class="grid8" id="board"></div><svg id="crust" viewBox="0 0 800 800" preserveAspectRatio="none" aria-hidden="true"></svg><div id="idleBox"></div></div>
+    <div class="board" id="boardWrap"><div class="grid8" id="board"></div><canvas id="crust" aria-hidden="true"></canvas><div id="idleBox"></div></div>
     <div class="bag" id="bag"><img class="lbl" data-ui="zaino" alt="Zaino"><button id="trash" aria-label="Cestino"><img data-ui="bidone" alt=""><span id="trashWait"></span></button></div>
     <div class="bottom">
       <div class="ordSlot" id="ord0"></div>
@@ -314,7 +313,7 @@
   <div class="pal" id="pal"></div><div id="devSel">Tocca un pezzo qui sopra, poi una casella.</div>
   <button data-dev="level">Finisci livello</button><button data-dev="reset">Resetta tutto</button>
 </div>
-<script src="art/mondo1.js?v=20261129-1335"></script>
+<script src="art/mondo1.js?v=20261129-1343"></script>
 <script>
 (function () {
   'use strict';
@@ -604,40 +603,92 @@
     scheduleCrust();
   }
   function renderBoard() { for (let i = 0; i < SIZE; i++) renderCell(i); }
-  /* Crosta di roccia: un'unica lastra sopra le caselle coperte, tutta unita; bordo frastagliato verso le caselle libere (rumore + spostamento),
-     un bordino scuro sotto per lo spessore; sulle caselle trasparenti la roccia è più sottile e crepata e sotto si vede il pezzo. */
-  let crustT = 0, crustSig = ''; const crustGone = new Map();       /* caselle che si stanno rompendo (con l'ora): già tolte dal disegno */
+  /* Crosta di roccia (29/11: disegnata su canvas, senza filtri SVG, perché sugli iPhone vecchi il filtro rallentava ogni rottura).
+     Un'unica lastra sopra le caselle coperte, tutta unita; verso le caselle libere il bordo è frastagliato: ogni lato aperto è una
+     spezzata con punti fissi (calcolati da un numero per lato, quindi la forma non cambia da un disegno all'altro) e gli angoli sul
+     bordo della roccia sono spostati un po'. Sotto, la stessa forma spostata in verde scuro per lo spessore e un'ombra.
+     Sulle trasparenti la lastra è sottile (20%) con una crepa (45%) e sotto si vede il pezzo. */
+  let crustT = 0, crustSig = '', crustDraws = 0; const crustGone = new Map();   /* caselle che si stanno rompendo (con l'ora): già tolte dal disegno */
   const GLASS_OP = .2, RIM_OP = .06, CRACK_OP = .45;                 /* roccia crepata: si vede bene il pezzo sotto (29/11) */
+  const crustImg = {};
+  function crustPic(url) {
+    let im = crustImg[url]; if (im) return im;
+    im = crustImg[url] = new Image(); im.onload = () => { crustSig = ''; scheduleCrust(); }; im.src = url; return im;
+  }
   function scheduleCrust() { if (!crustT) crustT = requestAnimationFrame(() => { crustT = 0; renderCrust(); }); }
-  function renderCrust() {
-    const C = ART.crust, svg = $('crust'); if (!C || !svg) return;
-    const T = S.tile || []; crustGone.forEach((at, i) => { if (T[i] === T_NONE || now() - at > 1500) crustGone.delete(i); });
-    const tileAt = i => crustGone.has(i) ? T_NONE : T[i];
-    const sig = T.map((x, i) => tileAt(i)).join('');                 /* ridisegno solo se le tessere cambiano: niente scatti sul telefono */
-    if (sig === crustSig && svg.firstChild) return; crustSig = sig;
-    let rects = '', rim = '', cracks = '';
+  const hsh = (a, b) => { let h = Math.imul(a + 1, 374761393) ^ Math.imul(b + 7, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  function crustPaths(tileAt) {
+    const rock = (r, c) => r < 0 || c < 0 || r >= N || c >= N || tileAt(r * N + c) !== T_NONE;
+    const J_V = 10, J_E = 11, K = 5;
+    const vert = (vx, vy) => {                                       /* angolo della griglia: spostato se sta sul bordo della roccia */
+      const around = [rock(vy - 1, vx - 1), rock(vy - 1, vx), rock(vy, vx - 1), rock(vy, vx)], edge = around.some(Boolean) && !around.every(Boolean);
+      let x = vx * 100, y = vy * 100;
+      if (edge) { const id = vy * (N + 1) + vx; x += (hsh(id, 1) - .5) * 2 * J_V; y += (hsh(id, 2) - .5) * 2 * J_V; }
+      if (vx === 0) x = -12; else if (vx === N) x = N * 100 + 12;
+      if (vy === 0) y = -12; else if (vy === N) y = N * 100 + 12;
+      return [x, y];
+    };
+    const jag = (a, b, key, horiz) => {                              /* punti interni di un lato aperto, da a verso b */
+      const pts = [];
+      for (let k = 0; k < K; k++) {
+        const f = (k + 1) / (K + 1) + (hsh(key, k * 2) - .5) * .08, o = (hsh(key, k * 2 + 1) - .5) * 2 * J_E;
+        pts.push([a[0] + (b[0] - a[0]) * f + (horiz ? 0 : o), a[1] + (b[1] - a[1]) * f + (horiz ? o : 0)]);
+      }
+      return pts;
+    };
+    const cover = new Path2D(), glass = new Path2D();
     for (let i = 0; i < SIZE; i++) {
       const t = tileAt(i); if (t === T_NONE) continue;
-      const r = Math.floor(i / N), c = i % N;
-      const x0 = c === 0 ? -60 : c * 100 - 3, y0 = r === 0 ? -60 : r * 100 - 3, x1 = c === N - 1 ? 860 : c * 100 + 103, y1 = r === N - 1 ? 860 : r * 100 + 103;
-      const box = `x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}"`;
-      rects += `<rect data-crust="${i}" ${box} fill="#fff"${t === T_GLASS ? ` fill-opacity="${GLASS_OP}"` : ''}/>`;
-      rim += `<rect ${box} fill="#fff"${t === T_GLASS ? ` fill-opacity="${RIM_OP}"` : ''}/>`;
-      if (t === T_GLASS) cracks += `<image data-crack="${i}" href="${C.crack(i % C.cracks + 1)}" x="${c * 100 + 6}" y="${r * 100 + 6}" width="88" height="88" opacity="${CRACK_OP}"/>`;
+      const r = Math.floor(i / N), c = i % N, P = t === T_GLASS ? glass : cover;
+      const TL = vert(c, r), TR = vert(c + 1, r), BR = vert(c + 1, r + 1), BL = vert(c, r + 1);
+      const sides = [[TL, TR, r - 1, c, 1000 + r * N + c, true], [TR, BR, r, c + 1, 2000 + r * (N + 1) + c + 1, false],
+                     [BR, BL, r + 1, c, 1000 + (r + 1) * N + c, true], [BL, TL, r, c - 1, 2000 + r * (N + 1) + c, false]];
+      P.moveTo(TL[0], TL[1]);
+      sides.forEach(([a, b, nr, nc, key, horiz]) => {
+        if (!rock(nr, nc)) {                                          /* lato verso una casella libera: frastagliato (sempre nello stesso verso) */
+          const fw = (horiz ? a[0] <= b[0] : a[1] <= b[1]), pts = fw ? jag(a, b, key, horiz) : jag(b, a, key, horiz).reverse();
+          pts.forEach(q => P.lineTo(q[0], q[1]));
+        }
+        P.lineTo(b[0], b[1]);
+      });
+      P.closePath();
     }
-    const area = 'x="-80" y="-80" width="960" height="960"';
-    svg.innerHTML = `<defs><filter id="cRough" filterUnits="userSpaceOnUse" ${area}><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="5"/>` +
-      `<feDisplacementMap in="SourceGraphic" scale="24" xChannelSelector="R" yChannelSelector="G"/></filter>` +
-      `<mask id="cMask" maskUnits="userSpaceOnUse" ${area}><g filter="url(#cRough)">${rects}</g></mask>` +
-      `<mask id="cRim" maskUnits="userSpaceOnUse" ${area}><g transform="translate(0 8)"><g filter="url(#cRough)">${rim}</g></g></mask></defs>` +
-      `<rect ${area} fill="#174f25" mask="url(#cRim)"/>` +
-      `<image href="${C.slab}" x="0" y="0" width="800" height="800" preserveAspectRatio="xMidYMid slice" mask="url(#cMask)"/>${cracks}`;
+    return { cover, glass };
   }
+  function renderCrust() {
+    const C = ART.crust, cv = $('crust'); if (!C || !cv) return;
+    const cw = cv.clientWidth, ch = cv.clientHeight; if (!cw || !ch) { crustSig = ''; return; }
+    const T = S.tile || []; crustGone.forEach((at, i) => { if (T[i] === T_NONE || now() - at > 1500) crustGone.delete(i); });
+    const tileAt = i => crustGone.has(i) ? T_NONE : T[i];
+    const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(cw * dpr), H = Math.round(ch * dpr);
+    const sig = W + 'x' + H + ':' + T.map((x, i) => tileAt(i)).join('');   /* ridisegno solo se le tessere cambiano: niente scatti sul telefono */
+    if (sig === crustSig) return; crustSig = sig;
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const ctx = cv.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
+    ctx.setTransform(W / (N * 100), 0, 0, H / (N * 100), 0, 0);
+    const { cover, glass } = crustPaths(tileAt), slab = crustPic(C.slab);
+    let rockN = 0; const cracks = [];
+    for (let i = 0; i < SIZE; i++) { const t = tileAt(i); if (t !== T_NONE) rockN++; if (t === T_GLASS) cracks.push(i); }
+    ctx.save(); ctx.translate(0, 13); ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.fill(cover); ctx.restore();          /* ombra */
+    ctx.save(); ctx.translate(0, 8); ctx.fillStyle = '#174f25'; ctx.fill(cover); ctx.restore();                     /* spessore */
+    ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.fill(glass); ctx.restore();                   /* niente ombra sotto le trasparenti */
+    ctx.save(); ctx.translate(0, 8); ctx.fillStyle = '#174f25'; ctx.globalAlpha = RIM_OP; ctx.fill(glass); ctx.restore();
+    if (slab.complete && slab.naturalWidth) {
+      ctx.save(); ctx.clip(cover); ctx.drawImage(slab, 0, 0, N * 100, N * 100); ctx.restore();
+      ctx.save(); ctx.clip(glass); ctx.globalAlpha = GLASS_OP; ctx.drawImage(slab, 0, 0, N * 100, N * 100); ctx.restore();
+    }
+    ctx.globalAlpha = CRACK_OP;
+    cracks.forEach(i => { const im = crustPic(C.crack(i % C.cracks + 1)); if (im.complete && im.naturalWidth) ctx.drawImage(im, (i % N) * 100 + 6, Math.floor(i / N) * 100 + 6, 88, 88); });
+    ctx.globalAlpha = 1;
+    cv.dataset.rock = rockN; cv.dataset.cracks = cracks.join(','); cv.dataset.draws = ++crustDraws;   /* per i test */
+  }
+  if (window.ResizeObserver) new ResizeObserver(() => { crustSig = ''; scheduleCrust(); }).observe($('crust'));
+  else addEventListener('resize', () => { crustSig = ''; scheduleCrust(); });
   /* la roccia si rompe (29/11, più lenta): la casella trema (0,17 s), si apre in 4 pezzi che si allontanano dal centro e poi cadono,
      mentre i frammenti saltano via; in tutto ~1,5 s. Sotto, la roccia vera è già ridisegnata senza la casella. */
   function crustBreak(i, t = T_GLASS) {
-    const C = ART.crust, svg = $('crust'); if (!C || !svg) return;
-    const R = svg.getBoundingClientRect(), u = R.width / N, r = Math.floor(i / N), c = i % N, x = R.left + c * u, y = R.top + r * u;
+    const C = ART.crust, cv = $('crust'); if (!C || !cv) return;
+    const R = cv.getBoundingClientRect(), u = R.width / N, r = Math.floor(i / N), c = i % N, x = R.left + c * u, y = R.top + r * u;
     const rnd = (a, b) => a + Math.random() * (b - a), op = t === T_GLASS ? GLASS_OP : 1, crack = t === T_GLASS ? C.crack(i % C.cracks + 1) : '';
     crustGone.set(i, now()); renderCrust();
     const box = document.createElement('div'); box.className = 'shatter'; box.dataset.fx = 'rottura';
