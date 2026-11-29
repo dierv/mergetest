@@ -154,23 +154,23 @@ with sync_playwright() as pw:
     check(all(s['tile'][i] == 1 for i in fr) and all(s['tile'][i] == 2 for i in tiled if i not in fr) and s['tile'].count(2) > 0,
           f"tessere accanto all'area libera trasparenti ({s['tile'].count(1)}), le altre coperte ({s['tile'].count(2)})")
     check(all(s['grid'][i] == EMPTY for i in range(SIZE) if s['tile'][i] == 0), 'area libera vuota')
-    check(s['energy'] == 100 and pg.evaluate("__v2.time.rate()") == 300, 'si parte con 100 ⚡ e ricarica ogni 5:00')
+    check(s['energy'] == 50 and pg.locator('#eVal').inner_text() == '50' and pg.evaluate("__v2.time.rate()") == 300, 'si parte con 50 ⚡ e ricarica ogni 5:00')
     check(s['bag'] == [] and pg.locator('[data-slot]').count() == 0 and '100' in pg.locator('[data-buy]').inner_text(), 'zaino tutto bloccato: primo posto a 100 🪙')
 
     # ---------- 3b) cesta: un pezzo a ogni tocco, subito ----------
     pg.locator('#gen').click(); s = S(pg)
     spawned = [i for i in range(SIZE) if s['tile'][i] == 0 and s['grid'][i] != EMPTY]
-    check(s['energy'] == 99 and len(spawned) == 1 and spawned[0] in (59, 60) and s['grid'][spawned[0]] % 12 == 0, f'la cesta costa 1 ⚡ e mette subito un oggetto base nella casella libera più vicina ({spawned})')
+    check(s['energy'] == 49 and len(spawned) == 1 and spawned[0] in (59, 60) and s['grid'][spawned[0]] % 12 == 0, f'la cesta costa 1 ⚡ e mette subito un oggetto base nella casella libera più vicina ({spawned})')
     gb_ = pg.locator('#gen').bounding_box(); eb_ = pg.locator('#eVal').bounding_box(); tb_ = pg.locator('#energy').bounding_box()
-    check(pg.locator('#eVal').inner_text() == '99' and pg.locator('#gen #eVal').count() == 1 and gb_['y'] < eb_['y'] < gb_['y'] + gb_['height'],
-          'numerone delle cariche sopra la cesta: 100 → 99 al primo tocco')
+    check(pg.locator('#eVal').inner_text() == '49' and pg.locator('#gen #eVal').count() == 1 and gb_['y'] < eb_['y'] < gb_['y'] + gb_['height'],
+          'numerone delle cariche sopra la cesta: 50 → 49 al primo tocco')
     check(tb_['y'] >= gb_['y'] + gb_['height'] - 2 and abs((tb_['x'] + tb_['width'] / 2) - (gb_['x'] + gb_['width'] / 2)) < 4 and '+1 tra' in pg.locator('#energy').inner_text(),
           'timer della ricarica sotto la cesta')
     check(pg.locator('.top #energy').count() == 0, 'niente più carica in alto (è sulla cesta)')
     for _ in range(6): pg.locator('#gen').click(delay=0)
-    check(pg.locator('#eVal').inner_text() == '93', 'il numerone scende a ogni tocco (93)')
+    check(pg.locator('#eVal').inner_text() == '43', 'il numerone scende a ogni tocco (43)')
     s = S(pg); n = sum(1 for i in range(SIZE) if s['tile'][i] == 0 and s['grid'][i] != EMPTY)
-    check(n == 7 and s['energy'] == 93 and all(s['grid'][i] % 12 == 0 for i in range(SIZE) if s['tile'][i] == 0 and s['grid'][i] != EMPTY), '6 tocchi rapidi = 6 pezzi subito, sempre oggetti base')
+    check(n == 7 and s['energy'] == 43 and all(s['grid'][i] % 12 == 0 for i in range(SIZE) if s['tile'][i] == 0 and s['grid'][i] != EMPTY), '6 tocchi rapidi = 6 pezzi subito, sempre oggetti base')
     txt = pg.locator('#eNext').inner_text()
     check(txt.startswith('+1 tra 4:5') or txt.startswith('+1 tra 5:00'), f'timer della prossima carica ({txt})')
     setup(pg, board(A1=[40, 41, 63]))
@@ -340,7 +340,7 @@ with sync_playwright() as pw:
     # ---------- 3p) cestino: un oggetto all'ora, non si recupera ----------
     pg.evaluate("__v2.set(S => { S.trashAt = 0; })"); c0 = S(pg)['coins']
     mouse_drag(pg, cell_xy(pg, 57), sel_xy(pg, '#trash')); wait_idle(pg); s = S(pg)
-    check(s['grid'][57] == EMPTY and s['coins'] == c0 + 2, 'oggetto nel cestino: sparisce (e dà 2 🪙 per un 2º gradino)')
+    check(s['grid'][57] == EMPTY and s['coins'] == c0 + 1, 'oggetto nel cestino: sparisce e dà 1 🪙 (era un 2º gradino)')
     check(pg.locator('#undoTrash').count() == 0 and 'Riprendi' not in pg.content(), 'nessun "Riprendi": l\'oggetto buttato non si recupera')
     badge = pg.locator('#trashWait').inner_text()
     mouse_drag(pg, cell_xy(pg, 20), sel_xy(pg, '#trash')); wait_idle(pg); s = S(pg)
@@ -349,8 +349,8 @@ with sync_playwright() as pw:
     check(pg.locator('#trashWait').inner_text() == '' and pg.evaluate("__v2.act.trashWait()") == 0, 'dopo un\'ora il cestino si riapre')
 
     # ---------- 3t) obiettivo raggiunto: tabellone nuovo con i 3 oggetti ----------
-    g = board(A5=[0], B5=[1], C4=[40, 41, 63]); en = S(pg)['energy']
-    setup(pg, g, extra='S.level = 1; S.bag = [-1, 26]; S.found = {A5: 1, B5: 1};')
+    g = board(A5=[0], B5=[1], C4=[40, 41, 63])
+    setup(pg, g, extra='S.level = 1; S.bag = [-1, 26]; S.found = {A5: 1, B5: 1}; S.energy = 100; S.eAt = Date.now() - 3600000;')
     mouse_drag(pg, cell_xy(pg, 63), cell_xy(pg, 41))
     texts = []
     for _ in range(80):
@@ -371,11 +371,13 @@ with sync_playwright() as pw:
     check(len(hid) == 51 and max(x % 12 + 1 for x in hid) == 2 and pg.evaluate("[1,2,3,4,5,6,7,8].map(__v2.level.maxHidden)") == [1, 2, 2, 2, 3, 3, 3, 4],
           'livello 2: coperto all\'80%, sotto oggetti fino al 2º (1/3 di 6); poi 2, 2, 3, 3, 3, 4')
     check(s['unlocked'] == 0 and pg.evaluate("__v2.time.rate()") == 300, 'livello nuovo: la ricarica riparte da 5:00')
-    check(s['bag'] == [-1, 26] and s['energy'] == en + 5, f"zaino e cariche restano (più i 5 ⚡ del C5 nuovo: {s['energy']} = {en} + 5)")
+    check(s['bag'] == [-1, 26], 'lo zaino resta')
+    check(s['energy'] == 50 and pg.locator('#eVal').inner_text() == '50', f"livello nuovo: le cariche tornano a 50 (erano 100 + 5 del C5 nuovo → {s['energy']})")
     pg.evaluate("__v2.set(S => { S.grid[20] = 2; S.tile[20] = 0; })")
 
     # ---------- 3q) salvataggio ----------
     before = S(pg); pg.reload(); pg.wait_for_load_state('networkidle'); after = S(pg)
+    check(after['energy'] == 50, f"dopo il livello nuovo le cariche restano 50 anche riaprendo (niente ricarica \"arretrata\": {after['energy']})")
     check(all(before[k] == after[k] for k in ('grid', 'tile', 'bag', 'coins', 'unlocked', 'found', 'level', 'trashAt')), 'dopo aver ricaricato la pagina tutto è come prima')
 
     # ---------- 3r-s) tocco e Collezione ----------
@@ -405,6 +407,17 @@ with sync_playwright() as pw:
         else: ok = got == exp; merged += exp[0] != s['grid'] and sum(1 for x in exp[0] if x != EMPTY) < sum(1 for x in s['grid'] if x != EMPTY)
         mism += not ok; done += 1
     check(mism == 0, f'{done} trascinamenti veri a caso (mouse e dito): esito uguale all\'anteprima ({merged} con fusioni)')
+
+    # ---------- dopo il livello 8: si sblocca il mondo 2 ----------
+    setup(pg, board(A12=[0], B12=[1], C12=[2]), extra='S.level = 8; S.done = false;')
+    pg.evaluate("__v2.level.check()")
+    try: pg.wait_for_function("__v2.party()", timeout=3000); t8 = pg.locator('#party').inner_text()
+    except Exception: t8 = ''
+    if pg.evaluate("__v2.party()"): pg.locator('#party').click()
+    pg.wait_for_timeout(150); s = S(pg)
+    check('Mondo 1 completato' in t8 and 'mondo 2' in t8 and s['done'] and 'Mondo 2 in arrivo' in pg.locator('#goal').inner_text(),
+          f'dopo il livello 8: "Mondo 1 completato!", si sblocca il mondo 2 ({t8.splitlines()[:2]})')
+    pg.evaluate("__v2.set(S => { S.done = false; S.level = 1; })")
 
     # ---------- telefono ----------
     pg.goto(URL); pg.wait_for_load_state('networkidle')
