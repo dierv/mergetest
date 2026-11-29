@@ -187,16 +187,18 @@ with sync_playwright() as pw:
     hid = sorted(s['grid'][i] % 12 + 1 for i in tiled)
     check(hid == LV.hidden_of(LV.RICETTE[0]) and set(hid) == {1, 2, 4} and hid.count(4) == 1 and all(s['grid'][i] // 12 == 0 for i in tiled) and s['grid'][LV.ORDER[-1]] == code('A4') and LV.ORDER[-1] == 4,
           f'nel cespuglio Semi, Germogli e 1 Fiore, il Fiore nella casella più lontana dalla cesta (in alto a destra): con lui si fa la Pianta fiorita ({hid})')
-    eg, et = LV.build(LV.hidden_of(LV.RICETTE[0]), [])
+    eg, et = LV.build(LV.hidden_of(LV.RICETTE[0]), [], 1)
     check(et[BIN] == 3, 'anche nel simulatore la casella in basso a destra è la compostiera')
     check(grades(s['grid']) == eg and s['tile'] == et, 'primo tabellone uguale a quello del simulatore (tools/livelli.py)')
     js_rec = [[l['cover'], [tuple(x) for x in l['hidden']], [(t['g'], t['n']) for t in l['tasks']]] for l in ART['levels']]
     py_rec = [[c, list(h), LV.missioni(L)] for L, (c, h) in enumerate(LV.RICETTE, 1)]
-    shape = all(sum(n for _, n in h) == c and 15 <= c <= 22 and max(g for g, _ in h) == L + 3 and dict(h)[L + 3] == 1 and all(g <= max(2, L) for g, _ in h if g != L + 3)
+    shape = all(sum(n for _, n in h) == c and 15 <= c <= 22 and max(g for g, _ in h) == L + 3 and dict(h)[L + 3] == 1 and all((g <= 2) if L <= 2 else (max(2, L - 2) <= g <= L + 1) for g, _ in h if g != L + 3)
                 and [t[0] for t in m] == [L + 2, L + 3, L + 4] and [t[1] for t in m] == [3, 2, 1] for L, (c, h, m) in enumerate(js_rec, 1))
     check(js_rec == py_rec and shape and all(l['area'] and all(t['t'] and t['ok'] for t in l['tasks']) for l in ART['levels']),
-          'ricette e missioni di art/mondo1.js uguali a quelle del simulatore: cespuglio dal 50% al 75% del tabellone, in fondo 1 solo pezzo del gradino obiettivo − 1, gli altri dal Seme a obiettivo − 4; missioni 3 × G−2, 2 × G−1, 1 × G')
-    check(all(dict(h).get(1, 0) >= 2 for c, h in LV.RICETTE), f"sotto il cespuglio ci sono anche i semi in ogni tabellone ({[dict(h).get(1, 0) for c, h in LV.RICETTE]})")
+          'ricette e missioni di art/mondo1.js uguali a quelle del simulatore: cespuglio dal 50% al 75% del tabellone, in fondo 1 solo pezzo del gradino obiettivo − 1, gli altri (dal 3º tabellone) da obiettivo − 6 a obiettivo − 3; missioni 3 × G−2, 2 × G−1, 1 × G')
+    b3 = pg.evaluate("(() => { const st = __v2.level.build(3, []); return __v2.level.order.filter(i => st.tile[i] !== 0 && st.tile[i] !== 3).map(i => st.grid[i] % 12 + 1); })()")
+    check(all(dict(h).get(1, 0) >= 2 for c, h in LV.RICETTE[:2]) and all(1 not in dict(h) for c, h in LV.RICETTE[2:]) and b3[-1] == 6 and b3[:-1] != sorted(b3[:-1]) and len(set(b3[:5])) >= 2,
+          f"semi nel cespuglio solo nei primi 2 tabelloni; i pezzi sono mescolati, l'ultimo (per l'obiettivo) sempre in fondo (tabellone 3: {b3})")
     rng = random.Random(3); bcases = []
     for L in range(1, 9):
         for _ in range(3): bcases.append((L, sorted(rng.choice([1, 1, 2, 3, 4, 5, 6]) for _ in range(rng.randrange(0, 12)))))
@@ -204,12 +206,12 @@ with sync_playwright() as pw:
     js = pg.evaluate("cs => cs.map(([L, c]) => { const st = __v2.level.build(L, c.map(g => __v2.K.SEED + g - 1)); return [st.grid.map(x => x < 0 ? 0 : x % 12 + 1), st.tile, st.tiles0, st.unlocked]; })", bcases)
     bad = 0
     for (L, carry), j in zip(bcases, js):
-        g, t = LV.build(LV.hidden_of(LV.RICETTE[L - 1]), list(carry))
+        g, t = LV.build(LV.hidden_of(LV.RICETTE[L - 1]), list(carry), L)
         bad += [g, t, LV.RICETTE[L - 1][0], 0] != j
     check(bad == 0, f'tutti i tabelloni, con i pezzi del tabellone prima (anche quando non ci stanno), uguali al simulatore ({len(bcases)} casi)')
     tot, wout, wlog = LV.world(verbose=False); tot2, wout2, wlog2 = LV.world(reserve=False, verbose=False)
     MAXE, STE = pg.evaluate("[__v2.K.MAX_E, __v2.K.START_E]")
-    check(all(o['how'] == 'nascosto' and o['compost'] == 0 for o in wout) and all(o['compost'] == 0 for o in wout2) and 2000 <= tot <= 2800 and MAXE == 200 and STE == 100 and 10 <= tot / MAXE <= 14 and len(wlog) == 24,
+    check(all(o['how'] == 'nascosto' and o['compost'] == 0 for o in wout) and all(o['compost'] == 0 for o in wout2) and 1900 <= tot <= 2700 and MAXE == 200 and STE == 100 and 9 <= tot / MAXE <= 14 and len(wlog) == 24,
           f"simulatore: in ogni tabellone l'obiettivo si fa con l'ultimo pezzo nascosto; tabelloni e giardino {tot} tocchi = {tot / MAXE:.1f} ceste piene da {MAXE} (una visita al giorno ~{tot / MAXE:.0f} giorni) ({[o['taps'] for o in wout]})")
     check(all(o['area'] >= L for L, o in enumerate(wout, 1)) and len(wlog2) == 24 and tot2 < 4000,
           f"il giocatore tipo fa il giardino al passo coi tabelloni (zona raggiunta {[o['area'] for o in wout]}); chi corre coi tabelloni senza giardino finisce comunque, ma in {tot2} tocchi")
@@ -401,7 +403,7 @@ with sync_playwright() as pw:
     got = {}
     for L_ in (1, 2, 3, 4, 5, 6, 7, 8):
         seen_ = set()
-        for _ in range(3):
+        for _ in range(5):
             setup(pg, None, TB, extra=f"S.level = {L_}; S.energy = 200;")
             pg.evaluate("for (let k = 0; k < 24; k++) __v2.act.spawn()"); pg.wait_for_timeout(50)
             seen_ |= {x % 12 + 1 for x in S(pg)['grid'] if x != EMPTY}
@@ -523,7 +525,7 @@ with sync_playwright() as pw:
         pg.wait_for_timeout(50)
     pg.wait_for_timeout(300); s = S(pg); fx = pg.evaluate("__fx")
     free_ = {i: s['grid'][i] for i in range(SIZE) if s['grid'][i] != EMPTY and s['tile'][i] == 0}
-    eg, et = LV.build(LV.hidden_of(LV.RICETTE[1]), [5, 3, 2])
+    eg, et = LV.build(LV.hidden_of(LV.RICETTE[1]), [5, 3, 2], 2)
     check('Pianta fiorita' in p1 and wait1 == [1, True], f'creata la Pianta fiorita (nuova): prima la festa del pezzo nuovo, il tabellone aspetta ({wait1})')
     check(fx.get('alla-cesta') == 3 and slid and fx.get('volo', 0) >= 3 and s['level'] == 2,
           f'chiusa la festa: i 3 pezzi volano nella cesta, il tabellone esce a sinistra ed entra il nuovo, i pezzi escono dalla cesta ({fx})')
@@ -535,6 +537,14 @@ with sync_playwright() as pw:
     pg.screenshot(path=os.path.join(SHOTS, 'fase4_tabellone2.png'))
     ptx = drain(pg); s = S(pg)
     check([x[0].splitlines()[0] for x in ptx] == ['Nuovo potere: Pala!'] and s['powers']['shovel'] == 3, f'col 2º tabellone si apre la Pala con 3 usi ({[x[0].splitlines()[0] for x in ptx]})')
+    t_ = list(TB)
+    for i_ in range(5): t_[i_] = 2
+    for i_ in range(5, 10): t_[i_] = 1
+    setup(pg, board(A5=[25, 26], A1=[0, 1, 2, 3, 4], A2=[5, 6, 7, 8, 9]), t_, extra="S.level = 2; S.done = false; S.found.A6 = 1; S.powers = {shovel: 3, shears: 0, magnet: 0};")
+    pg.evaluate("window.__fx = {}"); mouse_drag(pg, cell_xy(pg, 26), cell_xy(pg, 25)); ptx = drain(pg); pg.wait_for_timeout(600); s = S(pg); fx = pg.evaluate("__fx")
+    free_ = sorted(x % 12 + 1 for i, x in enumerate(s['grid']) if x >= 0 and s['tile'][i] == 0)
+    check(s['level'] == 3 and free_ == [1] * 5 + [2] * 5 + [6] and fx.get('rottura', 0) >= 10 and fx.get('alla-cesta') == 11,
+          f'obiettivo con il cespuglio ancora chiuso: prima il cespuglio si toglie, poi tutti i pezzi (anche quelli che c\'erano sotto) passano al tabellone dopo ({free_}, {fx})')
     setup(pg, board(A11=[25, 26]), TB, extra="S.level = 8; S.done = false; S.found.A12 = 1;")
     c0 = S(pg)['coins']; mouse_drag(pg, cell_xy(pg, 26), cell_xy(pg, 25)); ptx = drain(pg); s = S(pg)
     check(s['done'] and s['level'] == 8 and s['grid'][25] == code('A12') and s['coins'] == c0 + 120 and 'Albero delle stelle creato!' in pg.locator('#goal .lvh').inner_text() and pg.locator('#goal .tgt').count() == 0,
@@ -549,7 +559,7 @@ with sync_playwright() as pw:
             changes.append((lv, taps))
             if lv == 2:                                    # tabellone 2 = ricetta + i pezzi liberi dopo la fusione che ha fatto l'obiettivo
                 g2, t2 = ref_plan(snap['grid'], snap['tile'], last[1], last[2])
-                carry2 = [x % 12 + 1 for i, x in enumerate(g2) if x >= 0 and t2[i] == 0]
+                carry2 = [x % 12 + 1 for i, x in enumerate(g2) if x >= 0]          # anche i pezzi del cespuglio rimasto passano
                 board2 = S(pg)
             if lv == 3: break
         if pg.evaluate("__v2.party()"): pg.locator('#party').click(); pg.wait_for_timeout(120); continue
@@ -568,7 +578,7 @@ with sync_playwright() as pw:
     simlog = [tuple(x) for x in wlog if x[2] < cum[1]]
     check([t for _, t in changes] == cum and log == simlog and hidden_used,
           f"primi 2 tabelloni col giocatore tipo: cambi di tabellone ai tocchi {[t for _, t in changes]} e missioni {log}, come il simulatore ({cum}, {simlog}); la prima Pianta fiorita fatta con il Fiore nascosto in fondo")
-    eg, et = LV.build(LV.hidden_of(LV.RICETTE[1]), carry2)
+    eg, et = LV.build(LV.hidden_of(LV.RICETTE[1]), carry2, 2)
     check(grades(board2['grid']) == eg and board2['tile'] == et, f'tabellone 2 uguale al simulatore con i pezzi portati ({sorted(carry2, reverse=True)})')
 
     # ---------- 4d) poteri: Cesoia al 3º tabellone, Calamita al 5º ----------
@@ -649,7 +659,7 @@ with sync_playwright() as pw:
     pg.evaluate("__v2.tab('game')")
     setup(pg, None, TB, extra="S.energy = 100; S.mg = {next: 0, runs: 0, best: 0};")
     pg.evaluate("__v2.tab('garden')"); pg.evaluate("__v2.tab('game')"); pg.wait_for_timeout(1100)
-    btn0 = pg.evaluate("[document.getElementById('mgBtn').classList.contains('ready'), document.getElementById('mgSt').textContent, !!document.querySelector('.top #mgBtn')]")
+    btn0 = pg.evaluate("[document.getElementById('mgBtn').classList.contains('ready'), document.getElementById('mgSt').textContent, !!document.querySelector('.genCol #gen + #mgBtn')]")
     pg.locator('#mgBtn').click(force=True); pg.wait_for_timeout(200); intro = pg.locator('#mgCard').inner_text()
     pg.locator('[data-mg="play"]').click(); pg.wait_for_timeout(1600); st1 = pg.evaluate("__v2.mg.state()"); ready1 = pg.evaluate("__v2.mg.ready()")
     check(btn0 == [True, 'gratis!', True] and 'Taglia la frutta' in intro and 'Gioca (gratis)' in intro and st1 and st1['obj'] >= 1 and not ready1,
@@ -663,12 +673,24 @@ with sync_playwright() as pw:
     swipe(H_ * .35); s1 = pg.evaluate("__v2.mg.state()")
     for xx in (.3, .5, .7): pg.evaluate(f"__v2.mg.put({W_ * xx}, {H_ * .5})")
     swipe(H_ * .5); s2 = pg.evaluate("__v2.mg.state()")
-    pg.evaluate(f"__v2.mg.put({W_ * .5}, {H_ * .65})"); pg.mouse.click(W_ * .5 + 30, H_ * .65 + 20); pg.wait_for_timeout(60); s3 = pg.evaluate("__v2.mg.state()")
-    pg.evaluate(f"__v2.mg.put({W_ * .5}, {H_ * .8}, true)"); pg.mouse.click(W_ * .5, H_ * .8); pg.wait_for_timeout(60); s4 = pg.evaluate("__v2.mg.state()")
-    check(s1['n'] == n0['n'] + 2 and s1['cut'] == n0['cut'] + 1 and s2['n'] == s1['n'] + 7 and s2['cut'] == s1['cut'] + 3 and s3['n'] == s2['n'] + 2 and s3['cut'] == s2['cut'] + 1
-          and s4['n'] == s3['n'] - 1 and s4['cut'] == s3['cut'] and 'Tocca i frutti' in intro and 'vale 2' in intro and 'toglie 1' in intro,
-          f'striscia sul frutto: +2 ⚡; 3 frutti in un colpo: +6 e bonus +1; basta anche toccarlo, un po\' fuori dal disegno; la vespa toglie solo 1 ⚡ ({n0} → {s1} → {s2} → {s3} → {s4})')
-    s3 = s4
+    pg.evaluate(f"__v2.mg.put({W_ * .5}, {H_ * .65})"); pg.mouse.click(W_ * .5, H_ * .65); pg.wait_for_timeout(60); st_tap = pg.evaluate("__v2.mg.state()")
+    swipe(H_ * .65); s3 = pg.evaluate("__v2.mg.state()")
+    check(s1['n'] == n0['n'] + 1 and s1['cut'] == n0['cut'] + 1 and s2['n'] == s1['n'] + 9 and s2['cut'] == s1['cut'] + 3 and st_tap['n'] == s2['n'] and st_tap['cut'] == s2['cut']
+          and s3['n'] == s2['n'] + 1 and 'Striscia il dito' in intro and 'vale 1' in intro and '−5' in intro and '−2' in intro and 'cesoie' in intro,
+          f'un frutto tagliato strisciando: +1 ⚡; 3 frutti in un colpo: ×3 = +9; il solo tocco non taglia ({n0} → {s1} → {s2} → {st_tap} → {s3})')
+    pg.evaluate(f"__v2.mg.put({W_ * .5}, {H_ * .8}, 'wasp')"); swipe(H_ * .8); s4 = pg.evaluate("__v2.mg.state()")
+    pg.evaluate(f"__v2.mg.put({W_ * .5}, {H_ * .2}, 'shears')"); swipe(H_ * .2); s5 = pg.evaluate("__v2.mg.state()")
+    anim = pg.evaluate("document.getElementById('mgFlash').getAnimations().length + document.getElementById('mg').getAnimations().length")
+    check(s4['n'] == max(0, s3['n'] - 5) and s5['n'] == max(0, s4['n'] - 2) and s5['hits'] == 2 and s5['cut'] == s3['cut'] and anim >= 1,
+          f'la vespa toglie 5 ⚡, le cesoie 2; lo sbaglio si vede (lampo rosso e schermo che trema) ({s3} → {s4} → {s5})')
+    d0, d1 = pg.evaluate("[__v2.mg.diff(0), __v2.mg.diff(29.5)]")
+    check(d0['wasp'] == 0 and d0['shears'] == 0 and d0['k'] == 1 and d1['gap'] < d0['gap'] / 3 and d1['k'] >= 4 and d1['wasp'] > .6 and d1['shears'] > .5 and d1['g'] > 2 and d1['size'] < .75,
+          f'sempre più difficile: all\'inizio un frutto alla volta, lento, niente vespe né cesoie; alla fine 4 frutti ogni quarto di secondo, più veloci e piccoli, vespe e cesoie quasi sempre ({d0} → {d1})')
+    s3 = s5
+    pg.evaluate("__v2.mg.clear(); __v2.mg.freeze(false); __v2.mg.spawnWasp()"); w1 = pg.evaluate("__v2.mg.wasp()"); pg.wait_for_timeout(700); w2 = pg.evaluate("__v2.mg.wasp()")
+    pg.wait_for_timeout(500); w3 = pg.evaluate("__v2.mg.wasp()"); pg.evaluate("__v2.mg.freeze(true); __v2.mg.clear()")
+    check(w1 and w2 and w3 and w1['x'] < 0 and w2['x'] > w1['x'] + W_ * .1 and w3['x'] > w2['x'] and w2['vx'] > 0 and all(abs(w['y'] - w1['y0']) < H_ * .07 for w in (w2, w3)) and abs(w2['y'] - w3['y']) > .5,
+          f"la vespa non viene lanciata: entra da un lato e passa di traverso ondeggiando ({[round(w['x']) for w in (w1, w2, w3)]}, {[round(w['y']) for w in (w1, w2, w3)]})")
     pg.evaluate("__v2.mg.end()"); pg.wait_for_timeout(300); res = pg.locator('#mgCard').inner_text(); prize = pg.evaluate("__v2.mg.prize()")
     e0 = S(pg)['energy']; pg.locator('[data-mg="take"]').click(); pg.wait_for_timeout(1600); s = S(pg)
     check(f"Hai tagliato {s3['cut']} frutti" in res and f"+{s3['n']}" in res and prize == s3['n'] and s['energy'] == e0 + prize and not pg.evaluate("document.getElementById('mg').classList.contains('on')")

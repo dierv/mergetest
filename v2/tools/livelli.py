@@ -23,19 +23,20 @@ NONE, GLASS, COVER, TBIN = 0, 1, 2, 3                      # TBIN: la compostier
 dist = lambda i: math.hypot(i // N - GEN[0], i % N - GEN[1])
 ORDER = sorted([i for i in range(SIZE) if i != BIN], key=lambda i: (dist(i), i))   # dalla più vicina alla cesta
 
-# Ricette dei tabelloni: (caselle del cespuglio, [(gradino, quanti), ...]). 29/11 tardi, l'utente: "non sto usando tutte le tessere
-# per passare di livello, perché hanno un livello troppo alto… sotto terrei solo l'ultimo oggetto prima dell'obiettivo e tutti gli
-# altri di svariati livelli sotto": in fondo 1 solo pezzo del gradino G−1, gli altri di gradini vari dal Seme a G−4 (almeno fino al
-# Germoglio), dal più basso vicino alla cesta al più alto in fondo. Il cespuglio aiuta meno: il mondo è più lungo (scelta dell'utente).
+# Ricette dei tabelloni: (caselle del cespuglio, [(gradino, quanti), ...]). In fondo sempre 1 solo pezzo del gradino G−1 (l'obiettivo si fa
+# con lui); gli altri mescolati a caso (mix). 29/11 notte, l'utente: "il cespuglio viene consumato troppo [in fretta], inoltre è fatto a step
+# uniformi invece che avere sotto oggetti casuali… lasciando il tempo per finire il mondo simile" → "che si apra più piano": dal 3º tabellone
+# sotto ci sono pezzi da G−6 a G−3 (niente semi, ognuno chiede un pezzo da costruire) e la cesta dà più spesso il Seme (spawn); tabelloni
+# 1 e 2 come prima (semi e germogli).
 RICETTE = [
     (15, [(1, 7), (2, 7), (4, 1)]),
     (16, [(1, 8), (2, 7), (5, 1)]),
-    (17, [(1, 6), (2, 5), (3, 5), (6, 1)]),
-    (18, [(1, 5), (2, 4), (3, 4), (4, 4), (7, 1)]),
-    (19, [(1, 4), (2, 4), (3, 3), (4, 4), (5, 3), (8, 1)]),
-    (20, [(1, 4), (2, 3), (3, 3), (4, 3), (5, 3), (6, 3), (9, 1)]),
-    (21, [(1, 3), (2, 3), (3, 3), (4, 3), (5, 3), (6, 3), (7, 2), (10, 1)]),
-    (22, [(1, 3), (2, 3), (3, 2), (4, 3), (5, 3), (6, 2), (7, 3), (8, 2), (11, 1)]),
+    (17, [(2, 6), (3, 5), (4, 5), (6, 1)]),
+    (18, [(2, 5), (3, 4), (4, 4), (5, 4), (7, 1)]),
+    (19, [(3, 5), (4, 5), (5, 4), (6, 4), (8, 1)]),
+    (20, [(4, 5), (5, 5), (6, 5), (7, 4), (9, 1)]),
+    (21, [(5, 5), (6, 5), (7, 5), (8, 5), (10, 1)]),
+    (22, [(6, 6), (7, 5), (8, 5), (9, 5), (11, 1)]),
 ]
 
 
@@ -63,15 +64,47 @@ def frontier(t):
             t[i] = GLASS
 
 
+SPAWN_W = [8, 4, 2, 1]                                     # probabilità di Seme, Germoglio, Piantina, Fiore (si usano i primi)
+
+
 def spawn(board, rng):
     """oggetto dalla cesta (29/11 tardi, l'utente): tabelloni 1-2 solo il Seme, 3-4 Seme o Germoglio, 5-6 fino alla Piantina, 7-8 fino al
-    Fiore, tutti con la stessa probabilità"""
-    return 1 + rng.randrange(min(4, math.ceil(board / 2)))
+    Fiore; dal 29/11 notte il Seme più spesso (8 : 4 : 2 : 1), perché il cespuglio più ricco non accorci il mondo"""
+    w = SPAWN_W[:min(4, math.ceil(board / 2))]; x = rng.random() * sum(w)
+    for g, k in enumerate(w, 1):
+        x -= k
+        if x < 0:
+            return g
+    return len(w)
 
 
-def build(hidden, carry):
-    """hidden: gradini nascosti (in ordine crescente dalla casella coperta più vicina alla più lontana); carry: gradini dei pezzi avanzati."""
-    hidden = sorted(hidden)
+def mulberry32(a):
+    """numeri a caso col seme, uguali a quelli del gioco (mulberry32 in JavaScript)"""
+    a &= 0xFFFFFFFF
+    def rnd():
+        nonlocal a
+        a = (a + 0x6D2B79F5) & 0xFFFFFFFF
+        t = ((a ^ (a >> 15)) * (1 | a)) & 0xFFFFFFFF
+        t = ((t + (((t ^ (t >> 7)) * (61 | t)) & 0xFFFFFFFF)) & 0xFFFFFFFF) ^ t
+        return ((t ^ (t >> 14)) & 0xFFFFFFFF) / 4294967296
+    return rnd
+
+
+def mix(hidden, board):
+    """pezzi del cespuglio (29/11 notte, l'utente: "è fatto a step uniformi invece che avere sotto oggetti casuali"): il più alto (G−1)
+    resta nella casella più lontana dalla cesta, gli altri mescolati a caso col seme del tabellone (sempre uguali per quel tabellone)"""
+    h = sorted(hidden); rest, last = h[:-1], h[-1:]
+    if board:
+        rnd = mulberry32(board * 1000 + 7)
+        for i in range(len(rest) - 1, 0, -1):
+            j = int(rnd() * (i + 1)); rest[i], rest[j] = rest[j], rest[i]
+    return rest + last
+
+
+def build(hidden, carry, board=0):
+    """hidden: gradini nascosti; carry: gradini dei pezzi avanzati; board: numero del tabellone (per mescolare i pezzi; 0 = in ordine
+    crescente dalla casella coperta più vicina alla più lontana)."""
+    hidden = mix(hidden, board)
     covered = ORDER[len(ORDER) - len(hidden):]
     g = [0] * SIZE; t = [NONE] * SIZE; t[BIN] = TBIN
     for i, gr in zip(covered, hidden):
@@ -97,9 +130,16 @@ class World:
         self.g = self.t = None; self.board = 0; self.area = 1; self.garden = [[True] * 3 for _ in range(8)]
         self.taps = 0; self.log = []; self.compost = 0; self.reserve = reserve; self.how = ''
 
+    def clear_bush(self):
+        """a fine tabellone il cespuglio rimasto si toglie: i suoi pezzi restano e passano al tabellone dopo (29/11 notte, l'utente)"""
+        if self.t:
+            for i in range(SIZE):
+                if self.t[i] in (COVER, GLASS): self.t[i] = NONE
+
     def start(self, hidden):
+        self.clear_bush()
         carry = [self.g[i] for i in range(SIZE) if self.t[i] == NONE and self.g[i]] if self.g else []
-        self.board += 1; self.g, self.t = build(hidden, carry); self.how = ''
+        self.board += 1; self.g, self.t = build(hidden, carry, self.board); self.how = ''
 
     def step(self, last=False, cap=100000):
         """gioca il tabellone attuale fino all'obiettivo (con last: fino al giardino finito); restituisce i tocchi"""
@@ -141,6 +181,9 @@ class World:
                 continue
             res = need if self.reserve else {}
             pair = next((gr for gr in sorted(cnt) if gr < top and cnt[gr] - res.get(gr, 0) >= 2), None)   # 3) coppia
+            if pair is None and not any(t[i] == NONE and g[i] == 0 for i in ORDER):       # tabellone pieno: fonde una coppia qualsiasi per fare posto
+                pair = next((gr for gr in sorted(cnt) if gr < 12 and cnt[gr] - res.get(gr, 0) >= 2), None)
+                if pair is None: pair = next((gr for gr in sorted(cnt) if gr < 12 and cnt[gr] >= 2), None)
             if pair:
                 l = [i for i in free if g[i] == pair]; g[l[0]] = 0; g[l[1]] += 1
                 if g[l[1]] == G and not self.how: self.how = 'coppia'
@@ -165,7 +208,7 @@ def world(recipes=None, reserve=True, verbose=True, seed=1):
             val = sum(2 ** (h - 1) for h in hidden)
             print(f"tabellone {L} (obiettivo {4 + L}º): coperte {len(hidden):2d}, nascosto {val:5d}, tocchi {T:4d}, obiettivo fatto con {w.how}, "
                   f"giardino arrivato alla zona {w.area}")
-    tail = w.step(last=True)
+    w.clear_bush(); tail = w.step(last=True)
     if verbose:
         print(f"dopo l'ultimo tabellone, per finire il giardino: {tail} tocchi")
         print('tocchi in tutto:', w.taps, '· missioni (zona, missione, tocco):', w.log)

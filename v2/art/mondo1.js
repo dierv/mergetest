@@ -33,13 +33,14 @@
      fiorita … Albero delle stelle). Creato l'obiettivo si passa da soli al tabellone dopo con tutti i pezzi liberi ("i tabelloni e gli
      oggetti vanno avanti in autonomia, sarà il giocatore a decidere quando completare il giardino").
      cover = caselle del cespuglio (dal 50% al 75% del tabellone: "deve essere coperta almeno al 50/75%"), le più lontane dalla cesta;
-     hidden = [gradino, quanti], dal più basso (vicino alla cesta) al più alto (in fondo). In fondo 1 solo pezzo del gradino G − 1, così
-     l'obiettivo si fa con l'ultimo oggetto nascosto; gli altri di gradini vari dal Seme a G − 4 (29/11 tardi, l'utente: "non sto usando
-     tutte le tessere… sotto terrei solo l'ultimo oggetto prima dell'obiettivo e tutti gli altri di svariati livelli sotto").
+     hidden = [gradino, quanti]. In fondo 1 solo pezzo del gradino G − 1, così l'obiettivo si fa con l'ultimo oggetto nascosto; gli altri
+     mescolati a caso col seme del tabellone (29/11 notte, l'utente: "è fatto a step uniformi invece che avere sotto oggetti casuali") e,
+     dal 3º tabellone, da G − 6 a G − 3 senza semi, perché il cespuglio "si apra più piano" (tabelloni 1 e 2: semi e germogli).
      area e tasks = la zona del giardino con lo stesso numero e le sue 3 missioni (scelte 1.b e 3.a; proposta di Claude: 3 pezzi del
      gradino G−2, 2 del G−1, 1 del G; g = gradino, n = quanti, t = nome, ok = scritta), fatte quando il giocatore vuole, zona dopo zona.
-     Tarati con il simulatore (v2/tools/livelli.py), con gli oggetti a caso dalla cesta: circa 5, 34, 49, 110, 159, 293, 385, 816 tocchi
-     sulla cesta per i tabelloni e ~500 per finire il giardino dopo l'ultimo, ~2.400 in tutto. */
+     Tarati con il simulatore (v2/tools/livelli.py), con gli oggetti a caso dalla cesta (Seme più spesso): circa 5, 28, 29, 78, 106, 204,
+     280, 520 tocchi sulla cesta per i tabelloni e ~1.000 per finire il giardino dopo l'ultimo, ~2.250 in tutto (a fine tabellone il
+     cespuglio rimasto si toglie e i suoi pezzi passano al tabellone dopo). */
   const worldChain = 'A';
   const T = (g, n, t, ok) => ({ g, n, t, ok });
   const levels = [
@@ -47,17 +48,17 @@
       tasks: [T(3, 3, 'Pulire il vialetto', 'Vialetto pulito!'), T(4, 2, 'Fiori al cancelletto', 'Cancelletto fiorito!'), T(5, 1, "L'aiuola dell'ingresso", 'Aiuola fiorita!')] },
     { cover: 16, hidden: [[1, 8], [2, 7], [5, 1]], area: 'Il vialetto',
       tasks: [T(4, 3, 'Vasi lungo il vialetto', 'Vasi fioriti!'), T(5, 2, 'Piante alla panchina', 'Panchina fiorita!'), T(6, 1, 'La siepe bassa', 'Siepe piantata!')] },
-    { cover: 17, hidden: [[1, 6], [2, 5], [3, 5], [6, 1]], area: 'Le aiuole',
+    { cover: 17, hidden: [[2, 6], [3, 5], [4, 5], [6, 1]], area: 'Le aiuole',
       tasks: [T(5, 3, 'Le aiuole piccole', 'Aiuole piene!'), T(6, 2, 'Il bordo delle aiuole', 'Bordo fiorito!'), T(7, 1, "L'aiuola grande", 'Aiuola grande fiorita!')] },
-    { cover: 18, hidden: [[1, 5], [2, 4], [3, 4], [4, 4], [7, 1]], area: 'Il prato',
+    { cover: 18, hidden: [[2, 5], [3, 4], [4, 4], [5, 4], [7, 1]], area: 'Il prato',
       tasks: [T(6, 3, 'Intorno al prato', 'Prato fiorito!'), T(7, 2, 'Cespugli al dondolo', 'Dondolo fiorito!'), T(8, 1, "L'alberello del prato", 'Alberello piantato!')] },
-    { cover: 19, hidden: [[1, 4], [2, 4], [3, 3], [4, 4], [5, 3], [8, 1]], area: 'Il frutteto',
+    { cover: 19, hidden: [[3, 5], [4, 5], [5, 4], [6, 4], [8, 1]], area: 'Il frutteto',
       tasks: [T(7, 3, 'La siepe del frutteto', 'Siepe piantata!'), T(8, 2, 'Il filare di alberelli', 'Filare piantato!'), T(9, 1, "L'albero in fiore", 'Albero piantato!')] },
-    { cover: 20, hidden: [[1, 4], [2, 3], [3, 3], [4, 3], [5, 3], [6, 3], [9, 1]], area: 'Lo stagno',
+    { cover: 20, hidden: [[4, 5], [5, 5], [6, 5], [7, 4], [9, 1]], area: 'Lo stagno',
       tasks: [T(8, 3, 'Alberelli sulla riva', 'Riva fiorita!'), T(9, 2, 'Alberi al ponticello', 'Ponticello in fiore!'), T(10, 1, 'Il grande albero dello stagno', 'Il grande albero è cresciuto!')] },
-    { cover: 21, hidden: [[1, 3], [2, 3], [3, 3], [4, 3], [5, 3], [6, 3], [7, 2], [10, 1]], area: 'La casetta',
+    { cover: 21, hidden: [[5, 5], [6, 5], [7, 5], [8, 5], [10, 1]], area: 'La casetta',
       tasks: [T(9, 3, 'Il viale in fiore', 'Viale fiorito!'), T(10, 2, "Grandi alberi per l'ombra", 'Che bella ombra!'), T(11, 1, "La casetta sull'albero", 'Casetta costruita!')] },
-    { cover: 22, hidden: [[1, 3], [2, 3], [3, 2], [4, 3], [5, 3], [6, 2], [7, 3], [8, 2], [11, 1]], area: 'La radura delle stelle',
+    { cover: 22, hidden: [[6, 6], [7, 5], [8, 5], [9, 5], [11, 1]], area: 'La radura delle stelle',
       tasks: [T(10, 3, 'I grandi alberi della radura', 'Radura piena di alberi!'), T(11, 2, 'Casette per gli amici del bosco', 'Casette costruite!'), T(12, 1, "L'albero delle stelle", "L'albero delle stelle brilla!")] }
   ];
   /* Il giardino delle stelle (29/11 sera: "un solo giardino… tutte in unica immagine"): 8 zone, una per livello, ognuna con le sue
@@ -77,6 +78,11 @@
       hits: [[[473,1140,49,32],[628,1165,41,30],[790,1184,44,32],[421,1279,210,105],[86,1390,31,26]],[[821,1442,84,54],[194,1443,83,54]],[[181,1280,96,63]],[[605,979,32,33],[509,988,35,37],[407,1022,37,33]],[[736,1044,56,41],[863,1071,56,43]],[[173,1080,160,80]],[[197,770,50,39],[453,804,52,34],[137,942,47,33]],[[63,861,45,69]],[[315,882,90,49]],[[933,511,36,36],[723,512,39,31],[817,513,36,42],[417,690,36,34]],[[803,738,43,32],[888,756,38,34]],[[636,679,93,89]],[[277,542,86,47],[407,556,38,32]],[[260,461,38,37],[355,462,36,37]],[[135,503,80,70]],[[509,407,62,47]],[[807,334,46,63],[613,376,43,52]],[[907,289,85,81]],[[527,248,73,50],[331,261,48,54]],[[113,303,80,110]],[[420,259,61,85]],[[475,54,59,48],[658,66,68,60]],[[741,109,85,69],[397,119,80,75]],[[581,94,80,88]]] }
   };
 
+  /* Minigioco "Taglia la frutta" (disegni dell'utente con ChatGPT, 29/11 notte; originali griglie/minigioco_*.png, ritagliati con
+     v2/tools/minigioco.py): frutti nell'ordine pesca, mela, pera, arancia, limone, ciliegie, kiwi, fragola; whole = intero, half = metà. */
+  const MGD = `${BASE}minigioco/`;
+  const minigame = { fruits: [...Array(8).keys()].map(k => ({ whole: vq(`${MGD}frutto${k + 1}.webp`), half: vq(`${MGD}meta${k + 1}.webp`) })),
+    wasp: vq(`${MGD}vespa.webp`), basket: vq(`${MGD}cesto.webp`), bg: vq(`${MGD}sfondo.webp`) };
   /* Sfondo della schermata di gioco (disegno dell'utente, 1024×1536): prato calmo al centro, decorazioni ai bordi. */
   const background = { url: `${BASE}sfondo_gioco.webp${V ? '?v=' + V : ''}` };
 
@@ -99,5 +105,5 @@
   };
 
   root.ART = root.ART || {};
-  root.ART[1] = { world: 1, title: 'Dal seme alle stelle', chains: CHAINS, url, drawn, name, generator, tiles, crust, rock, garden, levels, worldChain, background };
+  root.ART[1] = { world: 1, title: 'Dal seme alle stelle', chains: CHAINS, url, drawn, name, generator, tiles, crust, rock, garden, levels, worldChain, background, minigame };
 })(typeof window !== 'undefined' ? window : globalThis);

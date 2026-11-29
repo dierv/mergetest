@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261129-2134">
+<meta name="app-version" content="20261129-2203">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -126,15 +126,17 @@
   .binN { position: absolute; left: 50%; top: -12px; transform: translateX(-50%); z-index: 6; background: #fff; border-radius: 999px; padding: 0 6px; font-size: 13px; font-weight: 900;
     color: #2e7d1f; box-shadow: 0 1px 4px rgba(0,0,0,.25); white-space: nowrap; pointer-events: none; }
   /* minigioco "Taglia la frutta" (29/11 notte, scelte dell'utente: strada b, taglia la frutta, premio in cariche, 1 giro gratis all'ora) */
-  .tl { display: flex; gap: 6px; align-items: center; }
-  #mgBtn { border: 0; font: inherit; padding: 4px 10px 4px 6px; touch-action: manipulation; color: var(--ink); }
-  #mgBtn .mgIc { font-size: 22px; line-height: 1; }
-  #mgBtn b { font-size: 13px; font-weight: 800; white-space: nowrap; }
-  #mgBtn.ready { background: #3fae45; color: #fff; animation: mgGo 1.1s ease-in-out infinite; }
+  /* minigioco sotto il pulsante delle cariche (l'utente: "il tagliafrutta si vede poco, lo metterei appena sotto il cesto, che si veda bene
+     quando è disponibile") */
+  #mgBtn { display: flex; align-items: center; gap: 5px; margin-top: 7px; padding: 3px 12px 3px 6px; font: inherit; color: var(--ink); touch-action: manipulation; border-radius: 999px; }
+  #mgBtn .mgIc { font-size: 22px; line-height: 1; } #mgBtn .mgIc img { width: 30px; height: 30px; display: block; margin: -5px 0; }
+  #mgBtn b { font-size: 14px; font-weight: 900; white-space: nowrap; }
+  #mgBtn.ready { background: #3fae45; border-color: #fff3b0; color: #fff; box-shadow: 0 2px 0 #1f7a25, 0 0 0 3px rgba(63,174,69,.35), 0 4px 12px rgba(43,29,20,.25); animation: mgGo 1.1s ease-in-out infinite; }
   @keyframes mgGo { 50% { transform: scale(1.08); } }
   #mg { position: fixed; inset: 0; z-index: 70; display: none; background: linear-gradient(#bfe6f5, #e8f6d8 70%, #b9dd8e); touch-action: none; user-select: none; -webkit-user-select: none; }
   #mg.on { display: block; }
   #mgCv { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #mgFlash { position: absolute; inset: 0; background: #e0221a; opacity: 0; pointer-events: none; z-index: 1; }
   .mgTop { position: absolute; top: calc(env(safe-area-inset-top) + 10px); left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; z-index: 2; pointer-events: none; }
   .mgTop span, .mgTop b { background: rgba(255,255,255,.92); border-radius: 999px; padding: 4px 14px; font-size: 20px; font-weight: 900; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
   #mgX { pointer-events: auto; border: 0; background: rgba(255,255,255,.92); border-radius: 50%; width: 38px; height: 38px; font-size: 18px; font-weight: 900; }
@@ -144,10 +146,16 @@
   .mgCard h3 { margin: 2px 0 6px; font-size: 22px; } .mgCard .sub { color: var(--muted); font-size: 14px; margin: 6px 0; } .mgCard .gift { margin: 8px 0; font-weight: 900; font-size: 26px; }
   .mgCard .btn { display: block; width: 100%; margin-top: 8px; } .mgCard .btn.go { background: #3fae45; color: #fff; } .mgCard .btn s { opacity: .7; margin-right: 6px; }
   .mgCard .big { font-size: 54px; line-height: 1; }
-  #gen { position: relative; width: 112px; height: 112px; border: 0; background: none; padding: 0; touch-action: manipulation; }
-  #gen img { width: 100%; height: 100%; display: block; pointer-events: none; transition: transform .1s; }
-  #gen:active img { transform: scale(.94); }
-  #gen.empty img { filter: saturate(.4) brightness(.92); }
+  .mgCard img.bigImg { width: 96px; height: 96px; display: block; margin: -6px auto 0; } .mgCard img.inl { width: 26px; height: 26px; vertical-align: -7px; }
+  /* pulsantone delle cariche al posto della cesta (l'utente: "al posto del cesto in basso farei un pulsante con lo stesso simbolo
+     dell'energia, si deve vedere che è un pulsante… eliminiamo quindi il cesto come immagine") */
+  #gen { position: relative; width: 100px; height: 100px; border-radius: 50%; border: 5px solid #f6c445; padding: 0; touch-action: manipulation;
+    background: radial-gradient(circle at 38% 28%, #a8f07a 0, #4cbf2f 48%, #2a861a 100%);
+    box-shadow: 0 5px 0 #c88a12, 0 9px 16px rgba(43,29,20,.35), inset 0 -7px 0 rgba(0,0,0,.18), inset 0 5px 0 rgba(255,255,255,.35); transition: transform .08s, box-shadow .08s; }
+  #gen img { width: 60%; height: 60%; margin: 20%; display: block; pointer-events: none; filter: drop-shadow(0 3px 2px rgba(0,0,0,.35)); }
+  #gen:active { transform: translateY(4px); box-shadow: 0 1px 0 #c88a12, 0 4px 8px rgba(43,29,20,.3), inset 0 -5px 0 rgba(0,0,0,.18), inset 0 5px 0 rgba(255,255,255,.35); }
+  #gen.empty { background: radial-gradient(circle at 38% 28%, #e4e4e4 0, #a9a9a9 50%, #7a7a7a 100%); }
+  #gen.empty img { filter: grayscale(1) brightness(1.1); }
   #gen.shake { animation: shake .4s; }
   @keyframes shake { 20% { transform: translateX(-6px) rotate(-3deg); } 40% { transform: translateX(6px) rotate(3deg); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
   /* schede */
@@ -286,15 +294,15 @@
 <div id="app">
   <section class="panel on" id="game">
     <div class="top">
-      <div class="tl"><div class="chip" id="coins"><img class="ic" data-ui="moneta" alt="Monete"><span id="cNum">0</span></div>
-        <button class="chip" id="mgBtn" aria-label="Taglia la frutta"><span class="mgIc">🍑</span><b id="mgSt">gratis!</b></button></div>
+      <div class="chip" id="coins"><img class="ic" data-ui="moneta" alt="Monete"><span id="cNum">0</span></div>
       <div class="pws" id="pws"></div>
     </div>
     <div class="goal" id="goal"></div>
     <div class="board" id="boardWrap"><div class="grid8" id="board"></div><canvas id="crust" aria-hidden="true"></canvas></div>
     <div class="bottom">
       <div class="pill" id="energy"><span id="eNum"><img class="ic" data-ui="fulmine" alt=""><span id="eVal">100</span></span><small class="eNx"><img class="ic" data-ui="sveglia" alt=""><span id="eNext">piena</span></small><small id="eRate">ricarica ogni 5:00</small></div>
-      <div class="genCol"><button id="gen" aria-label="Cesta"><img id="genImg" alt="Cesta"></button></div>
+      <div class="genCol"><button id="gen" aria-label="Un oggetto per 1 carica"><img id="genImg" alt="⚡"></button>
+        <button class="pill" id="mgBtn" aria-label="Taglia la frutta"><span class="mgIc">🍑</span><b id="mgSt">gratis!</b></button></div>
       <div class="pill" id="phase">Fase: <b id="fVal">1/8</b></div>
     </div>
   </section>
@@ -303,11 +311,11 @@
   <section class="panel" id="coll"></section>
   <section class="panel info" id="info">
     <h2>Dal seme alle stelle · v2</h2>
-    <p><b>Come si gioca</b>: tocca la cesta e sul tabellone arriva un oggetto: nei primi 2 tabelloni un seme, poi a caso anche germogli (dal 3º), piantine (dal 5º) e fiori (dal 7º). Trascina un pezzo <b>sopra</b> uno uguale: si fondono in 1 del gradino dopo (due semi fanno un germoglio, due germogli una piantina, e così via fino all'Albero delle stelle). Lasciato su una casella vuota si sposta; su un pezzo diverso prende il suo posto e quello che c'era va nella casella libera più vicina.</p>
+    <p><b>Come si gioca</b>: tocca la cesta e sul tabellone arriva un oggetto: nei primi 2 tabelloni un seme, poi a caso anche germogli (dal 3º), piantine (dal 5º) e fiori (dal 7º), ma più spesso il seme. Trascina un pezzo <b>sopra</b> uno uguale: si fondono in 1 del gradino dopo (due semi fanno un germoglio, due germogli una piantina, e così via fino all'Albero delle stelle). Lasciato su una casella vuota si sposta; su un pezzo diverso prende il suo posto e quello che c'era va nella casella libera più vicina.</p>
     <p><b>Tabelloni</b>: in alto la barra con l'obiettivo del tabellone (il riquadro rosso): si parte dalla Pianta fiorita, poi il Cespuglietto fiorito… fino all'Albero delle stelle. Il tabellone è in parte coperto dal cespuglio: nel cespuglio rado si vedono i pezzi nascosti, e si liberano lasciandoci sopra un pezzo uguale; allora il cespuglio fitto accanto diventa rado. In fondo al cespuglio c'è sempre il pezzo che serve per fare l'obiettivo. Quando crei l'obiettivo tutti i pezzi volano nella cesta, arriva il tabellone nuovo e i pezzi escono dalla cesta e ci entrano (quelli ancora nel cespuglio si perdono); in premio 10 monete per gradino dell'obiettivo.</p>
     <p><b>Il giardino delle stelle</b>: 8 zone, una dopo l'altra, con 3 missioni ciascuna, sotto la barra in alto. Per esempio all'ingresso «Pulire il vialetto» chiede 3 Piantine, «Fiori al cancelletto» 2 Fiori e «L'aiuola dell'ingresso» 1 Pianta fiorita. Le fai quando vuoi: i tabelloni vanno avanti da soli. Sul tabellone i pezzi che servono alle missioni sono riquadrati (in verde quando la missione è pronta); quando ci sono tutti compare «Fai!»: toccala e i pezzi vanno al giardino. Ogni missione vale 100 punti e 10 monete per gradino dei suoi pezzi; ogni fusione 10 punti per gradino del pezzo nuovo. Fatte tutte le missioni, il mondo 1 è completato.</p>
     <p><b>Cariche</b>: si parte con 100 ⚡ e con il tempo si ricaricano fino a 200. A ogni tabellone nuovo 1 ogni 4 minuti; più apri il cespuglio, più la ricarica si accorcia, fino a 1 ogni 2 minuti e mezzo. Le cariche si comprano solo quando ne hai meno di 200 e arrivano intere.</p>
-    <p><b>Taglia la frutta</b> (il bottone con la pesca accanto alla cesta): 30 secondi per tagliare i frutti che saltano: basta toccarli (o strisciarci sopra il dito). Ogni frutto vale 2 ⚡; 3 o più in un colpo solo danno un bonus; la vespa toglie 1 ⚡. Un giro gratis ogni ora, giri in più con le gemme.</p>
+    <p><b>Taglia la frutta</b> (il bottone con la pesca accanto alla cesta): 30 secondi per tagliare i frutti che saltano: si tagliano strisciandoci sopra il dito. Ogni frutto vale 1 ⚡; più frutti in un colpo solo moltiplicano (2 frutti ×2, 3 frutti ×3…); la vespa toglie 5 ⚡ e le cesoie 2. Più passano i secondi, più diventa difficile. Un giro gratis ogni ora, giri in più con le gemme.</p>
     <p><b>Poteri</b>: la Pala si apre quando crei la Pianta fiorita e libera subito un pezzo nel cespuglio rado (quello fitto non si rompe); la Cesoia si apre quando crei il Cespuglietto fiorito e divide un pezzo in 2 del gradino sotto; la Calamita si apre quando crei l'Alberello in fiore: tutti i pezzi uguali a quello che tocchi gli volano vicino e si fondono a due a due. Quando si apre un potere ricevi 3 usi; a ogni tabellone nuovo +1 uso di ogni potere aperto.</p>
     <p><b>Compostiera</b> (la casella in basso a destra): se resti senza posto, trascinaci un oggetto che non ti serve: sparisce e ti rende metà dei semi che è costato in cariche, al massimo 20 (i semi niente).</p>
     <p><a href="icone.html">Tutte le icone del mondo 1</a></p>
@@ -323,7 +331,7 @@
   <button data-tab="info"><span>ℹ️</span>Info</button>
 </nav>
 <div id="toast"></div>
-<div id="mg" aria-hidden="true"><canvas id="mgCv"></canvas>
+<div id="mg" aria-hidden="true"><canvas id="mgCv"></canvas><div id="mgFlash"></div>
   <div class="mgTop"><span id="mgTime">0:30</span><b id="mgCount">⚡ 0</b><button id="mgX" aria-label="Chiudi">✕</button></div>
   <div class="mgCard" id="mgCard"></div></div>
 <div id="party"><div class="box"><img id="pImg" alt=""><h3 id="pName"></h3><div class="sub" id="pSub"></div><div class="gift" id="pGift"></div><div class="tap">Tocca per continuare</div></div></div>
@@ -333,7 +341,7 @@
   <div class="pal" id="pal"></div><div id="devSel">Tocca un pezzo qui sopra, poi una casella.</div>
   <button data-dev="level">Pezzi delle missioni</button><button data-dev="reset">Resetta tutto</button>
 </div>
-<script src="art/mondo1.js?v=20261129-2134"></script>
+<script src="art/mondo1.js?v=20261129-2203"></script>
 <script>
 (function () {
   'use strict';
@@ -359,8 +367,8 @@
   /* Cariche (29/11 sera, l'utente: "1 settimana giocando spesso, 2 con una visita al giorno, valuta anche la riduzione del tempo di
      spawn e il cambio di numero di spawn"). Poi (29/11 tardi) l'utente: "spawn tieni 100, con 200 di massimo": 100 a inizio partita,
      al massimo 200, una ogni 4:00 a inizio tabellone che scende a 2:30 man mano che si apre il cespuglio (la cesta si riempie in 8–13 ore).
-     Il mondo intero (tabelloni + giardino) sono ~2.400 tocchi (cespuglio con pezzi bassi, oggetti a caso dalla cesta): una visita al
-     giorno ~12 giorni, due ~6. */
+     Il mondo intero (tabelloni + giardino) sono ~2.250 tocchi (oggetti a caso dalla cesta, cespuglio che si apre piano): una visita al
+     giorno ~11 giorni, due ~6. */
   const MAX_E = 200, START_E = 100, BASE_RATE = 240, MIN_RATE = 150;
   const GEN_AT = { r: ROWS + .3, c: (N - 1) / 2 };   /* la cesta sta sotto il tabellone, al centro */
   /* Compostiera (tolta e rimessa il 29/11 tardi, l'utente: "rimetti la compostiera per sicurezza, così fa evitare il blocco della 1/120
@@ -475,9 +483,18 @@
   /* Tabellone del livello L: cespuglio sulle caselle più lontane dalla cesta, con sotto i gradini della ricetta dal più vicino al più
      lontano (in fondo obiettivo − 1, per fare l'obiettivo); i pezzi liberi del livello prima (carry) nelle caselle libere più vicine
      alla cesta, i più grandi davanti. Se non ci stanno (non succede quasi mai), le coppie uguali si fondono prima, dal gradino più basso. */
+  /* numeri a caso col seme (mulberry32), uguali a quelli del simulatore */
+  function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  /* pezzi del cespuglio (29/11 notte, l'utente: "è fatto a step uniformi invece che avere sotto oggetti casuali"): il più alto (G − 1) resta
+     nella casella più lontana dalla cesta, gli altri mescolati col seme del tabellone (sempre uguali per quel tabellone) */
+  function mixHidden(hidden, L) {
+    const h = hidden.slice().sort((a, b) => a - b), rest = h.slice(0, -1), last = h.slice(-1), rnd = mulberry32(L * 1000 + 7);
+    for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
+    return rest.concat(last);
+  }
   function buildLevel(st, L, carry) {
-    const R = LEVELS[L - 1], hidden = [];
-    R.hidden.forEach(([g, n]) => { for (let k = 0; k < n; k++) hidden.push(g); }); hidden.sort((a, b) => a - b);
+    const R = LEVELS[L - 1]; let hidden = [];
+    R.hidden.forEach(([g, n]) => { for (let k = 0; k < n; k++) hidden.push(g); }); hidden = mixHidden(hidden, L);
     st.grid = Array(SIZE).fill(EMPTY); st.tile = Array(SIZE).fill(T_NONE); st.tile[BIN] = T_BIN;
     const covered = ORDER.slice(ORDER.length - hidden.length);
     covered.forEach((i, k) => { st.tile[i] = T_COVER; st.grid[i] = SEED + hidden[k] - 1; });
@@ -561,7 +578,7 @@
     : () => { if (boardEl.clientWidth) boardEl.style.height = (boardEl.clientWidth * ROWS / N) + 'px'; };
   addEventListener('resize', fitGrid);
   for (let i = 0; i < SIZE; i++) { const c = document.createElement('div'); c.className = 'cell'; c.dataset.cell = i; boardEl.appendChild(c); cells.push(c); }
-  $('genImg').src = ART.generator.url; $('tabGen').src = ART.generator.url;
+  $('genImg').src = UI('fulmine'); $('tabGen').src = ART.generator.url;
   if (ART.background) $('bgGame').style.backgroundImage = `url(${ART.background.url})`;
 
   function renderCell(i, fx, hidden) {
@@ -1112,16 +1129,26 @@
     f.animate([{ transform: 'translate(0,0) scale(1)' }, { transform: `translate(${dx * .5}px,${dy * .5 - 50}px) scale(.95)`, offset: .5 },
       { transform: `translate(${dx}px,${dy}px) scale(.35)`, opacity: .7 }], { duration: 420, delay, easing: 'ease-in', fill: 'both' }).onfinish = () => f.remove();
   }
+  /* A fine tabellone il cespuglio rimasto si toglie e i suoi pezzi restano sul tabellone (29/11 notte, l'utente: "se finisco il livello, se
+     presente ancora il cespuglio, prima si rimuove il cespuglio e da adesso tutti gli oggetti devono passare nel tabellone successivo") */
+  async function clearBush(onGame) {
+    const bush = []; for (let i = 0; i < SIZE; i++) if (S.tile[i] === T_COVER || S.tile[i] === T_GLASS) bush.push(i);
+    if (!bush.length) return;
+    if (!onGame) { bush.forEach(i => { S.tile[i] = T_NONE; }); return; }
+    await sleep(200);
+    bush.forEach((i, k) => setTimeout(() => { const t = S.tile[i]; crustBreak(i, t); S.tile[i] = T_NONE; renderCell(i, 'pop'); }, k * 70));
+    await sleep(bush.length * 70 + 650);
+  }
   async function boardComplete() {
     if (S.done || busy) return;
     const L = S.level, G = goalOf(L), last = L >= NLEV;
     addGain('coins', 10 * G, null);
+    const onGame = $('game').classList.contains('on'), gen = $('genImg');
+    busy = true; await clearBush(onGame);
     if (last) {                                                      /* ultimo tabellone: si resta qui */
-      S.done = true; const gifts = powerGifts(NLEV + 1); save(); renderAll();
+      busy = false; S.done = true; const gifts = powerGifts(NLEV + 1); save(); renderAll();
       partyQ.push(...gifts); if (partyQ.length && !partyOn) nextParty(); return;
     }
-    busy = true;
-    const onGame = $('game').classList.contains('on'), gen = $('genImg');
     const from = []; for (let i = 0; i < SIZE; i++) if (S.grid[i] !== EMPTY && S.tile[i] === T_NONE) from.push(i);
     const carry = from.map(i => S.grid[i]);
     if (onGame) {                                                    /* 1) tutti i pezzi volano nella cesta */
@@ -1176,9 +1203,11 @@
   [SEED].forEach(p => { const im = new Image(); im.src = urlOf(p); if (im.decode) im.decode().catch(() => {}); baseImg[p] = im; });
   /* Dalla cesta un oggetto a caso (29/11 tardi, l'utente: "lo spawn fai uscire oggetti casuali invece che sempre semi. livello 1-2 solo
      oggetto 1 (semi), livello 3-4 solo oggetto 1-2, livello 5-6 solo oggetto 1-2-3, livello 7-8 solo oggetto 1-2-3-4"): tutti con la
-     stessa probabilità. */
+     stessa probabilità; dal 29/11 notte il Seme più spesso, 8 : 4 : 2 : 1, perché il cespuglio più ricco non accorci il mondo. */
+  const SPAWN_W = [8, 4, 2, 1];
   const spawnTop = L => Math.min(4, Math.ceil(L / 2));
-  const spawnGrade = () => 1 + Math.floor(Math.random() * spawnTop(S.level || 1));
+  const spawnGrade = () => { const w = SPAWN_W.slice(0, spawnTop(S.level || 1)); let x = Math.random() * w.reduce((a, b) => a + b, 0);
+    for (let g = 0; g < w.length; g++) { x -= w[g]; if (x < 0) return g + 1; } return w.length; };
   const SPAWN_MS = 500;                                              /* volo del seme dalla cesta alla casella */
   function fly(p, im, a, b, kind) {
     const f = baseImg[p] ? baseImg[p].cloneNode() : new Image(); if (!baseImg[p]) f.src = urlOf(p); f.className = 'flyer'; f.dataset.fx = kind === 'hop' ? 'salto' : 'volo';
@@ -1548,8 +1577,20 @@
      fatica": frutti grandi e lenti, basta toccarli (o strisciarci sopra). E: "vespa tienila, ma non deve rovinare il gioco, magari toglie
      1 energia mentre ogni frutto sono 2 energie": vespa rara, −1 ⚡; frutto +2 ⚡. Proposte di Claude: 30 secondi, 3 o più frutti in un
      colpo = +1 ⚡ per ogni frutto dal terzo, giri in più a 10 💎 (per le prove gratis). Frutti e vespa per ora emoji (icone dell'utente). */
-  const MG_TIME = 30, MG_WAIT = 3600e3, MG_GEMS = 10, MG_FRUIT = 2, MG_WASP = 1;
-  const WASP = '🐝';
+  /* 29/11 notte, l'utente: "ogni frutto tagliato vale 1 energia, ogni combo raddoppia l'energia presa x2 o x3 ecc in base ai frutti
+     tagliati insieme. Un'ape toglie 5, lancia anche le cesoie che tolgono 2. Deve capirsi bene quando sbagli, magari con vibrazione e
+     tremolio schermo. Pian piano che passano i secondi deve essere sempre più difficile, gli ultimi secondi deve diventare quasi
+     impossibile" e "il taglio si esegue solo al movimento, non vale più il solo tocco". */
+  const MG_TIME = 30, MG_WAIT = 3600e3, MG_GEMS = 10, MG_FRUIT = 1, MG_WASP = 5, MG_SHEARS = 2;
+  const WASP = '🐝', SHEARS = '✂️';
+  /* disegni dell'utente (ART.minigame), con le emoji di riserva finché non sono caricati */
+  const MGA = ART.minigame || null, mgImg = u => { const im = new Image(); im.src = u; if (im.decode) im.decode().catch(() => {}); return im; };
+  const MGI = MGA ? { whole: MGA.fruits.map(f => mgImg(f.whole)), half: MGA.fruits.map(f => mgImg(f.half)), wasp: mgImg(MGA.wasp) } : null;
+  const MGS = mgImg(UI('cesoie'));                                     /* le cesoie lanciate: l'icona del potere */
+  const mgOk = im => im && im.complete && im.naturalWidth > 0;
+  const mgPic = (k, cls, alt) => { const u = k === 'shears' ? UI('cesoie') : !MGA ? '' : k === 'peach' ? MGA.fruits[0].whole : k === 'wasp' ? MGA.wasp : MGA.basket;
+    return u ? `<img class="${cls}" src="${u}" alt="${alt}">` : alt; };
+  if (MGA) { $('mg').style.background = `#cfeaf5 url("${MGA.bg}") center / cover no-repeat`; document.querySelector('#mgBtn .mgIc').innerHTML = mgPic('peach', '', '🍑'); }
   const FRUITS = [['🍑', '#ffb07c'], ['🍎', '#ff5a4e'], ['🍐', '#c8e66a'], ['🍊', '#ffa53a'], ['🍋', '#ffe55a'], ['🍒', '#d8203a'], ['🥝', '#8bc34a'], ['🍓', '#ff4d6d']];
   let mg = null, mgDur = MG_TIME, mgPrize = 0, mgW = 0, mgH = 0, mgCtx = null;
   const mgReady = () => now() >= ((S.mg || {}).next || 0);
@@ -1569,7 +1610,7 @@
     $('mg').classList.add('on'); mgSize(); mgCtx.clearRect(0, 0, mgW, mgH);
     $('mgTime').textContent = mmss(mgDur); $('mgCount').textContent = '⚡ 0';
     const free = mgReady();
-    mgCard(`<div class="big">🍑</div><h3>Taglia la frutta</h3><p class="sub" style="font-size:17px">Tocca i frutti che saltano: ognuno vale ${MG_FRUIT} ⚡.<br>Puoi anche strisciare il dito sopra.<br>La vespa ${WASP} toglie ${MG_WASP} ⚡.</p>` +
+    mgCard(`<div class="big">${mgPic('peach', 'bigImg', '🍑')}</div><h3>Taglia la frutta</h3><p class="sub" style="font-size:17px">Striscia il dito sui frutti per tagliarli: ognuno vale ${MG_FRUIT} ⚡. Più frutti in un colpo solo: ×2, ×3…<br>Non tagliare la vespa ${mgPic('wasp', 'inl', WASP)} (−${MG_WASP} ⚡) e le cesoie ${mgPic('shears', 'inl', SHEARS)} (−${MG_SHEARS} ⚡).<br>Diventa sempre più difficile!</p>` +
       (free ? `<button class="btn go" data-mg="play">Gioca (gratis)</button>`
             : `<p class="sub">Prossimo giro gratis tra <b data-mg-wait>${mmss(Math.ceil((S.mg.next - now()) / 1000))}</b></p>` +
               `<button class="btn go" data-mg="pay">${SHOP_FREE ? `<s>${MG_GEMS} 💎</s>Gioca ora (gratis per le prove)` : `Gioca ora · ${MG_GEMS} 💎`}</button>`) +
@@ -1583,24 +1624,44 @@
     else { if (!mgReady()) return false; S.mg.next = now() + MG_WAIT; }
     S.mg.runs = (S.mg.runs || 0) + 1; save(); mgBtnRender(); mgCard('');
     const t = performance.now();
-    mg = { t0: t, last: t, obj: [], bits: [], trail: [], n: 0, cut: 0, stroke: 0, spawnAt: .3, over: false, endAt: 0, down: false, frozen: false };
+    mg = { t0: t, last: t, obj: [], bits: [], trail: [], n: 0, cut: 0, hits: 0, stroke: 0, spawnAt: .3, over: false, endAt: 0, down: false, frozen: false };
     requestAnimationFrame(mgLoop); return true;
   }
-  const mgG = () => mgH * .62;                                         /* gravità bassa: i frutti salgono e scendono lenti (~2,7 s) */
+  const mgG = () => mgH * .62;                                         /* gravità bassa all'inizio: i frutti salgono e scendono lenti (~2,7 s) */
+  /* difficoltà coi secondi: all'inizio facile (un frutto alla volta, lento, niente vespe né cesoie), alla fine quasi impossibile (fino a
+     4 frutti ogni quarto di secondo, più piccoli e veloci, vespe e cesoie quasi a ogni lancio) */
+  function mgDiff(el) {
+    const d = Math.max(0, Math.min(1, el / mgDur)), e = d * d;
+    return { gap: .95 - .7 * e, k: 1 + Math.round(3 * e), wasp: el < 3 ? 0 : .1 + .6 * e, shears: el < 5 ? 0 : .08 + .5 * e, g: 1 + 1.1 * e, size: 1 - .3 * e, fly: 1 + 1.5 * e };
+  }
   function mgSpawn(el) {
-    const k = 1 + (el > 6 && Math.random() < .5 ? 1 : 0), wasp = el > 4 && Math.random() < .15;   /* vespa rara, una alla volta */
-    for (let q = 0; q < k + (wasp ? 1 : 0); q++) {
-      const r = Math.max(36, Math.min(64, Math.min(mgW, mgH) * .1)), G = mgG(), x0 = mgW * (.15 + .7 * Math.random()), h = mgH * (.45 + .25 * Math.random());
+    const D = mgDiff(el), base = Math.max(36, Math.min(64, Math.min(mgW, mgH) * .1)) * D.size;
+    const launch = o => { const G = mgG() * D.g, x0 = mgW * (.15 + .7 * Math.random()), h = mgH * (.45 + .25 * Math.random());
       const vy = -Math.sqrt(2 * G * h), tf = 2 * -vy / G, x1 = mgW * (.2 + .6 * Math.random());
-      mg.obj.push({ x: x0, y: mgH + r, vx: (x1 - x0) / tf, vy, r, rot: 0, vr: (Math.random() - .5) * 2, wasp: q >= k, f: Math.floor(Math.random() * FRUITS.length) });
+      mg.obj.push(Object.assign({ x: x0, y: mgH + base, vx: (x1 - x0) / tf, vy, g: G, r: base, rot: 0, vr: (Math.random() - .5) * 2, f: Math.floor(Math.random() * FRUITS.length) }, o)); };
+    const k = 1 + Math.floor(Math.random() * D.k);
+    for (let q = 0; q < k; q++) launch({});
+    if (Math.random() < D.shears) launch({ shears: true, r: base * .9, vr: (Math.random() < .5 ? -1 : 1) * (5 + 4 * Math.random()) });   /* le cesoie si lanciano come i frutti */
+    if (Math.random() < D.wasp) {                                      /* la vespa non si lancia: passa di traverso ondeggiando, sempre più veloce */
+      const r = base * .9, sd = Math.random() < .5 ? -1 : 1, y0 = mgH * (.25 + .4 * Math.random());
+      mg.obj.push({ wasp: true, x: sd < 0 ? -r : mgW + r, y: y0, y0, vx: -sd * mgW / (4 + Math.random() * 1.5) * D.fly, vy: 0, t: 0, amp: mgH * (.035 + .025 * Math.random()), w: (3 + Math.random() * 1.5) * Math.sqrt(D.fly), r, rot: 0, vr: 0, f: 0 });
     }
+  }
+  /* sbaglio: si deve capire bene (schermo che trema, lampo rosso, vibrazione, numero rosso grande) */
+  function mgOuch(o, n) {
+    mg.n = Math.max(0, mg.n - n); mg.hits++;
+    mg.bits.push({ txt: `−${n} ⚡`, col: '#d8203a', x: o.x, y: o.y - o.r * .3, vy: -50, life: 1.3, big: true });
+    $('mg').animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-14px,4px)' }, { transform: 'translate(12px,-4px)' }, { transform: 'translate(-9px,3px)' },
+      { transform: 'translate(7px,-2px)' }, { transform: 'translate(-4px,0)' }, { transform: 'translate(0,0)' }], { duration: 420 });
+    $('mgFlash').animate([{ opacity: .5 }, { opacity: 0 }], { duration: 480, easing: 'ease-out' });
+    $('mgCount').animate([{ transform: 'scale(1)', color: '#d8203a' }, { transform: 'scale(1.35)', color: '#d8203a' }, { transform: 'scale(1)', color: '#d8203a' }], { duration: 450 });
+    if (navigator.vibrate) try { navigator.vibrate([90, 50, 120]); } catch (e) {}
   }
   function mgCut(o, ang) {
     mg.obj.splice(mg.obj.indexOf(o), 1);
-    if (o.wasp) {                                                    /* vespa: −1 ⚡, un ronzio e niente di più */
-      mg.n = Math.max(0, mg.n - MG_WASP); mg.bits.push({ txt: `−${MG_WASP} ⚡`, col: '#d8203a', x: o.x, y: o.y - o.r, vy: -60, life: 1 });
-      $('mg').animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-6px,0)' }, { transform: 'translate(6px,0)' }, { transform: 'translate(0,0)' }], { duration: 200 });
-    } else {
+    if (o.wasp) mgOuch(o, MG_WASP);
+    else if (o.shears) mgOuch(o, MG_SHEARS);
+    else {
       mg.n += MG_FRUIT; mg.cut++; mg.stroke++; mg.bits.push({ txt: `+${MG_FRUIT}`, col: '#2e7d1f', x: o.x, y: o.y - o.r, vy: -70, life: .8 });
       const nx = -Math.sin(ang), ny = Math.cos(ang);
       [1, -1].forEach(sd => mg.bits.push({ half: sd, ang, f: o.f, r: o.r, x: o.x, y: o.y, vx: o.vx * .4 + nx * sd * 90, vy: Math.min(o.vy, 0) * .3 - 80 + ny * sd * 90, rot: o.rot, vr: sd * 3, life: 1.4 }));
@@ -1609,9 +1670,9 @@
     }
     $('mgCount').textContent = `⚡ ${mg.n}`;
   }
-  function mgStrokeEnd() {
-    if (mg && mg.stroke >= 3) { const b = mg.stroke - 2, t = mg.trail[mg.trail.length - 1] || { x: mgW / 2, y: mgH / 2 };
-      mg.n += b; mg.bits.push({ txt: `Combo ×${mg.stroke} +${b} ⚡`, col: '#2e7d1f', x: t.x, y: t.y, vy: -50, life: 1.2 }); $('mgCount').textContent = `⚡ ${mg.n}`; }
+  function mgStrokeEnd() {                                             /* combo: k frutti in un colpo solo valgono k × k (×2, ×3…) */
+    if (mg && mg.stroke >= 2) { const k = mg.stroke, b = k * k - k, t = mg.trail[mg.trail.length - 1] || { x: mgW / 2, y: mgH / 2 };
+      mg.n += b; mg.bits.push({ txt: `Combo ×${k}! +${k * k} ⚡`, col: '#2e7d1f', x: Math.min(mgW - 110, Math.max(110, t.x)), y: t.y, vy: -50, life: 1.3, big: true }); $('mgCount').textContent = `⚡ ${mg.n}`; }
     if (mg) { mg.stroke = 0; mg.down = false; }
   }
   function mgPoint(ev) { const x = ev.clientX, y = ev.clientY, p = mg.trail[mg.trail.length - 1]; mg.trail.push({ x, y, t: performance.now() });
@@ -1619,9 +1680,11 @@
     const dx = x - p.x, dy = y - p.y, L2 = dx * dx + dy * dy; if (L2 < 1) return; const ang = Math.atan2(dy, dx);
     mg.obj.slice().forEach(o => { const u = Math.max(0, Math.min(1, ((o.x - p.x) * dx + (o.y - p.y) * dy) / L2)), qx = p.x + u * dx - o.x, qy = p.y + u * dy - o.y;
       if (qx * qx + qy * qy <= o.r * o.r * 1.21) mgCut(o, ang); }); }
-  function mgTap(x, y) {                                               /* basta toccare il frutto */
-    const o = mg.obj.filter(o => Math.hypot(o.x - x, o.y - y) <= o.r * 1.15).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
-    if (o) mgCut(o, Math.random() * Math.PI); }
+  function mgDraw(c, o, r) {                                            /* disegno dell'utente, o l'emoji se non è ancora caricato */
+    const im = o.shears ? MGS : o.wasp ? MGI && MGI.wasp : MGI && MGI.whole[o.f];
+    if (o.wasp && o.vx > 0) c.scale(-1, 1);                            /* la vespa guarda dove va (il disegno guarda a sinistra) */
+    if (mgOk(im)) { const z = r * 2.3; c.drawImage(im, -z / 2, -z / 2, z, z); } else mgEmoji(c, o.shears ? SHEARS : o.wasp ? WASP : FRUITS[o.f][0], r);
+  }
   function mgEmoji(c, ch, r) { c.font = `${Math.round(r * 2)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ch, 0, r * .08); }
   function mgLoop(ts) {
     if (!mg) return;
@@ -1629,29 +1692,34 @@
     const left = Math.max(0, mgDur - el); $('mgTime').textContent = mmss(Math.ceil(left));
     if (!mg.over && left <= 0) { mg.over = true; mg.endAt = ts; }
     if (!mg.frozen) {
-      if (!mg.over && el >= mg.spawnAt) { mgSpawn(el); mg.spawnAt = el + .75 + Math.random() * .4; }
+      if (!mg.over && el >= mg.spawnAt) { mgSpawn(el); mg.spawnAt = el + mgDiff(el).gap * (.85 + .3 * Math.random()); }
       const G = mgG();
-      mg.obj.forEach(o => { o.vy += G * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.rot += o.vr * dt; });
-      mg.obj = mg.obj.filter(o => !(o.vy > 0 && o.y > mgH + o.r * 1.5));
+      mg.obj.forEach(o => {
+        if (o.wasp) { o.t += dt; o.x += o.vx * dt; o.y = o.y0 + o.amp * Math.sin(o.t * o.w); o.rot = .14 * Math.sin(o.t * o.w * 1.3); return; }   /* vola, niente gravità */
+        o.vy += (o.g || G) * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.rot += o.vr * dt; });
+      mg.obj = mg.obj.filter(o => o.wasp ? !((o.vx < 0 && o.x < -o.r * 2) || (o.vx > 0 && o.x > mgW + o.r * 2)) : !(o.vy > 0 && o.y > mgH + o.r * 1.5));
       mg.bits.forEach(b => { b.life -= dt; if (b.txt) b.y += b.vy * dt; else { b.vy += G * (b.drop ? .6 : 1) * dt; b.x += b.vx * dt; b.y += b.vy * dt; if (b.vr) b.rot += b.vr * dt; } });
       mg.bits = mg.bits.filter(b => b.life > 0 && b.y < mgH + 80);
     }
     const c = mgCtx; c.clearRect(0, 0, mgW, mgH);
     mg.bits.forEach(b => { if (!b.drop) return; c.globalAlpha = Math.min(1, b.life * 2); c.fillStyle = b.drop; c.beginPath(); c.arc(b.x, b.y, b.s, 0, Math.PI * 2); c.fill(); }); c.globalAlpha = 1;
-    mg.obj.forEach(o => { c.save(); c.translate(o.x, o.y); c.rotate(o.rot); mgEmoji(c, o.wasp ? WASP : FRUITS[o.f][0], o.r * (o.wasp ? .8 : 1)); c.restore(); });
+    mg.obj.forEach(o => { c.save(); c.translate(o.x, o.y); c.rotate(o.rot); mgDraw(c, o, o.r * (o.wasp ? .85 : 1)); c.restore(); });
     mg.bits.forEach(b => { if (!b.half) return; c.save(); c.globalAlpha = Math.min(1, b.life); c.translate(b.x, b.y); c.rotate(b.rot);
-      c.save(); c.rotate(b.ang); c.beginPath(); c.rect(-b.r * 2, b.half > 0 ? 0 : -b.r * 2, b.r * 4, b.r * 2); c.clip(); c.rotate(-b.ang); mgEmoji(c, FRUITS[b.f][0], b.r); c.restore(); c.restore(); });
+      const hi = MGI && MGI.half[b.f];
+      if (mgOk(hi)) { const z = b.r * 2.2; if (b.half < 0) c.scale(-1, 1); c.drawImage(hi, -z / 2, -z / 2, z, z); }   /* le due metà: una e la sua copia a specchio */
+      else { c.save(); c.rotate(b.ang); c.beginPath(); c.rect(-b.r * 2, b.half > 0 ? 0 : -b.r * 2, b.r * 4, b.r * 2); c.clip(); c.rotate(-b.ang); mgEmoji(c, FRUITS[b.f][0], b.r); c.restore(); }
+      c.restore(); });
     const tr = mg.trail.filter(p => ts - p.t < 140); mg.trail = tr;
     if (tr.length > 1) { c.lineCap = 'round'; c.lineJoin = 'round';
       for (let q = 1; q < tr.length; q++) { c.strokeStyle = `rgba(255,255,255,${q / tr.length})`; c.lineWidth = 2 + 8 * q / tr.length; c.beginPath(); c.moveTo(tr[q - 1].x, tr[q - 1].y); c.lineTo(tr[q].x, tr[q].y); c.stroke(); } }
-    mg.bits.forEach(b => { if (!b.txt) return; c.globalAlpha = Math.min(1, b.life * 2); c.font = '900 24px system-ui, sans-serif'; c.textAlign = 'center'; c.lineWidth = 5; c.strokeStyle = '#fff'; c.strokeText(b.txt, b.x, b.y); c.fillStyle = b.col; c.fillText(b.txt, b.x, b.y); }); c.globalAlpha = 1;
+    mg.bits.forEach(b => { if (!b.txt) return; c.globalAlpha = Math.min(1, b.life * 2); c.font = `900 ${b.big ? 32 : 24}px system-ui, sans-serif`; c.textAlign = 'center'; c.lineWidth = 5; c.strokeStyle = '#fff'; c.strokeText(b.txt, b.x, b.y); c.fillStyle = b.col; c.fillText(b.txt, b.x, b.y); }); c.globalAlpha = 1;
     if (mg.over && (!mg.obj.length || ts - mg.endAt > 1600)) return mgFinish();
     requestAnimationFrame(mgLoop);
   }
   function mgFinish() {
     if (!mg) return; const n = mg.n, cut = mg.cut; mg = null; mgPrize = n;
     S.mg.best = Math.max(S.mg.best || 0, n); save();
-    mgCard(`<div class="big">${n ? '🧺' : '🍃'}</div><h3>${cut ? `Hai tagliato ${cut} frutt${cut === 1 ? 'o' : 'i'}!` : 'Nessun frutto tagliato'}</h3><div class="gift">+${n} ⚡</div><p class="sub">Record: ${S.mg.best} ⚡</p>` +
+    mgCard(`<div class="big">${n ? mgPic('basket', 'bigImg', '🧺') : '🍃'}</div><h3>${cut ? `Hai tagliato ${cut} frutt${cut === 1 ? 'o' : 'i'}!` : 'Nessun frutto tagliato'}</h3><div class="gift">+${n} ⚡</div><p class="sub">Record: ${S.mg.best} ⚡</p>` +
       `<button class="btn go" data-mg="take">${n ? 'Prendi le cariche' : 'Chiudi'}</button>`);
   }
   function mgTake() { const n = mgPrize; mgPrize = 0; mgClose(); if (n) addGain('energy', n, center($('mgBtn'))); save(); renderTop(); mgBtnRender(); }
@@ -1659,7 +1727,7 @@
   $('mgX').addEventListener('click', () => { if (mg) { mg.over = true; mg.endAt = -1e9; mg.obj = []; } else if (!mgPrize) mgClose(); });
   $('mgCard').addEventListener('click', ev => { const b = ev.target.closest('[data-mg]'); if (!b) return; const a = b.dataset.mg;
     if (a === 'play') mgStart(false); else if (a === 'pay') mgStart(true); else if (a === 'close') mgClose(); else if (a === 'take') mgTake(); });
-  $('mgCv').addEventListener('pointerdown', ev => { if (!mg) return; mg.down = true; mg.stroke = 0; mg.trail.push({ x: ev.clientX, y: ev.clientY, t: performance.now() }); mgTap(ev.clientX, ev.clientY); try { $('mgCv').setPointerCapture(ev.pointerId); } catch (e) {} });
+  $('mgCv').addEventListener('pointerdown', ev => { if (!mg) return; mg.down = true; mg.stroke = 0; mg.trail.push({ x: ev.clientX, y: ev.clientY, t: performance.now() });   /* il solo tocco non taglia */ try { $('mgCv').setPointerCapture(ev.pointerId); } catch (e) {} });
   $('mgCv').addEventListener('pointermove', ev => { if (mg && mg.down) mgPoint(ev); });
   ['pointerup', 'pointercancel'].forEach(e => $('mgCv').addEventListener(e, () => mgStrokeEnd()));
   addEventListener('resize', () => { if ($('mg').classList.contains('on')) mgSize(); });
@@ -1679,8 +1747,9 @@
     set: fn => { fn(S); save(); renderAll(); },
     fx: { crustBreak: (i, t) => crustBreak(i, t) },
     mg: { open: mgOpen, start: paid => mgStart(!!paid), ready: mgReady, end: () => { if (mg) { mg.over = true; mg.endAt = -1e9; mg.obj = []; } }, dur: s => { mgDur = s; },
-      freeze: f => { if (mg) mg.frozen = f; }, clear: () => { if (mg) { mg.obj = []; mg.bits = []; } }, put: (x, y, wasp) => { if (mg) mg.obj.push({ x, y, vx: 0, vy: 0, r: 40, rot: 0, vr: 0, wasp: !!wasp, f: 0 }); },
-      state: () => mg && { n: mg.n, cut: mg.cut, obj: mg.obj.length, over: mg.over }, prize: () => mgPrize, K: { MG_TIME, MG_WAIT, MG_GEMS, MG_FRUIT, MG_WASP } },
+      freeze: f => { if (mg) mg.frozen = f; }, clear: () => { if (mg) { mg.obj = []; mg.bits = []; } }, put: (x, y, kind) => { if (mg) mg.obj.push({ x, y, y0: y, vx: 0, vy: 0, t: 0, amp: 0, w: 0, r: 40, rot: 0, vr: 0, wasp: kind === true || kind === 'wasp', shears: kind === 'shears', f: 0 }); }, diff: el => mgDiff(el),
+      wasp: () => { if (mg) { const o = mg.obj.find(o => o.wasp); return o ? { x: o.x, y: o.y, vx: o.vx, y0: o.y0 } : null; } return null; }, spawnWasp: () => { if (mg) { const k = Math.random; Math.random = () => .01; mgSpawn(5); Math.random = k; } },
+      state: () => mg && { n: mg.n, cut: mg.cut, hits: mg.hits, obj: mg.obj.length, over: mg.over }, prize: () => mgPrize, K: { MG_TIME, MG_WAIT, MG_GEMS, MG_FRUIT, MG_WASP, MG_SHEARS } },
     spawnTop, K: { SPAWN_MS, N, ROWS, SIZE, EMPTY, T_NONE, T_GLASS, T_COVER, T_BIN, BIN, COVER, MAX_E, START_E, BASE_RATE, MIN_RATE, KEY, COMPOST_MAX, NLEV, SEED, NSPOT }
   };
 })();
