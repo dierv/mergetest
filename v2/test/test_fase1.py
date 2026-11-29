@@ -407,9 +407,11 @@ with sync_playwright() as pw:
     objs = pg.locator('[data-obj^="1-"]').count(); newleft = pg.locator('.gbox .obj.new').count()
     n1 = pg.locator('[data-node="1"] .st3 img.on').count()
     cls = pg.evaluate("[2, 3].map(k => document.querySelector(`[data-node='${k}']`).className)")
-    gfit = pg.evaluate("(() => { const g = document.getElementById('garden').getBoundingClientRect(), b = document.getElementById('gbox').getBoundingClientRect(), t = document.querySelector('.tabs').getBoundingClientRect(); return [Math.round(b.height - g.height), b.width >= innerWidth - 1, Math.round(g.bottom - t.top), g.top]; })()")
-    check(gfit[0] == 0 and gfit[1] and gfit[2] == 0 and gfit[3] == 0 and s['scores'] == {'1': 2000} and '2.000 punti' in pg.locator('#gPts').inner_text(),
-          f'giardino a pagina intera (alto quanto lo schermo sopra le schede, largo quanto lo schermo); in alto stelle e punti per la classifica ({gfit})')
+    gfit = pg.evaluate("""(() => { const g = document.getElementById('garden').getBoundingClientRect(), b = document.getElementById('gbox').getBoundingClientRect(), t = document.querySelector('.tabs').getBoundingClientRect();
+      const inside = [...document.querySelectorAll('#gbox [data-node], #gbox [data-gate], #gbox .obj')].every(e => { const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; return x > g.left && x < g.right && y > g.top && y < g.bottom; });
+      return [b.width >= g.width - 1 || b.height >= g.height - 1, inside, Math.round(g.bottom - t.top), g.top, Math.round(g.width - innerWidth)]; })()""")
+    check(gfit[0] and gfit[1] and gfit[2] == 0 and gfit[3] == 0 and gfit[4] == 0 and s['scores'] == {'1': 2000} and '2.000 punti' in pg.locator('#gPts').inner_text(),
+          f'giardino a pagina intera (tutto lo schermo sopra le schede, piazzole e oggetti sempre visibili); in alto stelle e punti per la classifica ({gfit})')
     check(gon and objs == 3 and newleft == 0 and s['stars'] == {'1': 3}, f'dopo la festa si apre il Giardino: i 3 oggetti del livello 1 al loro posto ({objs}), 3 stelle salvate')
     check(n1 == 3 and 'cur' in cls[0] and 'lock' in cls[1], f'stradina: tappa 1 con ★★★, tappa 2 aperta, tappa 3 bloccata ({cls})')
     pg.screenshot(path=os.path.join(SHOTS, 'fase2_giardino.png'), full_page=True)

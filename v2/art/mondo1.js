@@ -28,26 +28,29 @@
   /* Tessere-ostacolo del mondo 1 (verde con stella e germoglio): coprente e trasparente ("vetro", il pezzo sotto si vede). */
   const tiles = { piena: `${BASE}tessera.webp${V ? '?v=' + V : ''}`, vetro: `${BASE}tessera_vetro.webp${V ? '?v=' + V : ''}` };
 
-  /* Il giardino delle stelle (disegno dell'utente, 1024×1536): sfondo della stradina dei livelli. Coordinate in pixel del disegno.
-     nodes = le 8 piazzole dei livelli, dal basso in alto; gate = la piazzola in cima, nello spiazzo, per il mondo 2;
-     spots = dove vanno i 3 oggetti di ogni livello (catene A, B, C), quasi tutti sulle aiuole vuote. */
+  /* Il giardino delle stelle (disegno dell'utente, 1024×1536, seconda versione 29/11): mappa dei livelli a pagina intera.
+     Coordinate in pixel del disegno. nodes = le 8 piazzole dei livelli, dal basso in alto; gate = la piazzola grande in cima (mondo 2);
+     spots = le 3 aiuole di ogni livello (catene A, B, C); safe = la parte che deve restare sempre visibile (in frazioni del disegno). */
   const W = 1024, H = 1536, P = ([x, y]) => ({ x: x / W * 100, y: y / H * 100 });
   const garden = {
     name: 'Il giardino delle stelle', url: `${BASE}giardino.webp${V ? '?v=' + V : ''}`, ratio: W / H,
-    nodes: [[540, 1262], [368, 1062], [660, 914], [368, 789], [632, 652], [390, 539], [625, 414], [385, 296]].map(P),
-    gate: P([600, 194]),
+    safe: { x0: .09, x1: .91, y0: .05, y1: .90 },
+    nodes: [[398, 1262], [605, 1077], [373, 935], [625, 805], [368, 674], [623, 549], [371, 430], [607, 314]].map(P),
+    gate: P([563, 145]),
     spots: [
-      [[285, 1315], [775, 1255], [690, 1180]],
-      [[185, 1075], [245, 995], [548, 1118]],
-      [[850, 910], [770, 840], [530, 828]],
-      [[175, 805], [275, 735], [112, 905]],
-      [[815, 680], [765, 610], [880, 775]],
-      [[205, 545], [295, 485], [128, 638]],
-      [[805, 435], [740, 370], [858, 535]],
-      [[245, 300], [430, 150], [790, 175]]
+      [[215, 1212], [157, 1280], [273, 1300]],
+      [[760, 1020], [730, 1104], [838, 1076]],
+      [[215, 882], [153, 938], [257, 964]],
+      [[780, 752], [747, 830], [855, 806]],
+      [[215, 628], [153, 678], [250, 706]],
+      [[775, 502], [740, 570], [840, 552]],
+      [[225, 388], [165, 437], [260, 457]],
+      [[763, 276], [723, 328], [828, 318]]
     ].map(l => l.map(P))
   };
+  /* Sfondo della schermata di gioco (disegno dell'utente, 1024×1536): prato calmo al centro, decorazioni ai bordi. */
+  const background = { url: `${BASE}sfondo_gioco.webp${V ? '?v=' + V : ''}` };
 
   root.ART = root.ART || {};
-  root.ART[1] = { world: 1, title: 'Dal seme alle stelle', chains: CHAINS, url, drawn, name, generator, tiles, garden };
+  root.ART[1] = { world: 1, title: 'Dal seme alle stelle', chains: CHAINS, url, drawn, name, generator, tiles, garden, background };
 })(typeof window !== 'undefined' ? window : globalThis);

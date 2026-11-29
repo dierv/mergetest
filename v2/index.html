@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261129-1204">
+<meta name="app-version" content="20261129-1211">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -12,7 +12,9 @@
   html, body { margin: 0; height: 100%; background: linear-gradient(#d9f0f7, #e9f4e1 40%); color: var(--ink);
     font-family: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     -webkit-tap-highlight-color: transparent; overscroll-behavior: none; touch-action: manipulation; }
-  #app { max-width: 480px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column;
+  #bgGame { position: fixed; inset: 0; z-index: 0; background: center / cover no-repeat; opacity: 0; transition: opacity .25s; pointer-events: none; }
+  #bgGame.on { opacity: 1; }
+  #app { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column;
     padding: calc(6px + env(safe-area-inset-top)) 8px calc(64px + env(safe-area-inset-bottom)); }
   /* barra in alto */
   .top { display: flex; gap: 8px; align-items: center; margin: 2px 0 8px; }
@@ -180,6 +182,8 @@
   .sbar small { grid-column: 1 / -1; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-top: 2px; display: flex; justify-content: space-between; }
   .sbar small b { color: var(--ink); font-weight: 900; }
   .sbar.off { visibility: hidden; }
+  .goal, .sbar { background: rgba(255,253,247,.78); border-radius: 14px; box-shadow: 0 2px 8px rgba(43,29,20,.08); }
+  .goal { padding: 3px 8px 3px 3px; } .sbar { padding: 6px 8px 4px; margin-left: 0; margin-right: 0; }
   .goal .lv.re::before { content: '↺ '; }
   /* giardino con la stradina dei livelli */
   /* giardino a pagina intera: alto quanto lo schermo, i lati si tagliano sui telefoni stretti e si sfumano sugli schermi larghi */
@@ -192,7 +196,7 @@
   .gbox { position: absolute; overflow: hidden;
     background: radial-gradient(ellipse at 30% 20%, #b9de8f, #8fc463 60%, #7bb352); }
   .gbox > img.bg, .gbox > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .gbox .obj { position: absolute; width: 14%; aspect-ratio: 1; transform: translate(-50%, -62%); pointer-events: none; }
+  .gbox .obj { position: absolute; width: 12%; aspect-ratio: 1; transform: translate(-50%, -64%); pointer-events: none; }
   .gbox .obj.new { opacity: 0; }
   .gbox .node { position: absolute; width: 12%; aspect-ratio: 1; transform: translate(-50%, -58%); border: 0; padding: 0; background: none;
     font: inherit; font-weight: 900; font-size: 22px; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.3), 0 0 4px rgba(0,0,0,.25); }
@@ -232,6 +236,7 @@
 </style>
 </head>
 <body>
+<div id="bgGame"></div>
 <div id="app">
   <section class="panel on" id="game">
     <div class="top">
@@ -258,7 +263,7 @@
     <h2>Dal seme alle stelle · v2</h2>
     <p><b>Fase 3</b>: livelli con le mosse calcolate, consegne, poteri e shop (per ora gratis, per le prove).</p>
     <p>Consegne: i due bigliettini a destra della cesta chiedono 1 o 2 oggetti; quando li hai sul tabellone o nello zaino tocca il bigliettino e ricevi monete, cariche o un uso di un potere.</p>
-    <p>Poteri (valgono per tutti i mondi): Rastrello dal livello 2, libera una tessera; Calamita dal livello 4, avvicina tutti i pezzi uguali a quello che tocchi; ✨ Trasfigurazione dal livello 6, trasforma un pezzo nello stesso gradino di un'altra catena (se quell'oggetto l'hai già scoperto e c'è sul tabellone). Quando si sblocca un potere ricevi 3 usi; a ogni livello nuovo finito +1 uso di ogni potere aperto.</p>
+    <p>Poteri (valgono per tutti i mondi): Rastrello dal livello 2, libera una tessera; Calamita dal livello 4, avvicina tutti i pezzi uguali a quello che tocchi; Trasfigurazione dal livello 6, trasforma un pezzo nello stesso gradino di un'altra catena (se quell'oggetto l'hai già scoperto e c'è sul tabellone). Quando si sblocca un potere ricevi 3 usi; a ogni livello nuovo finito +1 uso di ogni potere aperto.</p>
     <p>Punteggio, per la classifica (prima le stelle, a parità i punti): ogni fusione vale 10 × gradino del pezzo nuovo × pezzi nuovi, doppio se è un merge da 5 o più, e nelle combo ×2, ×3…; a fine livello +10 per ogni mossa sotto la soglia di ★★. Si tiene il record di ogni livello.</p>
     <p>Ogni livello ha un obiettivo: il livello 1 si supera creando l'oggetto 5 di tutte e tre le catene, il 2 l'oggetto 6, e così via. I 3 oggetti vanno nel giardino e te li porti nel tabellone del livello dopo.</p>
     <p>Stelle: la barra sopra il tabellone parte piena e si svuota a ogni tocco sulla cesta. Le soglie si calcolano dal tabellone: ★★★ se usi al massimo le mosse che servono facendo circa l'80% di merge da 5, ★★ con circa il 40%, altrimenti ★. Nel Giardino tocchi un livello finito per rigiocarlo e migliorare le stelle: il tabellone del livello a cui sei arrivato resta salvato.</p>
@@ -285,7 +290,7 @@
   <div class="pal" id="pal"></div><div id="devSel">Tocca un pezzo qui sopra, poi una casella.</div>
   <button data-dev="level">Finisci livello</button><button data-dev="reset">Resetta tutto</button>
 </div>
-<script src="art/mondo1.js?v=20261129-1204"></script>
+<script src="art/mondo1.js?v=20261129-1211"></script>
 <script>
 (function () {
   'use strict';
@@ -535,6 +540,7 @@
   const boardEl = $('board'), cells = [];
   for (let i = 0; i < SIZE; i++) { const c = document.createElement('div'); c.className = 'cell'; c.dataset.cell = i; boardEl.appendChild(c); cells.push(c); }
   $('genImg').src = ART.generator.url; $('tabGen').src = ART.generator.url;
+  if (ART.background) $('bgGame').style.backgroundImage = `url(${ART.background.url})`;
 
   function renderCell(i, fx, hidden) {
     const c = cells[i], p = S.grid[i], t = S.tile[i];
@@ -666,13 +672,18 @@
   function fitGarden() {
     const pg = $('garden'), box = $('gbox'); if (!box || !pg.classList.contains('on')) return;
     document.documentElement.style.setProperty('--tabsH', document.querySelector('.tabs').offsetHeight + 'px');
-    const W = pg.clientWidth, H = pg.clientHeight, bw = H * ART.garden.ratio;
-    Object.assign(box.style, { width: bw + 'px', height: H + 'px', left: (W - bw) / 2 + 'px', top: '0px' });
+    /* il più grande possibile che copra lo schermo, ma con la parte importante (safe) sempre visibile; il resto col disegno sfocato */
+    const G = ART.garden, sf = G.safe || { x0: 0, x1: 1, y0: 0, y1: 1 }, W = pg.clientWidth, H = pg.clientHeight, IW = 1000 * G.ratio, IH = 1000;
+    const k = Math.min(Math.max(W / IW, H / IH), W / (IW * (sf.x1 - sf.x0)), H / (IH * (sf.y1 - sf.y0)));
+    const bw = IW * k, bh = IH * k, cx = (sf.x0 + sf.x1) / 2, cy = (sf.y0 + sf.y1) / 2;
+    const left = Math.min(0, Math.max(W - bw, W / 2 - cx * bw)), top = bh >= H ? Math.min(0, Math.max(H - bh, H / 2 - cy * bh)) : (H - bh) / 2;
+    Object.assign(box.style, { width: bw + 'px', height: bh + 'px', left: (bw >= W ? left : (W - bw) / 2) + 'px', top: top + 'px' });
   }
   window.addEventListener('resize', fitGarden);
   function showTab(name) {
     document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.tab === name));
     document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === name));
+    $('bgGame').classList.toggle('on', name === 'game' && !!ART.background);
     if (name === 'coll') renderColl();
     if (name === 'garden') { document.documentElement.style.setProperty('--tabsH', document.querySelector('.tabs').offsetHeight + 'px'); renderGarden(); }
     if (name === 'shop') renderShop();
@@ -974,7 +985,7 @@
   const POWERS = [
     { id: 'rake', name: 'Rastrello', icon: '🪏', img: 'rastrello', at: 2, coins: 50, gems: 5, hint: 'Tocca una tessera da liberare', desc: 'libera subito una tessera a scelta' },
     { id: 'magnet', name: 'Calamita', icon: '🧲', img: 'calamita', at: 4, coins: 80, gems: 8, hint: 'Tocca un pezzo: gli uguali gli si mettono vicino', desc: 'tutti i pezzi uguali a quello che tocchi gli si mettono vicino' },
-    { id: 'transform', name: 'Trasfigurazione', icon: '✨', img: null, at: 6, coins: 150, gems: 15, hint: 'Tocca un pezzo: diventa lo stesso gradino di un\'altra catena', desc: 'trasforma un pezzo nello stesso gradino di un\'altra catena, se quell\'oggetto l\'hai già scoperto e c\'è sul tabellone' }
+    { id: 'transform', name: 'Trasfigurazione', icon: '✨', img: 'bacchetta', at: 6, coins: 150, gems: 15, hint: 'Tocca un pezzo: diventa lo stesso gradino di un\'altra catena', desc: 'trasforma un pezzo nello stesso gradino di un\'altra catena, se quell\'oggetto l\'hai già scoperto e c\'è sul tabellone' }
   ];
   const powerIcon = (w, size) => w.img ? `<img src="${UI(w.img)}" alt="${w.icon}" style="width:${size}px;height:${size}px">` : `<span style="font-size:${Math.round(size * .8)}px">${w.icon}</span>`;
   const powerOpen = (w, st) => (st.level || 1) + (st.done ? 1 : 0) >= w.at;
@@ -1230,6 +1241,7 @@
 
   /* ---------- avvio ---------- */
   S = load() || newGame(); save(); renderAll();
+  $('bgGame').classList.toggle('on', !!ART.background);
   setInterval(() => { renderTop(); renderTrash(); }, 1000);
   document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else renderTop(); });
   window.addEventListener('pagehide', () => save());
