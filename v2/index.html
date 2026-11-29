@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261129-0919">
+<meta name="app-version" content="20261129-0930">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -20,8 +20,16 @@
     box-shadow: 0 2px 0 rgba(43,29,20,.10), 0 4px 10px rgba(43,29,20,.08); font-weight: 800; font-size: 16px; position: relative; }
   .chip .ic { font-size: 18px; }
   .chip small { display: block; font-weight: 600; font-size: 11px; color: var(--muted); line-height: 1.1; }
-  #energy { flex: 1; }
-  #energy .num { min-width: 2.2em; }
+  /* cariche: numerone sulla cesta, timer sotto la cesta */
+  .genCol { display: flex; flex-direction: column; align-items: center; }
+  #eNum { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); pointer-events: none; white-space: nowrap;
+    font-size: 34px; font-weight: 900; line-height: 1; color: #fff; letter-spacing: -.5px;
+    text-shadow: 0 0 3px #7a4a12, 0 2px 0 #7a4a12, 2px 0 0 #7a4a12, -2px 0 0 #7a4a12, 0 -2px 0 #7a4a12, 0 3px 6px rgba(0,0,0,.35); }
+  #eNum .ic { font-size: 22px; vertical-align: 4px; margin-right: 1px; }
+  #gen.empty #eNum { color: #ffd3c9; }
+  #energy { text-align: center; line-height: 1.15; margin-top: 1px; border-radius: 10px; padding: 1px 8px; }
+  #energy b { display: block; font-size: 15px; font-weight: 800; }
+  #energy small { display: block; font-size: 11px; font-weight: 600; color: var(--muted); }
   #energy.pulse { animation: pulse .6s ease; }
   @keyframes pulse { 0% { transform: scale(1); } 40% { transform: scale(1.08); box-shadow: 0 0 0 6px rgba(244,180,0,.35); } 100% { transform: scale(1); } }
   /* obiettivo del livello */
@@ -33,14 +41,15 @@
     font-size: 12px; display: grid; place-items: center; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
   .goal .g:not(.ok) img { opacity: .55; }
   /* tabellone */
-  .board { position: relative; width: 100%; aspect-ratio: 1; padding: 6px; border-radius: 16px; background: #7fbf55; box-shadow: inset 0 0 0 3px #5f9d3c; }
+  .board { position: relative; width: 100%; aspect-ratio: 1; padding: 6px; touch-action: none; border-radius: 16px; background: #7fbf55; box-shadow: inset 0 0 0 3px #5f9d3c; }
   .grid8 { width: 100%; height: 100%; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr);
     gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; touch-action: none; }
   .cell { position: relative; background: var(--grass); min-width: 0; min-height: 0; }
   .cell img { position: absolute; pointer-events: none; -webkit-user-drag: none; }
-  .cell img.pc { inset: 2%; width: 96%; height: 96%; transition: opacity .15s; }
+  .cell img.pc { inset: 2%; width: 96%; height: 96%; }
   .cell img.tile { inset: 0; width: 100%; height: 100%; }
   .cell.src img.pc { opacity: .3; }
+  .cell.grab img.pc { transform: scale(1.12); transition: transform .08s; }
   .cell.hl img.pc { animation: wob .5s ease-in-out infinite alternate; }
   @keyframes wob { from { transform: scale(1) rotate(-3deg); } to { transform: scale(1.08) rotate(3deg); } }
   .cell.will-free img.pc { opacity: .45; }
@@ -56,7 +65,7 @@
   .tile-out { animation: tileout .45s ease-in forwards; }
   @keyframes tileout { to { transform: scale(1.25); opacity: 0; } }
   .ghost { position: fixed; z-index: 50; pointer-events: none; transform: translate(-50%, -58%) scale(1.15); filter: drop-shadow(0 8px 10px rgba(0,0,0,.25)); }
-  .flyer { position: fixed; z-index: 40; pointer-events: none; }
+  .flyer { position: fixed; z-index: 40; pointer-events: none; will-change: transform; }
   .spark { position: fixed; z-index: 60; pointer-events: none; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%;
     background: radial-gradient(circle, #fff 0 25%, #ffd64a 45%, rgba(255,180,0,0) 70%); }
   .floaty { position: fixed; z-index: 61; pointer-events: none; font-weight: 900; font-size: 16px; color: #fff;
@@ -83,13 +92,12 @@
   #trash.shake { animation: shake .4s; }
   #trashWait { position: absolute; right: -6px; top: -4px; background: #fff; border-radius: 999px; padding: 0 6px; font-size: 12px; font-weight: 800; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
   #trashWait:empty { display: none; }
-  #gen { position: relative; width: 118px; height: 118px; border: 0; background: none; padding: 0; touch-action: manipulation; }
+  #gen { position: relative; width: 108px; height: 108px; border: 0; background: none; padding: 0; touch-action: manipulation; }
   #gen img { width: 100%; height: 100%; display: block; pointer-events: none; transition: transform .1s; }
   #gen:active img { transform: scale(.94); }
   #gen.empty img { filter: saturate(.4) brightness(.92); }
   #gen.shake { animation: shake .4s; }
   @keyframes shake { 20% { transform: translateX(-6px) rotate(-3deg); } 40% { transform: translateX(6px) rotate(3deg); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
-  #gen .cost { position: absolute; right: 4px; bottom: 10px; background: var(--card); border-radius: 999px; padding: 1px 7px; font-weight: 800; font-size: 13px; box-shadow: 0 2px 4px rgba(0,0,0,.2); }
   /* schede */
   .tabs { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 4px; padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
     background: rgba(255,253,247,.96); box-shadow: 0 -2px 10px rgba(43,29,20,.08); z-index: 25; }
@@ -133,7 +141,6 @@
 <div id="app">
   <section class="panel on" id="game">
     <div class="top">
-      <div class="chip" id="energy"><span class="ic">⚡</span><span class="num" id="eNum">100</span><span><small id="eNext">piena</small><small id="eRate">ricarica ogni 5:00</small></span></div>
       <div class="chip" id="coins"><span class="ic">🪙</span><span id="cNum">0</span></div>
     </div>
     <div class="goal" id="goal"></div>
@@ -141,7 +148,10 @@
     <div class="bag" id="bag"><span class="lbl">🎒</span></div>
     <div class="bottom">
       <button id="trash" aria-label="Cestino">🗑️<span id="trashWait"></span></button>
-      <button id="gen" aria-label="Generatore"><img id="genImg" alt="Generatore"><span class="cost">⚡1</span></button>
+      <div class="genCol">
+        <button id="gen" aria-label="Generatore"><img id="genImg" alt="Generatore"><span id="eNum"><span class="ic">⚡</span><span id="eVal">100</span></span></button>
+        <div id="energy"><b id="eNext">piena</b><small id="eRate">ricarica ogni 5:00</small></div>
+      </div>
     </div>
   </section>
   <section class="panel" id="coll"></section>
@@ -150,7 +160,7 @@
     <p><b>Fase 1</b>: livelli, tabellone, cesta, cariche, fusioni, tessere, Collezione, zaino e cestino. Ordini e mondo da ricostruire arrivano nelle prossime fasi.</p>
     <p>Ogni livello ha un obiettivo: il livello 1 si supera creando l'oggetto 5 di tutte e tre le catene, il 2 l'oggetto 6, e così via. Poi si passa a un tabellone nuovo portandosi i 3 oggetti.</p>
     <p>Il cestino accetta un oggetto ogni ora, per liberare spazio se ti blocchi: l'oggetto buttato non si recupera.</p>
-    <p>Trascina un pezzo dove vuoi: 3 o più pezzi uguali che si toccano si fondono (3→1, 4→1+1, 5→2…). Il tabellone parte coperto all'80%; sotto le tessere ci sono pezzi utili all'obiettivo, al massimo di un terzo del suo gradino. Le trasparenti si liberano facendo entrare il loro pezzo in una fusione; allora le coperte accanto diventano trasparenti. Ogni casella liberata accorcia la ricarica della cesta: a ogni livello parte da 5 minuti e arriva a 2 a tabellone tutto scoperto.</p>
+    <p>Afferra un pezzo da qualsiasi punto della sua casella. Per fondere lascialo <b>sopra</b> un pezzo uguale: si fondono lui, quello sotto e gli uguali che toccano quello sotto, se in tutto sono almeno 3 (3→1, 4→1+1, 5→2…). Lasciato su una casella vuota si sposta e basta, anche accanto a pezzi uguali; su un pezzo diverso si scambiano di posto. Il tabellone parte coperto all'80%; sotto le tessere ci sono pezzi utili all'obiettivo, al massimo di un terzo del suo gradino. Le trasparenti si liberano facendo entrare il loro pezzo in una fusione (anche lasciandoci sopra un pezzo uguale); allora le coperte accanto diventano trasparenti. Ogni casella liberata accorcia la ricarica della cesta: a ogni livello parte da 5 minuti e arriva a 2 a tabellone tutto scoperto.</p>
     <p><a href="icone.html">Tutte le icone del mondo 1</a></p>
     <p><button class="btn red" id="reset">Ricomincia da capo</button></p>
     <footer id="ver"></footer>
@@ -168,7 +178,7 @@
   <div class="pal" id="pal"></div><div id="devSel">Tocca un pezzo qui sopra, poi una casella.</div>
   <button data-dev="level">Livello dopo</button><button data-dev="reset">Resetta tutto</button>
 </div>
-<script src="art/mondo1.js?v=20261129-0919"></script>
+<script src="art/mondo1.js?v=20261129-0930"></script>
 <script>
 (function () {
   'use strict';
@@ -212,47 +222,53 @@
   /* 3→1, 4→1+1, 5→2, 6→2+1, 7→2+2, 8→3, 9→3+1, 10→4 … */
   const makeOf = n => Math.floor(n * 2 / 5);
   const usedOf = make => Math.ceil(make * 5 / 2);
-  /* Esito di un pezzo p lasciato in idx: fusioni a catena nella stessa casella (combo), tessere trasparenti tolte, coperte scoperte. */
-  function simulate(g0, t0, idx, p) {
-    const g = g0.slice(), t = t0.slice(); g[idx] = p;
-    const steps = []; let cur = p;
-    while (gradeOf(cur) < 12) {
-      const grp = bfs(g, t, idx, cur);
-      if (grp.length < 3) break;
-      const n = grp.length, make = makeOf(n), left = n - usedOf(make);
-      const from = grp.slice(1), keep = grp.slice(1, make), stay = grp.slice(make, make + left);
-      const glass = grp.filter(j => t[j] === T_GLASS);
-      glass.forEach(j => { t[j] = T_NONE; });
-      from.forEach(j => { g[j] = EMPTY; });
-      g[idx] = cur + 1; keep.forEach(j => { g[j] = cur + 1; }); stay.forEach(j => { g[j] = cur; });
-      steps.push({ p: cur, grp, from, keep, stay, make, glass });
-      cur++;
-    }
-    /* le tessere accanto all'area libera sono trasparenti: liberata una trasparente, le coperte accanto diventano trasparenti */
+  /* Fusione di un pezzo p lasciato SOPRA un pezzo uguale in idx (il pezzo trascinato è già tolto da g0):
+     gruppo = il pezzo sotto + gli uguali collegati a lui + quello trascinato. Almeno 3, poi la tabella dell'utente.
+     Una fusione sola, niente combo. Tessere trasparenti del gruppo tolte, coperte accanto scoperte. null se non si fonde. */
+  function mergeOnto(g0, t0, idx, p) {
+    if (g0[idx] !== p || t0[idx] === T_COVER || gradeOf(p) >= 12) return null;
+    const grp = bfs(g0, t0, idx, p), n = grp.length + 1;
+    if (n < 3) return null;
+    const g = g0.slice(), t = t0.slice();
+    const make = makeOf(n), left = n - usedOf(make);
+    const from = grp.slice(1), keep = grp.slice(1, make), stay = grp.slice(make, make + left);
+    const glass = grp.filter(j => t[j] === T_GLASS);
+    glass.forEach(j => { t[j] = T_NONE; });
+    from.forEach(j => { g[j] = EMPTY; });
+    g[idx] = p + 1; keep.forEach(j => { g[j] = p + 1; }); stay.forEach(j => { g[j] = p; });
     const reveal = [];
-    steps.forEach(s => s.glass.forEach(j => nb(j).forEach(k => { if (t[k] === T_COVER && !reveal.includes(k)) reveal.push(k); })));
+    glass.forEach(j => nb(j).forEach(k => { if (t[k] === T_COVER && !reveal.includes(k)) reveal.push(k); }));
     reveal.forEach(k => { t[k] = T_GLASS; });
-    return { g, t, steps, final: cur, reveal, unlocked: steps.reduce((a, s) => a + s.glass.length, 0) };
+    return { g, t, steps: [{ p, grp, from, keep, stay, make, glass }], final: p + 1, reveal, unlocked: glass.length };
   }
-  /* Esito di un trascinamento: da (src, si) alla casella ti. null se non si può. */
+  /* Esito di un trascinamento da (src, si) alla casella ti:
+     casella vuota → spostamento; pezzo uguale → fusione (se ne fa almeno 3); pezzo diverso → scambio. null se non si può. */
   function plan(state, src, si, ti) {
     const g = state.grid.slice(), t = state.tile.slice();
-    if (t[ti] !== T_NONE) return null;
+    if (t[ti] === T_COVER) return null;
     const p = src === 'board' ? g[si] : state.bag[si];
     if (p === EMPTY || p === undefined) return null;
     if (src === 'board' && si === ti) return null;
     const q = g[ti];
     if (src === 'board') g[si] = EMPTY;
-    const res = { p, q, ti, si, src, swap: q !== EMPTY, sims: [] };
-    if (q !== EMPTY && src === 'board') g[si] = q;            /* scambio di posto */
-    let s1 = simulate(g, t, ti, p); res.sims.push({ at: ti, ...s1 });
-    let G = s1.g, Tt = s1.t;
-    if (q !== EMPTY && src === 'board') {                     /* anche il pezzo scambiato può chiudere un gruppo dove arriva */
-      const g2 = G.slice(); const p2 = g2[si];
-      if (p2 === q) { g2[si] = EMPTY; const s2 = simulate(g2, Tt, si, q); if (s2.steps.length) { res.sims.push({ at: si, ...s2 }); G = s2.g; Tt = s2.t; } }
+    const res = { p, q, ti, si, src, sims: [] };
+    if (q === p) {
+      const m = mergeOnto(g, t, ti, p); if (!m) return null;
+      res.kind = 'merge'; res.sims.push({ at: ti, ...m }); res.g = m.g; res.t = m.t; return res;
     }
-    res.g = G; res.t = Tt;
-    return res;
+    if (t[ti] !== T_NONE) return null;                        /* sotto il vetro solo un pezzo uguale */
+    res.kind = q === EMPTY ? 'move' : 'swap';
+    g[ti] = p; if (q !== EMPTY && src === 'board') g[si] = q;
+    res.g = g; res.t = t; return res;
+  }
+  /* Perché non si può (per il messaggio). */
+  function whyNot(state, src, si, ti) {
+    const p = src === 'board' ? state.grid[si] : state.bag[si], q = state.grid[ti];
+    if (state.tile[ti] === T_COVER) return 'Sulle tessere coperte non si appoggia';
+    if (q === p && gradeOf(p) >= 12) return 'È già l\'ultimo gradino: non si fonde';
+    if (q === p) return 'Servono almeno 3 pezzi uguali che si toccano';
+    if (state.tile[ti] === T_GLASS) return 'Sotto il vetro: lascia sopra un pezzo uguale per liberarlo';
+    return '';
   }
 
   /* ---------- tempo (spostabile nei test) ---------- */
@@ -338,7 +354,7 @@
   function renderBoard() { for (let i = 0; i < SIZE; i++) renderCell(i); }
   function renderTop() {
     tick();
-    $('eNum').textContent = S.energy; $('cNum').textContent = S.coins;
+    $('eVal').textContent = S.energy; $('cNum').textContent = S.coins;
     const r = rateOf(S);
     $('eNext').textContent = S.energy >= MAX_E ? 'piena' : '+1 tra ' + mmss(Math.max(0, r - (now() - S.eAt) / 1000));
     $('eRate').textContent = 'ricarica ogni ' + mmss(Math.round(r));
@@ -392,14 +408,14 @@
       const s = document.createElement('div'); s.className = 'spark'; s.dataset.fx = 'ricarica'; s.style.left = a.x + 'px'; s.style.top = a.y + 'px'; document.body.appendChild(s);
       const mx = (a.x + b.x) / 2 + (Math.random() - .5) * 120, my = Math.min(a.y, b.y) - 30 - Math.random() * 40;
       fly.push(new Promise(res => {
-        s.animate([{ transform: 'translate(0,0) scale(1.4)' }, { transform: `translate(${mx - a.x}px,${my - a.y}px) scale(1.1)`, offset: .5 }, { transform: `translate(${b.x - a.x - 40}px,${b.y - a.y}px) scale(.6)` }],
+        s.animate([{ transform: 'translate(0,0) scale(1.4)' }, { transform: `translate(${mx - a.x}px,${my - a.y}px) scale(1.1)`, offset: .5 }, { transform: `translate(${b.x - a.x}px,${b.y - a.y}px) scale(.6)` }],
           { duration: 650 + k * 45, easing: 'ease-in', delay: k * 30 }).onfinish = () => { s.remove(); res(); };
       }));
     }
     await Promise.all(fly);
     const e = $('energy'); e.classList.remove('pulse'); void e.offsetWidth; e.classList.add('pulse');
     const f = document.createElement('div'); f.className = 'floaty'; f.dataset.fx = 'ricarica'; f.textContent = `−${(oldRate - newRate).toFixed(1).replace('.', ',').replace(',0', '')} s`;
-    f.style.left = (b.x + 20) + 'px'; f.style.top = (b.y + 26) + 'px'; document.body.appendChild(f);
+    f.style.left = (b.x + 62) + 'px'; f.style.top = (b.y - 4) + 'px'; document.body.appendChild(f);
     f.animate([{ opacity: 0, transform: 'translate(-50%,-30%)' }, { opacity: 1, transform: 'translate(-50%,-60%)', offset: .25 }, { opacity: 1, offset: .75 }, { opacity: 0, transform: 'translate(-50%,-120%)' }], { duration: 1300 }).onfinish = () => f.remove();
     renderTop();
   }
@@ -458,20 +474,24 @@
     S.grid[i] = p; discover(p, true); saveSoon();
     const a = center($('genImg')), b = center(cells[i]);           /* letture prima delle scritture: niente ricalcoli inutili */
     renderCell(i, null, true); fly(p, cells[i].querySelector('img.pc'), a, b);
-    $('genImg').animate([{ transform: 'scale(.9)' }, { transform: 'scale(1.05)' }, { transform: 'none' }], { duration: 160 });
+    $('genImg').animate([{ transform: 'scale(.92)' }, { transform: 'none' }], { duration: 110 });
+    $('eNum').animate([{ transform: 'translateX(-50%) scale(1.25)' }, { transform: 'translateX(-50%)' }], { duration: 140 });
     renderTop();
     return true;
   }
-  /* volo dalla cesta alla casella: ad arco, ~0,25 s; il pezzo nella casella compare all'arrivo */
+  /* volo dalla cesta alla casella: ad arco, 0,13 s; il pezzo nella casella compare subito all'arrivo.
+     Le immagini dei pezzi base sono già decodificate, il volo ne usa una copia. */
+  const baseImg = {};
+  [0, 12, 24].forEach(p => { const im = new Image(); im.src = urlOf(p); if (im.decode) im.decode().catch(() => {}); baseImg[p] = im; });
   function fly(p, im, a, b) {
-    const f = new Image(); f.src = urlOf(p); f.className = 'flyer'; f.dataset.fx = 'volo';
+    const f = baseImg[p] ? baseImg[p].cloneNode() : new Image(); if (!baseImg[p]) f.src = urlOf(p); f.className = 'flyer'; f.dataset.fx = 'volo';
     f.style.width = f.style.height = b.w + 'px'; f.style.left = (a.x - b.w / 2) + 'px'; f.style.top = (a.y - b.w / 2) + 'px';
     document.body.appendChild(f);
     const dx = b.x - a.x, dy = b.y - a.y;
-    f.animate([{ transform: 'translate(0,0) scale(.55)' }, { transform: `translate(${dx * .5}px,${dy * .5 - 36}px) scale(1.12)`, offset: .55 }, { transform: `translate(${dx}px,${dy}px) scale(1)` }],
-      { duration: 250, easing: 'cubic-bezier(.3,.6,.4,1)' }).onfinish = () => {
+    f.animate([{ transform: 'translate(0,0) scale(.6)' }, { transform: `translate(${dx * .5}px,${dy * .5 - 24}px) scale(1.1)`, offset: .5 }, { transform: `translate(${dx}px,${dy}px) scale(1)` }],
+      { duration: 130, easing: 'ease-out' }).onfinish = () => {
       f.remove();
-      if (im && im.isConnected) { im.style.opacity = ''; im.animate([{ transform: 'scale(1.18,.84)' }, { transform: 'scale(.94,1.06)' }, { transform: 'none' }], { duration: 170 }); }
+      if (im && im.isConnected) { im.style.opacity = ''; im.animate([{ transform: 'scale(1.15,.87)' }, { transform: 'none' }], { duration: 110 }); }
     };
   }
   /* la cesta funziona anche mentre una fusione si anima: scrive solo in caselle vuote, la fusione solo nelle sue */
@@ -480,17 +500,17 @@
   async function apply(pl) {
     busy = true; clearPreview();
     const s0 = { grid: S.grid.slice(), tile: S.tile.slice() };
-    /* 1) il pezzo arriva (e lo scambiato va al posto del primo) */
-    if (pl.src === 'board') { S.grid[pl.si] = pl.swap ? pl.q : EMPTY; renderCell(pl.si, pl.swap ? 'drop' : null); }
-    else { S.bag[pl.si] = pl.swap ? pl.q : EMPTY; renderBag(); }
+    /* 1) il pezzo arriva (nello scambio l'altro va al posto del primo; nella fusione si appoggia sopra l'uguale) */
+    const sw = pl.kind === 'swap';
+    if (pl.src === 'board') { S.grid[pl.si] = sw ? pl.q : EMPTY; renderCell(pl.si, sw ? 'drop' : null); }
+    else { S.bag[pl.si] = sw ? pl.q : EMPTY; renderBag(); }
     S.grid[pl.ti] = pl.p; renderCell(pl.ti, 'drop');
     discover(pl.p, true);
-    /* 2) fusioni, passo per passo */
-    let combo = 0; const freedTiles = [];
+    /* 2) la fusione (una sola: niente combo) */
+    const freedTiles = [];
     for (const sim of pl.sims) {
       for (const st of sim.steps) {
-        combo++;
-        await sleep(combo === 1 ? 140 : 260);
+        await sleep(140);
         const tgt = center(cells[sim.at]);
         await Promise.all(st.from.map(j => new Promise(res => {
           const im = cells[j].querySelector('img.pc'); if (!im) return res();
@@ -504,8 +524,7 @@
         renderCell(sim.at, 'pop'); st.keep.forEach(j => renderCell(j, 'pop')); st.stay.forEach(j => renderCell(j, 'drop'));
         st.glass.forEach(j => { const ti = document.createElement('img'); ti.className = 'tile tile-out'; ti.src = ART.tiles.vetro; cells[j].appendChild(ti); setTimeout(() => ti.remove(), 450); });
         sparks(tgt.x, tgt.y, 10, tgt.w * .9);
-        const words = []; if (combo > 1) words.push(`Combo ×${combo}`); if (st.make > 1) words.push(st.make === 2 ? 'Doppio' : st.make === 3 ? 'Triplo' : `×${st.make}`);
-        if (words.length) banner(words.join(' · ') + '!');
+        if (st.make > 1) banner((st.make === 2 ? 'Doppio' : st.make === 3 ? 'Triplo' : `×${st.make}`) + '!');
         discover(st.p + 1);
       }
       /* tessere coperte accanto alla fusione: diventano trasparenti */
@@ -555,13 +574,21 @@
   /* ---------- trascinamento (dito e mouse) ---------- */
   let drag = null, lastHover = null;
   function clearPreview() {
-    cells.forEach(c => c.classList.remove('hl', 'will-free', 'aim', 'bad', 'src'));
+    cells.forEach(c => c.classList.remove('hl', 'will-free', 'aim', 'bad', 'src', 'grab'));
     boardEl.querySelectorAll('.res').forEach(x => x.remove());
     document.querySelectorAll('.slot.aim, #trash.aim').forEach(x => x.classList.remove('aim'));
   }
+  /* casella sotto il dito: tutto il quadrato conta (anche le righe della griglia e il bordo del tabellone) */
+  function cellAt(x, y, pad) {
+    const r = boardEl.getBoundingClientRect(), m = pad || 0;
+    if (x < r.left - m || x > r.right + m || y < r.top - m || y > r.bottom + m) return -1;
+    const c = Math.max(0, Math.min(N - 1, Math.floor((x - r.left) / r.width * N)));
+    const rr = Math.max(0, Math.min(N - 1, Math.floor((y - r.top) / r.height * N)));
+    return rr * N + c;
+  }
   function targetAt(x, y) {
+    const ci = cellAt(x, y, 6); if (ci >= 0) return { kind: 'cell', i: ci };
     const el = document.elementFromPoint(x, y); if (!el) return null;
-    const c = el.closest('[data-cell]'); if (c) return { kind: 'cell', i: +c.dataset.cell };
     const s = el.closest('[data-slot]'); if (s) return { kind: 'slot', k: +s.dataset.slot };
     if (el.closest('#trash')) return { kind: 'trash' };
     return null;
@@ -576,7 +603,7 @@
     if (!pl) { if (!(drag.src === 'board' && drag.si === tg.i)) cells[tg.i].classList.add('bad'); return; }
     cells[tg.i].classList.add('aim');
     const sim = pl.sims[0];
-    if (sim.steps.length) {
+    if (sim) {
       sim.steps.forEach(st => st.from.forEach(j => cells[j].classList.add('hl')));
       for (let j = 0; j < SIZE; j++) if (j !== tg.i && S.grid[j] !== EMPTY && pl.g[j] === EMPTY && !(drag.src === 'board' && j === drag.si)) cells[j].classList.add('will-free');
       const r = document.createElement('span'); r.className = 'res'; r.innerHTML = `<img src="${urlOf(sim.final)}" alt="">`; cells[tg.i].appendChild(r);
@@ -584,19 +611,19 @@
   }
   function onDown(ev) {
     if (busy || partyOn) return;
-    const c = ev.target.closest('[data-cell]'), s = ev.target.closest('[data-slot]');
+    const ci = ev.target.closest('#boardWrap') ? cellAt(ev.clientX, ev.clientY, 6) : -1, s = ci < 0 && ev.target.closest('[data-slot]');
     let src = null, si = -1, p = EMPTY;
-    if (c) { si = +c.dataset.cell; if (S.tile[si] === T_NONE && S.grid[si] !== EMPTY) { src = 'board'; p = S.grid[si]; } }
+    if (ci >= 0) { si = ci; if (S.tile[si] === T_NONE && S.grid[si] !== EMPTY) { src = 'board'; p = S.grid[si]; cells[si].classList.add('grab'); } }
     else if (s) { si = +s.dataset.slot; if (S.bag[si] !== EMPTY) { src = 'bag'; p = S.bag[si]; } }
-    if (!c && !s) return;
-    drag = { src, si, p, x0: ev.clientX, y0: ev.clientY, id: ev.pointerId, on: false, cell: c ? si : -1 };
+    else return;
+    drag = { src, si, p, x0: ev.clientX, y0: ev.clientY, id: ev.pointerId, on: false, cell: ci };
     try { ev.target.setPointerCapture(ev.pointerId); } catch (e) {}
     ev.preventDefault();
   }
   function onMove(ev) {
     if (!drag || ev.pointerId !== drag.id) return;
     if (!drag.on) {
-      if (!drag.src || Math.hypot(ev.clientX - drag.x0, ev.clientY - drag.y0) < 8) return;
+      if (!drag.src || Math.hypot(ev.clientX - drag.x0, ev.clientY - drag.y0) < 6) return;
       drag.on = true; const w = cells[0].getBoundingClientRect().width;
       const g = new Image(); g.src = urlOf(drag.p); g.className = 'ghost'; g.style.width = g.style.height = w + 'px'; document.body.appendChild(g); drag.ghost = g;
     }
@@ -618,10 +645,10 @@
     if (tg.kind === 'trash') return toTrash(src, si);
     if (tg.kind === 'slot') { if (src === 'bag' && si === tg.k) return false; return toBag(src, si, tg.k); }
     const pl = plan(S, src, si, tg.i);
-    if (!pl) { if (S.tile[tg.i] !== T_NONE) toast('Sulle tessere non si appoggia'); return false; }
+    if (!pl) { const w = whyNot(S, src, si, tg.i); if (w) toast(w); return false; }
     await apply(pl); return true;
   }
-  boardEl.addEventListener('pointerdown', onDown);
+  $('boardWrap').addEventListener('pointerdown', onDown);
   $('bag').addEventListener('pointerdown', ev => { if (ev.target.closest('[data-buy]')) { buySlot(); return; } onDown(ev); });
   window.addEventListener('pointermove', onMove, { passive: false });
   window.addEventListener('pointerup', onUp);
@@ -663,7 +690,7 @@
       save(); renderAll();
     });
     boardEl.addEventListener('click', ev => {
-      if (brush === null) return; const c = ev.target.closest('[data-cell]'); if (!c) return; const i = +c.dataset.cell;
+      if (brush === null) return; const i = cellAt(ev.clientX, ev.clientY); if (i < 0) return;
       if (brush === 'erase') { S.grid[i] = EMPTY; S.tile[i] = T_NONE; } else { S.grid[i] = brush; discover(brush, true); }
       save(); renderCell(i, 'pop'); renderGoal(); checkLevel();
     });
@@ -678,8 +705,9 @@
   /* ---------- aggancio per i test automatici (?debug=1) ---------- */
   if (params.has('debug')) window.__v2 = {
     S: () => S, busy: () => busy, party: () => partyOn,
-    logic: { simulate, bfs, makeOf, usedOf, nb, plan, codeOf, keyOf },
+    logic: { mergeOnto, whyNot, bfs, makeOf, usedOf, nb, plan, codeOf, keyOf },
     level: { goals: () => goalsOf(S).map(keyOf), have: () => goalHave(S), hidden: lv => hiddenFor(lv), maxHidden, up: () => levelUp(goalsOf(S), S.level >= LAST_LEVEL), check: checkLevel },
+    cellAt: (x, y) => cellAt(x, y, 6),
     act: { spawn, dropOn: (src, si, tg) => dropOn(src, si, tg), tap: tapCell, toBag, toTrash, trashWait, buySlot, closeParty: () => { partyQ.length = 0; nextParty(); } },
     time: { shift: ms => { shift += ms; renderTop(); }, rate: () => rateOf(S) },
     set: fn => { fn(S); save(); renderAll(); },

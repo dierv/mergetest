@@ -1,8 +1,9 @@
 """Test della Fase 1 (nucleo). Uso: python3 v2/test/test_fase1.py [cartella_screenshot]
 1) regola delle fusioni: il gioco confrontato con un'implementazione indipendente in Python (casi a caso, con tessere);
 2) trascinamenti veri (mouse e dito) a caso: l'esito sul tabellone deve essere quello previsto dall'anteprima;
-3) scenari: partita nuova, cesta, spostamento, scambio, 3/4/5 uguali, combo, 12º pezzo, tessere, ricarica più corta,
-   cariche ad app chiusa, zaino, cestino con annulla, salvataggio, Collezione, tocco, telefono, gioco di oggi installato."""
+3) scenari: partita nuova, cesta, spostamento, scambio, presa su tutto il quadrato, fusione solo lasciando SOPRA un uguale
+   (accanto si sposta e basta), 3/4/5 uguali, niente combo, 12º pezzo, tessere, ricarica più corta, cariche ad app chiusa,
+   zaino, cestino un oggetto all'ora, livelli, salvataggio, Collezione, tocco, telefono, gioco di oggi installato."""
 import sys, os, json, random, threading, tempfile, functools, http.server, socketserver, subprocess
 from playwright.sync_api import sync_playwright
 
@@ -30,26 +31,38 @@ def nbs(i):
     if c < N - 1: out.append(i + 1)
     return out
 TABLE = {3: (1, 0), 4: (1, 1), 5: (2, 0), 6: (2, 1), 7: (2, 2), 8: (3, 0), 9: (3, 1), 10: (4, 0), 11: (4, 1), 12: (4, 2)}  # tabella dell'utente: n → (nuovi, avanzi)
-def ref_sim(g, t, idx, p):
-    g = list(g); t = list(t); g[idx] = p; cur = p; steps = []
-    while cur % 12 + 1 < 12:
-        order, seen = [idx], {idx}
-        k = 0
-        while k < len(order):
-            for nn in nbs(order[k]):
-                if nn not in seen and g[nn] == cur and t[nn] != 2: seen.add(nn); order.append(nn)
-            k += 1
-        n = len(order)
-        if n < 3: break
-        make, left = TABLE.get(n, (n * 2 // 5, n - -(-(n * 2 // 5) * 5 // 2)))
-        for j in order:
-            if t[j] == 1: t[j] = 0
-        for j in order[1:]: g[j] = EMPTY
-        g[idx] = cur + 1
-        for j in order[1:make]: g[j] = cur + 1
-        for j in order[make:make + left]: g[j] = cur
-        steps.append(n); cur += 1
-    return g, t, steps, cur
+def ref_merge(g, t, idx, p):
+    """p lasciato SOPRA l'uguale in idx (il pezzo trascinato è già tolto da g). None se non si fonde."""
+    if g[idx] != p or t[idx] == 2 or p % 12 + 1 >= 12: return None
+    g = list(g); t = list(t)
+    order, seen, k = [idx], {idx}, 0
+    while k < len(order):
+        for nn in nbs(order[k]):
+            if nn not in seen and g[nn] == p and t[nn] != 2: seen.add(nn); order.append(nn)
+        k += 1
+    n = len(order) + 1
+    if n < 3: return None
+    make, left = TABLE[n] if n in TABLE else (n * 2 // 5, n - -(-(n * 2 // 5) * 5 // 2))
+    freed = [j for j in order if t[j] == 1]
+    for j in freed: t[j] = 0
+    for j in order[1:]: g[j] = EMPTY
+    g[idx] = p + 1
+    for j in order[1:make]: g[j] = p + 1
+    for j in order[make:make + left]: g[j] = p
+    for j in freed:
+        for nn in nbs(j):
+            if t[nn] == 2: t[nn] = 1
+    return g, t, n
+def ref_plan(g, t, si, ti):
+    """trascinamento dal tabellone: vuota → sposta; uguale → fonde (o niente); diverso → scambia (non sotto il vetro)."""
+    if t[ti] == 2 or g[si] == EMPTY or si == ti: return None
+    p, q = g[si], g[ti]; g2 = list(g); g2[si] = EMPTY
+    if q == p:
+        m = ref_merge(g2, t, ti, p); return (m[0], m[1]) if m else None
+    if t[ti] != 0: return None
+    g2[ti] = p
+    if q != EMPTY: g2[si] = q
+    return g2, list(t)
 
 def rand_board(rng, fill=0.55, kinds=4):
     g = [EMPTY] * SIZE; t = [0] * SIZE
@@ -100,36 +113,29 @@ with sync_playwright() as pw:
     batch = []
     for _ in range(3000):
         g, t = rand_board(rng, fill=rng.choice([.4, .6, .8]), kinds=rng.choice([2, 3, 12]))
-        idx = rng.randrange(SIZE); t[idx] = 0
-        nbp = [g[j] for j in nbs(idx) if g[j] != EMPTY]
-        p = rng.choice(nbp) if nbp and rng.random() < .8 else rng.randrange(36)
+        full = [i for i in range(SIZE) if g[i] != EMPTY and t[i] != 2]
+        idx = rng.choice(full) if full and rng.random() < .9 else rng.randrange(SIZE)
+        p = g[idx] if g[idx] != EMPTY and rng.random() < .85 else rng.randrange(36)
+        if rng.random() < .3 and g[idx] != EMPTY: g[idx] = g[idx] // 12 * 12 + 11; p = g[idx]   # qualche 12º
         batch.append((g, t, idx, p))
-    out = pg.evaluate("b => b.map(([g, t, i, p]) => { const r = __v2.logic.simulate(g, t, i, p); return [r.g, r.t, r.steps.map(s => s.grp.length), r.final, r.reveal]; })", batch)
-    for (g, t, idx, p), (jg, jt, jsteps, jfinal, jrev) in zip(batch, out):
-        rg, rt, rsteps, rfinal = ref_sim(g, t, idx, p); cases += 1; merges += bool(rsteps)
-        # coperte scoperte: accanto a una qualunque casella dei gruppi fusi
-        exp_t = list(rt)
-        if rsteps:
-            gg = list(g); gg[idx] = p; tt = list(t); cur = p; touched = set()  # touched = trasparenti liberate
-            for n in rsteps:
-                order, seen, k = [idx], {idx}, 0
-                while k < len(order):
-                    for nn in nbs(order[k]):
-                        if nn not in seen and gg[nn] == cur and tt[nn] != 2: seen.add(nn); order.append(nn)
-                    k += 1
-                make, left = TABLE[len(order)] if len(order) in TABLE else (len(order) * 2 // 5, 0)
-                for j in order:
-                    if tt[j] == 1: tt[j] = 0; touched.add(j)
-                for j in order[1:]: gg[j] = EMPTY
-                gg[idx] = cur + 1
-                for j in order[1:make]: gg[j] = cur + 1
-                for j in order[make:make + left]: gg[j] = cur
-                cur += 1
-            for j in touched:
-                for nn in nbs(j):
-                    if exp_t[nn] == 2: exp_t[nn] = 1
-        if jg != rg or jsteps != rsteps or jfinal != rfinal or jt != exp_t: bad += 1
-    check(bad == 0, f'regola delle fusioni uguale al riferimento su {cases} casi ({merges} con fusioni)' + (f' — {bad} diversi' if bad else ''))
+    out = pg.evaluate("b => b.map(([g, t, i, p]) => { const r = __v2.logic.mergeOnto(g, t, i, p); return r ? [r.g, r.t, r.steps[0].grp.length + 1] : null; })", batch)
+    for (g, t, idx, p), j in zip(batch, out):
+        r = ref_merge(g, t, idx, p); cases += 1; merges += bool(r)
+        if (j is None) != (r is None) or (r and [r[0], r[1], r[2]] != j): bad += 1
+    check(bad == 0, f'fusione lasciando sopra un uguale: uguale al riferimento su {cases} casi ({merges} fusioni)' + (f' — {bad} diversi' if bad else ''))
+    bad = 0; kinds_ = {'null': 0, 'move': 0, 'swap': 0, 'merge': 0}; batch = []
+    for _ in range(3000):
+        g, t = rand_board(rng, fill=rng.choice([.4, .6, .8]), kinds=rng.choice([2, 3]))
+        srcs = [i for i in range(SIZE) if g[i] != EMPTY and t[i] == 0]
+        if not srcs: continue
+        si = rng.choice(srcs); same = [i for i in range(SIZE) if g[i] == g[si] and i != si]
+        ti = rng.choice(same) if same and rng.random() < .4 else rng.randrange(SIZE)
+        batch.append((g, t, si, ti))
+    out = pg.evaluate("b => b.map(([g, t, si, ti]) => { const r = __v2.logic.plan({grid: g, tile: t, bag: []}, 'board', si, ti); return r ? [r.g, r.t, r.kind] : null; })", batch)
+    for (g, t, si, ti), j in zip(batch, out):
+        r = ref_plan(g, t, si, ti); kinds_[j[2] if j else 'null'] += 1
+        if (j is None) != (r is None) or (r and [r[0], r[1]] != j[:2]): bad += 1
+    check(bad == 0, f'trascinamento: vuota → sposta, uguale → fonde, diverso → scambia, uguale al riferimento su {len(batch)} casi ({kinds_})' + (f' — {bad} diversi' if bad else ''))
     check(pg.evaluate("[3,4,5,6,7,8,9,10].map(n => [__v2.logic.makeOf(n), n - __v2.logic.usedOf(__v2.logic.makeOf(n))])") ==
           [[1, 0], [1, 1], [2, 0], [2, 1], [2, 2], [3, 0], [3, 1], [4, 0]], 'tabella 3→1, 4→1+1, 5→2, 6→2+1, 7→2+2, 8→3, 9→3+1, 10→4')
 
@@ -155,17 +161,24 @@ with sync_playwright() as pw:
     pg.locator('#gen').click(); s = S(pg)
     spawned = [i for i in range(SIZE) if s['tile'][i] == 0 and s['grid'][i] != EMPTY]
     check(s['energy'] == 99 and len(spawned) == 1 and spawned[0] in (59, 60) and s['grid'][spawned[0]] % 12 == 0, f'la cesta costa 1 ⚡ e mette subito un oggetto base nella casella libera più vicina ({spawned})')
+    gb_ = pg.locator('#gen').bounding_box(); eb_ = pg.locator('#eVal').bounding_box(); tb_ = pg.locator('#energy').bounding_box()
+    check(pg.locator('#eVal').inner_text() == '99' and pg.locator('#gen #eVal').count() == 1 and gb_['y'] < eb_['y'] < gb_['y'] + gb_['height'],
+          'numerone delle cariche sopra la cesta: 100 → 99 al primo tocco')
+    check(tb_['y'] >= gb_['y'] + gb_['height'] - 2 and abs((tb_['x'] + tb_['width'] / 2) - (gb_['x'] + gb_['width'] / 2)) < 4 and '+1 tra' in pg.locator('#energy').inner_text(),
+          'timer della ricarica sotto la cesta')
+    check(pg.locator('.top #energy').count() == 0, 'niente più carica in alto (è sulla cesta)')
     for _ in range(6): pg.locator('#gen').click(delay=0)
+    check(pg.locator('#eVal').inner_text() == '93', 'il numerone scende a ogni tocco (93)')
     s = S(pg); n = sum(1 for i in range(SIZE) if s['tile'][i] == 0 and s['grid'][i] != EMPTY)
     check(n == 7 and s['energy'] == 93 and all(s['grid'][i] % 12 == 0 for i in range(SIZE) if s['tile'][i] == 0 and s['grid'][i] != EMPTY), '6 tocchi rapidi = 6 pezzi subito, sempre oggetti base')
     txt = pg.locator('#eNext').inner_text()
     check(txt.startswith('+1 tra 4:5') or txt.startswith('+1 tra 5:00'), f'timer della prossima carica ({txt})')
     setup(pg, board(A1=[40, 41, 63]))
-    mouse_drag(pg, cell_xy(pg, 63), cell_xy(pg, 42)); pg.wait_for_timeout(60)
+    mouse_drag(pg, cell_xy(pg, 63), cell_xy(pg, 41)); pg.wait_for_timeout(60)
     for _ in range(3): pg.locator('#gen').click(delay=0)
     mid = pg.evaluate("[__v2.busy(), __v2.S().grid.filter(x => x === 0 || x === 12 || x === 24).length]")
     wait_idle(pg); s = S(pg)
-    check(mid[0] and mid[1] >= 3 and s['grid'][42] == code('A2') and sum(1 for x in s['grid'] if x != EMPTY and x % 12 == 0) == 3,
+    check(mid[0] and mid[1] >= 3 and s['grid'][41] == code('A2') and sum(1 for x in s['grid'] if x != EMPTY and x % 12 == 0) == 3,
           f'la cesta funziona anche mentre una fusione si anima: pezzi subito e fusione giusta ({mid})')
 
     # ---------- 3b2) 10 tocchi al secondo col dito, con il volo dalla cesta ----------
@@ -188,6 +201,20 @@ with sync_playwright() as pw:
     cost = pg.evaluate("""() => { __v2.set(S => { S.grid.fill(-1); S.tile.fill(0); S.energy = 100; });
       const t = performance.now(); for (let k = 0; k < 30; k++) __v2.act.spawn(); return (performance.now() - t) / 30; }""")
     check(cost < 6, f'un tocco sulla cesta costa {cost:.2f} ms (ben sotto i 100 ms tra un tocco e l\'altro)')
+    pg.wait_for_timeout(300)
+    pg.evaluate("""() => { __v2.set(S => { S.grid.fill(-1); S.tile.fill(0); S.energy = 100; }); window.__tt = []; window.__vis = [];
+      document.getElementById('gen').addEventListener('pointerdown', () => __tt.push(performance.now()), true);
+      const bd = document.getElementById('board');
+      (function poll() { const n = [...bd.querySelectorAll('img.pc')].filter(i => getComputedStyle(i).opacity === '1').length;
+        while (__vis.length < n) __vis.push(performance.now()); if (__vis.length < 10) requestAnimationFrame(poll); })(); }""")
+    t0 = _t.time()
+    for k in range(10):
+        cdp0.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': gx, 'y': gy}]})
+        cdp0.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+        _t.sleep(max(0, t0 + (k + 1) * 0.1 - _t.time()))
+    pg.wait_for_timeout(500)
+    tt, vis = pg.evaluate("[__tt, __vis]"); lat = [b_ - a_ for a_, b_ in zip(tt, vis)]
+    check(len(lat) == 10 and max(lat) < 200, f'dal tocco al pezzo fermo nella casella: in media {sum(lat) / max(1, len(lat)):.0f} ms, al massimo {max(lat or [0]):.0f} ms (prima ~400)')
     pg.wait_for_timeout(400)
 
     # ---------- 3c-d) spostamento e scambio (mouse) ----------
@@ -197,53 +224,82 @@ with sync_playwright() as pw:
     mouse_drag(pg, cell_xy(pg, 40), cell_xy(pg, 57)); wait_idle(pg); s = S(pg)
     check(s['grid'][57] == code('A1') and s['grid'][40] == code('B1'), 'su un pezzo diverso: si scambiano')
 
-    # ---------- 3e) tre uguali (dito) ----------
+    # ---------- 3d2) presa su tutto il quadrato, non solo sul disegno ----------
     cdp = ctx.new_cdp_session(pg)
+    def cell_box(i): return pg.locator(f'[data-cell="{i}"]').bounding_box()
+    setup(pg, board(B1=[56]))
+    b0 = cell_box(56); corner = (b0['x'] + 2, b0['y'] + 2)                         # angolo in alto a sinistra: lì il disegno non c'è
+    t1 = cell_box(43); tcorner = (t1['x'] + t1['width'] - 2, t1['y'] + t1['height'] - 2)
+    touch_drag(cdp, corner, tcorner); wait_idle(pg); s = S(pg)
+    ok1 = s['grid'][43] == code('B1') and s['grid'][56] == EMPTY
+    b1 = cell_box(43); line = (b1['x'] + b1['width'] + 0.5, b1['y'] + b1['height'] / 2)   # sulla riga tra due caselle
+    mouse_drag(pg, (b1['x'] + b1['width'] - 1, b1['y'] + 3), cell_xy(pg, 20)); wait_idle(pg); s = S(pg)
+    ok2 = s['grid'][20] == code('B1')
+    b2 = cell_box(16); edge = (b2['x'] - 4, b2['y'] + b2['height'] / 2)                     # sul bordo verde del tabellone, accanto alla casella 16
+    setup(pg, board(B1=[16]))
+    touch_drag(cdp, edge, cell_xy(pg, 21)); wait_idle(pg); s = S(pg)
+    ok3 = s['grid'][21] == code('B1')
+    check(ok1 and ok2 and ok3, f'il pezzo si prende e si lascia da tutto il quadrato: angoli, righe della griglia, bordo del tabellone ({ok1}, {ok2}, {ok3})')
+    check(pg.evaluate("[__v2.cellAt(%f, %f), __v2.cellAt(%f, %f)]" % (line[0], line[1], corner[0], corner[1])) in ([44, 56], [43, 56]), 'sulle righe della griglia la casella è quella più vicina, mai "nessuna"')
+
+    # ---------- 3e) tre uguali (dito): solo lasciandolo SOPRA ----------
     setup(pg, board(A1=[48, 49, 63]), extra='S.found = {};')
-    touch_drag(cdp, cell_xy(pg, 63), cell_xy(pg, 50))
+    touch_drag(cdp, cell_xy(pg, 63), cell_xy(pg, 50)); wait_idle(pg); s = S(pg)
+    check(s['grid'][50] == code('A1') and s['grid'][48] == code('A1') and s['grid'][49] == code('A1') and s['grid'][63] == EMPTY,
+          'lasciato ACCANTO a 2 Semi uguali: si sposta e basta, nessuna fusione')
+    touch_drag(cdp, cell_xy(pg, 50), cell_xy(pg, 49))
     try: pg.wait_for_function("__v2.party()", timeout=3000); party = True
     except Exception: party = False
     ptxt = pg.locator('#party').inner_text() if party else ''
     wait_idle(pg); s = S(pg)
-    check(s['grid'][50] == code('A2') and s['grid'][48] == EMPTY and s['grid'][49] == EMPTY and s['grid'][63] == EMPTY, 'col dito: 3 Semi → 1 Germoglio nella casella dove l\'hai lasciato')
+    check(s['grid'][49] == code('A2') and s['grid'][48] == EMPTY and s['grid'][50] == EMPTY, 'col dito, lasciato SOPRA un Seme che ne tocca un altro: 3 Semi → 1 Germoglio dove l\'hai lasciato')
     check(party and 'Germoglio' in ptxt and '+20' in ptxt, f'festa per il pezzo nuovo con premio ({ptxt.splitlines()[:4]})')
     check(s['found'].get('A2') is not None and s['coins'] >= 20, 'Germoglio scoperto nella Collezione e premio incassato')
+    setup(pg, board(A3=[40, 63]))
+    mouse_drag(pg, cell_xy(pg, 63), cell_xy(pg, 40)); wait_idle(pg); s = S(pg)
+    check(s['grid'][40] == code('A3') and s['grid'][63] == code('A3') and 'almeno 3' in pg.locator('#toast').inner_text(),
+          'sopra un uguale ma in tutto solo 2: il pezzo torna al suo posto e lo dice')
 
     # ---------- 3f-g) 4→1+1 e 5→2 ----------
     setup(pg, board(B1=[40, 41, 42, 63]))
-    mouse_drag(pg, cell_xy(pg, 63), cell_xy(pg, 43)); wait_idle(pg); s = S(pg)
-    check(s['grid'][43] == code('B2') and [s['grid'][j] for j in (40, 41, 42)].count(code('B1')) == 1 and [s['grid'][j] for j in (40, 41, 42)].count(EMPTY) == 2, '4 uguali → 1 nuovo + 1 che resta')
+    mouse_drag(pg, cell_xy(pg, 63), cell_xy(pg, 42)); wait_idle(pg); s = S(pg)
+    check(s['grid'][42] == code('B2') and [s['grid'][j] for j in (40, 41)].count(code('B1')) == 1 and [s['grid'][j] for j in (40, 41)].count(EMPTY) == 1 and s['grid'][63] == EMPTY, '4 uguali → 1 nuovo + 1 che resta')
     setup(pg, board(C2=[40, 41, 42, 48, 63]))
-    mouse_drag(pg, cell_xy(pg, 63), cell_xy(pg, 49)); wait_idle(pg); s = S(pg)
-    check(s['grid'][49] == code('C3') and sum(1 for x in s['grid'] if x == code('C3')) == 2 and code('C2') not in s['grid'], '5 uguali → 2 nuovi')
+    mouse_drag(pg, cell_xy(pg, 63), cell_xy(pg, 41)); wait_idle(pg); s = S(pg)
+    check(s['grid'][41] == code('C3') and sum(1 for x in s['grid'] if x == code('C3')) == 2 and code('C2') not in s['grid'], '5 uguali → 2 nuovi')
 
-    # ---------- 3h) combo ----------
-    setup(pg, board(A1=[40, 41, 63], A2=[34, 26]))
+    # ---------- 3h) niente combo automatica ----------
+    setup(pg, board(A1=[41, 42, 63], A2=[34, 26]))
     pg.evaluate("window.__banners = []; new MutationObserver(m => m.forEach(r => r.addedNodes.forEach(n => n.classList && n.classList.contains('banner') && __banners.push(n.textContent)))).observe(document.getElementById('boardWrap'), {childList: true})")
-    mouse_drag(pg, cell_xy(pg, 63), cell_xy(pg, 42)); pg.wait_for_timeout(1500)
-    banners = pg.evaluate("window.__banners"); seen_banner = any('Combo ×2' in x for x in banners)
-    wait_idle(pg); s = S(pg)
-    check(s['grid'][42] == code('A3') and code('A2') not in s['grid'] and code('A1') not in s['grid'], 'combo: Germoglio nuovo + 2 Germogli → Piantina nella stessa casella')
-    check(seen_banner, f'scritta "Combo ×2!" ({banners})')
+    mouse_drag(pg, cell_xy(pg, 63), cell_xy(pg, 42)); pg.wait_for_timeout(900)
+    wait_idle(pg); s = S(pg); banners = pg.evaluate("window.__banners")
+    check(s['grid'][42] == code('A2') and s['grid'][34] == code('A2') and s['grid'][26] == code('A2') and code('A3') not in s['grid'] and not any('Combo' in x for x in banners),
+          f'il Germoglio nuovo tocca altri 2 Germogli ma non si fondono da soli ({banners})')
+    mouse_drag(pg, cell_xy(pg, 26), cell_xy(pg, 34)); wait_idle(pg); s = S(pg)
+    check(s['grid'][34] == code('A3') and code('A2') not in s['grid'], 'si fondono quando ci lasci sopra il terzo')
 
     # ---------- 3i) il 12º non si fonde ----------
     setup(pg, board(B12=[40, 41, 63]))
-    mouse_drag(pg, cell_xy(pg, 63), cell_xy(pg, 42)); wait_idle(pg); s = S(pg)
-    check(sum(1 for x in s['grid'] if x == code('B12')) == 3, 'tre Cancelli delle stelle non si fondono')
+    mouse_drag(pg, cell_xy(pg, 63), cell_xy(pg, 41)); wait_idle(pg); s = S(pg)
+    check(all(s['grid'][j] == code('B12') for j in (40, 41, 63)) and 'ultimo gradino' in pg.locator('#toast').inner_text(), 'tre Cancelli delle stelle non si fondono (il pezzo torna e lo dice)')
 
     # ---------- 3j-k) tessere e ricarica più corta ----------
     tile = [0] * SIZE; tile[34] = 2; tile[32] = 1; tile[24] = 2
-    g = board(C1=[32, 40, 63]); g[34] = code('A5'); g[24] = code('B4')
+    g = board(C1=[32, 40, 63], A1=[56]); g[34] = code('A5'); g[24] = code('B4')
     setup(pg, g, tile)
     mouse_drag(pg, cell_xy(pg, 63), cell_xy(pg, 34)); wait_idle(pg); s = S(pg)
-    check(s['grid'][63] == code('C1') and s['tile'][34] == 2, 'sulle tessere non si appoggia: il pezzo torna al suo posto')
-    mouse_drag(pg, cell_xy(pg, 63), cell_xy(pg, 33)); fx = 0; fl = []
+    check(s['grid'][63] == code('C1') and s['tile'][34] == 2, 'sulle tessere coperte non si appoggia: il pezzo torna al suo posto')
+    mouse_drag(pg, cell_xy(pg, 56), cell_xy(pg, 32)); wait_idle(pg); s = S(pg)
+    check(s['grid'][56] == code('A1') and s['grid'][32] == code('C1') and s['tile'][32] == 1 and 'vetro' in pg.locator('#toast').inner_text(), 'pezzo diverso sopra una trasparente: torna al suo posto')
+    mouse_drag(pg, cell_xy(pg, 63), cell_xy(pg, 33)); wait_idle(pg); s = S(pg)
+    check(s['grid'][33] == code('C1') and s['tile'][32] == 1 and s['grid'][32] == code('C1'), 'lasciato accanto alla trasparente uguale: si sposta, la tessera resta')
+    mouse_drag(pg, cell_xy(pg, 33), cell_xy(pg, 32)); fx = 0; fl = []
     for _ in range(60):
         fx = max(fx, pg.locator('.spark[data-fx="ricarica"]').count()); fl = fl or pg.locator('.floaty').all_inner_texts()
         if fl: break
         pg.wait_for_timeout(50)
     wait_idle(pg); s = S(pg)
-    check(s['grid'][33] == code('C2') and s['tile'][32] == 0 and s['grid'][32] == EMPTY, 'il pezzo sotto la tessera trasparente entra nella fusione e la tessera sparisce')
+    check(s['grid'][32] == code('C2') and s['tile'][32] == 0 and s['grid'][40] == EMPTY and s['grid'][33] == EMPTY, 'lasciato SOPRA il pezzo uguale sotto la trasparente: si fondono e la tessera sparisce')
     check(s['tile'][24] == 1, 'la coperta accanto alla trasparente liberata diventa trasparente (B4 visibile)')
     check(s['tile'][34] == 2, 'una coperta accanto alla fusione ma non a una trasparente liberata resta coperta')
     r1 = pg.evaluate("__v2.time.rate()")
@@ -295,7 +351,7 @@ with sync_playwright() as pw:
     # ---------- 3t) obiettivo raggiunto: tabellone nuovo con i 3 oggetti ----------
     g = board(A5=[0], B5=[1], C4=[40, 41, 63]); en = S(pg)['energy']
     setup(pg, g, extra='S.level = 1; S.bag = [-1, 26]; S.found = {A5: 1, B5: 1};')
-    mouse_drag(pg, cell_xy(pg, 63), cell_xy(pg, 42))
+    mouse_drag(pg, cell_xy(pg, 63), cell_xy(pg, 41))
     texts = []
     for _ in range(80):
         if pg.evaluate("__v2.party()"):
@@ -338,7 +394,8 @@ with sync_playwright() as pw:
         s = S(pg)
         srcs = [i for i in range(SIZE) if s['grid'][i] != EMPTY and s['tile'][i] == 0]
         if not srcs: break
-        si = rng.choice(srcs); ti = rng.randrange(SIZE)
+        si = rng.choice(srcs); same = [i for i in range(SIZE) if s['grid'][i] == s['grid'][si] and i != si]
+        ti = rng.choice(same) if same and rng.random() < .5 else rng.randrange(SIZE)
         exp = pg.evaluate("([si, ti]) => { const p = __v2.logic.plan(__v2.S(), 'board', si, ti); return p ? [p.g, p.t] : null; }", [si, ti])
         if k % 5 == 0: touch_drag(cdp, cell_xy(pg, si), cell_xy(pg, ti))
         else: mouse_drag(pg, cell_xy(pg, si), cell_xy(pg, ti))
@@ -354,7 +411,8 @@ with sync_playwright() as pw:
     check(not pg.evaluate("document.documentElement.scrollWidth > innerWidth"), 'niente scorrimento orizzontale sul telefono')
     check(not pg.locator('#dev').is_visible(), 'barra dev nascosta sul telefono')
     bb = pg.locator('#board').bounding_box(); gb = pg.locator('#gen').bounding_box()
-    check(abs(bb['width'] - bb['height']) <= 1 and gb['y'] + gb['height'] <= 844 - 56, f'tabellone quadrato ({bb["width"]:.0f}) e cesta visibile sopra le schede')
+    eb = pg.locator('#energy').bounding_box()
+    check(abs(bb['width'] - bb['height']) <= 1 and eb['y'] + eb['height'] <= 844 - 56, f'tabellone quadrato ({bb["width"]:.0f}), cesta e timer visibili sopra le schede')
     pg.locator('.tabs [data-tab="info"]').click()
     import re as _re
     check(bool(_re.match(r'Versione del \d\d/\d\d/\d{4}, \d\d:\d\d UTC', pg.locator('#ver').inner_text())), 'versione in Info: ' + pg.locator('#ver').inner_text())
