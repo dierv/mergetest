@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261129-1831">
+<meta name="app-version" content="20261129-1945">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -68,8 +68,8 @@
   .tk i { position: absolute; right: -3px; top: -8px; background: #3fae45; color: #fff; font-style: normal; font-weight: 900; font-size: 11px; border-radius: 999px; padding: 1px 7px; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
   @keyframes tkGo { 50% { transform: scale(1.04); } }
   /* tabellone */
-  .board { position: relative; width: 100%; aspect-ratio: 1; padding: 6px; touch-action: none; border-radius: 16px; background: #7fbf55; box-shadow: inset 0 0 0 3px #5f9d3c; }
-  .grid8 { width: 100%; height: 100%; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr);
+  .board { position: relative; width: calc(100% * var(--cols, 8) / var(--rows, 8)); margin: 0 auto; padding: 6px; touch-action: none; border-radius: 16px; background: #7fbf55; box-shadow: inset 0 0 0 3px #5f9d3c; }
+  .grid8 { width: 100%; aspect-ratio: var(--cols, 8) / var(--rows, 8); display: grid; grid-template-columns: repeat(var(--cols, 8), 1fr); grid-template-rows: repeat(var(--rows, 8), 1fr);
     gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; touch-action: none; }
   .cell { position: relative; background: var(--grass); min-width: 0; min-height: 0; }
   .cell img { position: absolute; pointer-events: none; -webkit-user-drag: none; }
@@ -88,6 +88,8 @@
   @keyframes wob { from { transform: scale(1) rotate(-3deg); } to { transform: scale(1.08) rotate(3deg); } }
   .cell.will-free img.pc { opacity: .45; }
   .cell.aim { box-shadow: inset 0 0 0 3px #fff; }
+  .cell.tkm::after { content: ''; position: absolute; inset: 2px; border: 2.5px solid #ffc531; border-radius: 9px; box-shadow: 0 0 6px rgba(255,190,40,.75), inset 0 0 6px rgba(255,190,40,.4); pointer-events: none; }
+  .cell.tkm.ok::after { border-color: #3fae45; box-shadow: 0 0 7px rgba(63,174,69,.85), inset 0 0 6px rgba(63,174,69,.4); }
   .cell.bad { box-shadow: inset 0 0 0 3px rgba(220,60,40,.7); }
   .res { position: absolute; right: -8%; top: -8%; width: 58%; height: 58%; border-radius: 50%; background: #fff;
     box-shadow: 0 2px 6px rgba(0,0,0,.25); z-index: 3; pointer-events: none; }
@@ -284,9 +286,9 @@
   <section class="panel info" id="info">
     <h2>Dal seme alle stelle · v2</h2>
     <p><b>Come si gioca</b>: tocca la cesta e sul tabellone arriva un seme. Trascina un pezzo <b>sopra</b> uno uguale: si fondono in 1 del gradino dopo (due semi fanno un germoglio, due germogli una piantina, e così via fino all'Albero delle stelle). Lasciato su una casella vuota si sposta; su un pezzo diverso prende il suo posto e quello che c'era va nella casella libera più vicina.</p>
-    <p><b>Livelli e missioni</b>: ogni livello ha il suo tabellone e 3 missioni del giardino, sotto la barra in alto. Per esempio nel livello 1 «Pulire il vialetto» chiede 3 Piantine, «Fiori al cancelletto» 2 Fiori e «L'aiuola dell'ingresso» 1 Pianta fiorita, l'obiettivo del livello (il riquadro rosso nella barra). Quando hai sul tabellone tutti i pezzi di una missione compare «Fai!»: toccala e i pezzi vanno al giardino. Fatte le 3 missioni il livello è finito: i pezzi liberi rimasti passano al tabellone del livello dopo (quelli ancora nel cespuglio si perdono). Il tabellone è in parte coperto dal cespuglio: nel cespuglio rado si vedono i pezzi nascosti, e si liberano lasciandoci sopra un pezzo uguale; allora il cespuglio fitto accanto diventa rado. In fondo al cespuglio c'è sempre il pezzo che serve per fare l'obiettivo.</p>
+    <p><b>Livelli e missioni</b>: ogni livello ha il suo tabellone e 3 missioni del giardino, sotto la barra in alto. Per esempio nel livello 1 «Pulire il vialetto» chiede 3 Piantine, «Fiori al cancelletto» 2 Fiori e «L'aiuola dell'ingresso» 1 Pianta fiorita, l'obiettivo del livello (il riquadro rosso nella barra). Sul tabellone i pezzi che servono alle missioni sono riquadrati (in verde quando la missione è pronta). Quando hai sul tabellone tutti i pezzi di una missione compare «Fai!»: toccala e i pezzi vanno al giardino. Fatte le 3 missioni il livello è finito: i pezzi liberi rimasti passano al tabellone del livello dopo (quelli ancora nel cespuglio si perdono). Il tabellone è in parte coperto dal cespuglio: nel cespuglio rado si vedono i pezzi nascosti, e si liberano lasciandoci sopra un pezzo uguale; allora il cespuglio fitto accanto diventa rado. In fondo al cespuglio c'è sempre il pezzo che serve per fare l'obiettivo.</p>
     <p><b>Il giardino delle stelle</b>: 8 zone, una per livello, con 3 missioni ciascuna. Ogni missione vale 100 punti e 10 monete per gradino dei suoi pezzi; ogni livello finito altre 10 monete per gradino dell'obiettivo; ogni fusione 10 punti per gradino del pezzo nuovo.</p>
-    <p><b>Cariche</b>: si parte con 100 ⚡ e con il tempo si ricaricano fino a 120. A inizio livello 1 ogni 4 minuti; più apri il cespuglio, più la ricarica si accorcia, fino a 1 ogni 2 minuti e mezzo. Le cariche si comprano solo quando ne hai meno di 120 e arrivano intere.</p>
+    <p><b>Cariche</b>: si parte con 100 ⚡ e con il tempo si ricaricano fino a 140. A inizio livello 1 ogni 4 minuti; più apri il cespuglio, più la ricarica si accorcia, fino a 1 ogni 2 minuti e mezzo. Le cariche si comprano solo quando ne hai meno di 140 e arrivano intere.</p>
     <p><b>Poteri</b>: Cesoia dal livello 3, divide un pezzo in 2 del gradino sotto; Calamita dal livello 5, avvicina tutti i pezzi uguali a quello che tocchi. Quando si sblocca un potere ricevi 3 usi; a ogni livello nuovo +1 uso di ogni potere aperto.</p>
     <p><b>Compostiera</b> (la casella in basso a destra): trascinaci un oggetto che non ti serve: sparisce e ti rende metà dei semi che è costato in cariche, al massimo 20 (i semi niente).</p>
     <p><a href="icone.html">Tutte le icone del mondo 1</a></p>
@@ -309,7 +311,7 @@
   <div class="pal" id="pal"></div><div id="devSel">Tocca un pezzo qui sopra, poi una casella.</div>
   <button data-dev="level">Pezzi delle missioni</button><button data-dev="reset">Resetta tutto</button>
 </div>
-<script src="art/mondo1.js?v=20261129-1831"></script>
+<script src="art/mondo1.js?v=20261129-1945"></script>
 <script>
 (function () {
   'use strict';
@@ -320,20 +322,22 @@
   const params = new URLSearchParams(location.search);
 
   /* ---------- costanti (i numeri di taratura sono proposte, da verificare in Fase 4) ---------- */
-  const N = 8, SIZE = N * N, EMPTY = -1;
+  /* Tabellone 5 colonne × 6 righe (29/11 sera, proposta dell'utente: "possiamo fare un tabellone più piccolo? tipo 5 colonne e 6 righe").
+     N = colonne (passo di una riga), ROWS = righe; casella i = riga × N + colonna. */
+  const N = 5, ROWS = 6, SIZE = N * ROWS, EMPTY = -1;
   const T_NONE = 0, T_GLASS = 1, T_COVER = 2, T_BIN = 3;
   const BIN = SIZE - 1;                    /* la casella in basso a destra è la compostiera: mai pezzi né cespuglio */
   const isRock = t => t === T_COVER || t === T_GLASS;
-  const COVER = 51;                        /* al massimo l'80% del tabellone sotto il cespuglio (livello 8) */
+  const COVER = 22;                        /* al massimo il 75% del tabellone sotto il cespuglio (livello 8) */
   /* Mondo a livelli (29/11 sera, decisione dell'utente: "come Merge Smith… 1 tabellone per livello… ogni tabellone 1 sola catena,
      primo mondo piante, partendo dal seme"): fusione a 2, un tabellone per livello, livello L = arrivare al gradino 4 + L. */
   const LEVELS = ART.levels, NLEV = LEVELS.length, goalOf = L => 4 + L;
   /* Cariche (29/11 sera, l'utente: "1 settimana giocando spesso, 2 con una visita al giorno, valuta anche la riduzione del tempo di
-     spawn e il cambio di numero di spawn"): il mondo intero con le missioni sono ~1.650 tocchi, quindi al massimo 120 cariche, una ogni
-     4:00 a inizio livello che scende a 2:30 man mano che si apre il cespuglio (la cesta si riempie in 5–8 ore). Una visita al giorno
-     ~2 settimane, due ~1 settimana. */
-  const MAX_E = 120, START_E = 100, BASE_RATE = 240, MIN_RATE = 150;
-  const GEN_AT = { r: 8.3, c: 3.5 };       /* la cesta sta sotto il tabellone, al centro */
+     spawn e il cambio di numero di spawn"): il mondo intero (tabellone 5×6 con le missioni) sono ~2.020 tocchi, quindi al massimo 140
+     cariche, una ogni 4:00 a inizio livello che scende a 2:30 man mano che si apre il cespuglio (la cesta si riempie in 6–9 ore).
+     Una visita al giorno ~2 settimane, due ~1 settimana. */
+  const MAX_E = 140, START_E = 100, BASE_RATE = 240, MIN_RATE = 150;
+  const GEN_AT = { r: ROWS + .3, c: (N - 1) / 2 };   /* la cesta sta sotto il tabellone, al centro */
   /* Compostiera: un oggetto buttato non si recupera e rende metà dei semi che è costato (2^(gradino−1) / 2, per difetto: i semi niente),
      al massimo 20. */
   const COMPOST_MAX = 20;
@@ -352,7 +356,7 @@
   /* ---------- logica pura (uguale alla v1: tabella dell'utente) ---------- */
   function nb(i) {
     const r = Math.floor(i / N), c = i % N, out = [];
-    if (r > 0) out.push(i - N); if (r < N - 1) out.push(i + N);
+    if (r > 0) out.push(i - N); if (r < ROWS - 1) out.push(i + N);
     if (c > 0) out.push(i - 1); if (c < N - 1) out.push(i + 1);
     return out;
   }
@@ -482,6 +486,10 @@
   function load() {
     try {
       const s = JSON.parse(localStorage.getItem(KEY));
+      if (s && s.v === 6 && s.grid && s.grid.length !== SIZE && s.tile) {   /* tabellone 8×8 di prima: stesso livello e giardino, tabellone nuovo 5×6 con i pezzi liberi */
+        const carry = s.grid.filter((p, i) => p !== EMPTY && s.tile[i] === T_NONE);
+        s.level = Math.min(NLEV, Math.max(1, s.level || 1)); buildLevel(s, s.level, carry);
+      }
       if (s && s.v === 6 && s.grid && s.grid.length === SIZE) {
         s.powers = { shears: (s.powers || {}).shears || 0, magnet: (s.powers || {}).magnet || 0 };
         s.garden = s.garden || {}; s.bag = []; s.score = s.score || 0; s.gems = s.gems || 0;
@@ -519,6 +527,10 @@
   /* ---------- interfaccia ---------- */
   const $ = id => document.getElementById(id);
   const boardEl = $('board'), cells = [];
+  document.documentElement.style.setProperty('--cols', N); document.documentElement.style.setProperty('--rows', ROWS);
+  const fitGrid = window.CSS && CSS.supports && CSS.supports('aspect-ratio', '1 / 1') ? () => {}     /* iPhone vecchi: l'altezza del tabellone a mano */
+    : () => { if (boardEl.clientWidth) boardEl.style.height = (boardEl.clientWidth * ROWS / N) + 'px'; };
+  addEventListener('resize', fitGrid);
   for (let i = 0; i < SIZE; i++) { const c = document.createElement('div'); c.className = 'cell'; c.dataset.cell = i; boardEl.appendChild(c); cells.push(c); }
   $('genImg').src = ART.generator.url; $('tabGen').src = ART.generator.url;
   if (ART.background) $('bgGame').style.backgroundImage = `url(${ART.background.url})`;
@@ -558,14 +570,14 @@
   function scheduleCrust() { if (!crustT) crustT = requestAnimationFrame(() => { crustT = 0; try { renderCrust(); } catch (e) { crustSig = ''; } }); }
   const hsh = (a, b) => { let h = Math.imul(a + 1, 374761393) ^ Math.imul(b + 7, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   function crustPaths(tileAt, amp) {
-    const rock = (r, c) => r < 0 || c < 0 || r >= N || c >= N || isRock(tileAt(r * N + c));
+    const rock = (r, c) => r < 0 || c < 0 || r >= ROWS || c >= N || isRock(tileAt(r * N + c));
     const J_V = amp, J_E = amp * 1.1, K = 5;
     const vert = (vx, vy) => {                                       /* angolo della griglia: spostato se sta sul bordo della roccia */
       const around = [rock(vy - 1, vx - 1), rock(vy - 1, vx), rock(vy, vx - 1), rock(vy, vx)], edge = around.some(Boolean) && !around.every(Boolean);
       let x = vx * 100, y = vy * 100;
       if (edge) { const id = vy * (N + 1) + vx; x += (hsh(id, 1) - .5) * 2 * J_V; y += (hsh(id, 2) - .5) * 2 * J_V; }
       if (vx === 0) x = -12; else if (vx === N) x = N * 100 + 12;
-      if (vy === 0) y = -12; else if (vy === N) y = N * 100 + 12;
+      if (vy === 0) y = -12; else if (vy === ROWS) y = ROWS * 100 + 12;
       return [x, y];
     };
     const jag = (a, b, key, horiz) => {                              /* punti interni di un lato aperto, da a verso b */
@@ -605,8 +617,8 @@
     if (sig === crustSig) return; crustSig = sig;
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     const ctx = cv.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
-    ctx.setTransform(W / (N * 100), 0, 0, H / (N * 100), 0, 0);
-    const o = crustOpt(C), { cover, glass } = crustPaths(tileAt, o.jag), slab = crustPic(C.slab);
+    ctx.setTransform(W / (N * 100), 0, 0, H / (ROWS * 100), 0, 0);
+    const o = crustOpt(C), { cover, glass } = crustPaths(tileAt, o.jag), slab = crustPic(C.slab), SQ = Math.max(N, ROWS) * 100;   /* lastra quadrata, non deformata */
     let rockN = 0; const cracks = [];
     for (let i = 0; i < SIZE; i++) { const t = tileAt(i); if (isRock(t)) rockN++; if (t === T_GLASS) cracks.push(i); }
     ctx.save(); ctx.translate(0, 13); ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.fill(cover); ctx.restore();          /* ombra */
@@ -614,8 +626,8 @@
     ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.fill(glass); ctx.restore();                   /* niente ombra sotto le trasparenti */
     ctx.save(); ctx.translate(0, 8); ctx.fillStyle = o.rim; ctx.globalAlpha = o.rimOp; ctx.fill(glass); ctx.restore();
     if (slab.complete && slab.naturalWidth) {
-      ctx.save(); ctx.clip(cover); ctx.drawImage(slab, 0, 0, N * 100, N * 100); ctx.restore();
-      ctx.save(); ctx.clip(glass); ctx.globalAlpha = o.glassOp; ctx.drawImage(slab, 0, 0, N * 100, N * 100); ctx.restore();
+      ctx.save(); ctx.clip(cover); ctx.drawImage(slab, 0, 0, SQ, SQ); ctx.restore();
+      ctx.save(); ctx.clip(glass); ctx.globalAlpha = o.glassOp; ctx.drawImage(slab, 0, 0, SQ, SQ); ctx.restore();
     }
     ctx.globalAlpha = o.crackOp;
     cracks.forEach(i => { const im = crustPic(C.crack(i % C.cracks + 1)); if (im.complete && im.naturalWidth) ctx.drawImage(im, (i % N) * 100 + o.inset, Math.floor(i / N) * 100 + o.inset, 100 - 2 * o.inset, 100 - 2 * o.inset); });
@@ -626,7 +638,7 @@
         if (tileAt(i) !== T_COVER) continue; const r = Math.floor(i / N), c = i % N;
         [[r - 1, c, 0, c * 100 + 50, r * 100, 1000 + r * N + c], [r, c + 1, Math.PI / 2, (c + 1) * 100, r * 100 + 50, 2000 + r * (N + 1) + c + 1],
          [r + 1, c, Math.PI, c * 100 + 50, (r + 1) * 100, 1000 + (r + 1) * N + c], [r, c - 1, -Math.PI / 2, c * 100, r * 100 + 50, 2000 + r * (N + 1) + c]]
-          .forEach(([nr, nc, ang, mx, my, key]) => { if (nr >= 0 && nc >= 0 && nr < N && nc < N && tileAt(nr * N + nc) !== T_COVER && tileAt(nr * N + nc) !== T_BIN) sides.push([mx, my, ang, key]); });
+          .forEach(([nr, nc, ang, mx, my, key]) => { if (nr >= 0 && nc >= 0 && nr < ROWS && nc < N && tileAt(nr * N + nc) !== T_COVER && tileAt(nr * N + nc) !== T_BIN) sides.push([mx, my, ang, key]); });
       }
       const draw = sh => sides.forEach(([mx, my, ang, key]) => {
         const cp = clumpCanvas(1 + Math.floor(hsh(key, 9) * C.clumps), sh); if (!cp) return;
@@ -792,7 +804,15 @@
     }
     $('goal').innerHTML = `<div class="lvh"><b>${S.done ? 'Mondo 1 completato!' : `Livello ${S.level} di ${NLEV} · ${LEVELS[S.level - 1].area}`}</b><span id="sPts">${fmt(S.score || 0)} punti</span></div>` +
       `<div class="lvtrack" id="lvtrack"><div class="lvrow">${row}</div></div>` + taskCards();
-    scrollBar();
+    scrollBar(); markTasks();
+  }
+  /* Pezzi delle missioni riquadrati sul tabellone (29/11 sera, l'utente: "riquadra anche nel tabellone i pezzi che servono per le
+     missioni"): per ogni missione da fare i pezzi che partirebbero col "Fai!" (al massimo quanti ne chiede), in oro; in verde quando
+     la missione è pronta. */
+  function markTasks() {
+    const mark = new Map();
+    if (!S.done) [0, 1, 2].forEach(c => { if (tDone(S.level, c)) return; const n = TASKS(S.level)[c].n, have = freeOf(tPiece(S.level, c)); have.slice(0, n).forEach(i => mark.set(i, have.length >= n)); });
+    cells.forEach((el, i) => { const m = mark.get(i); el.classList.toggle('tkm', m !== undefined); el.classList.toggle('ok', m === true); });
   }
   /* le 3 missioni del livello: oggetto e quanti, quanti ne hai sul tabellone, nome; "Fai!" quando ci sono tutti */
   function taskCards() {
@@ -919,7 +939,7 @@
     if (name === 'coll') renderColl();
     if (name === 'garden') { document.documentElement.style.setProperty('--tabsH', document.querySelector('.tabs').offsetHeight + 'px'); renderGarden(fresh && fresh.key, fresh && fresh.focus || curSpot()); }
     if (name === 'shop') renderShop();
-    if (name === 'game') { crustSig = ''; scheduleCrust(); scrollBar(); }
+    if (name === 'game') { fitGrid(); crustSig = ''; scheduleCrust(); scrollBar(); }
     if (name !== 'game' && pmode) { pmode = null; renderPowers(); }
   }
   function renderAll() { renderBoard(); renderTop(); renderGoal(); renderPowers(); }
@@ -1264,7 +1284,7 @@
     const r = boardEl.getBoundingClientRect(), m = pad || 0;
     if (x < r.left - m || x > r.right + m || y < r.top - m || y > r.bottom + m) return -1;
     const c = Math.max(0, Math.min(N - 1, Math.floor((x - r.left) / r.width * N)));
-    const rr = Math.max(0, Math.min(N - 1, Math.floor((y - r.top) / r.height * N)));
+    const rr = Math.max(0, Math.min(ROWS - 1, Math.floor((y - r.top) / r.height * ROWS)));
     return rr * N + c;
   }
   function targetAt(x, y) {
@@ -1407,7 +1427,7 @@
     time: { shift: ms => { shift += ms; renderTop(); }, rate: () => rateOf(S) },
     set: fn => { fn(S); save(); renderAll(); },
     fx: { crustBreak: (i, t) => crustBreak(i, t) },
-    K: { N, SIZE, EMPTY, T_NONE, T_GLASS, T_COVER, T_BIN, BIN, COVER, MAX_E, START_E, BASE_RATE, MIN_RATE, KEY, COMPOST_MAX, NLEV, SEED, NSPOT }
+    K: { N, ROWS, SIZE, EMPTY, T_NONE, T_GLASS, T_COVER, T_BIN, BIN, COVER, MAX_E, START_E, BASE_RATE, MIN_RATE, KEY, COMPOST_MAX, NLEV, SEED, NSPOT }
   };
 })();
 </script>

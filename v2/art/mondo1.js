@@ -35,26 +35,27 @@
      Proposta di Claude, da cambiare a piacere: 3 pezzi del gradino G−2, 2 del G−1, 1 del G. g = gradino, n = quanti, t = nome, ok = scritta.
      area = la zona del giardino. cover = caselle del cespuglio, le più lontane dalla cesta; hidden = [gradino, quanti], dal più basso
      (vicino alla cesta) al più alto (in fondo): l'ultimo è sempre G − 1, così l'obiettivo si fa con l'ultimo oggetto nascosto ("nel primo
-     tabellone ci sarà 1 solo oggetto di livello 4 nascosto, gli altri tutti di lvl 1, 2"). Tarati con il simulatore (v2/tools/livelli.py):
-     circa 16, 16, 28, 57, 96, 208, 464, 768 tocchi sulla cesta, ~1.650 in tutto, missioni a circa un terzo e due terzi del livello. */
+     tabellone ci sarà 1 solo oggetto di livello 4 nascosto, gli altri tutti di lvl 1, 2"). Tabellone 5×6 e cespuglio dal 50% al 75% del
+     tabellone, con anche i semi sotto ("deve essere coperta almeno al 50/75%"). Tarati con il simulatore (v2/tools/livelli.py):
+     circa 14, 18, 29, 59, 123, 251, 507, 1019 tocchi sulla cesta, ~2.020 in tutto. */
   const worldChain = 'A';
   const T = (g, n, t, ok) => ({ g, n, t, ok });
   const levels = [
-    { cover: 12, hidden: [[1, 2], [2, 9], [4, 1]], area: "L'ingresso",
+    { cover: 15, hidden: [[1, 4], [2, 10], [4, 1]], area: "L'ingresso",
       tasks: [T(3, 3, 'Pulire il vialetto', 'Vialetto pulito!'), T(4, 2, 'Fiori al cancelletto', 'Cancelletto fiorito!'), T(5, 1, "L'aiuola dell'ingresso", 'Aiuola fiorita!')] },
-    { cover: 16, hidden: [[2, 8], [3, 4], [4, 3], [5, 1]], area: 'Il vialetto',
+    { cover: 20, hidden: [[1, 2], [2, 8], [3, 9], [5, 1]], area: 'Il vialetto',
       tasks: [T(4, 3, 'Vasi lungo il vialetto', 'Vasi fioriti!'), T(5, 2, 'Piante alla panchina', 'Panchina fiorita!'), T(6, 1, 'La siepe bassa', 'Siepe piantata!')] },
-    { cover: 22, hidden: [[3, 13], [4, 5], [5, 3], [6, 1]], area: 'Le aiuole',
+    { cover: 20, hidden: [[1, 3], [3, 9], [4, 4], [5, 3], [6, 1]], area: 'Le aiuole',
       tasks: [T(5, 3, 'Le aiuole piccole', 'Aiuole piene!'), T(6, 2, 'Il bordo delle aiuole', 'Bordo fiorito!'), T(7, 1, "L'aiuola grande", 'Aiuola grande fiorita!')] },
-    { cover: 28, hidden: [[1, 1], [2, 1], [3, 5], [4, 8], [5, 12], [7, 1]], area: 'Il prato',
+    { cover: 22, hidden: [[1, 5], [4, 9], [5, 4], [6, 3], [7, 1]], area: 'Il prato',
       tasks: [T(6, 3, 'Intorno al prato', 'Prato fiorito!'), T(7, 2, 'Cespugli al dondolo', 'Dondolo fiorito!'), T(8, 1, "L'alberello del prato", 'Alberello piantato!')] },
-    { cover: 34, hidden: [[4, 16], [5, 10], [6, 7], [8, 1]], area: 'Il frutteto',
+    { cover: 22, hidden: [[1, 5], [5, 9], [6, 4], [7, 3], [8, 1]], area: 'Il frutteto',
       tasks: [T(7, 3, 'La siepe del frutteto', 'Siepe piantata!'), T(8, 2, 'Il filare di alberelli', 'Filare piantato!'), T(9, 1, "L'albero in fiore", 'Albero piantato!')] },
-    { cover: 40, hidden: [[5, 23], [6, 9], [7, 7], [9, 1]], area: 'Lo stagno',
+    { cover: 22, hidden: [[1, 5], [6, 9], [7, 4], [8, 3], [9, 1]], area: 'Lo stagno',
       tasks: [T(8, 3, 'Alberelli sulla riva', 'Riva fiorita!'), T(9, 2, 'Alberi al ponticello', 'Ponticello in fiore!'), T(10, 1, 'Il grande albero dello stagno', 'Il grande albero è cresciuto!')] },
-    { cover: 46, hidden: [[5, 11], [6, 16], [7, 18], [10, 1]], area: 'La casetta',
+    { cover: 22, hidden: [[1, 5], [7, 9], [8, 4], [9, 3], [10, 1]], area: 'La casetta',
       tasks: [T(9, 3, 'Il viale in fiore', 'Viale fiorito!'), T(10, 2, "Grandi alberi per l'ombra", 'Che bella ombra!'), T(11, 1, "La casetta sull'albero", 'Casetta costruita!')] },
-    { cover: 51, hidden: [[6, 12], [7, 18], [8, 20], [11, 1]], area: 'La radura delle stelle',
+    { cover: 22, hidden: [[1, 5], [8, 9], [9, 4], [10, 3], [11, 1]], area: 'La radura delle stelle',
       tasks: [T(10, 3, 'I grandi alberi della radura', 'Radura piena di alberi!'), T(11, 2, 'Casette per gli amici del bosco', 'Casette costruite!'), T(12, 1, "L'albero delle stelle", "L'albero delle stelle brilla!")] }
   ];
   /* Il giardino delle stelle (29/11 sera: "un solo giardino… tutte in unica immagine"): 8 zone, una per livello, ognuna con le sue

@@ -11,22 +11,24 @@ senza toccare i pezzi che servono alle missioni; altrimenti tocca la cesta (un s
 Finito il livello, i pezzi liberi passano al tabellone dopo; quelli nel cespuglio si perdono."""
 import math
 
-N, SIZE, BIN = 8, 64, 63
-GEN = (8.3, 3.5)
+N, ROWS = 5, 6                                             # tabellone 5 colonne × 6 righe (29/11 sera); casella i = riga × N + colonna
+SIZE = N * ROWS; BIN = SIZE - 1
+GEN = (ROWS + .3, (N - 1) / 2)
 NONE, GLASS, COVER, TBIN = 0, 1, 2, 3                      # TBIN: la compostiera (non conta come casella libera)
 dist = lambda i: math.hypot(i // N - GEN[0], i % N - GEN[1])
 ORDER = sorted([i for i in range(SIZE) if i != BIN], key=lambda i: (dist(i), i))   # dalla più vicina alla cesta
 
-# Ricette del mondo 1: (caselle del cespuglio, [(gradino, quanti), ...]); il gradino più alto (G−1) va nella casella più lontana.
+# Ricette del mondo 1 (tabellone 5×6, cespuglio dal 50% al 75% con anche i semi, richiesta dell'utente del 29/11 sera):
+# (caselle del cespuglio, [(gradino, quanti), ...]); il gradino più alto (G−1) va nella casella più lontana.
 RICETTE = [
-    (12, [(1, 2), (2, 9), (4, 1)]),
-    (16, [(2, 8), (3, 4), (4, 3), (5, 1)]),
-    (22, [(3, 13), (4, 5), (5, 3), (6, 1)]),
-    (28, [(1, 1), (2, 1), (3, 5), (4, 8), (5, 12), (7, 1)]),
-    (34, [(4, 16), (5, 10), (6, 7), (8, 1)]),
-    (40, [(5, 23), (6, 9), (7, 7), (9, 1)]),
-    (46, [(5, 11), (6, 16), (7, 18), (10, 1)]),
-    (51, [(6, 12), (7, 18), (8, 20), (11, 1)]),
+    (15, [(1, 4), (2, 10), (4, 1)]),
+    (20, [(1, 2), (2, 8), (3, 9), (5, 1)]),
+    (20, [(1, 3), (3, 9), (4, 4), (5, 3), (6, 1)]),
+    (22, [(1, 5), (4, 9), (5, 4), (6, 3), (7, 1)]),
+    (22, [(1, 5), (5, 9), (6, 4), (7, 3), (8, 1)]),
+    (22, [(1, 5), (6, 9), (7, 4), (8, 3), (9, 1)]),
+    (22, [(1, 5), (7, 9), (8, 4), (9, 3), (10, 1)]),
+    (22, [(1, 5), (8, 9), (9, 4), (10, 3), (11, 1)]),
 ]
 
 
@@ -44,7 +46,7 @@ def hidden_of(recipe):
 
 def nb(i):
     r, c = divmod(i, N)
-    return [rr * N + cc for rr, cc in ((r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1)) if 0 <= rr < N and 0 <= cc < N]
+    return [rr * N + cc for rr, cc in ((r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1)) if 0 <= rr < ROWS and 0 <= cc < N]
 
 
 def frontier(t):
