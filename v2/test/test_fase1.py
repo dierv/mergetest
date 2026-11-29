@@ -220,6 +220,11 @@ with sync_playwright() as pw:
     hidden = pg.evaluate("[...document.querySelectorAll('#board img.pc')].filter(i => i.style.opacity === '0').length")
     check(n == 20 and s['energy'] == 80 and mid == 10, f'10 tocchi al secondo per 2 secondi = 20 pezzi, nessuno perso ({n} pezzi, a metà {mid})')
     check(flies == 20 and hidden == 0, f'ogni pezzo vola dalla cesta alla casella e poi si vede ({flies} voli, {hidden} ancora nascosti)')
+    redraw = pg.evaluate("""async () => { __v2.set(S => { S.grid.fill(-1); S.energy = 100; }); await new Promise(r => setTimeout(r, 100));
+      let n = 0; const mo = new MutationObserver(m => { n += m.length; }); mo.observe(document.getElementById('crust'), {childList: true, subtree: true});
+      for (let k = 0; k < 10; k++) { __v2.act.spawn(); await new Promise(r => requestAnimationFrame(r)); }
+      await new Promise(r => setTimeout(r, 300)); mo.disconnect(); return n; }""")
+    check(redraw == 0, f'toccando la cesta la roccia non si ridisegna (così il volo non scatta sul telefono): {redraw} ridisegni')
     cost = pg.evaluate("""() => { __v2.set(S => { S.grid.fill(-1); S.tile.fill(0); S.energy = 100; });
       const t = performance.now(); for (let k = 0; k < 30; k++) __v2.act.spawn(); return (performance.now() - t) / 30; }""")
     check(cost < 6, f'un tocco sulla cesta costa {cost:.2f} ms (ben sotto i 100 ms tra un tocco e l\'altro)')
@@ -236,7 +241,7 @@ with sync_playwright() as pw:
         _t.sleep(max(0, t0 + (k + 1) * 0.1 - _t.time()))
     pg.wait_for_timeout(500)
     tt, vis = pg.evaluate("[__tt, __vis]"); lat = [b_ - a_ for a_, b_ in zip(tt, vis)]
-    check(len(lat) == 10 and max(lat) < 200, f'dal tocco al pezzo fermo nella casella: in media {sum(lat) / max(1, len(lat)):.0f} ms, al massimo {max(lat or [0]):.0f} ms (prima ~400)')
+    check(len(lat) == 10 and max(lat) < 270, f'dal tocco al pezzo fermo nella casella (volo di 0,2 s): in media {sum(lat) / max(1, len(lat)):.0f} ms, al massimo {max(lat or [0]):.0f} ms (prima ~400)')
     pg.wait_for_timeout(400)
 
     # ---------- 3c-d) spostamento e scambio (mouse) ----------
@@ -320,9 +325,9 @@ with sync_playwright() as pw:
     mouse_drag(pg, cell_xy(pg, 63), cell_xy(pg, 33)); wait_idle(pg); s = S(pg)
     check(s['grid'][33] == code('C1') and s['tile'][32] == 1 and s['grid'][32] == code('C1'), 'lasciato accanto alla trasparente uguale: si sposta, la tessera resta')
     crust0 = pg.evaluate("[document.querySelectorAll('#crust [data-crust]').length, document.querySelectorAll('#crust [data-crack]').length]")
-    mouse_drag(pg, cell_xy(pg, 33), cell_xy(pg, 32)); fx = 0; fl = []; frags = 0
+    mouse_drag(pg, cell_xy(pg, 33), cell_xy(pg, 32)); fx = 0; fl = []; frags = 0; shat = 0
     for _ in range(60):
-        frags = max(frags, pg.locator('.frag[data-fx="frammento"]').count())
+        frags = max(frags, pg.locator('.frag[data-fx="frammento"]').count()); shat = max(shat, pg.locator('.shatter[data-fx="rottura"] .shard').count())
         fx = max(fx, pg.locator('.spark[data-fx="ricarica"]').count()); fl = fl or pg.locator('.floaty[data-fx="ricarica"]').all_inner_texts()
         if fl: break
         pg.wait_for_timeout(50)
@@ -331,8 +336,8 @@ with sync_playwright() as pw:
     check(s['tile'][24] == 1, 'la coperta accanto alla trasparente liberata diventa trasparente (B4 visibile)')
     pg.wait_for_timeout(100)
     crust1 = pg.evaluate("[document.querySelectorAll('#crust [data-crust]').length, document.querySelectorAll('#crust [data-crack]').length, [...document.querySelectorAll('#crust [data-crack]')].map(e => +e.dataset.crack)]")
-    check(crust0 == [3, 1] and crust1[0] == 2 and crust1[2] == [24] and frags >= 3,
-          f'crosta di roccia: un pezzo di roccia per ogni casella coperta o crepata; quando si libera si rompe in frammenti; la crepa passa sulla casella accanto ({crust0} → {crust1[:2]}, {frags} frammenti)')
+    check(crust0 == [3, 1] and crust1[0] == 2 and crust1[2] == [24] and frags >= 3 and shat == 4,
+          f'crosta di roccia: un pezzo di roccia per ogni casella coperta o crepata; quando si libera trema, si apre in 4 pezzi e salta in frammenti; la crepa passa sulla casella accanto ({crust0} → {crust1[:2]}, {shat} pezzi, {frags} frammenti)')
     check(s['tile'][34] == 2, 'una coperta accanto alla fusione ma non a una trasparente liberata resta coperta')
     r1 = pg.evaluate("__v2.time.rate()")
     check(s['unlocked'] == 1 and abs(r1 - (300 - 180 / 51)) < 1e-6 and 'ricarica ogni 4:56' in pg.locator('#eRate').inner_text(), f'casella liberata: ricarica da 5:00 a 4:56 (−180 s / 51 tessere = {300 - r1:.2f} s)')
@@ -612,14 +617,20 @@ with sync_playwright() as pw:
     check(pg.locator('#shop .btn[disabled]').count() == 3 and '0,99' in pg.locator('#shop').inner_text(), 'gemme con soldi veri: si vedono ma arrivano con gli store')
     pg.wait_for_timeout(1600); e1 = S(pg)['energy']; pg.locator('[data-buy-item="e100"]').click(); pg.wait_for_timeout(120)
     fl = pg.locator('[data-fx="guadagno-energy"]').count(); shown_ = pg.locator('#shop [data-cnt="energy"] b').inner_text(); pg.wait_for_timeout(1600)
-    check(pg.locator('#shop [data-cnt]').count() == 3 and fl >= 3 and shown_ == str(e1) and pg.locator('#shop [data-cnt="energy"] b').inner_text() == '200' and pg.locator('#toast').is_visible(),
+    check(pg.locator('#shop [data-cnt]').count() == 3 and fl >= 3 and shown_ == str(e1) and pg.locator('#shop [data-cnt="energy"] b').inner_text() == '270' and pg.locator('#toast').is_visible(),
           f'nello shop si vedono monete, cariche e gemme; comprando, le cariche volano al contatore e il messaggio si vede ({fl}, {shown_})')
     dis = pg.evaluate("[...document.querySelectorAll('[data-buy-item=\"e20\"], [data-buy-item=\"e100\"]')].map(b => [b.disabled, b.textContent])")
-    check(S(pg)['energy'] == 200 and e1 == 170 and all(d and 'piene' in t for d, t in dis), f'le cariche non superano mai 200: 150 + 20 = 170, + 100 → 200; poi "Cariche piene" ({dis})')
+    check(S(pg)['energy'] == 270 and e1 == 170 and all(d and 'piene' in t for d, t in dis), f'acquisti interi: 150 + 20 = 170, + 100 = 270; da 200 in su non si compra più ("Cariche piene") ({dis})')
+    pg.evaluate("__v2.time.shift(30 * 60000)"); pg.wait_for_timeout(1100)
+    check(S(pg)['energy'] == 270, 'sopra 200 la ricarica si ferma (dopo 30 minuti sempre 270)')
+    pg.evaluate("__v2.set(S => { S.energy = 199; })"); pg.evaluate("__v2.tab('shop')"); pg.wait_for_timeout(80)
+    pg.locator('[data-buy-item="e100"]').click(); pg.wait_for_timeout(100)
+    check(S(pg)['energy'] == 299, 'con 199 cariche compri +100 e arrivi a 299')
     pg.evaluate("__v2.tab('game')"); pg.locator('[data-ord]').first.count()
     pg.evaluate("__v2.set(S => { S.orders = [{items: [1], r: {e: 50, c: 5}}, {items: [13], r: {e: 50, c: 5}}]; S.grid[40] = 1; S.tile[40] = 0; })")
     pg.locator('[data-ord="0"]').click(force=True); pg.wait_for_timeout(1500)
-    check(S(pg)['energy'] == 200 and pg.locator('#eVal').inner_text() == '200', 'anche i premi delle consegne si fermano a 200')
+    pg.wait_for_timeout(1000)
+    check(S(pg)['energy'] == 349 and pg.locator('#eVal').inner_text() == '349', f'anche i premi delle consegne arrivano interi (299 + 50) ({S(pg)["energy"]}, {pg.locator("#eVal").inner_text()})')
     pg.evaluate("__v2.tab('shop')")
     pg.screenshot(path=os.path.join(SHOTS, 'fase3_shop.png'), full_page=True)
     pg.evaluate("__v2.tab('game')")

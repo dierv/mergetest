@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261129-1311">
+<meta name="app-version" content="20261129-1328">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -51,8 +51,13 @@
   .cell img { position: absolute; pointer-events: none; -webkit-user-drag: none; }
   .cell img.pc { inset: 2%; width: 96%; height: 96%; }
   .cell img.tile { inset: 0; width: 100%; height: 100%; }
-  #crust { position: absolute; left: 6px; top: 6px; width: calc(100% - 12px); height: calc(100% - 12px); z-index: 2; pointer-events: none; border-radius: 10px; overflow: hidden;
+  #crust { position: absolute; left: 6px; top: 6px; width: calc(100% - 12px); height: calc(100% - 12px); z-index: 2; pointer-events: none; will-change: transform; border-radius: 10px; overflow: hidden;
     filter: drop-shadow(0 3px 3px rgba(0,0,0,.35)); }
+  .shatter { position: fixed; z-index: 44; pointer-events: none; }
+  .shatter .shard { position: absolute; inset: 0; will-change: transform, opacity; filter: drop-shadow(0 3px 3px rgba(0,0,0,.3)); }
+  .shatter .shard > div { position: absolute; inset: 0; }
+  .shatter i { position: absolute; inset: 0; background-repeat: no-repeat; }
+  .shatter img { position: absolute; left: 6%; top: 6%; width: 88%; height: 88%; }
   .frag { position: fixed; z-index: 45; pointer-events: none; will-change: transform; filter: drop-shadow(0 2px 2px rgba(0,0,0,.3)); }
   .cell.src img.pc { opacity: .3; }
   .cell.grab img.pc { transform: scale(1.12); transition: transform .08s; }
@@ -285,7 +290,7 @@
     <p>Ogni livello ha un obiettivo: il livello 1 si supera creando l'oggetto 5 di tutte e tre le catene, il 2 l'oggetto 6, e così via. I 3 oggetti vanno nel giardino e te li porti nel tabellone del livello dopo.</p>
     <p>Stelle: la barra sopra il tabellone mostra le mosse che ti restano per tenere le stelle che hai: oro finché hai ★★★, poi argento per ★★. Le soglie si calcolano dal tabellone: ★★★ se usi al massimo le mosse che servono facendo solo merge da 3, ★★ con il 30% in più, altrimenti ★. Con i merge da 5 ne usi di meno. Un livello alla volta: finito un livello torni alla mappa e scegli dove entrare, nel livello nuovo o in uno da rigiocare per migliorare stelle e punti. Puoi anche terminare il livello in corso (bottone Termina, con doppia conferma): il tabellone va perso, stelle e record restano.</p>
     <p>Il cestino accetta un oggetto ogni ora, per liberare spazio se ti blocchi: l'oggetto buttato non si recupera e dà 1 🪙.</p>
-    <p>Si parte con 100 ⚡; tra un livello e l'altro le cariche restano quelle che hai e con il tempo si ricaricano fino a 200. Le cariche non superano mai 200, nemmeno con premi, consegne o acquisti. Dopo il livello 8 si sblocca il mondo 2.</p>
+    <p>Si parte con 100 ⚡; tra un livello e l'altro le cariche restano quelle che hai e con il tempo si ricaricano fino a 200. Le cariche si comprano solo quando ne hai meno di 200 e arrivano intere (per esempio 199 + 100 = 299); sopra 200 la ricarica si ferma e non si compra finché non torni a 199 o meno. Dopo il livello 8 si sblocca il mondo 2.</p>
     <p>Afferra un pezzo da qualsiasi punto della sua casella. Per fondere lascialo <b>sopra</b> un pezzo uguale: si fondono lui, quello sotto e gli uguali che toccano quello sotto, se in tutto sono almeno 3 (3→1, 4→1+1, 5→2…). Se il pezzo nuovo tocca altri uguali (almeno 3 in tutto) si fondono ancora da soli nella stessa casella: combo. Lasciato su una casella vuota si sposta e basta, anche accanto a pezzi uguali; su un pezzo diverso si scambiano di posto. Il tabellone parte coperto all'80%; sotto le tessere ci sono pezzi utili all'obiettivo, al massimo di un terzo del suo gradino. Le trasparenti si liberano facendo entrare il loro pezzo in una fusione (anche lasciandoci sopra un pezzo uguale); allora le coperte accanto diventano trasparenti. Ogni casella liberata accorcia la ricarica della cesta: a ogni livello parte da 5 minuti e arriva a 2 a tabellone tutto scoperto.</p>
     <p><a href="icone.html">Tutte le icone del mondo 1</a></p>
     <p><button class="btn red" id="reset">Ricomincia da capo</button></p>
@@ -308,7 +313,7 @@
   <div class="pal" id="pal"></div><div id="devSel">Tocca un pezzo qui sopra, poi una casella.</div>
   <button data-dev="level">Finisci livello</button><button data-dev="reset">Resetta tutto</button>
 </div>
-<script src="art/mondo1.js?v=20261129-1311"></script>
+<script src="art/mondo1.js?v=20261129-1328"></script>
 <script>
 (function () {
   'use strict';
@@ -534,7 +539,6 @@
       }
       if (s && s.v === 4 && s.grid && s.grid.length === SIZE) {
         s.powers = Object.assign({ rake: 0, shears: 0, transform: 0, magnet: 0 }, s.powers || {}); s.gems = s.gems || 0;
-        s.energy = Math.min(s.energy, MAX_E);                          /* mai oltre 200 (anche con acquisti fatti prima della regola) */
         if (s.boards && Object.keys(s.boards).length) {              /* prima si potevano tenere più tabelloni: si tiene quello del livello a cui eri arrivato */
           if (s.boards[s.level] && s.play !== s.level) { BOARD_KEYS.forEach(k => { s[k] = s.boards[s.level][k]; }); s.play = s.level; }
         }
@@ -580,19 +584,24 @@
   function renderBoard() { for (let i = 0; i < SIZE; i++) renderCell(i); }
   /* Crosta di roccia: un'unica lastra sopra le caselle coperte, tutta unita; bordo frastagliato verso le caselle libere (rumore + spostamento),
      un bordino scuro sotto per lo spessore; sulle caselle trasparenti la roccia è più sottile e crepata e sotto si vede il pezzo. */
-  let crustT = 0;
+  let crustT = 0, crustSig = ''; const crustGone = new Map();       /* caselle che si stanno rompendo (con l'ora): già tolte dal disegno */
+  const GLASS_OP = .2, RIM_OP = .06, CRACK_OP = .45;                 /* roccia crepata: si vede bene il pezzo sotto (29/11) */
   function scheduleCrust() { if (!crustT) crustT = requestAnimationFrame(() => { crustT = 0; renderCrust(); }); }
   function renderCrust() {
     const C = ART.crust, svg = $('crust'); if (!C || !svg) return;
+    const T = S.tile || []; crustGone.forEach((at, i) => { if (T[i] === T_NONE || now() - at > 1500) crustGone.delete(i); });
+    const tileAt = i => crustGone.has(i) ? T_NONE : T[i];
+    const sig = T.map((x, i) => tileAt(i)).join('');                 /* ridisegno solo se le tessere cambiano: niente scatti sul telefono */
+    if (sig === crustSig && svg.firstChild) return; crustSig = sig;
     let rects = '', rim = '', cracks = '';
     for (let i = 0; i < SIZE; i++) {
-      const t = S.tile[i]; if (t === T_NONE) continue;
+      const t = tileAt(i); if (t === T_NONE) continue;
       const r = Math.floor(i / N), c = i % N;
       const x0 = c === 0 ? -60 : c * 100 - 3, y0 = r === 0 ? -60 : r * 100 - 3, x1 = c === N - 1 ? 860 : c * 100 + 103, y1 = r === N - 1 ? 860 : r * 100 + 103;
       const box = `x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}"`;
-      rects += `<rect data-crust="${i}" ${box} fill="#fff"${t === T_GLASS ? ' fill-opacity=".36"' : ''}/>`;
-      rim += `<rect ${box} fill="#fff"${t === T_GLASS ? ' fill-opacity=".12"' : ''}/>`;
-      if (t === T_GLASS) cracks += `<image data-crack="${i}" href="${C.crack(i % C.cracks + 1)}" x="${c * 100 + 6}" y="${r * 100 + 6}" width="88" height="88" opacity=".72"/>`;
+      rects += `<rect data-crust="${i}" ${box} fill="#fff"${t === T_GLASS ? ` fill-opacity="${GLASS_OP}"` : ''}/>`;
+      rim += `<rect ${box} fill="#fff"${t === T_GLASS ? ` fill-opacity="${RIM_OP}"` : ''}/>`;
+      if (t === T_GLASS) cracks += `<image data-crack="${i}" href="${C.crack(i % C.cracks + 1)}" x="${c * 100 + 6}" y="${r * 100 + 6}" width="88" height="88" opacity="${CRACK_OP}"/>`;
     }
     const area = 'x="-80" y="-80" width="960" height="960"';
     svg.innerHTML = `<defs><filter id="cRough" filterUnits="userSpaceOnUse" ${area}><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="5"/>` +
@@ -602,18 +611,45 @@
       `<rect ${area} fill="#174f25" mask="url(#cRim)"/>` +
       `<image href="${C.slab}" x="0" y="0" width="800" height="800" preserveAspectRatio="xMidYMid slice" mask="url(#cMask)"/>${cracks}`;
   }
-  /* la roccia si rompe: frammenti che saltano via dalla casella */
-  function crustBreak(i) {
-    const C = ART.crust; if (!C) return; const c = center(cells[i]);
-    for (let k = 0; k < 5; k++) {
+  /* la roccia si rompe (29/11, più lenta): la casella trema (0,17 s), si apre in 4 pezzi che si allontanano dal centro e poi cadono,
+     mentre i frammenti saltano via; in tutto ~1,5 s. Sotto, la roccia vera è già ridisegnata senza la casella. */
+  function crustBreak(i, t = T_GLASS) {
+    const C = ART.crust, svg = $('crust'); if (!C || !svg) return;
+    const R = svg.getBoundingClientRect(), u = R.width / N, r = Math.floor(i / N), c = i % N, x = R.left + c * u, y = R.top + r * u;
+    const rnd = (a, b) => a + Math.random() * (b - a), op = t === T_GLASS ? GLASS_OP : 1, crack = t === T_GLASS ? C.crack(i % C.cracks + 1) : '';
+    crustGone.set(i, now()); renderCrust();
+    const box = document.createElement('div'); box.className = 'shatter'; box.dataset.fx = 'rottura';
+    box.style.cssText = `left:${x}px;top:${y}px;width:${u}px;height:${u}px`;
+    const m = [rnd(38, 62), rnd(38, 62)], tp = [rnd(30, 70), 0], rt = [100, rnd(30, 70)], bt = [rnd(30, 70), 100], lf = [0, rnd(30, 70)];
+    const parts = [[[0, 0], tp, m, lf], [tp, [100, 0], rt, m], [m, rt, [100, 100], bt], [lf, m, bt, [0, 100]]], dirs = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+    parts.forEach((pg, k) => {
+      const w = document.createElement('div'); w.className = 'shard';
+      const ox = pg.reduce((a, q) => a + q[0], 0) / 4, oy = pg.reduce((a, q) => a + q[1], 0) / 4; w.style.transformOrigin = `${ox}% ${oy}%`;
+      w.innerHTML = `<div style="clip-path:polygon(${pg.map(q => q[0] + '% ' + q[1] + '%').join(',')})"><i style="background-image:url('${C.slab}');background-size:${R.width}px ${R.height}px;background-position:${-c * u}px ${-r * u}px;opacity:${op}"></i>` +
+        (crack ? `<img src="${crack}" alt="" style="opacity:${CRACK_OP}">` : '') + `</div>`;
+      box.appendChild(w);
+      if (op < 1) w.querySelector('i').animate([{ opacity: op }, { opacity: .6 }], { duration: 220, fill: 'forwards' });
+      if (crack) w.querySelector('img').animate([{ opacity: CRACK_OP }, { opacity: .9 }], { duration: 160, fill: 'forwards' });
+      const [dx, dy] = dirs[k], rot = dx * rnd(25, 70);
+      w.animate([{ transform: 'none', opacity: 1, easing: 'ease-out' },
+        { transform: `translate(${dx * u * .1}px,${dy * u * .1}px) rotate(${rot * .15}deg)`, opacity: 1, offset: .3, easing: 'cubic-bezier(.45,0,.9,.6)' },
+        { transform: `translate(${dx * u * .5}px,${dy * u * .15 + u * 1.5}px) rotate(${rot}deg) scale(.85)`, opacity: 0 }],
+        { duration: rnd(1100, 1300), delay: 170, fill: 'both' });
+    });
+    box.animate([{ transform: 'none' }, { transform: 'translate(-3px,1px) rotate(-2deg) scale(1.04)' }, { transform: 'translate(3px,-1px) rotate(2deg) scale(1.06)' },
+      { transform: 'translate(-2px,0) rotate(-1deg) scale(1.05)' }, { transform: 'none' }], { duration: 170 });
+    document.body.appendChild(box); setTimeout(() => box.remove(), 1650);
+    const cx = x + u / 2, cy = y + u / 2;
+    for (let k = 0; k < 6; k++) {
       const im = new Image(); im.src = C.frag(1 + Math.floor(Math.random() * C.frags)); im.className = 'frag'; im.dataset.fx = 'frammento';
-      const sz = c.w * (.28 + Math.random() * .22); im.style.width = im.style.height = sz + 'px'; im.style.left = c.x + 'px'; im.style.top = c.y + 'px';
+      const sz = u * rnd(.22, .4); im.style.width = im.style.height = sz + 'px'; im.style.left = (cx + rnd(-.2, .2) * u) + 'px'; im.style.top = (cy + rnd(-.2, .2) * u) + 'px';
       document.body.appendChild(im);
-      const a = Math.random() * Math.PI * 2, d = c.w * (.5 + Math.random() * .6), rot = (Math.random() - .5) * 600, dx = Math.cos(a) * d, dy = Math.sin(a) * d;
-      im.animate([{ transform: 'translate(-50%,-50%) rotate(0deg)', opacity: 1 },
-        { transform: `translate(calc(-50% + ${dx}px),calc(-50% + ${dy - c.w * .55}px)) rotate(${rot / 2}deg)`, opacity: 1, offset: .4 },
-        { transform: `translate(calc(-50% + ${dx * 1.5}px),calc(-50% + ${dy + c.w * 1.1}px)) rotate(${rot}deg) scale(.75)`, opacity: 0 }],
-        { duration: 650 + Math.random() * 300, easing: 'cubic-bezier(.25,.6,.45,1)' }).onfinish = () => im.remove();
+      const a = Math.random() * Math.PI * 2, d = u * rnd(.6, 1.2), rot = (Math.random() - .5) * 540, dx = Math.cos(a) * d, dy = Math.sin(a) * d;
+      im.animate([{ transform: 'translate(-50%,-50%) scale(.6)', opacity: 0 },
+        { transform: 'translate(-50%,-50%) scale(.9)', opacity: 1, offset: .06, easing: 'ease-out' },
+        { transform: `translate(calc(-50% + ${dx}px),calc(-50% + ${dy - u * .7}px)) rotate(${rot / 2}deg)`, opacity: 1, offset: .4, easing: 'cubic-bezier(.45,0,.9,.6)' },
+        { transform: `translate(calc(-50% + ${dx * 1.4}px),calc(-50% + ${dy + u * 1.4}px)) rotate(${rot}deg) scale(.75)`, opacity: 0 }],
+        { duration: rnd(1100, 1450), delay: 150, fill: 'both' }).onfinish = () => im.remove();
     }
   }
   /* Guadagni: lo stato cambia subito, ma il numero mostrato resta indietro finché le icone non arrivano al contatore. */
@@ -629,7 +665,7 @@
     return $('game').classList.contains('on') ? (k === 'coins' ? $('coins') : k === 'energy' ? $('eNum') : null) : null;
   }
   function addGain(k, amount, from) {
-    if (k === 'energy') { tick(); amount = Math.max(0, Math.min(amount, MAX_E - S.energy)); }   /* le cariche non superano mai 200 (29/11) */
+    if (k === 'energy') tick();                                      /* acquisti e premi arrivano interi, anche oltre 200 (sopra 200 la ricarica si ferma) */
     if (!amount) return;
     if (shown[k] === null) shown[k] = S[k] || 0;
     S[k] = (S[k] || 0) + amount;
@@ -930,7 +966,7 @@
     renderTop();
     return true;
   }
-  /* volo dalla cesta alla casella: ad arco, 0,13 s; il pezzo nella casella compare subito all'arrivo.
+  /* volo dalla cesta alla casella: ad arco, 0,2 s (29/11: con 0,13 s sul telefono non si vedeva); il pezzo nella casella compare all'arrivo.
      Le immagini dei pezzi base sono già decodificate, il volo ne usa una copia. */
   const baseImg = {};
   [0, 12, 24].forEach(p => { const im = new Image(); im.src = urlOf(p); if (im.decode) im.decode().catch(() => {}); baseImg[p] = im; });
@@ -939,8 +975,8 @@
     f.style.width = f.style.height = b.w + 'px'; f.style.left = (a.x - b.w / 2) + 'px'; f.style.top = (a.y - b.w / 2) + 'px';
     document.body.appendChild(f);
     const dx = b.x - a.x, dy = b.y - a.y;
-    f.animate([{ transform: 'translate(0,0) scale(.6)' }, { transform: `translate(${dx * .5}px,${dy * .5 - 24}px) scale(1.1)`, offset: .5 }, { transform: `translate(${dx}px,${dy}px) scale(1)` }],
-      { duration: 130, easing: 'ease-out' }).onfinish = () => {
+    f.animate([{ transform: 'translate(0,0) scale(.55)' }, { transform: `translate(${dx * .5}px,${dy * .5 - 44}px) scale(1.12)`, offset: .5 }, { transform: `translate(${dx}px,${dy}px) scale(1)` }],
+      { duration: 200, easing: 'cubic-bezier(.3,.6,.5,1)' }).onfinish = () => {
       f.remove();
       if (im && im.isConnected) { im.style.opacity = ''; im.animate([{ transform: 'scale(1.15,.87)' }, { transform: 'none' }], { duration: 110 }); }
     };
@@ -964,6 +1000,7 @@
         combo++;
         await sleep(combo === 1 ? 140 : 260);
         const tgt = center(cells[sim.at]);
+        st.glass.forEach(j => crustBreak(j));                          /* la roccia si apre mentre il pezzo esce */
         await Promise.all(st.from.map(j => new Promise(res => {
           const im = cells[j].querySelector('img.pc'); if (!im) return res();
           const c = center(cells[j]); im.style.zIndex = 5;
@@ -974,7 +1011,6 @@
         S.grid[sim.at] = st.p + 1; st.keep.forEach(j => { S.grid[j] = st.p + 1; }); st.stay.forEach(j => { S.grid[j] = st.p; });
         st.grp.forEach(j => { if (j !== sim.at && !st.keep.includes(j) && !st.stay.includes(j)) renderCell(j); });
         renderCell(sim.at, 'pop'); st.keep.forEach(j => renderCell(j, 'pop')); st.stay.forEach(j => renderCell(j, 'drop'));
-        st.glass.forEach(j => crustBreak(j));
         sparks(tgt.x, tgt.y, 10, tgt.w * .9);
         { const pts = pointsOf(st, combo); S.score = (S.score || 0) + pts; floatPts(pts, tgt); }
         const words = []; if (combo > 1) words.push(`Combo ×${combo}`); if (st.make > 1) words.push(st.make === 2 ? 'Doppio' : st.make === 3 ? 'Triplo' : `×${st.make}`);
@@ -1137,8 +1173,8 @@
     if (id === 'rake') {
       if (S.tile[i] === T_NONE) { toast('Tocca una tessera'); return false; }
       if (p !== EMPTY && gradeOf(p) >= goalOf(S.play) - 2) { toast(`Sotto c'è un pezzo troppo grande (${gradeOf(p)}º): il Rastrello non lo libera`, 2600); return false; }
-      const old = rateOf(S); S.tile[i] = T_NONE; S.unlocked++;
-      renderCell(i, 'pop'); crustBreak(i);
+      const old = rateOf(S), was = S.tile[i]; S.tile[i] = T_NONE; S.unlocked++;
+      renderCell(i, 'pop'); crustBreak(i, was);
       frontier(S.tile).forEach(k => renderCell(k, 'pop'));
       unlockFx(i, old, rateOf(S));
     } else if (id === 'magnet') {
@@ -1197,8 +1233,8 @@
   const SHOP_FREE = true;
   const GEM_PACKS = [{ g: 80, eur: '0,99 €' }, { g: 500, eur: '4,99 €' }, { g: 1200, eur: '9,99 €' }];
   const SHOP = [
-    { id: 'e20', name: '+20 cariche', ic: 'fulmine', coins: 60, perDay: 3, sub: 'Fino a 200 al massimo. Massimo 3 al giorno', gain: ['energy', 20] },
-    { id: 'e100', name: '+100 cariche', ic: 'cassetta_fulmini', gems: 40, sub: 'Fino a 200 al massimo', gain: ['energy', 100] },
+    { id: 'e20', name: '+20 cariche', ic: 'fulmine', coins: 60, perDay: 3, sub: 'Si comprano solo sotto 200 cariche. Massimo 3 al giorno', gain: ['energy', 20] },
+    { id: 'e100', name: '+100 cariche', ic: 'cassetta_fulmini', gems: 40, sub: 'Si comprano solo sotto 200 cariche', gain: ['energy', 100] },
     ...[0, 1, 2].map(c => ({ id: 'base' + 'ABC'[c], name: `5 × ${CH[c].items[0]} (${CH[c].name})`, img: ART.url(CH[c].id, 1), gems: 10, sub: 'Oggetti base della catena che scegli. Contano come 5 mosse',
       buy: () => { let n = 0; for (let k = 0; k < 5; k++) { const i = nearestFree(); if (i < 0) break; S.grid[i] = c * 12; renderCell(i, 'pop'); n++; } if (!n) { toast('Tabellone pieno'); return false; } S.taps = (S.taps || 0) + n; } })),
     { id: 'trash', name: 'Riapri subito il bidone', ic: 'bidone', gems: 5, sub: 'Per buttare un altro oggetto senza aspettare', buy: () => { S.trashAt = 0; } }
@@ -1226,7 +1262,7 @@
       if (it.coins && S.coins < it.coins) { toast(`Servono ${it.coins} 🪙`); return false; }
       if (it.gems && (S.gems || 0) < it.gems) { toast(`Servono ${it.gems} 💎`); return false; }
     }
-    if (it.gain && it.gain[0] === 'energy') { tick(); if (S.energy >= MAX_E) { toast(`Hai già ${MAX_E} cariche: di più non si può`); return false; } }
+    if (it.gain && it.gain[0] === 'energy') { tick(); if (S.energy >= MAX_E) { toast(`Le cariche si comprano solo sotto ${MAX_E}: torna quando ne hai ${MAX_E - 1} o meno`, 2600); return false; } }
     if (it.buy && it.buy() === false) return false;
     if (!SHOP_FREE) { if (it.coins) S.coins -= it.coins; if (it.gems) S.gems -= it.gems; S.shopDay.n[id] = (S.shopDay.n[id] || 0) + 1; }
     if (it.gain) addGain(it.gain[0], it.gain[1], from); else sparks(from.x, from.y, 12, 50);
