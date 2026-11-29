@@ -156,13 +156,13 @@ with sync_playwright() as pw:
           [[1, 0], [1, 1], [2, 0], [2, 1], [2, 2], [3, 0], [3, 1], [4, 0]], 'tabella 3→1, 4→1+1, 5→2, 6→2+1, 7→2+2, 8→3, 9→3+1, 10→4')
 
     # ---------- 3a) partita nuova: livello 1 ----------
-    s = S(pg); tiled = [i for i in range(SIZE) if s['tile'][i] != 0]
+    s = S(pg); tiled = [i for i in range(SIZE) if s['tile'][i] in (1, 2)]
     hid = sorted(['ABC'[s['grid'][i] // 12] + str(s['grid'][i] % 12 + 1) for i in tiled])
     check(s['level'] == 1 and pg.evaluate("__v2.level.goals()") == ['A5', 'B5', 'C5'], 'livello 1: obiettivo oggetto 5 di tutte e tre le catene')
     check(pg.locator('[data-goal]').count() == 3 and 'Livello 1' in pg.locator('#goal').inner_text(), 'striscia dell\'obiettivo con i tre pezzi da creare')
     from collections import Counter as _C
     per = _C(x[0] for x in hid)
-    check(len(tiled) == 51, f'tabellone coperto all\'80% ({len(tiled)} su 64)')
+    check(len(tiled) == 51 and s['tile'][63] == 3 and s['grid'][63] == EMPTY and pg.locator('[data-cell="63"] img.binImg').count() == 1, f'tabellone coperto all\'80% ({len(tiled)} su 64); la casella in basso a destra è la compostiera')
     check(abs(s['tune'] - 60) <= 9 and s['tune'] <= 100 and max(int(x[1:]) for x in hid) <= 4, f"livello 1 tarato su circa 60 mosse ({s['tune']}), bastano le 100 cariche iniziali; sotto oggetti fino al 4º")
     check(s['t3'] >= s['tune'] and s['t2'] == int(s['t3'] * 1.3 + .5), f"stelle più facili: ★★★ entro {s['t3']} mosse (solo merge da 3), ★★ entro {s['t2']} (+30%)")
     check(set(per) == {'A', 'B', 'C'} and min(per.values()) >= 13, f'pezzi nascosti delle tre catene in parti simili ({dict(per)})')
@@ -173,7 +173,7 @@ with sync_playwright() as pw:
     for lv in range(1, 9):
         b_ = pg.evaluate(f"__v2.level.build({lv})"); got.append(b_['tune']); mx.append(b_['t3max'])
         for c in range(3):
-            n_top = sum(1 for i in range(SIZE) if b_['tile'][i] and b_['grid'][i] == c * 12 + 4 + lv - 2)
+            n_top = sum(1 for i in range(SIZE) if b_['tile'][i] in (1, 2) and b_['grid'][i] == c * 12 + 4 + lv - 2)
             okc &= n_top <= (2 if lv == 1 else 1)
     check(all(abs(g_ - t_) / t_ <= .12 or (t_ > m_ and abs(g_ - m_) / m_ <= .05) for g_, t_, m_ in zip(got, T3, mx)) and okc, f'mosse per ★★★ dei livelli 1–8 calcolate dai pezzi nascosti: {got} (obiettivo {T3}; dove non ci si arriva, il massimo possibile con soli oggetti base: {mx}); mai abbastanza pezzi a un gradino dall\'obiettivo per finire senza mosse')
     fr = [i for i in tiled if any(s['tile'][k] == 0 for k in nbs(i))]
@@ -181,7 +181,7 @@ with sync_playwright() as pw:
           f"tessere accanto all'area libera trasparenti ({s['tile'].count(1)}), le altre coperte ({s['tile'].count(2)})")
     check(all(s['grid'][i] == EMPTY for i in range(SIZE) if s['tile'][i] == 0), 'area libera vuota')
     check(s['energy'] == 100 and pg.locator('#eVal').inner_text() == '100' and pg.evaluate("__v2.time.rate()") == 300, 'si parte con 100 ⚡ e ricarica ogni 5:00')
-    check(s['bag'] == [] and pg.locator('[data-slot], [data-buy], #bag [data-ui="zaino"]').count() == 0 and pg.locator('#trash').is_visible(), 'niente zaino: sotto il tabellone solo la compostiera')
+    check(s['bag'] == [] and pg.locator('[data-slot], [data-buy], #bag, #trash').count() == 0, 'niente zaino e niente riga sotto il tabellone (la compostiera è nel tabellone)')
 
     # ---------- 3b) cesta: un pezzo a ogni tocco, subito ----------
     pg.locator('#gen').click(); s = S(pg)
@@ -382,19 +382,29 @@ with sync_playwright() as pw:
     check(S(pg)['energy'] == 10 and 'pieno' in pg.locator('#toast').inner_text(), 'tabellone pieno: la cesta trema e avvisa, nessuna carica spesa')
 
     # ---------- 3o) compostiera: sempre aperta, rende metà delle cariche (massimo 20, gli oggetti base niente) ----------
-    setup(pg, board(A3=[56], A1=[58], A9=[57]), extra='S.energy = 50;')
-    a = cell_xy(pg, 56); b = sel_xy(pg, '#trash')
+    tb = [0] * SIZE; tb[63] = 3
+    setup(pg, board(A3=[56], A1=[58], A9=[57]), tb, extra='S.energy = 50;')
+    a = cell_xy(pg, 56); b = cell_xy(pg, 63)
     pg.mouse.move(*a); pg.mouse.down()
     for k in range(1, 9): pg.mouse.move(a[0] + (b[0] - a[0]) * k / 8, a[1] + (b[1] - a[1]) * k / 8)
-    badge = pg.locator('#compostN').inner_text(); aim = pg.evaluate("document.getElementById('trash').classList.contains('aim')")
+    badge = pg.locator('[data-cell="63"] .binN').inner_text(); aim = pg.evaluate("document.querySelector('[data-cell=\"63\"]').classList.contains('aim')")
     pg.mouse.up(); wait_idle(pg); t_ = pg.locator('#toast').inner_text(); pg.wait_for_timeout(1500); s = S(pg)
-    check(badge == '+3 ⚡' and aim and s['grid'][56] == EMPTY and s['energy'] == 53 and pg.locator('#eVal').inner_text() == '53' and '+3' in t_ and pg.locator('#compostN').inner_text() == '',
+    check(badge == '+3 ⚡' and aim and s['grid'][56] == EMPTY and s['energy'] == 53 and pg.locator('#eVal').inner_text() == '53' and '+3' in t_ and pg.locator('.binN').count() == 0,
           f'Piantina (3º) nella compostiera: mentre la porti segna "+3 ⚡", poi sparisce e le 3 cariche volano alla cesta ({badge}, {s["energy"]}, {t_})')
-    mouse_drag(pg, cell_xy(pg, 58), sel_xy(pg, '#trash')); wait_idle(pg); s = S(pg)
+    mouse_drag(pg, cell_xy(pg, 58), cell_xy(pg, 63)); wait_idle(pg); s = S(pg)
     check(s['grid'][58] == EMPTY and s['energy'] == 53 and 'non rendono' in pg.locator('#toast').inner_text(), 'un oggetto base si butta subito (niente attesa) ma non rende cariche')
-    mouse_drag(pg, cell_xy(pg, 57), sel_xy(pg, '#trash')); wait_idle(pg); pg.wait_for_timeout(1500); s = S(pg)
+    mouse_drag(pg, cell_xy(pg, 57), cell_xy(pg, 63)); wait_idle(pg); pg.wait_for_timeout(1500); s = S(pg)
     check(s['grid'][57] == EMPTY and s['energy'] == 73, f'un pezzo grande rende al massimo 20 cariche ({s["energy"]} = 53 + 20)')
     check(pg.evaluate("[1, 2, 3, 4, 5, 6, 12].map(g => __v2.act.compostOf(g - 1))") == [0, 1, 3, 7, 19, 20, 20] and 'Riprendi' not in pg.content(), 'resa per gradino: 0, 1, 3, 7, 19, poi 20; niente "Riprendi"')
+    s = S(pg); s['grid'] = [code('B1')] * SIZE; s['grid'][63] = EMPTY; s['grid'][62] = EMPTY
+    setup(pg, s['grid'], tb, extra='S.energy = 50;'); pg.locator('#gen').click(); pg.wait_for_timeout(300); s = S(pg)
+    pg.locator('#gen').click(); pg.wait_for_timeout(200); s2 = S(pg)
+    check(s['grid'][62] != EMPTY and s['grid'][63] == EMPTY and s2['energy'] == 49 and 'pieno' in pg.locator('#toast').inner_text(), 'la cesta non mette mai un pezzo nella compostiera (con l\'ultima casella libera presa, il tabellone è pieno)')
+    setup(pg, board(A1=[54], B1=[55], C1=[47]), tb)
+    mouse_drag(pg, cell_xy(pg, 54), cell_xy(pg, 55)); wait_idle(pg); s = S(pg)
+    check(s['grid'][55] == code('A1') and s['grid'][63] == EMPTY and s['grid'][46] == code('B1'), f'spingendo un pezzo verso la compostiera, quello sotto va in un\'altra casella libera ({[i for i in range(SIZE) if s["grid"][i] == code("B1")]})')
+    pg.evaluate("__v2.act.tap(63)"); tt_ = pg.locator('#toast').inner_text()
+    check('Compostiera' in tt_, 'tocco sulla compostiera: spiega a cosa serve')
 
     # ---------- 3t) obiettivo raggiunto: stelle, giardino, tabellone nuovo con i 3 oggetti ----------
     g = board(A5=[0], B5=[1], C4=[40, 41, 63])
@@ -441,7 +451,7 @@ with sync_playwright() as pw:
     pg.locator('[data-go-map]').click(); pg.wait_for_timeout(100)
     pg.locator('[data-node="2"]').click(force=True); pg.wait_for_timeout(200); s = S(pg)
     carried = sorted(['ABC'[x // 12] + str(x % 12 + 1) for i, x in enumerate(s['grid']) if x != EMPTY and s['tile'][i] == 0])
-    hid = [x for i, x in enumerate(s['grid']) if s['tile'][i] != 0]
+    hid = [x for i, x in enumerate(s['grid']) if s['tile'][i] in (1, 2)]
     check(s['level'] == 2 and s['play'] == 2 and pg.evaluate("__v2.level.goals()") == ['A6', 'B6', 'C6'] and pg.evaluate("document.getElementById('game').classList.contains('on')"),
           'dalla mappa entri nel livello 2: obiettivo oggetto 6')
     check(carried == ['A5', 'B5', 'C5'], f'tabellone nuovo con i 3 oggetti del livello prima ({carried})')
@@ -509,7 +519,7 @@ with sync_playwright() as pw:
     check('Terminare il livello 2' in t1_ and ok_cancel and t2_ == 'Sei sicuro?' and mid_ == 2 and s['play'] == 0 and s['stars'] == {'1': 1} and s['level'] == 2
           and pg.evaluate("document.getElementById('garden').classList.contains('on')"), f'Termina: con "Annulla" non succede niente; servono due conferme, poi si torna alla mappa (stelle restano)')
     pg.locator('[data-node="1"]').click(force=True); pg.wait_for_timeout(150); s = S(pg)
-    re_ok = s['play'] == 1 and s['level'] == 2 and sum(1 for x in s['tile'] if x) == 51 and abs(s['tune'] - 60) <= 10 and s['taps'] == 0
+    re_ok = s['play'] == 1 and s['level'] == 2 and sum(1 for x in s['tile'] if x in (1, 2)) == 51 and abs(s['tune'] - 60) <= 10 and s['taps'] == 0
     check(re_ok and pg.evaluate("document.getElementById('game').classList.contains('on')") and 'Rigiochi' in pg.locator('#toast').inner_text() and 're' in pg.locator('#goal .lv').get_attribute('class'),
           'senza un livello in corso, tocco sulla tappa 1: la rigiochi su un tabellone nuovo')
     setup(pg, board(A5=[0], B5=[1], C4=[40, 41, 63]), extra='S.taps = 150; S.t3 = 130; S.t2 = 170;')
@@ -527,7 +537,7 @@ with sync_playwright() as pw:
           'finito il livello rigiocato si torna alla mappa; record della tappa 1 = 2 stelle')
     check(pg.locator('[data-node="1"] .st3 img.on').count() == 2, 'la stradina mostra le stelle nuove')
     pg.locator('[data-node="2"]').click(force=True); pg.wait_for_timeout(200); s = S(pg)
-    check(s['play'] == 2 and sum(1 for x in s['tile'] if x) == 51, 'poi scegli di nuovo il livello 2 (tabellone nuovo)')
+    check(s['play'] == 2 and sum(1 for x in s['tile'] if x in (1, 2)) == 51, 'poi scegli di nuovo il livello 2 (tabellone nuovo)')
     pg.evaluate("__v2.tab('game')")
     pg.evaluate("__v2.set(S => { S.grid[20] = 2; S.tile[20] = 0; })")
 
@@ -647,12 +657,16 @@ with sync_playwright() as pw:
     pg.evaluate("__v2.set(S => { S.grid[20] = 2; S.tile[20] = 0; })")
 
     # ---------- 3q) salvataggio ----------
+    pg.evaluate("__v2.set(S => { S.tile[63] = 3; S.grid[63] = -1; })")     # tabellone con la compostiera, come nel gioco
     before = S(pg); pg.reload(); pg.wait_for_load_state('networkidle'); after = S(pg)
     check(all(before[k] == after[k] for k in ('grid', 'tile', 'bag', 'coins', 'unlocked', 'found', 'level', 'play', 'stars', 'taps', 't3', 't2', 'orders', 'powers', 'score', 'scores', 'trashAt')), 'dopo aver ricaricato la pagina tutto è come prima')
 
     pg.evaluate("__v2.set(S => { S.bag = [25, -1, 26]; S.grid.fill(-1); S.tile.fill(0); })")
     pg.evaluate("localStorage.setItem(__v2.K.KEY, JSON.stringify(__v2.S()))"); pg.reload(); pg.wait_for_load_state('networkidle'); s = S(pg)
     check(s['bag'] == [] and s['grid'].count(25) == 1 and s['grid'].count(26) == 1, 'salvataggio con lo zaino pieno: lo zaino sparisce e i suoi pezzi vanno sul tabellone')
+    pg.evaluate("__v2.set(S => { S.tile[63] = 1; S.grid[63] = 27; S.tiles0 = 51; S.tile[62] = 0; S.grid[62] = -1; })")
+    pg.evaluate("localStorage.setItem(__v2.K.KEY, JSON.stringify(__v2.S()))"); pg.reload(); pg.wait_for_load_state('networkidle'); s = S(pg)
+    check(s['tile'][63] == 3 and s['grid'][63] == EMPTY and s['grid'].count(27) == 1 and s['tiles0'] == 50, 'salvataggio di prima: la casella in basso a destra diventa la compostiera e il suo pezzo va in una casella libera')
     pg.evaluate("__v2.set(S => { S.grid[20] = 2; S.tile[20] = 0; })")
 
     # ---------- 3r-s) tocco e Collezione ----------

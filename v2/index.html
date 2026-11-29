@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261129-1355">
+<meta name="app-version" content="20261129-1407">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -90,17 +90,14 @@
   #toast { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 66px); transform: translateX(-50%); z-index: 95; background: rgba(43,29,20,.88); color: #fff;
     padding: 7px 12px; border-radius: 12px; font-size: 14px; font-weight: 700; max-width: 92%; text-align: center; opacity: 0; transition: opacity .2s; pointer-events: none; }
   #toast.on { opacity: 1; }
-  /* riga sotto il tabellone: la compostiera a destra (lo zaino è stato tolto il 29/11) */
-  .bag { display: flex; align-items: center; gap: 6px; margin: 8px 0 4px; }
   /* in basso: cestino, cesta, annulla */
   .bottom { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-top: 2px; }
-  .bag { padding-right: 2px; }
-  #trash { margin-left: auto; width: 50px; height: 50px; flex: none; border-radius: 50%; background: var(--card); display: grid; place-items: center; padding: 0;
-    font-size: 26px; box-shadow: 0 2px 0 rgba(43,29,20,.12), 0 4px 10px rgba(43,29,20,.1); border: 0; position: relative; }
-  #trash img { width: 36px; height: 36px; pointer-events: none; }
-  #trash.aim { box-shadow: 0 0 0 4px #5f9d3c; transform: scale(1.08); }
-  #compostN { position: absolute; right: -10px; top: -8px; background: #fff; border-radius: 999px; padding: 0 6px; font-size: 13px; font-weight: 900; color: #2e7d1f; box-shadow: 0 1px 4px rgba(0,0,0,.2); white-space: nowrap; }
-  #compostN:empty { display: none; }
+  /* compostiera: la casella in basso a destra del tabellone (29/11, idea dell'utente: "sacrificare la tessera in basso a destra") */
+  .cell.bin { background: radial-gradient(circle at 50% 60%, rgba(120,80,30,.22), rgba(120,80,30,.08) 70%); border-radius: 8px; }
+  .cell.bin img.binImg { position: absolute; inset: 4%; width: 92%; height: 92%; pointer-events: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
+  .cell.bin.aim { box-shadow: inset 0 0 0 3px #5f9d3c, 0 0 0 2px #fff; }
+  .binN { position: absolute; left: 50%; top: -12px; transform: translateX(-50%); z-index: 6; background: #fff; border-radius: 999px; padding: 0 6px; font-size: 13px; font-weight: 900;
+    color: #2e7d1f; box-shadow: 0 1px 4px rgba(0,0,0,.25); white-space: nowrap; pointer-events: none; }
   #gen { position: relative; width: 108px; height: 108px; border: 0; background: none; padding: 0; touch-action: manipulation; }
   #gen img { width: 100%; height: 100%; display: block; pointer-events: none; transition: transform .1s; }
   #gen:active img { transform: scale(.94); }
@@ -260,7 +257,6 @@
     <div class="goal" id="goal"></div>
     <div class="sbar" id="sbar"><div class="track"><div class="fill" id="sFill"></div></div><span id="sStars"></span><small class="srow"><span id="sTxt"></span><b id="sPts">0 punti</b></small></div>
     <div class="board" id="boardWrap"><div class="grid8" id="board"></div><canvas id="crust" aria-hidden="true"></canvas><div id="idleBox"></div></div>
-    <div class="bag" id="bag"><button id="trash" aria-label="Compostiera"><img data-ui="bidone" alt=""><span id="compostN"></span></button></div>
     <div class="bottom">
       <div class="ordSlot" id="ord0"></div>
       <div class="genCol">
@@ -305,7 +301,7 @@
   <div class="pal" id="pal"></div><div id="devSel">Tocca un pezzo qui sopra, poi una casella.</div>
   <button data-dev="level">Finisci livello</button><button data-dev="reset">Resetta tutto</button>
 </div>
-<script src="art/mondo1.js?v=20261129-1355"></script>
+<script src="art/mondo1.js?v=20261129-1407"></script>
 <script>
 (function () {
   'use strict';
@@ -317,7 +313,9 @@
 
   /* ---------- costanti (i numeri di taratura sono proposte, da verificare in Fase 4) ---------- */
   const N = 8, SIZE = N * N, EMPTY = -1;
-  const T_NONE = 0, T_GLASS = 1, T_COVER = 2;
+  const T_NONE = 0, T_GLASS = 1, T_COVER = 2, T_BIN = 3;
+  const BIN = SIZE - 1;                    /* la casella in basso a destra è la compostiera: mai pezzi né cespuglio */
+  const isRock = t => t === T_COVER || t === T_GLASS;
   const COVER = Math.round(SIZE * 0.8);   /* il tabellone parte coperto all'80% (51 caselle su 64) */
   /* mosse per ★★★ di ogni livello (29/11): il mondo dura circa 1 mese giocando intenso, 3 mesi giocando ogni tanto */
   const TARGET3 = [60, 375, 900, 1650, 2700, 4050, 5700, 7500];   /* +50% dal 29/11 (cariche fino a 200 e consegne più ricche) */
@@ -456,7 +454,7 @@
      i gradini più alti più lontani dalla cesta. */
   const distGen = i => Math.hypot(Math.floor(i / N) - GEN_AT.r, (i % N) - GEN_AT.c);
   function layoutFor(level) {
-    const covered = [...Array(SIZE).keys()].sort((a, b) => distGen(b) - distGen(a) || a - b).slice(0, COVER).sort((a, b) => a - b);
+    const covered = [...Array(SIZE).keys()].filter(i => i !== BIN).sort((a, b) => distGen(b) - distGen(a) || a - b).slice(0, COVER).sort((a, b) => a - b);
     const set = new Set(covered), slots = [];
     for (let r = 0; r < N; r++) {                                   /* in ogni riga: tratti di caselle coperte vicine, divisi a coppie */
       let run = [];
@@ -479,8 +477,8 @@
     st.play = level; st.taps = 0; st.score = 0; st.grid = Array(SIZE).fill(EMPTY); st.tile = Array(SIZE).fill(T_NONE); st.trash = null;
     const slots = layoutFor(level), G = goalOf(level), target = TARGET3[Math.min(level, TARGET3.length) - 1];
     slots.forEach(u => u.cells.forEach(i => { st.tile[i] = T_COVER; }));
-    frontier(st.tile);
-    st.unlocked = 0; st.tiles0 = st.tile.filter(t => t !== T_NONE).length;   /* ricarica di nuovo da 5:00 */
+    st.tile[BIN] = T_BIN; frontier(st.tile);
+    st.unlocked = 0; st.tiles0 = st.tile.filter(isRock).length;   /* ricarica di nuovo da 5:00 */
     const free = []; { const tmp = { grid: st.grid.slice(), tile: st.tile }; carry.forEach(p => { const i = nearestFreeIn(tmp); if (i >= 0) { tmp.grid[i] = p; free.push([i, p]); } }); }
     const byChain = [0, 1, 2].map(c => slots.filter(u => u.chain === c));
     const fill = B => {
@@ -507,7 +505,7 @@
     Object.assign(st, fill(B));
     st.orders = Array.from({ length: ORDERS }, () => newOrder(level, st));
   }
-  function hiddenFor(level) { const st = { grid: [], tile: [] }; buildLevel(st, level, carryFor(level)); return st.grid.filter((p, i) => st.tile[i] !== T_NONE); }
+  function hiddenFor(level) { const st = { grid: [], tile: [] }; buildLevel(st, level, carryFor(level)); return st.grid.filter((p, i) => isRock(st.tile[i])); }
   function newGame() {
     const t = now();
     const st = { v: 4, starsV2: 1, level: 1, play: 1, stars: {}, scores: {}, taps: 0, score: 0, powers: { rake: 0, shears: 0, transform: 0, magnet: 0 }, gems: 0, grid: [], tile: [], energy: START_E, eAt: t, coins: 0, unlocked: 0, found: {}, bag: [], trash: null, trashAt: 0, done: false, created: t, updated: t };
@@ -565,6 +563,11 @@
         } s.scores = s.scores || {}; s.score = s.score || 0;
         if (s.bag && s.bag.some(p => p !== EMPTY) && s.play) s.bag.forEach(p => { if (p === EMPTY) return; const i = nearestFreeIn(s); if (i >= 0) s.grid[i] = p; });   /* zaino tolto (29/11) */
         s.bag = [];
+        if (s.play && s.tile[BIN] !== T_BIN) {                         /* compostiera nella casella in basso a destra (29/11) */
+          const p = s.grid[BIN], t = s.tile[BIN]; s.grid[BIN] = EMPTY; s.tile[BIN] = T_BIN;
+          if (isRock(t)) s.tiles0 = Math.max(1, (s.tiles0 || COVER) - 1);
+          if (p !== EMPTY) { const i = nearestFreeIn(s); if (i >= 0) s.grid[i] = p; }
+        }
         if ('joker' in s.powers) { s.powers.transform = (s.powers.transform || 0) + s.powers.joker; delete s.powers.joker; }   /* il Jolly è diventato la Trasfigurazione */
         [s.orders, ...Object.values(s.boards || {}).map(b => b.orders)].forEach(l => (l || []).forEach(o => { if (o && o.r && o.r.pw === 'joker') o.r.pw = 'transform'; }));
         return s;
@@ -594,7 +597,8 @@
 
   function renderCell(i, fx, hidden) {
     const c = cells[i], p = S.grid[i], t = S.tile[i];
-    c.innerHTML = '';
+    c.innerHTML = ''; c.classList.toggle('bin', t === T_BIN);
+    if (t === T_BIN) { const im = new Image(); im.className = 'binImg'; im.src = UI('compostiera'); im.alt = 'Compostiera'; c.appendChild(im); }
     if (p !== EMPTY && t !== T_COVER) { const im = new Image(); im.className = 'pc' + (fx ? ' ' + fx : ''); im.src = urlOf(p); im.alt = nameOf(p); im.dataset.piece = keyOf(p); if (hidden) im.style.opacity = 0; c.appendChild(im); }
     scheduleCrust();
   }
@@ -626,7 +630,7 @@
   function scheduleCrust() { if (!crustT) crustT = requestAnimationFrame(() => { crustT = 0; renderCrust(); }); }
   const hsh = (a, b) => { let h = Math.imul(a + 1, 374761393) ^ Math.imul(b + 7, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   function crustPaths(tileAt, amp) {
-    const rock = (r, c) => r < 0 || c < 0 || r >= N || c >= N || tileAt(r * N + c) !== T_NONE;
+    const rock = (r, c) => r < 0 || c < 0 || r >= N || c >= N || isRock(tileAt(r * N + c));
     const J_V = amp, J_E = amp * 1.1, K = 5;
     const vert = (vx, vy) => {                                       /* angolo della griglia: spostato se sta sul bordo della roccia */
       const around = [rock(vy - 1, vx - 1), rock(vy - 1, vx), rock(vy, vx - 1), rock(vy, vx)], edge = around.some(Boolean) && !around.every(Boolean);
@@ -646,7 +650,7 @@
     };
     const cover = new Path2D(), glass = new Path2D();
     for (let i = 0; i < SIZE; i++) {
-      const t = tileAt(i); if (t === T_NONE) continue;
+      const t = tileAt(i); if (!isRock(t)) continue;
       const r = Math.floor(i / N), c = i % N, P = t === T_GLASS ? glass : cover;
       const TL = vert(c, r), TR = vert(c + 1, r), BR = vert(c + 1, r + 1), BL = vert(c, r + 1);
       const sides = [[TL, TR, r - 1, c, 1000 + r * N + c, true], [TR, BR, r, c + 1, 2000 + r * (N + 1) + c + 1, false],
@@ -676,7 +680,7 @@
     ctx.setTransform(W / (N * 100), 0, 0, H / (N * 100), 0, 0);
     const o = crustOpt(C), { cover, glass } = crustPaths(tileAt, o.jag), slab = crustPic(C.slab);
     let rockN = 0; const cracks = [];
-    for (let i = 0; i < SIZE; i++) { const t = tileAt(i); if (t !== T_NONE) rockN++; if (t === T_GLASS) cracks.push(i); }
+    for (let i = 0; i < SIZE; i++) { const t = tileAt(i); if (isRock(t)) rockN++; if (t === T_GLASS) cracks.push(i); }
     ctx.save(); ctx.translate(0, 13); ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.fill(cover); ctx.restore();          /* ombra */
     ctx.save(); ctx.translate(0, 8); ctx.fillStyle = o.rim; ctx.fill(cover); ctx.restore();                         /* spessore */
     ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.fill(glass); ctx.restore();                   /* niente ombra sotto le trasparenti */
@@ -694,7 +698,7 @@
         if (tileAt(i) !== T_COVER) continue; const r = Math.floor(i / N), c = i % N;
         [[r - 1, c, 0, c * 100 + 50, r * 100, 1000 + r * N + c], [r, c + 1, Math.PI / 2, (c + 1) * 100, r * 100 + 50, 2000 + r * (N + 1) + c + 1],
          [r + 1, c, Math.PI, c * 100 + 50, (r + 1) * 100, 1000 + (r + 1) * N + c], [r, c - 1, -Math.PI / 2, c * 100, r * 100 + 50, 2000 + r * (N + 1) + c]]
-          .forEach(([nr, nc, ang, mx, my, key]) => { if (nr >= 0 && nc >= 0 && nr < N && nc < N && tileAt(nr * N + nc) !== T_COVER) sides.push([mx, my, ang, key]); });
+          .forEach(([nr, nc, ang, mx, my, key]) => { if (nr >= 0 && nc >= 0 && nr < N && nc < N && tileAt(nr * N + nc) !== T_COVER && tileAt(nr * N + nc) !== T_BIN) sides.push([mx, my, ang, key]); });
       }
       const draw = sh => sides.forEach(([mx, my, ang, key]) => {
         const cp = clumpCanvas(1 + Math.floor(hsh(key, 9) * C.clumps), sh); if (!cp) return;
@@ -1167,14 +1171,15 @@
   function toTrash(src, si) {                                        /* compostiera: sempre aperta */
     const p = src === 'board' ? S.grid[si] : S.bag[si]; if (p === EMPTY || p === undefined) return false;
     if (src === 'board') { S.grid[si] = EMPTY; renderCell(si); } else S.bag[si] = EMPTY;
-    const n = compostOf(p), t = center($('trash'));
+    const n = compostOf(p), t = center(cells[BIN]), bi = cells[BIN].querySelector('img.binImg');
     if (n) addGain('energy', n, t);
-    sparks(t.x, t.y, 8, 30); $('trash').animate([{ transform: 'scale(1.15,.88)' }, { transform: 'none' }], { duration: 220 });
+    sparks(t.x, t.y, 8, 30); if (bi) bi.animate([{ transform: 'scale(1.15,.88)' }, { transform: 'none' }], { duration: 220 });
     toast(n ? `${nameOf(p)} nella compostiera: +${n} ⚡` : `${nameOf(p)} nella compostiera (gli oggetti base non rendono cariche)`);
     renderOrders(); save(); renderTop(); return true;
   }
   function tapCell(i) {
     const t = S.tile[i], p = S.grid[i];
+    if (t === T_BIN) return toast(`Compostiera: trascina qui un oggetto che non ti serve. Sparisce e ti rende metà delle cariche che è costato (al massimo ${COMPOST_MAX}; gli oggetti base niente)`, 3200);
     if (t === T_COVER) return toast('Casella coperta: fai una fusione accanto per scoprirla');
     if (t === T_GLASS) return toast(`${nameOf(p)} bloccato: fallo entrare in una fusione per liberarlo`);
     if (p === EMPTY) return;
@@ -1291,7 +1296,7 @@
   function usePower(id, i) {
     const p = S.grid[i];
     if (id === 'rake') {
-      if (S.tile[i] === T_NONE) { toast('Tocca una tessera'); return false; }
+      if (!isRock(S.tile[i])) { toast('Tocca una tessera'); return false; }
       if (p !== EMPTY && gradeOf(p) >= goalOf(S.play) - 2) { toast(`Sotto c'è un pezzo troppo grande (${gradeOf(p)}º): il Rastrello non lo libera`, 2600); return false; }
       const old = rateOf(S), was = S.tile[i]; S.tile[i] = T_NONE; S.unlocked++;
       renderCell(i, 'pop'); crustBreak(i, was);
@@ -1402,7 +1407,7 @@
   function clearPreview() {
     cells.forEach(c => c.classList.remove('hl', 'will-free', 'aim', 'bad', 'src', 'grab'));
     boardEl.querySelectorAll('.res').forEach(x => x.remove());
-    document.querySelectorAll('#trash.aim').forEach(x => x.classList.remove('aim')); $('compostN').textContent = '';
+    boardEl.querySelectorAll('.binN').forEach(x => x.remove());
   }
   /* casella sotto il dito: tutto il quadrato conta (anche le righe della griglia e il bordo del tabellone) */
   function cellAt(x, y, pad) {
@@ -1415,14 +1420,15 @@
   function targetAt(x, y) {
     const ci = cellAt(x, y, 6); if (ci >= 0) return { kind: 'cell', i: ci };
     const el = document.elementFromPoint(x, y); if (!el) return null;
-    if (el.closest('#trash')) return { kind: 'trash' };
     return null;
   }
   function showPreview(tg) {
     clearPreview(); if (!drag) return;
     if (drag.src === 'board') cells[drag.si].classList.add('src');
     if (!tg) return;
-    if (tg.kind === 'trash') { $('trash').classList.add('aim'); const n = compostOf(drag.p); $('compostN').textContent = n ? `+${n} ⚡` : '+0'; return; }
+    if (S.tile[tg.i] === T_BIN) {                                   /* sopra la compostiera: quante cariche rende */
+      cells[tg.i].classList.add('aim'); const n = compostOf(drag.p), b = document.createElement('span'); b.className = 'binN'; b.textContent = n ? `+${n} ⚡` : '+0'; cells[tg.i].appendChild(b); return;
+    }
     const pl = plan(S, drag.src, drag.si, tg.i);
     if (!pl) { if (!(drag.src === 'board' && drag.si === tg.i)) cells[tg.i].classList.add('bad'); return; }
     cells[tg.i].classList.add('aim');
@@ -1469,7 +1475,7 @@
   }
   async function dropOn(src, si, tg) {
     if (busy || !tg) return false;
-    if (tg.kind === 'trash') return toTrash(src, si);
+    if (tg.kind === 'cell' && S.tile[tg.i] === T_BIN) return toTrash(src, si);
     const pl = plan(S, src, si, tg.i);
     if (!pl) { const w = whyNot(S, src, si, tg.i); if (w) toast(w); return false; }
     await apply(pl); return true;
@@ -1489,7 +1495,6 @@
     const c = $('confirm'), f = c.onYes; c.classList.remove('on'); c.onYes = null;
     if (b && b.dataset.c === 'yes' && f) f();
   });
-  $('trash').addEventListener('click', () => toast(`Compostiera: trascina qui un oggetto che non ti serve. Sparisce e ti rende metà delle cariche che è costato (al massimo ${COMPOST_MAX}; gli oggetti base niente)`, 3200));
 
   /* ---------- schede ---------- */
   document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
@@ -1555,7 +1560,7 @@
     time: { shift: ms => { shift += ms; renderTop(); }, rate: () => rateOf(S) },
     set: fn => { fn(S); save(); renderAll(); },
     fx: { crustBreak: (i, t) => crustBreak(i, t) },
-    K: { N, SIZE, EMPTY, T_NONE, T_GLASS, T_COVER, COVER, LAST_LEVEL, MAX_E, START_E, BASE_RATE, MIN_RATE, KEY, COMPOST_MAX }
+    K: { N, SIZE, EMPTY, T_NONE, T_GLASS, T_COVER, T_BIN, BIN, COVER, LAST_LEVEL, MAX_E, START_E, BASE_RATE, MIN_RATE, KEY, COMPOST_MAX }
   };
 })();
 </script>
