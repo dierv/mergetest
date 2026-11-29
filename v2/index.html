@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261129-1328">
+<meta name="app-version" content="20261129-1335">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -69,6 +69,7 @@
   .res { position: absolute; right: -8%; top: -8%; width: 58%; height: 58%; border-radius: 50%; background: #fff;
     box-shadow: 0 2px 6px rgba(0,0,0,.25); z-index: 3; pointer-events: none; }
   .res img { position: absolute; inset: 6%; width: 88%; height: 88%; }
+  .res.push { inset: 8%; width: 84%; height: 84%; background: none; box-shadow: none; opacity: .5; border: 2px dashed rgba(255,255,255,.9); border-radius: 14px; }
   .pop { animation: pop .38s cubic-bezier(.2,1.6,.4,1); }
   @keyframes pop { 0% { transform: scale(.3); } 100% { transform: scale(1); } }
   .drop { animation: drop .28s ease-out; }
@@ -291,7 +292,7 @@
     <p>Stelle: la barra sopra il tabellone mostra le mosse che ti restano per tenere le stelle che hai: oro finché hai ★★★, poi argento per ★★. Le soglie si calcolano dal tabellone: ★★★ se usi al massimo le mosse che servono facendo solo merge da 3, ★★ con il 30% in più, altrimenti ★. Con i merge da 5 ne usi di meno. Un livello alla volta: finito un livello torni alla mappa e scegli dove entrare, nel livello nuovo o in uno da rigiocare per migliorare stelle e punti. Puoi anche terminare il livello in corso (bottone Termina, con doppia conferma): il tabellone va perso, stelle e record restano.</p>
     <p>Il cestino accetta un oggetto ogni ora, per liberare spazio se ti blocchi: l'oggetto buttato non si recupera e dà 1 🪙.</p>
     <p>Si parte con 100 ⚡; tra un livello e l'altro le cariche restano quelle che hai e con il tempo si ricaricano fino a 200. Le cariche si comprano solo quando ne hai meno di 200 e arrivano intere (per esempio 199 + 100 = 299); sopra 200 la ricarica si ferma e non si compra finché non torni a 199 o meno. Dopo il livello 8 si sblocca il mondo 2.</p>
-    <p>Afferra un pezzo da qualsiasi punto della sua casella. Per fondere lascialo <b>sopra</b> un pezzo uguale: si fondono lui, quello sotto e gli uguali che toccano quello sotto, se in tutto sono almeno 3 (3→1, 4→1+1, 5→2…). Se il pezzo nuovo tocca altri uguali (almeno 3 in tutto) si fondono ancora da soli nella stessa casella: combo. Lasciato su una casella vuota si sposta e basta, anche accanto a pezzi uguali; su un pezzo diverso si scambiano di posto. Il tabellone parte coperto all'80%; sotto le tessere ci sono pezzi utili all'obiettivo, al massimo di un terzo del suo gradino. Le trasparenti si liberano facendo entrare il loro pezzo in una fusione (anche lasciandoci sopra un pezzo uguale); allora le coperte accanto diventano trasparenti. Ogni casella liberata accorcia la ricarica della cesta: a ogni livello parte da 5 minuti e arriva a 2 a tabellone tutto scoperto.</p>
+    <p>Afferra un pezzo da qualsiasi punto della sua casella. Per fondere lascialo <b>sopra</b> un pezzo uguale: si fondono lui, quello sotto e gli uguali che toccano quello sotto, se in tutto sono almeno 3 (3→1, 4→1+1, 5→2…). Se il pezzo nuovo tocca altri uguali (almeno 3 in tutto) si fondono ancora da soli nella stessa casella: combo. Lasciato su una casella vuota si sposta e basta, anche accanto a pezzi uguali; su un pezzo diverso prende il suo posto e quello che c'era si sposta nella casella libera più vicina (a pari distanza, nella direzione in cui l'hai spinto; nella casella da cui arrivi solo se è l'unica libera). Il tabellone parte coperto all'80%; sotto le tessere ci sono pezzi utili all'obiettivo, al massimo di un terzo del suo gradino. Le trasparenti si liberano facendo entrare il loro pezzo in una fusione (anche lasciandoci sopra un pezzo uguale); allora le coperte accanto diventano trasparenti. Ogni casella liberata accorcia la ricarica della cesta: a ogni livello parte da 5 minuti e arriva a 2 a tabellone tutto scoperto.</p>
     <p><a href="icone.html">Tutte le icone del mondo 1</a></p>
     <p><button class="btn red" id="reset">Ricomincia da capo</button></p>
     <footer id="ver"></footer>
@@ -313,7 +314,7 @@
   <div class="pal" id="pal"></div><div id="devSel">Tocca un pezzo qui sopra, poi una casella.</div>
   <button data-dev="level">Finisci livello</button><button data-dev="reset">Resetta tutto</button>
 </div>
-<script src="art/mondo1.js?v=20261129-1328"></script>
+<script src="art/mondo1.js?v=20261129-1335"></script>
 <script>
 (function () {
   'use strict';
@@ -393,7 +394,8 @@
     return { g, t, steps, final: cur, reveal, unlocked: steps.reduce((a, st) => a + st.glass.length, 0) };
   }
   /* Esito di un trascinamento da (src, si) alla casella ti:
-     casella vuota → spostamento; pezzo uguale → fusione (se ne fa almeno 3); pezzo diverso → scambio. null se non si può. */
+     casella vuota → spostamento; pezzo uguale → fusione (se ne fa almeno 3); pezzo diverso → lo prende il trascinato e quello sotto
+     va nella casella libera più vicina (29/11: niente scambio). null se non si può. */
   function plan(state, src, si, ti) {
     const g = state.grid.slice(), t = state.tile.slice();
     if (t[ti] === T_COVER) return null;
@@ -408,9 +410,29 @@
       res.kind = 'merge'; res.sims.push({ at: ti, ...m }); res.g = m.g; res.t = m.t; return res;
     }
     if (t[ti] !== T_NONE) return null;                        /* sotto il vetro solo un pezzo uguale */
-    res.kind = q === EMPTY ? 'move' : 'swap';
-    g[ti] = p; if (q !== EMPTY && src === 'board') g[si] = q;
+    res.kind = q === EMPTY ? 'move' : 'push';
+    g[ti] = p;
+    if (q !== EMPTY) {                                          /* quello sotto si sposta nella casella libera più vicina */
+      const k = pushSpot(g, t, ti, src, si);
+      if (k >= 0) { g[k] = q; res.to = k; }
+      else if (src === 'bag') { res.to = -1; res.toBag = true; }  /* tabellone pieno: va nel posto dello zaino da cui arrivava il pezzo */
+      else return null;
+    }
     res.g = g; res.t = t; return res;
+  }
+  /* Casella libera (vuota e scoperta) più vicina a ti, ma non quella da cui arriva il pezzo trascinato (sarebbe uno scambio),
+     tranne quando è l'unica libera; a pari distanza quella nella direzione della spinta (dalla casella di partenza verso ti;
+     dallo zaino, verso l'alto), poi la prima in ordine. */
+  function pushSpot(g, t, ti, src, si) {
+    const tr = Math.floor(ti / N), tc = ti % N;
+    const vr = src === 'board' ? tr - Math.floor(si / N) : -1, vc = src === 'board' ? tc - si % N : 0;
+    let best = -1, bd = 0, bdot = 0;
+    for (let i = 0; i < SIZE; i++) {
+      if (i === ti || g[i] !== EMPTY || t[i] !== T_NONE || (src === 'board' && i === si)) continue;
+      const dr = Math.floor(i / N) - tr, dc = i % N - tc, d2 = dr * dr + dc * dc, dot = dr * vr + dc * vc;
+      if (best < 0 || d2 < bd || (d2 === bd && dot > bdot)) { best = i; bd = d2; bdot = dot; }
+    }
+    return best < 0 && src === 'board' ? si : best;
   }
   /* Perché non si può (per il messaggio). */
   function whyNot(state, src, si, ti) {
@@ -970,13 +992,14 @@
      Le immagini dei pezzi base sono già decodificate, il volo ne usa una copia. */
   const baseImg = {};
   [0, 12, 24].forEach(p => { const im = new Image(); im.src = urlOf(p); if (im.decode) im.decode().catch(() => {}); baseImg[p] = im; });
-  function fly(p, im, a, b) {
-    const f = baseImg[p] ? baseImg[p].cloneNode() : new Image(); if (!baseImg[p]) f.src = urlOf(p); f.className = 'flyer'; f.dataset.fx = 'volo';
+  function fly(p, im, a, b, kind) {
+    const f = baseImg[p] ? baseImg[p].cloneNode() : new Image(); if (!baseImg[p]) f.src = urlOf(p); f.className = 'flyer'; f.dataset.fx = kind === 'hop' ? 'salto' : 'volo';
     f.style.width = f.style.height = b.w + 'px'; f.style.left = (a.x - b.w / 2) + 'px'; f.style.top = (a.y - b.w / 2) + 'px';
     document.body.appendChild(f);
     const dx = b.x - a.x, dy = b.y - a.y;
-    f.animate([{ transform: 'translate(0,0) scale(.55)' }, { transform: `translate(${dx * .5}px,${dy * .5 - 44}px) scale(1.12)`, offset: .5 }, { transform: `translate(${dx}px,${dy}px) scale(1)` }],
-      { duration: 200, easing: 'cubic-bezier(.3,.6,.5,1)' }).onfinish = () => {
+    const s0 = kind === 'hop' ? .95 : .55, up = kind === 'hop' ? Math.min(44, 14 + Math.hypot(dx, dy) * .25) : 44;
+    f.animate([{ transform: `translate(0,0) scale(${s0})` }, { transform: `translate(${dx * .5}px,${dy * .5 - up}px) scale(1.12)`, offset: .5 }, { transform: `translate(${dx}px,${dy}px) scale(1)` }],
+      { duration: kind === 'hop' ? 260 : 200, easing: 'cubic-bezier(.3,.6,.5,1)' }).onfinish = () => {
       f.remove();
       if (im && im.isConnected) { im.style.opacity = ''; im.animate([{ transform: 'scale(1.15,.87)' }, { transform: 'none' }], { duration: 110 }); }
     };
@@ -987,11 +1010,12 @@
   async function apply(pl) {
     busy = true; clearPreview();
     const s0 = { grid: S.grid.slice(), tile: S.tile.slice() };
-    /* 1) il pezzo arriva (nello scambio l'altro va al posto del primo; nella fusione si appoggia sopra l'uguale) */
-    const sw = pl.kind === 'swap';
-    if (pl.src === 'board') { S.grid[pl.si] = sw ? pl.q : EMPTY; renderCell(pl.si, sw ? 'drop' : null); }
-    else { S.bag[pl.si] = sw ? pl.q : EMPTY; renderBag(); }
+    /* 1) il pezzo arriva (su un pezzo diverso quello sotto salta nella casella libera più vicina; nella fusione si appoggia sopra l'uguale) */
+    const pushFrom = pl.kind === 'push' && pl.to >= 0 ? center(cells[pl.ti]) : null;
+    if (pl.src === 'board') { S.grid[pl.si] = EMPTY; renderCell(pl.si); }
+    else { S.bag[pl.si] = pl.toBag ? pl.q : EMPTY; renderBag(); }
     S.grid[pl.ti] = pl.p; renderCell(pl.ti, 'drop');
+    if (pushFrom) { S.grid[pl.to] = pl.q; renderCell(pl.to, null, true); fly(pl.q, cells[pl.to].querySelector('img.pc'), pushFrom, center(cells[pl.to]), 'hop'); }
     discover(pl.p, true);
     /* 2) la fusione, poi le combo nella stessa casella */
     const freedTiles = []; let combo = 0;
@@ -1309,6 +1333,7 @@
     const pl = plan(S, drag.src, drag.si, tg.i);
     if (!pl) { if (!(drag.src === 'board' && drag.si === tg.i)) cells[tg.i].classList.add('bad'); return; }
     cells[tg.i].classList.add('aim');
+    if (pl.kind === 'push' && pl.to >= 0) { const r = document.createElement('span'); r.className = 'res push'; r.innerHTML = `<img src="${urlOf(pl.q)}" alt="">`; cells[pl.to].appendChild(r); }
     const sim = pl.sims[0];
     if (sim) {
       sim.steps.forEach(st => st.from.forEach(j => cells[j].classList.add('hl')));

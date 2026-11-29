@@ -65,14 +65,18 @@ def ref_merge(g, t, idx, p):
             if t[nn] == 2: t[nn] = 1
     return g, t, first, steps
 def ref_plan(g, t, si, ti):
-    """trascinamento dal tabellone: vuota → sposta; uguale → fonde (o niente); diverso → scambia (non sotto il vetro)."""
+    """trascinamento dal tabellone: vuota → sposta; uguale → fonde (o niente); diverso → lo prende il trascinato e quello sotto
+    va nella casella libera più vicina; a pari distanza quella nella direzione della spinta, poi la prima (non sotto il vetro)."""
     if t[ti] == 2 or g[si] == EMPTY or si == ti: return None
     p, q = g[si], g[ti]; g2 = list(g); g2[si] = EMPTY
     if q == p:
         m = ref_merge(g2, t, ti, p); return (m[0], m[1]) if m else None
     if t[ti] != 0: return None
     g2[ti] = p
-    if q != EMPTY: g2[si] = q
+    if q != EMPTY:
+        tr, tc = divmod(ti, N); sr, sc = divmod(si, N); vr, vc = tr - sr, tc - sc
+        cand = [(((i // N - tr) ** 2 + (i % N - tc) ** 2), -((i // N - tr) * vr + (i % N - tc) * vc), i) for i in range(SIZE) if i != ti and i != si and g2[i] == EMPTY and t[i] == 0]
+        g2[min(cand)[2] if cand else si] = q
     return g2, list(t)
 
 def rand_board(rng, fill=0.55, kinds=4):
@@ -135,7 +139,7 @@ with sync_playwright() as pw:
         r = ref_merge(g, t, idx, p); cases += 1; merges += bool(r); combos += bool(r and r[3] > 1)
         if (j is None) != (r is None) or (r and list(r) != j): bad += 1
     check(bad == 0, f'fusione lasciando sopra un uguale, con le combo: uguale al riferimento su {cases} casi ({merges} fusioni, {combos} con combo)' + (f' — {bad} diversi' if bad else ''))
-    bad = 0; kinds_ = {'null': 0, 'move': 0, 'swap': 0, 'merge': 0}; batch = []
+    bad = 0; kinds_ = {'null': 0, 'move': 0, 'push': 0, 'merge': 0}; batch = []
     for _ in range(3000):
         g, t = rand_board(rng, fill=rng.choice([.4, .6, .8]), kinds=rng.choice([2, 3]))
         srcs = [i for i in range(SIZE) if g[i] != EMPTY and t[i] == 0]
@@ -147,7 +151,7 @@ with sync_playwright() as pw:
     for (g, t, si, ti), j in zip(batch, out):
         r = ref_plan(g, t, si, ti); kinds_[j[2] if j else 'null'] += 1
         if (j is None) != (r is None) or (r and [r[0], r[1]] != j[:2]): bad += 1
-    check(bad == 0, f'trascinamento: vuota → sposta, uguale → fonde, diverso → scambia, uguale al riferimento su {len(batch)} casi ({kinds_})' + (f' — {bad} diversi' if bad else ''))
+    check(bad == 0, f'trascinamento: vuota → sposta, uguale → fonde, diverso → quello sotto va nella libera più vicina, uguale al riferimento su {len(batch)} casi ({kinds_})' + (f' — {bad} diversi' if bad else ''))
     check(pg.evaluate("[3,4,5,6,7,8,9,10].map(n => [__v2.logic.makeOf(n), n - __v2.logic.usedOf(__v2.logic.makeOf(n))])") ==
           [[1, 0], [1, 1], [2, 0], [2, 1], [2, 2], [3, 0], [3, 1], [4, 0]], 'tabella 3→1, 4→1+1, 5→2, 6→2+1, 7→2+2, 8→3, 9→3+1, 10→4')
 
@@ -248,8 +252,16 @@ with sync_playwright() as pw:
     setup(pg, board(A1=[56], B1=[57]))
     mouse_drag(pg, cell_xy(pg, 56), cell_xy(pg, 40)); wait_idle(pg); s = S(pg)
     check(s['grid'][40] == code('A1') and s['grid'][56] == EMPTY, 'spostamento su casella vuota')
-    mouse_drag(pg, cell_xy(pg, 40), cell_xy(pg, 57)); wait_idle(pg); s = S(pg)
-    check(s['grid'][57] == code('A1') and s['grid'][40] == code('B1'), 'su un pezzo diverso: si scambiano')
+    mouse_drag(pg, cell_xy(pg, 40), cell_xy(pg, 57)); hop = pg.locator('[data-fx="salto"]').count(); wait_idle(pg); s = S(pg)
+    check(s['grid'][57] == code('A1') and s['grid'][40] == EMPTY and s['grid'][58] == code('B1') and hop == 1,
+          f'su un pezzo diverso niente scambio: il trascinato prende il posto e quello sotto salta nella casella libera più vicina, nella direzione della spinta (58) ({hop} salto)')
+    setup(pg, board(A1=[27], B1=[28], C1=[29, 20, 36]))
+    mouse_drag(pg, cell_xy(pg, 27), cell_xy(pg, 28)); wait_idle(pg); s = S(pg)
+    check(s['grid'][28] == code('A1') and s['grid'][27] == EMPTY and s['grid'][21] == code('B1'),
+          f'spinto da sinistra con destra, sopra e sotto occupate: non torna indietro, va in diagonale in avanti (21) ({[i for i in range(SIZE) if s["grid"][i] == code("B1")]})')
+    g_ = [code('C1')] * SIZE; g_[27] = code('A1'); g_[28] = code('B1'); setup(pg, g_)
+    mouse_drag(pg, cell_xy(pg, 27), cell_xy(pg, 28)); wait_idle(pg); s = S(pg)
+    check(s['grid'][28] == code('A1') and s['grid'][27] == code('B1'), 'tabellone pieno: l\'unica casella libera è quella da cui arrivi, e va lì')
 
     # ---------- 3d2) presa su tutto il quadrato, non solo sul disegno ----------
     cdp = ctx.new_cdp_session(pg)
