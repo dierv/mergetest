@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261129-2207">
+<meta name="app-version" content="20261129-2211">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -316,7 +316,7 @@
       <div class="pill" id="energy"><span id="eNum"><img class="ic" data-ui="fulmine" alt=""><span id="eVal">100</span></span><small class="eNx"><img class="ic" data-ui="sveglia" alt=""><span id="eNext">piena</span></small><small id="eRate">ricarica ogni 5:00</small></div>
       <div class="genCol"><button id="gen" aria-label="Un oggetto per 1 carica"><img id="genImg" alt="⚡"></button>
         <button class="pill" id="mgBtn" aria-label="Taglia la frutta"><span class="mgIc">🍑</span><b id="mgSt">gratis!</b></button></div>
-      <div class="pill" id="phase">Fase: <b id="fVal">1/8</b></div>
+      <div class="pill" id="phase">Fase: <b id="fVal">1/12</b></div>
     </div>
   </section>
   <section class="panel" id="garden"></section>
@@ -354,7 +354,7 @@
   <div class="pal" id="pal"></div><div id="devSel">Tocca un pezzo qui sopra, poi una casella.</div>
   <button data-dev="level">Pezzi delle missioni</button><button data-dev="reset">Resetta tutto</button>
 </div>
-<script src="art/mondo1.js?v=20261129-2207"></script>
+<script src="art/mondo1.js?v=20261129-2211"></script>
 <script>
 (function () {
   'use strict';
@@ -853,7 +853,10 @@
     $('eNext').textContent = S.energy >= MAX_E ? 'piena' : '+1 tra ' + mmss(Math.max(0, r - (now() - S.eAt) / 1000));
     $('eRate').textContent = 'ricarica ogni ' + mmss(Math.round(r));
     $('gen').classList.toggle('empty', S.energy < 1); $('energy').classList.toggle('empty', S.energy < 1);
-    $('fVal').textContent = `${Math.min(NLEV, S.level || 1)}/${NLEV}`;
+    /* "Fase" (29/11 notte, l'utente: "devono partire da 1 che è il seme, fino a 12, non deve indicare i livelli del tabellone, ma il numero
+       sbloccato max della catena attuale") */
+    let best = 1; for (let g = 12; g >= 1; g--) if ((S.found || {})[keyOf(SEED + g - 1)]) { best = g; break; }
+    $('fVal').textContent = `${best}/12`;
   }
   function renderColl() {
     $('coll').innerHTML = '<h2>Collezione</h2>' + [CH[CHAIN]].map((ch, ci) => `<h2><span class="dot" style="background:${ch.tint}"></span>${ch.name}</h2><div class="coll">` +

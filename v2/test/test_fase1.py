@@ -238,7 +238,7 @@ with sync_playwright() as pw:
     gb_ = pg.locator('#gen').bounding_box(); tb_ = pg.locator('#energy').bounding_box(); fb_ = pg.locator('#phase').bounding_box()
     check(pg.locator('#eVal').inner_text() == '99' and pg.locator('#energy #eVal').count() == 1, 'cariche in basso a sinistra: 100 → 99 al primo tocco')
     check(tb_['x'] + tb_['width'] <= gb_['x'] + 1 and fb_['x'] >= gb_['x'] + gb_['width'] - 1 and abs((tb_['y'] + tb_['height'] / 2) - (gb_['y'] + gb_['height'] / 2)) < 20
-          and '+1 tra' in pg.locator('#energy').inner_text() and pg.locator('#phase').inner_text().replace('\n', ' ') == 'Fase: 1/8',
+          and '+1 tra' in pg.locator('#energy').inner_text() and pg.locator('#phase').inner_text().replace('\n', ' ') == 'Fase: 1/12',
           f"in basso come Merge Smith: a sinistra cariche e ricarica, in mezzo la cesta, a destra la fase ({pg.locator('#phase').inner_text()!r})")
     check(pg.locator('#goal .li.got').count() == 1 and pg.locator('#goal .li[data-g="1"]').get_attribute('class') == 'li got', 'nella barra il Seme si accende')
     for _ in range(6): pg.locator('#gen').click(delay=0)
@@ -531,7 +531,7 @@ with sync_playwright() as pw:
           f'chiusa la festa: i 3 pezzi volano nella cesta, il tabellone esce a sinistra ed entra il nuovo, i pezzi escono dalla cesta ({fx})')
     check(free_ == {27: code('A5'), 26: code('A3'), 28: code('A2')} and grades(s['grid']) == eg and s['tile'] == et and s['tiles0'] == LV.RICETTE[1][0] and s['coins'] == c0 + 50,
           f'tabellone nuovo: cespuglio con la sua ricetta, la Pianta fiorita e gli altri pezzi davanti alla cesta, +50 monete ({free_})')
-    check('Obiettivo: Cespuglietto fiorito' in pg.locator('#goal .lvh').inner_text() and pg.locator('#fVal').inner_text() == '2/8' and pg.locator('#goal .tgt').get_attribute('data-g') == '6' and s['garden'] == {}
+    check('Obiettivo: Cespuglietto fiorito' in pg.locator('#goal .lvh').inner_text() and pg.locator('#fVal').inner_text() == '5/12' and pg.locator('#goal .tgt').get_attribute('data-g') == '6' and s['garden'] == {}
           and 'ready' in pg.locator('#goal [data-task="2"]').get_attribute('class') and not pg.evaluate("document.getElementById('garden').classList.contains('on')"),
           'si resta sul tabellone (niente giardino); obiettivo Cespuglietto fiorito; la Pianta fiorita portata accende la missione "L\'aiuola dell\'ingresso"')
     pg.screenshot(path=os.path.join(SHOTS, 'fase4_tabellone2.png'))
