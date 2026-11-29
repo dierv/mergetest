@@ -233,9 +233,11 @@ with sync_playwright() as pw:
     pg.locator('#gen').click(); s = S(pg)
     spawned = [i for i in range(SIZE) if s['tile'][i] == 0 and s['grid'][i] != EMPTY]
     check(s['energy'] == 99 and len(spawned) == 1 and spawned[0] == 27 and s['grid'][spawned[0]] == 0, f'la cesta costa 1 ⚡ e mette subito un Seme nella casella libera più vicina ({spawned})')
-    gb_ = pg.locator('#gen').bounding_box(); eb_ = pg.locator('#eVal').bounding_box(); tb_ = pg.locator('#energy').bounding_box()
-    check(pg.locator('#eVal').inner_text() == '99' and pg.locator('#gen #eVal').count() == 1 and gb_['y'] < eb_['y'] < gb_['y'] + gb_['height'], 'numerone delle cariche sopra la cesta: 100 → 99 al primo tocco')
-    check(tb_['y'] >= gb_['y'] + gb_['height'] - 2 and abs((tb_['x'] + tb_['width'] / 2) - (gb_['x'] + gb_['width'] / 2)) < 4 and '+1 tra' in pg.locator('#energy').inner_text(), 'timer della ricarica sotto la cesta')
+    gb_ = pg.locator('#gen').bounding_box(); tb_ = pg.locator('#energy').bounding_box(); fb_ = pg.locator('#phase').bounding_box()
+    check(pg.locator('#eVal').inner_text() == '99' and pg.locator('#energy #eVal').count() == 1, 'cariche in basso a sinistra: 100 → 99 al primo tocco')
+    check(tb_['x'] + tb_['width'] <= gb_['x'] + 1 and fb_['x'] >= gb_['x'] + gb_['width'] - 1 and abs((tb_['y'] + tb_['height'] / 2) - (gb_['y'] + gb_['height'] / 2)) < 20
+          and '+1 tra' in pg.locator('#energy').inner_text() and pg.locator('#phase').inner_text().replace('\n', ' ') == 'Fase: 1/8',
+          f"in basso come Merge Smith: a sinistra cariche e ricarica, in mezzo la cesta, a destra la fase ({pg.locator('#phase').inner_text()!r})")
     check(pg.locator('#goal .li.got').count() == 1 and pg.locator('#goal .li[data-g="1"]').get_attribute('class') == 'li got', 'nella barra il Seme si accende')
     for _ in range(6): pg.locator('#gen').click(delay=0)
     s = S(pg); n = sum(1 for i in range(SIZE) if s['tile'][i] == 0 and s['grid'][i] != EMPTY)
@@ -527,7 +529,7 @@ with sync_playwright() as pw:
           f'chiusa la festa: i 3 pezzi volano nella cesta, il tabellone esce a sinistra ed entra il nuovo, i pezzi escono dalla cesta ({fx})')
     check(free_ == {27: code('A5'), 26: code('A3'), 28: code('A2')} and grades(s['grid']) == eg and s['tile'] == et and s['tiles0'] == LV.RICETTE[1][0] and s['coins'] == c0 + 50,
           f'tabellone nuovo: cespuglio con la sua ricetta, la Pianta fiorita e gli altri pezzi davanti alla cesta, +50 monete ({free_})')
-    check('Obiettivo: Cespuglietto fiorito' in pg.locator('#goal .lvh').inner_text() and pg.locator('#goal .tgt').get_attribute('data-g') == '6' and s['garden'] == {}
+    check('Obiettivo: Cespuglietto fiorito' in pg.locator('#goal .lvh').inner_text() and pg.locator('#fVal').inner_text() == '2/8' and pg.locator('#goal .tgt').get_attribute('data-g') == '6' and s['garden'] == {}
           and 'ready' in pg.locator('#goal [data-task="2"]').get_attribute('class') and not pg.evaluate("document.getElementById('garden').classList.contains('on')"),
           'si resta sul tabellone (niente giardino); obiettivo Cespuglietto fiorito; la Pianta fiorita portata accende la missione "L\'aiuola dell\'ingresso"')
     pg.screenshot(path=os.path.join(SHOTS, 'fase4_tabellone2.png'))
@@ -642,6 +644,42 @@ with sync_playwright() as pw:
     mouse_drag(pg, cell_xy(pg, 26), cell_xy(pg, 25)); wait_idle(pg); pg.wait_for_timeout(1500)
     check(S(pg)['energy'] == 252 and pg.locator('#eVal').inner_text() == '252', 'anche i premi arrivano interi sopra il massimo (Piantina scoperta: 249 + 3)')
     pg.evaluate("__v2.tab('shop')"); pg.screenshot(path=os.path.join(SHOTS, 'fase3_shop.png'), full_page=True); pg.evaluate("__v2.tab('game')")
+
+    # ---------- 4e2) minigioco "Taglia la frutta": cariche, 1 giro gratis all'ora ----------
+    pg.evaluate("__v2.tab('game')")
+    setup(pg, None, TB, extra="S.energy = 100; S.mg = {next: 0, runs: 0, best: 0};")
+    pg.evaluate("__v2.tab('garden')"); pg.evaluate("__v2.tab('game')"); pg.wait_for_timeout(1100)
+    btn0 = pg.evaluate("[document.getElementById('mgBtn').classList.contains('ready'), document.getElementById('mgSt').textContent, !!document.querySelector('.top #mgBtn')]")
+    pg.locator('#mgBtn').click(force=True); pg.wait_for_timeout(200); intro = pg.locator('#mgCard').inner_text()
+    pg.locator('[data-mg="play"]').click(); pg.wait_for_timeout(1600); st1 = pg.evaluate("__v2.mg.state()"); ready1 = pg.evaluate("__v2.mg.ready()")
+    check(btn0 == [True, 'gratis!', True] and 'Taglia la frutta' in intro and 'Gioca (gratis)' in intro and st1 and st1['obj'] >= 1 and not ready1,
+          f'bottone con la pesca accanto alla cesta, "gratis!"; il giro parte e i frutti saltano; il prossimo giro gratis è tra un\'ora ({btn0}, {st1})')
+    pg.evaluate("__v2.mg.freeze(true); __v2.mg.clear()"); W_, H_ = pg.evaluate("[innerWidth, innerHeight]")
+    def swipe(y, x0=.1, x1=.9):
+        pg.mouse.move(W_ * x0, y); pg.mouse.down()
+        for k in range(1, 13): pg.mouse.move(W_ * (x0 + (x1 - x0) * k / 12), y)
+        pg.mouse.up(); pg.wait_for_timeout(60)
+    pg.evaluate(f"__v2.mg.put({W_ * .5}, {H_ * .35})"); n0 = pg.evaluate("__v2.mg.state()")
+    swipe(H_ * .35); s1 = pg.evaluate("__v2.mg.state()")
+    for xx in (.3, .5, .7): pg.evaluate(f"__v2.mg.put({W_ * xx}, {H_ * .5})")
+    swipe(H_ * .5); s2 = pg.evaluate("__v2.mg.state()")
+    pg.evaluate(f"__v2.mg.put({W_ * .5}, {H_ * .65})"); pg.mouse.click(W_ * .5 + 30, H_ * .65 + 20); pg.wait_for_timeout(60); s3 = pg.evaluate("__v2.mg.state()")
+    pg.evaluate(f"__v2.mg.put({W_ * .5}, {H_ * .8}, true)"); pg.mouse.click(W_ * .5, H_ * .8); pg.wait_for_timeout(60); s4 = pg.evaluate("__v2.mg.state()")
+    check(s1['n'] == n0['n'] + 2 and s1['cut'] == n0['cut'] + 1 and s2['n'] == s1['n'] + 7 and s2['cut'] == s1['cut'] + 3 and s3['n'] == s2['n'] + 2 and s3['cut'] == s2['cut'] + 1
+          and s4['n'] == s3['n'] - 1 and s4['cut'] == s3['cut'] and 'Tocca i frutti' in intro and 'vale 2' in intro and 'toglie 1' in intro,
+          f'striscia sul frutto: +2 ⚡; 3 frutti in un colpo: +6 e bonus +1; basta anche toccarlo, un po\' fuori dal disegno; la vespa toglie solo 1 ⚡ ({n0} → {s1} → {s2} → {s3} → {s4})')
+    s3 = s4
+    pg.evaluate("__v2.mg.end()"); pg.wait_for_timeout(300); res = pg.locator('#mgCard').inner_text(); prize = pg.evaluate("__v2.mg.prize()")
+    e0 = S(pg)['energy']; pg.locator('[data-mg="take"]').click(); pg.wait_for_timeout(1600); s = S(pg)
+    check(f"Hai tagliato {s3['cut']} frutti" in res and f"+{s3['n']}" in res and prize == s3['n'] and s['energy'] == e0 + prize and not pg.evaluate("document.getElementById('mg').classList.contains('on')")
+          and s['mg']['runs'] == 1 and s['mg']['best'] == prize, f'fine del giro: quanti frutti e quante cariche; "Prendi le cariche" le porta alla cesta ({e0} → {s["energy"]})')
+    st_ = pg.locator('#mgSt').inner_text()
+    pg.locator('#mgBtn').click(force=True); pg.wait_for_timeout(200); intro2 = pg.locator('#mgCard').inner_text()
+    pg.locator('[data-mg="pay"]').click(); pg.wait_for_timeout(300); paid = pg.evaluate("__v2.mg.state()"); pg.evaluate("__v2.mg.end()"); pg.wait_for_timeout(300); pg.locator('[data-mg="take"]').click(); pg.wait_for_timeout(200)
+    pg.evaluate("__v2.time.shift(61 * 60000)"); pg.wait_for_timeout(1100)
+    check((st_ == '60:00' or st_.startswith('59:')) and 'Prossimo giro gratis tra' in intro2 and 'gratis per le prove' in intro2 and paid and S(pg)['mg']['runs'] == 2
+          and pg.evaluate("__v2.mg.ready()") and pg.locator('#mgSt').inner_text() == 'gratis!' and 'Taglia la frutta' in pg.evaluate("document.getElementById('info').textContent"),
+          f'dopo il giro gratis il bottone conta un\'ora ({st_}); intanto si gioca con le gemme (gratis per le prove); dopo un\'ora di nuovo "gratis!"')
 
     # ---------- 4f) salvataggio ----------
     pg.evaluate("__v2.set(S => { S.grid[20] = 2; S.tile[20] = 0; })")

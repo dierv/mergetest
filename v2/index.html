@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261129-2101">
+<meta name="app-version" content="20261129-2134">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -22,17 +22,18 @@
     box-shadow: 0 2px 0 rgba(43,29,20,.10), 0 4px 10px rgba(43,29,20,.08); font-weight: 800; font-size: 16px; position: relative; }
   .chip .ic { width: 26px; height: 26px; margin: -3px 0; }
   .chip small { display: block; font-weight: 600; font-size: 11px; color: var(--muted); line-height: 1.1; }
-  /* cariche: numerone sulla cesta, timer sotto la cesta */
+  /* in basso come Merge Smith (29/11 notte, l'utente con lo screenshot: "sulla sinistra quante energie ho, e il tempo di ricarica, in mezzo
+     il pulsantone del cesto e a destra la fase in cui sono") */
   .genCol { display: flex; flex-direction: column; align-items: center; }
-  #eNum { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); pointer-events: none; white-space: nowrap;
-    font-size: 34px; font-weight: 900; line-height: 1; color: #fff; letter-spacing: -.5px;
-    text-shadow: 0 0 3px #7a4a12, 0 2px 0 #7a4a12, 2px 0 0 #7a4a12, -2px 0 0 #7a4a12, 0 -2px 0 #7a4a12, 0 3px 6px rgba(0,0,0,.35); }
-  #gen #eNum .ic { display: inline-block; transition: none; width: 26px; height: 26px; vertical-align: -1px; margin-right: -2px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
-  #gen.empty #eNum { color: #ffd3c9; }
-  #energy { text-align: center; line-height: 1.15; margin-top: 1px; border-radius: 10px; padding: 1px 8px; }
-  #energy b { display: flex; align-items: center; justify-content: center; gap: 3px; font-size: 15px; font-weight: 800; }
-  #energy b .ic { width: 18px; height: 18px; }
-  #energy small { display: block; font-size: 11px; font-weight: 600; color: var(--muted); }
+  .pill { background: var(--card); border: 2px solid #f2b22a; border-radius: 16px; box-shadow: 0 2px 0 #c88a12, 0 4px 10px rgba(43,29,20,.14); text-align: center; }
+  #energy { justify-self: end; min-width: 104px; padding: 5px 8px 4px; line-height: 1.15; }
+  #eNum { display: flex; align-items: center; justify-content: center; gap: 2px; font-size: 27px; font-weight: 900; line-height: 1; color: #5a3a0c; white-space: nowrap; }
+  #eNum .ic { width: 26px; height: 26px; }
+  #energy.empty #eNum { color: #c0392b; }
+  #energy .eNx { display: flex; align-items: center; justify-content: center; gap: 2px; margin-top: 3px; font-size: 13px; font-weight: 800; color: var(--ink); white-space: nowrap; }
+  #energy .eNx .ic { width: 15px; height: 15px; }
+  #energy #eRate { display: block; font-size: 10.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  #phase { justify-self: start; min-width: 92px; padding: 12px 10px; font-size: 17px; font-weight: 900; color: #5a3a0c; white-space: nowrap; }
   #energy.pulse { animation: pulse .6s ease; }
   @keyframes pulse { 0% { transform: scale(1); } 40% { transform: scale(1.08); box-shadow: 0 0 0 6px rgba(244,180,0,.35); } 100% { transform: scale(1); } }
   /* barra degli oggetti in alto (29/11 sera, come Merge Smith): catena con la linea verde, obiettivo nel riquadro rosso */
@@ -104,7 +105,6 @@
   .ghost { position: fixed; z-index: 50; pointer-events: none; transform: translate(-50%, -58%) scale(1.15); filter: drop-shadow(0 8px 10px rgba(0,0,0,.25)); }
   .flyer { position: fixed; z-index: 40; pointer-events: none; will-change: transform; }
   .gainfly { position: fixed; z-index: 96; width: 30px; height: 30px; pointer-events: none; will-change: transform; filter: drop-shadow(0 2px 2px rgba(0,0,0,.3)); }
-  #eNum { transform-origin: 0 50%; }
   .floaty.pts { font-size: 15px; color: #fff3b0; text-shadow: 0 1px 0 #8a5a00, 0 2px 6px rgba(0,0,0,.4); z-index: 62; }
   .spark { position: fixed; z-index: 60; pointer-events: none; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%;
     background: radial-gradient(circle, #fff 0 25%, #ffd64a 45%, rgba(255,180,0,0) 70%); }
@@ -117,7 +117,7 @@
     padding: 7px 12px; border-radius: 12px; font-size: 14px; font-weight: 700; max-width: 92%; text-align: center; opacity: 0; transition: opacity .2s; pointer-events: none; }
   #toast.on { opacity: 1; }
   /* in basso: cestino, cesta, annulla */
-  .bottom { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-top: 2px; }
+  .bottom { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; margin-top: 2px; }
   /* compostiera: la casella in basso a destra del tabellone (29/11, idea dell'utente: "sacrificare la tessera in basso a destra");
      tolta e poi rimessa il 29/11 tardi, l'utente: "rimetti la compostiera per sicurezza, così fa evitare il blocco della 1/120 partite" */
   .cell.bin { background: radial-gradient(circle at 50% 60%, rgba(120,80,30,.22), rgba(120,80,30,.08) 70%); border-radius: 8px; }
@@ -125,7 +125,26 @@
   .cell.bin.aim { box-shadow: inset 0 0 0 3px #5f9d3c, 0 0 0 2px #fff; }
   .binN { position: absolute; left: 50%; top: -12px; transform: translateX(-50%); z-index: 6; background: #fff; border-radius: 999px; padding: 0 6px; font-size: 13px; font-weight: 900;
     color: #2e7d1f; box-shadow: 0 1px 4px rgba(0,0,0,.25); white-space: nowrap; pointer-events: none; }
-  #gen { position: relative; width: 108px; height: 108px; border: 0; background: none; padding: 0; touch-action: manipulation; }
+  /* minigioco "Taglia la frutta" (29/11 notte, scelte dell'utente: strada b, taglia la frutta, premio in cariche, 1 giro gratis all'ora) */
+  .tl { display: flex; gap: 6px; align-items: center; }
+  #mgBtn { border: 0; font: inherit; padding: 4px 10px 4px 6px; touch-action: manipulation; color: var(--ink); }
+  #mgBtn .mgIc { font-size: 22px; line-height: 1; }
+  #mgBtn b { font-size: 13px; font-weight: 800; white-space: nowrap; }
+  #mgBtn.ready { background: #3fae45; color: #fff; animation: mgGo 1.1s ease-in-out infinite; }
+  @keyframes mgGo { 50% { transform: scale(1.08); } }
+  #mg { position: fixed; inset: 0; z-index: 70; display: none; background: linear-gradient(#bfe6f5, #e8f6d8 70%, #b9dd8e); touch-action: none; user-select: none; -webkit-user-select: none; }
+  #mg.on { display: block; }
+  #mgCv { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .mgTop { position: absolute; top: calc(env(safe-area-inset-top) + 10px); left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; z-index: 2; pointer-events: none; }
+  .mgTop span, .mgTop b { background: rgba(255,255,255,.92); border-radius: 999px; padding: 4px 14px; font-size: 20px; font-weight: 900; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+  #mgX { pointer-events: auto; border: 0; background: rgba(255,255,255,.92); border-radius: 50%; width: 38px; height: 38px; font-size: 18px; font-weight: 900; }
+  .mgCard { position: absolute; inset: 0; display: none; place-items: center; z-index: 3; background: rgba(30,20,10,.35); }
+  .mgCard.on { display: grid; }
+  .mgCard .box { background: var(--card); border-radius: 24px; padding: 18px 22px 16px; text-align: center; width: min(86vw, 330px); animation: pop .4s cubic-bezier(.2,1.6,.4,1); }
+  .mgCard h3 { margin: 2px 0 6px; font-size: 22px; } .mgCard .sub { color: var(--muted); font-size: 14px; margin: 6px 0; } .mgCard .gift { margin: 8px 0; font-weight: 900; font-size: 26px; }
+  .mgCard .btn { display: block; width: 100%; margin-top: 8px; } .mgCard .btn.go { background: #3fae45; color: #fff; } .mgCard .btn s { opacity: .7; margin-right: 6px; }
+  .mgCard .big { font-size: 54px; line-height: 1; }
+  #gen { position: relative; width: 112px; height: 112px; border: 0; background: none; padding: 0; touch-action: manipulation; }
   #gen img { width: 100%; height: 100%; display: block; pointer-events: none; transition: transform .1s; }
   #gen:active img { transform: scale(.94); }
   #gen.empty img { filter: saturate(.4) brightness(.92); }
@@ -267,18 +286,16 @@
 <div id="app">
   <section class="panel on" id="game">
     <div class="top">
-      <div class="chip" id="coins"><img class="ic" data-ui="moneta" alt="Monete"><span id="cNum">0</span></div>
+      <div class="tl"><div class="chip" id="coins"><img class="ic" data-ui="moneta" alt="Monete"><span id="cNum">0</span></div>
+        <button class="chip" id="mgBtn" aria-label="Taglia la frutta"><span class="mgIc">🍑</span><b id="mgSt">gratis!</b></button></div>
       <div class="pws" id="pws"></div>
     </div>
     <div class="goal" id="goal"></div>
     <div class="board" id="boardWrap"><div class="grid8" id="board"></div><canvas id="crust" aria-hidden="true"></canvas></div>
     <div class="bottom">
-      <div></div>
-      <div class="genCol">
-        <button id="gen" aria-label="Generatore"><img id="genImg" alt="Generatore"><span id="eNum"><img class="ic" data-ui="fulmine" alt=""><span id="eVal">100</span></span></button>
-        <div id="energy"><b><img class="ic" data-ui="sveglia" alt=""><span id="eNext">piena</span></b><small id="eRate">ricarica ogni 5:00</small></div>
-      </div>
-      <div></div>
+      <div class="pill" id="energy"><span id="eNum"><img class="ic" data-ui="fulmine" alt=""><span id="eVal">100</span></span><small class="eNx"><img class="ic" data-ui="sveglia" alt=""><span id="eNext">piena</span></small><small id="eRate">ricarica ogni 5:00</small></div>
+      <div class="genCol"><button id="gen" aria-label="Cesta"><img id="genImg" alt="Cesta"></button></div>
+      <div class="pill" id="phase">Fase: <b id="fVal">1/8</b></div>
     </div>
   </section>
   <section class="panel" id="garden"></section>
@@ -290,6 +307,7 @@
     <p><b>Tabelloni</b>: in alto la barra con l'obiettivo del tabellone (il riquadro rosso): si parte dalla Pianta fiorita, poi il Cespuglietto fiorito… fino all'Albero delle stelle. Il tabellone è in parte coperto dal cespuglio: nel cespuglio rado si vedono i pezzi nascosti, e si liberano lasciandoci sopra un pezzo uguale; allora il cespuglio fitto accanto diventa rado. In fondo al cespuglio c'è sempre il pezzo che serve per fare l'obiettivo. Quando crei l'obiettivo tutti i pezzi volano nella cesta, arriva il tabellone nuovo e i pezzi escono dalla cesta e ci entrano (quelli ancora nel cespuglio si perdono); in premio 10 monete per gradino dell'obiettivo.</p>
     <p><b>Il giardino delle stelle</b>: 8 zone, una dopo l'altra, con 3 missioni ciascuna, sotto la barra in alto. Per esempio all'ingresso «Pulire il vialetto» chiede 3 Piantine, «Fiori al cancelletto» 2 Fiori e «L'aiuola dell'ingresso» 1 Pianta fiorita. Le fai quando vuoi: i tabelloni vanno avanti da soli. Sul tabellone i pezzi che servono alle missioni sono riquadrati (in verde quando la missione è pronta); quando ci sono tutti compare «Fai!»: toccala e i pezzi vanno al giardino. Ogni missione vale 100 punti e 10 monete per gradino dei suoi pezzi; ogni fusione 10 punti per gradino del pezzo nuovo. Fatte tutte le missioni, il mondo 1 è completato.</p>
     <p><b>Cariche</b>: si parte con 100 ⚡ e con il tempo si ricaricano fino a 200. A ogni tabellone nuovo 1 ogni 4 minuti; più apri il cespuglio, più la ricarica si accorcia, fino a 1 ogni 2 minuti e mezzo. Le cariche si comprano solo quando ne hai meno di 200 e arrivano intere.</p>
+    <p><b>Taglia la frutta</b> (il bottone con la pesca accanto alla cesta): 30 secondi per tagliare i frutti che saltano: basta toccarli (o strisciarci sopra il dito). Ogni frutto vale 2 ⚡; 3 o più in un colpo solo danno un bonus; la vespa toglie 1 ⚡. Un giro gratis ogni ora, giri in più con le gemme.</p>
     <p><b>Poteri</b>: la Pala si apre quando crei la Pianta fiorita e libera subito un pezzo nel cespuglio rado (quello fitto non si rompe); la Cesoia si apre quando crei il Cespuglietto fiorito e divide un pezzo in 2 del gradino sotto; la Calamita si apre quando crei l'Alberello in fiore: tutti i pezzi uguali a quello che tocchi gli volano vicino e si fondono a due a due. Quando si apre un potere ricevi 3 usi; a ogni tabellone nuovo +1 uso di ogni potere aperto.</p>
     <p><b>Compostiera</b> (la casella in basso a destra): se resti senza posto, trascinaci un oggetto che non ti serve: sparisce e ti rende metà dei semi che è costato in cariche, al massimo 20 (i semi niente).</p>
     <p><a href="icone.html">Tutte le icone del mondo 1</a></p>
@@ -305,6 +323,9 @@
   <button data-tab="info"><span>ℹ️</span>Info</button>
 </nav>
 <div id="toast"></div>
+<div id="mg" aria-hidden="true"><canvas id="mgCv"></canvas>
+  <div class="mgTop"><span id="mgTime">0:30</span><b id="mgCount">⚡ 0</b><button id="mgX" aria-label="Chiudi">✕</button></div>
+  <div class="mgCard" id="mgCard"></div></div>
 <div id="party"><div class="box"><img id="pImg" alt=""><h3 id="pName"></h3><div class="sub" id="pSub"></div><div class="gift" id="pGift"></div><div class="tap">Tocca per continuare</div></div></div>
 <div id="dev"><b>Barra dev</b>
   <button data-dev="e100">⚡ al massimo</button><button data-dev="c500">+500 🪙</button><button data-dev="t5">+5 min</button>
@@ -312,7 +333,7 @@
   <div class="pal" id="pal"></div><div id="devSel">Tocca un pezzo qui sopra, poi una casella.</div>
   <button data-dev="level">Pezzi delle missioni</button><button data-dev="reset">Resetta tutto</button>
 </div>
-<script src="art/mondo1.js?v=20261129-2101"></script>
+<script src="art/mondo1.js?v=20261129-2134"></script>
 <script>
 (function () {
   'use strict';
@@ -472,7 +493,7 @@
   }
   function newGame() {
     const t = now();
-    const st = { v: 6, world: 1, level: 1, done: false, garden: {}, score: 0, powers: { shovel: 0, shears: 0, magnet: 0 }, gems: 0, grid: [], tile: [],
+    const st = { v: 6, world: 1, level: 1, done: false, garden: {}, score: 0, powers: { shovel: 0, shears: 0, magnet: 0 }, gems: 0, grid: [], tile: [], mg: { next: 0, runs: 0, best: 0 },
       energy: START_E, eAt: t, coins: 0, unlocked: 0, tiles0: 0, found: {}, bag: [], created: t, updated: t };
     buildLevel(st, 1, []);
     return st;
@@ -500,7 +521,7 @@
       if (s && s.v === 6 && s.grid && s.grid.length === SIZE) {
         s.powers = { shovel: (s.powers || {}).shovel || 0, shears: (s.powers || {}).shears || 0, magnet: (s.powers || {}).magnet || 0 };
         if (!s.powers.shovel && (s.level || 1) + (s.done ? 1 : 0) >= 2 && !s.shovelGift) { s.powers.shovel = 3; s.shovelGift = 1; }   /* Pala rimessa: 3 usi a chi è già oltre il 1º tabellone */
-        s.garden = s.garden || {}; s.bag = []; s.score = s.score || 0; s.gems = s.gems || 0;
+        s.garden = s.garden || {}; s.bag = []; s.score = s.score || 0; s.gems = s.gems || 0; s.mg = s.mg || { next: 0, runs: 0, best: 0 };
         if (s.tile[BIN] !== T_BIN) { const p = s.grid[BIN]; s.grid[BIN] = EMPTY; s.tile[BIN] = T_BIN; if (p !== EMPTY) { const i = nearestFreeIn(s); if (i >= 0) s.grid[i] = p; } }
         return s;
       }
@@ -801,7 +822,8 @@
     const r = rateOf(S);
     $('eNext').textContent = S.energy >= MAX_E ? 'piena' : '+1 tra ' + mmss(Math.max(0, r - (now() - S.eAt) / 1000));
     $('eRate').textContent = 'ricarica ogni ' + mmss(Math.round(r));
-    $('gen').classList.toggle('empty', S.energy < 1);
+    $('gen').classList.toggle('empty', S.energy < 1); $('energy').classList.toggle('empty', S.energy < 1);
+    $('fVal').textContent = `${Math.min(NLEV, S.level || 1)}/${NLEV}`;
   }
   function renderColl() {
     $('coll').innerHTML = '<h2>Collezione</h2>' + [CH[CHAIN]].map((ch, ci) => `<h2><span class="dot" style="background:${ch.tint}"></span>${ch.name}</h2><div class="coll">` +
@@ -1144,7 +1166,7 @@
     renderCell(i, null, true); fly(p, cells[i].querySelector('img.pc'), a, b, 'spawn');   /* dal centro della cesta */
     if (!$('goal').querySelector('.li.got')) renderGoal();          /* il primo seme accende la barra (poi cambia solo con le fusioni) */
     $('genImg').animate([{ transform: 'scale(.92)' }, { transform: 'none' }], { duration: 110 });
-    $('eNum').animate([{ transform: 'translateX(-50%) scale(1.25)' }, { transform: 'translateX(-50%)' }], { duration: 140 });
+    $('eNum').animate([{ transform: 'scale(1.2)' }, { transform: 'none' }], { duration: 140 });
     renderTop();
     return true;
   }
@@ -1514,11 +1536,135 @@
   S = load() || newGame(); if (JSON.stringify(S) !== raw0) save(); renderAll();   /* salva solo se è cambiato qualcosa: niente rimbalzi tra due schede */
   checkGoal();
   showTab('garden');                                               /* il giardino è la schermata di partenza, con il tasto Gioca */
-  setInterval(() => { renderTop(); }, 1000);
+  setInterval(() => { renderTop(); mgBtnRender(); }, 1000);
   document.addEventListener('visibilitychange', () => { if (stale) { refresh(); return; } if (document.hidden) save(); else renderTop(); });
   window.addEventListener('pagehide', () => save());
 
   /* ---------- aggancio per i test automatici (?debug=1) ---------- */
+  /* ---------- minigioco "Taglia la frutta" (29/11 notte) ----------
+     L'utente: "un'attività sempre disponibile per caricare le energie, con altro minigioco a tema… tipo tagliare le pesche alla Fruit
+     Ninja"; scelte: le cariche restano e il minigioco è un modo in più per averne (strada b), taglia la frutta, premio in cariche,
+     "1 ogni ora". Poi: "il minigioco deve essere semplice, anche un anziano deve capirlo e riuscire a far qualche energia senza troppa
+     fatica": frutti grandi e lenti, basta toccarli (o strisciarci sopra). E: "vespa tienila, ma non deve rovinare il gioco, magari toglie
+     1 energia mentre ogni frutto sono 2 energie": vespa rara, −1 ⚡; frutto +2 ⚡. Proposte di Claude: 30 secondi, 3 o più frutti in un
+     colpo = +1 ⚡ per ogni frutto dal terzo, giri in più a 10 💎 (per le prove gratis). Frutti e vespa per ora emoji (icone dell'utente). */
+  const MG_TIME = 30, MG_WAIT = 3600e3, MG_GEMS = 10, MG_FRUIT = 2, MG_WASP = 1;
+  const WASP = '🐝';
+  const FRUITS = [['🍑', '#ffb07c'], ['🍎', '#ff5a4e'], ['🍐', '#c8e66a'], ['🍊', '#ffa53a'], ['🍋', '#ffe55a'], ['🍒', '#d8203a'], ['🥝', '#8bc34a'], ['🍓', '#ff4d6d']];
+  let mg = null, mgDur = MG_TIME, mgPrize = 0, mgW = 0, mgH = 0, mgCtx = null;
+  const mgReady = () => now() >= ((S.mg || {}).next || 0);
+  function mgBtnRender() {
+    const b = $('mgBtn'); if (!b) return; if (!S.mg) S.mg = { next: 0, runs: 0, best: 0 };
+    const r = mgReady(); b.classList.toggle('ready', r); $('mgSt').textContent = r ? 'gratis!' : mmss(Math.ceil((S.mg.next - now()) / 1000));
+    const w = document.querySelector('[data-mg-wait]'); if (w) w.textContent = r ? 'adesso' : mmss(Math.ceil((S.mg.next - now()) / 1000));
+  }
+  function mgCard(html) { const c = $('mgCard'); c.innerHTML = html ? `<div class="box">${html}</div>` : ''; c.classList.toggle('on', !!html); }
+  function mgSize() {
+    const cv = $('mgCv'), d = Math.min(2, window.devicePixelRatio || 1); mgW = innerWidth; mgH = innerHeight;
+    cv.width = Math.round(mgW * d); cv.height = Math.round(mgH * d); mgCtx = cv.getContext('2d'); mgCtx.setTransform(d, 0, 0, d, 0, 0);
+  }
+  function mgOpen() {
+    if (busy || partyOn || mg || $('mg').classList.contains('on')) return false;
+    if (!S.mg) S.mg = { next: 0, runs: 0, best: 0 };
+    $('mg').classList.add('on'); mgSize(); mgCtx.clearRect(0, 0, mgW, mgH);
+    $('mgTime').textContent = mmss(mgDur); $('mgCount').textContent = '⚡ 0';
+    const free = mgReady();
+    mgCard(`<div class="big">🍑</div><h3>Taglia la frutta</h3><p class="sub" style="font-size:17px">Tocca i frutti che saltano: ognuno vale ${MG_FRUIT} ⚡.<br>Puoi anche strisciare il dito sopra.<br>La vespa ${WASP} toglie ${MG_WASP} ⚡.</p>` +
+      (free ? `<button class="btn go" data-mg="play">Gioca (gratis)</button>`
+            : `<p class="sub">Prossimo giro gratis tra <b data-mg-wait>${mmss(Math.ceil((S.mg.next - now()) / 1000))}</b></p>` +
+              `<button class="btn go" data-mg="pay">${SHOP_FREE ? `<s>${MG_GEMS} 💎</s>Gioca ora (gratis per le prove)` : `Gioca ora · ${MG_GEMS} 💎`}</button>`) +
+      `<button class="btn" data-mg="close">Chiudi</button>`);
+    return true;
+  }
+  function mgClose() { mg = null; mgCard(''); $('mg').classList.remove('on'); }
+  function mgStart(paid) {
+    if (mg) return false;
+    if (paid) { if (!SHOP_FREE) { if ((S.gems || 0) < MG_GEMS) { toast(`Servono ${MG_GEMS} 💎`); return false; } S.gems -= MG_GEMS; } }
+    else { if (!mgReady()) return false; S.mg.next = now() + MG_WAIT; }
+    S.mg.runs = (S.mg.runs || 0) + 1; save(); mgBtnRender(); mgCard('');
+    const t = performance.now();
+    mg = { t0: t, last: t, obj: [], bits: [], trail: [], n: 0, cut: 0, stroke: 0, spawnAt: .3, over: false, endAt: 0, down: false, frozen: false };
+    requestAnimationFrame(mgLoop); return true;
+  }
+  const mgG = () => mgH * .62;                                         /* gravità bassa: i frutti salgono e scendono lenti (~2,7 s) */
+  function mgSpawn(el) {
+    const k = 1 + (el > 6 && Math.random() < .5 ? 1 : 0), wasp = el > 4 && Math.random() < .15;   /* vespa rara, una alla volta */
+    for (let q = 0; q < k + (wasp ? 1 : 0); q++) {
+      const r = Math.max(36, Math.min(64, Math.min(mgW, mgH) * .1)), G = mgG(), x0 = mgW * (.15 + .7 * Math.random()), h = mgH * (.45 + .25 * Math.random());
+      const vy = -Math.sqrt(2 * G * h), tf = 2 * -vy / G, x1 = mgW * (.2 + .6 * Math.random());
+      mg.obj.push({ x: x0, y: mgH + r, vx: (x1 - x0) / tf, vy, r, rot: 0, vr: (Math.random() - .5) * 2, wasp: q >= k, f: Math.floor(Math.random() * FRUITS.length) });
+    }
+  }
+  function mgCut(o, ang) {
+    mg.obj.splice(mg.obj.indexOf(o), 1);
+    if (o.wasp) {                                                    /* vespa: −1 ⚡, un ronzio e niente di più */
+      mg.n = Math.max(0, mg.n - MG_WASP); mg.bits.push({ txt: `−${MG_WASP} ⚡`, col: '#d8203a', x: o.x, y: o.y - o.r, vy: -60, life: 1 });
+      $('mg').animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-6px,0)' }, { transform: 'translate(6px,0)' }, { transform: 'translate(0,0)' }], { duration: 200 });
+    } else {
+      mg.n += MG_FRUIT; mg.cut++; mg.stroke++; mg.bits.push({ txt: `+${MG_FRUIT}`, col: '#2e7d1f', x: o.x, y: o.y - o.r, vy: -70, life: .8 });
+      const nx = -Math.sin(ang), ny = Math.cos(ang);
+      [1, -1].forEach(sd => mg.bits.push({ half: sd, ang, f: o.f, r: o.r, x: o.x, y: o.y, vx: o.vx * .4 + nx * sd * 90, vy: Math.min(o.vy, 0) * .3 - 80 + ny * sd * 90, rot: o.rot, vr: sd * 3, life: 1.4 }));
+      for (let q = 0; q < 9; q++) { const a = Math.random() * Math.PI * 2, v = 80 + Math.random() * 180;
+        mg.bits.push({ drop: FRUITS[o.f][1], x: o.x, y: o.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, s: 3 + Math.random() * 4, life: .7 }); }
+    }
+    $('mgCount').textContent = `⚡ ${mg.n}`;
+  }
+  function mgStrokeEnd() {
+    if (mg && mg.stroke >= 3) { const b = mg.stroke - 2, t = mg.trail[mg.trail.length - 1] || { x: mgW / 2, y: mgH / 2 };
+      mg.n += b; mg.bits.push({ txt: `Combo ×${mg.stroke} +${b} ⚡`, col: '#2e7d1f', x: t.x, y: t.y, vy: -50, life: 1.2 }); $('mgCount').textContent = `⚡ ${mg.n}`; }
+    if (mg) { mg.stroke = 0; mg.down = false; }
+  }
+  function mgPoint(ev) { const x = ev.clientX, y = ev.clientY, p = mg.trail[mg.trail.length - 1]; mg.trail.push({ x, y, t: performance.now() });
+    if (!p || !mg.down) return;
+    const dx = x - p.x, dy = y - p.y, L2 = dx * dx + dy * dy; if (L2 < 1) return; const ang = Math.atan2(dy, dx);
+    mg.obj.slice().forEach(o => { const u = Math.max(0, Math.min(1, ((o.x - p.x) * dx + (o.y - p.y) * dy) / L2)), qx = p.x + u * dx - o.x, qy = p.y + u * dy - o.y;
+      if (qx * qx + qy * qy <= o.r * o.r * 1.21) mgCut(o, ang); }); }
+  function mgTap(x, y) {                                               /* basta toccare il frutto */
+    const o = mg.obj.filter(o => Math.hypot(o.x - x, o.y - y) <= o.r * 1.15).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
+    if (o) mgCut(o, Math.random() * Math.PI); }
+  function mgEmoji(c, ch, r) { c.font = `${Math.round(r * 2)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ch, 0, r * .08); }
+  function mgLoop(ts) {
+    if (!mg) return;
+    const dt = Math.min(.05, (ts - mg.last) / 1000), el = (ts - mg.t0) / 1000; mg.last = ts;
+    const left = Math.max(0, mgDur - el); $('mgTime').textContent = mmss(Math.ceil(left));
+    if (!mg.over && left <= 0) { mg.over = true; mg.endAt = ts; }
+    if (!mg.frozen) {
+      if (!mg.over && el >= mg.spawnAt) { mgSpawn(el); mg.spawnAt = el + .75 + Math.random() * .4; }
+      const G = mgG();
+      mg.obj.forEach(o => { o.vy += G * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.rot += o.vr * dt; });
+      mg.obj = mg.obj.filter(o => !(o.vy > 0 && o.y > mgH + o.r * 1.5));
+      mg.bits.forEach(b => { b.life -= dt; if (b.txt) b.y += b.vy * dt; else { b.vy += G * (b.drop ? .6 : 1) * dt; b.x += b.vx * dt; b.y += b.vy * dt; if (b.vr) b.rot += b.vr * dt; } });
+      mg.bits = mg.bits.filter(b => b.life > 0 && b.y < mgH + 80);
+    }
+    const c = mgCtx; c.clearRect(0, 0, mgW, mgH);
+    mg.bits.forEach(b => { if (!b.drop) return; c.globalAlpha = Math.min(1, b.life * 2); c.fillStyle = b.drop; c.beginPath(); c.arc(b.x, b.y, b.s, 0, Math.PI * 2); c.fill(); }); c.globalAlpha = 1;
+    mg.obj.forEach(o => { c.save(); c.translate(o.x, o.y); c.rotate(o.rot); mgEmoji(c, o.wasp ? WASP : FRUITS[o.f][0], o.r * (o.wasp ? .8 : 1)); c.restore(); });
+    mg.bits.forEach(b => { if (!b.half) return; c.save(); c.globalAlpha = Math.min(1, b.life); c.translate(b.x, b.y); c.rotate(b.rot);
+      c.save(); c.rotate(b.ang); c.beginPath(); c.rect(-b.r * 2, b.half > 0 ? 0 : -b.r * 2, b.r * 4, b.r * 2); c.clip(); c.rotate(-b.ang); mgEmoji(c, FRUITS[b.f][0], b.r); c.restore(); c.restore(); });
+    const tr = mg.trail.filter(p => ts - p.t < 140); mg.trail = tr;
+    if (tr.length > 1) { c.lineCap = 'round'; c.lineJoin = 'round';
+      for (let q = 1; q < tr.length; q++) { c.strokeStyle = `rgba(255,255,255,${q / tr.length})`; c.lineWidth = 2 + 8 * q / tr.length; c.beginPath(); c.moveTo(tr[q - 1].x, tr[q - 1].y); c.lineTo(tr[q].x, tr[q].y); c.stroke(); } }
+    mg.bits.forEach(b => { if (!b.txt) return; c.globalAlpha = Math.min(1, b.life * 2); c.font = '900 24px system-ui, sans-serif'; c.textAlign = 'center'; c.lineWidth = 5; c.strokeStyle = '#fff'; c.strokeText(b.txt, b.x, b.y); c.fillStyle = b.col; c.fillText(b.txt, b.x, b.y); }); c.globalAlpha = 1;
+    if (mg.over && (!mg.obj.length || ts - mg.endAt > 1600)) return mgFinish();
+    requestAnimationFrame(mgLoop);
+  }
+  function mgFinish() {
+    if (!mg) return; const n = mg.n, cut = mg.cut; mg = null; mgPrize = n;
+    S.mg.best = Math.max(S.mg.best || 0, n); save();
+    mgCard(`<div class="big">${n ? '🧺' : '🍃'}</div><h3>${cut ? `Hai tagliato ${cut} frutt${cut === 1 ? 'o' : 'i'}!` : 'Nessun frutto tagliato'}</h3><div class="gift">+${n} ⚡</div><p class="sub">Record: ${S.mg.best} ⚡</p>` +
+      `<button class="btn go" data-mg="take">${n ? 'Prendi le cariche' : 'Chiudi'}</button>`);
+  }
+  function mgTake() { const n = mgPrize; mgPrize = 0; mgClose(); if (n) addGain('energy', n, center($('mgBtn'))); save(); renderTop(); mgBtnRender(); }
+  $('mgBtn').addEventListener('click', () => mgOpen());
+  $('mgX').addEventListener('click', () => { if (mg) { mg.over = true; mg.endAt = -1e9; mg.obj = []; } else if (!mgPrize) mgClose(); });
+  $('mgCard').addEventListener('click', ev => { const b = ev.target.closest('[data-mg]'); if (!b) return; const a = b.dataset.mg;
+    if (a === 'play') mgStart(false); else if (a === 'pay') mgStart(true); else if (a === 'close') mgClose(); else if (a === 'take') mgTake(); });
+  $('mgCv').addEventListener('pointerdown', ev => { if (!mg) return; mg.down = true; mg.stroke = 0; mg.trail.push({ x: ev.clientX, y: ev.clientY, t: performance.now() }); mgTap(ev.clientX, ev.clientY); try { $('mgCv').setPointerCapture(ev.pointerId); } catch (e) {} });
+  $('mgCv').addEventListener('pointermove', ev => { if (mg && mg.down) mgPoint(ev); });
+  ['pointerup', 'pointercancel'].forEach(e => $('mgCv').addEventListener(e, () => mgStrokeEnd()));
+  addEventListener('resize', () => { if ($('mg').classList.contains('on')) mgSize(); });
+  mgBtnRender();
+
   if (params.has('debug')) window.__v2 = {
     S: () => S, busy: () => busy, party: () => partyOn,
     logic: { mergeOnto, whyNot, bfs, nb, plan, codeOf, keyOf },
@@ -1532,6 +1678,9 @@
     time: { shift: ms => { shift += ms; renderTop(); }, rate: () => rateOf(S) },
     set: fn => { fn(S); save(); renderAll(); },
     fx: { crustBreak: (i, t) => crustBreak(i, t) },
+    mg: { open: mgOpen, start: paid => mgStart(!!paid), ready: mgReady, end: () => { if (mg) { mg.over = true; mg.endAt = -1e9; mg.obj = []; } }, dur: s => { mgDur = s; },
+      freeze: f => { if (mg) mg.frozen = f; }, clear: () => { if (mg) { mg.obj = []; mg.bits = []; } }, put: (x, y, wasp) => { if (mg) mg.obj.push({ x, y, vx: 0, vy: 0, r: 40, rot: 0, vr: 0, wasp: !!wasp, f: 0 }); },
+      state: () => mg && { n: mg.n, cut: mg.cut, obj: mg.obj.length, over: mg.over }, prize: () => mgPrize, K: { MG_TIME, MG_WAIT, MG_GEMS, MG_FRUIT, MG_WASP } },
     spawnTop, K: { SPAWN_MS, N, ROWS, SIZE, EMPTY, T_NONE, T_GLASS, T_COVER, T_BIN, BIN, COVER, MAX_E, START_E, BASE_RATE, MIN_RATE, KEY, COMPOST_MAX, NLEV, SEED, NSPOT }
   };
 })();
