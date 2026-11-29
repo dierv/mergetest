@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261129-1104">
+<meta name="app-version" content="20261129-1204">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -67,6 +67,9 @@
   @keyframes tileout { to { transform: scale(1.25); opacity: 0; } }
   .ghost { position: fixed; z-index: 50; pointer-events: none; transform: translate(-50%, -58%) scale(1.15); filter: drop-shadow(0 8px 10px rgba(0,0,0,.25)); }
   .flyer { position: fixed; z-index: 40; pointer-events: none; will-change: transform; }
+  .gainfly { position: fixed; z-index: 96; width: 30px; height: 30px; pointer-events: none; will-change: transform; filter: drop-shadow(0 2px 2px rgba(0,0,0,.3)); }
+  #eNum { transform-origin: 0 50%; }
+  .floaty.pts { font-size: 15px; color: #fff3b0; text-shadow: 0 1px 0 #8a5a00, 0 2px 6px rgba(0,0,0,.4); z-index: 62; }
   .spark { position: fixed; z-index: 60; pointer-events: none; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%;
     background: radial-gradient(circle, #fff 0 25%, #ffd64a 45%, rgba(255,180,0,0) 70%); }
   .floaty { position: fixed; z-index: 61; pointer-events: none; font-weight: 900; font-size: 16px; color: #fff;
@@ -74,7 +77,7 @@
   .banner { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 20; pointer-events: none;
     font-weight: 900; font-size: 26px; color: #fff; text-shadow: 0 2px 0 #c0601a, 0 4px 12px rgba(0,0,0,.35); white-space: nowrap; animation: banner 1s ease forwards; }
   @keyframes banner { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.6); } 20% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -70%) scale(1); } }
-  #toast { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); z-index: 30; background: rgba(43,29,20,.88); color: #fff;
+  #toast { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 66px); transform: translateX(-50%); z-index: 95; background: rgba(43,29,20,.88); color: #fff;
     padding: 7px 12px; border-radius: 12px; font-size: 14px; font-weight: 700; max-width: 92%; text-align: center; opacity: 0; transition: opacity .2s; pointer-events: none; }
   #toast.on { opacity: 1; }
   /* zaino */
@@ -86,9 +89,10 @@
   .slot.aim { box-shadow: inset 0 0 0 3px #fff, 0 0 0 2px #5f9d3c; }
   /* in basso: cestino, cesta, annulla */
   .bottom { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-top: 2px; }
-  #trash { justify-self: center; width: 58px; height: 58px; border-radius: 50%; background: var(--card); display: grid; place-items: center; padding: 0;
+  .bag { padding-right: 2px; }
+  #trash { margin-left: auto; width: 50px; height: 50px; flex: none; border-radius: 50%; background: var(--card); display: grid; place-items: center; padding: 0;
     font-size: 26px; box-shadow: 0 2px 0 rgba(43,29,20,.12), 0 4px 10px rgba(43,29,20,.1); border: 0; position: relative; }
-  #trash img { width: 40px; height: 40px; pointer-events: none; }
+  #trash img { width: 36px; height: 36px; pointer-events: none; }
   #trash.aim { box-shadow: 0 0 0 4px #e5533b; transform: scale(1.08); }
   #trash.wait { filter: grayscale(.7); opacity: .75; }
   #trash.shake { animation: shake .4s; }
@@ -121,18 +125,19 @@
   .info p { font-size: 14px; line-height: 1.45; margin: 6px 2px; }
   .btn { border: 0; border-radius: 12px; padding: 10px 14px; font: inherit; font-weight: 800; background: #fff; box-shadow: 0 2px 0 rgba(43,29,20,.12); }
   .btn.red { background: #fde3dd; color: #a2321c; }
-  /* consegne: a destra della cesta */
-  #orders { justify-self: stretch; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding-left: 4px; }
-  .ord { position: relative; display: flex; align-items: center; gap: 0; border: 0; border-radius: 14px; background: var(--card); padding: 3px 5px 3px 3px; width: 100%;
-    min-height: 48px; font: inherit; box-shadow: 0 2px 0 rgba(43,29,20,.12), 0 4px 10px rgba(43,29,20,.08); }
-  .ord .it { position: relative; width: 33px; height: 33px; flex: none; }
+  /* consegne: bigliettini ai lati della cesta */
+  .ordSlot { justify-self: center; width: 100%; max-width: 128px; padding: 0 2px; }
+  .ord { position: relative; width: 100%; aspect-ratio: 439 / 420; border: 0; padding: 24% 6% 12%; background: center / 100% 100% no-repeat;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font: inherit; color: var(--ink); }
+  .ord .its { display: flex; gap: 1px; }
+  .ord .it { position: relative; width: 38px; height: 38px; }
   .ord .it img { width: 100%; height: 100%; }
   .ord .it:not(.ok) img { opacity: .5; }
   .ord .it.ok::after { content: '✓'; position: absolute; right: -2px; bottom: -2px; width: 15px; height: 15px; border-radius: 50%; background: #3fae45; color: #fff; font-size: 10px; display: grid; place-items: center; }
-  .ord .rw { margin-left: auto; padding-left: 2px; font-weight: 900; font-size: 12.5px; display: flex; align-items: center; gap: 1px; white-space: nowrap; }
-  .ord .rw img { width: 18px; height: 18px; }
-  .ord.ready { box-shadow: 0 0 0 3px #3fae45, 0 4px 10px rgba(43,29,20,.12); animation: ordGo 1s ease-in-out infinite; }
-  @keyframes ordGo { 50% { transform: scale(1.05); } }
+  .ord .rw { font-weight: 900; font-size: 14px; display: flex; align-items: center; gap: 2px; white-space: nowrap; }
+  .ord .rw img { width: 20px; height: 20px; }
+  .ord.ready { filter: drop-shadow(0 0 5px #3fae45) drop-shadow(0 0 2px #3fae45); animation: ordGo 1s ease-in-out infinite; }
+  @keyframes ordGo { 50% { transform: scale(1.05) rotate(-1deg); } }
   .ord.empty { visibility: hidden; }
   /* poteri: in alto a destra */
   .top { justify-content: space-between; }
@@ -144,9 +149,17 @@
   .pw.lock { filter: grayscale(1); opacity: .55; }
   .pw.lock b { background: none; } .pw.lock b img { width: 18px; height: 18px; }
   .pw.on { box-shadow: 0 0 0 3px #f2a900, 0 4px 10px rgba(43,29,20,.15); transform: scale(1.08); }
+  .tfChoose { position: absolute; z-index: 25; display: flex; gap: 6px; background: var(--card); border-radius: 16px; padding: 6px; box-shadow: 0 6px 16px rgba(0,0,0,.25); }
+  .tfChoose button { width: 52px; height: 52px; border: 0; border-radius: 12px; background: #eef5e8; padding: 2px; }
+  .tfChoose img { width: 100%; height: 100%; }
   .board.aiming { box-shadow: inset 0 0 0 3px #f2a900, 0 0 0 3px rgba(242,169,0,.35); }
   /* shop */
   #shop h2 { display: flex; justify-content: space-between; align-items: center; }
+  .shTop { position: sticky; top: 0; z-index: 4; display: flex; align-items: center; gap: 8px; padding: calc(env(safe-area-inset-top) + 8px) 4px 8px; background: linear-gradient(#d9f0f7 80%, rgba(217,240,247,0)); }
+  .shTop > b { font-size: 20px; margin-right: auto; }
+  .shTop .cnt { display: flex; align-items: center; gap: 3px; background: var(--card); border-radius: 999px; padding: 3px 10px 3px 4px; font-weight: 900; box-shadow: 0 2px 0 rgba(43,29,20,.1); }
+  .shTop .cnt img { width: 24px; height: 24px; }
+  .sh .btn .pic, .sh .btn img.pic { width: 18px; height: 18px; vertical-align: -3px; }
   .free { background: #fff2c2; color: #8a5a00; border-radius: 12px; padding: 8px 10px; font-size: 13px; font-weight: 700; margin: 0 2px 10px; }
   .sh { display: flex; align-items: center; gap: 10px; background: var(--card); border-radius: 14px; padding: 8px 10px; margin: 0 2px 8px; box-shadow: 0 2px 0 rgba(43,29,20,.08); }
   .sh .ic { width: 44px; height: 44px; font-size: 32px; line-height: 44px; text-align: center; flex: none; }
@@ -164,12 +177,19 @@
   .sbar .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(#ffe27a, #f2a900); box-shadow: inset 0 -2px 0 rgba(0,0,0,.12); transition: width .2s; }
   .sbar .mk { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1.5px; background: #fff; border-radius: 2px; box-shadow: 0 0 0 1px rgba(43,29,20,.3); }
   .sbar .st3 { font-size: 21px; line-height: 1; }
-  .sbar small { grid-column: 1 / -1; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+  .sbar small { grid-column: 1 / -1; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-top: 2px; display: flex; justify-content: space-between; }
+  .sbar small b { color: var(--ink); font-weight: 900; }
   .sbar.off { visibility: hidden; }
   .goal .lv.re::before { content: '↺ '; }
   /* giardino con la stradina dei livelli */
-  #garden h2 { display: flex; align-items: center; justify-content: space-between; }
-  .gbox { position: relative; width: 100%; border-radius: 18px; overflow: hidden; box-shadow: inset 0 0 0 3px #5f9d3c;
+  /* giardino a pagina intera: alto quanto lo schermo, i lati si tagliano sui telefoni stretti e si sfumano sugli schermi larghi */
+  #garden.on { position: fixed; left: 0; right: 0; top: 0; bottom: var(--tabsH, 72px); z-index: 5; overflow: hidden; background: #6f9e45; }
+  .gblur { position: absolute; inset: -40px; background: center / cover no-repeat; filter: blur(18px) brightness(.85) saturate(1.1); }
+  .ghead { position: absolute; z-index: 6; top: calc(env(safe-area-inset-top) + 8px); left: 50%; transform: translateX(-50%); width: min(94%, 460px); display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; background: rgba(255,253,247,.9); border-radius: 16px; padding: 7px 12px; font-weight: 900; font-size: 15px; box-shadow: 0 3px 10px rgba(0,0,0,.18); }
+  .ghead small { display: block; font-size: 11.5px; color: var(--muted); font-weight: 700; }
+  .ghead .tot { text-align: right; line-height: 1.15; }
+  .gbox { position: absolute; overflow: hidden;
     background: radial-gradient(ellipse at 30% 20%, #b9de8f, #8fc463 60%, #7bb352); }
   .gbox > img.bg, .gbox > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   .gbox .obj { position: absolute; width: 14%; aspect-ratio: 1; transform: translate(-50%, -62%); pointer-events: none; }
@@ -197,6 +217,7 @@
   #party .goals img { width: 28%; display: inline-block; }
   #party .gic { width: 28px; height: 28px; vertical-align: -6px; }
   #party .big3 { font-size: 40px; letter-spacing: 2px; margin: 4px 0 0; }
+  #party .gift .pts { font-size: 22px; font-weight: 900; margin: 2px 0; }
   #party .gift small { display: block; font-size: 13px; font-weight: 700; color: var(--muted); }
   /* barra dev */
   #dev { display: none; position: fixed; right: 10px; top: 10px; width: 210px; background: #fff; border-radius: 14px; padding: 10px; z-index: 90;
@@ -218,16 +239,16 @@
       <div class="pws" id="pws"></div>
     </div>
     <div class="goal" id="goal"></div>
-    <div class="sbar" id="sbar"><div class="track"><div class="fill" id="sFill"></div><i class="mk" id="sMk"></i></div><span id="sStars"></span><small id="sTxt"></small></div>
-    <div class="board" id="boardWrap"><div class="grid8" id="board"></div><div id="toast"></div></div>
-    <div class="bag" id="bag"><img class="lbl" data-ui="zaino" alt="Zaino"></div>
+    <div class="sbar" id="sbar"><div class="track"><div class="fill" id="sFill"></div><i class="mk" id="sMk"></i></div><span id="sStars"></span><small class="srow"><span id="sTxt"></span><b id="sPts">0 punti</b></small></div>
+    <div class="board" id="boardWrap"><div class="grid8" id="board"></div></div>
+    <div class="bag" id="bag"><img class="lbl" data-ui="zaino" alt="Zaino"><button id="trash" aria-label="Cestino"><img data-ui="bidone" alt=""><span id="trashWait"></span></button></div>
     <div class="bottom">
-      <button id="trash" aria-label="Cestino"><img data-ui="bidone" alt=""><span id="trashWait"></span></button>
+      <div class="ordSlot" id="ord0"></div>
       <div class="genCol">
         <button id="gen" aria-label="Generatore"><img id="genImg" alt="Generatore"><span id="eNum"><img class="ic" data-ui="fulmine" alt=""><span id="eVal">100</span></span></button>
         <div id="energy"><b><img class="ic" data-ui="sveglia" alt=""><span id="eNext">piena</span></b><small id="eRate">ricarica ogni 5:00</small></div>
       </div>
-      <div id="orders"></div>
+      <div class="ordSlot" id="ord1"></div>
     </div>
   </section>
   <section class="panel" id="garden"></section>
@@ -237,7 +258,8 @@
     <h2>Dal seme alle stelle · v2</h2>
     <p><b>Fase 3</b>: livelli con le mosse calcolate, consegne, poteri e shop (per ora gratis, per le prove).</p>
     <p>Consegne: i due bigliettini a destra della cesta chiedono 1 o 2 oggetti; quando li hai sul tabellone o nello zaino tocca il bigliettino e ricevi monete, cariche o un uso di un potere.</p>
-    <p>Poteri (valgono per tutti i mondi): 🪏 Rastrello dal livello 2, libera una tessera; 🧲 Calamita dal livello 4, avvicina tutti i pezzi uguali a quello che tocchi; 🌈 Jolly dal livello 6, accanto al pezzo che tocchi ne compare uno uguale (fino all'oggetto 8). Quando si sblocca un potere ricevi 3 usi; a ogni livello nuovo finito +1 uso di ogni potere aperto.</p>
+    <p>Poteri (valgono per tutti i mondi): Rastrello dal livello 2, libera una tessera; Calamita dal livello 4, avvicina tutti i pezzi uguali a quello che tocchi; ✨ Trasfigurazione dal livello 6, trasforma un pezzo nello stesso gradino di un'altra catena (se quell'oggetto l'hai già scoperto e c'è sul tabellone). Quando si sblocca un potere ricevi 3 usi; a ogni livello nuovo finito +1 uso di ogni potere aperto.</p>
+    <p>Punteggio, per la classifica (prima le stelle, a parità i punti): ogni fusione vale 10 × gradino del pezzo nuovo × pezzi nuovi, doppio se è un merge da 5 o più, e nelle combo ×2, ×3…; a fine livello +10 per ogni mossa sotto la soglia di ★★. Si tiene il record di ogni livello.</p>
     <p>Ogni livello ha un obiettivo: il livello 1 si supera creando l'oggetto 5 di tutte e tre le catene, il 2 l'oggetto 6, e così via. I 3 oggetti vanno nel giardino e te li porti nel tabellone del livello dopo.</p>
     <p>Stelle: la barra sopra il tabellone parte piena e si svuota a ogni tocco sulla cesta. Le soglie si calcolano dal tabellone: ★★★ se usi al massimo le mosse che servono facendo circa l'80% di merge da 5, ★★ con circa il 40%, altrimenti ★. Nel Giardino tocchi un livello finito per rigiocarlo e migliorare le stelle: il tabellone del livello a cui sei arrivato resta salvato.</p>
     <p>Il cestino accetta un oggetto ogni ora, per liberare spazio se ti blocchi: l'oggetto buttato non si recupera e dà 1 🪙.</p>
@@ -251,10 +273,11 @@
 <nav class="tabs">
   <button class="on" data-tab="game"><img id="tabGen" alt="">Gioco</button>
   <button data-tab="garden"><img data-ui="cartello" alt="">Giardino</button>
-  <button data-tab="shop"><span>🛍️</span>Shop</button>
+  <button data-tab="shop"><img data-ui="borsa" alt="">Shop</button>
   <button data-tab="coll"><img data-ui="libro" alt="">Collezione</button>
   <button data-tab="info"><span>ℹ️</span>Info</button>
 </nav>
+<div id="toast"></div>
 <div id="party"><div class="box"><img id="pImg" alt=""><h3 id="pName"></h3><div class="sub" id="pSub"></div><div class="gift" id="pGift"></div><div class="tap">Tocca per continuare</div></div></div>
 <div id="dev"><b>Barra dev</b>
   <button data-dev="e100">+100 ⚡</button><button data-dev="c500">+500 🪙</button><button data-dev="t5">+5 min</button>
@@ -262,7 +285,7 @@
   <div class="pal" id="pal"></div><div id="devSel">Tocca un pezzo qui sopra, poi una casella.</div>
   <button data-dev="level">Finisci livello</button><button data-dev="reset">Resetta tutto</button>
 </div>
-<script src="art/mondo1.js?v=20261129-1104"></script>
+<script src="art/mondo1.js?v=20261129-1204"></script>
 <script>
 (function () {
   'use strict';
@@ -409,7 +432,7 @@
      a ogni catena un "valore" B in oggetti base, speso come un resto (dal gradino più alto possibile, fino a obiettivo−1). */
   const VAL = g => Math.pow(2.5, g - 1);
   function buildLevel(st, level, carry) {
-    st.play = level; st.taps = 0; st.grid = Array(SIZE).fill(EMPTY); st.tile = Array(SIZE).fill(T_NONE); st.trash = null;
+    st.play = level; st.taps = 0; st.score = 0; st.grid = Array(SIZE).fill(EMPTY); st.tile = Array(SIZE).fill(T_NONE); st.trash = null;
     const slots = layoutFor(level), G = goalOf(level), target = TARGET3[Math.min(level, TARGET3.length) - 1];
     slots.forEach(u => u.cells.forEach(i => { st.tile[i] = T_COVER; }));
     frontier(st.tile);
@@ -443,7 +466,7 @@
   function hiddenFor(level) { const st = { grid: [], tile: [] }; buildLevel(st, level, carryFor(level)); return st.grid.filter((p, i) => st.tile[i] !== T_NONE); }
   function newGame() {
     const t = now();
-    const st = { v: 4, level: 1, play: 1, boards: {}, stars: {}, taps: 0, powers: { rake: 0, magnet: 0, joker: 0 }, gems: 0, grid: [], tile: [], energy: START_E, eAt: t, coins: 0, unlocked: 0, found: {}, bag: Array(BAG_FREE).fill(EMPTY), trash: null, trashAt: 0, done: false, created: t, updated: t };
+    const st = { v: 4, level: 1, play: 1, boards: {}, stars: {}, scores: {}, taps: 0, score: 0, powers: { rake: 0, magnet: 0, transform: 0 }, gems: 0, grid: [], tile: [], energy: START_E, eAt: t, coins: 0, unlocked: 0, found: {}, bag: Array(BAG_FREE).fill(EMPTY), trash: null, trashAt: 0, done: false, created: t, updated: t };
     buildLevel(st, 1, []);
     return st;
   }
@@ -474,7 +497,7 @@
     const T3 = tapsFor(cnt.map(c => baseNeed(c, G, n => Math.floor(n / 3))), seed);
     return { t3: Math.round(T5 + .2 * (T3 - T5)), t2: Math.round(T5 + .6 * (T3 - T5)) };
   }
-  const BOARD_KEYS = ['grid', 'tile', 'unlocked', 'tiles0', 'taps', 't3', 't2', 'orders'];
+  const BOARD_KEYS = ['grid', 'tile', 'unlocked', 'tiles0', 'taps', 't3', 't2', 'orders', 'score'];
   const takeBoard = st => Object.fromEntries(BOARD_KEYS.map(k => [k, st[k]]));
   const putBoard = (st, b) => BOARD_KEYS.forEach(k => { st[k] = b[k]; });
   const goalHave = st => goalsOf(st).map(p => st.grid.some((x, i) => x === p && st.tile[i] === T_NONE) || st.bag.includes(p));
@@ -485,7 +508,12 @@
         s.v = 4; s.play = s.level; s.boards = {}; s.stars = {}; s.taps = 0; Object.assign(s, targetsFor(s));
         for (let k = 1; k < s.level; k++) s.stars[k] = 1; if (s.done) s.stars[s.level] = 1;
       }
-      if (s && s.v === 4 && s.grid && s.grid.length === SIZE) { s.powers = s.powers || { rake: 0, magnet: 0, joker: 0 }; s.gems = s.gems || 0; return s; }
+      if (s && s.v === 4 && s.grid && s.grid.length === SIZE) {
+        s.powers = s.powers || { rake: 0, magnet: 0, transform: 0 }; s.gems = s.gems || 0; s.scores = s.scores || {}; s.score = s.score || 0;
+        if ('joker' in s.powers) { s.powers.transform = (s.powers.transform || 0) + s.powers.joker; delete s.powers.joker; }   /* il Jolly è diventato la Trasfigurazione */
+        [s.orders, ...Object.values(s.boards || {}).map(b => b.orders)].forEach(l => (l || []).forEach(o => { if (o && o.r && o.r.pw === 'joker') o.r.pw = 'transform'; }));
+        return s;
+      }
     } catch (e) {}
     return null;
   }
@@ -515,9 +543,46 @@
     if (t !== T_NONE) { const im = new Image(); im.className = 'tile'; im.src = t === T_COVER ? ART.tiles.piena : ART.tiles.vetro; im.dataset.tile = t === T_COVER ? 'piena' : 'vetro'; c.appendChild(im); }
   }
   function renderBoard() { for (let i = 0; i < SIZE; i++) renderCell(i); }
+  /* Guadagni: lo stato cambia subito, ma il numero mostrato resta indietro finché le icone non arrivano al contatore. */
+  const shown = { coins: null, energy: null, gems: null }, inFlight = { coins: 0, energy: 0, gems: 0 };
+  const GAIN_ICON = { coins: 'moneta', energy: 'fulmine', gems: 'gemma' };
+  const dispVal = k => shown[k] !== null ? shown[k] : (S[k] || 0);
+  function refreshCounters() {
+    $('eVal').textContent = dispVal('energy'); $('cNum').textContent = dispVal('coins');
+    document.querySelectorAll('#shop [data-cnt]').forEach(el => { el.querySelector('b').textContent = dispVal(el.dataset.cnt); });
+  }
+  function gainTarget(k) {
+    if ($('shop').classList.contains('on')) return document.querySelector(`#shop [data-cnt="${k}"]`);
+    return $('game').classList.contains('on') ? (k === 'coins' ? $('coins') : k === 'energy' ? $('eNum') : null) : null;
+  }
+  function addGain(k, amount, from) {
+    if (!amount) return;
+    if (shown[k] === null) shown[k] = S[k] || 0;
+    S[k] = (S[k] || 0) + amount;
+    if (from) flyGain(k, amount, from); else refreshCounters();
+  }
+  function flyGain(k, amount, from) {
+    const to = gainTarget(k);
+    if (!to) { if (!inFlight[k]) shown[k] = null; refreshCounters(); return; }
+    const b = center(to), n = Math.max(3, Math.min(10, Math.round(Math.log2(amount + 1) * 2))), step = Math.ceil(amount / n);
+    inFlight[k] += n;
+    for (let j = 0; j < n; j++) {
+      const im = new Image(); im.src = UI(GAIN_ICON[k]); im.className = 'gainfly'; im.dataset.fx = 'guadagno-' + k;
+      im.style.left = from.x + 'px'; im.style.top = from.y + 'px'; document.body.appendChild(im);
+      const sx = (Math.random() - .5) * 70, sy = (Math.random() - .5) * 50, mx = (from.x + b.x) / 2 + (Math.random() - .5) * 90 - from.x, my = Math.min(from.y, b.y) - 30 - Math.random() * 50 - from.y;
+      im.animate([{ transform: 'translate(-50%,-50%) scale(.3)' }, { transform: `translate(calc(-50% + ${sx}px),calc(-50% + ${sy}px)) scale(1.15)`, offset: .2 },
+        { transform: `translate(calc(-50% + ${mx}px),calc(-50% + ${my}px)) scale(1)`, offset: .6 }, { transform: `translate(calc(-50% + ${b.x - from.x}px),calc(-50% + ${b.y - from.y}px)) scale(.6)` }],
+        { duration: 700 + j * 55, delay: j * 35, easing: 'ease-in', fill: 'forwards' }).onfinish = () => {
+          im.remove(); inFlight[k]--;
+          if (shown[k] !== null) shown[k] = Math.min(S[k] || 0, shown[k] + step);
+          if (inFlight[k] <= 0) { inFlight[k] = 0; shown[k] = null; }
+          refreshCounters(); to.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 160 });
+        };
+    }
+  }
   function renderTop() {
     tick();
-    $('eVal').textContent = S.energy; $('cNum').textContent = S.coins;
+    refreshCounters();
     const r = rateOf(S);
     $('eNext').textContent = S.energy >= MAX_E ? 'piena' : '+1 tra ' + mmss(Math.max(0, r - (now() - S.eAt) / 1000));
     $('eRate').textContent = 'ricarica ogni ' + mmss(Math.round(r));
@@ -527,12 +592,11 @@
   function renderBag() {
     const b = $('bag'); b.querySelectorAll('.slot').forEach(x => x.remove());
     S.bag.forEach((p, k) => {
-      const s = document.createElement('div'); s.className = 'slot'; s.dataset.slot = k;
+      const s = document.createElement('div'); s.className = 'slot'; s.dataset.slot = k; b.insertBefore(s, $('trash'));
       if (p !== EMPTY) { const im = new Image(); im.src = urlOf(p); im.alt = nameOf(p); im.dataset.piece = keyOf(p); s.appendChild(im); }
-      b.appendChild(s);
     });
     const extra = S.bag.length - BAG_FREE;
-    if (extra < BAG_PRICES.length) { const s = document.createElement('div'); s.className = 'slot lock'; s.dataset.buy = 1; s.innerHTML = `<span>+1<br><img src="${UI('moneta')}" alt="🪙">${BAG_PRICES[extra]}</span>`; b.appendChild(s); }
+    if (extra < BAG_PRICES.length) { const s = document.createElement('div'); s.className = 'slot lock'; s.dataset.buy = 1; s.innerHTML = `<span>+1<br><img src="${UI('moneta')}" alt="🪙">${BAG_PRICES[extra]}</span>`; b.insertBefore(s, $('trash')); }
   }
   function renderTrash() {
     const w = trashWait(), b = $('trashWait');
@@ -550,6 +614,17 @@
     $('goal').innerHTML = `<span class="lv${S.play < S.level ? ' re' : ''}" data-play="${S.play}">Livello ${S.play}</span><span>Crea:</span>` +
       goalsOf(S).map((p, k) => `<span class="g${have[k] ? ' ok' : ''}" data-goal="${keyOf(p)}" title="${nameOf(p)}"><img src="${urlOf(p)}" alt="${nameOf(p)}"></span>`).join('');
   }
+  /* Punteggio (per la classifica: prima le stelle, a parità vince chi ha più punti).
+     Ogni fusione: 10 × gradino del pezzo nuovo × pezzi nuovi; ×2 se è un merge da 5 o più; nelle combo ×2, ×3… A fine livello +10 per ogni mossa sotto la soglia di ★★. */
+  const pointsOf = (st, combo) => 10 * gradeOf(st.p + 1) * st.make * (st.n >= 5 ? 2 : 1) * combo;
+  const movesBonus = st => Math.max(0, (st.t2 || 0) - (st.taps || 0)) * 10;
+  const fmt = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  function floatPts(pts, at) {
+    const f = document.createElement('div'); f.className = 'floaty pts'; f.dataset.fx = 'punti'; f.textContent = `+${fmt(pts)}`;
+    f.style.left = at.x + 'px'; f.style.top = (at.y - at.w * .45) + 'px'; document.body.appendChild(f);
+    f.animate([{ opacity: 0, transform: 'translate(-50%,-20%) scale(.8)' }, { opacity: 1, transform: 'translate(-50%,-70%) scale(1.1)', offset: .25 }, { opacity: 0, transform: 'translate(-50%,-170%) scale(1)' }], { duration: 1100 }).onfinish = () => f.remove();
+    const el = $('sPts'); if (el) { el.textContent = `${fmt(S.score)} punti`; el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.2)' }, { transform: 'scale(1)' }], { duration: 220 }); }
+  }
   /* barra inversa: piena a inizio livello, si svuota a ogni mossa; la tacca è dove si perde la terza stella, a vuoto resta ★ */
   function renderBar() {
     const b = $('sbar'); b.classList.toggle('off', worldDone()); if (worldDone()) return;
@@ -557,6 +632,7 @@
     $('sFill').style.width = (Math.max(0, S.t2 - S.taps) / span * 100) + '%';
     $('sMk').style.left = (Math.max(0, S.t2 - S.t3) / span * 100) + '%';
     if (b.dataset.stars !== String(st)) { $('sStars').innerHTML = stars3(st); b.dataset.stars = st; }
+    $('sPts').textContent = `${fmt(S.score || 0)} punti`;
     $('sTxt').textContent = `${S.taps} mosse · ` + (st === 3 ? `ancora ${S.t3 - S.taps} per ★★★` : st === 2 ? `ancora ${S.t2 - S.taps} per ★★` : '★ assicurata');
   }
   const stars3 = n => `<span class="st3">${[1, 2, 3].map(k => `<img class="${k <= n ? 'on' : ''}" src="${UI(k <= n ? 'stella' : 'stella_vuota')}" alt="${k <= n ? '★' : '☆'}">`).join('')}</span>`;
@@ -564,12 +640,14 @@
   /* Giardino: la stradina con le 8 tappe; accanto a ogni tappa finita i suoi 3 oggetti. */
   function renderGarden(fresh) {
     const G = ART.garden, tot = Object.values(S.stars).reduce((a, b) => a + b, 0);
-    const pts = G.nodes.map(n => `${n.x},${n.y * 1.5}`).join(' ');
-    let h = `<h2><span>${G.name}</span><span><span class="st3"><img src="${UI('stella')}" alt=""></span> <span id="gTot">${tot}/${LAST_LEVEL * 3}</span></span></h2>`;
-    h += `<div class="gbox" id="gbox" style="aspect-ratio:${G.ratio}">`;
+    const line = G.nodes.map(n => `${n.x},${n.y * 1.5}`).join(' ');
+    const pts = Object.values(S.scores || {}).reduce((a, b) => a + b, 0);
+    let h = G.url ? `<div class="gblur" style="background-image:url(${G.url})"></div>` : '';
+    h += `<div class="ghead"><span>${G.name}<small>Classifica: prima le stelle, poi i punti</small></span><span class="tot"><span class="st3"><img src="${UI('stella')}" alt=""></span> <span id="gTot">${tot}/${LAST_LEVEL * 3}</span><small id="gPts">${fmt(pts)} punti</small></span></div>`;
+    h += `<div class="gbox" id="gbox">`;
     h += G.url ? `<img class="bg" src="${G.url}" alt="">` :
-      `<svg viewBox="0 0 100 150" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="#e9dcc0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>` +
-      `<polyline points="${pts}" fill="none" stroke="#d6c39c" stroke-width="7" stroke-dasharray="1 3" stroke-linecap="round" opacity=".7"/></svg>`;
+      `<svg viewBox="0 0 100 150" preserveAspectRatio="none"><polyline points="${line}" fill="none" stroke="#e9dcc0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<polyline points="${line}" fill="none" stroke="#d6c39c" stroke-width="7" stroke-dasharray="1 3" stroke-linecap="round" opacity=".7"/></svg>`;
     const objs = [];                                                /* gli oggetti più in basso davanti a quelli più in alto */
     for (let k = 1; k <= LAST_LEVEL; k++) if (S.stars[k]) [0, 1, 2].forEach(c => objs.push({ k, p: c * 12 + goalOf(k) - 1, s: G.spots[k - 1][c] }));
     objs.sort((a, b) => a.s.y - b.s.y).forEach(o => { h += `<img class="obj${fresh === o.k ? ' new' : ''}" data-obj="${o.k}-${keyOf(o.p)}" src="${urlOf(o.p)}" alt="${nameOf(o.p)}" style="left:${o.s.x}%;top:${o.s.y}%">`; });
@@ -582,12 +660,21 @@
     if (G.gate) h += `<button class="node gate ${S.done ? '' : 'lock'}" data-gate="1" style="left:${G.gate.x}%;top:${G.gate.y}%"><img class="bt" src="${UI(S.done ? 'tappa' : 'tappa_grigia')}" alt="">` +
       (S.done ? '' : `<img class="lk" src="${UI('lucchetto')}" alt="bloccato">`) + `<span class="lbl">Mondo 2</span></button>`;
     $('garden').innerHTML = h + '</div>';
+    fitGarden();
   }
+  /* il disegno è alto quanto lo spazio sopra le schede; largo in proporzione, centrato (sui telefoni stretti si tagliano i lati) */
+  function fitGarden() {
+    const pg = $('garden'), box = $('gbox'); if (!box || !pg.classList.contains('on')) return;
+    document.documentElement.style.setProperty('--tabsH', document.querySelector('.tabs').offsetHeight + 'px');
+    const W = pg.clientWidth, H = pg.clientHeight, bw = H * ART.garden.ratio;
+    Object.assign(box.style, { width: bw + 'px', height: H + 'px', left: (W - bw) / 2 + 'px', top: '0px' });
+  }
+  window.addEventListener('resize', fitGarden);
   function showTab(name) {
     document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.tab === name));
     document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === name));
     if (name === 'coll') renderColl();
-    if (name === 'garden') renderGarden();
+    if (name === 'garden') { document.documentElement.style.setProperty('--tabsH', document.querySelector('.tabs').offsetHeight + 'px'); renderGarden(); }
     if (name === 'shop') renderShop();
     if (name !== 'game' && pmode) { pmode = null; renderPowers(); }
   }
@@ -634,23 +721,26 @@
     const k = keyOf(p); if (S.found[k]) return;
     S.found[k] = now();
     if (quiet || gradeOf(p) < 2) return;
-    const r = rewardOf(gradeOf(p)); if (r.e) S.energy += r.e; if (r.c) S.coins += r.c;
-    partyQ.push({ p, r }); if (!partyOn) nextParty();
+    const r = rewardOf(gradeOf(p)), gain = r.e ? { k: 'energy', n: r.e } : { k: 'coins', n: r.c };
+    addGain(gain.k, gain.n, null);
+    partyQ.push({ p, r, gain }); if (!partyOn) nextParty();
   }
+  let curParty = null;
   function nextParty() {
-    const x = partyQ.shift(); if (!x) { partyOn = false; $('party').classList.remove('on'); return; }
+    const x = partyQ.shift(); curParty = x || null; if (!x) { partyOn = false; $('party').classList.remove('on'); return; }
     partyOn = true;
     $('pImg').style.display = x.level || x.power ? 'none' : '';
     if (x.power) {
       $('pName').textContent = `Nuovo potere: ${x.power.name}!`; $('pSub').textContent = x.power.desc.charAt(0).toUpperCase() + x.power.desc.slice(1) + '. Lo trovi in alto a destra.';
-      $('pGift').innerHTML = `<div class="big3">${x.power.icon}</div>+3 usi in regalo`; $('party').classList.add('on'); renderPowers(); return;
+      $('pGift').innerHTML = `<div class="big3">${powerIcon(x.power, 64)}</div>+3 usi in regalo`; $('party').classList.add('on'); renderPowers(); return;
     }
     if (x.level) {
       $('pName').textContent = x.last ? 'Mondo 1 completato!' : `Livello ${x.level} completato!`;
       $('pSub').textContent = x.last ? 'Hai creato tutti gli oggetti delle stelle: si sblocca il mondo 2 (in arrivo)'
         : x.first ? `I 3 oggetti vanno nel giardino e te li porti nel livello ${x.level + 1}` : (x.stars > x.best ? 'Nuovo record!' : `Il tuo record resta ${x.best} ★`);
       $('pGift').innerHTML = `<div class="goals">${x.goals.map(p => `<img src="${urlOf(p)}" alt="">`).join('')}</div>` +
-        `<div class="big3" data-stars="${x.stars}">${stars3(x.stars)}</div><small>${x.taps} mosse · ★★★ entro ${x.t3}, ★★ entro ${x.t2}</small>`;
+        `<div class="big3" data-stars="${x.stars}">${stars3(x.stars)}</div><div class="pts" data-points="${x.points}">${fmt(x.points)} punti</div>` +
+        `<small>di cui ${fmt(x.bonus)} per le mosse risparmiate${!x.first && x.points > x.bestPts ? ' · record di punti!' : ''}</small><small>${x.taps} mosse · ★★★ entro ${x.t3}, ★★ entro ${x.t2}</small>`;
       $('party').classList.add('on'); x.onClose && (partyClose = x.onClose); return;
     }
     $('pImg').src = urlOf(x.p); $('pName').textContent = nameOf(x.p);
@@ -659,18 +749,25 @@
     $('party').classList.add('on'); renderTop();
   }
   let partyClose = null;
-  $('party').addEventListener('click', () => { const f = partyClose; partyClose = null; if (f) f(); nextParty(); });
+  $('party').addEventListener('click', () => {
+    const x = curParty, from = center($('pGift')); const f = partyClose; partyClose = null;
+    if (x && x.gain) flyGain(x.gain.k, x.gain.n, from);
+    if (f) f(); nextParty();
+  });
   /* Obiettivo raggiunto: festa con le stelle. Livello nuovo finito: i 3 oggetti vanno nel giardino e nel tabellone del livello dopo.
      Livello rigiocato: si torna al tabellone del livello a cui sei arrivato. */
   function checkLevel() {
     if (worldDone() || !goalHave(S).every(Boolean)) return false;
     const k = S.play, goals = goalsOf(S), stars = starsOf(S.taps, S.t3, S.t2), first = k === S.level, last = first && k >= LAST_LEVEL;
-    partyQ.push({ level: k, last, first, goals, stars, best: S.stars[k] || 0, taps: S.taps, t3: S.t3, t2: S.t2, onClose: () => finishLevel(k, goals, stars, first) });
+    const bonus = movesBonus(S), points = (S.score || 0) + bonus;
+    partyQ.push({ level: k, last, first, goals, stars, best: S.stars[k] || 0, taps: S.taps, t3: S.t3, t2: S.t2, points, bonus, bestPts: (S.scores || {})[k] || 0,
+      onClose: () => finishLevel(k, goals, stars, first, points) });
     if (!partyOn) nextParty();
     return true;
   }
-  function finishLevel(k, goals, stars, first) {
+  function finishLevel(k, goals, stars, first, points) {
     S.stars[k] = Math.max(S.stars[k] || 0, stars);
+    S.scores = S.scores || {}; S.scores[k] = Math.max(S.scores[k] || 0, points || 0);
     goals.forEach(p => { const onBoard = S.grid.some((x, i) => x === p && S.tile[i] === T_NONE), j = S.bag.indexOf(p); if (!onBoard && j >= 0) S.bag[j] = EMPTY; });
     if (first && k >= LAST_LEVEL) S.done = true;
     else if (first) { S.level = k + 1; buildLevel(S, k + 1, goals); }
@@ -681,7 +778,6 @@
   /* il giardino si ricostruisce: i 3 oggetti compaiono al loro posto, poi la tappa dopo si apre */
   async function gardenFx(k) {
     renderGarden(k);
-    const nd = document.querySelector(`[data-node="${k}"]`); if (nd && nd.scrollIntoView) nd.scrollIntoView({ block: 'center' });
     for (const im of document.querySelectorAll('.gbox .obj.new')) {
       await sleep(260); im.classList.remove('new'); im.classList.add('pop');
       const c = center(im); sparks(c.x, c.y, 10, c.w * .8);
@@ -767,6 +863,7 @@
         renderCell(sim.at, 'pop'); st.keep.forEach(j => renderCell(j, 'pop')); st.stay.forEach(j => renderCell(j, 'drop'));
         st.glass.forEach(j => { const ti = document.createElement('img'); ti.className = 'tile tile-out'; ti.src = ART.tiles.vetro; cells[j].appendChild(ti); setTimeout(() => ti.remove(), 450); });
         sparks(tgt.x, tgt.y, 10, tgt.w * .9);
+        { const pts = pointsOf(st, combo); S.score = (S.score || 0) + pts; floatPts(pts, tgt); }
         const words = []; if (combo > 1) words.push(`Combo ×${combo}`); if (st.make > 1) words.push(st.make === 2 ? 'Doppio' : st.make === 3 ? 'Triplo' : `×${st.make}`);
         if (words.length) banner(words.join(' · ') + '!');
         discover(st.p + 1);
@@ -798,8 +895,8 @@
     if (w > 0) { shake($('trash')); toast(`Il cestino si riapre tra ${mmss(w)}`); return false; }
     const p = src === 'board' ? S.grid[si] : S.bag[si];
     if (src === 'board') { S.grid[si] = EMPTY; renderCell(si); } else { S.bag[si] = EMPTY; renderBag(); }
-    const gain = 1; S.coins += gain; S.trashAt = now(); renderOrders();   /* 1 moneta, qualunque sia il gradino */
-    const t = center($('trash')); sparks(t.x, t.y, 6, 30); toast(`${nameOf(p)} buttato: +${gain} 🪙. Il prossimo tra un'ora`);
+    const gain = 1, t = center($('trash')); S.trashAt = now(); addGain('coins', gain, t); renderOrders();   /* 1 moneta, qualunque sia il gradino */
+    sparks(t.x, t.y, 6, 30); toast(`${nameOf(p)} buttato: +${gain} 🪙. Il prossimo tra un'ora`);
     save(); renderTop(); renderTrash(); return true;
   }
   function buySlot() {
@@ -838,17 +935,18 @@
     }
     return out;
   }
-  const rewardHtml = r => r.pw ? `+1 <span style="font-size:18px">${POWERS.find(w => w.id === r.pw).icon}</span>` : `+${r.e || r.c} <img src="${UI(r.e ? 'fulmine' : 'moneta')}" alt="${r.e ? '⚡' : '🪙'}">`;
+  const rewardHtml = r => r.pw ? `+1 ${powerIcon(POWERS.find(w => w.id === r.pw) || POWERS[0], 20)}` : `+${r.e || r.c} <img src="${UI(r.e ? 'fulmine' : 'moneta')}" alt="${r.e ? '⚡' : '🪙'}">`;
   function ensureOrders() { if (!Array.isArray(S.orders) || S.orders.length !== ORDERS) S.orders = Array.from({ length: ORDERS }, () => newOrder(S.play)); }
   function renderOrders() {
     ensureOrders();
-    $('orders').innerHTML = S.orders.map((o, k) => {
-      if (!o) return `<button class="ord empty" data-ord="${k}"></button>`;
-      const have = {}; const pick = orderPick(o);
+    S.orders.forEach((o, k) => {
+      const slot = $('ord' + k); if (!slot) return;
+      if (!o) { slot.innerHTML = `<button class="ord empty" data-ord="${k}"></button>`; return; }
+      const pick = orderPick(o), have = {};
       const okList = o.items.map(p => { const n = S.grid.filter((x, j) => x === p && S.tile[j] === T_NONE).length + S.bag.filter(x => x === p).length; have[p] = (have[p] || 0) + 1; return n >= have[p]; });
-      return `<button class="ord${pick ? ' ready' : ''}" data-ord="${k}">` + o.items.map((p, j) => `<span class="it${okList[j] ? ' ok' : ''}" data-want="${keyOf(p)}"><img src="${urlOf(p)}" alt="${nameOf(p)}"></span>`).join('') +
-        `<span class="rw">${rewardHtml(o.r)}</span></button>`;
-    }).join('');
+      slot.innerHTML = `<button class="ord${pick ? ' ready' : ''}" data-ord="${k}" style="background-image:url(${UI('bigliettino_carta')})"><span class="its">` +
+        o.items.map((p, j) => `<span class="it${okList[j] ? ' ok' : ''}" data-want="${keyOf(p)}"><img src="${urlOf(p)}" alt="${nameOf(p)}"></span>`).join('') + `</span><span class="rw">${rewardHtml(o.r)}</span></button>`;
+    });
   }
   function deliverOrder(k) {
     if (busy || partyOn) return false;
@@ -860,29 +958,31 @@
       if (x.src === 'board') { fly(x.p, null, center(cells[x.i]), { x: to.x, y: to.y, w: cells[0].getBoundingClientRect().width }); S.grid[x.i] = EMPTY; renderCell(x.i); }
       else S.bag[x.k] = EMPTY;
     });
-    const r = o.r; if (r.e) S.energy += r.e; if (r.c) S.coins += r.c; if (r.pw) S.powers[r.pw] = (S.powers[r.pw] || 0) + 1;
+    const r = o.r; if (r.e) addGain('energy', r.e, to); if (r.c) addGain('coins', r.c, to);
+    if (r.pw) { S.powers[r.pw] = (S.powers[r.pw] || 0) + 1; const pb = document.querySelector(`[data-pw="${r.pw}"]`); if (pb) { const c = center(pb); sparks(c.x, c.y, 10, 40); } }
     sparks(to.x, to.y, 12, to.w * .6);
     const f = document.createElement('div'); f.className = 'floaty'; f.innerHTML = rewardHtml(r).replace(/<img /, '<img style="width:20px;height:20px;vertical-align:-4px" ');
     f.style.left = to.x + 'px'; f.style.top = (to.y - 20) + 'px'; document.body.appendChild(f);
     f.animate([{ opacity: 0, transform: 'translate(-50%,-30%)' }, { opacity: 1, transform: 'translate(-50%,-80%)', offset: .3 }, { opacity: 0, transform: 'translate(-50%,-160%)' }], { duration: 1200 }).onfinish = () => f.remove();
     S.orders[k] = null; S.delivered = (S.delivered || 0) + 1;
-    save(); renderBag(); renderTop(); renderOrders(); renderPowers();
+    save(); renderBag(); renderOrders(); renderPowers();
     setTimeout(() => { if (S.orders && S.orders[k] === null) { S.orders[k] = newOrder(S.play); save(); renderOrders(); const c = document.querySelector(`[data-ord="${k}"]`); if (c) c.classList.add('pop'); } }, 700);
     return true;
   }
 
   /* ---------- poteri (valgono per tutti i mondi): si sbloccano andando avanti, ognuno con i suoi usi ---------- */
   const POWERS = [
-    { id: 'rake', name: 'Rastrello', icon: '🪏', at: 2, coins: 50, gems: 5, hint: 'Tocca una tessera da liberare', desc: 'libera subito una tessera a scelta' },
-    { id: 'magnet', name: 'Calamita', icon: '🧲', at: 4, coins: 80, gems: 8, hint: 'Tocca un pezzo: gli uguali gli si mettono vicino', desc: 'tutti i pezzi uguali a quello che tocchi gli si mettono vicino' },
-    { id: 'joker', name: 'Jolly', icon: '🌈', at: 6, coins: 150, gems: 15, hint: 'Tocca un pezzo (fino all\'oggetto 8): accanto ne compare uno uguale', desc: 'diventa uguale al pezzo che tocchi (fino all\'oggetto 8)' }
+    { id: 'rake', name: 'Rastrello', icon: '🪏', img: 'rastrello', at: 2, coins: 50, gems: 5, hint: 'Tocca una tessera da liberare', desc: 'libera subito una tessera a scelta' },
+    { id: 'magnet', name: 'Calamita', icon: '🧲', img: 'calamita', at: 4, coins: 80, gems: 8, hint: 'Tocca un pezzo: gli uguali gli si mettono vicino', desc: 'tutti i pezzi uguali a quello che tocchi gli si mettono vicino' },
+    { id: 'transform', name: 'Trasfigurazione', icon: '✨', img: null, at: 6, coins: 150, gems: 15, hint: 'Tocca un pezzo: diventa lo stesso gradino di un\'altra catena', desc: 'trasforma un pezzo nello stesso gradino di un\'altra catena, se quell\'oggetto l\'hai già scoperto e c\'è sul tabellone' }
   ];
+  const powerIcon = (w, size) => w.img ? `<img src="${UI(w.img)}" alt="${w.icon}" style="width:${size}px;height:${size}px">` : `<span style="font-size:${Math.round(size * .8)}px">${w.icon}</span>`;
   const powerOpen = (w, st) => (st.level || 1) + (st.done ? 1 : 0) >= w.at;
   let pmode = null;
   function renderPowers() {
-    if (!S.powers) S.powers = { rake: 0, magnet: 0, joker: 0 };
+    if (!S.powers) S.powers = { rake: 0, magnet: 0, transform: 0 };
     $('pws').innerHTML = POWERS.map(w => { const open = powerOpen(w, S), n = S.powers[w.id] || 0;
-      return `<button class="pw${open ? '' : ' lock'}${open && !n ? ' zero' : ''}${pmode === w.id ? ' on' : ''}" data-pw="${w.id}" title="${w.name}">${w.icon}<b>${open ? n : `<img src="${UI('lucchetto')}" alt="">`}</b></button>`; }).join('');
+      return `<button class="pw${open ? '' : ' lock'}${open && !n ? ' zero' : ''}${pmode === w.id ? ' on' : ''}" data-pw="${w.id}" title="${w.name}">${powerIcon(w, 34)}<b>${open ? n : `<img src="${UI('lucchetto')}" alt="">`}</b></button>`; }).join('');
     $('boardWrap').classList.toggle('aiming', !!pmode);
   }
   function pickPower(id) {
@@ -917,14 +1017,32 @@
         fly(p, null, center(cells[m]), center(cells[t])); if (q !== EMPTY) fly(q, null, center(cells[t]), center(cells[m]));
         S.grid[t] = p; S.grid[m] = q; });
       setTimeout(() => { movers.forEach((m, k) => { renderCell(m); renderCell(slots[k], 'pop'); }); }, 140);
-    } else if (id === 'joker') {
+    } else if (id === 'transform') {
       if (p === EMPTY || S.tile[i] !== T_NONE) { toast('Tocca un pezzo libero'); return false; }
-      if (gradeOf(p) > 8) { toast('Il Jolly copia gli oggetti fino all\'8º gradino'); return false; }
-      const j = nearestEmptyFrom(i); if (j < 0) { toast('Tabellone pieno: fai spazio per il Jolly'); return false; }
-      S.grid[j] = p; renderCell(j, null, true); fly(p, cells[j].querySelector('img.pc'), center($('pws').querySelector('[data-pw="joker"]')), center(cells[j]));
+      const g = gradeOf(p), opts = [0, 1, 2].filter(c => c !== chainOf(p)).map(c => c * 12 + g - 1)
+        .filter(q => S.found[keyOf(q)] && S.grid.some((x, j) => x === q && S.tile[j] === T_NONE));
+      if (!opts.length) { toast(`Per trasformarlo serve lo stesso gradino (${g}º) di un'altra catena, già scoperto e sul tabellone`, 2600); return false; }
+      if (opts.length > 1) { chooseTransform(i, opts); return false; }
+      return doTransform(i, opts[0]);
     }
-    S.powers[id]--; pmode = null; save(); renderPowers(); renderTop(); renderGoal(); checkLevel();
-    return true;
+    finishPower(id); return true;
+  }
+  function finishPower(id) { S.powers[id]--; pmode = null; closeChooser(); save(); renderPowers(); renderTop(); renderGoal(); checkLevel(); }
+  /* Trasfigurazione: se le altre catene possibili sono due, si sceglie quale */
+  function closeChooser() { const c = document.querySelector('.tfChoose'); if (c) c.remove(); }
+  function chooseTransform(i, opts) {
+    closeChooser();
+    const box = document.createElement('div'); box.className = 'tfChoose';
+    const r = cells[i].getBoundingClientRect(), w = $('boardWrap').getBoundingClientRect();
+    box.style.left = Math.min(w.width - 120, Math.max(0, r.left - w.left + r.width / 2 - 60)) + 'px'; box.style.top = Math.max(0, r.top - w.top - 62) + 'px';
+    box.innerHTML = opts.map(q => `<button data-tf="${q}" data-cell="${i}" title="${nameOf(q)}"><img src="${urlOf(q)}" alt="${nameOf(q)}"></button>`).join('');
+    $('boardWrap').appendChild(box); toast('Scegli in cosa trasformarlo');
+  }
+  function doTransform(i, q) {
+    const old = S.grid[i]; if (old === EMPTY) return false;
+    S.grid[i] = q; renderCell(i, 'pop'); const c = center(cells[i]); sparks(c.x, c.y, 14, c.w);
+    toast(`${nameOf(old)} → ${nameOf(q)}`);
+    finishPower('transform'); return true;
   }
   /* livello nuovo finito: +1 uso a ogni potere già aperto; poteri che si aprono: 3 usi in regalo e festa */
   function powerGifts(newLevel) {
@@ -936,40 +1054,46 @@
   const SHOP_FREE = true;
   const GEM_PACKS = [{ g: 80, eur: '0,99 €' }, { g: 500, eur: '4,99 €' }, { g: 1200, eur: '9,99 €' }];
   const SHOP = [
-    { id: 'e20', name: '+20 cariche', ic: 'fulmine', coins: 60, perDay: 3, sub: 'Massimo 3 al giorno. Non danno stelle: le stelle contano le mosse', buy: () => { S.energy += 20; } },
-    { id: 'e100', name: '+100 cariche', ic: 'fulmine', gems: 40, sub: 'Non danno stelle', buy: () => { S.energy += 100; } },
+    { id: 'e20', name: '+20 cariche', ic: 'fulmine', coins: 60, perDay: 3, sub: 'Massimo 3 al giorno. Non danno stelle: le stelle contano le mosse', gain: ['energy', 20] },
+    { id: 'e100', name: '+100 cariche', ic: 'cassetta_fulmini', gems: 40, sub: 'Non danno stelle', gain: ['energy', 100] },
     ...[0, 1, 2].map(c => ({ id: 'base' + 'ABC'[c], name: `5 × ${CH[c].items[0]} (${CH[c].name})`, img: ART.url(CH[c].id, 1), gems: 10, sub: 'Oggetti base della catena che scegli. Contano come 5 mosse',
       buy: () => { let n = 0; for (let k = 0; k < 5; k++) { const i = nearestFree(); if (i < 0) break; S.grid[i] = c * 12; renderCell(i, 'pop'); n++; } if (!n) { toast('Tabellone pieno'); return false; } S.taps = (S.taps || 0) + n; } })),
     { id: 'trash', name: 'Riapri subito il bidone', ic: 'bidone', gems: 5, sub: 'Per buttare un altro oggetto senza aspettare', buy: () => { S.trashAt = 0; } }
   ];
-  function shopPrice(it) { return it.coins ? `${it.coins} 🪙` : `${it.gems} 💎`; }
+  const coinImg = `<img class="pic" src="${UI('moneta')}" alt="🪙">`, gemImg = `<img class="pic" src="${UI('gemma')}" alt="💎">`;
+  function shopPrice(it) { return it.coins ? `${it.coins} ${coinImg}` : `${it.gems} ${gemImg}`; }
   function renderShop() {
-    let h = `<h2><span>Shop</span><span>💎 ${S.gems || 0}</span></h2>`;
+    let h = `<div class="shTop"><b>Shop</b>` + ['coins', 'energy', 'gems'].map(k => `<span class="cnt" data-cnt="${k}"><img src="${UI(GAIN_ICON[k])}" alt=""><b>${dispVal(k)}</b></span>`).join('') + `</div>`;
     if (SHOP_FREE) h += `<div class="free">Per le prove è tutto gratis. I prezzi barrati sono quelli che ci saranno.</div>`;
     const row = (ic, name, sub, price, attr, dis) => `<div class="sh"><span class="ic">${ic}</span><span class="tx">${name}<small>${sub}</small></span><button class="btn" ${attr}${dis ? ' disabled' : ''}>${SHOP_FREE && !dis ? `<s>${price}</s>Gratis` : price}</button></div>`;
     h += '<h2>Cariche e oggetti</h2>' + SHOP.filter(it => it.id[0] !== 't').map(it => row(it.img ? `<img src="${it.img}" alt="">` : `<img src="${UI(it.ic)}" alt="">`, it.name, it.sub, shopPrice(it), `data-buy-item="${it.id}"`)).join('');
-    h += '<h2>Poteri</h2>' + POWERS.map(w => row(w.icon, `${w.name} ×1`, `${w.desc.charAt(0).toUpperCase() + w.desc.slice(1)}. ${powerOpen(w, S) ? `Ne hai ${S.powers[w.id] || 0}` : `Si sblocca al livello ${w.at}`}`, `${w.coins} 🪙`, `data-buy-power="${w.id}"`)).join('');
+    h += '<h2>Poteri</h2>' + POWERS.map(w => row(powerIcon(w, 44), `${w.name} ×1`, `${w.desc.charAt(0).toUpperCase() + w.desc.slice(1)}. ${powerOpen(w, S) ? `Ne hai ${S.powers[w.id] || 0}` : `Si sblocca al livello ${w.at}`}`, `${w.coins} ${coinImg}`, `data-buy-power="${w.id}"`)).join('');
     h += '<h2>Altro</h2>' + SHOP.filter(it => it.id[0] === 't').map(it => row(`<img src="${UI(it.ic)}" alt="">`, it.name, it.sub, shopPrice(it), `data-buy-item="${it.id}"`)).join('');
-    h += '<h2>Gemme</h2>' + GEM_PACKS.map(gp => row('💎', `${gp.g} gemme`, 'In arrivo quando il gioco sarà negli store', gp.eur, '', true)).join('');
+    h += '<h2>Gemme</h2>' + GEM_PACKS.map(gp => row(`<img src="${UI('gemma')}" alt="">`, `${gp.g} gemme`, 'In arrivo quando il gioco sarà negli store', gp.eur, '', true)).join('');
     $('shop').innerHTML = h;
   }
-  function buyItem(id) {
+  function buyItem(id, el) {
     const it = SHOP.find(x => x.id === id); if (!it) return false;
+    const from = el ? center(el) : { x: innerWidth / 2, y: innerHeight / 2 };
     if (!SHOP_FREE) {                                                  /* prezzi veri: monete o gemme, con il limite al giorno */
       const day = new Date(now()).toDateString(); if (!S.shopDay || S.shopDay.d !== day) S.shopDay = { d: day, n: {} };
       if (it.perDay && (S.shopDay.n[id] || 0) >= it.perDay) { toast('Per oggi basta: torna domani'); return false; }
       if (it.coins && S.coins < it.coins) { toast(`Servono ${it.coins} 🪙`); return false; }
       if (it.gems && (S.gems || 0) < it.gems) { toast(`Servono ${it.gems} 💎`); return false; }
     }
-    if (it.buy() === false) return false;
+    if (it.buy && it.buy() === false) return false;
     if (!SHOP_FREE) { if (it.coins) S.coins -= it.coins; if (it.gems) S.gems -= it.gems; S.shopDay.n[id] = (S.shopDay.n[id] || 0) + 1; }
-    save(); renderAll(); renderShop(); toast(`${it.name}: fatto!`); return true;
+    renderAll(); renderShop();
+    if (it.gain) addGain(it.gain[0], it.gain[1], from); else sparks(from.x, from.y, 12, 50);
+    save(); toast(`${it.name}: fatto!`); return true;
   }
-  function buyPower(id) {
+  function buyPower(id, el) {
     const w = POWERS.find(x => x.id === id); if (!w) return false;
     if (!SHOP_FREE && S.coins < w.coins) { toast(`Servono ${w.coins} 🪙`); return false; }
     if (!SHOP_FREE) S.coins -= w.coins;
-    S.powers[id] = (S.powers[id] || 0) + 1; save(); renderAll(); renderShop(); toast(`${w.name} +1`); return true;
+    S.powers[id] = (S.powers[id] || 0) + 1; save(); renderAll(); renderShop();
+    if (el) { const c = center(el); sparks(c.x, c.y, 12, 50); }
+    toast(`${w.name}: ne hai ${S.powers[id]}`); return true;
   }
 
   /* ---------- trascinamento (dito e mouse) ---------- */
@@ -1012,7 +1136,8 @@
   }
   function onDown(ev) {
     if (busy || partyOn) return;
-    if (pmode && ev.target.closest('#boardWrap')) { const ci = cellAt(ev.clientX, ev.clientY, 6); if (ci >= 0) usePower(pmode, ci); ev.preventDefault(); return; }
+    const tf = ev.target.closest('.tfChoose button'); if (tf) { doTransform(+tf.dataset.cell, +tf.dataset.tf); ev.preventDefault(); return; }
+    if (pmode && ev.target.closest('#boardWrap')) { closeChooser(); const ci = cellAt(ev.clientX, ev.clientY, 6); if (ci >= 0) usePower(pmode, ci); ev.preventDefault(); return; }
     const ci = ev.target.closest('#boardWrap') ? cellAt(ev.clientX, ev.clientY, 6) : -1, s = ci < 0 && ev.target.closest('[data-slot]');
     let src = null, si = -1, p = EMPTY;
     if (ci >= 0) { si = ci; if (S.tile[si] === T_NONE && S.grid[si] !== EMPTY) { src = 'board'; p = S.grid[si]; cells[si].classList.add('grab'); } }
@@ -1056,9 +1181,9 @@
   window.addEventListener('pointerup', onUp);
   window.addEventListener('pointercancel', ev => { if (drag && drag.ghost) drag.ghost.remove(); drag = null; clearPreview(); });
   $('gen').addEventListener('pointerdown', ev => { ev.preventDefault(); spawn(); });
-  $('orders').addEventListener('click', ev => { const c = ev.target.closest('[data-ord]'); if (c) deliverOrder(+c.dataset.ord); });
+  document.querySelector('.bottom').addEventListener('click', ev => { const c = ev.target.closest('[data-ord]'); if (c) deliverOrder(+c.dataset.ord); });
   $('pws').addEventListener('click', ev => { const b = ev.target.closest('[data-pw]'); if (b) pickPower(b.dataset.pw); });
-  $('shop').addEventListener('click', ev => { const a = ev.target.closest('[data-buy-item]'), b = ev.target.closest('[data-buy-power]'); if (a) buyItem(a.dataset.buyItem); if (b) buyPower(b.dataset.buyPower); });
+  $('shop').addEventListener('click', ev => { const a = ev.target.closest('[data-buy-item]'), b = ev.target.closest('[data-buy-power]'); if (a) buyItem(a.dataset.buyItem, a); if (b) buyPower(b.dataset.buyPower, b); });
   $('trash').addEventListener('click', () => { const w = trashWait(); toast(w > 0 ? `Il cestino si riapre tra ${mmss(w)}` : 'Trascina qui un oggetto per buttarlo (uno all\'ora, non si recupera)'); });
 
   /* ---------- schede ---------- */
@@ -1093,7 +1218,7 @@
       if (a === 'clear') for (let i = 0; i < SIZE; i++) { S.grid[i] = EMPTY; S.tile[i] = T_NONE; }
       if (a === 'erase') { brush = 'erase'; $('devSel').textContent = 'Gomma: tocca una casella'; }
       if (a === 'reset') { localStorage.removeItem(KEY); location.reload(); return; }
-      if (a === 'level') { if (!worldDone()) finishLevel(S.play, goalsOf(S), starsOf(S.taps, S.t3, S.t2), S.play === S.level); return; }
+      if (a === 'level') { if (!worldDone()) finishLevel(S.play, goalsOf(S), starsOf(S.taps, S.t3, S.t2), S.play === S.level, (S.score || 0) + movesBonus(S)); return; }
       save(); renderAll();
     });
     boardEl.addEventListener('click', ev => {
