@@ -32,31 +32,32 @@
      tabellone 5×6). levels = i tabelloni (nel gioco non si dice più "livello"): tabellone N, obiettivo il gradino G = 4 + N (Pianta
      fiorita … Albero delle stelle). Creato l'obiettivo si passa da soli al tabellone dopo con tutti i pezzi liberi ("i tabelloni e gli
      oggetti vanno avanti in autonomia, sarà il giocatore a decidere quando completare il giardino").
-     cover = caselle del cespuglio (dal 50% al 75% del tabellone, con anche i semi sotto: "deve essere coperta almeno al 50/75%"), le più
-     lontane dalla cesta; hidden = [gradino, quanti], dal più basso (vicino alla cesta) al più alto (in fondo): l'ultimo è sempre G − 1,
-     così l'obiettivo si fa con l'ultimo oggetto nascosto ("nel primo tabellone 1 solo oggetto di livello 4 nascosto, gli altri di lvl 1, 2").
+     cover = caselle del cespuglio (dal 50% al 75% del tabellone: "deve essere coperta almeno al 50/75%"), le più lontane dalla cesta;
+     hidden = [gradino, quanti], dal più basso (vicino alla cesta) al più alto (in fondo). In fondo 1 solo pezzo del gradino G − 1, così
+     l'obiettivo si fa con l'ultimo oggetto nascosto; gli altri di gradini vari dal Seme a G − 4 (29/11 tardi, l'utente: "non sto usando
+     tutte le tessere… sotto terrei solo l'ultimo oggetto prima dell'obiettivo e tutti gli altri di svariati livelli sotto").
      area e tasks = la zona del giardino con lo stesso numero e le sue 3 missioni (scelte 1.b e 3.a; proposta di Claude: 3 pezzi del
      gradino G−2, 2 del G−1, 1 del G; g = gradino, n = quanti, t = nome, ok = scritta), fatte quando il giocatore vuole, zona dopo zona.
-     Tarati con il simulatore (v2/tools/livelli.py): circa 9, 31, 51, 90, 186, 378, 761, 766 tocchi sulla cesta per i tabelloni e ~900
-     per finire il giardino dopo l'ultimo, ~3.200 in tutto. */
+     Tarati con il simulatore (v2/tools/livelli.py), con gli oggetti a caso dalla cesta: circa 5, 34, 49, 110, 159, 293, 385, 816 tocchi
+     sulla cesta per i tabelloni e ~500 per finire il giardino dopo l'ultimo, ~2.400 in tutto. */
   const worldChain = 'A';
   const T = (g, n, t, ok) => ({ g, n, t, ok });
   const levels = [
-    { cover: 15, hidden: [[1, 13], [2, 1], [4, 1]], area: "L'ingresso",
+    { cover: 15, hidden: [[1, 7], [2, 7], [4, 1]], area: "L'ingresso",
       tasks: [T(3, 3, 'Pulire il vialetto', 'Vialetto pulito!'), T(4, 2, 'Fiori al cancelletto', 'Cancelletto fiorito!'), T(5, 1, "L'aiuola dell'ingresso", 'Aiuola fiorita!')] },
-    { cover: 16, hidden: [[1, 5], [2, 10], [5, 1]], area: 'Il vialetto',
+    { cover: 16, hidden: [[1, 8], [2, 7], [5, 1]], area: 'Il vialetto',
       tasks: [T(4, 3, 'Vasi lungo il vialetto', 'Vasi fioriti!'), T(5, 2, 'Piante alla panchina', 'Panchina fiorita!'), T(6, 1, 'La siepe bassa', 'Siepe piantata!')] },
-    { cover: 17, hidden: [[1, 5], [3, 8], [4, 3], [6, 1]], area: 'Le aiuole',
+    { cover: 17, hidden: [[1, 6], [2, 5], [3, 5], [6, 1]], area: 'Le aiuole',
       tasks: [T(5, 3, 'Le aiuole piccole', 'Aiuole piene!'), T(6, 2, 'Il bordo delle aiuole', 'Bordo fiorito!'), T(7, 1, "L'aiuola grande", 'Aiuola grande fiorita!')] },
-    { cover: 18, hidden: [[1, 6], [3, 2], [4, 3], [5, 6], [7, 1]], area: 'Il prato',
+    { cover: 18, hidden: [[1, 5], [2, 4], [3, 4], [4, 4], [7, 1]], area: 'Il prato',
       tasks: [T(6, 3, 'Intorno al prato', 'Prato fiorito!'), T(7, 2, 'Cespugli al dondolo', 'Dondolo fiorito!'), T(8, 1, "L'alberello del prato", 'Alberello piantato!')] },
-    { cover: 19, hidden: [[1, 6], [5, 8], [6, 4], [8, 1]], area: 'Il frutteto',
+    { cover: 19, hidden: [[1, 4], [2, 4], [3, 3], [4, 4], [5, 3], [8, 1]], area: 'Il frutteto',
       tasks: [T(7, 3, 'La siepe del frutteto', 'Siepe piantata!'), T(8, 2, 'Il filare di alberelli', 'Filare piantato!'), T(9, 1, "L'albero in fiore", 'Albero piantato!')] },
-    { cover: 20, hidden: [[1, 6], [5, 4], [6, 4], [7, 5], [9, 1]], area: 'Lo stagno',
+    { cover: 20, hidden: [[1, 4], [2, 3], [3, 3], [4, 3], [5, 3], [6, 3], [9, 1]], area: 'Lo stagno',
       tasks: [T(8, 3, 'Alberelli sulla riva', 'Riva fiorita!'), T(9, 2, 'Alberi al ponticello', 'Ponticello in fiore!'), T(10, 1, 'Il grande albero dello stagno', 'Il grande albero è cresciuto!')] },
-    { cover: 21, hidden: [[1, 7], [6, 4], [7, 4], [8, 5], [10, 1]], area: 'La casetta',
+    { cover: 21, hidden: [[1, 3], [2, 3], [3, 3], [4, 3], [5, 3], [6, 3], [7, 2], [10, 1]], area: 'La casetta',
       tasks: [T(9, 3, 'Il viale in fiore', 'Viale fiorito!'), T(10, 2, "Grandi alberi per l'ombra", 'Che bella ombra!'), T(11, 1, "La casetta sull'albero", 'Casetta costruita!')] },
-    { cover: 22, hidden: [[1, 2], [8, 11], [9, 4], [10, 4], [11, 1]], area: 'La radura delle stelle',
+    { cover: 22, hidden: [[1, 3], [2, 3], [3, 2], [4, 3], [5, 3], [6, 2], [7, 3], [8, 2], [11, 1]], area: 'La radura delle stelle',
       tasks: [T(10, 3, 'I grandi alberi della radura', 'Radura piena di alberi!'), T(11, 2, 'Casette per gli amici del bosco', 'Casette costruite!'), T(12, 1, "L'albero delle stelle", "L'albero delle stelle brilla!")] }
   ];
   /* Il giardino delle stelle (29/11 sera: "un solo giardino… tutte in unica immagine"): 8 zone, una per livello, ognuna con le sue
