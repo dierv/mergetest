@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261129-1343">
+<meta name="app-version" content="20261129-1349">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -313,7 +313,7 @@
   <div class="pal" id="pal"></div><div id="devSel">Tocca un pezzo qui sopra, poi una casella.</div>
   <button data-dev="level">Finisci livello</button><button data-dev="reset">Resetta tutto</button>
 </div>
-<script src="art/mondo1.js?v=20261129-1343"></script>
+<script src="art/mondo1.js?v=20261129-1349"></script>
 <script>
 (function () {
   'use strict';
@@ -609,17 +609,29 @@
      bordo della roccia sono spostati un po'. Sotto, la stessa forma spostata in verde scuro per lo spessore e un'ombra.
      Sulle trasparenti la lastra è sottile (20%) con una crepa (45%) e sotto si vede il pezzo. */
   let crustT = 0, crustSig = '', crustDraws = 0; const crustGone = new Map();   /* caselle che si stanno rompendo (con l'ora): già tolte dal disegno */
-  const GLASS_OP = .2, RIM_OP = .06, CRACK_OP = .45;                 /* roccia crepata: si vede bene il pezzo sotto (29/11) */
-  const crustImg = {};
+  const dflt = (v, d) => v === undefined ? d : v;
+  /* valori dell'ostacolo del mondo (roccia: lastra sottile al 20%, crepa al 45%, 29/11; cespuglio: vedi art/mondo1.js) */
+  const crustOpt = C => ({ glassOp: dflt(C.glassOp, .2), rimOp: dflt(C.rimOp, .06), crackOp: dflt(C.crackOp, .45), rim: C.rim || '#174f25', jag: dflt(C.jag, 10), inset: dflt(C.crackInset, 6) });
+  const crustImg = {}, clumpCache = {};
   function crustPic(url) {
     let im = crustImg[url]; if (im) return im;
     im = crustImg[url] = new Image(); im.onload = () => { crustSig = ''; scheduleCrust(); }; im.src = url; return im;
   }
+  function clumpCanvas(k, shadow) {
+    const C = ART.crust, url = C.clump(k), key = url + (shadow ? '#ombra' : ''); if (clumpCache[key]) return clumpCache[key];
+    const im = crustPic(url); if (!im.complete || !im.naturalWidth) return null;
+    const cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight; const x = cv.getContext('2d');
+    x.drawImage(im, 0, 0); x.globalCompositeOperation = 'destination-in';
+    const g = x.createLinearGradient(0, 0, 0, cv.height); g.addColorStop(0, '#000'); g.addColorStop(.55, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = g; x.fillRect(0, 0, cv.width, cv.height);
+    if (shadow) { x.globalCompositeOperation = 'source-in'; x.fillStyle = 'rgba(0,30,0,.35)'; x.fillRect(0, 0, cv.width, cv.height); }
+    return (clumpCache[key] = cv);
+  }
   function scheduleCrust() { if (!crustT) crustT = requestAnimationFrame(() => { crustT = 0; renderCrust(); }); }
   const hsh = (a, b) => { let h = Math.imul(a + 1, 374761393) ^ Math.imul(b + 7, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
-  function crustPaths(tileAt) {
+  function crustPaths(tileAt, amp) {
     const rock = (r, c) => r < 0 || c < 0 || r >= N || c >= N || tileAt(r * N + c) !== T_NONE;
-    const J_V = 10, J_E = 11, K = 5;
+    const J_V = amp, J_E = amp * 1.1, K = 5;
     const vert = (vx, vy) => {                                       /* angolo della griglia: spostato se sta sul bordo della roccia */
       const around = [rock(vy - 1, vx - 1), rock(vy - 1, vx), rock(vy, vx - 1), rock(vy, vx)], edge = around.some(Boolean) && !around.every(Boolean);
       let x = vx * 100, y = vy * 100;
@@ -666,31 +678,48 @@
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     const ctx = cv.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
     ctx.setTransform(W / (N * 100), 0, 0, H / (N * 100), 0, 0);
-    const { cover, glass } = crustPaths(tileAt), slab = crustPic(C.slab);
+    const o = crustOpt(C), { cover, glass } = crustPaths(tileAt, o.jag), slab = crustPic(C.slab);
     let rockN = 0; const cracks = [];
     for (let i = 0; i < SIZE; i++) { const t = tileAt(i); if (t !== T_NONE) rockN++; if (t === T_GLASS) cracks.push(i); }
     ctx.save(); ctx.translate(0, 13); ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.fill(cover); ctx.restore();          /* ombra */
-    ctx.save(); ctx.translate(0, 8); ctx.fillStyle = '#174f25'; ctx.fill(cover); ctx.restore();                     /* spessore */
+    ctx.save(); ctx.translate(0, 8); ctx.fillStyle = o.rim; ctx.fill(cover); ctx.restore();                         /* spessore */
     ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.fill(glass); ctx.restore();                   /* niente ombra sotto le trasparenti */
-    ctx.save(); ctx.translate(0, 8); ctx.fillStyle = '#174f25'; ctx.globalAlpha = RIM_OP; ctx.fill(glass); ctx.restore();
+    ctx.save(); ctx.translate(0, 8); ctx.fillStyle = o.rim; ctx.globalAlpha = o.rimOp; ctx.fill(glass); ctx.restore();
     if (slab.complete && slab.naturalWidth) {
       ctx.save(); ctx.clip(cover); ctx.drawImage(slab, 0, 0, N * 100, N * 100); ctx.restore();
-      ctx.save(); ctx.clip(glass); ctx.globalAlpha = GLASS_OP; ctx.drawImage(slab, 0, 0, N * 100, N * 100); ctx.restore();
+      ctx.save(); ctx.clip(glass); ctx.globalAlpha = o.glassOp; ctx.drawImage(slab, 0, 0, N * 100, N * 100); ctx.restore();
     }
-    ctx.globalAlpha = CRACK_OP;
-    cracks.forEach(i => { const im = crustPic(C.crack(i % C.cracks + 1)); if (im.complete && im.naturalWidth) ctx.drawImage(im, (i % N) * 100 + 6, Math.floor(i / N) * 100 + 6, 88, 88); });
+    ctx.globalAlpha = o.crackOp;
+    cracks.forEach(i => { const im = crustPic(C.crack(i % C.cracks + 1)); if (im.complete && im.naturalWidth) ctx.drawImage(im, (i % N) * 100 + o.inset, Math.floor(i / N) * 100 + o.inset, 100 - 2 * o.inset, 100 - 2 * o.inset); });
     ctx.globalAlpha = 1;
+    if (C.clump) {                                                   /* cespuglio: ciuffi tondi lungo il bordo del fitto, che sporgono un po' */
+      const sides = [];
+      for (let i = 0; i < SIZE; i++) {
+        if (tileAt(i) !== T_COVER) continue; const r = Math.floor(i / N), c = i % N;
+        [[r - 1, c, 0, c * 100 + 50, r * 100, 1000 + r * N + c], [r, c + 1, Math.PI / 2, (c + 1) * 100, r * 100 + 50, 2000 + r * (N + 1) + c + 1],
+         [r + 1, c, Math.PI, c * 100 + 50, (r + 1) * 100, 1000 + (r + 1) * N + c], [r, c - 1, -Math.PI / 2, c * 100, r * 100 + 50, 2000 + r * (N + 1) + c]]
+          .forEach(([nr, nc, ang, mx, my, key]) => { if (nr >= 0 && nc >= 0 && nr < N && nc < N && tileAt(nr * N + nc) !== T_COVER) sides.push([mx, my, ang, key]); });
+      }
+      const draw = sh => sides.forEach(([mx, my, ang, key]) => {
+        const cp = clumpCanvas(1 + Math.floor(hsh(key, 9) * C.clumps), sh); if (!cp) return;
+        const w = 118, h = w * cp.height / cp.width, out = Math.min(24, h * .5);
+        ctx.save(); ctx.translate(mx, my + (sh ? 6 : 0)); ctx.rotate(ang); if (hsh(key, 10) < .5) ctx.scale(-1, 1);
+        ctx.drawImage(cp, -w / 2, -out, w, h); ctx.restore();
+      });
+      draw(true); draw(false);
+    }
     cv.dataset.rock = rockN; cv.dataset.cracks = cracks.join(','); cv.dataset.draws = ++crustDraws;   /* per i test */
   }
   if (window.ResizeObserver) new ResizeObserver(() => { crustSig = ''; scheduleCrust(); }).observe($('crust'));
   else addEventListener('resize', () => { crustSig = ''; scheduleCrust(); });
   /* la roccia si rompe (29/11, più lenta): la casella trema (0,17 s), si apre in 4 pezzi che si allontanano dal centro e poi cadono,
      mentre i frammenti saltano via; in tutto ~1,5 s. Sotto, la roccia vera è già ridisegnata senza la casella. */
-  function crustBreak(i, t = T_GLASS) {
+  function crustBreak(i, t = T_GLASS, land = i, landDelay = 0) {
     const C = ART.crust, cv = $('crust'); if (!C || !cv) return;
     const R = cv.getBoundingClientRect(), u = R.width / N, r = Math.floor(i / N), c = i % N, x = R.left + c * u, y = R.top + r * u;
-    const rnd = (a, b) => a + Math.random() * (b - a), op = t === T_GLASS ? GLASS_OP : 1, crack = t === T_GLASS ? C.crack(i % C.cracks + 1) : '';
+    const o = crustOpt(C), rnd = (a, b) => a + Math.random() * (b - a), op = t === T_GLASS ? o.glassOp : 1, crack = t === T_GLASS ? C.crack(i % C.cracks + 1) : '';
     crustGone.set(i, now()); renderCrust();
+    if (C.kind === 'bush') return bushBreak(i, t, land, landDelay, { C, o, R, u, r, c, x, y, op, crack, rnd });
     const box = document.createElement('div'); box.className = 'shatter'; box.dataset.fx = 'rottura';
     box.style.cssText = `left:${x}px;top:${y}px;width:${u}px;height:${u}px`;
     const m = [rnd(38, 62), rnd(38, 62)], tp = [rnd(30, 70), 0], rt = [100, rnd(30, 70)], bt = [rnd(30, 70), 100], lf = [0, rnd(30, 70)];
@@ -699,10 +728,10 @@
       const w = document.createElement('div'); w.className = 'shard';
       const ox = pg.reduce((a, q) => a + q[0], 0) / 4, oy = pg.reduce((a, q) => a + q[1], 0) / 4; w.style.transformOrigin = `${ox}% ${oy}%`;
       w.innerHTML = `<div style="clip-path:polygon(${pg.map(q => q[0] + '% ' + q[1] + '%').join(',')})"><i style="background-image:url('${C.slab}');background-size:${R.width}px ${R.height}px;background-position:${-c * u}px ${-r * u}px;opacity:${op}"></i>` +
-        (crack ? `<img src="${crack}" alt="" style="opacity:${CRACK_OP}">` : '') + `</div>`;
+        (crack ? `<img src="${crack}" alt="" style="opacity:${o.crackOp}">` : '') + `</div>`;
       box.appendChild(w);
       if (op < 1) w.querySelector('i').animate([{ opacity: op }, { opacity: .6 }], { duration: 220, fill: 'forwards' });
-      if (crack) w.querySelector('img').animate([{ opacity: CRACK_OP }, { opacity: .9 }], { duration: 160, fill: 'forwards' });
+      if (crack) w.querySelector('img').animate([{ opacity: o.crackOp }, { opacity: .9 }], { duration: 160, fill: 'forwards' });
       const [dx, dy] = dirs[k], rot = dx * rnd(25, 70);
       w.animate([{ transform: 'none', opacity: 1, easing: 'ease-out' },
         { transform: `translate(${dx * u * .1}px,${dy * u * .1}px) rotate(${rot * .15}deg)`, opacity: 1, offset: .3, easing: 'cubic-bezier(.45,0,.9,.6)' },
@@ -723,6 +752,53 @@
         { transform: `translate(calc(-50% + ${dx}px),calc(-50% + ${dy - u * .7}px)) rotate(${rot / 2}deg)`, opacity: 1, offset: .4, easing: 'cubic-bezier(.45,0,.9,.6)' },
         { transform: `translate(calc(-50% + ${dx * 1.4}px),calc(-50% + ${dy + u * 1.4}px)) rotate(${rot}deg) scale(.75)`, opacity: 0 }],
         { duration: rnd(1100, 1450), delay: 150, fill: 'both' }).onfinish = () => im.remove();
+    }
+  }
+  /* Il cespuglio si rompe (29/11, idea dell'utente): la casella fruscia, il cespuglio rado e i rametti si allargano e svaniscono,
+     le foglie volano su e cadono ondeggiando (~2 s); 3 foglioline restano sul pezzo liberato (o su quello nato dalla fusione)
+     per quasi un secondo e poi scivolano via. */
+  function bushBreak(i, t, land, landDelay, k) {
+    const { C, R, u, r, c, x, y, op, crack, rnd } = k;
+    const box = document.createElement('div'); box.className = 'shatter'; box.dataset.fx = 'rottura';
+    box.style.cssText = `left:${x}px;top:${y}px;width:${u}px;height:${u}px`;
+    box.innerHTML = `<i style="background-image:url('${C.slab}');background-size:${R.width}px ${R.height}px;background-position:${-c * u}px ${-r * u}px;opacity:${op}"></i>` +
+      (crack ? `<img src="${crack}" alt="" style="left:0;top:0;width:100%;height:100%">` : '');
+    box.animate([{ transform: 'none', opacity: 1 }, { transform: 'rotate(-4deg) scale(1.04)', opacity: 1, offset: .12 }, { transform: 'rotate(4deg) scale(1.07)', opacity: 1, offset: .25 },
+      { transform: 'rotate(-2deg) scale(1.1)', opacity: .9, offset: .4 }, { transform: 'scale(1.3)', opacity: 0 }], { duration: 700, easing: 'ease-out', fill: 'forwards' });
+    document.body.appendChild(box); setTimeout(() => box.remove(), 760);
+    const leaf = (fx, sz, lx, ly, frames, dur, delay) => {
+      const im = new Image(); im.src = C.frag(1 + Math.floor(Math.random() * C.frags)); im.className = 'frag'; im.dataset.fx = fx;
+      im.style.width = im.style.height = sz + 'px'; im.style.left = lx + 'px'; im.style.top = ly + 'px';
+      document.body.appendChild(im);
+      im.animate(frames, { duration: dur, delay, fill: 'both' }).onfinish = () => im.remove();
+    };
+    const tr = (dx, dy, rot, sc = 1) => `translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) rotate(${rot}deg) scale(${sc})`;
+    const cx = x + u / 2, cy = y + u / 2, n = t === T_GLASS ? 7 : 10;
+    for (let q = 0; q < n; q++) {                                    /* foglie che volano via */
+      const a = rnd(-Math.PI * .92, -Math.PI * .08), d = u * rnd(.45, 1), dx = Math.cos(a) * d, dy = Math.sin(a) * d, r0 = rnd(-180, 180), sw = u * rnd(.15, .3) * (Math.random() < .5 ? -1 : 1);
+      leaf('foglia', u * rnd(.32, .46), cx + rnd(-.25, .25) * u, cy + rnd(-.25, .25) * u, [
+        { transform: tr(0, 0, r0, .5), opacity: 0 },
+        { transform: tr(0, 0, r0, 1), opacity: 1, offset: .05, easing: 'ease-out' },
+        { transform: tr(dx, dy, r0 + 40), opacity: 1, offset: .28, easing: 'ease-in-out' },
+        { transform: tr(dx + sw, dy + u * .45, r0 + 75), opacity: 1, offset: .48, easing: 'ease-in-out' },
+        { transform: tr(dx - sw, dy + u * .9, r0 + 20), opacity: 1, offset: .68, easing: 'ease-in-out' },
+        { transform: tr(dx + sw * .6, dy + u * 1.3, r0 + 70), opacity: .8, offset: .85, easing: 'ease-in-out' },
+        { transform: tr(dx, dy + u * 1.7, r0 + 30, .9), opacity: 0 }], rnd(1700, 2200), rnd(40, 160));
+    }
+    if (land < 0) return;                                            /* foglioline che restano sul pezzo e poi scivolano via */
+    const lx0 = R.left + (land % N) * u + u / 2, ly0 = R.top + Math.floor(land / N) * u + u / 2;
+    for (let q = 0; q < 3; q++) {
+      const ox = rnd(-.22, .22) * u, oy = rnd(-.26, .12) * u, r0 = rnd(-60, 60), sw = u * rnd(.12, .22) * (Math.random() < .5 ? -1 : 1);
+      leaf('fogliolina', u * rnd(.34, .42), lx0 + ox, ly0 + oy, [
+        { transform: tr(0, -u * .15, r0 - 30, .3), opacity: 0 },
+        { transform: tr(0, 0, r0, 1.12), opacity: 1, offset: .07, easing: 'ease-out' },
+        { transform: tr(0, 0, r0, 1), opacity: 1, offset: .12 },
+        { transform: tr(0, 0, r0 + 6), opacity: 1, offset: .3 },
+        { transform: tr(0, 0, r0 - 5), opacity: 1, offset: .45 },
+        { transform: tr(0, u * .02, r0), opacity: 1, offset: .55, easing: 'ease-in' },
+        { transform: tr(sw, u * .45, r0 + 50), opacity: 1, offset: .75, easing: 'ease-in-out' },
+        { transform: tr(-sw * .5, u * .85, r0 + 10), opacity: .7, offset: .9, easing: 'ease-in-out' },
+        { transform: tr(sw * .4, u * 1.15, r0 + 60, .9), opacity: 0 }], rnd(1900, 2200), landDelay + q * 70);
     }
   }
   /* Guadagni: lo stato cambia subito, ma il numero mostrato resta indietro finché le icone non arrivano al contatore. */
@@ -1075,7 +1151,7 @@
         combo++;
         await sleep(combo === 1 ? 140 : 260);
         const tgt = center(cells[sim.at]);
-        st.glass.forEach(j => crustBreak(j));                          /* la roccia si apre mentre il pezzo esce */
+        st.glass.forEach((j, q) => crustBreak(j, T_GLASS, q === 0 ? sim.at : -1, 230));   /* l'ostacolo si apre mentre il pezzo esce */
         await Promise.all(st.from.map(j => new Promise(res => {
           const im = cells[j].querySelector('img.pc'); if (!im) return res();
           const c = center(cells[j]); im.style.zIndex = 5;
@@ -1514,6 +1590,7 @@
     act: { spawn, dropOn: (src, si, tg) => dropOn(src, si, tg), tap: tapCell, toBag, toTrash, trashWait, buySlot, closeParty: () => { partyQ.length = 0; nextParty(); } },
     time: { shift: ms => { shift += ms; renderTop(); }, rate: () => rateOf(S) },
     set: fn => { fn(S); save(); renderAll(); },
+    fx: { crustBreak: (i, t) => crustBreak(i, t) },
     K: { N, SIZE, EMPTY, T_NONE, T_GLASS, T_COVER, COVER, LAST_LEVEL, MAX_E, START_E, BASE_RATE, MIN_RATE, KEY, BAG_PRICES }
   };
 })();

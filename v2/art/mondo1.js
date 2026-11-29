@@ -52,12 +52,23 @@
   const background = { url: `${BASE}sfondo_gioco.webp${V ? '?v=' + V : ''}` };
 
   /* Crosta di roccia (disegni dell'utente, 29/11) al posto delle tessere: una lastra unica, 8 crepe per le caselle trasparenti, 12 frammenti per quando si rompe. */
+  /* Ostacolo sopra le caselle: nel mondo 1 un cespuglio gigante (29/11, idea dell'utente; disegni in cespuglio/, originali
+     griglie/cespuglio_*.png). La roccia (roccia/) resta pronta per un altro mondo. */
+  const q = u => u + (V ? '?v=' + V : '');
+  const rock = {
+    kind: 'rock', slab: q(`${BASE}roccia/lastra.webp`),
+    crack: k => q(`${BASE}roccia/crepa${k}.webp`), cracks: 8, crackInset: 6,
+    frag: k => q(`${BASE}roccia/frammento${k}.webp`), frags: 12,
+    glassOp: .2, rimOp: .06, crackOp: .45, rim: '#174f25', jag: 10
+  };
   const crust = {
-    slab: `${BASE}roccia/lastra.webp${V ? '?v=' + V : ''}`,
-    crack: k => `${BASE}roccia/crepa${k}.webp${V ? '?v=' + V : ''}`, cracks: 8,
-    frag: k => `${BASE}roccia/frammento${k}.webp${V ? '?v=' + V : ''}`, frags: 12
+    kind: 'bush', slab: q(`${BASE}cespuglio/fitto.webp`),
+    crack: k => q(`${BASE}cespuglio/rametti${k}.webp`), cracks: 8, crackInset: 0,     /* cespuglio diradato: rametti dai bordi, centro libero */
+    frag: k => q(`${BASE}cespuglio/foglia${k}.webp`), frags: 12,                       /* foglie che volano e quelle che restano sul pezzo */
+    clump: k => q(`${BASE}cespuglio/ciuffo${k}.webp`), clumps: 8,                      /* ciuffi lungo il bordo del cespuglio fitto */
+    glassOp: .16, rimOp: .05, crackOp: 1, rim: '#0d4a0c', jag: 6
   };
 
   root.ART = root.ART || {};
-  root.ART[1] = { world: 1, title: 'Dal seme alle stelle', chains: CHAINS, url, drawn, name, generator, tiles, crust, garden, background };
+  root.ART[1] = { world: 1, title: 'Dal seme alle stelle', chains: CHAINS, url, drawn, name, generator, tiles, crust, rock, garden, background };
 })(typeof window !== 'undefined' ? window : globalThis);

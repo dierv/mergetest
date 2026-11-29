@@ -338,9 +338,10 @@ with sync_playwright() as pw:
     check(s['grid'][33] == code('C1') and s['tile'][32] == 1 and s['grid'][32] == code('C1'), 'lasciato accanto alla trasparente uguale: si sposta, la tessera resta')
     crust_js = "(() => { const d = document.getElementById('crust').dataset; const c = d.cracks ? d.cracks.split(',').map(Number) : []; return [+d.rock, c.length, c]; })()"
     crust0 = pg.evaluate(crust_js)[:2]
-    mouse_drag(pg, cell_xy(pg, 33), cell_xy(pg, 32)); fx = 0; fl = []; frags = 0; shat = 0
+    mouse_drag(pg, cell_xy(pg, 33), cell_xy(pg, 32)); fx = 0; fl = []; frags = 0; shat = 0; stay = 0
     for _ in range(60):
-        frags = max(frags, pg.locator('.frag[data-fx="frammento"]').count()); shat = max(shat, pg.locator('.shatter[data-fx="rottura"] .shard').count())
+        frags = max(frags, pg.locator('.frag[data-fx="foglia"]').count()); shat = max(shat, pg.locator('.shatter[data-fx="rottura"]').count())
+        stay = max(stay, pg.locator('.frag[data-fx="fogliolina"]').count())
         fx = max(fx, pg.locator('.spark[data-fx="ricarica"]').count()); fl = fl or pg.locator('.floaty[data-fx="ricarica"]').all_inner_texts()
         if fl: break
         pg.wait_for_timeout(50)
@@ -349,8 +350,14 @@ with sync_playwright() as pw:
     check(s['tile'][24] == 1, 'la coperta accanto alla trasparente liberata diventa trasparente (B4 visibile)')
     pg.wait_for_timeout(100)
     crust1 = pg.evaluate(crust_js)
-    check(crust0 == [3, 1] and crust1[0] == 2 and crust1[2] == [24] and frags >= 3 and shat == 4,
-          f'crosta di roccia: un pezzo di roccia per ogni casella coperta o crepata; quando si libera trema, si apre in 4 pezzi e salta in frammenti; la crepa passa sulla casella accanto ({crust0} → {crust1[:2]}, {shat} pezzi, {frags} frammenti)')
+    check(crust0 == [3, 1] and crust1[0] == 2 and crust1[2] == [24] and frags >= 5 and shat == 1 and stay == 3,
+          f'cespuglio: fitto sulle coperte, rado con i rametti sulle trasparenti; quando si libera fruscia, le foglie volano e 3 foglioline restano sul pezzo; i rametti passano sulla casella accanto ({crust0} → {crust1[:2]}, {frags} foglie, {stay} foglioline)')
+    shards = pg.evaluate("""async () => { const A = window.ART[1], bush = A.crust; A.crust = A.rock;
+      __v2.fx.crustBreak(24, 1); await new Promise(r => setTimeout(r, 120));
+      const n = [document.querySelectorAll('.shatter[data-fx="rottura"] .shard').length, document.querySelectorAll('.frag[data-fx="frammento"]').length];
+      A.crust = bush; return n; }""")
+    pg.wait_for_timeout(1700)
+    check(shards[0] == 4 and shards[1] >= 3, f'la roccia (pronta per un altro mondo) si rompe ancora in 4 pezzi e frammenti ({shards})')
     check(s['tile'][34] == 2, 'una coperta accanto alla fusione ma non a una trasparente liberata resta coperta')
     r1 = pg.evaluate("__v2.time.rate()")
     check(s['unlocked'] == 1 and abs(r1 - (300 - 180 / 51)) < 1e-6 and 'ricarica ogni 4:56' in pg.locator('#eRate').inner_text(), f'casella liberata: ricarica da 5:00 a 4:56 (−180 s / 51 tessere = {300 - r1:.2f} s)')
