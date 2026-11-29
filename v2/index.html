@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261129-1945">
+<meta name="app-version" content="20261129-2009">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -52,7 +52,7 @@
     background: #c8102e; border-radius: 999px; padding: 1px 8px; box-shadow: 0 0 0 2px #ffe08a, 0 1px 3px rgba(0,0,0,.3); }
   .ln { flex: none; width: 14px; height: 8px; border-radius: 4px; background: #c9924a; box-shadow: inset 0 1px 2px rgba(0,0,0,.2); }
   .ln.on { background: #4cc23c; }
-  /* le 3 missioni del livello (nella barra in alto e nel pannello del giardino) */
+  /* le 3 missioni della zona del giardino (nella barra in alto e nel pannello del giardino) */
   .tks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 5px; }
   .tk { position: relative; display: flex; align-items: center; gap: 3px; border: 0; border-radius: 11px; background: rgba(255,253,245,.9); padding: 3px 4px 3px 2px; min-height: 44px;
     font: inherit; font-size: 11px; font-weight: 800; line-height: 1.1; color: var(--ink); text-align: left; cursor: pointer; box-shadow: 0 1px 2px rgba(120,70,0,.25); }
@@ -286,10 +286,10 @@
   <section class="panel info" id="info">
     <h2>Dal seme alle stelle · v2</h2>
     <p><b>Come si gioca</b>: tocca la cesta e sul tabellone arriva un seme. Trascina un pezzo <b>sopra</b> uno uguale: si fondono in 1 del gradino dopo (due semi fanno un germoglio, due germogli una piantina, e così via fino all'Albero delle stelle). Lasciato su una casella vuota si sposta; su un pezzo diverso prende il suo posto e quello che c'era va nella casella libera più vicina.</p>
-    <p><b>Livelli e missioni</b>: ogni livello ha il suo tabellone e 3 missioni del giardino, sotto la barra in alto. Per esempio nel livello 1 «Pulire il vialetto» chiede 3 Piantine, «Fiori al cancelletto» 2 Fiori e «L'aiuola dell'ingresso» 1 Pianta fiorita, l'obiettivo del livello (il riquadro rosso nella barra). Sul tabellone i pezzi che servono alle missioni sono riquadrati (in verde quando la missione è pronta). Quando hai sul tabellone tutti i pezzi di una missione compare «Fai!»: toccala e i pezzi vanno al giardino. Fatte le 3 missioni il livello è finito: i pezzi liberi rimasti passano al tabellone del livello dopo (quelli ancora nel cespuglio si perdono). Il tabellone è in parte coperto dal cespuglio: nel cespuglio rado si vedono i pezzi nascosti, e si liberano lasciandoci sopra un pezzo uguale; allora il cespuglio fitto accanto diventa rado. In fondo al cespuglio c'è sempre il pezzo che serve per fare l'obiettivo.</p>
-    <p><b>Il giardino delle stelle</b>: 8 zone, una per livello, con 3 missioni ciascuna. Ogni missione vale 100 punti e 10 monete per gradino dei suoi pezzi; ogni livello finito altre 10 monete per gradino dell'obiettivo; ogni fusione 10 punti per gradino del pezzo nuovo.</p>
-    <p><b>Cariche</b>: si parte con 100 ⚡ e con il tempo si ricaricano fino a 140. A inizio livello 1 ogni 4 minuti; più apri il cespuglio, più la ricarica si accorcia, fino a 1 ogni 2 minuti e mezzo. Le cariche si comprano solo quando ne hai meno di 140 e arrivano intere.</p>
-    <p><b>Poteri</b>: Cesoia dal livello 3, divide un pezzo in 2 del gradino sotto; Calamita dal livello 5, avvicina tutti i pezzi uguali a quello che tocchi. Quando si sblocca un potere ricevi 3 usi; a ogni livello nuovo +1 uso di ogni potere aperto.</p>
+    <p><b>Tabelloni</b>: in alto la barra con l'obiettivo del tabellone (il riquadro rosso): si parte dalla Pianta fiorita, poi il Cespuglietto fiorito… fino all'Albero delle stelle. Il tabellone è in parte coperto dal cespuglio: nel cespuglio rado si vedono i pezzi nascosti, e si liberano lasciandoci sopra un pezzo uguale; allora il cespuglio fitto accanto diventa rado. In fondo al cespuglio c'è sempre il pezzo che serve per fare l'obiettivo. Quando crei l'obiettivo tutti i pezzi volano nella cesta, arriva il tabellone nuovo e i pezzi escono dalla cesta e ci entrano (quelli ancora nel cespuglio si perdono); in premio 10 monete per gradino dell'obiettivo.</p>
+    <p><b>Il giardino delle stelle</b>: 8 zone, una dopo l'altra, con 3 missioni ciascuna, sotto la barra in alto. Per esempio all'ingresso «Pulire il vialetto» chiede 3 Piantine, «Fiori al cancelletto» 2 Fiori e «L'aiuola dell'ingresso» 1 Pianta fiorita. Le fai quando vuoi: i tabelloni vanno avanti da soli. Sul tabellone i pezzi che servono alle missioni sono riquadrati (in verde quando la missione è pronta); quando ci sono tutti compare «Fai!»: toccala e i pezzi vanno al giardino. Ogni missione vale 100 punti e 10 monete per gradino dei suoi pezzi; ogni fusione 10 punti per gradino del pezzo nuovo. Fatte tutte le missioni, il mondo 1 è completato.</p>
+    <p><b>Cariche</b>: si parte con 100 ⚡ e con il tempo si ricaricano fino a 200. A ogni tabellone nuovo 1 ogni 4 minuti; più apri il cespuglio, più la ricarica si accorcia, fino a 1 ogni 2 minuti e mezzo. Le cariche si comprano solo quando ne hai meno di 200 e arrivano intere.</p>
+    <p><b>Poteri</b>: la Cesoia si apre quando crei il Cespuglietto fiorito e divide un pezzo in 2 del gradino sotto; la Calamita si apre quando crei l'Alberello in fiore e avvicina tutti i pezzi uguali a quello che tocchi. Quando si apre un potere ricevi 3 usi; a ogni tabellone nuovo +1 uso di ogni potere aperto.</p>
     <p><b>Compostiera</b> (la casella in basso a destra): trascinaci un oggetto che non ti serve: sparisce e ti rende metà dei semi che è costato in cariche, al massimo 20 (i semi niente).</p>
     <p><a href="icone.html">Tutte le icone del mondo 1</a></p>
     <p><button class="btn red" id="reset">Ricomincia da capo</button></p>
@@ -311,7 +311,7 @@
   <div class="pal" id="pal"></div><div id="devSel">Tocca un pezzo qui sopra, poi una casella.</div>
   <button data-dev="level">Pezzi delle missioni</button><button data-dev="reset">Resetta tutto</button>
 </div>
-<script src="art/mondo1.js?v=20261129-1945"></script>
+<script src="art/mondo1.js?v=20261129-2009"></script>
 <script>
 (function () {
   'use strict';
@@ -328,15 +328,17 @@
   const T_NONE = 0, T_GLASS = 1, T_COVER = 2, T_BIN = 3;
   const BIN = SIZE - 1;                    /* la casella in basso a destra è la compostiera: mai pezzi né cespuglio */
   const isRock = t => t === T_COVER || t === T_GLASS;
-  const COVER = 22;                        /* al massimo il 75% del tabellone sotto il cespuglio (livello 8) */
-  /* Mondo a livelli (29/11 sera, decisione dell'utente: "come Merge Smith… 1 tabellone per livello… ogni tabellone 1 sola catena,
-     primo mondo piante, partendo dal seme"): fusione a 2, un tabellone per livello, livello L = arrivare al gradino 4 + L. */
+  const COVER = 22;                        /* al massimo il 75% del tabellone sotto il cespuglio (ultimo tabellone) */
+  /* Mondo a tabelloni (29/11 sera, decisione dell'utente: "come Merge Smith… ogni tabellone 1 sola catena, primo mondo piante, partendo
+     dal seme"): fusione a 2; tabellone N (S.level, nel gioco non si dice più "livello"): obiettivo il gradino 4 + N. Creato l'obiettivo
+     si passa da soli al tabellone dopo con tutti i pezzi liberi ("i tabelloni e gli oggetti vanno avanti in autonomia, sarà il
+     giocatore a decidere quando completare il giardino"). */
   const LEVELS = ART.levels, NLEV = LEVELS.length, goalOf = L => 4 + L;
   /* Cariche (29/11 sera, l'utente: "1 settimana giocando spesso, 2 con una visita al giorno, valuta anche la riduzione del tempo di
-     spawn e il cambio di numero di spawn"): il mondo intero (tabellone 5×6 con le missioni) sono ~2.020 tocchi, quindi al massimo 140
-     cariche, una ogni 4:00 a inizio livello che scende a 2:30 man mano che si apre il cespuglio (la cesta si riempie in 6–9 ore).
-     Una visita al giorno ~2 settimane, due ~1 settimana. */
-  const MAX_E = 140, START_E = 100, BASE_RATE = 240, MIN_RATE = 150;
+     spawn e il cambio di numero di spawn"). Poi (29/11 tardi) l'utente: "spawn tieni 100, con 200 di massimo": 100 a inizio partita,
+     al massimo 200, una ogni 4:00 a inizio tabellone che scende a 2:30 man mano che si apre il cespuglio (la cesta si riempie in 8–13 ore).
+     Il mondo intero (tabelloni + giardino) sono ~3.200 tocchi: una visita al giorno ~16 giorni, due ~8. */
+  const MAX_E = 200, START_E = 100, BASE_RATE = 240, MIN_RATE = 150;
   const GEN_AT = { r: ROWS + .3, c: (N - 1) / 2 };   /* la cesta sta sotto il tabellone, al centro */
   /* Compostiera: un oggetto buttato non si recupera e rende metà dei semi che è costato (2^(gradino−1) / 2, per difetto: i semi niente),
      al massimo 20. */
@@ -472,16 +474,18 @@
     buildLevel(st, 1, []);
     return st;
   }
-  /* Missioni del livello (29/11 sera, scelte dell'utente 1.b, 2.a, 3.a): 3 per livello, c = 0, 1, 2; fatta = S.garden['L-c'].
-     Nel giardino la missione c del livello L è il posto (L − 1) × 3 + c. */
+  /* Missioni del giardino (29/11 sera): 8 zone in ordine, 3 missioni per zona (c = 0, 1, 2; fatta = S.garden['zona-c']), fatte quando
+     il giocatore vuole, staccate dai tabelloni. Zona di adesso = la prima con missioni da fare (0 = giardino finito).
+     Nel disegno la missione c della zona Z è il posto (Z − 1) × 3 + c. */
   const TASKS = L => LEVELS[L - 1].tasks;
   const tKey = (L, c) => `${L}-${c}`;
   const tDone = (L, c) => !!(S.garden || {})[tKey(L, c)];
   const tPiece = (L, c) => SEED + TASKS(L)[c].g - 1;
   const freeOf = p => { const out = []; for (let i = 0; i < SIZE; i++) if (S.grid[i] === p && S.tile[i] === T_NONE) out.push(i); return out; };
   const tHave = (L, c) => freeOf(tPiece(L, c)).length;
-  const tReady = c => !S.done && !tDone(S.level, c) && tHave(S.level, c) >= TASKS(S.level)[c].n;
   const lvDone = L => [0, 1, 2].every(c => tDone(L, c));
+  const gArea = () => { for (let L = 1; L <= NLEV; L++) if (!lvDone(L)) return L; return 0; };
+  const tReady = c => { const A = gArea(); return !!A && !tDone(A, c) && tHave(A, c) >= TASKS(A)[c].n; };
   const spotOf = (L, c) => (L - 1) * 3 + c, NSPOT = NLEV * 3;
   function load() {
     try {
@@ -792,7 +796,7 @@
       ch.items.map((n, g) => { const k = ch.id + (g + 1); return S.found[k] ? `<div class="it" data-found="${k}"><img src="${ART.url(ch.id, g + 1)}" alt="${n}">${n}<br><small>${g + 1}º</small></div>` : `<div class="it" data-hidden="${k}"><div class="q">?</div><small>${g + 1}º</small></div>`; }).join('') + '</div>').join('');
   }
   /* Barra degli oggetti in alto (29/11 sera, come Merge Smith): la catena dal seme in su, con la linea verde fino al pezzo più grande
-     che hai sul tabellone; l'obiettivo del livello in un riquadro rosso con "Obiettivo!"; dopo, quelli ancora da fare, spenti. */
+     che hai sul tabellone; l'obiettivo del tabellone in un riquadro rosso con "Obiettivo!"; dopo, quelli ancora da fare, spenti. */
   function bestGrade() { let b = 0; for (let i = 0; i < SIZE; i++) { const p = S.grid[i]; if (p !== EMPTY && S.tile[i] === T_NONE && chainOf(p) === CHAIN) b = Math.max(b, gradeOf(p)); } return b; }
   function renderGoal() {
     const G = S.done ? 0 : goalOf(S.level), best = bestGrade();
@@ -802,7 +806,7 @@
       if (g > 1) row += `<i class="ln${g <= best && (!G || g <= G) ? ' on' : ''}"></i>`;
       row += `<span class="li ${cls}" data-g="${g}">${cls === 'tgt' ? '<em>Obiettivo!</em>' : ''}<img src="${urlOf(p)}" alt="${nameOf(p)}"></span>`;
     }
-    $('goal').innerHTML = `<div class="lvh"><b>${S.done ? 'Mondo 1 completato!' : `Livello ${S.level} di ${NLEV} · ${LEVELS[S.level - 1].area}`}</b><span id="sPts">${fmt(S.score || 0)} punti</span></div>` +
+    $('goal').innerHTML = `<div class="lvh"><b>${S.done ? 'Albero delle stelle creato!' : `Obiettivo: ${nameOf(goalPiece(S.level))}`}</b><span id="sPts">${fmt(S.score || 0)} punti</span></div>` +
       `<div class="lvtrack" id="lvtrack"><div class="lvrow">${row}</div></div>` + taskCards();
     scrollBar(); markTasks();
   }
@@ -811,13 +815,13 @@
      la missione è pronta. */
   function markTasks() {
     const mark = new Map();
-    if (!S.done) [0, 1, 2].forEach(c => { if (tDone(S.level, c)) return; const n = TASKS(S.level)[c].n, have = freeOf(tPiece(S.level, c)); have.slice(0, n).forEach(i => mark.set(i, have.length >= n)); });
+    const A = gArea();
+    if (A) [0, 1, 2].forEach(c => { if (tDone(A, c)) return; const n = TASKS(A)[c].n, have = freeOf(tPiece(A, c)); have.slice(0, n).forEach(i => mark.set(i, have.length >= n)); });
     cells.forEach((el, i) => { const m = mark.get(i); el.classList.toggle('tkm', m !== undefined); el.classList.toggle('ok', m === true); });
   }
-  /* le 3 missioni del livello: oggetto e quanti, quanti ne hai sul tabellone, nome; "Fai!" quando ci sono tutti */
+  /* le 3 missioni della zona del giardino di adesso: oggetto e quanti, quanti ne hai sul tabellone, nome; "Fai!" quando ci sono tutti */
   function taskCards() {
-    if (S.done) return '';
-    const L = S.level;
+    const L = gArea(); if (!L) return '';
     return `<div class="tks">` + [0, 1, 2].map(c => {
       const T = TASKS(L)[c], p = tPiece(L, c), d = tDone(L, c), h = Math.min(T.n, tHave(L, c)), r = !d && h >= T.n;
       return `<button class="tk${d ? ' done' : r ? ' ready' : ''}" data-task="${c}" title="${T.n} × ${nameOf(p)}"><span class="ti"><img src="${urlOf(p)}" alt="${nameOf(p)}"><b>${d ? '✓' : `${h}/${T.n}`}</b></span><span class="tt">${T.t}</span>${r ? '<i>Fai!</i>' : ''}</button>`;
@@ -837,9 +841,9 @@
     f.animate([{ opacity: 0, transform: 'translate(-50%,-20%) scale(.8)' }, { opacity: 1, transform: 'translate(-50%,-70%) scale(1.1)', offset: .25 }, { opacity: 0, transform: 'translate(-50%,-170%) scale(1)' }], { duration: 1100 }).onfinish = () => f.remove();
     const el = $('sPts'); if (el) { el.textContent = `${fmt(S.score)} punti`; el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.2)' }, { transform: 'scale(1)' }], { duration: 220 }); }
   }
-  /* Giardino (29/11 sera): un disegno solo con 8 zone, una per livello, e in ogni zona le 3 missioni. Nel disegno: "prima" sotto e
+  /* Giardino (29/11 sera): un disegno solo con 8 zone, ognuna con 3 missioni. Nel disegno: "prima" sotto e
      "dopo" sopra, scoperto con la maschera di ogni missione fatta. Finché il disegno non c'è, un prato con le 24 aiuole e gli oggetti.
-     In fondo il livello di adesso, le sue 3 missioni e il tasto Gioca. */
+     In fondo la zona di adesso, le sue 3 missioni e il tasto Gioca. */
   const pc = (v, t) => (v / t * 100).toFixed(2) + '%';
   const spotMask = (sc, cs) => cs.map(c => sc.masks ? `url(${sc.masks[c]})` : (([x, y, rx, ry]) => `radial-gradient(ellipse ${pc(rx, sc.w)} ${pc(ry, sc.h)} at ${pc(x, sc.w)} ${pc(y, sc.h)}, #000 55%, transparent 100%)`)(sc.spots[c])).join(', ');
   const maskPre = {};                                               /* maschere già chieste: pronte quando serve l'animazione */
@@ -850,9 +854,9 @@
   const PH_AR = 2, PH = [];
   for (let L = 1; L <= NLEV; L++) [20, 50, 80].forEach((x, c) => PH.push([x, 93 - (L - 1) * 11.3 - (c === 1 ? 2.2 : 0), 11 + L * .9]));
   const spotXY = k => GD.scene ? [GD.scene.spots[k][0] / GD.scene.w, GD.scene.spots[k][1] / GD.scene.h] : [PH[k][0] / 100, PH[k][1] / 100];
-  const curSpot = () => S.done ? NSPOT : spotOf(S.level, Math.max(0, [0, 1, 2].findIndex(c => !tDone(S.level, c)))) + 1;   /* 1, 2, … 24 */
+  const curSpot = () => { const A = gArea(); return A ? spotOf(A, Math.max(0, [0, 1, 2].findIndex(c => !tDone(A, c)))) + 1 : NSPOT; };   /* 1, 2, … 24 */
   function gardenHtml(fresh) {                                      /* fresh = posto (1–24) della missione appena fatta */
-    const sc = GD.scene, cur = S.done ? 0 : S.level, done = [];
+    const sc = GD.scene, cur = gArea(), done = [];
     for (let k = 0; k < NSPOT; k++) if (tDone(Math.floor(k / 3) + 1, k % 3) && fresh !== k + 1) done.push(k);
     const todo = cur ? [0, 1, 2].filter(c => !tDone(cur, c)) : [];
     const need = c => { const k = spotOf(cur, c), T = TASKS(cur)[c], p = tPiece(cur, c), [x, y] = sc ? [pc(sc.need[k][0], sc.w), pc(sc.need[k][1], sc.h)] : [PH[k][0] + '%', (PH[k][1] - PH[k][2] / PH_AR / 2) + '%'];
@@ -885,10 +889,11 @@
     const pg = $('garden'), old = pg.querySelector('.gscroll'), keep = old ? old.scrollTop : null, sc = GD.scene;
     let nDone = 0; for (let k = 0; k < NSPOT; k++) if (tDone(Math.floor(k / 3) + 1, k % 3)) nDone++;
     let h = sc ? `<div class="gblur" style="background-image:url(${nDone >= NSPOT ? sc.dopo : sc.prima})"></div>` : '';
-    h += `<div class="ghead"><span>${GD.name}<small>${S.done ? 'Mondo 1 completato' : `${nDone} di ${NSPOT} missioni fatte`}</small></span><span class="tot"><b id="gPts">${fmt(S.score || 0)}</b><small>punti</small></span></div>`;
+    h += `<div class="ghead"><span>${GD.name}<small>${nDone >= NSPOT ? 'Mondo 1 completato' : `${nDone} di ${NSPOT} missioni fatte`}</small></span><span class="tot"><b id="gPts">${fmt(S.score || 0)}</b><small>punti</small></span></div>`;
     h += `<div class="gscroll" id="gscroll"><div class="gcol" id="gcol">${gardenHtml(fresh)}</div></div>`;
-    h += `<div class="gpanel" id="gpanel">` + (S.done ? `<div class="fin">Mondo 1 completato! Il mondo 2 è in arrivo.</div>`
-      : `<div class="gnext">Livello ${S.level} di ${NLEV} · ${LEVELS[S.level - 1].area}</div>` + taskCards()) + `<button class="btn play" data-play>Gioca</button></div>`;
+    const A = gArea();
+    h += `<div class="gpanel" id="gpanel">` + (!A ? `<div class="fin">Mondo 1 completato! Il mondo 2 è in arrivo.</div>`
+      : `<div class="gnext">${LEVELS[A - 1].area}</div>` + taskCards()) + `<button class="btn play" data-play>Gioca</button></div>`;
     pg.innerHTML = h;
     fitGarden();
     const gs = $('gscroll');
@@ -991,21 +996,18 @@
   }
   let curParty = null;
   function nextParty() {
-    const x = partyQ.shift(); curParty = x || null; if (!x) { partyOn = false; $('party').classList.remove('on'); return; }
+    const x = partyQ.shift(); curParty = x || null;
+    if (!x) { partyOn = false; $('party').classList.remove('on'); if (boardPending) { boardPending = false; setTimeout(boardComplete, 60); } return; }
     partyOn = true;
     $('pImg').style.display = x.power ? 'none' : '';
     if (x.power) {
       $('pName').textContent = `Nuovo potere: ${x.power.name}!`; $('pSub').textContent = x.power.desc.charAt(0).toUpperCase() + x.power.desc.slice(1) + '. Lo trovi in alto a destra.';
       $('pGift').innerHTML = `<div class="big3">${powerIcon(x.power, 64)}</div>+3 usi in regalo`; $('party').classList.add('on'); renderPowers(); return;
     }
-    if (x.level) {
-      const p = goalPiece(x.level);
-      $('pImg').src = urlOf(p);
-      $('pName').textContent = x.last ? 'Mondo 1 completato!' : `Livello ${x.level} completato!`;
-      $('pSub').textContent = x.last ? 'Il giardino delle stelle è tornato a splendere. Il mondo 2 è in arrivo.' : `${LEVELS[x.level - 1].area}: tutte e 3 le missioni fatte`;
-      $('pGift').innerHTML = `+${10 * goalOf(x.level)} <img class="gic" src="${UI('moneta')}" alt="🪙">` +
-        (x.carry ? `<small>${x.carry === 1 ? 'Il pezzo rimasto passa' : `I ${x.carry} pezzi rimasti passano`} al tabellone del livello ${x.level + 1}</small>` : '') + `<div class="pts">${fmt(S.score || 0)} punti</div>`;
-      $('party').classList.add('on'); return;
+    if (x.world) {                                                  /* giardino finito: mondo 1 completato */
+      $('pImg').src = urlOf(goalPiece(NLEV)); $('pName').textContent = 'Mondo 1 completato!';
+      $('pSub').textContent = 'Il giardino delle stelle è tornato a splendere. Il mondo 2 è in arrivo.';
+      $('pGift').innerHTML = `<div class="pts">${fmt(S.score || 0)} punti</div>`; $('party').classList.add('on'); return;
     }
     $('pImg').src = urlOf(x.p); $('pName').textContent = nameOf(x.p);
     $('pSub').textContent = `Nuovo! ${CH[chainOf(x.p)].name} · ${gradeOf(x.p)}º di 12`;
@@ -1019,10 +1021,12 @@
     if (f) f(); nextParty();
   });
   /* Missione (dal tabellone o dal giardino, 29/11 sera): i pezzi lasciano il tabellone, si va al giardino e in quel posto del disegno
-     si scopre il "dopo"; premio: 100 punti e 10 monete per gradino dei pezzi. Fatte le 3 missioni, il livello è finito. */
+     si scopre il "dopo"; premio: 100 punti e 10 monete per gradino dei pezzi. Fatte le 3 missioni della zona si passa alla zona dopo;
+     fatte tutte e 24, mondo 1 completato. */
   async function doTask(c) {
-    if (busy || partyOn || S.done) return false;
-    const L = S.level, T = TASKS(L)[c], p = tPiece(L, c);
+    const L = gArea();
+    if (busy || partyOn || !L) return false;
+    const T = TASKS(L)[c], p = tPiece(L, c);
     if (tDone(L, c)) { toast(T.ok); return false; }
     const have = freeOf(p);
     if (have.length < T.n) { toast(`${T.t}: ${T.n > 1 ? `servono ${T.n} × ${nameOf(p)}` : `serve: ${nameOf(p)}`} (${T.g}º di 12), sul tabellone ${have.length === 1 ? 'ce n\'è 1' : `ce ne sono ${have.length}`}`, 2800); return false; }
@@ -1047,22 +1051,71 @@
       sparks(at.x, at.y, 18, at.w * .9); floatPts(100 * T.g, at); addGain('coins', 10 * T.g, at);
       await sleep(1000);
     } else addGain('coins', 10 * T.g, null);
-    toast(T.ok, 2200);
-    busy = false;
-    if (lvDone(L)) levelComplete(L); else { renderGarden(); renderGoal(); }
+    const zone = lvDone(L), all = !gArea();
+    toast(zone && !all ? `${T.ok} ${LEVELS[L - 1].area}: sistemata!` : T.ok, 2400);
+    busy = false; renderGarden(); renderGoal();
+    if (zone && $('garden').classList.contains('on')) focusGarden(curSpot(), true);
+    if (all) { partyQ.push({ world: true }); if (!partyOn) nextParty(); }
     save(); return true;
   }
-  /* Livello finito (le 3 missioni fatte): premio di 10 monete per gradino dell'obiettivo; i pezzi liberi passano al tabellone nuovo
-     del livello dopo (quelli ancora nel cespuglio si perdono); poi le feste dei poteri nuovi. */
-  function levelComplete(L) {
-    const G = goalOf(L), last = L >= NLEV;
+  /* Tabellone finito (29/11 sera, l'utente: "quando crei l'ultimo oggetto, tutti gli oggetti viaggiano verso il cestino, il tabellone
+     shifta a sinistra comparendo quello nuovo da destra e gli oggetti vecchi escono dal cestino entrando nel tabellone nuovo").
+     Premio: 10 monete per gradino dell'obiettivo. I pezzi ancora nel cespuglio si perdono. Dopo l'ultimo tabellone (Albero delle
+     stelle) si resta su quello: il giardino si finisce quando si vuole. Se c'è una festa aperta (il pezzo nuovo) si aspetta che si chiuda. */
+  let boardPending = false;
+  function checkGoal() {
+    if (S.done || busy || boardPending) return false;
+    const G = goalOf(S.level); let at = -1;
+    for (let i = 0; i < SIZE; i++) { const p = S.grid[i]; if (p !== EMPTY && S.tile[i] === T_NONE && chainOf(p) === CHAIN && gradeOf(p) === G) { at = i; break; } }
+    if (at < 0) return false;
+    if (partyOn) boardPending = true; else boardComplete();
+    return true;
+  }
+  function flyToGen(p, a, b, delay) {                                 /* dal tabellone alla cesta, rimpicciolendo */
+    const f = baseImg[p] ? baseImg[p].cloneNode() : new Image(); if (!baseImg[p]) f.src = urlOf(p); f.className = 'flyer'; f.dataset.fx = 'alla-cesta';
+    f.style.width = f.style.height = a.w + 'px'; f.style.left = (a.x - a.w / 2) + 'px'; f.style.top = (a.y - a.w / 2) + 'px'; document.body.appendChild(f);
+    const dx = b.x - a.x, dy = b.y - a.y;
+    f.animate([{ transform: 'translate(0,0) scale(1)' }, { transform: `translate(${dx * .5}px,${dy * .5 - 50}px) scale(.95)`, offset: .5 },
+      { transform: `translate(${dx}px,${dy}px) scale(.35)`, opacity: .7 }], { duration: 420, delay, easing: 'ease-in', fill: 'both' }).onfinish = () => f.remove();
+  }
+  async function boardComplete() {
+    if (S.done || busy) return;
+    const L = S.level, G = goalOf(L), last = L >= NLEV;
     addGain('coins', 10 * G, null);
-    const carry = []; for (let j = 0; j < SIZE; j++) if (S.grid[j] !== EMPTY && S.tile[j] === T_NONE) carry.push(S.grid[j]);
-    if (last) S.done = true; else { S.level = L + 1; buildLevel(S, L + 1, carry); }
-    const gifts = powerGifts(last ? NLEV + 1 : L + 1);
-    save(); renderAll();
-    if ($('garden').classList.contains('on')) { renderGarden(); focusGarden(curSpot(), true); }
-    partyQ.push({ level: L, last, carry: last ? 0 : carry.length }, ...gifts); if (!partyOn) nextParty();
+    if (last) {                                                      /* ultimo tabellone: si resta qui */
+      S.done = true; const gifts = powerGifts(NLEV + 1); save(); renderAll();
+      partyQ.push(...gifts); if (partyQ.length && !partyOn) nextParty(); return;
+    }
+    busy = true;
+    const onGame = $('game').classList.contains('on'), gen = $('genImg');
+    const from = []; for (let i = 0; i < SIZE; i++) if (S.grid[i] !== EMPTY && S.tile[i] === T_NONE) from.push(i);
+    const carry = from.map(i => S.grid[i]);
+    if (onGame) {                                                    /* 1) tutti i pezzi volano nella cesta */
+      await sleep(220);
+      const b = center(gen);
+      cells.forEach(el => el.classList.remove('tkm', 'ok'));          /* i riquadri delle missioni tornano quando i pezzi sono arrivati */
+      from.forEach((i, q) => { const im = cells[i].querySelector('img.pc'); flyToGen(S.grid[i], center(cells[i]), b, q * 45); setTimeout(() => { if (im) im.style.opacity = 0; }, q * 45); });
+      await sleep(430 + from.length * 45);
+      gen.animate([{ transform: 'scale(1.15,.88)' }, { transform: 'none' }], { duration: 220 });
+    }
+    S.level = L + 1; buildLevel(S, L + 1, carry);                    /* tabellone nuovo, con i pezzi liberi davanti alla cesta */
+    const gifts = powerGifts(L + 1);
+    save();
+    if (onGame) {
+      const bw = $('boardWrap'); document.documentElement.style.overflowX = 'hidden';   /* 2) il tabellone esce a sinistra, il nuovo entra da destra */
+      await bw.animate([{ transform: 'none' }, { transform: 'translateX(-130%)' }], { duration: 330, easing: 'ease-in', fill: 'forwards' }).finished;
+      for (let i = 0; i < SIZE; i++) renderCell(i, null, S.grid[i] !== EMPTY && S.tile[i] === T_NONE);
+      crustSig = ''; renderCrust(); renderTop(); renderGoal(); renderPowers(); cells.forEach(el => el.classList.remove('tkm', 'ok'));
+      await bw.animate([{ transform: 'translateX(130%)' }, { transform: 'none' }], { duration: 400, easing: 'ease-out' }).finished;
+      bw.getAnimations().forEach(a => a.cancel()); document.documentElement.style.overflowX = '';
+      const a = center(gen), outs = [];                              /* 3) i pezzi escono dalla cesta e vanno nel tabellone nuovo */
+      for (let i = 0; i < SIZE; i++) if (S.grid[i] !== EMPTY && S.tile[i] === T_NONE) outs.push(i);
+      outs.forEach((i, q) => setTimeout(() => fly(S.grid[i], cells[i].querySelector('img.pc'), a, center(cells[i])), q * 70));
+      await sleep(240 + outs.length * 70);
+      banner(`Obiettivo: ${nameOf(goalPiece(S.level))}`);
+    } else renderAll();
+    busy = false; renderAll();
+    partyQ.push(...gifts); if (partyQ.length && !partyOn) nextParty();
   }
 
   /* ---------- azioni ---------- */
@@ -1146,6 +1199,7 @@
       save();
     }
     save(); renderTop(); renderGoal(); busy = false;
+    checkGoal();
     return s0;
   }
   const compostOf = p => p === EMPTY ? 0 : Math.min(COMPOST_MAX, Math.floor(VAL(gradeOf(p)) / 2));
@@ -1167,7 +1221,7 @@
     toast(`${nameOf(p)} · ${CH[chainOf(p)].name} · ${gradeOf(p)}º di 12`);
   }
 
-  /* ---------- poteri (globali per tutti i mondi): Cesoia dal livello 3, Calamita dal 5. La Trasfigurazione (cambiare catena) è stata
+  /* ---------- poteri (globali per tutti i mondi): Cesoia dal 3º tabellone (dopo il Cespuglietto fiorito), Calamita dal 5º (dopo l'Alberello in fiore). La Trasfigurazione (cambiare catena) è stata
      tolta il 29/11 sera: nel mondo a una catena sola non serve. ---------- */
   const POWERS = [
     { id: 'shears', name: 'Cesoia', icon: '✂️', img: 'cesoie', at: 3, coins: 80, gems: 8, hint: 'Tocca un pezzo: si divide in 2 del gradino sotto', desc: 'divide un pezzo in 2 pezzi del gradino sotto (il secondo compare accanto)' },
@@ -1184,7 +1238,7 @@
   }
   function pickPower(id) {
     const w = POWERS.find(x => x.id === id); if (!w || busy || partyOn) return false;
-    if (!powerOpen(w, S)) { toast(`${w.name}: si sblocca al livello ${w.at}`); return false; }
+    if (!powerOpen(w, S)) { toast(`${w.name}: si apre quando crei ${unlockOf(w)}`); return false; }
     if (pmode === id) { pmode = null; renderPowers(); toast('Annullato'); return false; }
     if (!(S.powers[id] > 0)) { toast(`${w.name} finito: lo trovi nello Shop`); return false; }
     pmode = id; renderPowers(); toast(`${w.name}: ${w.hint.charAt(0).toLowerCase() + w.hint.slice(1)}`, 2600); return true;
@@ -1218,8 +1272,9 @@
     }
     finishPower(id); return true;
   }
-  function finishPower(id) { S.powers[id]--; pmode = null; save(); renderPowers(); renderTop(); renderGoal(); }
-  /* livello nuovo: +1 uso a ogni potere già aperto; poteri che si aprono con il livello nuovo: 3 usi in regalo e festa (dopo il giardino) */
+  function finishPower(id) { S.powers[id]--; pmode = null; save(); renderPowers(); renderTop(); renderGoal(); checkGoal(); }
+  const unlockOf = w => `un ${nameOf(goalPiece(w.at - 1))}`;      /* il potere si apre con il tabellone w.at, cioè creando l'obiettivo di quello prima */
+  /* tabellone nuovo: +1 uso a ogni potere già aperto; poteri che si aprono con il tabellone nuovo: 3 usi in regalo e festa */
   function powerGifts(newLevel) {
     POWERS.forEach(w => { if (w.at < newLevel && powerOpen(w, S)) S.powers[w.id] = (S.powers[w.id] || 0) + 1; });
     return POWERS.filter(w => w.at === newLevel).map(w => { S.powers[w.id] = (S.powers[w.id] || 0) + 3; return { power: w }; });
@@ -1243,7 +1298,7 @@
     tick(); const full = S.energy >= MAX_E;
     h += '<h2>Cariche e oggetti</h2>' + SHOP.map(it => row(it.img ? `<img src="${it.img}" alt="">` : `<img src="${UI(it.ic)}" alt="">`, it.name, it.sub, shopPrice(it), `data-buy-item="${it.id}"`,
       it.gain && full, it.gain && full ? 'Cariche piene' : '')).join('');
-    h += '<h2>Poteri</h2>' + POWERS.map(w => row(powerIcon(w, 44), `${w.name} ×1`, `${w.desc.charAt(0).toUpperCase() + w.desc.slice(1)}. ${powerOpen(w, S) ? `Ne hai ${S.powers[w.id] || 0}` : `Si sblocca al livello ${w.at}`}`, `${w.coins} ${coinImg}`, `data-buy-power="${w.id}"`)).join('');
+    h += '<h2>Poteri</h2>' + POWERS.map(w => row(powerIcon(w, 44), `${w.name} ×1`, `${w.desc.charAt(0).toUpperCase() + w.desc.slice(1)}. ${powerOpen(w, S) ? `Ne hai ${S.powers[w.id] || 0}` : `Si apre quando crei ${unlockOf(w)}`}`, `${w.coins} ${coinImg}`, `data-buy-power="${w.id}"`)).join('');
     h += '<h2>Gemme</h2>' + GEM_PACKS.map(gp => row(`<img src="${UI('gemma')}" alt="">`, `${gp.g} gemme`, 'In arrivo quando il gioco sarà negli store', gp.eur, '', true)).join('');
     $('shop').innerHTML = h;
   }
@@ -1358,7 +1413,7 @@
   $('shop').addEventListener('click', ev => { const a = ev.target.closest('[data-buy-item]'), b = ev.target.closest('[data-buy-power]'); if (a) buyItem(a.dataset.buyItem, a); if (b) buyPower(b.dataset.buyPower, b); });
   $('goal').addEventListener('click', ev => { const k = ev.target.closest('[data-task]'); if (k) { doTask(+k.dataset.task); return; }
     const t = ev.target.closest('[data-g]'); if (!t) return; const g = +t.dataset.g, p = SEED + g - 1;
-    toast(`${nameOf(p)} · ${g}º di 12` + (!S.done && g === goalOf(S.level) ? ' · obiettivo del livello' : ''), 2200); });
+    toast(`${nameOf(p)} · ${g}º di 12` + (!S.done && g === goalOf(S.level) ? ' · obiettivo del tabellone' : ''), 2200); });
 
   /* ---------- schede ---------- */
   document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
@@ -1393,21 +1448,22 @@
       if (a === 'clear') for (let i = 0; i < SIZE; i++) { S.grid[i] = EMPTY; S.tile[i] = i === BIN ? T_BIN : T_NONE; }
       if (a === 'erase') { brush = 'erase'; $('devSel').textContent = 'Gomma: tocca una casella'; }
       if (a === 'reset') { wipe(); return; }
-      if (a === 'level') { if (S.done || busy) return;                /* i pezzi che mancano alle missioni del livello */
-        for (let c = 0; c < 3; c++) if (!tDone(S.level, c)) for (let k = tHave(S.level, c); k < TASKS(S.level)[c].n; k++) { const i = nearestFree(); if (i < 0) { toast('Tabellone pieno'); break; } S.grid[i] = tPiece(S.level, c); discover(S.grid[i], true); renderCell(i, 'pop'); }
+      if (a === 'level') { const A = gArea(); if (!A || busy) return;      /* i pezzi che mancano alle missioni della zona */
+        for (let c = 0; c < 3; c++) if (!tDone(A, c)) for (let k = tHave(A, c); k < TASKS(A)[c].n; k++) { const i = nearestFree(); if (i < 0) { toast('Tabellone pieno'); break; } S.grid[i] = tPiece(A, c); discover(S.grid[i], true); renderCell(i, 'pop'); }
         save(); renderGoal(); return; }
       save(); renderAll();
     });
     boardEl.addEventListener('click', ev => {
       if (brush === null) return; const i = cellAt(ev.clientX, ev.clientY); if (i < 0) return;
       if (brush === 'erase') { S.grid[i] = EMPTY; if (i !== BIN) S.tile[i] = T_NONE; } else if (i === BIN) return; else { S.grid[i] = brush; discover(brush, true); }
-      save(); renderCell(i, 'pop'); renderGoal();
+      save(); renderCell(i, 'pop'); renderGoal(); checkGoal();
     });
   }
 
   /* ---------- avvio ---------- */
   const raw0 = (() => { try { return localStorage.getItem(KEY); } catch (e) { return null; } })();
   S = load() || newGame(); if (JSON.stringify(S) !== raw0) save(); renderAll();   /* salva solo se è cambiato qualcosa: niente rimbalzi tra due schede */
+  checkGoal();
   showTab('garden');                                               /* il giardino è la schermata di partenza, con il tasto Gioca */
   setInterval(() => { renderTop(); }, 1000);
   document.addEventListener('visibilitychange', () => { if (stale) { refresh(); return; } if (document.hidden) save(); else renderTop(); });
@@ -1417,8 +1473,8 @@
   if (params.has('debug')) window.__v2 = {
     S: () => S, busy: () => busy, party: () => partyOn,
     logic: { mergeOnto, whyNot, bfs, nb, plan, codeOf, keyOf },
-    level: { build: (L, carry) => { const st = {}; buildLevel(st, L, carry || []); return st; }, recipes: LEVELS, order: ORDER, goal: () => S.done ? null : keyOf(goalPiece(S.level)) },
-    task: { do: c => doTask(c), ready: c => tReady(c), done: (L, c) => tDone(L, c), have: (L, c) => tHave(L, c), list: L => TASKS(L) },
+    level: { build: (L, carry) => { const st = {}; buildLevel(st, L, carry || []); return st; }, recipes: LEVELS, order: ORDER, goal: () => S.done ? null : keyOf(goalPiece(S.level)), check: checkGoal, pending: () => boardPending },
+    task: { do: c => doTask(c), ready: c => tReady(c), done: (L, c) => tDone(L, c), have: (L, c) => tHave(L, c), list: L => TASKS(L), area: () => gArea() },
     tab: showTab,
     cellAt: (x, y) => cellAt(x, y, 6),
     power: { pick: pickPower, use: usePower, mode: () => pmode, list: POWERS.map(w => w.id) },
