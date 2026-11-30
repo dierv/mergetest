@@ -22,7 +22,7 @@
   root.ART[3] = Object.assign({}, W1, {
     world: 3, short: 'Villaggio', badge: null, badgeEm: '🧱', worldChain: 'B', levels,
     garden: { name: 'Il villaggio di mattoni', scene: null },
-    crust: W1.rock, background: null,
+    crust: Object.assign({}, W1.rock, { words: { nel: 'nel muro', dal: 'dal muro', rado: 'nel muro crepato', fitto: 'il muro intero', nonRompe: 'non si rompe', trasp: 'quello crepato' } }), background: null,
     minigame: { kind: 'mattoni', title: 'Acchiappa i mattoni' }
   });
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,5 +1,11 @@
-"""Immagini del minigioco "Taglia la frutta" (disegni dell'utente con ChatGPT, 29/11 notte).
-Uso (dalla cartella del repo): python v2/tools/minigioco.py
+"""Immagini dei minigiochi (disegni dell'utente con ChatGPT).
+Mondo 2, "Scoppia le bolle" (30/11): python v2/tools/minigioco.py 2
+  mondo2/griglie/minigioco_elementi.png (3×3: bolle azzurra, verde acqua, rosa, gialla, viola, arancione, medusa, riccio, secchio)
+  mondo2/griglie/minigioco_scoppi.png   (3×2: le stesse bolle che scoppiano)
+  mondo2/griglie/minigioco_sfondo.png e sfondo_gioco.png (1024×1536)
+→ art/mondo2/minigioco/bolla1–6.webp, medusa, riccio, secchio, scoppio1–6.webp (256×256, centrati) e sfondo.webp, art/mondo2/sfondo_gioco.webp.
+  Qui il ritaglio tiene tutta la trasparenza dentro il riquadro (il vetro delle bolle è quasi trasparente: non si toglie niente).
+Mondo 1, "Taglia la frutta" (29/11 notte). Uso (dalla cartella del repo): python v2/tools/minigioco.py
   griglie/minigioco_interi.png (3×3: pesca, mela, pera, arancia, limone, ciliegie, kiwi, fragola, vespa)
   griglie/minigioco_meta.png   (3×3: le stesse metà tagliate, poi il cesto)
   griglie/minigioco_sfondo.png (1024×1536)
@@ -33,7 +39,45 @@ def cut(path, cols=3, rows=3):
     return out
 
 
+def box(path, cols, rows):
+    """Ogni cella: le parti che si vedono (alfa > 40) col centro nella cella, nel loro riquadro con la trasparenza originale intatta
+    (tolte solo le parti delle celle vicine che sconfinano), in 256×256 al 92%."""
+    im = Image.open(path).convert('RGBA'); A = np.asarray(im); H, W = A.shape[:2]
+    mask = A[..., 3] > 40; lab, n = ndi.label(mask); idx = np.arange(1, n + 1)
+    area = ndi.sum(mask, lab, idx); cen = ndi.center_of_mass(mask, lab, idx); cw, ch = W / cols, H / rows; cells = {}
+    for i in range(n):
+        if area[i] < 15: continue
+        cy, cx = cen[i]; cells.setdefault((min(rows - 1, int(cy // ch)), min(cols - 1, int(cx // cw))), []).append(i + 1)
+    out = []
+    for r in range(rows):
+        for c in range(cols):
+            sel = np.isin(lab, cells[(r, c)]); ys, xs = np.where(sel)
+            y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+            piece = A[y0:y1, x0:x1].copy(); other = (lab[y0:y1, x0:x1] > 0) & ~sel[y0:y1, x0:x1]
+            piece[..., 3] = np.where(other, 0, piece[..., 3])
+            p = Image.fromarray(piece); k = S * .92 / max(p.size)
+            p = p.resize((max(1, round(p.width * k)), max(1, round(p.height * k))), Image.LANCZOS)
+            can = Image.new('RGBA', (S, S), (0, 0, 0, 0)); can.alpha_composite(p, ((S - p.width) // 2, (S - p.height) // 2)); out.append(can)
+    return out
+
+
+def mondo2():
+    A2 = os.path.join(HERE, '..', 'art', 'mondo2'); G2 = os.path.join(A2, 'griglie'); O2 = os.path.join(A2, 'minigioco')
+    os.makedirs(O2, exist_ok=True)
+    el = box(os.path.join(G2, 'minigioco_elementi.png'), 3, 3); sc = box(os.path.join(G2, 'minigioco_scoppi.png'), 3, 2)
+    for k in range(6):
+        el[k].save(os.path.join(O2, f'bolla{k + 1}.webp'), quality=90); sc[k].save(os.path.join(O2, f'scoppio{k + 1}.webp'), quality=90)
+    for k, n in ((6, 'medusa'), (7, 'riccio'), (8, 'secchio')):
+        el[k].save(os.path.join(O2, n + '.webp'), quality=90)
+    Image.open(os.path.join(G2, 'minigioco_sfondo.png')).convert('RGB').save(os.path.join(O2, 'sfondo.webp'), quality=86)
+    Image.open(os.path.join(G2, 'sfondo_gioco.png')).convert('RGB').save(os.path.join(A2, 'sfondo_gioco.webp'), quality=86)
+    print('fatto:', sorted(os.listdir(O2)))
+
+
 def main():
+    import sys
+    if '2' in sys.argv[1:]:
+        return mondo2()
     os.makedirs(OUT, exist_ok=True)
     interi = cut(os.path.join(G, 'minigioco_interi.png')); meta = cut(os.path.join(G, 'minigioco_meta.png'))
     for k in range(8):

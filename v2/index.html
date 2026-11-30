@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261130-1315">
+<meta name="app-version" content="20261130-1404">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -491,10 +491,10 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="suoni.js?v=20261130-1315"></script>
-<script src="art/mondo1.js?v=20261130-1315"></script>
-<script src="art/mondo2.js?v=20261130-1315"></script>
-<script src="art/mondo3.js?v=20261130-1315"></script>
+<script src="suoni.js?v=20261130-1404"></script>
+<script src="art/mondo1.js?v=20261130-1404"></script>
+<script src="art/mondo2.js?v=20261130-1404"></script>
+<script src="art/mondo3.js?v=20261130-1404"></script>
 <script>
 (function () {
   'use strict';
@@ -502,6 +502,9 @@
      ART[mondo]. Cambiando mondo (goWorld) si salva e si ricarica la pagina. */
   const WORLD_NOW = (() => { try { const s = JSON.parse(localStorage.getItem('semeV2.save')); return s && window.ART[s.world] ? s.world : 1; } catch (e) { return 1; } })();
   const ART = window.ART[WORLD_NOW];
+  /* parole dell'ostacolo del mondo (30/11): «nel cespuglio rado» nel Giardino, «nelle bolle rade» nel Borgo… (ART.crust.words) */
+  const OB = Object.assign({ nel: 'nel cespuglio', dal: 'dal cespuglio', rado: 'nel cespuglio rado', fitto: 'il cespuglio fitto', nonRompe: 'non si rompe', trasp: 'quello trasparente' }, (ART.crust && ART.crust.words) || {});
+  const cap1 = t => t.charAt(0).toUpperCase() + t.slice(1);
   const VER = document.querySelector('meta[name="app-version"]').content;
   const UI = n => `art/ui/${n}.webp?v=${VER}`;           /* icone dell'interfaccia (disegnate dall'utente con ChatGPT) */
   document.querySelectorAll('img[data-ui]').forEach(im => { im.src = UI(im.dataset.ui); });
@@ -616,7 +619,7 @@
     if (state.tile[ti] === T_COVER) return 'Sulle tessere coperte non si appoggia';
     if (q === p && gradeOf(p) >= 12) return 'È già l\'ultimo gradino: non si fonde';
     if (state.tile[ti] === T_CHEST) return 'Un forziere: toccalo per aprirlo';
-    if (state.tile[ti] === T_GLASS) return 'Nel cespuglio: lasciaci sopra un pezzo uguale per liberarlo';
+    if (state.tile[ti] === T_GLASS) return `${cap1(OB.nel)}: lasciaci sopra un pezzo uguale per liberarlo`;
     return '';
   }
 
@@ -793,7 +796,7 @@
     x.drawImage(im, 0, 0); x.globalCompositeOperation = 'destination-in';
     const g = x.createLinearGradient(0, 0, 0, cv.height); g.addColorStop(0, '#000'); g.addColorStop(.55, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)');
     x.fillStyle = g; x.fillRect(0, 0, cv.width, cv.height);
-    if (shadow) { x.globalCompositeOperation = 'source-in'; x.fillStyle = 'rgba(0,30,0,.35)'; x.fillRect(0, 0, cv.width, cv.height); }
+    if (shadow) { x.globalCompositeOperation = 'source-in'; x.fillStyle = C.clumpShade || 'rgba(0,30,0,.35)'; x.fillRect(0, 0, cv.width, cv.height); }
     return (clumpCache[key] = cv);
   }
   function scheduleCrust() { if (!crustT) crustT = requestAnimationFrame(() => { crustT = 0; try { renderCrust(); } catch (e) { crustSig = ''; } }); }
@@ -1552,7 +1555,7 @@
     if (t === T_BIN) return toast(`Compostiera: se resti senza posto, trascina qui un oggetto che non ti serve. Sparisce e ti rende metà delle cariche che è costato (al massimo ${COMPOST_MAX}; gli oggetti base niente)`, 3200);
     if (t === T_COVER) return toast('Cespuglio fitto: libera la casella accanto e diventa rado');
     if (t === T_CHEST || (t === T_GLASS && S.chest && S.chest[i])) return openChest(i);
-    if (t === T_GLASS) return toast(`${nameOf(p)} nel cespuglio: lasciaci sopra un altro ${nameOf(p)} per liberarlo`);
+    if (t === T_GLASS) return toast(`${nameOf(p)} ${OB.nel}: lasciaci sopra un altro ${nameOf(p)} per liberarlo`);
     if (p === EMPTY) return;
     toast(`${nameOf(p)} · ${CH[chainOf(p)].name} · ${gradeOf(p)}º di 12`);
   }
@@ -1595,7 +1598,7 @@
      non può essere rotto. la calamita invece oltre che avvicinare fa il merge di tutti quelli uguali, raggruppandoli"). La Pala è il
      Rastrello di prima, si apre col 2º tabellone; icona dell'utente (art/ui/pala.webp, 30/11). Tutti a 150 monete nello shop (30/11). */
   const POWERS = [
-    { id: 'shovel', name: 'Pala', icon: '🪏', img: 'pala', at: 2, coins: 150, gems: 5, hint: 'Tocca un pezzo nel cespuglio rado: lo liberi (il cespuglio fitto no)', desc: 'libera subito un pezzo nel cespuglio rado, quello trasparente; il cespuglio fitto non si rompe' },
+    { id: 'shovel', name: 'Pala', icon: '🪏', img: 'pala', at: 2, coins: 150, gems: 5, hint: `Tocca un pezzo ${OB.rado}: lo liberi (${OB.fitto} no)`, desc: `libera subito un pezzo ${OB.rado}, ${OB.trasp}; ${OB.fitto} ${OB.nonRompe}` },
     { id: 'shears', name: 'Cesoia', icon: '✂️', img: 'cesoie', at: 3, coins: 150, gems: 8, hint: 'Tocca un pezzo: si divide in 2 del gradino sotto', desc: 'divide un pezzo in 2 pezzi del gradino sotto (il secondo compare accanto)' },
     { id: 'magnet', name: 'Calamita', icon: '🧲', img: 'calamita', at: 5, coins: 150, gems: 12, hint: 'Tocca un pezzo: tutti gli uguali gli volano vicino e si fondono', desc: 'tutti i pezzi uguali a quello che tocchi gli volano vicino e si fondono a due a due' }
   ];
@@ -1635,11 +1638,11 @@
   function usePower(id, i) {
     const p = S.grid[i];
     if (id === 'shovel') {                                           /* Pala: libera un pezzo nel cespuglio rado; il fitto no */
-      if (S.tile[i] === T_COVER) { toast('Il cespuglio fitto non si rompe: con la Pala liberi solo i pezzi nel cespuglio rado'); return false; }
+      if (S.tile[i] === T_COVER) { toast(`${cap1(OB.fitto)} ${OB.nonRompe}: con la Pala liberi solo i pezzi ${OB.rado}`); return false; }
       /* 30/11, l'utente: "sul cespuglio la pala non funziona, ma nemmeno sullo scrigno o gli altri oggetti. la pala funziona solo sulla
          casella diradata con sotto un oggetto" */
-      if (S.tile[i] === T_CHEST) { toast('Il forziere è già fuori dal cespuglio: toccalo per aprirlo'); return false; }
-      if (S.tile[i] !== T_GLASS || S.grid[i] === EMPTY) { toast('La Pala funziona solo nel cespuglio rado, dove sotto c\'è un oggetto'); return false; }
+      if (S.tile[i] === T_CHEST) { toast(`Il forziere è già fuori ${OB.dal}: toccalo per aprirlo`); return false; }
+      if (S.tile[i] !== T_GLASS || S.grid[i] === EMPTY) { toast(`La Pala funziona solo ${OB.rado}, dove sotto c'è un oggetto`); return false; }
       tick(); const old = rateOf(S); S.tile[i] = T_NONE; S.unlocked++; daily('bush');
       crustBreak(i, T_GLASS); renderCell(i, 'pop');
       settleFx();
@@ -2294,7 +2297,7 @@
     hit.sort((a, b) => a[0] - b[0]).forEach(([u, o]) => mgCut(o, ang, t0 + u * (te - t0))); }
   function mgDraw(c, o, r) {                                            /* disegno dell'utente, o la forma/emoji di riserva se non c'è ancora */
     const im = o.shears ? MGS : o.wasp ? MGI.wasp : MGI.whole[o.f];
-    if (o.wasp && o.vx > 0) c.scale(-1, 1);                            /* la vespa guarda dove va (il disegno guarda a sinistra) */
+    if (o.wasp && o.vx * (MGA.bad1Dir || -1) < 0) c.scale(-1, 1);     /* guarda dove va (vespa: il disegno guarda a sinistra; medusa a destra, bad1Dir 1) */
     if (mgOk(im)) { const z = r * 2.3; c.drawImage(im, -z / 2, -z / 2, z, z); return; }
     if (!o.wasp && !o.shears && MGK === 'bolle') return mgBubble(c, r, FRUITS[o.f][1]);
     if (MGK === 'mattoni' && (!o.shears)) return mgBrick(c, r, o.wasp ? '#ff3b1f' : FRUITS[o.f][1], o.wasp);

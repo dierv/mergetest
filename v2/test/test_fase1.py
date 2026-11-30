@@ -1018,6 +1018,25 @@ with sync_playwright() as pw:
     pw.evaluate("__v2.mg.end()"); pw.wait_for_timeout(1800); card2 = pw.locator('#mgCard').inner_text(); pw.locator('[data-mg="take"]').click()
     check(title2 == 'Scoppia le bolle' and b1['n'] == 3 and b1['cut'] == 2 and b2['n'] == 0 and b2['hits'] == 1 and rise and rise[0]['rise'] and rise[0]['y'] < 700 and 'bolle' in card2,
           f'Borgo: «Scoppia le bolle», 2 bolle insieme = 3 ⚡, la medusa toglie 5, le bolle salgono ({b1}, {b2})')
+    # disegni del Borgo (30/11): bolle al posto del cespuglio, borgo prima/dopo con 24 maschere, sfondo, minigioco; parole delle bolle
+    A2 = pw.evaluate("""(async () => { const A = window.ART[2], sc = A.garden.scene, mg = A.minigame, C = A.crust, K8 = [1, 2, 3, 4, 5, 6, 7, 8];
+      const urls = [C.slab, ...K8.map(C.crack), ...[...K8, 9, 10, 11, 12].map(C.frag), ...K8.map(C.clump), sc.prima, sc.dopo, ...sc.masks, A.background.url,
+        mg.bg, mg.bad1, mg.bad2, mg.prize, ...mg.items.flatMap(i => [i.whole, i.pop])];
+      const ok = await Promise.all(urls.map(u => fetch(u).then(r => r.ok, () => false)));
+      return { n: urls.length, bad: urls.filter((u, i) => !ok[i]), all: [sc.hits, sc.spots, sc.need, sc.boxes].map(x => x.length), z1: sc.hits.slice(0, 3).flat().length, mondo2: urls.every(u => u.includes('/mondo2/')) }; })()""")
+    pw.evaluate("__v2.tab('game')"); pw.wait_for_timeout(600)
+    bg2 = pw.evaluate("[getComputedStyle(document.getElementById('bgGame')).backgroundImage, document.getElementById('bgGame').classList.contains('on')]")
+    s2b = pw.evaluate("__v2.S()"); gi = next((i for i in range(len(s2b['tile'])) if s2b['tile'][i] == 1 and s2b['grid'][i] >= 0), None)
+    tg = ''
+    if gi is not None:
+        pw.mouse.click(*cell_xy(pw, gi)); pw.wait_for_timeout(250); tg = pw.locator('#toast').inner_text()
+    pw.screenshot(path=f'{SHOTS}/mondo2_tabellone.png')
+    pw.evaluate("__v2.tab('garden')"); pw.wait_for_timeout(900)
+    home2 = pw.evaluate("[[...document.querySelectorAll('#garden .scene img.sc')].map(i => i.src.split('/').pop().split('?')[0]), document.querySelectorAll('#garden .hit').length, document.querySelectorAll('#garden .need').length]")
+    pw.screenshot(path=f'{SHOTS}/mondo2_home.png')
+    check(A2['n'] == 72 and not A2['bad'] and A2['all'] == [24, 24, 24, 24] and A2['mondo2'] and 'mondo2/sfondo_gioco' in bg2[0] and bg2[1]
+          and home2 == [['borgo_prima.webp'], A2['z1'], 3] and 'nelle bolle' in tg and 'cespuglio' not in tg,
+          f'Borgo con i disegni dell\'utente: {A2["n"]} immagini (bolle, borgo con 24 maschere, sfondo, minigioco) tutte presenti, Home col borgo «prima», sul tabellone si parla di bolle ({A2["bad"]}, {home2}, {tg!r})')
     # mondo 3: «Acchiappa i mattoni» con la carriola
     pw.evaluate("__v2.set(S => { S.maxWorld = 3; })"); pw.evaluate("__v2.world.go(3, true)"); pw.wait_for_timeout(2500); pw.wait_for_load_state('networkidle'); pw.wait_for_function("!!window.__v2 && __v2.party()", timeout=8000)
     pw.locator('#party').click(); s3 = pw.evaluate("__v2.S()")

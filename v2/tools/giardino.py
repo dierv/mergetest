@@ -1,15 +1,23 @@
 #!/usr/bin/env python3
-"""Maschere delle 24 missioni del Giardino delle stelle (29/11 sera: un disegno solo, 8 zone, 3 missioni per zona).
+"""Maschere delle 24 missioni della Home di ogni mondo (29/11 sera: un disegno solo, 8 zone, 3 missioni per zona).
+
+Mondo 1, Giardino delle stelle (metodo "confronto"):
 
 Il "dopo" (fatto dall'utente con ChatGPT modificando il "prima") si scopre solo dove cambia la cosa di quella missione.
 Le parti che cambiano si trovano confrontando prima e dopo; ogni parte va alla missione di cui contiene un punto (SEMI qui sotto,
 in pixel del disegno 1024×1536). Una parte con dentro punti di missioni diverse (alberi che si toccano) si divide: ogni pixel va
 al punto più vicino. Una parte senza punti (foglie sparse) va alla missione del punto più vicino al suo centro.
 
+Mondo 2, Borgo delle fontane (metodo "oggetti", 30/11): il "dopo" cambia quasi dappertutto (da secco a verde), quindi il confronto
+non basta. Per ogni missione ci sono i suoi oggetti (OGGETTI2: ellissi x, y, rx, ry in pixel del disegno, grandi abbastanza da coprire
+l'oggetto sia nel prima sia nel dopo); ogni punto del disegno va alla missione dell'oggetto più vicino, così ogni missione scopre i suoi
+oggetti e il pezzo di borgo intorno, e finita la zona tutta la zona è nuova. hits = gli oggetti (dove si tocca).
+
 Uso, dalla cartella del repo:
-    /home/claude/bvenv/bin/python v2/tools/giardino.py [--anteprima]
-Legge v2/art/mondo1/griglie/stelle_prima.png e stelle_dopo.png, scrive v2/art/mondo1/giardino/stelle_prima.webp,
+    /home/claude/bvenv/bin/python v2/tools/giardino.py [2] [--anteprima]
+Mondo 1 (senza numero): legge v2/art/mondo1/griglie/stelle_prima.png e stelle_dopo.png, scrive v2/art/mondo1/giardino/stelle_prima.webp,
 stelle_dopo.webp e m01.png … m24.png (bianco con trasparenza, 512×768), e stampa spots, need, boxes e hits da mettere in art/mondo1.js.
+Mondo 2: legge v2/art/mondo2/griglie/borgo_prima.png e borgo_dopo.png, scrive in v2/art/mondo2/borgo/ e stampa i dati per art/mondo2.js.
 Con --anteprima scrive anche /tmp/giardino_anteprima.png (le 24 maschere colorate e numerate).
 """
 import os, sys, json
@@ -61,7 +69,82 @@ SEMI = {
 }
 
 
+# Mondo 2: oggetti di ogni missione, dal basso (la porta) in alto (la piazza delle stelle), nei nomi di art/mondo2.js
+OGGETTI2 = {   # sul "dopo" V2 dell'utente (30/11 sera, meno fiori, fatto modificando il "prima": gli oggetti stanno negli stessi posti)
+    # 1 La porta del borgo
+    0: [(212, 1235, 108, 95), (255, 1345, 55, 20), (725, 1328, 55, 24)],                # Lavare il selciato: la fontanella e il selciato
+    1: [(825, 1260, 62, 70)],                                                             # Annaffiare i vasi: il vaso grande col secchio
+    2: [(548, 1255, 115, 48)],                                                            # Riempire l'abbeveratoio (coi pesci)
+    # 2 Il lavatoio
+    3: [(758, 1003, 75, 32)],                                                             # Sciacquare i panni
+    4: [(742, 1060, 118, 40), (512, 1040, 73, 40), (610, 1137, 190, 36)],                 # Riempire le vasche: lavatoio, vaschetta, vasca lunga
+    5: [(378, 1055, 95, 45)],                                                             # L'orto del lavatoio
+    # 3 La piazzetta
+    6: [(215, 860, 65, 75), (470, 960, 60, 24)],                                          # Pulire la piazza: la fontanella e il selciato
+    7: [(550, 868, 47, 43)],                                                              # Le aiuole della piazza: il vaso col secchio
+    8: [(402, 875, 82, 48)],                                                              # La fontanella della piazza
+    # 4 Il cortile
+    9: [(540, 693, 50, 22), (785, 660, 45, 25), (902, 658, 52, 30)],                      # I vasi sui balconi
+    10: [(605, 752, 32, 38), (835, 782, 32, 35)],                                         # i 2 vasi del cortile
+    11: [(700, 708, 42, 45)],                                                             # la fontanella sul muro
+    # 5 Il mulino
+    12: [(190, 630, 55, 32), (110, 700, 60, 55)],                                         # Il canale del mulino
+    13: [(451, 572, 62, 30), (562, 548, 53, 30)],                                         # Le vasche dei pesci
+    14: [(285, 535, 75, 62)],                                                             # la ruota del mulino
+    # 6 Il chiostro
+    15: [(470, 360, 30, 60), (915, 365, 28, 60)],                                         # il verde sulle colonne
+    16: [(560, 397, 32, 42), (840, 398, 32, 43)],                                         # i 2 vasi del chiostro
+    17: [(700, 410, 90, 42)],                                                             # La vasca degli uccellini (con le ninfee)
+    # 7 Il belvedere
+    18: [(338, 252, 82, 32)],                                                             # la vasca lunga
+    19: [(465, 235, 33, 35)],                                                             # il vaso fiorito
+    20: [(172, 200, 48, 60)],                                                             # la fontanella del belvedere
+    # 8 La piazza delle stelle
+    21: [(715, 225, 60, 20), (850, 200, 45, 22)],                                         # il verde lungo la terrazza
+    22: [(472, 122, 38, 35), (827, 122, 38, 35)],                                         # Le fontane gemelle
+    23: [(635, 85, 80, 75)],                                                              # La Fontana delle stelle
+}
+
+
+def oggetti(sp, sd, out, nome, ogg):
+    """Metodo "oggetti" (mondo 2): ogni punto alla missione dell'oggetto più vicino, a metà risoluzione."""
+    prima = Image.open(os.path.join(sp)).convert('RGB'); dopo = Image.open(os.path.join(sd)).convert('RGB')
+    FW, FH = prima.size; s = W / FW
+    yy, xx = np.mgrid[0:H, 0:W]
+    dist = np.zeros((24, H, W))
+    for k in range(24):
+        inside = np.zeros((H, W), bool)
+        for x, y, rx, ry in ogg[k]:
+            inside |= ((xx - x * s) / (rx * s)) ** 2 + ((yy - y * s) / (ry * s)) ** 2 <= 1
+        dist[k] = nd.distance_transform_edt(~inside)
+    owner = dist.argmin(0)
+    os.makedirs(out, exist_ok=True)
+    prima.save(os.path.join(out, nome + '_prima.webp'), quality=84, method=6)
+    dopo.save(os.path.join(out, nome + '_dopo.webp'), quality=84, method=6)
+    spots, need, boxes, hits = [], [], [], []
+    for k in range(24):
+        mk = owner == k
+        alpha = np.clip(nd.gaussian_filter(mk.astype(float), 6) * 2, 0, 1)      # bordo morbido: con la vicina fatta, somma piena
+        rgba = Image.new('RGBA', (W, H), (255, 255, 255, 0)); rgba.putalpha(Image.fromarray((alpha * 255).astype(np.uint8)))
+        rgba.save(os.path.join(out, f'm{k + 1:02d}.png'), optimize=True)
+        ys, xs = np.nonzero(alpha > .05)
+        boxes.append([int(xs.min() / s), int(ys.min() / s), int(xs.max() / s), int(ys.max() / s)])
+        o = ogg[k]
+        x0 = min(x - rx for x, y, rx, ry in o); x1 = max(x + rx for x, y, rx, ry in o)
+        y0 = min(y - ry for x, y, rx, ry in o); y1 = max(y + ry for x, y, rx, ry in o)
+        spots.append([(x0 + x1) // 2, (y0 + y1) // 2, (x1 - x0) // 2, (y1 - y0) // 2])
+        hits.append(sorted([list(h) for h in o], key=lambda h: (h[1], h[0])))
+        x, y, rx, ry = o[0]; need.append([x, int(y - ry * .4)])
+    return dopo, owner, spots, need, boxes, hits
+
+
 def main():
+    if '2' in sys.argv[1:]:
+        g = os.path.join(REPO, 'v2', 'art', 'mondo2', 'griglie')
+        dopo, owner, spots, need, boxes, hits = oggetti(os.path.join(g, 'borgo_prima.png'), os.path.join(g, 'borgo_dopo.png'),
+                                                        os.path.join(REPO, 'v2', 'art', 'mondo2', 'borgo'), 'borgo', OGGETTI2)
+        stampa(dopo, owner, spots, need, boxes, hits)
+        return
     prima = Image.open(os.path.join(SRC, 'stelle_prima.png')).convert('RGB')
     dopo = Image.open(os.path.join(SRC, 'stelle_dopo.png')).convert('RGB')
     a, b = np.asarray(prima).astype(float), np.asarray(dopo).astype(float)
@@ -122,6 +205,10 @@ def main():
         need.append([int(bx), int(by - bry * .4)])
     if miss:
         print('ATTENZIONE: missioni senza parti che cambiano:', [k + 1 for k in miss])
+    stampa(dopo, owner, spots, need, boxes, hits)
+
+
+def stampa(dopo, owner, spots, need, boxes, hits):
     print('spots:', json.dumps(spots).replace(' ', ''))
     print('need:', json.dumps(need).replace(' ', ''))
     print('boxes:', json.dumps(boxes).replace(' ', ''))
@@ -129,6 +216,8 @@ def main():
     if '--anteprima' in sys.argv:
         rng = np.random.RandomState(3); col = (rng.rand(24, 3) * 200 + 55).astype(np.uint8)
         ov = np.asarray(dopo).copy()
+        if owner.shape != ov.shape[:2]:
+            owner = np.asarray(Image.fromarray(owner.astype(np.uint8)).resize((ov.shape[1], ov.shape[0]), Image.NEAREST)).astype(int)
         for k in range(24):
             sel = owner == k; ov[sel] = (ov[sel] * .35 + col[k] * .65).astype(np.uint8)
         im = Image.fromarray(ov); dr = ImageDraw.Draw(im)
