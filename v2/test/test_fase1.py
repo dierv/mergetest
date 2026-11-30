@@ -801,8 +801,8 @@ with sync_playwright() as pw:
     pg.locator('#quest [data-qb]').click(); pg.wait_for_timeout(400); s2 = S(pg)
     dot2 = pg.evaluate("document.querySelector('.tabs [data-tab=\"quest\"]').classList.contains('dot')")
     check(dot and s1['coins'] == s0['coins'] + 60 + 50 and s1['energy'] == s0['energy'] + 15 and bonus_btn and s2['coins'] == s1['coins'] + 100 and s2['energy'] == s1['energy'] + 30
-          and s2['gems'] == (s1.get('gems') or 0) + 2 and pg.locator('#quest img[src*="forziere_aperto"]').count() == 1 and not dot2,
-          f'compiti fatti: pallino rosso sulla scheda, "Prendi" dà i premi (60 e 50 monete, 15 cariche), poi il forziere del giorno: 100 monete, 30 cariche e 2 gemme')
+          and (s2.get('gems') or 0) == (s1.get('gems') or 0) and pg.locator('#quest img[src*="forziere_aperto"]').count() == 1 and not dot2,
+          f'compiti fatti: pallino rosso sulla scheda, "Prendi" dà i premi (60 e 50 monete, 15 cariche), poi il forziere del giorno: 100 monete e 30 cariche, niente gemme')
     pg.evaluate("__v2.time.shift(24 * 3600e3)"); pg.wait_for_timeout(1200); d2 = pg.evaluate("__v2.daily.state()")
     check(d2['day'] != d0['day'] and not d2['bonus'] and all(t['have'] == 0 and not t['got'] for t in d2['tasks']) and pg.locator('#quest [data-q][disabled]').count() == 3,
           f'il giorno dopo compiti nuovi ({d0["day"]} → {d2["day"]})')
@@ -821,8 +821,8 @@ with sync_playwright() as pw:
           f'forziere nel cespuglio rado: si vede e si apre toccandolo, +{pr["coins"]} monete e +{pr["energy"]} cariche al 3º tabellone; sotto il cespuglio fitto non si vede ({seen}, {tt})')
     pg.evaluate(f"__v2.set(S => {{ S.tile[{ch[1]}] = 1; }})"); pg.wait_for_timeout(80)
     pg.locator('[data-pw="shovel"]').click(); pg.wait_for_timeout(80); pg.mouse.click(*cell_xy(pg, ch[1])); pg.wait_for_timeout(600); s2 = S(pg)
-    check(s2['chest'] == {} and s2['coins'] == s1['coins'] + 45 and s2['powers']['shovel'] == 2 and pg.locator('#pwShade.on').count() == 0,
-          'con la Pala sul forziere si apre lo stesso e la Pala non si consuma')
+    check(s2['chest'] == {} and s2['coins'] == s1['coins'] + 45 and s2['powers']['shovel'] == 1 and pg.locator('#pwShade.on').count() == 0,
+          'con la Pala sul forziere si apre e la Pala si consuma')
     ch = chest_board(5); pr5 = pg.evaluate("__v2.chest.prize(5)")
     pg.evaluate("__v2.set(S => { S.grid[25] = __v2.K.SEED + 8; })"); s0 = S(pg)          # Albero da frutto (9º): obiettivo del 5º tabellone
     pg.evaluate("__v2.level.check()"); drain(pg, 12000); s1 = S(pg)
