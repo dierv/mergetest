@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261130-1023">
+<meta name="app-version" content="20261130-1102">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -27,7 +27,44 @@
   #bar .cnt img { width: 22px; height: 22px; }
   body[data-tab="game"] #bar .cnt { font-size: 14px; padding-right: 7px; }
   #bar .pws { display: none; gap: 4px; } body[data-tab="game"] #bar .pws { display: flex; }
-  #bar .pw { width: 38px; height: 38px; border-radius: 12px; } #bar .pw > img { width: 28px !important; height: 28px !important; }
+  #bar .bR { display: flex; align-items: center; gap: 4px; }
+  #bar .pw { width: 34px; height: 34px; border-radius: 11px; } #bar .pw > img { width: 25px !important; height: 25px !important; }
+  #gear { width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--card); font-size: 21px; line-height: 1; padding: 0; box-shadow: 0 2px 0 rgba(43,29,20,.1), 0 4px 10px rgba(43,29,20,.08); }
+  body[data-tab="game"] #bar .cnt { font-size: 13.5px; padding: 2px 6px 2px 2px; } body[data-tab="game"] #bar .cnt img { width: 21px; height: 21px; }
+  @media (min-width: 380px) { #bar .pw, #gear { width: 38px; height: 38px; } #bar .pw > img { width: 28px !important; height: 28px !important; }
+    body[data-tab="game"] #bar .cnt { font-size: 14px; padding: 3px 7px 3px 3px; } body[data-tab="game"] #bar .cnt img { width: 22px; height: 22px; } }
+  /* impostazioni (30/11, l'utente: "fai un ingranaggio nella barra in alto a destra per aprire le impostazioni suddivise in profilo,
+     impostazioni suono e info/guida") */
+  #set { position: fixed; inset: 0; z-index: 60; display: none; background: rgba(30,20,10,.45); }
+  #set.on { display: block; }
+  .setBox { position: absolute; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top) + 10px); bottom: calc(env(safe-area-inset-bottom) + 10px); width: min(94%, 460px);
+    background: #fffdf3; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,.35); display: flex; flex-direction: column; overflow: hidden; }
+  .setHead { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 6px; } .setHead b { font-size: 20px; }
+  #setX { width: 36px; height: 36px; border: 0; border-radius: 50%; background: #efe6d6; font-size: 18px; font-weight: 900; }
+  .setTabs { display: flex; gap: 6px; padding: 4px 12px 8px; } .setTabs button { flex: 1; border: 0; border-radius: 12px; padding: 9px 4px; font: inherit; font-weight: 800; font-size: 14px; background: #efe6d6; color: var(--muted); }
+  .setTabs button.on { background: #3fae45; color: #fff; }
+  .setSec { display: none; flex: 1; overflow-y: auto; padding: 4px 14px 16px; -webkit-overflow-scrolling: touch; } .setSec.on { display: block; }
+  .setRow { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 800; }
+  .setSec .danger { margin-top: 26px; text-align: center; }
+  /* profilo e classifica */
+  .pfTop { display: flex; align-items: center; gap: 12px; margin: 4px 0 12px; } .pfIc { font-size: 46px; line-height: 1; }
+  .pfTop b { display: block; font-size: 20px; } .pfTop small { color: var(--muted); font-weight: 700; }
+  .pfLbl { display: block; font-size: 13px; font-weight: 800; color: var(--muted); margin: 4px 2px; }
+  .pfRow { display: flex; gap: 8px; } .pfRow input { flex: 1; min-width: 0; font: inherit; font-size: 17px; font-weight: 700; padding: 9px 12px; border: 2px solid #e3d6bf; border-radius: 12px; background: #fff; }
+  .pfRow .btn.go, .rkName .btn.go { background: #3fae45; color: #fff; }
+  .pfIcons { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin: 12px 0; } .pfIcons button { border: 0; background: #f3ead9; border-radius: 10px; font-size: 22px; padding: 4px 0; }
+  .pfIcons button.on { background: #ffe08a; box-shadow: 0 0 0 2px #f2a900; }
+  .pfAcc { font-size: 14px; font-weight: 700; } .pfLine { font-size: 12.5px; color: var(--muted); }
+  #rank { padding: 4px 2px 90px; } #rank h2 { margin-bottom: 0; } .rkSub { margin: 2px 4px 10px; color: var(--muted); font-size: 13px; font-weight: 700; }
+  .rkName { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fff4cf; border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; font-weight: 800; }
+  .rk { display: flex; align-items: center; gap: 8px; background: var(--card); border-radius: 14px; padding: 8px 10px; margin-bottom: 6px; box-shadow: 0 2px 0 rgba(43,29,20,.08); font-weight: 800; }
+  .rk.me { background: #e1f1d2; box-shadow: 0 0 0 2px #3fae45; }
+  .rk .pos { width: 26px; text-align: center; color: var(--muted); } .rk .ic { font-size: 24px; } .rk .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rk .wd { font-size: 12px; color: var(--muted); white-space: nowrap; } .rk .sc { min-width: 54px; text-align: right; }
+  .rkMsg { color: var(--muted); font-weight: 700; text-align: center; margin: 18px 0; }
+  /* barra in basso come Royal Match (30/11, l'utente: "sotto metti al centro la home, che sarebbe il giardino, la classifica, lo shop a
+     destra e le missioni e la collezione a sinistra"); il gioco si apre col pulsante verde Gioca del giardino */
+  .tabs button.home img { width: 38px; height: 38px; margin-top: -8px; }
   /* barra in alto */
   .top { display: flex; gap: 8px; align-items: center; margin: 2px 0 8px; }
   .chip { display: flex; align-items: center; gap: 6px; background: var(--card); border-radius: 999px; padding: 5px 12px 5px 8px;
@@ -364,7 +401,7 @@
 </head>
 <body>
 <div id="bgGame"></div>
-<div id="bar"><div class="cnts"><span class="cnt" data-cnt="coins" id="coins"><img data-ui="moneta" alt="Monete"><b id="cNum">0</b></span><span class="cnt" data-cnt="energy"><img data-ui="fulmine" alt="Cariche"><b>0</b></span><span class="cnt" data-cnt="gems"><img data-ui="gemma" alt="Gemme"><b>0</b></span></div><div class="pws" id="pws"></div></div>
+<div id="bar"><div class="cnts"><span class="cnt" data-cnt="coins" id="coins"><img data-ui="moneta" alt="Monete"><b id="cNum">0</b></span><span class="cnt" data-cnt="energy"><img data-ui="fulmine" alt="Cariche"><b>0</b></span><span class="cnt" data-cnt="gems"><img data-ui="gemma" alt="Gemme"><b>0</b></span></div><div class="bR"><div class="pws" id="pws"></div><button id="gear" aria-label="Impostazioni">⚙️</button></div></div>
 <div id="app">
   <section class="panel on" id="game">
     <div class="goal" id="goal"></div>
@@ -380,9 +417,26 @@
   <section class="panel" id="quest"></section>
   <section class="panel" id="shop"></section>
   <section class="panel" id="coll"></section>
-  <section class="panel info" id="info">
+  <section class="panel" id="rank"></section>
+</div>
+<nav class="tabs">
+  <button data-tab="quest"><img data-ui="compiti" alt="">Missioni</button>
+  <button data-tab="coll"><img data-ui="libro" alt="">Collezione</button>
+  <button class="home on" data-tab="garden"><img data-ui="cartello" alt="">Home</button>
+  <button data-tab="rank"><img data-ui="coppa" alt="">Classifica</button>
+  <button data-tab="shop"><img data-ui="borsa" alt="">Shop</button>
+</nav>
+<div id="set" aria-hidden="true"><div class="setBox">
+  <div class="setHead"><b>Impostazioni</b><button id="setX" aria-label="Chiudi">✕</button></div>
+  <div class="setTabs"><button data-set="prof" class="on">Profilo</button><button data-set="snd">Suoni</button><button data-set="info">Info e guida</button></div>
+  <section class="setSec on" data-sec="prof" id="prof"><div id="profBox"></div>
+    <p class="danger"><button class="btn red" id="reset">Ricomincia da capo</button></p></section>
+  <section class="setSec" data-sec="snd"><p class="setRow"><span>Suoni ed effetti</span><button class="btn" id="sndBtn">Suoni: sì</button></p></section>
+  <section class="setSec info" data-sec="info" id="info">
     <h2>Dal seme alle stelle · v2</h2>
     <p><b>Come si gioca</b>: tocca il pulsante col fulmine e sul tabellone arriva un oggetto: nei primi 2 tabelloni un seme, poi a caso anche germogli (dal 3º), piantine (dal 5º) e fiori (dal 7º), ma più spesso il seme. Trascina un pezzo <b>sopra</b> uno uguale: si fondono in 1 del gradino dopo (due semi fanno un germoglio, due germogli una piantina, e così via fino all'Albero delle stelle). Lasciato su una casella vuota si sposta; su un pezzo diverso prende il suo posto e quello che c'era va nella casella libera più vicina.</p>
+    <p><b>Schermate</b>: in basso Missioni, Collezione, Home (il giardino, col pulsante verde «Gioca» che porta al tabellone), Classifica e Shop. In alto monete, cariche e gemme; l'ingranaggio apre profilo, suoni e questa guida.</p>
+    <p><b>Profilo e classifica</b>: nel profilo scegli un nome (unico) e un'icona ed entri nella classifica generale, in ordine di mondo e poi di punti. Il gioco si salva anche online: collega Google per ritrovarlo su un altro telefono.</p>
     <p><b>Tabelloni</b>: in alto la barra con l'obiettivo del tabellone (il riquadro rosso): si parte dalla Pianta fiorita, poi il Cespuglietto fiorito… fino all'Albero delle stelle. Il tabellone è in parte coperto dal cespuglio: nel cespuglio rado si vedono i pezzi nascosti, e si liberano lasciandoci sopra un pezzo uguale; allora il cespuglio fitto accanto diventa rado. In fondo al cespuglio c'è sempre il pezzo che serve per fare l'obiettivo. Nel cespuglio ci sono anche 2 o 3 forzieri (3 dal 5º tabellone): quando il cespuglio sopra diventa rado toccali e si aprono, con monete e cariche (di più nei tabelloni più avanti); quelli rimasti si aprono da soli al cambio di tabellone. Quando crei l'obiettivo tutti i pezzi volano nella cesta, arriva il tabellone nuovo e i pezzi escono dalla cesta e ci entrano (prima si toglie il cespuglio rimasto, così passano anche i suoi pezzi; quelli che non ci stanno aspettano in coda sul pulsante); in premio 10 monete per gradino dell'obiettivo.</p>
     <p><b>Il giardino delle stelle</b>: 8 zone, una dopo l'altra, con 3 missioni ciascuna, sotto la barra in alto. Per esempio all'ingresso «Pulire il vialetto» chiede 3 Piantine, «Fiori al cancelletto» 2 Fiori e «L'aiuola dell'ingresso» 1 Pianta fiorita. Le fai quando vuoi: i tabelloni vanno avanti da soli. Sul tabellone i pezzi che servono alle missioni sono riquadrati (in verde quando la missione è pronta); quando ci sono tutti compare «Fai!»: toccala e i pezzi vanno al giardino. Ogni missione vale 100 punti e 10 monete per gradino dei suoi pezzi; ogni fusione 10 punti per gradino del pezzo nuovo. Fatte tutte le missioni, il mondo 1 è completato.</p>
     <p><b>Cariche</b>: si parte con 100 ⚡ e con il tempo si ricaricano fino a 200. A ogni tabellone nuovo 1 ogni 4 minuti; più apri il cespuglio, più la ricarica si accorcia, fino a 1 ogni 2 minuti e mezzo. Le cariche si comprano solo quando ne hai meno di 200 e arrivano intere.</p>
@@ -394,19 +448,10 @@
     <p><b>Oggetti in coda</b>: se al cambio di tabellone i pezzi portati non ci stanno, aspettano in coda sul pulsante del fulmine (si vede il prossimo e quanti sono); toccandolo escono prima loro, gratis, poi gli oggetti nuovi per 1 ⚡.</p>
     <p><b>Compostiera</b> (la casella in basso a destra): se resti senza posto, trascinaci un oggetto che non ti serve: sparisce e ti rende metà dei semi che è costato in cariche, al massimo 20 (i semi niente).</p>
     <p><a href="icone.html">Tutte le icone del mondo 1</a></p>
-    <p><button class="btn" id="tutAgain">Rivedi la guida</button> <button class="btn" id="sndBtn">Suoni: sì</button></p>
-    <p><button class="btn red" id="reset">Ricomincia da capo</button></p>
+    <p><button class="btn" id="tutAgain">Rivedi la guida</button></p>
     <footer id="ver"></footer>
   </section>
-</div>
-<nav class="tabs">
-  <button class="on" data-tab="game"><img id="tabGen" alt="">Gioco</button>
-  <button data-tab="garden"><img data-ui="cartello" alt="">Giardino</button>
-  <button data-tab="quest"><img data-ui="compiti" alt="">Missioni</button>
-  <button data-tab="shop"><img data-ui="borsa" alt="">Shop</button>
-  <button data-tab="coll"><img data-ui="libro" alt="">Collezione</button>
-  <button data-tab="info"><span>ℹ️</span>Info</button>
-</nav>
+</div></div>
 <div id="toast"></div>
 <div id="mg" aria-hidden="true"><canvas id="mgCv"></canvas><div id="mgFlash"></div>
   <div class="mgTop"><span id="mgTime">0:30</span><b id="mgCount">⚡ 0</b><button id="mgX" aria-label="Chiudi">✕</button></div>
@@ -421,8 +466,22 @@
   <div class="pal" id="pal"></div><div id="devSel">Tocca un pezzo qui sopra, poi una casella.</div>
   <button data-dev="level">Pezzi delle missioni</button><button data-dev="reset">Resetta tutto</button>
 </div>
-<script src="suoni.js?v=20261130-1023"></script>
-<script src="art/mondo1.js?v=20261130-1023"></script>
+<script type="module">
+  /* Firebase Authentication (Fase 5, come la v1): accesso anonimo automatico e collegamento a Google. Stesso progetto della v1
+     (mergetest-65a4e), dati della v2 separati sotto v2/. Nei test window.semeAuth c'è già (finto) e qui non si carica niente. */
+  if (!window.semeAuth) {
+    const V = '10.12.2';
+    const config = { apiKey: 'AIzaSyBiGuAiOFYgyUo_jYwwMqDd9wtxobIZSmQ', authDomain: 'mergetest-65a4e.firebaseapp.com',
+      databaseURL: 'https://mergetest-65a4e-default-rtdb.europe-west1.firebasedatabase.app', projectId: 'mergetest-65a4e', appId: '1:337657993290:web:cd8e94fd163b0dff2a2eb3' };
+    try {
+      const [{ initializeApp }, A] = await Promise.all([import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`), import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`)]);
+      window.semeAuth = { auth: A.getAuth(initializeApp(config)), A };
+      window.dispatchEvent(new Event('seme-auth-ready'));
+    } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
+  }
+</script>
+<script src="suoni.js?v=20261130-1102"></script>
+<script src="art/mondo1.js?v=20261130-1102"></script>
 <script>
 (function () {
   'use strict';
@@ -662,7 +721,7 @@
   addEventListener('storage', e => { if (e.key !== KEY || wiping) return; stale = true; refresh(); });
   addEventListener('focus', refresh);
   function wipe() { wiping = true; clearTimeout(saveT); saveT = 0; try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); }
-  function save() { if (wiping || stale) return; clearTimeout(saveT); saveT = 0; S.updated = now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function save() { if (wiping || stale) return; clearTimeout(saveT); saveT = 0; S.updated = now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (authUser) pushSoon(); }
   function saveSoon() { if (!saveT) saveT = setTimeout(save, 400); }      /* tocchi rapidi: un salvataggio ogni 0,4 s */
 
   /* cariche: crescono anche ad app chiusa, calcolate dall'ora salvata */
@@ -682,7 +741,7 @@
     : () => { if (boardEl.clientWidth) boardEl.style.height = (boardEl.clientWidth * ROWS / N) + 'px'; };
   addEventListener('resize', fitGrid);
   for (let i = 0; i < SIZE; i++) { const c = document.createElement('div'); c.className = 'cell'; c.dataset.cell = i; boardEl.appendChild(c); cells.push(c); }
-  $('genImg').src = UI('fulmine'); $('tabGen').src = UI('fulmine');
+  $('genImg').src = UI('fulmine');
   function barH() { document.documentElement.style.setProperty('--barH', $('bar').offsetHeight + 'px'); }
   document.body.dataset.tab = 'game'; barH(); addEventListener('resize', barH);   /* 30/11, l'utente: "si cambia la cesta nel fulmine" */
   if (ART.background) $('bgGame').style.backgroundImage = `url(${ART.background.url})`;
@@ -1113,6 +1172,7 @@
     if (name === 'garden') { document.documentElement.style.setProperty('--tabsH', document.querySelector('.tabs').offsetHeight + 'px'); renderGarden(fresh && fresh.key, fresh && fresh.focus || curSpot()); }
     if (name === 'shop') renderShop();
     if (name === 'quest') renderQuest();
+    if (name === 'rank') renderRank();
     if (name === 'game') { fitGrid(); crustSig = ''; scheduleCrust(); scrollBar(); }
     if (name !== 'game' && pmode) { pmode = null; renderPowers(); }
   }
@@ -1738,6 +1798,21 @@
   document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
     showTab(b.dataset.tab);
   }));
+  /* impostazioni: Profilo, Suoni, Info e guida */
+  function openSet(sec) {
+    if (pmode) { pmode = null; renderPowers(); }
+    $('set').classList.add('on'); $('set').setAttribute('aria-hidden', 'false'); setSec(sec || 'prof');
+  }
+  function setSec(sec) {
+    document.querySelectorAll('.setTabs [data-set]').forEach(b => b.classList.toggle('on', b.dataset.set === sec));
+    document.querySelectorAll('.setSec').forEach(x => x.classList.toggle('on', x.dataset.sec === sec));
+    if (sec === 'prof') renderProf();
+  }
+  function closeSet() { $('set').classList.remove('on'); $('set').setAttribute('aria-hidden', 'true'); }
+  $('gear').addEventListener('click', () => openSet());
+  $('setX').addEventListener('click', closeSet);
+  $('set').addEventListener('click', ev => { if (ev.target === $('set')) closeSet(); });
+  document.querySelectorAll('.setTabs [data-set]').forEach(b => b.addEventListener('click', () => setSec(b.dataset.set)));
   $('garden').addEventListener('click', ev => {
     if (busy) return;
     if (ev.target.closest('[data-play]')) { showTab('game'); return; }
@@ -1751,6 +1826,12 @@
   let resetArm = 0;
   $('reset').addEventListener('click', () => {
     if (now() - resetArm > 3000) { resetArm = now(); $('reset').textContent = 'Tocca di nuovo per confermare'; setTimeout(() => { $('reset').textContent = 'Ricomincia da capo'; }, 3000); return; }
+    try { if (S.name) localStorage.setItem(KEY + '.keep', JSON.stringify({ name: S.name, nameKey: S.nameKey, icon: S.icon })); } catch (e) {}   /* il nome resta */
+    if (authUser && cloudOk) {                                       /* anche il salvataggio nel cloud, se no tornerebbe (ha più punti) */
+      wiping = true;
+      Promise.race([db(`saves/${authUser.uid}`, 'DELETE'), sleep(4000)]).catch(() => {}).then(() => wipe());
+      return;
+    }
     wipe();
   });
   const v = document.querySelector('meta[name="app-version"]').content;
@@ -1784,11 +1865,195 @@
     });
   }
 
+  /* ---------- online (Fase 5, 30/11; l'utente: "profili farei la stessa cosa fatta per mergetest v1, idem cloud e classifica… una
+     classifica che indica in che mondo sei e quanti punti hai… una classifica generale. Teniamo per ora separato v2 con v1"; poi: un
+     giocatore per telefono, classifica "prima il mondo, poi i punti").
+     Realtime Database via REST, tutto sotto v2/: names/{nome} = uid (nome unico), players/{uid} = riga della classifica,
+     saves/{uid} = salvataggio. Tra telefono e cloud vince chi ha più punti, a pari punti il più recente. ---------- */
+  const DB = 'https://mergetest-65a4e-default-rtdb.europe-west1.firebasedatabase.app';
+  const ICONS = ['🦊', '🐼', '🐸', '🐯', '🦁', '🐨', '🐙', '🦄', '🐲', '🐢', '🦉', '🐧', '🐝', '🦋', '🐬', '🐳', '🦖', '🐞', '🐱', '🐶'];
+  const RANK_N = 100;
+  let AUTH = null, authUser = null, authFailed = false, cloudOk = false, cloudUid = '', netErr = '', pushT = 0, lastSent = '', lastPl = '', pulling = null;
+  let rankRows = null, rankErr = '', rankAt = 0, claiming = false;
+  const nameKey = n => n.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
+  const nameOk = n => /^[\p{L}\p{N} _-]{3,16}$/u.test(n);
+  const errText = e => !e ? 'errore' : e.status === 401 || e.status === 403 ? 'il database ha rifiutato (regole)' : e.status ? `errore ${e.status}` : e.message === 'noauth' ? 'accesso in corso' : 'nessun collegamento';
+  async function token() { try { return authUser ? await authUser.getIdToken() : ''; } catch (e) { return ''; } }
+  async function db(path, method = 'GET', body, opt = {}) {
+    const t = opt.pub ? '' : await token();
+    if (!opt.pub && !t) throw new Error('noauth');
+    const q = [t ? 'auth=' + encodeURIComponent(t) : '', opt.q || ''].filter(Boolean).join('&');
+    const r = await fetch(`${DB}/v2/${path}.json${q ? '?' + q : ''}`, { method, cache: 'no-store', keepalive: !!opt.keep, body: body === undefined ? undefined : JSON.stringify(body) });
+    if (!r.ok) { const e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
+    return r.json();
+  }
+  function initAuth() {
+    if (AUTH || !window.semeAuth) return;
+    AUTH = window.semeAuth;
+    AUTH.A.onAuthStateChanged(AUTH.auth, u => {
+      authUser = u || null;
+      if (!u) { cloudOk = false; signInAnon(); renderProf(); return; }
+      if (u.uid !== cloudUid) { cloudOk = false; cloudUid = u.uid; lastSent = ''; lastPl = ''; }
+      afterAuth();
+    });
+  }
+  function signInAnon() { if (AUTH && !authUser) AUTH.A.signInAnonymously(AUTH.auth).catch(e => { netErr = (e && e.code || 'errore').replace(/^auth\//, ''); renderProf(); }); }
+  addEventListener('seme-auth-ready', initAuth);
+  addEventListener('seme-auth-failed', () => { authFailed = true; renderProf(); });
+  async function afterAuth() {
+    renderProf(); await pullCloud();
+    if (cloudOk && !S.name && S.nameAgain && await claimName(S.nameAgain) === 'ok') { S.name = S.nameAgain; S.nameKey = nameKey(S.name); delete S.nameAgain; save(); renderProf(); }
+    pushCloud(); if ($('rank').classList.contains('on')) renderRank(true);
+  }
+  /* prima di inviare qualcosa si guarda il cloud: un telefono nuovo non deve coprire il salvataggio vero */
+  const cloudWins = (c, l) => (c.score || 0) > (l.score || 0) || ((c.score || 0) === (l.score || 0) && (c.updated || 0) > (l.updated || 0) + 1000);
+  function pullCloud() {
+    if (!authUser) return Promise.resolve();
+    if (pulling) return pulling;
+    const uid = authUser.uid;
+    pulling = (async () => {
+      try {
+        const c = await db(`saves/${uid}`);
+        if (!authUser || authUser.uid !== uid) return;
+        if (c && typeof c.data === 'string') {
+          let cs = null; try { cs = JSON.parse(c.data); } catch (e) {}
+          if (cs && cs.v === 6 && Array.isArray(cs.grid) && cloudWins(cs, S)) { restoreCloud(c.data); return; }
+          lastSent = c.data;
+        }
+        cloudOk = true; netErr = '';
+      } catch (e) { netErr = errText(e); }
+      finally { pulling = null; renderProf(); }
+    })();
+    return pulling;
+  }
+  function restoreCloud(data) {
+    wiping = true; clearTimeout(saveT); saveT = 0;
+    try { localStorage.setItem(KEY, data); sessionStorage.setItem('semeV2.restored', '1'); } catch (e) {}
+    location.reload();
+  }
+  const topGrade = () => { let g = 1; Object.keys(S.found || {}).forEach(k => { if (k[0] === 'ABC'[CHAIN]) g = Math.max(g, +k.slice(1)); }); return g; };
+  const plRow = () => ({ name: S.name, icon: S.icon || ICONS[0], world: S.world || 1, score: S.score || 0, rank: (S.world || 1) * 1e10 + (S.score || 0), top: topGrade(), updated: S.updated || now() });
+  function pushSoon() { if (!pushT) pushT = setTimeout(() => { pushT = 0; pushCloud(); }, 4000); }
+  async function pushCloud(keep) {
+    if (!authUser || !cloudOk || stale || wiping) return;
+    const uid = authUser.uid, data = JSON.stringify(S);
+    try {
+      if (data !== lastSent) { await db(`saves/${uid}`, 'PUT', { data, score: S.score || 0, updated: S.updated || now() }, { keep }); lastSent = data; try { localStorage.setItem(KEY + '.cloud', String(now())); } catch (e) {} }
+      if (S.name) { const pl = plRow(), ps = JSON.stringify(pl); if (ps !== lastPl) { await db(`players/${uid}`, 'PUT', pl, { keep }); lastPl = ps; } }
+      netErr = '';
+    } catch (e) { netErr = errText(e); }
+    if ($('set').classList.contains('on')) renderProfLine();
+  }
+  /* nome unico: names/{nome} = uid di chi lo usa; cambiando nome il vecchio si libera */
+  async function claimName(name) {
+    if (!authUser) return 'offline';
+    const key = nameKey(name), path = 'names/' + encodeURIComponent(key);
+    try {
+      let owner = await db(path, 'GET', undefined, { pub: true });
+      if (owner && owner !== authUser.uid) return 'taken';
+      if (!owner) {
+        try { await db(path, 'PUT', authUser.uid); }
+        catch (e) { owner = await db(path, 'GET', undefined, { pub: true }); if (owner && owner !== authUser.uid) return 'taken'; throw e; }
+      }
+      if (S.nameKey && S.nameKey !== key) await db('names/' + encodeURIComponent(S.nameKey), 'DELETE').catch(() => {});
+      return 'ok';
+    } catch (e) { netErr = errText(e); return 'offline'; }
+  }
+  /* Google: dall'account anonimo si collega (stesso uid, i progressi restano); se l'account Google esiste già si entra in quello
+     (si libera prima il nome dell'anonimo, poi si riprende il salvataggio del cloud se ha più punti) */
+  async function googleLogin() {
+    if (!AUTH) { toast('Serve internet per collegare Google'); return; }
+    const { auth, A } = AUTH, provider = new A.GoogleAuthProvider();
+    try {
+      if (auth.currentUser && auth.currentUser.isAnonymous) {
+        try { await A.linkWithPopup(auth.currentUser, provider); authUser = auth.currentUser; toast('Account Google collegato: progressi al sicuro'); renderProf(); pushCloud(); }
+        catch (e) {
+          if (e.code !== 'auth/credential-already-in-use' && e.code !== 'auth/email-already-in-use') throw e;
+          const cred = A.GoogleAuthProvider.credentialFromError(e); if (!cred) throw e;
+          if (S.nameKey) await db('names/' + encodeURIComponent(S.nameKey), 'DELETE').catch(() => {});
+          await db('players/' + auth.currentUser.uid, 'DELETE').catch(() => {});
+          if (S.name) S.nameAgain = S.name; S.name = ''; S.nameKey = ''; save();     /* il nome passa all'account Google (afterAuth) */
+          await A.signInWithCredential(auth, cred);
+          toast('Bentornato! Cerco il tuo salvataggio…');
+        }
+      } else await A.signInWithPopup(auth, provider);
+    } catch (e) {
+      if (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request') return;
+      toast(e.code === 'auth/popup-blocked' ? 'La finestra di accesso è stata bloccata: riprova' : e.code === 'auth/network-request-failed' ? 'Serve internet per accedere' : 'Accesso non riuscito (' + (e.code || 'errore') + ')');
+    }
+  }
+  function renderProfLine() {
+    const el = $('profLine'); if (!el) return;
+    const at = +(localStorage.getItem(KEY + '.cloud') || 0), when = at ? new Date(at).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'mai';
+    el.textContent = !AUTH ? (authFailed ? 'Online non disponibile: apri il gioco con internet.' : 'Collegamento in corso…') : `Salvataggio online: ${when}.` + (netErr ? ` Ultimo tentativo non riuscito: ${netErr}.` : '');
+  }
+  function renderProf() {
+    const box = $('profBox'); if (!box || !S) return;
+    const linked = !!(authUser && !authUser.isAnonymous), pick = box.dataset.icon || S.icon || ICONS[0];
+    box.dataset.icon = pick;
+    box.innerHTML = `<div class="pfTop"><span class="pfIc">${pick}</span><span><b>${S.name ? esc(S.name) : 'Senza nome'}</b><small>Mondo ${S.world || 1} · ${fmt(S.score || 0)} punti</small></span></div>` +
+      `<label class="pfLbl" for="pfName">Il tuo nome (unico, da 3 a 16 lettere)</label><div class="pfRow"><input id="pfName" maxlength="16" autocomplete="nickname" placeholder="Es. Marco" value="${esc(S.name || S.nameAgain || '')}"><button class="btn go" id="pfSave">${claiming ? 'Controllo…' : 'Salva'}</button></div>` +
+      `<div class="pfIcons">${ICONS.map(i => `<button data-ic="${i}" class="${i === pick ? 'on' : ''}">${i}</button>`).join('')}</div>` +
+      `<p class="pfAcc">${linked ? `Progressi salvati con Google (${esc(authUser.email || authUser.displayName || 'account')}).` : 'Progressi salvati solo su questo telefono. Collega Google per ritrovarli se cambi telefono.'}</p>` +
+      (linked ? '' : `<p><button class="btn" id="pfGoogle">Collega Google</button></p>`) + `<p class="pfLine" id="profLine"></p>`;
+    renderProfLine();
+  }
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  $('profBox').addEventListener('click', async ev => {
+    const ic = ev.target.closest('[data-ic]');
+    if (ic) { $('profBox').dataset.icon = ic.dataset.ic; if (S.name) { S.icon = ic.dataset.ic; save(); pushCloud(); } const v = $('pfName').value; renderProf(); $('pfName').value = v; return; }
+    if (ev.target.closest('#pfGoogle')) { googleLogin(); return; }
+    if (!ev.target.closest('#pfSave') || claiming) return;
+    const name = $('pfName').value.normalize('NFC').trim().replace(/\s+/g, ' '), icon = $('profBox').dataset.icon || ICONS[0];
+    if (!nameOk(name)) { toast('Il nome va da 3 a 16 lettere o numeri (anche spazi, _ e -)'); return; }
+    if (name === S.name && icon === S.icon) { toast('Nome già salvato'); return; }
+    if (!authUser) { toast(authFailed ? 'Serve internet per scegliere il nome' : 'Collegamento in corso, riprova tra un attimo'); return; }
+    claiming = true; renderProf(); $('pfName').value = name;
+    const res = nameKey(name) === S.nameKey ? 'ok' : await claimName(name);
+    claiming = false;
+    if (res === 'taken') { renderProf(); $('pfName').value = name; toast(`«${name}» è già usato da un altro giocatore: scegline un altro`, 2600); return; }
+    if (res !== 'ok') { renderProf(); $('pfName').value = name; toast('Nome non salvato: ' + (netErr || 'nessun collegamento'), 2600); return; }
+    S.name = name; S.nameKey = nameKey(name); S.icon = icon; delete S.nameAgain; save(); rankAt = 0;
+    renderProf(); toast(`Ciao ${name}! Sei in classifica`); pushCloud();
+  });
+  /* classifica: righe ordinate per rank = mondo × 10¹⁰ + punti (prima il mondo, poi i punti) */
+  async function loadRank() {
+    try {
+      const d = (await db('players', 'GET', undefined, { pub: true, q: `orderBy=%22rank%22&limitToLast=${RANK_N}` })) || {};
+      rankRows = Object.entries(d).filter(([, v]) => v && typeof v.name === 'string').map(([uid, v]) => ({ uid, name: String(v.name).slice(0, 16), icon: ICONS.includes(v.icon) ? v.icon : '❔',
+        world: Math.max(1, Math.floor(+v.world || 1)), score: Math.max(0, Math.floor(+v.score || 0)) })).sort((a, b) => b.world - a.world || b.score - a.score || a.name.localeCompare(b.name));
+      rankErr = ''; rankAt = now();
+    } catch (e) { rankErr = errText(e); }
+  }
+  async function renderRank(force) {
+    const el = $('rank'), me = authUser && authUser.uid;
+    const head = `<h2>Classifica</h2><p class="rkSub">Prima il mondo, poi i punti</p>` +
+      (S.name ? '' : `<div class="rkName"><span>Scegli un nome per entrare in classifica</span><button class="btn go" data-rk="name">Scegli</button></div>`);
+    const rows = () => {
+      if (!rankRows) return `<p class="rkMsg">${rankErr ? 'Classifica non disponibile: ' + rankErr : 'Carico la classifica…'}</p>`;
+      const list = rankRows.slice(); let mine = list.findIndex(r => r.uid === me);
+      if (S.name && me) { const r = { uid: me, name: S.name, icon: S.icon || ICONS[0], world: S.world || 1, score: S.score || 0 };     /* la propria riga sempre aggiornata */
+        if (mine >= 0) list[mine] = r; else list.push(r); list.sort((a, b) => b.world - a.world || b.score - a.score || a.name.localeCompare(b.name)); mine = list.findIndex(x => x.uid === me); }
+      if (!list.length) return '<p class="rkMsg">Ancora nessuno in classifica: sii il primo!</p>';
+      return list.map((r, k) => `<div class="rk${k === mine ? ' me' : ''}"><b class="pos">${k + 1}</b><span class="ic">${r.icon}</span><span class="nm">${esc(r.name)}</span>` +
+        `<span class="wd">Mondo ${r.world}</span><span class="sc">${fmt(r.score)}</span></div>`).join('') + (rankErr ? `<p class="rkMsg">Ultimo aggiornamento non riuscito: ${rankErr}</p>` : '');
+    };
+    el.innerHTML = head + rows();
+    if (force || !rankAt || now() - rankAt > 30e3) { await loadRank(); if ($('rank').classList.contains('on')) el.innerHTML = head + rows(); }
+  }
+  $('rank').addEventListener('click', ev => { if (ev.target.closest('[data-rk="name"]')) openSet('prof'); });
+  document.addEventListener('visibilitychange', () => { if (!authUser) return; if (document.hidden) pushCloud(true); else pullCloud().then(() => pushCloud()); });
+  setInterval(() => { if (!document.hidden && authUser) { if (!cloudOk) pullCloud(); else pushCloud(); } if (AUTH && !authUser && !document.hidden) signInAnon(); }, 30e3);
+
   /* ---------- avvio ---------- */
   const raw0 = (() => { try { return localStorage.getItem(KEY); } catch (e) { return null; } })();
-  S = load() || newGame(); if (JSON.stringify(S) !== raw0) save(); renderAll();   /* salva solo se è cambiato qualcosa: niente rimbalzi tra due schede */
+  S = load() || newGame();
+  try { const k = JSON.parse(localStorage.getItem(KEY + '.keep')); if (k && k.name && !S.name) Object.assign(S, k); localStorage.removeItem(KEY + '.keep'); } catch (e) {}   /* dopo "Ricomincia da capo" */
+  if (JSON.stringify(S) !== raw0) save(); renderAll();   /* salva solo se è cambiato qualcosa: niente rimbalzi tra due schede */
   checkGoal();
   showTab('garden');                                               /* il giardino è la schermata di partenza, con il tasto Gioca */
+  initAuth();                                                      /* nei test l'accesso finto c'è già; altrimenti arriva con 'seme-auth-ready' */
+  try { if (sessionStorage.getItem('semeV2.restored')) { sessionStorage.removeItem('semeV2.restored'); setTimeout(() => toast('Ripreso il salvataggio dal cloud', 2600), 600); } } catch (e) {}
   setInterval(() => { renderTop(); mgBtnRender(); questClock(); }, 1000);
   document.addEventListener('visibilitychange', () => { if (stale) { refresh(); return; } if (document.hidden) save(); else renderTop(); });
   window.addEventListener('pagehide', () => save());
@@ -2092,13 +2357,15 @@
   const sndLabel = () => { $('sndBtn').textContent = S.mute ? 'Suoni: no' : 'Suoni: sì'; };
   $('sndBtn').addEventListener('click', () => { S.mute = !S.mute; save(); sndLabel(); if (!S.mute) { SUONI.unlock(); snd('monete'); } });
   sndLabel();
-  $('tutAgain').addEventListener('click', () => { S.tut = 0; save(); tutKey = ''; showTab('garden'); tutTick(); });
+  $('tutAgain').addEventListener('click', () => { S.tut = 0; save(); tutKey = ''; closeSet(); showTab('garden'); tutTick(); });
   setInterval(tutTick, 250); addEventListener('resize', () => { tutKey = ''; });
 
   if (params.has('debug')) window.__v2 = {
     S: () => S, busy: () => busy, party: () => partyOn,
     logic: { mergeOnto, whyNot, bfs, nb, plan, codeOf, keyOf },
     chest: { open: i => openChest(i), slots: chestSlots, prize: chestPrize },
+    online: { state: () => ({ uid: authUser && authUser.uid, anon: !!(authUser && authUser.isAnonymous), cloudOk, netErr, auth: !!AUTH, failed: authFailed }), pull: () => pullCloud(), push: () => pushCloud(), rank: () => renderRank(true), nameKey },
+    sett: { open: s => openSet(s), close: () => closeSet(), sec: s => setSec(s) },
     level: { build: (L, carry) => { const st = {}; buildLevel(st, L, carry || []); return st; }, recipes: LEVELS, order: ORDER, goal: () => S.done ? null : keyOf(goalPiece(S.level)), check: checkGoal, pending: () => boardPending },
     task: { do: c => doTask(c), ready: c => tReady(c), done: (L, c) => tDone(L, c), have: (L, c) => tHave(L, c), list: L => TASKS(L), area: () => gArea() },
     tab: showTab,

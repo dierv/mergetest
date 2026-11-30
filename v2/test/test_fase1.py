@@ -139,7 +139,7 @@ with sync_playwright() as pw:
     br = pw.chromium.launch()
     ctx = br.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
     pg = ctx.new_page(); errs = []
-    pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
+    pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: m.type == 'error' and not ('Failed to load resource' in m.text and '127.0.0.1' not in (m.location or {}).get('url', '')) and errs.append(m.text))   # Firebase da internet: qui non si raggiunge
     pg.goto(URL); pg.wait_for_load_state('networkidle'); pg.wait_for_timeout(300)
     ART = pg.evaluate("(() => { const A = window.ART[1]; return { levels: A.levels, scene: A.garden.scene }; })()")
     HITS = [len(h) for h in ART['scene']['hits']]
@@ -511,7 +511,7 @@ with sync_playwright() as pw:
       const vis = [...document.querySelectorAll('#garden .need')].every(e => { const r = e.getBoundingClientRect(); return r.top >= h.bottom - 4 && r.bottom <= p.top + 4 && r.left >= 0 && r.right <= innerWidth; });
       return [vis, Math.round(g.bottom - t.top), Math.round(g.top - document.getElementById('bar').getBoundingClientRect().bottom), Math.round(g.width - innerWidth), p.bottom <= g.bottom]; })()""")
     check(gfit[0] and gfit[1] == 0 and gfit[2] == 0 and gfit[3] == 0 and gfit[4], f'giardino a pagina intera, con i fumetti visibili tra l\'intestazione e il pannello ({gfit})')
-    imgs = pg.evaluate("[...document.querySelectorAll('img[data-ui], #garden img, #tabGen')].map(i => [i.getAttribute('src'), i.complete && i.naturalWidth > 0])")
+    imgs = pg.evaluate("[...document.querySelectorAll('img[data-ui], #garden img')].map(i => [i.getAttribute('src'), i.complete && i.naturalWidth > 0])")
     masks_ok = pg.evaluate("Promise.all(window.ART[1].garden.scene.masks.map(u => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth === 512 && i.naturalHeight === 768); i.onerror = () => r(false); i.src = u; })))")
     check(imgs and all(ok for _, ok in imgs) and all(masks_ok) and len(masks_ok) == 24, f'disegni del giardino e 24 maschere caricati ({len(imgs)} immagini)')
     pg.screenshot(path=os.path.join(SHOTS, 'fase2_giardino.png'))
@@ -776,15 +776,16 @@ with sync_playwright() as pw:
     log_ = pg.evaluate("__v2.snd.log()"); ch_ = pg.evaluate("__v2.snd.choice")
     check('spawn' in log_ and 'merge' in log_ and pg.evaluate("typeof SUONI.play") == 'function' and ch_ == {'spawn': 'A', 'merge': 'A', 'nuovo': 'C', 'cespuglio': 'C', 'missione': 'C', 'tabellone': 'A', 'monete': 'B', 'potere': 'C', 'errore': 'B', 'compost': 'C', 'taglio': 'C', 'combo': 'C', 'vespa': 'B', 'cesoie': 'B', 'fine': 'C', 'stelle': 'C'},
           f'suoni: le scelte dell\'utente; il pulsante e la fusione suonano ({log_})')
-    pg.evaluate("__v2.tab('info')"); pg.locator('#sndBtn').click(); pg.wait_for_timeout(80); b_ = pg.locator('#sndBtn').inner_text(); m_ = S(pg).get('mute')
+    pg.locator('#gear').click(); pg.wait_for_timeout(100); pg.locator('.setTabs [data-set="snd"]').click(); pg.wait_for_timeout(80)
+    pg.locator('#sndBtn').click(); pg.wait_for_timeout(80); b_ = pg.locator('#sndBtn').inner_text(); m_ = S(pg).get('mute')
     pg.locator('#sndBtn').click(); pg.wait_for_timeout(80)
-    check(b_ == 'Suoni: no' and m_ is True and pg.locator('#sndBtn').inner_text() == 'Suoni: sì' and S(pg).get('mute') is False, 'nelle Info i suoni si spengono e si riaccendono')
-    pg.evaluate("__v2.tab('game')")
+    check(b_ == 'Suoni: no' and m_ is True and pg.locator('#sndBtn').inner_text() == 'Suoni: sì' and S(pg).get('mute') is False, "nell'ingranaggio, sezione Suoni: i suoni si spengono e si riaccendono")
+    pg.locator('#setX').click(); pg.evaluate("__v2.tab('game')")
 
     # ---------- 4e3) compiti del giorno (scheda Missioni) ----------
     pg.evaluate("__v2.set(S => { S.daily = null; })"); pg.evaluate("__v2.tab('quest')"); pg.wait_for_timeout(200)
     d0 = pg.evaluate("__v2.daily.state()"); rows = pg.locator('#quest .sh.q').count(); tabs_ = pg.evaluate("[...document.querySelectorAll('.tabs button')].map(b => b.textContent.trim())")
-    check(len(d0['tasks']) == 3 and len({t['id'] for t in d0['tasks']}) == 3 and rows == 4 and tabs_[:3] == ['Gioco', 'Giardino', 'Missioni'] and pg.locator('#quest [data-q][disabled]').count() == 3
+    check(len(d0['tasks']) == 3 and len({t['id'] for t in d0['tasks']}) == 3 and rows == 4 and tabs_ == ['Missioni', 'Collezione', 'Home', 'Classifica', 'Shop'] and pg.locator('#quest [data-q][disabled]').count() == 3
           and pg.locator('#quest img[src*="forziere"]').count() == 1 and 'Nuovi compiti tra' in pg.locator('#quest').inner_text()
           and pg.locator('#quest .qpr img').count() == 3 and all(x.strip().isdigit() for x in pg.locator('#quest .qpr').all_inner_texts())
           and pg.locator('#quest .qbx').inner_text().split() == ['100', '30'] and pg.locator('#quest .qbx img').count() == 2 and 'gemm' not in pg.locator('#quest').inner_text().lower()
@@ -865,7 +866,7 @@ with sync_playwright() as pw:
     nf = pg.locator('[data-found]').count(); nh = pg.locator('[data-hidden]').count()
     check(nf + nh == 12 and nf == len([k for k in S(pg)['found'] if k[0] == 'A']) and pg.locator('[data-hidden] .q').first.inner_text() == '?', f'Collezione: la catena delle piante, {nf} scoperti e {nh} col "?"')
     pg.screenshot(path=os.path.join(SHOTS, 'fase1_collezione.png'), full_page=True)
-    pg.locator('.tabs [data-tab="game"]').click()
+    pg.evaluate("__v2.tab('game')")
 
     # ---------- 2) trascinamenti a caso: esito = anteprima ----------
     rng = random.Random(11); mism = 0; done = 0; merged = 0
@@ -944,10 +945,10 @@ with sync_playwright() as pw:
     pg.wait_for_timeout(500)
     check(old_ok and rl and S(pg)['coins'] == 4321, f"due schede del gioco: quella rimasta indietro non sovrascrive e, tornando davanti, si ricarica con i dati nuovi ({S(pg)['coins']})")
     p2.close(); pg.wait_for_timeout(300)
-    pg.evaluate("__v2.tab('info')"); pg.wait_for_timeout(100)
+    pg.evaluate("__v2.sett.open('info')"); pg.wait_for_timeout(100)
     info = pg.locator('#info').inner_text()
     check('missioni' in info and 'Fai!' in info and '200' in info and 'riquadrati' in info and 'ivell' not in info and 'volano nella cesta' in info, 'Info spiega tabelloni, giardino, pezzi riquadrati e cariche (fino a 200), senza "livelli"')
-    pg.locator('#reset').click(); pg.locator('#reset').click(); pg.wait_for_load_state('load'); pg.wait_for_timeout(600); s = S(pg)
+    pg.evaluate("__v2.sett.sec('prof')"); pg.locator('#reset').click(); pg.locator('#reset').click(); pg.wait_for_load_state('load'); pg.wait_for_timeout(600); s = S(pg)
     check(s['level'] == 1 and s['garden'] == {} and s['coins'] == 0 and s['energy'] == 100, f"\"Ricomincia da capo\": partita nuova davvero (il salvataggio all'uscita non la riscrive) ({s['coins']}, {s['energy']})")
 
     # ---------- primo minuto guidato, tutto ----------
@@ -991,10 +992,10 @@ with sync_playwright() as pw:
     cw = pg.locator('[data-cell="0"]').bounding_box()
     check(abs((bb['width'] - 12) / (bb['height'] - 12) - 5 / 6) < .01 and abs(cw['width'] - cw['height']) < 1 and cw['width'] >= 55 and eb['y'] + eb['height'] <= 844 - 56 and gl['y'] + gl['height'] <= bb['y'],
           f"tabellone 5 × 6 con caselle quadrate da {cw['width']:.0f} px, barra e missioni sopra, cesta e timer visibili sopra le schede ({bb['width']:.0f} × {bb['height']:.0f})")
-    pg.locator('.tabs [data-tab="info"]').click()
+    pg.locator('#gear').click(); pg.locator('.setTabs [data-set="info"]').click(); pg.wait_for_timeout(100)
     import re as _re
-    check(bool(_re.match(r'Versione del \d\d/\d\d/\d{4}, \d\d:\d\d UTC', pg.locator('#ver').inner_text())), 'versione in Info: ' + pg.locator('#ver').inner_text())
-    pg.locator('.tabs [data-tab="game"]').click()
+    check(bool(_re.match(r'Versione del \d\d/\d\d/\d{4}, \d\d:\d\d UTC', pg.locator('#ver').inner_text())), 'versione in Info e guida: ' + pg.locator('#ver').inner_text())
+    pg.locator('#setX').click(); pg.evaluate("__v2.tab('game')")
     pg.screenshot(path=os.path.join(SHOTS, 'fase1_telefono.png'))
     check(not errs, 'nessun errore nella pagina ' + (str(errs[:3]) if errs else ''))
 
@@ -1013,7 +1014,123 @@ with sync_playwright() as pw:
     p2.goto(URL); p2.wait_for_load_state('networkidle'); p2.reload(); p2.wait_for_load_state('networkidle')
     ok2 = p2.evaluate(f"!!navigator.serviceWorker.controller && !!window.__v2 && __v2.S().tile.filter(x => x === 1 || x === 2).length == {C1}")
     check(bool(scope) and ok2 and not e2, 'con il service worker del gioco di oggi attivo la v2 si apre e funziona')
-    c2.close(); br.close()
+    c2.close()
+
+    # ---------- online (Fase 5) con un accesso e un database finti ----------
+    import re as _re2
+    from urllib.parse import urlparse, parse_qs, unquote
+    DBHOST = 'https://mergetest-65a4e-default-rtdb.europe-west1.firebasedatabase.app'
+    store = {'names': {'anna': 'u-anna', 'zed': 'u-zed'}, 'saves': {},
+             'players': {'u-anna': {'name': 'Anna', 'icon': '🐼', 'world': 1, 'score': 9000, 'rank': 1e10 + 9000, 'top': 6, 'updated': 1},
+                         'u-zed': {'name': 'Zed', 'icon': '🦄', 'world': 2, 'score': 10, 'rank': 2e10 + 10, 'top': 9, 'updated': 1}}}
+    calls = []; deny = {'saves': False}
+    HDR = {'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,PUT,DELETE,PATCH,OPTIONS', 'access-control-allow-headers': '*', 'content-type': 'application/json'}
+    def fake_db(route, request):
+        """Realtime Database finto con le regole della v2 (names: chi lo prende per primo; players e saves: solo il proprio uid)"""
+        if request.method == 'OPTIONS': return route.fulfill(status=204, headers=HDR)
+        u = urlparse(request.url); q = parse_qs(u.query); m = request.method
+        path = [unquote(x) for x in u.path.strip('/').removesuffix('.json').split('/') if x]
+        calls.append((m, '/'.join(path)))
+        uid = q.get('auth', [''])[0].removeprefix('tok-') or None
+        body = json.loads(request.post_data) if request.post_data else None
+        no = lambda: route.fulfill(status=401, headers=HDR, body=json.dumps({'error': 'Permission denied'}))
+        ok = lambda v: route.fulfill(status=200, headers=HDR, body=json.dumps(v))
+        if len(path) < 2 or path[0] != 'v2' or path[1] not in store: return no()
+        col, key = store[path[1]], (path[2] if len(path) > 2 else None)
+        if m == 'GET':
+            if path[1] == 'saves' and (not key or key != uid): return no()
+            if key: return ok(col.get(key))
+            if path[1] != 'players': return no()
+            rows = sorted(col.items(), key=lambda kv: kv[1].get('rank', 0)); n = int(q.get('limitToLast', ['1000'])[0])
+            return ok(dict(rows[-n:]))
+        if not uid or not key: return no()
+        if path[1] == 'names':
+            cur = col.get(key)
+            if m == 'PUT' and body == uid and cur in (None, uid): col[key] = uid; return ok(uid)
+            if m == 'DELETE' and cur == uid: col.pop(key); return ok(None)
+            return no()
+        if key != uid or (path[1] == 'saves' and deny['saves']): return no()
+        if m == 'PUT': col[key] = body; return ok(body)
+        if m == 'DELETE': col.pop(key, None); return ok(None)
+        return no()
+    FAKE_AUTH = """(() => {
+      const K = 'fakeAuth', load = () => { try { return JSON.parse(localStorage.getItem(K)) || window.__fakeSeed || null; } catch (e) { return null; } };
+      const mk = d => d && { uid: d.uid, isAnonymous: !!d.anon, email: d.email || null, displayName: null, getIdToken: async () => 'tok-' + d.uid };
+      const auth = { currentUser: mk(load()) }, cbs = [];
+      const set = d => { localStorage.setItem(K, JSON.stringify(d)); auth.currentUser = mk(d); cbs.forEach(cb => cb(auth.currentUser)); };
+      const A = {
+        onAuthStateChanged: (a, cb) => { cbs.push(cb); setTimeout(() => cb(auth.currentUser), 30); },
+        signInAnonymously: async () => set({ uid: window.__fakeNextUid || 'anon-x', anon: true }),
+        GoogleAuthProvider: class { static credentialFromError(e) { return e.cred || null; } },
+        linkWithPopup: async u => { if (window.__fakeGoogleUid) { const e = new Error('in uso'); e.code = 'auth/credential-already-in-use'; e.cred = { uid: window.__fakeGoogleUid }; throw e; }
+          u.isAnonymous = false; u.email = 'prova@gmail.com'; localStorage.setItem(K, JSON.stringify({ uid: u.uid, anon: false, email: u.email })); },
+        signInWithCredential: async (a, c) => set({ uid: c.uid, anon: false, email: 'prova@gmail.com' }),
+        signInWithPopup: async () => set({ uid: window.__fakeGoogleUid || 'g-1', anon: false, email: 'prova@gmail.com' })
+      };
+      window.semeAuth = { auth, A };
+    })();"""
+    oerr = []
+    def online_page(seed=None, next_uid=None):
+        c = br.new_context(viewport={'width': 390, 'height': 844})
+        c.add_init_script(f"window.__fakeSeed = {json.dumps(seed)}; window.__fakeNextUid = {json.dumps(next_uid)};"); c.add_init_script(FAKE_AUTH)
+        c.route(_re2.compile(_re2.escape(DBHOST) + '.*'), fake_db)
+        px = c.new_page(); px.on('pageerror', lambda e: oerr.append(str(e))); px.goto(URL); px.wait_for_load_state('networkidle')
+        return c, px
+    def settle_load(px, ms=6000):
+        t_end = time.time() + ms / 1000
+        while time.time() < t_end:
+            try:
+                px.wait_for_load_state('load')
+                if px.evaluate("!!window.__v2 && __v2.online.state().cloudOk"): return True
+            except Exception: pass
+            px.wait_for_timeout(150)
+        return False
+    def prof_save(px, name, icon=None):
+        px.evaluate("__v2.sett.open('prof')"); px.wait_for_timeout(80)
+        if icon: px.locator(f'#profBox [data-ic="{icon}"]').click(); px.wait_for_timeout(50)
+        px.locator('#pfName').fill(name); px.locator('#pfSave').click(); px.wait_for_timeout(400); t_ = px.locator('#toast').inner_text()
+        px.evaluate("__v2.sett.close()"); return t_
+    c1, o1 = online_page(next_uid='u1'); ok1 = settle_load(o1)
+    st1 = o1.evaluate("__v2.online.state()")
+    o1.evaluate("__v2.set(S => { S.score = 500; S.tut = -1; })"); o1.evaluate("__v2.online.push()")
+    check(ok1 and st1['uid'] == 'u1' and st1['anon'] and store['saves'].get('u1', {}).get('score') == 500 and 'u1' not in store['players'],
+          f"online: accesso anonimo automatico, il salvataggio va nel cloud (v2/saves/uid); senza nome niente classifica ({st1})")
+    t_taken = prof_save(o1, 'Anna'); t_ok = prof_save(o1, 'Marco', '🐼'); s1 = o1.evaluate("__v2.S()")
+    check('già usato' in t_taken and store['names'].get('marco') == 'u1' and store['players'].get('u1', {}).get('name') == 'Marco' and store['players']['u1']['icon'] == '🐼'
+          and store['players']['u1']['score'] == 500 and store['players']['u1']['world'] == 1 and s1.get('name') == 'Marco' and 'Ciao Marco' in t_ok,
+          f'profilo: nome unico («Anna» già usato), icona; col nome si entra in classifica ({t_taken!r}, {t_ok!r})')
+    prof_save(o1, 'Marco2')
+    check(store['names'].get('marco2') == 'u1' and 'marco' not in store['names'] and store['players']['u1']['name'] == 'Marco2', 'cambiando nome il vecchio si libera')
+    o1.locator('.tabs [data-tab="rank"]').click(); o1.wait_for_function("document.querySelectorAll('#rank .rk').length >= 3", timeout=5000)
+    rk = o1.evaluate("[...document.querySelectorAll('#rank .rk')].map(r => [r.querySelector('.nm').textContent, r.querySelector('.wd').textContent, r.classList.contains('me')])")
+    check([r[0] for r in rk] == ['Zed', 'Anna', 'Marco2'] and rk[0][1] == 'Mondo 2' and rk[2][2] and not rk[0][2], f'classifica generale: prima il mondo, poi i punti; la propria riga evidenziata ({rk})')
+    o1.evaluate("__v2.sett.open('prof')"); o1.locator('#pfGoogle').click(); o1.wait_for_timeout(300); pt = o1.locator('#profBox').inner_text(); o1.evaluate("__v2.sett.close()")
+    check('Progressi salvati con Google' in pt and o1.locator('#pfGoogle').count() == 0 and not o1.evaluate("__v2.online.state().anon"), 'Collega Google: stesso giocatore, ora salvato con Google')
+    # un altro telefono con lo stesso account Google: partita nuova → prende il salvataggio del cloud (più punti)
+    c2_, o2 = online_page(seed={'uid': 'u1', 'anon': False, 'email': 'prova@gmail.com'}); ok2 = settle_load(o2); o2.wait_for_timeout(700)
+    s2 = o2.evaluate("__v2.S()"); t2 = o2.locator('#toast').inner_text()
+    check(ok2 and s2['score'] == 500 and s2.get('name') == 'Marco2' and 'cloud' in t2, f'altro telefono con lo stesso account: riprende il salvataggio del cloud ({s2["score"]}, {t2!r})')
+    o2.evaluate("__v2.set(S => { S.score = 800; })"); o2.evaluate("__v2.online.push()")
+    check(store['saves']['u1']['score'] == 800 and store['players']['u1']['score'] == 800, 'i progressi del secondo telefono vanno nel cloud e in classifica')
+    try: o1.evaluate("__v2.online.pull()")
+    except Exception: pass
+    settle_load(o1); s1b = o1.evaluate("__v2.S()")
+    check(s1b['score'] == 800, f'tornando sul primo telefono vince il salvataggio con più punti ({s1b["score"]})')
+    deny['saves'] = True; o2.evaluate("__v2.set(S => { S.coins = 777; })"); o2.evaluate("__v2.online.push()"); st_d = o2.evaluate("__v2.online.state()")
+    o2.evaluate("__v2.sett.open('prof')"); line_d = o2.locator('#profLine').inner_text(); o2.evaluate("__v2.sett.close()"); deny['saves'] = False
+    check('regole' in st_d['netErr'] and 'regole' in line_d, f'se il database rifiuta (regole mancanti) lo dice nel profilo ({line_d!r})')
+    o2.evaluate("__v2.sett.open('prof')"); o2.locator('#reset').click(); o2.locator('#reset').click(); o2.wait_for_timeout(600); settle_load(o2); s2r = o2.evaluate("__v2.S()")
+    check(s2r['score'] == 0 and s2r.get('name') == 'Marco2' and ('u1' not in store['saves'] or store['saves']['u1']['score'] == 0), f'"Ricomincia da capo": partita nuova anche nel cloud, il nome resta ({s2r["score"]}, {s2r.get("name")})')
+    c1.close(); c2_.close()
+    # anonimo con nome che collega un account Google già esistente: il nome passa al nuovo account
+    c3, o3 = online_page(next_uid='u3'); settle_load(o3); o3.evaluate("__v2.set(S => { S.score = 50; S.tut = -1; })"); prof_save(o3, 'Luca')
+    o3.evaluate("window.__fakeGoogleUid = 'g-new'"); o3.evaluate("__v2.sett.open('prof')"); o3.locator('#pfGoogle').click(); o3.wait_for_timeout(1500)
+    s3 = o3.evaluate("__v2.S()")
+    check(store['names'].get('luca') == 'g-new' and 'u3' not in store['players'] and store['players'].get('g-new', {}).get('name') == 'Luca' and s3.get('name') == 'Luca'
+          and store['saves'].get('g-new', {}).get('score') == 50, f"Google già usato altrove: si entra in quell'account, nome e progressi passano ({s3.get('name')})")
+    c3.close()
+    check(all(p_.startswith('v2/') for _, p_ in calls) and len(calls) > 10 and not oerr, f'online: solo percorsi v2/ (dati separati dalla v1), {len(calls)} richieste, nessun errore {oerr[:2]}')
+    br.close()
 
 st = subprocess.run(['git', '-C', REPO, 'status', '--porcelain'], capture_output=True, text=True).stdout.split('\n')
 outside = [l for l in st if l.strip() and not l[3:].startswith('v2/')]
