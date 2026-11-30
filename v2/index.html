@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261130-1122">
+<meta name="app-version" content="20261130-1315">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -376,6 +376,10 @@
   .gpanel .tks { gap: 4px; grid-column: 1 / -1; grid-row: 2; margin-top: 0; }
   .gpanel .play { grid-row: 1; grid-column: 2; background: #3fae45; color: #fff; font-size: 17px; padding: 10px 26px; border-radius: 14px; box-shadow: 0 3px 0 #2c7f31; }
   .gpanel .fin { font-weight: 800; font-size: 13px; color: var(--muted); padding: 4px; }
+  .gpanel .fin .btn.go { background: #3fae45; color: #fff; padding: 6px 12px; margin-left: 6px; }
+  .gworlds { position: absolute; z-index: 6; top: 66px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; }
+  .gw { display: flex; align-items: center; gap: 4px; border: 0; border-radius: 999px; padding: 3px 10px 3px 3px; font: inherit; font-weight: 800; font-size: 13px;
+    background: rgba(255,253,247,.9); color: var(--muted); box-shadow: 0 2px 6px rgba(0,0,0,.15); } .gw.on { background: #3fae45; color: #fff; }
   .gnext { grid-row: 1; display: flex; align-items: center; gap: 6px; font-weight: 900; font-size: 15px; line-height: 1.15; padding-left: 4px; }
   .gnext img { width: 46px; height: 46px; flex: none; }
   .gnext small { display: block; font-weight: 700; font-size: 12px; color: var(--muted); }
@@ -487,12 +491,17 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="suoni.js?v=20261130-1122"></script>
-<script src="art/mondo1.js?v=20261130-1122"></script>
+<script src="suoni.js?v=20261130-1315"></script>
+<script src="art/mondo1.js?v=20261130-1315"></script>
+<script src="art/mondo2.js?v=20261130-1315"></script>
+<script src="art/mondo3.js?v=20261130-1315"></script>
 <script>
 (function () {
   'use strict';
-  const ART = window.ART[1];
+  /* mondo di adesso (30/11, mondi 2 e 3): viene dal salvataggio; catena, tabelloni, Home, ostacolo, sfondo e minigioco vengono da
+     ART[mondo]. Cambiando mondo (goWorld) si salva e si ricarica la pagina. */
+  const WORLD_NOW = (() => { try { const s = JSON.parse(localStorage.getItem('semeV2.save')); return s && window.ART[s.world] ? s.world : 1; } catch (e) { return 1; } })();
+  const ART = window.ART[WORLD_NOW];
   const VER = document.querySelector('meta[name="app-version"]').content;
   const UI = n => `art/ui/${n}.webp?v=${VER}`;           /* icone dell'interfaccia (disegnate dall'utente con ChatGPT) */
   document.querySelectorAll('img[data-ui]').forEach(im => { im.src = UI(im.dataset.ui); });
@@ -700,6 +709,7 @@
   function load() {
     try {
       const s = JSON.parse(localStorage.getItem(KEY));
+      if (s && s.v === 6 && !s.grid) { s.level = s.level || 1; buildLevel(s, s.level, []); }   /* mondo appena aperto: primo tabellone */
       if (s && s.v === 6 && s.grid && s.grid.length !== SIZE && s.tile) {   /* tabellone 8×8 di prima: stesso livello e giardino, tabellone nuovo 5×6 con i pezzi liberi */
         const carry = s.grid.filter((p, i) => p !== EMPTY && s.tile[i] === T_NONE);
         s.level = Math.min(NLEV, Math.max(1, s.level || 1)); buildLevel(s, s.level, carry);
@@ -707,7 +717,7 @@
       if (s && s.v === 6 && s.grid && s.grid.length === SIZE) {
         s.powers = { shovel: (s.powers || {}).shovel || 0, shears: (s.powers || {}).shears || 0, magnet: (s.powers || {}).magnet || 0 };
         if (!s.powers.shovel && (s.level || 1) + (s.done ? 1 : 0) >= 2 && !s.shovelGift) { s.powers.shovel = 3; s.shovelGift = 1; }   /* Pala rimessa: 3 usi a chi è già oltre il 1º tabellone */
-        s.garden = s.garden || {}; s.bag = []; s.score = s.score || 0; s.gems = s.gems || 0; s.mg = s.mg || { next: 0, runs: 0, best: 0 }; s.queue = s.queue || []; s.chest = s.chest || {}; settle(s);
+        s.garden = s.garden || {}; s.bag = []; s.score = s.score || 0; s.gems = s.gems || 0; s.mg = s.mg || { next: 0, runs: 0, best: 0 }; s.queue = s.queue || []; s.chest = s.chest || {}; settle(s); s.world = s.world || 1; s.maxWorld = Math.max(s.maxWorld || 1, s.world);
         if (s.tut === undefined) s.tut = -1;                          /* chi giocava già non rivede la guida (c'è "Rivedi la guida" nelle Info) */
         if (s.tile[BIN] !== T_BIN) { const p = s.grid[BIN]; s.grid[BIN] = EMPTY; s.tile[BIN] = T_BIN; if (p !== EMPTY) { const i = nearestFreeIn(s); if (i >= 0) s.grid[i] = p; } }
         return s;
@@ -1122,10 +1132,13 @@
     const pg = $('garden'), old = pg.querySelector('.gscroll'), keep = old ? old.scrollTop : null, sc = GD.scene;
     let nDone = 0; for (let k = 0; k < NSPOT; k++) if (tDone(Math.floor(k / 3) + 1, k % 3)) nDone++;
     let h = sc ? `<div class="gblur" style="background-image:url(${nDone >= NSPOT ? sc.dopo : sc.prima})"></div>` : '';
-    h += `<div class="ghead"><span>${GD.name}<small>${nDone >= NSPOT ? 'Mondo 1 completato' : `${nDone} di ${NSPOT} missioni fatte`}</small></span><span class="tot"><b id="gPts">${fmt(S.score || 0)}</b><small>punti</small></span></div>`;
+    h += `<div class="ghead"><span>${GD.name}<small>${nDone >= NSPOT ? `${ART.short} completato` : `${nDone} di ${NSPOT} missioni fatte`}</small></span><span class="tot"><b id="gPts">${fmt(S.score || 0)}</b><small>punti</small></span></div>`;
     h += `<div class="gscroll" id="gscroll"><div class="gcol" id="gcol">${gardenHtml(fresh)}</div></div>`;
     const A = gArea();
-    h += `<div class="gpanel" id="gpanel">` + (!A ? `<div class="fin">Mondo 1 completato! Il mondo 2 è in arrivo.</div>`
+    if (myWorld() > 1) h += `<div class="gworlds">` + [...Array(myWorld()).keys()].map(k => k + 1).filter(w => window.ART[w]).map(w =>
+      `<button class="gw${w === S.world ? ' on' : ''}" data-world="${w}">${worldBadge(w)}${worldName(w)}</button>`).join('') + `</div>`;   /* si può tornare nei mondi già aperti */
+    const NX = window.ART[S.world + 1];
+    h += `<div class="gpanel" id="gpanel">` + (!A ? `<div class="fin">${ART.short} completato!${NX ? (myWorld() > S.world ? ` <button class="btn go" data-world="${S.world + 1}">Vai nel ${NX.short}</button>` : '') : ' Altri mondi in arrivo.'}</div>`
       : `<div class="gnext">${LEVELS[A - 1].area}</div>` + taskCards()) + `<button class="btn play" data-play>Gioca</button></div>`;
     pg.innerHTML = h;
     fitGarden();
@@ -1252,10 +1265,18 @@
       $('pName').textContent = `Nuovo potere: ${x.power.name}!`; $('pSub').textContent = x.power.desc.charAt(0).toUpperCase() + x.power.desc.slice(1) + '. Lo trovi in alto a destra.';
       $('pGift').innerHTML = `<div class="big3">${powerIcon(x.power, 64)}</div>+3 usi in regalo`; $('party').classList.add('on'); renderPowers(); return;
     }
-    if (x.world) {                                                  /* giardino finito: mondo 1 completato */
-      $('pImg').src = urlOf(goalPiece(NLEV)); $('pName').textContent = 'Mondo 1 completato!';
-      $('pSub').textContent = 'Il giardino delle stelle è tornato a splendere. Il mondo 2 è in arrivo.';
-      $('pGift').innerHTML = `<div class="pts">${fmt(S.score || 0)} punti</div>`; $('party').classList.add('on'); return;
+    if (x.world) {                                                  /* Home finita: mondo completato, si va nel mondo dopo */
+      const nx = window.ART[S.world + 1];
+      $('pImg').src = urlOf(goalPiece(NLEV)); $('pName').textContent = `${ART.short} completato!`;
+      $('pSub').textContent = nx ? `${GD.name} è tutto sistemato. Adesso si va nel ${nx.garden.name.replace(/^Il /, '')}! Dalla Home potrai sempre tornare qui.` : `${GD.name} è tutto sistemato. Altri mondi in arrivo.`;
+      $('pGift').innerHTML = `<div class="pts">${fmt(S.score || 0)} punti</div>`; $('party').classList.add('on');
+      if (nx) partyClose = () => goWorld(S.world + 1, true);
+      return;
+    }
+    if (x.welcome) {                                                 /* mondo nuovo: benvenuto */
+      $('pImg').src = urlOf(SEED); $('pName').textContent = `Benvenuto nel ${GD.name.replace(/^Il /, '')}!`;
+      $('pSub').textContent = `Nuova catena: si parte da ${nameOf(SEED)} e si arriva a ${nameOf(SEED + 11)}. Monete, cariche, gemme e poteri sono quelli di prima.`;
+      $('pGift').innerHTML = ''; $('party').classList.add('on'); return;
     }
     $('pImg').src = urlOf(x.p); $('pName').textContent = nameOf(x.p);
     $('pSub').textContent = `Nuovo! ${CH[chainOf(x.p)].name} · ${gradeOf(x.p)}º di 12`;
@@ -1303,7 +1324,7 @@
     toast(zone && !all ? `${T.ok} ${LEVELS[L - 1].area}: sistemata!` : T.ok, 2400);
     busy = false; renderGarden(); renderGoal();
     if (zone && $('garden').classList.contains('on')) focusGarden(curSpot(), true);
-    if (all) { partyQ.push({ world: true }); if (!partyOn) nextParty(); }
+    if (all) { if (window.ART[S.world + 1]) { S.maxWorld = Math.max(myWorld(), S.world + 1); save(); } partyQ.push({ world: true }); if (!partyOn) nextParty(); }
     save(); return true;
   }
   /* Tabellone finito (29/11 sera, l'utente: "quando crei l'ultimo oggetto, tutti gli oggetti viaggiano verso il cestino, il tabellone
@@ -1316,6 +1337,19 @@
      monetine e qualche energia (tipo 1000 monete, 50 energie e 2 diamanti)") */
   const STAR_PRIZE = { coins: 1000, energy: 50, gems: 2 };   /* gemme solo pagando o da qui (30/11, l'utente: "rimetti 2 gemme all'esplosione del 12esimo oggetto") */
   const worldDone = () => S.done && !gArea();
+  /* Mondi (30/11, l'utente: finito il Giardino "si va al Borgo, si può tornare"; monete, cariche, gemme e poteri "uguali per tutti i
+     mondi"): ogni mondo ha il suo tabellone e la sua Home; quelli lasciati restano in S.wsave. Si cambia salvando e ricaricando. */
+  const WFIELDS = ['level', 'done', 'garden', 'grid', 'tile', 'unlocked', 'tiles0', 'chest', 'queue'];
+  function goWorld(w, first) {
+    if (w === S.world || !window.ART[w] || w > myWorld() || busy) return false;
+    S.wsave = S.wsave || {};
+    S.wsave[S.world] = JSON.parse(JSON.stringify(Object.fromEntries(WFIELDS.map(k => [k, S[k]]))));
+    const nx = S.wsave[w]; delete S.wsave[w];
+    Object.assign(S, nx || { level: 1, done: false, garden: {}, grid: null, tile: null, unlocked: 0, tiles0: 0, chest: {}, queue: [] });
+    S.world = w; save();
+    try { sessionStorage.setItem('semeV2.world', first ? 'new' : 'back'); } catch (e) {}
+    wiping = true; location.reload(); return true;
+  }
   function starBurst(i) {
     const c = center(cells[i]); S.grid[i] = EMPTY; renderCell(i);
     for (let k = 0; k < 18; k++) {                                   /* l'albero esplode in monetine */
@@ -1566,7 +1600,7 @@
     { id: 'magnet', name: 'Calamita', icon: '🧲', img: 'calamita', at: 5, coins: 150, gems: 12, hint: 'Tocca un pezzo: tutti gli uguali gli volano vicino e si fondono', desc: 'tutti i pezzi uguali a quello che tocchi gli volano vicino e si fondono a due a due' }
   ];
   const powerIcon = (w, size) => w.img ? `<img src="${UI(w.img)}" alt="${w.icon}" style="width:${size}px;height:${size}px">` : `<span style="font-size:${Math.round(size * .8)}px">${w.icon}</span>`;
-  const powerOpen = (w, st) => (st.level || 1) + (st.done ? 1 : 0) >= w.at;
+  const powerOpen = (w, st) => (st.maxWorld || 1) > 1 || (st.level || 1) + (st.done ? 1 : 0) >= w.at;   /* dal mondo 2 tutti aperti: i poteri valgono per tutti i mondi */
   let pmode = null;
   function renderPowers() {
     if (!S.powers) S.powers = { shovel: 0, shears: 0, magnet: 0 };
@@ -1823,6 +1857,7 @@
   $('garden').addEventListener('click', ev => {
     if (busy) return;
     if (ev.target.closest('[data-play]')) { showTab('game'); return; }
+    const wb = ev.target.closest('[data-world]'); if (wb) { goWorld(+wb.dataset.world); return; }
     const t = ev.target.closest('[data-task]'); if (!t) return;
     /* 29/11 tardi, l'utente: "se clicco su una nuvoletta di missione nel giardino (che non possiedo gli oggetti necessari), portami dentro
        il tabellone invece di far comparire il messaggio che mancano" (così anche l'oggetto disegnato e la scheda della missione) */
@@ -1882,9 +1917,9 @@
   const RANK_N = 100;
   /* nome e icona del mondo in classifica e nel profilo (30/11, l'utente: "non mi piace «Mondo 1»… farei un nome tipo «Giardino» e
      l'icona creata ad hoc da gpt per il giardino (magari un pallino)"). Icona: art/ui/mondoN.webp quando arriva, intanto un'emoji. */
-  const WORLD = { 1: { name: 'Giardino', img: 'mondo1', em: '🌷' } };   /* icona dell'utente (griglie/mondo1.png) */
-  const worldName = w => (WORLD[w] || {}).name || `Mondo ${w}`;
-  const worldBadge = w => WORLD[w] && WORLD[w].img ? `<img class="wb" src="${UI(WORLD[w].img)}" alt="">` : `<span class="wb">${(WORLD[w] || {}).em || '🌍'}</span>`;
+  const worldName = w => (window.ART[w] && window.ART[w].short) || `Mondo ${w}`;     /* nome corto e icona nei cataloghi dei mondi */
+  const worldBadge = w => { const A = window.ART[w]; return A && A.badge ? `<img class="wb" src="${UI(A.badge)}" alt="">` : `<span class="wb">${(A && A.badgeEm) || '🌍'}</span>`; };
+  const myWorld = () => Math.max(S.maxWorld || 1, S.world || 1);      /* in classifica: il mondo più avanti aperto */
   let AUTH = null, authUser = null, authFailed = false, cloudOk = false, cloudUid = '', netErr = '', pushT = 0, lastSent = '', lastPl = '', pulling = null;
   let rankRows = null, rankErr = '', rankAt = 0, claiming = false;
   const nameKey = n => n.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
@@ -1944,7 +1979,7 @@
     location.reload();
   }
   const topGrade = () => { let g = 1; Object.keys(S.found || {}).forEach(k => { if (k[0] === 'ABC'[CHAIN]) g = Math.max(g, +k.slice(1)); }); return g; };
-  const plRow = () => ({ name: S.name, icon: S.icon || ICONS[0], world: S.world || 1, score: S.score || 0, rank: (S.world || 1) * 1e10 + (S.score || 0), top: topGrade(), updated: S.updated || now() });
+  const plRow = () => ({ name: S.name, icon: S.icon || ICONS[0], world: myWorld(), score: S.score || 0, rank: myWorld() * 1e10 + (S.score || 0), top: topGrade(), updated: S.updated || now() });
   function pushSoon() { if (!pushT) pushT = setTimeout(() => { pushT = 0; pushCloud(); }, 4000); }
   async function pushCloud(keep) {
     if (!authUser || !cloudOk || stale || wiping) return;
@@ -2003,7 +2038,7 @@
     const box = $('profBox'); if (!box || !S) return;
     const linked = !!(authUser && !authUser.isAnonymous), pick = box.dataset.icon || S.icon || ICONS[0];
     box.dataset.icon = pick;
-    box.innerHTML = `<div class="pfTop"><span class="pfIc">${pick}</span><span><b>${S.name ? esc(S.name) : 'Senza nome'}</b><small>${worldBadge(S.world || 1)} ${worldName(S.world || 1)} · ${fmt(S.score || 0)} punti</small></span></div>` +
+    box.innerHTML = `<div class="pfTop"><span class="pfIc">${pick}</span><span><b>${S.name ? esc(S.name) : 'Senza nome'}</b><small>${worldBadge(myWorld())} ${worldName(myWorld())} · ${fmt(S.score || 0)} punti</small></span></div>` +
       `<label class="pfLbl" for="pfName">Il tuo nome (unico, da 3 a 16 lettere)</label><div class="pfRow"><input id="pfName" maxlength="16" autocomplete="nickname" placeholder="Es. Marco" value="${esc(S.name || S.nameAgain || '')}"><button class="btn go" id="pfSave">${claiming ? 'Controllo…' : 'Salva'}</button></div>` +
       `<div class="pfIcons">${ICONS.map(i => `<button data-ic="${i}" class="${i === pick ? 'on' : ''}">${i}</button>`).join('')}</div>` +
       `<p class="pfAcc">${linked ? `Progressi salvati con Google (${esc(authUser.email || authUser.displayName || 'account')}).` : 'Progressi salvati solo su questo telefono. Collega Google per ritrovarli se cambi telefono.'}</p>` +
@@ -2044,7 +2079,7 @@
     const rows = () => {
       if (!rankRows) return `<p class="rkMsg">${rankErr ? 'Classifica non disponibile: ' + rankErr : 'Carico la classifica…'}</p>`;
       const list = rankRows.slice(); let mine = list.findIndex(r => r.uid === me);
-      if (S.name && me) { const r = { uid: me, name: S.name, icon: S.icon || ICONS[0], world: S.world || 1, score: S.score || 0 };     /* la propria riga sempre aggiornata */
+      if (S.name && me) { const r = { uid: me, name: S.name, icon: S.icon || ICONS[0], world: myWorld(), score: S.score || 0 };     /* la propria riga sempre aggiornata */
         if (mine >= 0) list[mine] = r; else list.push(r); list.sort((a, b) => b.world - a.world || b.score - a.score || a.name.localeCompare(b.name)); mine = list.findIndex(x => x.uid === me); }
       if (!list.length) return '<p class="rkMsg">Ancora nessuno in classifica: sii il primo!</p>';
       return list.map((r, k) => `<div class="rk${k === mine ? ' me' : ''}"><b class="pos">${k + 1}</b><span class="ic">${r.icon}</span><span class="nm">${esc(r.name)}</span>` +
@@ -2065,6 +2100,8 @@
   checkGoal();
   showTab('garden');                                               /* il giardino è la schermata di partenza, con il tasto Gioca */
   initAuth();                                                      /* nei test l'accesso finto c'è già; altrimenti arriva con 'seme-auth-ready' */
+  try { const wv = sessionStorage.getItem('semeV2.world'); sessionStorage.removeItem('semeV2.world');
+    if (wv === 'new') { partyQ.push({ welcome: true }); if (!partyOn) nextParty(); } else if (wv === 'back') setTimeout(() => toast(`Sei tornato nel ${GD.name.replace(/^Il /, '')}`, 2200), 400); } catch (e) {}
   try { if (sessionStorage.getItem('semeV2.restored')) { sessionStorage.removeItem('semeV2.restored'); setTimeout(() => toast('Ripreso il salvataggio dal cloud', 2600), 600); } } catch (e) {}
   setInterval(() => { renderTop(); mgBtnRender(); questClock(); }, 1000);
   document.addEventListener('visibilitychange', () => { if (stale) { refresh(); return; } if (document.hidden) save(); else renderTop(); });
@@ -2089,16 +2126,37 @@
      difficili, allarga il tempo e prova a tornare a 0,3" → 300 ms. */
   const MG_COMBO_MS = 300;
   const MG_TIME = 30, MG_WAIT = 7200e3, MG_GEMS = 10, MG_FRUIT = 1, MG_WASP = 5, MG_SHEARS = 2;
-  const WASP = '🐝', SHEARS = '✂️';
-  /* disegni dell'utente (ART.minigame), con le emoji di riserva finché non sono caricati */
-  const MGA = ART.minigame || null, mgImg = u => { const im = new Image(); im.src = u; if (im.decode) im.decode().catch(() => {}); return im; };
-  const MGI = MGA ? { whole: MGA.fruits.map(f => mgImg(f.whole)), half: MGA.fruits.map(f => mgImg(f.half)), wasp: mgImg(MGA.wasp) } : null;
-  const MGS = mgImg(UI('cesoie'));                                     /* le cesoie lanciate: l'icona del potere */
+  /* Un minigioco per mondo (30/11, l'utente: "un minigioco nuovo, tipo scoppia la bolla, oppure più inerente all'acqua. sempre stessa
+     modalità di fruizione: 30 secondi, semplice e veloce"; per il mondo 3 ha scelto «Acchiappa i mattoni»). Stesse regole: +1 ⚡ per
+     oggetto, k insieme (entro 0,3 s) = 2k − 1, un pericolo da −5 che passa di traverso (vespa, medusa) o cade (mattone rovente) e uno da
+     −2 (cesoie, riccio, vaso), sempre più difficile. frutta: si tagliano strisciando; bolle: salgono ondeggiando e si scoppiano
+     strisciando; mattoni: cadono e si prendono con la carriola, che segue il dito. */
+  const MGA = ART.minigame || {}, MGK = MGA.kind || 'frutta';
+  const MGT = {
+    frutta: { title: 'Taglia la frutta', icon: '🍑', prize: '🧺', verb: 'Taglia', noun: 'frutti', did: n => `Hai tagliato ${n} frutt${n === 1 ? 'o' : 'i'}!`, none: 'Nessun frutto tagliato',
+      how: `Striscia il dito sui frutti per tagliarli: ognuno vale ${MG_FRUIT} ⚡. Più frutti tagliati insieme valgono di più: 2 frutti 3 ⚡, 3 frutti 5 ⚡…`, bad: [['la vespa', '🐝'], ['le cesoie', '✂️']], take: 'Prendi le cariche' },
+    bolle: { title: 'Scoppia le bolle', icon: '🫧', prize: '🪣', verb: 'Scoppia', noun: 'bolle', did: n => `Hai scoppiato ${n} boll${n === 1 ? 'a' : 'e'}!`, none: 'Nessuna bolla scoppiata',
+      how: `Striscia il dito sulle bolle per scoppiarle: ognuna vale ${MG_FRUIT} ⚡. Più bolle scoppiate insieme valgono di più: 2 bolle 3 ⚡, 3 bolle 5 ⚡…`, bad: [['la medusa', '🪼'], ['il riccio di mare', '🦔']], take: 'Prendi le cariche' },
+    mattoni: { title: 'Acchiappa i mattoni', icon: '🧱', prize: '🛒', verb: 'Prendi', noun: 'mattoni', did: n => `Hai preso ${n} matton${n === 1 ? 'e' : 'i'}!`, none: 'Nessun mattone preso',
+      how: `Trascina la carriola col dito e prendi i mattoni che cadono: ognuno vale ${MG_FRUIT} ⚡. Più mattoni presi insieme valgono di più: 2 mattoni 3 ⚡, 3 mattoni 5 ⚡…`, bad: [['il mattone rovente', '🔥'], ['il vaso', '🏺']], take: 'Prendi le cariche' }
+  }[MGK];
+  const WASP = MGT.bad[0][1], SHEARS = MGT.bad[1][1];
+  /* disegni dell'utente (ART.minigame), con emoji o forme disegnate di riserva finché non ci sono */
+  const mgImg = u => { if (!u) return null; const im = new Image(); im.src = u; if (im.decode) im.decode().catch(() => {}); return im; };
+  const MGL = MGA.fruits || MGA.items || [];
+  const MGI = { whole: MGL.map(f => mgImg(f.whole)), half: MGL.map(f => mgImg(f.half || f.pop)), wasp: mgImg(MGA.wasp || MGA.bad1), cart: mgImg(MGA.cart) };
+  const MGS = MGK === 'frutta' ? mgImg(UI('cesoie')) : mgImg(MGA.bad2);   /* frutta: le cesoie lanciate sono l'icona del potere */
   const mgOk = im => im && im.complete && im.naturalWidth > 0;
-  const mgPic = (k, cls, alt) => { const u = k === 'shears' ? UI('cesoie') : !MGA ? '' : k === 'peach' ? MGA.fruits[0].whole : k === 'wasp' ? MGA.wasp : MGA.basket;
+  const mgPic = (k, cls, alt) => { const u = k === 'shears' ? (MGK === 'frutta' ? UI('cesoie') : MGA.bad2) : k === 'peach' ? MGL[0] && MGL[0].whole : k === 'wasp' ? MGA.wasp || MGA.bad1 : MGA.basket || MGA.prize;
     return u ? `<img class="${cls}" src="${u}" alt="${alt}">` : alt; };
-  if (MGA) { $('mg').style.background = `#cfeaf5 url("${MGA.bg}") center / cover no-repeat`; document.querySelector('#mgBtn .mgIc').innerHTML = mgPic('peach', '', '🍑'); }
-  const FRUITS = [['🍑', '#ffb07c'], ['🍎', '#ff5a4e'], ['🍐', '#c8e66a'], ['🍊', '#ffa53a'], ['🍋', '#ffe55a'], ['🍒', '#d8203a'], ['🥝', '#8bc34a'], ['🍓', '#ff4d6d']];
+  if (MGA.bg) $('mg').style.background = `#cfeaf5 url("${MGA.bg}") center / cover no-repeat`;
+  else if (MGK === 'bolle') $('mg').style.background = 'linear-gradient(#bfe9fb, #7fcdf0 60%, #4fb0e0)';
+  else if (MGK === 'mattoni') $('mg').style.background = 'linear-gradient(#bfe6f5, #e8f3f7 62%, #d9b48a 62%, #c89a6a)';
+  document.querySelector('#mgBtn .mgIc').innerHTML = mgPic('peach', '', MGT.icon);
+  /* colori: frutta (emoji di riserva e gocce), bolle e mattoni (forme disegnate di riserva) */
+  const FRUITS = MGK === 'bolle' ? [['', '#4fc3f7'], ['', '#4dd0c8'], ['', '#f48fb1'], ['', '#ffd54f'], ['', '#b39ddb'], ['', '#ffb74d']]
+    : MGK === 'mattoni' ? [['', '#d9573b'], ['', '#e8873a'], ['', '#f1c27d'], ['', '#c8502f'], ['', '#b94a2e'], ['', '#d46a3a']]
+    : [['🍑', '#ffb07c'], ['🍎', '#ff5a4e'], ['🍐', '#c8e66a'], ['🍊', '#ffa53a'], ['🍋', '#ffe55a'], ['🍒', '#d8203a'], ['🥝', '#8bc34a'], ['🍓', '#ff4d6d']];
   let mg = null, mgDur = MG_TIME, mgPrize = 0, mgW = 0, mgH = 0, mgCtx = null;
   const mgReady = () => now() >= ((S.mg || {}).next || 0);
   const hms = s => s >= 3600 ? `${Math.floor(s / 3600)}:${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}` : mmss(s);
@@ -2118,7 +2176,7 @@
     $('mg').classList.add('on'); mgSize(); mgCtx.clearRect(0, 0, mgW, mgH);
     $('mgTime').textContent = mmss(mgDur); $('mgCount').textContent = '⚡ 0';
     const free = mgReady();
-    mgCard(`<div class="big">${mgPic('peach', 'bigImg', '🍑')}</div><h3>Taglia la frutta</h3><p class="sub" style="font-size:17px">Striscia il dito sui frutti per tagliarli: ognuno vale ${MG_FRUIT} ⚡. Più frutti tagliati insieme valgono di più: 2 frutti 3 ⚡, 3 frutti 5 ⚡…<br>Non tagliare la vespa ${mgPic('wasp', 'inl', WASP)} (−${MG_WASP} ⚡) e le cesoie ${mgPic('shears', 'inl', SHEARS)} (−${MG_SHEARS} ⚡).<br>Diventa sempre più difficile!</p>` +
+    mgCard(`<div class="big">${mgPic('peach', 'bigImg', MGT.icon)}</div><h3>${MGT.title}</h3><p class="sub" style="font-size:17px">${MGT.how}<br>${MGK === 'mattoni' ? 'Non prendere' : 'Non toccare'} ${MGT.bad[0][0]} ${mgPic('wasp', 'inl', WASP)} (−${MG_WASP} ⚡) e ${MGT.bad[1][0]} ${mgPic('shears', 'inl', SHEARS)} (−${MG_SHEARS} ⚡).<br>Diventa sempre più difficile!</p>` +
       (free ? `<button class="btn go" data-mg="play">Gioca (gratis)</button>`
             : `<p class="sub">Prossimo giro gratis tra <b data-mg-wait>${hms(Math.ceil((S.mg.next - now()) / 1000))}</b></p>` +
               `<button class="btn go" data-mg="pay">${SHOP_FREE ? `<s>${MG_GEMS} 💎</s>Gioca ora (gratis per le prove)` : `Gioca ora · ${MG_GEMS} 💎`}</button>`) +
@@ -2132,7 +2190,7 @@
     else { if (!mgReady()) return false; S.mg.next = now() + MG_WAIT; }
     S.mg.runs = (S.mg.runs || 0) + 1; daily('mg'); save(); mgBtnRender(); mgCard('');
     const t = performance.now();
-    mg = { t0: t, last: t, obj: [], bits: [], trail: [], n: 0, cut: 0, hits: 0, stroke: 0, spawnAt: .3, over: false, endAt: 0, down: false, frozen: false };
+    mg = { t0: t, last: t, obj: [], bits: [], trail: [], n: 0, cut: 0, hits: 0, stroke: 0, spawnAt: .3, over: false, endAt: 0, down: false, frozen: false, cx: mgW / 2, tx: mgW / 2 };
     requestAnimationFrame(mgLoop); return true;
   }
   const mgG = () => mgH * .62;                                         /* gravità bassa all'inizio: i frutti salgono e scendono lenti (~2,7 s) */
@@ -2142,8 +2200,35 @@
     const d = Math.max(0, Math.min(1, el / mgDur)), e = d * d;
     return { gap: .95 - .7 * e, k: 1 + Math.round(3 * e), wasp: el < 3 ? 0 : .1 + .6 * e, shears: el < 5 ? 0 : .08 + .5 * e, g: 1 + 1.1 * e, size: 1 - .3 * e, fly: 1 + 1.5 * e };
   }
+  /* bolle: salgono dal fondo ondeggiando (più veloci coi secondi); il riccio sale come loro, la medusa passa di traverso */
+  function mgRise(o, D, base) {
+    const x0 = mgW * (.12 + .76 * Math.random()), up = mgH / ((3.4 - 1.6 * (D.fly - 1) / 1.5) * (.9 + .2 * Math.random()));
+    mg.obj.push(Object.assign({ rise: true, x: x0, x0, y: mgH + base * 1.2, vx: 0, vy: -up, t: Math.random() * 6, amp: base * (.4 + .5 * Math.random()), w: 1.6 + 1.4 * Math.random(),
+      r: base, rot: 0, vr: 0, f: Math.floor(Math.random() * FRUITS.length) }, o));
+  }
+  /* mattoni: cadono dall'alto (più veloci coi secondi); il mattone rovente e il vaso cadono come loro */
+  function mgFall(o, D, base, x) {
+    const down = mgH / ((2.7 - 1.3 * (D.g - 1) / 1.1) * (.9 + .2 * Math.random()));
+    mg.obj.push(Object.assign({ fall: true, x: x === undefined ? mgW * (.1 + .8 * Math.random()) : x, y: -base * 1.2, vx: 0, vy: down, r: base, rot: (Math.random() - .5) * .5, vr: (Math.random() - .5) * 1.5,
+      f: Math.floor(Math.random() * FRUITS.length) }, o));
+  }
   function mgSpawn(el) {
     const D = mgDiff(el), base = Math.max(36, Math.min(64, Math.min(mgW, mgH) * .1)) * D.size;
+    if (MGK === 'bolle') {
+      const k = 1 + Math.floor(Math.random() * D.k);
+      for (let q = 0; q < k; q++) mgRise({}, D, base * (.85 + .3 * Math.random()));
+      if (Math.random() < D.shears) mgRise({ shears: true }, D, base * .9);
+      if (Math.random() < D.wasp) { const r = base * .95, sd = Math.random() < .5 ? -1 : 1, y0 = mgH * (.25 + .45 * Math.random());
+        mg.obj.push({ wasp: true, x: sd < 0 ? -r : mgW + r, y: y0, y0, vx: -sd * mgW / (4.5 + Math.random() * 1.5) * D.fly, vy: 0, t: 0, amp: mgH * (.03 + .02 * Math.random()), w: (2.2 + Math.random()) * Math.sqrt(D.fly), r, rot: 0, vr: 0, f: 0 }); }
+      return;
+    }
+    if (MGK === 'mattoni') {
+      const k = 1 + Math.floor(Math.random() * D.k), x0 = mgW * (.15 + .7 * Math.random());     /* a gruppetti vicini: così se ne prendono più insieme */
+      for (let q = 0; q < k; q++) mgFall({}, D, base * .95, Math.max(base, Math.min(mgW - base, x0 + (q - (k - 1) / 2) * base * 1.25 + (Math.random() - .5) * base * .4)));
+      if (Math.random() < D.wasp) mgFall({ wasp: true }, D, base * .95);
+      if (Math.random() < D.shears) mgFall({ shears: true }, D, base * .95);
+      return;
+    }
     const launch = o => { const G = mgG() * D.g, x0 = mgW * (.15 + .7 * Math.random()), h = mgH * (.45 + .25 * Math.random());
       const vy = -Math.sqrt(2 * G * h), tf = 2 * -vy / G, x1 = mgW * (.2 + .6 * Math.random());
       mg.obj.push(Object.assign({ x: x0, y: mgH + base, vx: (x1 - x0) / tf, vy, g: G, r: base, rot: 0, vr: (Math.random() - .5) * 2, f: Math.floor(Math.random() * FRUITS.length) }, o)); };
@@ -2173,18 +2258,33 @@
       const tc = at === undefined ? performance.now() : at; if (mg.stroke && tc - mg.lastCut > MG_COMBO_MS) mgComboEnd();
       mg.lastCut = tc; mg.n += MG_FRUIT; mg.cut++; daily('fruit'); snd('taglio'); mg.stroke++; mg.bits.push({ txt: `+${MG_FRUIT}`, col: '#2e7d1f', x: o.x, y: o.y - o.r, vy: -70, life: .8 });
       const nx = -Math.sin(ang), ny = Math.cos(ang);
-      [1, -1].forEach(sd => mg.bits.push({ half: sd, ang, f: o.f, r: o.r, x: o.x, y: o.y, vx: o.vx * .4 + nx * sd * 90, vy: Math.min(o.vy, 0) * .3 - 80 + ny * sd * 90, rot: o.rot, vr: sd * 3, life: 1.4 }));
+      if (MGK === 'bolle') mg.bits.push({ pop: true, f: o.f, r: o.r, x: o.x, y: o.y, life: .45 });                  /* la bolla scoppia */
+      else if (MGK === 'frutta') [1, -1].forEach(sd => mg.bits.push({ half: sd, ang, f: o.f, r: o.r, x: o.x, y: o.y, vx: o.vx * .4 + nx * sd * 90, vy: Math.min(o.vy, 0) * .3 - 80 + ny * sd * 90, rot: o.rot, vr: sd * 3, life: 1.4 }));
+      else mg.bits.push({ pop: true, dust: true, r: o.r, x: o.x, y: o.y, life: .4 });                                   /* mattone nella carriola: uno sbuffo */
       for (let q = 0; q < 9; q++) { const a = Math.random() * Math.PI * 2, v = 80 + Math.random() * 180;
         mg.bits.push({ drop: FRUITS[o.f][1], x: o.x, y: o.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, s: 3 + Math.random() * 4, life: .7 }); }
     }
     $('mgCount').textContent = `⚡ ${mg.n}`;
+  }
+  /* carriola: in basso, segue il dito; quello che le cade dentro è preso */
+  const mgCartW = () => Math.max(110, Math.min(170, mgW * .34)), mgCartY = () => mgH * .84;
+  function mgCatch() {
+    const cw = mgCartW(), top = mgCartY() - cw * .18, now_ = performance.now();
+    mg.obj.slice().forEach(o => { if (!o.fall || o.y + o.r * .6 < top || o.y > top + cw * .35 || Math.abs(o.x - mg.cx) > cw * .5) return;
+      mg.obj.splice(mg.obj.indexOf(o), 1);
+      if (o.wasp) { mgOuch(o, MG_WASP); snd('vespa'); }
+      else if (o.shears) { mgOuch(o, MG_SHEARS); snd('cesoie'); }
+      else { if (mg.stroke && now_ - mg.lastCut > MG_COMBO_MS) mgComboEnd();
+        mg.lastCut = now_; mg.n += MG_FRUIT; mg.cut++; daily('fruit'); snd('taglio'); mg.stroke++; mg.bits.push({ txt: `+${MG_FRUIT}`, col: '#2e7d1f', x: o.x, y: top - 20, vy: -70, life: .8 });
+        mg.bits.push({ pop: true, dust: true, r: o.r, x: o.x, y: top, life: .4 }); }
+      $('mgCount').textContent = `⚡ ${mg.n}`; });
   }
   function mgComboEnd() {                                              /* combo: k frutti di fila valgono 2k − 1 (2 → 3, 3 → 5, 4 → 7…) */
     if (mg && mg.stroke >= 2) { const k = mg.stroke, b = k - 1; snd('combo', { k }); const t = mg.trail[mg.trail.length - 1] || { x: mgW / 2, y: mgH / 2 };
       mg.n += b; mg.bits.push({ txt: `Combo ×${k}! +${2 * k - 1} ⚡`, col: '#2e7d1f', x: Math.min(mgW - 110, Math.max(110, t.x)), y: t.y, vy: -50, life: 1.3, big: true }); $('mgCount').textContent = `⚡ ${mg.n}`; }
     if (mg) mg.stroke = 0;
   }
-  function mgStrokeEnd() { mgComboEnd(); if (mg) mg.down = false; }
+  function mgStrokeEnd() { if (MGK !== 'mattoni') mgComboEnd(); if (mg) mg.down = false; }   /* mattoni: la combo si chiude col tempo, non alzando il dito */
   function mgPoint(ev) { const x = ev.clientX, y = ev.clientY, te = ev.timeStamp || performance.now(), p = mg.trail[mg.trail.length - 1]; mg.trail.push({ x, y, t: performance.now(), te });
     if (!p || !mg.down) return;
     const dx = x - p.x, dy = y - p.y, L2 = dx * dx + dy * dy; if (L2 < 1) return; const ang = Math.atan2(dy, dx), t0 = p.te || te;
@@ -2192,10 +2292,36 @@
     mg.obj.forEach(o => { const u = Math.max(0, Math.min(1, ((o.x - p.x) * dx + (o.y - p.y) * dy) / L2)), qx = p.x + u * dx - o.x, qy = p.y + u * dy - o.y;
       if (qx * qx + qy * qy <= o.r * o.r * 1.21) hit.push([u, o]); });
     hit.sort((a, b) => a[0] - b[0]).forEach(([u, o]) => mgCut(o, ang, t0 + u * (te - t0))); }
-  function mgDraw(c, o, r) {                                            /* disegno dell'utente, o l'emoji se non è ancora caricato */
-    const im = o.shears ? MGS : o.wasp ? MGI && MGI.wasp : MGI && MGI.whole[o.f];
+  function mgDraw(c, o, r) {                                            /* disegno dell'utente, o la forma/emoji di riserva se non c'è ancora */
+    const im = o.shears ? MGS : o.wasp ? MGI.wasp : MGI.whole[o.f];
     if (o.wasp && o.vx > 0) c.scale(-1, 1);                            /* la vespa guarda dove va (il disegno guarda a sinistra) */
-    if (mgOk(im)) { const z = r * 2.3; c.drawImage(im, -z / 2, -z / 2, z, z); } else mgEmoji(c, o.shears ? SHEARS : o.wasp ? WASP : FRUITS[o.f][0], r);
+    if (mgOk(im)) { const z = r * 2.3; c.drawImage(im, -z / 2, -z / 2, z, z); return; }
+    if (!o.wasp && !o.shears && MGK === 'bolle') return mgBubble(c, r, FRUITS[o.f][1]);
+    if (MGK === 'mattoni' && (!o.shears)) return mgBrick(c, r, o.wasp ? '#ff3b1f' : FRUITS[o.f][1], o.wasp);
+    mgEmoji(c, o.shears ? SHEARS : o.wasp ? WASP : FRUITS[o.f][0], r);
+  }
+  function mgBubble(c, r, col) {                                       /* bolla disegnata: trasparente col riflesso */
+    const g = c.createRadialGradient(-r * .3, -r * .35, r * .1, 0, 0, r);
+    g.addColorStop(0, 'rgba(255,255,255,.85)'); g.addColorStop(.35, col + '55'); g.addColorStop(.9, col + 'aa'); g.addColorStop(1, col);
+    c.fillStyle = g; c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = Math.max(2, r * .06); c.stroke();
+    c.fillStyle = 'rgba(255,255,255,.9)'; c.beginPath(); c.ellipse(-r * .35, -r * .4, r * .22, r * .12, -.6, 0, Math.PI * 2); c.fill();
+  }
+  function mgBrick(c, r, col, hot) {                                   /* mattone disegnato (rovente: rosso fuoco con l'alone) */
+    const w = r * 1.9, h = r * 1.05;
+    if (hot) { c.shadowColor = '#ff7a00'; c.shadowBlur = r * .8; }
+    c.fillStyle = col; c.beginPath(); if (c.roundRect) c.roundRect(-w / 2, -h / 2, w, h, r * .18); else c.rect(-w / 2, -h / 2, w, h); c.fill(); c.shadowBlur = 0;
+    c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(-w / 2 + r * .15, -h / 2 + r * .12, w - r * .3, h * .18);
+    c.strokeStyle = 'rgba(80,30,10,.35)'; c.lineWidth = Math.max(1.5, r * .05); c.strokeRect(-w / 2 + 1, -h / 2 + 1, w - 2, h - 2);
+  }
+  function mgCartDraw(c) {                                             /* carriola: disegno dell'utente o una di riserva */
+    const cw = mgCartW(), y = mgCartY();
+    c.save(); c.translate(mg.cx, y);
+    if (mgOk(MGI.cart)) { const z = cw * 1.15; c.drawImage(MGI.cart, -z / 2, -z * .45, z, z); }
+    else { c.fillStyle = '#8d5a2b'; c.beginPath(); c.moveTo(-cw / 2, -cw * .18); c.lineTo(cw / 2, -cw * .18); c.lineTo(cw * .38, cw * .12); c.lineTo(-cw * .38, cw * .12); c.closePath(); c.fill();
+      c.fillStyle = '#b07a42'; c.fillRect(-cw / 2, -cw * .2, cw, cw * .06);
+      c.fillStyle = '#333'; c.beginPath(); c.arc(0, cw * .2, cw * .1, 0, Math.PI * 2); c.fill(); c.fillStyle = '#999'; c.beginPath(); c.arc(0, cw * .2, cw * .04, 0, Math.PI * 2); c.fill(); }
+    c.restore();
   }
   function mgEmoji(c, ch, r) { c.font = `${Math.round(r * 2)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ch, 0, r * .08); }
   function mgLoop(ts) {
@@ -2206,23 +2332,32 @@
     if (!mg.frozen) {
       if (!mg.over && el >= mg.spawnAt) { mgSpawn(el); mg.spawnAt = el + mgDiff(el).gap * (.85 + .3 * Math.random()); }
       const G = mgG();
+      if (MGK === 'mattoni') { const cw = mgCartW(); mg.cx += (Math.max(cw / 2, Math.min(mgW - cw / 2, mg.tx)) - mg.cx) * Math.min(1, dt * 18); }   /* la carriola segue il dito */
       mg.obj.forEach(o => {
+        if (o.fall) { o.y += o.vy * dt; o.rot += o.vr * dt; return; }
+        if (o.rise) { o.t += dt; o.y += o.vy * dt; o.x = o.x0 + o.amp * Math.sin(o.t * o.w); o.rot = .12 * Math.sin(o.t * o.w); return; }   /* sale ondeggiando */
         if (o.wasp) { o.t += dt; o.x += o.vx * dt; o.y = o.y0 + o.amp * Math.sin(o.t * o.w); o.rot = .14 * Math.sin(o.t * o.w * 1.3); return; }   /* vola, niente gravità */
         o.vy += (o.g || G) * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.rot += o.vr * dt; });
-      mg.obj = mg.obj.filter(o => o.wasp ? !((o.vx < 0 && o.x < -o.r * 2) || (o.vx > 0 && o.x > mgW + o.r * 2)) : !(o.vy > 0 && o.y > mgH + o.r * 1.5));
-      mg.bits.forEach(b => { b.life -= dt; if (b.txt) b.y += b.vy * dt; else { b.vy += G * (b.drop ? .6 : 1) * dt; b.x += b.vx * dt; b.y += b.vy * dt; if (b.vr) b.rot += b.vr * dt; } });
+      if (MGK === 'mattoni') mgCatch();
+      mg.obj = mg.obj.filter(o => o.rise ? o.y > -o.r * 2 : o.fall ? o.y < mgH + o.r * 2 : o.wasp ? !((o.vx < 0 && o.x < -o.r * 2) || (o.vx > 0 && o.x > mgW + o.r * 2)) : !(o.vy > 0 && o.y > mgH + o.r * 1.5));
+      mg.bits.forEach(b => { b.life -= dt; if (b.pop) return; if (b.txt) b.y += b.vy * dt; else { b.vy += G * (b.drop ? .6 : 1) * dt; b.x += b.vx * dt; b.y += b.vy * dt; if (b.vr) b.rot += b.vr * dt; } });
       mg.bits = mg.bits.filter(b => b.life > 0 && b.y < mgH + 80);
     }
     const c = mgCtx; c.clearRect(0, 0, mgW, mgH);
     mg.bits.forEach(b => { if (!b.drop) return; c.globalAlpha = Math.min(1, b.life * 2); c.fillStyle = b.drop; c.beginPath(); c.arc(b.x, b.y, b.s, 0, Math.PI * 2); c.fill(); }); c.globalAlpha = 1;
-    mg.obj.forEach(o => { c.save(); c.translate(o.x, o.y); c.rotate(o.rot); mgDraw(c, o, o.r * (o.wasp ? .85 : 1)); c.restore(); });
+    mg.obj.forEach(o => { c.save(); c.translate(o.x, o.y); c.rotate(o.rot); mgDraw(c, o, o.r * (o.wasp && MGK !== 'mattoni' ? .85 : 1)); c.restore(); });
+    if (MGK === 'mattoni') mgCartDraw(c);
+    mg.bits.forEach(b => { if (!b.pop) return; const k = 1 - b.life / (b.dust ? .4 : .45), hi = !b.dust && MGI.half[b.f]; c.save(); c.globalAlpha = Math.max(0, 1 - k); c.translate(b.x, b.y);
+      if (mgOk(hi)) { const z = b.r * 2.4 * (1 + .4 * k); c.drawImage(hi, -z / 2, -z / 2, z, z); }
+      else { c.strokeStyle = b.dust ? 'rgba(210,140,80,.8)' : 'rgba(255,255,255,.95)'; c.lineWidth = b.dust ? 8 : 4; c.beginPath(); c.arc(0, 0, b.r * (.8 + .9 * k), 0, Math.PI * 2); c.stroke(); }
+      c.restore(); });
     mg.bits.forEach(b => { if (!b.half) return; c.save(); c.globalAlpha = Math.min(1, b.life); c.translate(b.x, b.y); c.rotate(b.rot);
       const hi = MGI && MGI.half[b.f];
       if (mgOk(hi)) { const z = b.r * 2.2; if (b.half < 0) c.scale(-1, 1); c.drawImage(hi, -z / 2, -z / 2, z, z); }   /* le due metà: una e la sua copia a specchio */
       else { c.save(); c.rotate(b.ang); c.beginPath(); c.rect(-b.r * 2, b.half > 0 ? 0 : -b.r * 2, b.r * 4, b.r * 2); c.clip(); c.rotate(-b.ang); mgEmoji(c, FRUITS[b.f][0], b.r); c.restore(); }
       c.restore(); });
     const tr = mg.trail.filter(p => ts - p.t < 140); mg.trail = tr;
-    if (tr.length > 1) { c.lineCap = 'round'; c.lineJoin = 'round';
+    if (tr.length > 1 && MGK !== 'mattoni') { c.lineCap = 'round'; c.lineJoin = 'round';
       for (let q = 1; q < tr.length; q++) { c.strokeStyle = `rgba(255,255,255,${q / tr.length})`; c.lineWidth = 2 + 8 * q / tr.length; c.beginPath(); c.moveTo(tr[q - 1].x, tr[q - 1].y); c.lineTo(tr[q].x, tr[q].y); c.stroke(); } }
     mg.bits.forEach(b => { if (!b.txt) return; c.globalAlpha = Math.min(1, b.life * 2); c.font = `900 ${b.big ? 32 : 24}px system-ui, sans-serif`; c.textAlign = 'center'; c.lineWidth = 5; c.strokeStyle = '#fff'; c.strokeText(b.txt, b.x, b.y); c.fillStyle = b.col; c.fillText(b.txt, b.x, b.y); }); c.globalAlpha = 1;
     if (mg.stroke && performance.now() - mg.lastCut > MG_COMBO_MS + 60) mgComboEnd();   /* nessun taglio da un po': la combo si chiude (anche col dito giù) */
@@ -2232,16 +2367,17 @@
   function mgFinish() {
     if (!mg) return; mgComboEnd(); snd('fine'); const n = mg.n, cut = mg.cut; mg = null; mgPrize = n;
     S.mg.best = Math.max(S.mg.best || 0, n); save();
-    mgCard(`<div class="big">${n ? mgPic('basket', 'bigImg', '🧺') : '🍃'}</div><h3>${cut ? `Hai tagliato ${cut} frutt${cut === 1 ? 'o' : 'i'}!` : 'Nessun frutto tagliato'}</h3><div class="gift">+${n} ⚡</div><p class="sub">Record: ${S.mg.best} ⚡</p>` +
-      `<button class="btn go" data-mg="take">${n ? 'Prendi le cariche' : 'Chiudi'}</button>`);
+    mgCard(`<div class="big">${n ? mgPic('basket', 'bigImg', MGT.prize) : '🍃'}</div><h3>${cut ? MGT.did(cut) : MGT.none}</h3><div class="gift">+${n} ⚡</div><p class="sub">Record: ${S.mg.best} ⚡</p>` +
+      `<button class="btn go" data-mg="take">${n ? MGT.take : 'Chiudi'}</button>`);
   }
   function mgTake() { const n = mgPrize; mgPrize = 0; mgClose(); if (n) addGain('energy', n, center($('mgBtn'))); save(); renderTop(); mgBtnRender(); }
   $('mgBtn').addEventListener('click', () => mgOpen());
   $('mgX').addEventListener('click', () => { if (mg) { mg.over = true; mg.endAt = -1e9; mg.obj = []; } else if (!mgPrize) mgClose(); });
   $('mgCard').addEventListener('click', ev => { const b = ev.target.closest('[data-mg]'); if (!b) return; const a = b.dataset.mg;
     if (a === 'play') mgStart(false); else if (a === 'pay') mgStart(true); else if (a === 'close') mgClose(); else if (a === 'take') mgTake(); });
-  $('mgCv').addEventListener('pointerdown', ev => { if (!mg) return; mgComboEnd(); mg.down = true; mg.trail.push({ x: ev.clientX, y: ev.clientY, t: performance.now(), te: ev.timeStamp || performance.now() });   /* il solo tocco non taglia */ try { $('mgCv').setPointerCapture(ev.pointerId); } catch (e) {} });
-  $('mgCv').addEventListener('pointermove', ev => { if (mg && mg.down) mgPoint(ev); });
+  $('mgCv').addEventListener('pointerdown', ev => { if (mg && MGK === 'mattoni') { mg.tx = ev.clientX; mg.down = true; } }, true);
+  $('mgCv').addEventListener('pointerdown', ev => { if (!mg || MGK === 'mattoni') return; mgComboEnd(); mg.down = true; mg.trail.push({ x: ev.clientX, y: ev.clientY, t: performance.now(), te: ev.timeStamp || performance.now() });   /* il solo tocco non taglia */ try { $('mgCv').setPointerCapture(ev.pointerId); } catch (e) {} });
+  $('mgCv').addEventListener('pointermove', ev => { if (mg && mg.down) { if (MGK === 'mattoni') mg.tx = ev.clientX; else mgPoint(ev); } });
   ['pointerup', 'pointercancel'].forEach(e => $('mgCv').addEventListener(e, () => mgStrokeEnd()));
   addEventListener('resize', () => { if ($('mg').classList.contains('on')) mgSize(); });
   mgBtnRender();
@@ -2254,8 +2390,8 @@
     { id: 'spawn', t: n => `Tocca ${n} volte il pulsante col fulmine`, ns: [30, 50, 80], r: [['coins', 50], ['coins', 70], ['coins', 90]] },
     { id: 'bush', t: n => `Libera ${n} caselle`, ns: [4, 7, 10], r: [['energy', 15], ['energy', 20], ['energy', 30]], ok: () => !S.done },
     { id: 'garden', t: n => n === 1 ? 'Fai 1 missione' : `Fai ${n} missioni`, ns: [1, 2], r: [['coins', 100], ['coins', 150]], ok: () => !!gArea() },
-    { id: 'mg', t: () => 'Gioca 1 volta a «Taglia la frutta»', ns: [1], r: [['energy', 20]] },
-    { id: 'fruit', t: n => `Taglia ${n} frutti`, ns: [20, 40], r: [['coins', 50], ['coins', 80]] },
+    { id: 'mg', t: () => `Gioca 1 volta a «${MGT.title}»`, ns: [1], r: [['energy', 20]] },              /* il minigioco del mondo in cui sei */
+    { id: 'fruit', t: n => `${MGT.verb} ${n} ${MGT.noun}`, ns: [20, 40], r: [['coins', 50], ['coins', 80]] },
     { id: 'power', t: () => 'Usa un potere', ns: [1], r: [['coins', 60]], ok: () => POWERS.some(w => powerOpen(w, S)) }
   ];
   const DAILY_BONUS = { coins: 100, energy: 30 };   /* 30/11, l'utente: "100 monete 30 cariche, ma senza gemma" */
@@ -2378,6 +2514,7 @@
     chest: { open: i => openChest(i), slots: chestSlots, prize: chestPrize },
     online: { state: () => ({ uid: authUser && authUser.uid, anon: !!(authUser && authUser.isAnonymous), cloudOk, netErr, auth: !!AUTH, failed: authFailed }), pull: () => pullCloud(), push: () => pushCloud(), rank: () => renderRank(true), nameKey },
     sett: { open: s => openSet(s), close: () => closeSet(), sec: s => setSec(s) },
+    world: { go: (w, f) => goWorld(w, f), now: WORLD_NOW, n: Object.keys(window.ART).length, name: worldName },
     level: { build: (L, carry) => { const st = {}; buildLevel(st, L, carry || []); return st; }, recipes: LEVELS, order: ORDER, goal: () => S.done ? null : keyOf(goalPiece(S.level)), check: checkGoal, pending: () => boardPending },
     task: { do: c => doTask(c), ready: c => tReady(c), done: (L, c) => tDone(L, c), have: (L, c) => tHave(L, c), list: L => TASKS(L), area: () => gArea() },
     tab: showTab,
@@ -2389,7 +2526,8 @@
     set: fn => { fn(S); save(); renderAll(); },
     fx: { crustBreak: (i, t) => crustBreak(i, t) },
     mg: { open: mgOpen, start: paid => mgStart(!!paid), ready: mgReady, end: () => { if (mg) { mg.over = true; mg.endAt = -1e9; mg.obj = []; } }, dur: s => { mgDur = s; },
-      freeze: f => { if (mg) mg.frozen = f; }, clear: () => { if (mg) { mg.obj = []; mg.bits = []; } }, put: (x, y, kind) => { if (mg) mg.obj.push({ x, y, y0: y, vx: 0, vy: 0, t: 0, amp: 0, w: 0, r: 40, rot: 0, vr: 0, wasp: kind === true || kind === 'wasp', shears: kind === 'shears', f: 0 }); }, diff: el => mgDiff(el),
+      freeze: f => { if (mg) mg.frozen = f; }, clear: () => { if (mg) { mg.obj = []; mg.bits = []; } }, put: (x, y, kind, vy) => { if (mg) mg.obj.push({ x, x0: x, y, y0: y, vx: 0, vy: vy || 0, t: 0, amp: 0, w: 0, r: 40, rot: 0, vr: 0, wasp: kind === true || kind === 'wasp', shears: kind === 'shears', f: 0, fall: MGK === 'mattoni' && vy !== undefined, rise: MGK === 'bolle' && vy !== undefined }); }, diff: el => mgDiff(el),
+      kind: MGK, title: MGT.title, cart: x => { if (mg && x !== undefined) { mg.tx = x; mg.cx = x; } return mg && { cx: mg.cx, y: mgCartY(), w: mgCartW() }; }, objs: () => mg ? mg.obj.map(o => ({ x: o.x, y: o.y, vy: o.vy, rise: !!o.rise, fall: !!o.fall, wasp: !!o.wasp, shears: !!o.shears })) : [],
       wasp: () => { if (mg) { const o = mg.obj.find(o => o.wasp); return o ? { x: o.x, y: o.y, vx: o.vx, y0: o.y0 } : null; } return null; }, spawnWasp: () => { if (mg) { const k = Math.random; Math.random = () => .01; mgSpawn(5); Math.random = k; } },
       state: () => mg && { n: mg.n, cut: mg.cut, hits: mg.hits, obj: mg.obj.length, over: mg.over }, prize: () => mgPrize, K: { MG_TIME, MG_WAIT, MG_GEMS, MG_FRUIT, MG_WASP, MG_SHEARS } },
     tut: { step: () => S.tut, n: TUT.length, tick: () => tutTick(), drag: () => { const st = TUT[S.tut]; return st && st.drag ? st.drag() : null; } }, snd: { log: () => sndLog.slice(), clear: () => { sndLog.length = 0; }, choice: SND },

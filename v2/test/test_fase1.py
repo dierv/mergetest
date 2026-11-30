@@ -890,12 +890,14 @@ with sync_playwright() as pw:
     # ---------- 4h) giardino finito: mondo completato ----------
     allg = ', '.join(f"'{L}-{c}': 1" for L in range(1, 9) for c in range(3) if (L, c) != (8, 2))
     setup(pg, board(A12=[15]), TB, extra=f"S.level = 8; S.done = true; S.garden = {{{allg}}};")
-    pg.evaluate("__v2.task.do(2)"); ptx = drain(pg); s = S(pg)
-    t8 = ptx[0][0] if ptx else ''
+    pg.evaluate("__v2.task.do(2)"); pg.wait_for_function("__v2.party()", timeout=8000); t8 = pg.locator('#party').inner_text()
+    pg.locator('#party').click(); pg.wait_for_timeout(2500); pg.wait_for_load_state('networkidle'); pg.wait_for_function("!!window.__v2 && __v2.party()", timeout=8000)
+    in2 = pg.evaluate("__v2.S().world"); pg.locator('#party').click()
+    pg.evaluate("__v2.world.go(1)"); pg.wait_for_timeout(2500); pg.wait_for_load_state('networkidle'); pg.wait_for_function("!!window.__v2", timeout=8000); pg.wait_for_timeout(300); s = S(pg)
     lay = pg.evaluate(LAYERS)
-    check('Mondo 1 completato!' in t8 and 'mondo 2' in t8.lower() and s['done'] and len(s['garden']) == 24 and lay == [['stelle_dopo.webp', '', '']] and pg.locator('#garden .need, #garden .hit').count() == 0
-          and 'Mondo 1 completato' in pg.locator('#gpanel .fin').inner_text() and 'Mondo 1 completato' in pg.locator('.ghead').inner_text(),
-          f'fatta l\'ultima missione del giardino: "Mondo 1 completato!" e il giardino tutto "dopo", senza più fumetti ({t8.splitlines()[:2]})')
+    check('Giardino completato!' in t8 and 'borgo delle fontane' in t8 and in2 == 2 and s['world'] == 1 and s['done'] and len(s['garden']) == 24 and lay == [['stelle_dopo.webp', '', '']] and pg.locator('#garden .need, #garden .hit').count() == 0
+          and 'Giardino completato' in pg.locator('#gpanel .fin').inner_text() and 'Giardino completato' in pg.locator('.ghead').inner_text() and pg.locator('#gpanel .fin [data-world="2"]').count() == 1,
+          f'fatta l\'ultima missione del giardino: "Giardino completato!", si va nel Borgo; tornando, il giardino è tutto "dopo", senza più fumetti, con «Vai nel Borgo» ({t8.splitlines()[:2]})')
     pg.screenshot(path=os.path.join(SHOTS, 'fase4_mondo_finito.png'))
     pg.evaluate("__v2.tab('game')")
     g0 = S(pg)['grid']; pg.locator('#gen').click(); pg.wait_for_timeout(100)
@@ -983,6 +985,54 @@ with sync_playwright() as pw:
     pg.locator('#tutNext').click(); pg.wait_for_timeout(400)
     steps.append(['fine', S(pg)['tut'] == -1 and not pg.locator('#tut').is_visible() and not pg.locator('#tutHand').is_visible() and pg.locator('#tutShade.on').count() == 0])
     check(all(s_[1] for s_ in steps), f'primo minuto guidato, con scritte grandi, la manina e lo scuro su tutto tranne quello da toccare: Gioca → pulsante col fulmine (2 semi) → trascina un seme sull\'altro → la manina dal Germoglio fatto a quello nel cespuglio → le missioni → l\'obiettivo → fine ({steps})')
+
+    # ---------- mondi 2 e 3: si passa al Borgo finito il Giardino, si può tornare; minigiochi nuovi ----------
+    W = pg.evaluate("[2, 3].map(w => { const A = window.ART[w], B = window.ART[1]; return [A.short, A.worldChain, A.minigame.kind, A.levels.map((l, k) => l.cover === B.levels[k].cover && JSON.stringify(l.hidden) === JSON.stringify(B.levels[k].hidden) && l.tasks.map(t => [t.g, t.n]).join() === B.levels[k].tasks.map(t => [t.g, t.n]).join() && !!l.area && l.tasks.every(t => t.t && t.ok)).every(Boolean), A.levels[0].area, A.levels[7].tasks[2].t]; })")
+    check(W == [['Borgo', 'C', 'bolle', True, 'La porta del borgo', 'La Fontana delle stelle'], ['Villaggio', 'B', 'mattoni', True, 'La fornace', 'Il Cancello delle stelle']],
+          f'mondi 2 (Borgo, acqua, bolle) e 3 (Villaggio, mattoni): stessi tabelloni del mondo 1 (durata uguale), missioni 3 × G−2, 2 × G−1, 1 × G con i nomi della proposta ({W})')
+    cw = br.new_context(viewport={'width': 390, 'height': 844}); pw = cw.new_page(); werr = []
+    pw.on('pageerror', lambda e: werr.append(str(e))); pw.goto(URL); pw.wait_for_load_state('networkidle')
+    keys = [f'{L}-{c}' for L in range(1, 9) for c in range(3) if f'{L}-{c}' != '8-2']
+    pw.evaluate(f"__v2.set(S => {{ S.tut = -1; S.level = 8; S.done = true; S.garden = Object.fromEntries({json.dumps(keys)}.map(k => [k, 1])); S.grid[25] = __v2.K.SEED + 11; S.coins = 4321; S.gems = 7; S.powers = {{shovel: 2, shears: 3, magnet: 4}}; S.score = 99000; }})")
+    pw.evaluate("__v2.tab('game')"); pw.evaluate("__v2.task.do(2)"); pw.wait_for_function("__v2.party()", timeout=8000); p1 = pw.locator('#party').inner_text()
+    pw.locator('#party').click(); pw.wait_for_timeout(2500); pw.wait_for_load_state('networkidle'); pw.wait_for_function("!!window.__v2 && __v2.party()", timeout=8000)
+    s2 = pw.evaluate("__v2.S()"); p2 = pw.locator('#party').inner_text()
+    check('Giardino completato' in p1 and 'borgo delle fontane' in p1 and s2['world'] == 2 and s2['maxWorld'] == 2 and s2['level'] == 1 and not s2['garden'] and '1' in s2.get('wsave', {})
+          and all(x < 0 or x // 12 == 2 for x in s2['grid']) and s2['coins'] >= 4321, f"finito il Giardino: festa, poi si va nel Borgo (mondo 2, catena dell'acqua, tabellone 1) ({p1[:60]!r})")
+    check('Benvenuto nel borgo delle fontane' in p2 and s2['gems'] == 7 and s2['powers'] == {'shovel': 2, 'shears': 3, 'magnet': 4} and s2['score'] >= 99000,
+          f'nel Borgo: benvenuto; monete, gemme, poteri e punti sono quelli di prima ({p2[:50]!r})')
+    pw.locator('#party').click(); pw.evaluate("__v2.tab('garden')"); pw.wait_for_timeout(300)
+    gws = pw.evaluate("[...document.querySelectorAll('#garden .gw')].map(b => [b.textContent.trim().replace(/^[^A-Za-z]+/, ''), b.classList.contains('on'), !!b.querySelector('.wb')])")
+    pw.locator('#garden .gw[data-world="1"]').click(); pw.wait_for_timeout(2500); pw.wait_for_load_state('networkidle'); pw.wait_for_function("!!window.__v2", timeout=8000); pw.wait_for_timeout(500)
+    s1 = pw.evaluate("__v2.S()"); t1 = pw.locator('#toast').inner_text()
+    check(gws == [['Giardino', False, True], ['Borgo', True, True]] and s1['world'] == 1 and s1['level'] == 8 and len(s1['garden']) == 24 and '2' in s1['wsave'] and 'giardino' in t1,
+          f'dalla Home si torna nel Giardino (tutto com\'era, tabellone infinito) e il Borgo resta salvato ({gws}, {t1!r})')
+    pw.locator('#garden .gw[data-world="2"]').click(); pw.wait_for_timeout(2500); pw.wait_for_load_state('networkidle'); pw.wait_for_function("!!window.__v2", timeout=8000)
+    # minigioco del Borgo: bolle che salgono, si scoppiano strisciando
+    pw.evaluate("__v2.mg.open(); __v2.mg.start(true)"); pw.wait_for_timeout(200); pw.evaluate("__v2.mg.freeze(true); __v2.mg.clear()")
+    title2 = pw.evaluate("__v2.mg.title")
+    pw.evaluate("__v2.mg.put(120, 400); __v2.mg.put(200, 400)"); mouse_drag(pw, (60, 400), (260, 400)); pw.wait_for_timeout(500)
+    b1 = pw.evaluate("__v2.mg.state()")
+    pw.evaluate("__v2.mg.put(200, 600, 'wasp')"); mouse_drag(pw, (150, 600), (250, 600)); pw.wait_for_timeout(300); b2 = pw.evaluate("__v2.mg.state()")
+    pw.evaluate("__v2.mg.freeze(false); __v2.mg.clear()"); pw.evaluate("__v2.mg.put(150, 700, undefined, -300)"); pw.wait_for_timeout(400); rise = pw.evaluate("__v2.mg.objs()")
+    pw.evaluate("__v2.mg.end()"); pw.wait_for_timeout(1800); card2 = pw.locator('#mgCard').inner_text(); pw.locator('[data-mg="take"]').click()
+    check(title2 == 'Scoppia le bolle' and b1['n'] == 3 and b1['cut'] == 2 and b2['n'] == 0 and b2['hits'] == 1 and rise and rise[0]['rise'] and rise[0]['y'] < 700 and 'bolle' in card2,
+          f'Borgo: «Scoppia le bolle», 2 bolle insieme = 3 ⚡, la medusa toglie 5, le bolle salgono ({b1}, {b2})')
+    # mondo 3: «Acchiappa i mattoni» con la carriola
+    pw.evaluate("__v2.set(S => { S.maxWorld = 3; })"); pw.evaluate("__v2.world.go(3, true)"); pw.wait_for_timeout(2500); pw.wait_for_load_state('networkidle'); pw.wait_for_function("!!window.__v2 && __v2.party()", timeout=8000)
+    pw.locator('#party').click(); s3 = pw.evaluate("__v2.S()")
+    pw.evaluate("__v2.mg.open(); __v2.mg.start(true)"); pw.wait_for_timeout(200); pw.evaluate("__v2.mg.clear()"); cart = pw.evaluate("__v2.mg.cart(200)")
+    pw.evaluate(f"__v2.mg.clear(); __v2.mg.put(190, {cart['y'] - 140}, undefined, 400); __v2.mg.put(215, {cart['y'] - 140}, undefined, 400); __v2.mg.put(40, {cart['y'] - 140}, undefined, 400)")
+    pw.wait_for_timeout(900); m1 = pw.evaluate("__v2.mg.state()")
+    pw.evaluate(f"__v2.mg.cart(200); __v2.mg.put(200, {cart['y'] - 140}, 'wasp', 400)"); pw.wait_for_timeout(700); m2 = pw.evaluate("__v2.mg.state()")
+    pw.evaluate(f"__v2.mg.cart(200); __v2.mg.put(200, {cart['y'] - 140}, 'shears', 400)"); pw.wait_for_timeout(700); m3 = pw.evaluate("__v2.mg.state()")
+    pw.mouse.move(300, cart['y']); pw.mouse.down(); pw.mouse.move(80, cart['y'], steps=5); pw.wait_for_timeout(300); cx = pw.evaluate("__v2.mg.cart().cx"); pw.mouse.up()
+    pw.evaluate("__v2.mg.end()"); pw.wait_for_timeout(1800); card3 = pw.locator('#mgCard').inner_text(); pw.locator('[data-mg="take"]').click()
+    dq = pw.evaluate("__v2.daily.force(['mg', 'fruit']); __v2.daily.state().tasks.map(t => __v2.daily.state() && t.id)"); pw.evaluate("__v2.tab('quest')"); pw.wait_for_timeout(200); qt = pw.locator('#quest').inner_text()
+    check(s3['world'] == 3 and all(x < 0 or x // 12 == 1 for x in s3['grid']) and m1['cut'] == 2 and m1['n'] == 3 and m2['n'] == 0 and m2['hits'] == 1 and m3['hits'] == 2 and abs(cx - 80) < 70 and 'mattoni' in card3
+          and '«Acchiappa i mattoni»' in qt and 'Prendi 20 mattoni' in qt and not werr,
+          f'Villaggio: «Acchiappa i mattoni», la carriola segue il dito, 2 mattoni presi insieme = 3 ⚡ (quello lontano no), mattone rovente −5, vaso −2; i compiti del giorno parlano del minigioco del mondo ({m1}, {m2}, {m3}, {cx:.0f}) {werr[:2]}')
+    cw.close()
 
     # ---------- telefono ----------
     pg.goto(URL); pg.wait_for_load_state('networkidle'); pg.evaluate("__v2.tab('game')"); pg.wait_for_timeout(100)

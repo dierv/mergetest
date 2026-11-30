@@ -82,7 +82,7 @@
   /* Minigioco "Taglia la frutta" (disegni dell'utente con ChatGPT, 29/11 notte; originali griglie/minigioco_*.png, ritagliati con
      v2/tools/minigioco.py): frutti nell'ordine pesca, mela, pera, arancia, limone, ciliegie, kiwi, fragola; whole = intero, half = metà. */
   const MGD = `${BASE}minigioco/`;
-  const minigame = { fruits: [...Array(8).keys()].map(k => ({ whole: vq(`${MGD}frutto${k + 1}.webp`), half: vq(`${MGD}meta${k + 1}.webp`) })),
+  const minigame = { kind: 'frutta', title: 'Taglia la frutta', fruits: [...Array(8).keys()].map(k => ({ whole: vq(`${MGD}frutto${k + 1}.webp`), half: vq(`${MGD}meta${k + 1}.webp`) })),
     wasp: vq(`${MGD}vespa.webp`), basket: vq(`${MGD}cesto.webp`), bg: vq(`${MGD}sfondo.webp`) };
   /* Sfondo della schermata di gioco (disegno dell'utente, 1024×1536): prato calmo al centro, decorazioni ai bordi. */
   const background = { url: `${BASE}sfondo_gioco.webp${V ? '?v=' + V : ''}` };
@@ -106,5 +106,5 @@
   };
 
   root.ART = root.ART || {};
-  root.ART[1] = { world: 1, title: 'Dal seme alle stelle', chains: CHAINS, url, drawn, name, generator, tiles, crust, rock, garden, levels, worldChain, background, minigame };
+  root.ART[1] = { world: 1, short: 'Giardino', badge: 'mondo1', badgeEm: '🌷', title: 'Dal seme alle stelle', chains: CHAINS, url, drawn, name, generator, tiles, crust, rock, garden, levels, worldChain, background, minigame };
 })(typeof window !== 'undefined' ? window : globalThis);
