@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261130-1114">
+<meta name="app-version" content="20261130-1122">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -67,7 +67,7 @@
   .rk .pos { width: 26px; text-align: center; color: var(--muted); } .rk .ic { font-size: 24px; } .rk .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .rk .wd { display: flex; align-items: center; gap: 3px; font-size: 12px; color: var(--muted); white-space: nowrap; }
   .wb { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #dff0c8; font-size: 14px; line-height: 1; vertical-align: middle; }
-  img.wb { background: none; object-fit: contain; } .rk .sc { min-width: 54px; text-align: right; }
+  img.wb { width: 24px; height: 24px; background: none; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0,0,0,.2)); } .rk .sc { min-width: 54px; text-align: right; }
   .rkMsg { color: var(--muted); font-weight: 700; text-align: center; margin: 18px 0; }
   /* barra in basso come Royal Match (30/11, l'utente: "sotto metti al centro la home, che sarebbe il giardino, la classifica, lo shop a
      destra e le missioni e la collezione a sinistra"); il gioco si apre col pulsante verde Gioca del giardino */
@@ -487,8 +487,8 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="suoni.js?v=20261130-1114"></script>
-<script src="art/mondo1.js?v=20261130-1114"></script>
+<script src="suoni.js?v=20261130-1122"></script>
+<script src="art/mondo1.js?v=20261130-1122"></script>
 <script>
 (function () {
   'use strict';
@@ -1882,7 +1882,7 @@
   const RANK_N = 100;
   /* nome e icona del mondo in classifica e nel profilo (30/11, l'utente: "non mi piace «Mondo 1»… farei un nome tipo «Giardino» e
      l'icona creata ad hoc da gpt per il giardino (magari un pallino)"). Icona: art/ui/mondoN.webp quando arriva, intanto un'emoji. */
-  const WORLD = { 1: { name: 'Giardino', em: '🌷' } };
+  const WORLD = { 1: { name: 'Giardino', img: 'mondo1', em: '🌷' } };   /* icona dell'utente (griglie/mondo1.png) */
   const worldName = w => (WORLD[w] || {}).name || `Mondo ${w}`;
   const worldBadge = w => WORLD[w] && WORLD[w].img ? `<img class="wb" src="${UI(WORLD[w].img)}" alt="">` : `<span class="wb">${(WORLD[w] || {}).em || '🌍'}</span>`;
   let AUTH = null, authUser = null, authFailed = false, cloudOk = false, cloudUid = '', netErr = '', pushT = 0, lastSent = '', lastPl = '', pulling = null;

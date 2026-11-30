@@ -1103,7 +1103,7 @@ with sync_playwright() as pw:
     check(store['names'].get('marco2') == 'u1' and 'marco' not in store['names'] and store['players']['u1']['name'] == 'Marco2', 'cambiando nome il vecchio si libera')
     o1.locator('.tabs [data-tab="rank"]').click(); o1.wait_for_function("document.querySelectorAll('#rank .rk').length >= 3", timeout=5000)
     rk = o1.evaluate("[...document.querySelectorAll('#rank .rk')].map(r => [r.querySelector('.nm').textContent, r.querySelector('.wd').textContent, r.classList.contains('me'), !!r.querySelector('.wd .wb')])")
-    check([r[0] for r in rk] == ['Zed', 'Anna', 'Marco2'] and rk[1][1].endswith('Giardino') and 'Mondo 1' not in str(rk) and all(r[3] for r in rk) and rk[2][2] and not rk[0][2],
+    check([r[0] for r in rk] == ['Zed', 'Anna', 'Marco2'] and rk[1][1].endswith('Giardino') and 'Mondo 1' not in str(rk) and all(r[3] for r in rk) and o1.evaluate("[...document.querySelectorAll('#rank .rk')].slice(1).every(r => { const i = r.querySelector('img.wb'); return i && i.complete && i.naturalWidth > 0 && i.src.includes('mondo1'); })") and rk[2][2] and not rk[0][2],
           f'classifica generale: prima il mondo, poi i punti; il mondo col suo nome e la sua icona («Giardino»); la propria riga evidenziata ({rk})')
     o1.evaluate("__v2.sett.open('prof')"); o1.locator('#pfGoogle').click(); o1.wait_for_timeout(300); pt = o1.locator('#profBox').inner_text(); o1.evaluate("__v2.sett.close()")
     check('Progressi salvati con Google' in pt and o1.locator('#pfGoogle').count() == 0 and not o1.evaluate("__v2.online.state().anon"), 'Collega Google: stesso giocatore, ora salvato con Google')
