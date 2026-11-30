@@ -4,14 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261130-1102">
+<meta name="app-version" content="20261130-1114">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
   * { box-sizing: border-box; -webkit-user-select: none; user-select: none; }
-  html, body { margin: 0; height: 100%; background: linear-gradient(#d9f0f7, #e9f4e1 40%); color: var(--ink);
+  html, body { margin: 0; height: 100%; color: var(--ink);
     font-family: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     -webkit-tap-highlight-color: transparent; overscroll-behavior: none; touch-action: manipulation; }
+  /* sfondo fermo (30/11, l'utente: "nello shop lo sfondo si ripete, tagliando di netto la sfumatura… ferma lo scorrimento dello
+     sfondo"): la sfumatura sta in uno strato fisso dietro a tutto, la pagina ci scorre sopra (anche su iPhone, dove
+     background-attachment: fixed non va) */
+  html { background: #e9f4e1; } body { background: transparent; }
+  body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(#d9f0f7, #e9f4e1 40%); }
   #bgGame { position: fixed; inset: 0; z-index: 0; background: center / cover no-repeat; opacity: 0; transition: opacity .25s; pointer-events: none; }
   #bgGame.on { opacity: 1; }
   #app { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column;
@@ -60,7 +65,9 @@
   .rk { display: flex; align-items: center; gap: 8px; background: var(--card); border-radius: 14px; padding: 8px 10px; margin-bottom: 6px; box-shadow: 0 2px 0 rgba(43,29,20,.08); font-weight: 800; }
   .rk.me { background: #e1f1d2; box-shadow: 0 0 0 2px #3fae45; }
   .rk .pos { width: 26px; text-align: center; color: var(--muted); } .rk .ic { font-size: 24px; } .rk .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .rk .wd { font-size: 12px; color: var(--muted); white-space: nowrap; } .rk .sc { min-width: 54px; text-align: right; }
+  .rk .wd { display: flex; align-items: center; gap: 3px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .wb { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #dff0c8; font-size: 14px; line-height: 1; vertical-align: middle; }
+  img.wb { background: none; object-fit: contain; } .rk .sc { min-width: 54px; text-align: right; }
   .rkMsg { color: var(--muted); font-weight: 700; text-align: center; margin: 18px 0; }
   /* barra in basso come Royal Match (30/11, l'utente: "sotto metti al centro la home, che sarebbe il giardino, la classifica, lo shop a
      destra e le missioni e la collezione a sinistra"); il gioco si apre col pulsante verde Gioca del giardino */
@@ -480,8 +487,8 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="suoni.js?v=20261130-1102"></script>
-<script src="art/mondo1.js?v=20261130-1102"></script>
+<script src="suoni.js?v=20261130-1114"></script>
+<script src="art/mondo1.js?v=20261130-1114"></script>
 <script>
 (function () {
   'use strict';
@@ -1873,6 +1880,11 @@
   const DB = 'https://mergetest-65a4e-default-rtdb.europe-west1.firebasedatabase.app';
   const ICONS = ['🦊', '🐼', '🐸', '🐯', '🦁', '🐨', '🐙', '🦄', '🐲', '🐢', '🦉', '🐧', '🐝', '🦋', '🐬', '🐳', '🦖', '🐞', '🐱', '🐶'];
   const RANK_N = 100;
+  /* nome e icona del mondo in classifica e nel profilo (30/11, l'utente: "non mi piace «Mondo 1»… farei un nome tipo «Giardino» e
+     l'icona creata ad hoc da gpt per il giardino (magari un pallino)"). Icona: art/ui/mondoN.webp quando arriva, intanto un'emoji. */
+  const WORLD = { 1: { name: 'Giardino', em: '🌷' } };
+  const worldName = w => (WORLD[w] || {}).name || `Mondo ${w}`;
+  const worldBadge = w => WORLD[w] && WORLD[w].img ? `<img class="wb" src="${UI(WORLD[w].img)}" alt="">` : `<span class="wb">${(WORLD[w] || {}).em || '🌍'}</span>`;
   let AUTH = null, authUser = null, authFailed = false, cloudOk = false, cloudUid = '', netErr = '', pushT = 0, lastSent = '', lastPl = '', pulling = null;
   let rankRows = null, rankErr = '', rankAt = 0, claiming = false;
   const nameKey = n => n.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
@@ -1991,7 +2003,7 @@
     const box = $('profBox'); if (!box || !S) return;
     const linked = !!(authUser && !authUser.isAnonymous), pick = box.dataset.icon || S.icon || ICONS[0];
     box.dataset.icon = pick;
-    box.innerHTML = `<div class="pfTop"><span class="pfIc">${pick}</span><span><b>${S.name ? esc(S.name) : 'Senza nome'}</b><small>Mondo ${S.world || 1} · ${fmt(S.score || 0)} punti</small></span></div>` +
+    box.innerHTML = `<div class="pfTop"><span class="pfIc">${pick}</span><span><b>${S.name ? esc(S.name) : 'Senza nome'}</b><small>${worldBadge(S.world || 1)} ${worldName(S.world || 1)} · ${fmt(S.score || 0)} punti</small></span></div>` +
       `<label class="pfLbl" for="pfName">Il tuo nome (unico, da 3 a 16 lettere)</label><div class="pfRow"><input id="pfName" maxlength="16" autocomplete="nickname" placeholder="Es. Marco" value="${esc(S.name || S.nameAgain || '')}"><button class="btn go" id="pfSave">${claiming ? 'Controllo…' : 'Salva'}</button></div>` +
       `<div class="pfIcons">${ICONS.map(i => `<button data-ic="${i}" class="${i === pick ? 'on' : ''}">${i}</button>`).join('')}</div>` +
       `<p class="pfAcc">${linked ? `Progressi salvati con Google (${esc(authUser.email || authUser.displayName || 'account')}).` : 'Progressi salvati solo su questo telefono. Collega Google per ritrovarli se cambi telefono.'}</p>` +
@@ -2036,7 +2048,7 @@
         if (mine >= 0) list[mine] = r; else list.push(r); list.sort((a, b) => b.world - a.world || b.score - a.score || a.name.localeCompare(b.name)); mine = list.findIndex(x => x.uid === me); }
       if (!list.length) return '<p class="rkMsg">Ancora nessuno in classifica: sii il primo!</p>';
       return list.map((r, k) => `<div class="rk${k === mine ? ' me' : ''}"><b class="pos">${k + 1}</b><span class="ic">${r.icon}</span><span class="nm">${esc(r.name)}</span>` +
-        `<span class="wd">Mondo ${r.world}</span><span class="sc">${fmt(r.score)}</span></div>`).join('') + (rankErr ? `<p class="rkMsg">Ultimo aggiornamento non riuscito: ${rankErr}</p>` : '');
+        `<span class="wd">${worldBadge(r.world)}${worldName(r.world)}</span><span class="sc">${fmt(r.score)}</span></div>`).join('') + (rankErr ? `<p class="rkMsg">Ultimo aggiornamento non riuscito: ${rankErr}</p>` : '');
     };
     el.innerHTML = head + rows();
     if (force || !rankAt || now() - rankAt > 30e3) { await loadRank(); if ($('rank').classList.contains('on')) el.innerHTML = head + rows(); }
