@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261130-0921">
+<meta name="app-version" content="20261130-1016">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -15,7 +15,19 @@
   #bgGame { position: fixed; inset: 0; z-index: 0; background: center / cover no-repeat; opacity: 0; transition: opacity .25s; pointer-events: none; }
   #bgGame.on { opacity: 1; }
   #app { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column;
-    padding: calc(6px + env(safe-area-inset-top)) 8px calc(64px + env(safe-area-inset-bottom)); }
+    padding: calc(var(--barH, 52px) + 2px) 8px calc(64px + env(safe-area-inset-bottom)); }
+  /* barra in alto sempre visibile, in tutte le schede (30/11, l'utente: "la barra con soldi, gemme ed energia, lasciala sempre visibile in
+     alto (come nello shop)"); nella scheda Gioco a destra i poteri */
+  #bar { position: fixed; z-index: 30; top: 0; left: 0; right: 0; max-width: 480px; margin: 0 auto; box-sizing: border-box; display: flex; align-items: center;
+    justify-content: space-between; gap: 6px; padding: calc(env(safe-area-inset-top) + 6px) 8px 6px; }
+  body:not([data-tab="game"]) #bar { background: linear-gradient(#d9f0f7 78%, rgba(217,240,247,0)); }
+  #bar .cnts { display: flex; gap: 4px; min-width: 0; }
+  #bar .cnt { display: flex; align-items: center; gap: 3px; background: var(--card); border-radius: 999px; padding: 3px 8px 3px 3px; font-weight: 900; font-size: 15px;
+    white-space: nowrap; box-shadow: 0 2px 0 rgba(43,29,20,.1), 0 4px 10px rgba(43,29,20,.08); }
+  #bar .cnt img { width: 22px; height: 22px; }
+  body[data-tab="game"] #bar .cnt { font-size: 14px; padding-right: 7px; }
+  #bar .pws { display: none; gap: 4px; } body[data-tab="game"] #bar .pws { display: flex; }
+  #bar .pw { width: 38px; height: 38px; border-radius: 12px; } #bar .pw > img { width: 28px !important; height: 28px !important; }
   /* barra in alto */
   .top { display: flex; gap: 8px; align-items: center; margin: 2px 0 8px; }
   .chip { display: flex; align-items: center; gap: 6px; background: var(--card); border-radius: 999px; padding: 5px 12px 5px 8px;
@@ -132,7 +144,7 @@
   .banner { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 20; pointer-events: none;
     font-weight: 900; font-size: 26px; color: #fff; text-shadow: 0 2px 0 #c0601a, 0 4px 12px rgba(0,0,0,.35); white-space: nowrap; animation: banner 1s ease forwards; }
   @keyframes banner { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.6); } 20% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -70%) scale(1); } }
-  #toast { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 66px); transform: translateX(-50%); z-index: 95; background: rgba(43,29,20,.88); color: #fff;
+  #toast { position: fixed; left: 50%; top: calc(var(--barH, 52px) + 14px); transform: translateX(-50%); z-index: 95; background: rgba(43,29,20,.88); color: #fff;
     padding: 7px 12px; border-radius: 12px; font-size: 14px; font-weight: 700; max-width: 92%; text-align: center; opacity: 0; transition: opacity .2s; pointer-events: none; }
   #toast.on { opacity: 1; }
   /* in basso: cestino, cesta, annulla */
@@ -214,7 +226,7 @@
   .tabs button { position: relative; }
   .tabs button.dot::after { content: ''; position: absolute; top: 3px; right: calc(50% - 22px); width: 12px; height: 12px; border-radius: 50%; background: #e0221a; box-shadow: 0 0 0 2px #fff; }
   /* compiti del giorno */
-  #quest { padding: calc(env(safe-area-inset-top) + 8px) 4px 90px; }
+  #quest { padding: 4px 4px 90px; }
   #quest h2 { margin: 4px 6px 0; } #quest .qsub { margin: 2px 6px 10px; color: var(--muted); font-size: 13px; font-weight: 700; }
   .sh.q .tx { font-size: 16px; } .sh.q.got { opacity: .6; }
   /* premio nella riga (30/11, l'utente: "invece di scrivere sotto i premi… fallo proprio nella riga della missione, es: 100 (moneta) missione") */
@@ -242,7 +254,7 @@
   /* poteri: in alto a destra */
   .top { justify-content: space-between; }
   .pws { display: flex; gap: 5px; }
-  .pw { position: relative; width: 44px; height: 44px; border: 0; border-radius: 14px; background: var(--card); padding: 0; font-size: 24px; line-height: 1;
+  .pw { position: relative; width: 42px; height: 42px; border: 0; border-radius: 14px; background: var(--card); padding: 0; font-size: 24px; line-height: 1;
     box-shadow: 0 2px 0 rgba(43,29,20,.12), 0 4px 10px rgba(43,29,20,.08); }
   .pw b { position: absolute; right: -5px; bottom: -5px; min-width: 20px; height: 20px; border-radius: 999px; background: #3fae45; color: #fff; font-size: 12px; display: grid; place-items: center; padding: 0 4px; }
   .pw.zero b { background: #b9b0a4; }
@@ -255,7 +267,7 @@
   .board.aiming { box-shadow: inset 0 0 0 3px #f2a900, 0 0 0 3px rgba(242,169,0,.35); }
   /* shop */
   #shop h2 { display: flex; justify-content: space-between; align-items: center; }
-  .shTop { position: sticky; top: 0; z-index: 4; display: flex; align-items: center; gap: 8px; padding: calc(env(safe-area-inset-top) + 8px) 4px 8px; background: linear-gradient(#d9f0f7 80%, rgba(217,240,247,0)); }
+  .shTop { display: flex; align-items: center; gap: 8px; padding: 6px 4px 4px; }
   .shTop > b { font-size: 20px; margin-right: auto; }
   .shTop .cnt { display: flex; align-items: center; gap: 3px; background: var(--card); border-radius: 999px; padding: 3px 10px 3px 4px; font-weight: 900; box-shadow: 0 2px 0 rgba(43,29,20,.1); }
   .shTop .cnt img { width: 24px; height: 24px; }
@@ -272,9 +284,9 @@
   /* Giardino a scene (29/11 sera, come Gardenscapes): un disegno per zona, uno sopra l'altro con la zona 1 in basso, e si scorre in verticale.
      Ogni compito fatto scopre il "dopo" nella sua parte del disegno (maschera morbida); a zona finita c'è tutto il "dopo".
      Sopra la zona di adesso la nebbia con la zona dopo. Sugli schermi larghi i lati hanno il disegno sfocato. */
-  #garden.on { position: fixed; left: 0; right: 0; top: 0; bottom: var(--tabsH, 72px); z-index: 5; overflow: hidden; background: #5c8a3a; }
+  #garden.on { position: fixed; left: 0; right: 0; top: var(--barH, 52px); bottom: var(--tabsH, 72px); z-index: 5; overflow: hidden; background: #5c8a3a; }
   .gblur { position: absolute; inset: -40px; background: center / cover no-repeat; filter: blur(18px) brightness(.8) saturate(1.1); }
-  .ghead { position: absolute; z-index: 6; top: calc(env(safe-area-inset-top) + 8px); left: 50%; transform: translateX(-50%); width: min(94%, 460px); display: flex; align-items: center; justify-content: space-between;
+  .ghead { position: absolute; z-index: 6; top: 8px; left: 50%; transform: translateX(-50%); width: min(94%, 460px); display: flex; align-items: center; justify-content: space-between;
     gap: 8px; background: rgba(255,253,247,.9); border-radius: 16px; padding: 7px 12px; font-weight: 900; font-size: 15px; box-shadow: 0 3px 10px rgba(0,0,0,.18); }
   .ghead small { display: block; font-size: 11.5px; color: var(--muted); font-weight: 700; }
   .ghead .tot { text-align: right; line-height: 1.15; }
@@ -352,12 +364,9 @@
 </head>
 <body>
 <div id="bgGame"></div>
+<div id="bar"><div class="cnts"><span class="cnt" data-cnt="coins" id="coins"><img data-ui="moneta" alt="Monete"><b id="cNum">0</b></span><span class="cnt" data-cnt="energy"><img data-ui="fulmine" alt="Cariche"><b>0</b></span><span class="cnt" data-cnt="gems"><img data-ui="gemma" alt="Gemme"><b>0</b></span></div><div class="pws" id="pws"></div></div>
 <div id="app">
   <section class="panel on" id="game">
-    <div class="top">
-      <div class="chip" id="coins"><img class="ic" data-ui="moneta" alt="Monete"><span id="cNum">0</span></div>
-      <div class="pws" id="pws"></div>
-    </div>
     <div class="goal" id="goal"></div>
     <div class="board" id="boardWrap"><div class="grid8" id="board"></div><canvas id="crust" aria-hidden="true"></canvas></div>
     <div class="bottom">
@@ -381,7 +390,7 @@
     <p><b>Poteri</b>: la Pala si apre quando crei la Pianta fiorita e libera subito un pezzo nel cespuglio rado (quello fitto non si rompe); la Cesoia si apre quando crei il Cespuglietto fiorito e divide un pezzo in 2 del gradino sotto; la Calamita si apre quando crei l'Alberello in fiore: tutti i pezzi uguali a quello che tocchi gli volano vicino e si fondono a due a due. Quando si apre un potere ricevi 3 usi; a ogni tabellone nuovo +1 uso di ogni potere aperto.</p>
     <p><b>Shop</b>: cariche (anche 30 minuti di cariche gratis), poteri a 150 monete, tre kit con cariche e poteri, monete con le gemme.</p>
     <p><b>Missioni</b>: ogni giorno 3 compiti nuovi (per esempio fare fusioni o giocare al minigioco), ognuno con il suo premio; fatti tutti e 3 si apre il forziere del giorno.</p>
-    <p><b>Mondo finito</b>: fatte tutte le missioni del giardino si continua a giocare sull'ultimo tabellone; ogni Albero delle stelle che crei esplode in 1.000 monete, 50 cariche e 1 gemma. Le gemme si hanno solo così o comprandole.</p>
+    <p><b>Mondo finito</b>: fatte tutte le missioni del giardino si continua a giocare sull'ultimo tabellone; ogni Albero delle stelle che crei esplode in 1.000 monete, 50 cariche e 2 gemme. Le gemme si hanno solo così o comprandole.</p>
     <p><b>Oggetti in coda</b>: se al cambio di tabellone i pezzi portati non ci stanno, aspettano in coda sul pulsante del fulmine (si vede il prossimo e quanti sono); toccandolo escono prima loro, gratis, poi gli oggetti nuovi per 1 ⚡.</p>
     <p><b>Compostiera</b> (la casella in basso a destra): se resti senza posto, trascinaci un oggetto che non ti serve: sparisce e ti rende metà dei semi che è costato in cariche, al massimo 20 (i semi niente).</p>
     <p><a href="icone.html">Tutte le icone del mondo 1</a></p>
@@ -412,8 +421,8 @@
   <div class="pal" id="pal"></div><div id="devSel">Tocca un pezzo qui sopra, poi una casella.</div>
   <button data-dev="level">Pezzi delle missioni</button><button data-dev="reset">Resetta tutto</button>
 </div>
-<script src="suoni.js?v=20261130-0921"></script>
-<script src="art/mondo1.js?v=20261130-0921"></script>
+<script src="suoni.js?v=20261130-1016"></script>
+<script src="art/mondo1.js?v=20261130-1016"></script>
 <script>
 (function () {
   'use strict';
@@ -673,7 +682,9 @@
     : () => { if (boardEl.clientWidth) boardEl.style.height = (boardEl.clientWidth * ROWS / N) + 'px'; };
   addEventListener('resize', fitGrid);
   for (let i = 0; i < SIZE; i++) { const c = document.createElement('div'); c.className = 'cell'; c.dataset.cell = i; boardEl.appendChild(c); cells.push(c); }
-  $('genImg').src = UI('fulmine'); $('tabGen').src = UI('fulmine');   /* 30/11, l'utente: "si cambia la cesta nel fulmine" */
+  $('genImg').src = UI('fulmine'); $('tabGen').src = UI('fulmine');
+  function barH() { document.documentElement.style.setProperty('--barH', $('bar').offsetHeight + 'px'); }
+  document.body.dataset.tab = 'game'; barH(); addEventListener('resize', barH);   /* 30/11, l'utente: "si cambia la cesta nel fulmine" */
   if (ART.background) $('bgGame').style.backgroundImage = `url(${ART.background.url})`;
 
   function renderCell(i, fx, hidden) {
@@ -897,12 +908,12 @@
   const GAIN_ICON = { coins: 'moneta', energy: 'fulmine', gems: 'gemma' };
   const dispVal = k => shown[k] !== null ? shown[k] : (S[k] || 0);
   function refreshCounters() {
-    $('eVal').textContent = dispVal('energy'); $('cNum').textContent = dispVal('coins');
-    document.querySelectorAll('#shop [data-cnt]').forEach(el => { el.querySelector('b').textContent = dispVal(el.dataset.cnt); });
+    $('eVal').textContent = dispVal('energy');
+    document.querySelectorAll('#bar [data-cnt]').forEach(el => { el.querySelector('b').textContent = dispVal(el.dataset.cnt); });
   }
-  function gainTarget(k) {
-    if ($('shop').classList.contains('on')) return document.querySelector(`#shop [data-cnt="${k}"]`);
-    return $('game').classList.contains('on') ? (k === 'coins' ? $('coins') : k === 'energy' ? $('eNum') : null) : null;
+  function gainTarget(k) {                                           /* nella barra in alto; nel Gioco le cariche al numero accanto al fulmine */
+    if (k === 'energy' && $('game').classList.contains('on')) return $('eNum');
+    return document.querySelector(`#bar [data-cnt="${k}"]`);
   }
   function addGain(k, amount, from) {
     if (k === 'energy') tick();                                      /* acquisti e premi arrivano interi, anche oltre il massimo (sopra MAX_E la ricarica si ferma) */
@@ -1094,6 +1105,7 @@
   }
   window.addEventListener('resize', fitGarden);
   function showTab(name, fresh) {
+    document.body.dataset.tab = name; barH();                         /* nel Gioco la barra ha anche i poteri: un po' più alta */
     document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.tab === name));
     document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === name));
     $('bgGame').classList.toggle('on', name === 'game' && !!ART.background);
@@ -1235,7 +1247,7 @@
   /* Mondo finito (30/11, l'utente: "quando finiamo il mondo giardino, il giocatore può continuare a giocare nel mondo giardino, con
      l'ultimo tabellone sbloccato e continuare a fare merge. Arrivato all'ultimo oggetto cioè l'albero di stelle, esploderà in tante
      monetine e qualche energia (tipo 1000 monete, 50 energie e 2 diamanti)") */
-  const STAR_PRIZE = { coins: 1000, energy: 50, gems: 1 };   /* 30/11, l'utente: "le gemme arrivano solo pagando, oppure 1 quando esplode l'oggetto di livello 12" */
+  const STAR_PRIZE = { coins: 1000, energy: 50, gems: 2 };   /* gemme solo pagando o da qui (30/11, l'utente: "rimetti 2 gemme all'esplosione del 12esimo oggetto") */
   const worldDone = () => S.done && !gArea();
   function starBurst(i) {
     const c = center(cells[i]); S.grid[i] = EMPTY; renderCell(i);
@@ -1523,14 +1535,14 @@
     const p = S.grid[i];
     if (id === 'shovel') {                                           /* Pala: libera un pezzo nel cespuglio rado; il fitto no */
       if (S.tile[i] === T_COVER) { toast('Il cespuglio fitto non si rompe: con la Pala liberi solo i pezzi nel cespuglio rado'); return false; }
-      if (S.tile[i] !== T_GLASS && S.tile[i] !== T_CHEST) { toast('Tocca un pezzo nel cespuglio rado'); return false; }
-      if (S.chest && S.chest[i]) openChest(i);                        /* forziere: si apre e la Pala si consuma (30/11, l'utente: "se usi la pala, si deve consumare!") */
-      else {
-        tick(); const old = rateOf(S); S.tile[i] = T_NONE; S.unlocked++; daily('bush');
-        crustBreak(i, T_GLASS); renderCell(i, 'pop');
-        settleFx();
-        unlockFx(i, old, rateOf(S));
-      }
+      /* 30/11, l'utente: "sul cespuglio la pala non funziona, ma nemmeno sullo scrigno o gli altri oggetti. la pala funziona solo sulla
+         casella diradata con sotto un oggetto" */
+      if (S.tile[i] === T_CHEST) { toast('Il forziere è già fuori dal cespuglio: toccalo per aprirlo'); return false; }
+      if (S.tile[i] !== T_GLASS || S.grid[i] === EMPTY) { toast('La Pala funziona solo nel cespuglio rado, dove sotto c\'è un oggetto'); return false; }
+      tick(); const old = rateOf(S); S.tile[i] = T_NONE; S.unlocked++; daily('bush');
+      crustBreak(i, T_GLASS); renderCell(i, 'pop');
+      settleFx();
+      unlockFx(i, old, rateOf(S));
     } else if (id === 'magnet') {                                    /* Calamita: gli uguali volano al pezzo toccato e si fondono a 2 a 2 */
       if (p === EMPTY || S.tile[i] !== T_NONE) { toast('Tocca un pezzo libero'); return false; }
       const same = freeOf(p);
@@ -1597,7 +1609,7 @@
   const coinImg = `<img class="pic" src="${UI('moneta')}" alt="🪙">`, gemImg = `<img class="pic" src="${UI('gemma')}" alt="💎">`;
   function shopPrice(it) { return it.coins ? `${it.coins} ${coinImg}` : `${it.gems} ${gemImg}`; }
   function renderShop() {
-    let h = `<div class="shTop"><b>Shop</b>` + ['coins', 'energy', 'gems'].map(k => `<span class="cnt" data-cnt="${k}"><img src="${UI(GAIN_ICON[k])}" alt=""><b>${dispVal(k)}</b></span>`).join('') + `</div>`;
+    let h = `<div class="shTop"><b>Shop</b></div>`;                  /* monete, cariche e gemme nella barra in alto */
     if (SHOP_FREE) h += `<div class="free">Per le prove è tutto gratis. I prezzi barrati sono quelli che ci saranno.</div>`;
     const row = (ic, name, sub, price, attr, dis, lab) => `<div class="sh"><span class="ic">${ic}</span><span class="tx">${name}<small>${sub}</small></span><button class="btn" ${attr}${dis ? ' disabled' : ''}>${lab || (SHOP_FREE && !dis ? `<s>${price}</s>Gratis` : price)}</button></div>`;
     tick(); const full = S.energy >= MAX_E;

@@ -509,7 +509,7 @@ with sync_playwright() as pw:
     gfit = pg.evaluate("""(() => { const g = document.getElementById('garden').getBoundingClientRect(), t = document.querySelector('.tabs').getBoundingClientRect(), p = document.getElementById('gpanel').getBoundingClientRect(),
       h = document.querySelector('.ghead').getBoundingClientRect();
       const vis = [...document.querySelectorAll('#garden .need')].every(e => { const r = e.getBoundingClientRect(); return r.top >= h.bottom - 4 && r.bottom <= p.top + 4 && r.left >= 0 && r.right <= innerWidth; });
-      return [vis, Math.round(g.bottom - t.top), g.top, Math.round(g.width - innerWidth), p.bottom <= g.bottom]; })()""")
+      return [vis, Math.round(g.bottom - t.top), Math.round(g.top - document.getElementById('bar').getBoundingClientRect().bottom), Math.round(g.width - innerWidth), p.bottom <= g.bottom]; })()""")
     check(gfit[0] and gfit[1] == 0 and gfit[2] == 0 and gfit[3] == 0 and gfit[4], f'giardino a pagina intera, con i fumetti visibili tra l\'intestazione e il pannello ({gfit})')
     imgs = pg.evaluate("[...document.querySelectorAll('img[data-ui], #garden img, #tabGen')].map(i => [i.getAttribute('src'), i.complete && i.naturalWidth > 0])")
     masks_ok = pg.evaluate("Promise.all(window.ART[1].garden.scene.masks.map(u => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth === 512 && i.naturalHeight === 768); i.onerror = () => r(false); i.src = u; })))")
@@ -620,7 +620,7 @@ with sync_playwright() as pw:
     setup(pg, board(A1=[12], A3=[7]), TB)
     pg.locator('[data-pw="shears"]').click(); pg.wait_for_timeout(80)
     aim = pg.evaluate("""(() => { const b = document.getElementById('boardWrap').getBoundingClientRect(), e = document.getElementById('energy').getBoundingClientRect(),
-      g = document.getElementById('gen').getBoundingClientRect(), p = document.getElementById('pwBig').getBoundingClientRect(), top = document.querySelector('.top').getBoundingClientRect();
+      g = document.getElementById('gen').getBoundingClientRect(), p = document.getElementById('pwBig').getBoundingClientRect(), top = document.getElementById('bar').getBoundingClientRect();
       const at = (x, y) => { const el = document.elementFromPoint(x, y); return el ? (el.id || el.className) : ''; };
       return [at(b.left + b.width / 2, b.top + b.height / 2).includes('cell'), at(e.left + e.width / 2, e.top + e.height / 2), at(top.left + 20, top.top + 10),
         Math.abs((p.left + p.width / 2) - (g.left + g.width / 2)) < 2 && Math.abs((p.top + p.height / 2) - (g.top + g.height / 2)) < 2, p.width >= 96, document.getElementById('pwBig').dataset.big]; })()""")
@@ -681,9 +681,9 @@ with sync_playwright() as pw:
     check(all(ok for _, ok in imgs) and {'cariche20.webp', 'cariche50.webp', 'cariche_gratis.webp', 'kit1.webp', 'kit3.webp', 'monete3.webp', 'gemme2.webp', 'pala.webp'} <= {n for n, _ in imgs},
           f'nello shop le icone disegnate (cariche, kit, monete, gemme, poteri), tutte caricate ({len(imgs)})')
     pg.wait_for_timeout(1600); pg.locator('[data-buy-item="e100"]').click(); pg.wait_for_timeout(120)
-    fl = pg.locator('[data-fx="guadagno-energy"]').count(); shown_ = pg.locator('#shop [data-cnt="energy"] b').inner_text(); pg.wait_for_timeout(1600)
-    check(pg.locator('#shop [data-cnt]').count() == 3 and fl >= 3 and shown_ == '150' and pg.locator('#shop [data-cnt="energy"] b').inner_text() == '200',
-          f'nello shop monete, cariche e gemme; comprando +50, le cariche volano al contatore: 150 → 200 ({fl}, {shown_})')
+    fl = pg.locator('[data-fx="guadagno-energy"]').count(); shown_ = pg.locator('#bar [data-cnt="energy"] b').inner_text(); pg.wait_for_timeout(1600)
+    check(pg.locator('#bar [data-cnt]').count() == 3 and pg.locator('#bar').is_visible() and fl >= 3 and shown_ == '150' and pg.locator('#bar [data-cnt="energy"] b').inner_text() == '200',
+          f'nello shop monete, cariche e gemme nella barra in alto; comprando +50, le cariche volano al contatore: 150 → 200 ({fl}, {shown_})')
     dis = pg.evaluate("[...document.querySelectorAll('[data-buy-item=\"e20\"], [data-buy-item=\"e100\"]')].map(b => [b.disabled, b.textContent])")
     check(all(d and 'piene' in t for d, t in dis), f'da 200 in su le cariche non si comprano ("Cariche piene") ({dis})')
     pg.evaluate("__v2.time.shift(30 * 60000)"); pg.wait_for_timeout(1100)
@@ -799,13 +799,15 @@ with sync_playwright() as pw:
     pg.evaluate("__v2.daily.bump('merge', 100); __v2.daily.bump('spawn', 100); __v2.daily.bump('bush', 100)")
     dot = pg.evaluate("document.querySelector('.tabs [data-tab=\"quest\"]').classList.contains('dot')")
     pg.evaluate("__v2.tab('quest')"); pg.wait_for_timeout(150); s0 = S(pg)
-    for k in range(3): pg.locator(f'#quest [data-q="{k}"]').click(); pg.wait_for_timeout(120)
+    fly_q = []
+    for k in range(3): pg.locator(f'#quest [data-q="{k}"]').click(); pg.wait_for_timeout(120); fly_q.append(pg.locator('[data-fx^="guadagno-"]').count())
     pg.wait_for_timeout(300); s1 = S(pg); bonus_btn = pg.locator('#quest [data-qb]').is_enabled()
     pg.locator('#quest [data-qb]').click(); pg.wait_for_timeout(400); s2 = S(pg)
     dot2 = pg.evaluate("document.querySelector('.tabs [data-tab=\"quest\"]').classList.contains('dot')")
     check(dot and s1['coins'] == s0['coins'] + 60 + 50 and s1['energy'] == s0['energy'] + 15 and bonus_btn and s2['coins'] == s1['coins'] + 100 and s2['energy'] == s1['energy'] + 30
-          and (s2.get('gems') or 0) == (s1.get('gems') or 0) and pg.locator('#quest img[src*="forziere_aperto"]').count() == 1 and not dot2,
-          f'compiti fatti: pallino rosso sulla scheda, "Prendi" dà i premi (60 e 50 monete, 15 cariche), poi il forziere del giorno: 100 monete e 30 cariche, niente gemme')
+          and (s2.get('gems') or 0) == (s1.get('gems') or 0) and pg.locator('#quest img[src*="forziere_aperto"]').count() == 1 and not dot2
+          and all(n_ >= 3 for n_ in fly_q) and pg.locator('#bar').is_visible(),
+          f'compiti fatti: pallino rosso sulla scheda, "Prendi" dà i premi (monete e fulmini volano alla barra in alto) (60 e 50 monete, 15 cariche), poi il forziere del giorno: 100 monete e 30 cariche, niente gemme')
     pg.evaluate("__v2.time.shift(24 * 3600e3)"); pg.wait_for_timeout(1200); d2 = pg.evaluate("__v2.daily.state()")
     check(d2['day'] != d0['day'] and not d2['bonus'] and all(t['have'] == 0 and not t['got'] for t in d2['tasks']) and pg.locator('#quest [data-q][disabled]').count() == 3,
           f'il giorno dopo compiti nuovi ({d0["day"]} → {d2["day"]})')
@@ -829,10 +831,15 @@ with sync_playwright() as pw:
     check(s2['chest'] == {} and s2['tile'][7] == 0 and s2['unlocked'] == s1['unlocked'] and s2['coins'] == s1['coins'] + pr['coins'] == s1['coins'] + 45
           and s1['energy'] + 9 <= s2['energy'] <= s1['energy'] + 10 and 'Forziere' in tt,
           f'toccato si apre: +{pr["coins"]} monete e +{pr["energy"]} cariche al 3º tabellone ({tt})')
-    setup(pg, board(A3=[20]), TB, extra='S.chest = {7: 1}; S.tile[7] = 4; S.level = 3; S.powers.shovel = 2;'); s1 = S(pg)
-    pg.locator('[data-pw="shovel"]').click(); pg.wait_for_timeout(80); pg.mouse.click(*cell_xy(pg, 7)); pg.wait_for_timeout(600); s2 = S(pg)
-    check(s2['chest'] == {} and s2['coins'] == s1['coins'] + 45 and s2['powers']['shovel'] == 1 and pg.locator('#pwShade.on').count() == 0,
-          'con la Pala sul forziere si apre e la Pala si consuma')
+    t_ = list(TB); t_[2] = 2; t_[3] = 1
+    setup(pg, board(A3=[20, 2]), t_, extra='S.chest = {7: 1}; S.tile[7] = 4; S.level = 3; S.powers.shovel = 2;'); s1 = S(pg)
+    pg.locator('[data-pw="shovel"]').click(); pg.wait_for_timeout(80); res_ = []
+    for c_ in (7, 2, 20, 3):                                   # forziere fuori, cespuglio fitto, oggetto libero, cespuglio rado senza niente sotto
+        pg.mouse.click(*cell_xy(pg, c_)); pg.wait_for_timeout(120); res_.append(pg.locator('#toast').inner_text())
+    s2 = S(pg)
+    check(s2['powers']['shovel'] == 2 and s2['chest'] == {'7': 1} and s2['tile'][:8] == s1['tile'][:8] and s2['coins'] == s1['coins'] and 'forziere' in res_[0] and 'fitto' in res_[1]
+          and all('solo nel cespuglio rado' in x for x in res_[2:]), f'la Pala non funziona sul forziere, sul cespuglio fitto, sugli oggetti liberi né sul rado senza oggetto: non si consuma ({res_})')
+    pg.mouse.click(*pg.evaluate("(() => { const e = document.getElementById('energy').getBoundingClientRect(); return [e.left + 10, e.top + 10]; })()")); pg.wait_for_timeout(80)
     ch = chest_board(5); pr5 = pg.evaluate("__v2.chest.prize(5)")
     pg.evaluate(f"__v2.set(S => {{ S.grid[25] = __v2.K.SEED + 8; S.tile[{ch[0]}] = 4; }})"); s0 = S(pg)          # Albero in fiore (9º): obiettivo del 5º tabellone; un forziere già fuori dal cespuglio
     pg.evaluate("__v2.level.check()"); drain(pg, 12000); s1 = S(pg)
@@ -894,9 +901,9 @@ with sync_playwright() as pw:
     setup(pg, board(A11=[25, 26], A3=[27]), TB, extra=f"S.level = 8; S.done = true; S.garden = {{{allg}, '8-2': 1}}; S.found.A12 = 1;")
     s0 = S(pg); pg.evaluate("window.__fx = {}; if (!window.__fxObs) { window.__fxObs = new MutationObserver(m => m.forEach(r => r.addedNodes.forEach(n => { if (n.dataset && n.dataset.fx) __fx[n.dataset.fx] = (__fx[n.dataset.fx] || 0) + 1; }))); __fxObs.observe(document.body, {childList: true}); }")
     mouse_drag(pg, cell_xy(pg, 26), cell_xy(pg, 25)); pg.wait_for_timeout(2200); s = S(pg); fx = pg.evaluate("__fx")
-    check(code('A12') not in s['grid'] and s['grid'][27] == code('A3') and s['coins'] == s0['coins'] + 1000 and s['energy'] == s0['energy'] + 50 and s['gems'] == (s0.get('gems') or 0) + 1
+    check(code('A12') not in s['grid'] and s['grid'][27] == code('A3') and s['coins'] == s0['coins'] + 1000 and s['energy'] == s0['energy'] + 50 and s['gems'] == (s0.get('gems') or 0) + 2
           and fx.get('esplosione', 0) >= 10 and s['level'] == 8,
-          f"a mondo finito l'Albero delle stelle esplode in monetine: +1.000 monete, +50 cariche, +1 gemma, e si resta a giocare ({fx})")
+          f"a mondo finito l'Albero delle stelle esplode in monetine: +1.000 monete, +50 cariche, +2 gemme, e si resta a giocare ({fx})")
 
     # ---------- 4i) vecchi salvataggi (livelli e zone): si riparte dal primo tabellone ----------
     pg.evaluate("""() => { const s = JSON.parse(localStorage.getItem('semeV2.save'));
