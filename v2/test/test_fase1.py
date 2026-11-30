@@ -810,8 +810,14 @@ with sync_playwright() as pw:
     pg.screenshot(path=os.path.join(SHOTS, 'fase4_mondo_finito.png'))
     pg.evaluate("__v2.tab('game')")
     g0 = S(pg)['grid']; pg.locator('#gen').click(); pg.wait_for_timeout(100)
-    check('Albero delle stelle creato!' in pg.locator('#goal .lvh').inner_text() and pg.locator('#goal .tgt, #goal .tk').count() == 0 and S(pg)['grid'] != g0,
-          'a mondo finito niente più obiettivo né missioni, e si può continuare a giocare sul tabellone')
+    check("Crea l'Albero delle stelle: 1.000 monete!" in pg.locator('#goal .lvh').inner_text() and pg.locator('#goal .tgt, #goal .tk').count() == 0 and S(pg)['grid'] != g0,
+          'a mondo finito niente più missioni: si continua a giocare sul tabellone e in alto c\'è la sfida dell\'Albero delle stelle')
+    setup(pg, board(A11=[25, 26], A3=[27]), TB, extra=f"S.level = 8; S.done = true; S.garden = {{{allg}, '8-2': 1}}; S.found.A12 = 1;")
+    s0 = S(pg); pg.evaluate("window.__fx = {}; if (!window.__fxObs) { window.__fxObs = new MutationObserver(m => m.forEach(r => r.addedNodes.forEach(n => { if (n.dataset && n.dataset.fx) __fx[n.dataset.fx] = (__fx[n.dataset.fx] || 0) + 1; }))); __fxObs.observe(document.body, {childList: true}); }")
+    mouse_drag(pg, cell_xy(pg, 26), cell_xy(pg, 25)); pg.wait_for_timeout(2200); s = S(pg); fx = pg.evaluate("__fx")
+    check(code('A12') not in s['grid'] and s['grid'][27] == code('A3') and s['coins'] == s0['coins'] + 1000 and s['energy'] == s0['energy'] + 50 and s['gems'] == (s0.get('gems') or 0) + 2
+          and fx.get('esplosione', 0) >= 10 and s['level'] == 8,
+          f"a mondo finito l'Albero delle stelle esplode in monetine: +1.000 monete, +50 cariche, +2 gemme, e si resta a giocare ({fx})")
 
     # ---------- 4i) vecchi salvataggi (livelli e zone): si riparte dal primo tabellone ----------
     pg.evaluate("""() => { const s = JSON.parse(localStorage.getItem('semeV2.save'));

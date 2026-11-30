@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261130-0830">
+<meta name="app-version" content="20261130-0836">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -118,6 +118,7 @@
   .tile-out { animation: tileout .45s ease-in forwards; }
   @keyframes tileout { to { transform: scale(1.25); opacity: 0; } }
   .ghost { position: fixed; z-index: 50; pointer-events: none; transform: translate(-50%, -58%) scale(1.15); filter: drop-shadow(0 8px 10px rgba(0,0,0,.25)); }
+  .burst { position: fixed; z-index: 61; width: 34px; height: 34px; pointer-events: none; will-change: transform, opacity; filter: drop-shadow(0 2px 2px rgba(0,0,0,.3)); }
   .flyer { position: fixed; z-index: 40; pointer-events: none; will-change: transform; }
   .gainfly { position: fixed; z-index: 96; width: 30px; height: 30px; pointer-events: none; will-change: transform; filter: drop-shadow(0 2px 2px rgba(0,0,0,.3)); }
   .floaty.pts { font-size: 15px; color: #fff3b0; text-shadow: 0 1px 0 #8a5a00, 0 2px 6px rgba(0,0,0,.4); z-index: 62; }
@@ -347,6 +348,7 @@
     <p><b>Taglia la frutta</b> (il bottone con la pesca accanto alla cesta): 30 secondi per tagliare i frutti che saltano: si tagliano strisciandoci sopra il dito. Ogni frutto vale 1 ⚡; più frutti tagliati insieme, nello stesso istante, valgono di più (2 frutti 3 ⚡, 3 frutti 5 ⚡, 4 frutti 7 ⚡…); la vespa toglie 5 ⚡ e le cesoie 2. Più passano i secondi, più diventa difficile. Un giro gratis ogni 2 ore, giri in più con le gemme.</p>
     <p><b>Poteri</b>: la Pala si apre quando crei la Pianta fiorita e libera subito un pezzo nel cespuglio rado (quello fitto non si rompe); la Cesoia si apre quando crei il Cespuglietto fiorito e divide un pezzo in 2 del gradino sotto; la Calamita si apre quando crei l'Alberello in fiore: tutti i pezzi uguali a quello che tocchi gli volano vicino e si fondono a due a due. Quando si apre un potere ricevi 3 usi; a ogni tabellone nuovo +1 uso di ogni potere aperto.</p>
     <p><b>Shop</b>: cariche (anche 30 minuti di cariche gratis), poteri a 150 monete, tre kit con cariche e poteri, monete con le gemme.</p>
+    <p><b>Mondo finito</b>: fatte tutte le missioni del giardino si continua a giocare sull'ultimo tabellone; ogni Albero delle stelle che crei esplode in 1.000 monete, 50 cariche e 2 gemme.</p>
     <p><b>Oggetti in coda</b>: se al cambio di tabellone i pezzi portati non ci stanno, aspettano in coda sul pulsante del fulmine (si vede il prossimo e quanti sono); toccandolo escono prima loro, gratis, poi gli oggetti nuovi per 1 ⚡.</p>
     <p><b>Compostiera</b> (la casella in basso a destra): se resti senza posto, trascinaci un oggetto che non ti serve: sparisce e ti rende metà dei semi che è costato in cariche, al massimo 20 (i semi niente).</p>
     <p><a href="icone.html">Tutte le icone del mondo 1</a></p>
@@ -373,7 +375,7 @@
   <div class="pal" id="pal"></div><div id="devSel">Tocca un pezzo qui sopra, poi una casella.</div>
   <button data-dev="level">Pezzi delle missioni</button><button data-dev="reset">Resetta tutto</button>
 </div>
-<script src="art/mondo1.js?v=20261130-0830"></script>
+<script src="art/mondo1.js?v=20261130-0836"></script>
 <script>
 (function () {
   'use strict';
@@ -896,7 +898,7 @@
       if (g > 1) row += `<i class="ln${g <= best && (!G || g <= G) ? ' on' : ''}"></i>`;
       row += `<span class="li ${cls}" data-g="${g}">${cls === 'tgt' ? '<em>Obiettivo!</em>' : ''}<img src="${urlOf(p)}" alt="${nameOf(p)}"></span>`;
     }
-    $('goal').innerHTML = `<div class="lvh"><b>${S.done ? 'Albero delle stelle creato!' : `Obiettivo: ${nameOf(goalPiece(S.level))}`}</b><span id="sPts">${fmt(S.score || 0)} punti</span></div>` +
+    $('goal').innerHTML = `<div class="lvh"><b>${worldDone() ? `Crea l'Albero delle stelle: ${fmt(STAR_PRIZE.coins)} monete!` : S.done ? 'Albero delle stelle creato!' : `Obiettivo: ${nameOf(goalPiece(S.level))}`}</b><span id="sPts">${fmt(S.score || 0)} punti</span></div>` +
       `<div class="lvtrack" id="lvtrack"><div class="lvrow">${row}</div></div>` + taskCards(true);
     scrollBar(); markTasks();
   }
@@ -1088,7 +1090,7 @@
   let curParty = null;
   function nextParty() {
     const x = partyQ.shift(); curParty = x || null;
-    if (!x) { partyOn = false; $('party').classList.remove('on'); if (boardPending) { boardPending = false; setTimeout(boardComplete, 60); } return; }
+    if (!x) { partyOn = false; $('party').classList.remove('on'); if (boardPending) { boardPending = false; setTimeout(boardComplete, 60); } else if (worldDone()) setTimeout(checkGoal, 60); return; }
     partyOn = true;
     $('pImg').style.display = x.power ? 'none' : '';
     if (x.power) {
@@ -1154,7 +1156,28 @@
      Premio: 10 monete per gradino dell'obiettivo. I pezzi ancora nel cespuglio si perdono. Dopo l'ultimo tabellone (Albero delle
      stelle) si resta su quello: il giardino si finisce quando si vuole. Se c'è una festa aperta (il pezzo nuovo) si aspetta che si chiuda. */
   let boardPending = false;
+  /* Mondo finito (30/11, l'utente: "quando finiamo il mondo giardino, il giocatore può continuare a giocare nel mondo giardino, con
+     l'ultimo tabellone sbloccato e continuare a fare merge. Arrivato all'ultimo oggetto cioè l'albero di stelle, esploderà in tante
+     monetine e qualche energia (tipo 1000 monete, 50 energie e 2 diamanti)") */
+  const STAR_PRIZE = { coins: 1000, energy: 50, gems: 2 };
+  const worldDone = () => S.done && !gArea();
+  function starBurst(i) {
+    const c = center(cells[i]); S.grid[i] = EMPTY; renderCell(i);
+    for (let k = 0; k < 18; k++) {                                   /* l'albero esplode in monetine */
+      const im = new Image(), a = k / 18 * Math.PI * 2 + Math.random() * .3, r = c.w * (1.2 + Math.random() * 1.4);
+      im.src = UI('moneta'); im.className = 'burst'; im.dataset.fx = 'esplosione'; im.style.left = c.x + 'px'; im.style.top = c.y + 'px'; document.body.appendChild(im);
+      im.animate([{ transform: 'translate(-50%,-50%) scale(.4)', opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(a) * r}px),calc(-50% + ${Math.sin(a) * r}px)) scale(1) rotate(${(Math.random() - .5) * 360}deg)`, opacity: 1, offset: .7 },
+        { transform: `translate(calc(-50% + ${Math.cos(a) * r * 1.15}px),calc(-50% + ${Math.sin(a) * r * 1.15 + 30}px)) scale(.8)`, opacity: 0 }], { duration: 900 + Math.random() * 300, easing: 'cubic-bezier(.2,.8,.4,1)' }).onfinish = () => im.remove();
+    }
+    sparks(c.x, c.y, 30, c.w * 2.2); banner(`Albero delle stelle! +${fmt(STAR_PRIZE.coins)} monete`);
+    setTimeout(() => { addGain('coins', STAR_PRIZE.coins, c); addGain('energy', STAR_PRIZE.energy, c); addGain('gems', STAR_PRIZE.gems, c); save(); renderTop(); }, 350);
+    S.stars = (S.stars || 0) + 1; save();
+  }
   function checkGoal() {
+    if (worldDone() && !busy) {                                       /* mondo finito: ogni Albero delle stelle esplode */
+      let n = 0; for (let i = 0; i < SIZE; i++) { const p = S.grid[i]; if (p !== EMPTY && S.tile[i] === T_NONE && chainOf(p) === CHAIN && gradeOf(p) === 12) { starBurst(i); n++; } }
+      return n > 0;
+    }
     if (S.done || busy || boardPending) return false;
     const G = goalOf(S.level); let at = -1;
     for (let i = 0; i < SIZE; i++) { const p = S.grid[i]; if (p !== EMPTY && S.tile[i] === T_NONE && chainOf(p) === CHAIN && gradeOf(p) === G) { at = i; break; } }
