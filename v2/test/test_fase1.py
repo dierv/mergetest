@@ -938,9 +938,11 @@ with sync_playwright() as pw:
     pg.wait_for_timeout(500); steps = []
     steps.append(['benvenuto', S(pg)['tut'] == 0 and 'Benvenuto' in pg.locator('#tutTxt').inner_text() and pg.evaluate("parseFloat(getComputedStyle(document.getElementById('tutTxt')).fontSize)") >= 22])
     pg.locator('#gpanel [data-play]').click(); pg.wait_for_timeout(1300)
-    steps.append(['fulmine', 'fulmine' in pg.locator('#tutTxt').inner_text() and hand_on('#gen')])
+    hit = "sel => { const r = document.querySelector(sel).getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return e ? (e.id || (e.closest('[id]') || {}).id || '') : ''; }"
+    shade_gen = [pg.evaluate(hit, '#gen'), pg.evaluate(hit, '.tabs [data-tab="shop"]'), pg.evaluate(hit, '#mgBtn') if pg.locator('#mgBtn').count() else 'tutShade']
+    steps.append(['fulmine', 'fulmine' in pg.locator('#tutTxt').inner_text() and hand_on('#gen') and pg.locator('#tutShade.on').count() == 1 and shade_gen[0] != 'tutShade' and shade_gen[1:] == ['tutShade', 'tutShade'], shade_gen])
     pg.locator('#gen').click(); pg.wait_for_timeout(700); pg.locator('#gen').click(); pg.wait_for_timeout(1300)
-    steps.append(['trascina', 'Trascina' in pg.locator('#tutTxt').inner_text() and pg.locator('#tutHand').is_visible()])
+    steps.append(['trascina', 'Trascina' in pg.locator('#tutTxt').inner_text() and pg.locator('#tutHand').is_visible() and pg.evaluate(hit, '#board') != 'tutShade' and pg.evaluate(hit, '#gen') == 'tutShade'])
     f_ = pg.evaluate("__v2.S().grid.map((x, i) => x === 0 && __v2.S().tile[i] === 0 ? i : -1).filter(i => i >= 0)")
     mouse_drag(pg, cell_xy(pg, f_[1]), cell_xy(pg, f_[0])); pg.wait_for_function("!__v2.busy()"); drain(pg); pg.wait_for_timeout(700)
     t3 = pg.locator('#tutTxt').inner_text()
@@ -953,8 +955,8 @@ with sync_playwright() as pw:
     pg.locator('#tutNext').click(); pg.wait_for_timeout(400)
     steps.append(['obiettivo', 'riquadro rosso' in pg.locator('#tutTxt').inner_text() and pg.locator('#tutNext').inner_text() == 'Inizia!'])
     pg.locator('#tutNext').click(); pg.wait_for_timeout(400)
-    steps.append(['fine', S(pg)['tut'] == -1 and not pg.locator('#tut').is_visible() and not pg.locator('#tutHand').is_visible()])
-    check(all(ok for _, ok in steps), f'primo minuto guidato, con scritte grandi e la manina: Gioca → pulsante col fulmine (2 semi) → trascina un seme sull\'altro → libera il cespuglio → le missioni → l\'obiettivo → fine ({steps})')
+    steps.append(['fine', S(pg)['tut'] == -1 and not pg.locator('#tut').is_visible() and not pg.locator('#tutHand').is_visible() and pg.locator('#tutShade.on').count() == 0])
+    check(all(s_[1] for s_ in steps), f'primo minuto guidato, con scritte grandi, la manina e lo scuro su tutto tranne quello da toccare: Gioca → pulsante col fulmine (2 semi) → trascina un seme sull\'altro → libera il cespuglio → le missioni → l\'obiettivo → fine ({steps})')
 
     # ---------- telefono ----------
     pg.goto(URL); pg.wait_for_load_state('networkidle'); pg.evaluate("__v2.tab('game')"); pg.wait_for_timeout(100)

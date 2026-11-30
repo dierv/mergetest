@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261130-0907">
+<meta name="app-version" content="20261130-0908">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -162,6 +162,10 @@
   @keyframes pwPulse { 50% { transform: scale(1.08); } }
   /* primo minuto guidato (30/11, l'utente: "con spiegazione oltre che manina, scritte belle grandi") */
   #tut { position: fixed; left: 10px; right: 10px; z-index: 47; display: none; pointer-events: none; }
+  /* guida: tutto un po' scuro tranne quello da toccare (30/11, l'utente: "la guida deve leggermente oscurare tutto quanto non dovremmo
+     cliccare, quindi fare risaltare solo il tabellone o il tasto dell'energia") */
+  #tutShade { position: fixed; inset: 0; z-index: 46; background: rgba(12,8,4,.45); opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s .25s; }
+  #tutShade.on { opacity: 1; visibility: visible; transition: opacity .25s; }
   #tut.on { display: block; }
   #tut.top { top: calc(env(safe-area-inset-top) + 8px); } #tut.bottom { bottom: calc(var(--tabsH, 72px) + 10px); }
   .tutBox { max-width: 460px; margin: 0 auto; background: #fffdf3; border: 4px solid #3fae45; border-radius: 20px; padding: 12px 16px 10px; box-shadow: 0 8px 24px rgba(0,0,0,.3); pointer-events: auto; animation: pop .35s cubic-bezier(.2,1.6,.4,1); }
@@ -394,7 +398,7 @@
   <div class="mgTop"><span id="mgTime">0:30</span><b id="mgCount">⚡ 0</b><button id="mgX" aria-label="Chiudi">✕</button></div>
   <div class="mgCard" id="mgCard"></div></div>
 <div id="pwShade"></div><div id="pwBig"></div>
-<div id="tut"><div class="tutBox"><p id="tutTxt"></p><div class="tutBtns"><button id="tutSkip">Salta la guida</button><button class="btn go" id="tutNext">Avanti</button></div></div></div>
+<div id="tutShade"></div><div id="tut"><div class="tutBox"><p id="tutTxt"></p><div class="tutBtns"><button id="tutSkip">Salta la guida</button><button class="btn go" id="tutNext">Avanti</button></div></div></div>
 <div id="tutHand">👆</div>
 <div id="party"><div class="box"><img id="pImg" alt=""><h3 id="pName"></h3><div class="sub" id="pSub"></div><div class="gift" id="pGift"></div><div class="tap">Tocca per continuare</div></div></div>
 <div id="dev"><b>Barra dev</b>
@@ -403,8 +407,8 @@
   <div class="pal" id="pal"></div><div id="devSel">Tocca un pezzo qui sopra, poi una casella.</div>
   <button data-dev="level">Pezzi delle missioni</button><button data-dev="reset">Resetta tutto</button>
 </div>
-<script src="suoni.js?v=20261130-0907"></script>
-<script src="art/mondo1.js?v=20261130-0907"></script>
+<script src="suoni.js?v=20261130-0908"></script>
+<script src="art/mondo1.js?v=20261130-0908"></script>
 <script>
 (function () {
   'use strict';
@@ -1988,20 +1992,28 @@
       at: () => document.querySelector('#gpanel [data-play]'), done: () => $('game').classList.contains('on') },
     { tab: 'game', txt: 'Tocca il pulsante col fulmine: sul tabellone arriva un seme. Fallo 2 volte.', at: () => $('gen'), done: () => freeOf(SEED).length >= 2 || !!S.found[keyOf(SEED + 1)] },
     { tab: 'game', txt: "Trascina un seme sopra l'altro: insieme diventano un Germoglio!",
-      drag: () => { const f = freeOf(SEED); return f.length >= 2 ? [f[1], f[0]] : null; }, done: () => !!S.found[keyOf(SEED + 1)] || (S.unlocked || 0) > 0 },
+      drag: () => { const f = freeOf(SEED); return f.length >= 2 ? [f[1], f[0]] : null; }, hole: () => $('boardWrap'), done: () => !!S.found[keyOf(SEED + 1)] || (S.unlocked || 0) > 0 },
     { tab: 'game', txt: 'Il cespuglio nasconde altri oggetti. Porta sopra un oggetto uguale e lo liberi.',
       at: () => { let best = -1; for (const i of ORDER) if (S.tile[i] === T_GLASS && S.grid[i] !== EMPTY && (best < 0 || S.grid[i] < S.grid[best])) best = i; return best < 0 ? null : cells[best]; },
-      done: () => (S.unlocked || 0) > 0 },
+      hole: () => $('boardWrap'), done: () => (S.unlocked || 0) > 0 },
     { tab: 'game', txt: 'Qui sopra ci sono le missioni del giardino. Quando hai tutti gli oggetti riquadrati in verde, tocca «Fai!».', at: () => $('goal').querySelector('.tks'), next: 'Avanti' },
     { tab: 'game', txt: "Crea l'oggetto nel riquadro rosso in alto e passi al tabellone dopo. Buon divertimento!", at: () => $('goal').querySelector('.tgt') || $('goal'), next: 'Inizia!' }
   ];
   let tutKey = '';
-  function tutEnd() { S.tut = -1; save(); tutKey = ''; $('tut').classList.remove('on'); $('tutHand').classList.remove('on'); }
+  function tutEnd() { S.tut = -1; save(); tutKey = ''; $('tut').classList.remove('on'); $('tutHand').classList.remove('on'); $('tutShade').classList.remove('on'); }
+  /* lo scuro della guida, con un buco sopra quello da toccare (il tabellone, il pulsante del fulmine, il bottone Gioca, le missioni) */
+  function tutShade(el) {
+    const sh = $('tutShade'); sh.classList.toggle('on', !!el); if (!el) return;
+    const r = el.getBoundingClientRect(), W = innerWidth, H = innerHeight, p = 6, x1 = r.left - p, y1 = r.top - p, x2 = r.right + p, y2 = r.bottom + p;
+    sh.style.clipPath = `polygon(evenodd, 0 0, ${W}px 0, ${W}px ${H}px, 0 ${H}px, 0 0, ${x1}px ${y1}px, ${x2}px ${y1}px, ${x2}px ${y2}px, ${x1}px ${y2}px, ${x1}px ${y1}px, 0 0)`;
+  }
   function tutTick() {
     const k = S.tut, st = TUT[k], box = $('tut'), hand = $('tutHand');
-    if (k === undefined || k < 0 || !st) { box.classList.remove('on'); hand.classList.remove('on'); return; }
+    if (k === undefined || k < 0 || !st) { box.classList.remove('on'); hand.classList.remove('on'); tutShade(null); return; }
     if (!st.next && st.done()) { S.tut = k + 1; save(); if (S.tut >= TUT.length) tutEnd(); return tutTick(); }
-    const here = $(st.tab).classList.contains('on') && !partyOn && !busy;
+    const tabOn = $(st.tab).classList.contains('on') && !partyOn;
+    tutShade(tabOn ? (st.hole ? st.hole() : st.at && st.at()) : null);   /* resta anche durante le fusioni, senza lampeggiare */
+    const here = tabOn && !busy;
     box.classList.toggle('on', here); if (!here) { hand.classList.remove('on'); return; }
     if ($('tutTxt').dataset.k !== String(k)) { $('tutTxt').dataset.k = k; $('tutTxt').textContent = st.txt; $('tutNext').textContent = st.next || ''; $('tutNext').classList.toggle('hide', !st.next);
       box.querySelector('.tutBox').style.animation = 'none'; void box.offsetWidth; box.querySelector('.tutBox').style.animation = ''; }
