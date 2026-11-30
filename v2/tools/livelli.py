@@ -101,20 +101,31 @@ def mix(hidden, board):
     return rest + last
 
 
+def chest_slots(n, board):
+    """forzieri nel cespuglio (30/11, l'utente: "fissando 2 3 forzieri sotto il cespuglio, che danno un premio calcolato, che non rompa il
+    gioco"): al posto dei pezzi nelle posizioni fisse (indici nell'ordine delle caselle coperte, dalla più vicina alla cesta), 2 nei
+    tabelloni 1-4 e 3 negli altri; mai nell'ultima casella (lì c'è il pezzo per l'obiettivo)"""
+    if not board:
+        return []
+    fr = (.35, .7) if board <= 4 else (.25, .55, .8)
+    return sorted({min(n - 2, max(0, math.floor(n * f + .5))) for f in fr})
+
+
 def build(hidden, carry, board=0):
     """hidden: gradini nascosti; carry: gradini dei pezzi avanzati; board: numero del tabellone (per mescolare i pezzi; 0 = in ordine
     crescente dalla casella coperta più vicina alla più lontana)."""
     hidden = mix(hidden, board)
     covered = ORDER[len(ORDER) - len(hidden):]
     g = [0] * SIZE; t = [NONE] * SIZE; t[BIN] = TBIN
-    for i, gr in zip(covered, hidden):
-        g[i] = gr; t[i] = COVER
+    slots = chest_slots(len(covered), board); chests = [covered[k] for k in slots]
+    for k, (i, gr) in enumerate(zip(covered, hidden)):
+        g[i] = 0 if k in slots else gr; t[i] = COVER        # nel forziere niente pezzo
     frontier(t)
     free = [i for i in ORDER if t[i] == NONE and g[i] == 0]
     carry = sorted(carry, reverse=True)                   # i più alti nelle caselle libere; quelli che non ci stanno in coda sul pulsante
     for i, gr in zip(free, carry):
         g[i] = gr
-    return g, t, carry[len(free):]
+    return g, t, carry[len(free):], chests
 
 
 class World:
@@ -122,22 +133,28 @@ class World:
         self.rng = random.Random(seed)                     # dalla cesta un oggetto a caso (vedi spawn)
         self.g = self.t = None; self.board = 0; self.area = 1; self.garden = [[True] * 3 for _ in range(8)]
         self.taps = 0; self.log = []; self.compost = 0; self.reserve = reserve; self.how = ''; self.queue = []   # queue: oggetti in coda sul pulsante
+        self.chests = set()                                # forzieri ancora chiusi nel cespuglio
 
     def clear_bush(self):
         """a fine tabellone il cespuglio rimasto si toglie: i suoi pezzi restano e passano al tabellone dopo (29/11 notte, l'utente)"""
         if self.t:
             for i in range(SIZE):
                 if self.t[i] in (COVER, GLASS): self.t[i] = NONE
+        self.chests = set()                                # i forzieri rimasti si aprono da soli
 
     def start(self, hidden):
         self.clear_bush()
         carry = ([self.g[i] for i in range(SIZE) if self.t[i] == NONE and self.g[i]] if self.g else []) + self.queue
-        self.board += 1; self.g, self.t, self.queue = build(hidden, carry, self.board); self.how = ''
+        self.board += 1; self.g, self.t, self.queue, ch = build(hidden, carry, self.board); self.chests = set(ch); self.how = ''
 
     def step(self, last=False, cap=100000):
         """gioca il tabellone attuale fino all'obiettivo (con last: fino al giardino finito); restituisce i tocchi"""
         g, t = self.g, self.t; t0 = self.taps; G = 4 + self.board
         while True:
+            op = [i for i in self.chests if t[i] == GLASS]     # 0) un forziere raggiunto si apre (tocco gratis)
+            if op:
+                for i in op: t[i] = NONE; self.chests.discard(i)
+                frontier(t); continue
             free = [i for i in range(SIZE) if t[i] == NONE and g[i]]
             if not last and any(g[i] == G for i in free):
                 return self.taps - t0

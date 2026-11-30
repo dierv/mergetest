@@ -38,9 +38,10 @@
      dal 3º tabellone, da G − 6 a G − 3 senza semi, perché il cespuglio "si apra più piano" (tabelloni 1 e 2: semi e germogli).
      area e tasks = la zona del giardino con lo stesso numero e le sue 3 missioni (scelte 1.b e 3.a; proposta di Claude: 3 pezzi del
      gradino G−2, 2 del G−1, 1 del G; g = gradino, n = quanti, t = nome, ok = scritta), fatte quando il giocatore vuole, zona dopo zona.
-     Tarati con il simulatore (v2/tools/livelli.py), con gli oggetti a caso dalla cesta (Seme più spesso): circa 5, 28, 29, 78, 106, 204,
-     280, 520 tocchi sulla cesta per i tabelloni e ~1.000 per finire il giardino dopo l'ultimo, ~2.250 in tutto (a fine tabellone il
-     cespuglio rimasto si toglie e i suoi pezzi passano al tabellone dopo). */
+     Tarati con il simulatore (v2/tools/livelli.py), con gli oggetti a caso dalla cesta (Seme più spesso): circa 5, 33, 41, 93, 133, 295,
+     293, 659 tocchi sulla cesta per i tabelloni e ~1.000 per finire il giardino dopo l'ultimo, ~2.550 in tutto (a fine tabellone il
+     cespuglio rimasto si toglie e i suoi pezzi passano al tabellone dopo). Nel cespuglio 2 forzieri (tabelloni 1-4) o 3 (5-8) al posto
+     di un pezzo: premio 15 + 10 × tabellone monete e 3 + 2 × tabellone cariche, ~256 cariche in tutto il mondo. */
   const worldChain = 'A';
   const T = (g, n, t, ok) => ({ g, n, t, ok });
   const levels = [
