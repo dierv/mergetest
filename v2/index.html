@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261130-0836">
+<meta name="app-version" content="20261130-0841">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -157,6 +157,17 @@
     background: radial-gradient(circle at 40% 32%, #fffdf3, #f7e3a6); border: 4px solid #f6c445; box-shadow: 0 6px 20px rgba(0,0,0,.5), 0 0 0 6px rgba(246,196,69,.35); animation: pwPulse 1.2s ease-in-out infinite; }
   #pwBig.on { display: grid; }
   @keyframes pwPulse { 50% { transform: scale(1.08); } }
+  /* primo minuto guidato (30/11, l'utente: "con spiegazione oltre che manina, scritte belle grandi") */
+  #tut { position: fixed; left: 10px; right: 10px; z-index: 47; display: none; pointer-events: none; }
+  #tut.on { display: block; }
+  #tut.top { top: calc(env(safe-area-inset-top) + 8px); } #tut.bottom { bottom: calc(var(--tabsH, 72px) + 10px); }
+  .tutBox { max-width: 460px; margin: 0 auto; background: #fffdf3; border: 4px solid #3fae45; border-radius: 20px; padding: 12px 16px 10px; box-shadow: 0 8px 24px rgba(0,0,0,.3); pointer-events: auto; animation: pop .35s cubic-bezier(.2,1.6,.4,1); }
+  #tutTxt { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.3; color: #2b1d14; }
+  .tutBtns { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 10px; }
+  #tutNext { font-size: 18px; padding: 8px 18px; } #tutNext.hide { visibility: hidden; }
+  #tutSkip { border: 0; background: none; color: var(--muted); font: inherit; font-size: 14px; text-decoration: underline; padding: 6px 0; }
+  #tutHand { position: fixed; left: 0; top: 0; z-index: 49; font-size: 56px; line-height: 1; pointer-events: none; display: none; filter: drop-shadow(0 4px 4px rgba(0,0,0,.35)); }
+  #tutHand.on { display: block; }
   #mg { position: fixed; inset: 0; z-index: 70; display: none; background: linear-gradient(#bfe6f5, #e8f6d8 70%, #b9dd8e); touch-action: none; user-select: none; -webkit-user-select: none; }
   #mg.on { display: block; }
   #mgCv { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -341,8 +352,8 @@
   <section class="panel" id="coll"></section>
   <section class="panel info" id="info">
     <h2>Dal seme alle stelle · v2</h2>
-    <p><b>Come si gioca</b>: tocca la cesta e sul tabellone arriva un oggetto: nei primi 2 tabelloni un seme, poi a caso anche germogli (dal 3º), piantine (dal 5º) e fiori (dal 7º), ma più spesso il seme. Trascina un pezzo <b>sopra</b> uno uguale: si fondono in 1 del gradino dopo (due semi fanno un germoglio, due germogli una piantina, e così via fino all'Albero delle stelle). Lasciato su una casella vuota si sposta; su un pezzo diverso prende il suo posto e quello che c'era va nella casella libera più vicina.</p>
-    <p><b>Tabelloni</b>: in alto la barra con l'obiettivo del tabellone (il riquadro rosso): si parte dalla Pianta fiorita, poi il Cespuglietto fiorito… fino all'Albero delle stelle. Il tabellone è in parte coperto dal cespuglio: nel cespuglio rado si vedono i pezzi nascosti, e si liberano lasciandoci sopra un pezzo uguale; allora il cespuglio fitto accanto diventa rado. In fondo al cespuglio c'è sempre il pezzo che serve per fare l'obiettivo. Quando crei l'obiettivo tutti i pezzi volano nella cesta, arriva il tabellone nuovo e i pezzi escono dalla cesta e ci entrano (quelli ancora nel cespuglio si perdono); in premio 10 monete per gradino dell'obiettivo.</p>
+    <p><b>Come si gioca</b>: tocca il pulsante col fulmine e sul tabellone arriva un oggetto: nei primi 2 tabelloni un seme, poi a caso anche germogli (dal 3º), piantine (dal 5º) e fiori (dal 7º), ma più spesso il seme. Trascina un pezzo <b>sopra</b> uno uguale: si fondono in 1 del gradino dopo (due semi fanno un germoglio, due germogli una piantina, e così via fino all'Albero delle stelle). Lasciato su una casella vuota si sposta; su un pezzo diverso prende il suo posto e quello che c'era va nella casella libera più vicina.</p>
+    <p><b>Tabelloni</b>: in alto la barra con l'obiettivo del tabellone (il riquadro rosso): si parte dalla Pianta fiorita, poi il Cespuglietto fiorito… fino all'Albero delle stelle. Il tabellone è in parte coperto dal cespuglio: nel cespuglio rado si vedono i pezzi nascosti, e si liberano lasciandoci sopra un pezzo uguale; allora il cespuglio fitto accanto diventa rado. In fondo al cespuglio c'è sempre il pezzo che serve per fare l'obiettivo. Quando crei l'obiettivo tutti i pezzi volano nella cesta, arriva il tabellone nuovo e i pezzi escono dalla cesta e ci entrano (prima si toglie il cespuglio rimasto, così passano anche i suoi pezzi; quelli che non ci stanno aspettano in coda sul pulsante); in premio 10 monete per gradino dell'obiettivo.</p>
     <p><b>Il giardino delle stelle</b>: 8 zone, una dopo l'altra, con 3 missioni ciascuna, sotto la barra in alto. Per esempio all'ingresso «Pulire il vialetto» chiede 3 Piantine, «Fiori al cancelletto» 2 Fiori e «L'aiuola dell'ingresso» 1 Pianta fiorita. Le fai quando vuoi: i tabelloni vanno avanti da soli. Sul tabellone i pezzi che servono alle missioni sono riquadrati (in verde quando la missione è pronta); quando ci sono tutti compare «Fai!»: toccala e i pezzi vanno al giardino. Ogni missione vale 100 punti e 10 monete per gradino dei suoi pezzi; ogni fusione 10 punti per gradino del pezzo nuovo. Fatte tutte le missioni, il mondo 1 è completato.</p>
     <p><b>Cariche</b>: si parte con 100 ⚡ e con il tempo si ricaricano fino a 200. A ogni tabellone nuovo 1 ogni 4 minuti; più apri il cespuglio, più la ricarica si accorcia, fino a 1 ogni 2 minuti e mezzo. Le cariche si comprano solo quando ne hai meno di 200 e arrivano intere.</p>
     <p><b>Taglia la frutta</b> (il bottone con la pesca accanto alla cesta): 30 secondi per tagliare i frutti che saltano: si tagliano strisciandoci sopra il dito. Ogni frutto vale 1 ⚡; più frutti tagliati insieme, nello stesso istante, valgono di più (2 frutti 3 ⚡, 3 frutti 5 ⚡, 4 frutti 7 ⚡…); la vespa toglie 5 ⚡ e le cesoie 2. Più passano i secondi, più diventa difficile. Un giro gratis ogni 2 ore, giri in più con le gemme.</p>
@@ -352,6 +363,7 @@
     <p><b>Oggetti in coda</b>: se al cambio di tabellone i pezzi portati non ci stanno, aspettano in coda sul pulsante del fulmine (si vede il prossimo e quanti sono); toccandolo escono prima loro, gratis, poi gli oggetti nuovi per 1 ⚡.</p>
     <p><b>Compostiera</b> (la casella in basso a destra): se resti senza posto, trascinaci un oggetto che non ti serve: sparisce e ti rende metà dei semi che è costato in cariche, al massimo 20 (i semi niente).</p>
     <p><a href="icone.html">Tutte le icone del mondo 1</a></p>
+    <p><button class="btn" id="tutAgain">Rivedi la guida</button></p>
     <p><button class="btn red" id="reset">Ricomincia da capo</button></p>
     <footer id="ver"></footer>
   </section>
@@ -368,6 +380,8 @@
   <div class="mgTop"><span id="mgTime">0:30</span><b id="mgCount">⚡ 0</b><button id="mgX" aria-label="Chiudi">✕</button></div>
   <div class="mgCard" id="mgCard"></div></div>
 <div id="pwShade"></div><div id="pwBig"></div>
+<div id="tut"><div class="tutBox"><p id="tutTxt"></p><div class="tutBtns"><button id="tutSkip">Salta la guida</button><button class="btn go" id="tutNext">Avanti</button></div></div></div>
+<div id="tutHand">👆</div>
 <div id="party"><div class="box"><img id="pImg" alt=""><h3 id="pName"></h3><div class="sub" id="pSub"></div><div class="gift" id="pGift"></div><div class="tap">Tocca per continuare</div></div></div>
 <div id="dev"><b>Barra dev</b>
   <button data-dev="e100">⚡ al massimo</button><button data-dev="c500">+500 🪙</button><button data-dev="t5">+5 min</button>
@@ -375,7 +389,7 @@
   <div class="pal" id="pal"></div><div id="devSel">Tocca un pezzo qui sopra, poi una casella.</div>
   <button data-dev="level">Pezzi delle missioni</button><button data-dev="reset">Resetta tutto</button>
 </div>
-<script src="art/mondo1.js?v=20261130-0836"></script>
+<script src="art/mondo1.js?v=20261130-0841"></script>
 <script>
 (function () {
   'use strict';
@@ -544,7 +558,7 @@
   }
   function newGame() {
     const t = now();
-    const st = { v: 6, world: 1, level: 1, done: false, garden: {}, score: 0, powers: { shovel: 0, shears: 0, magnet: 0 }, gems: 0, grid: [], tile: [], mg: { next: 0, runs: 0, best: 0 },
+    const st = { v: 6, world: 1, level: 1, done: false, garden: {}, score: 0, powers: { shovel: 0, shears: 0, magnet: 0 }, gems: 0, grid: [], tile: [], mg: { next: 0, runs: 0, best: 0 }, tut: 0,
       energy: START_E, eAt: t, coins: 0, unlocked: 0, tiles0: 0, found: {}, bag: [], created: t, updated: t };
     buildLevel(st, 1, []);
     return st;
@@ -573,6 +587,7 @@
         s.powers = { shovel: (s.powers || {}).shovel || 0, shears: (s.powers || {}).shears || 0, magnet: (s.powers || {}).magnet || 0 };
         if (!s.powers.shovel && (s.level || 1) + (s.done ? 1 : 0) >= 2 && !s.shovelGift) { s.powers.shovel = 3; s.shovelGift = 1; }   /* Pala rimessa: 3 usi a chi è già oltre il 1º tabellone */
         s.garden = s.garden || {}; s.bag = []; s.score = s.score || 0; s.gems = s.gems || 0; s.mg = s.mg || { next: 0, runs: 0, best: 0 }; s.queue = s.queue || [];
+        if (s.tut === undefined) s.tut = -1;                          /* chi giocava già non rivede la guida (c'è "Rivedi la guida" nelle Info) */
         if (s.tile[BIN] !== T_BIN) { const p = s.grid[BIN]; s.grid[BIN] = EMPTY; s.tile[BIN] = T_BIN; if (p !== EMPTY) { const i = nearestFreeIn(s); if (i >= 0) s.grid[i] = p; } }
         return s;
       }
@@ -1836,6 +1851,49 @@
   addEventListener('resize', () => { if ($('mg').classList.contains('on')) mgSize(); });
   mgBtnRender();
 
+  /* ---------- primo minuto guidato (30/11) ----------
+     Passi con una scritta grande e la manina sul punto da toccare o da trascinare; ogni passo finisce da solo quando il giocatore fa la
+     cosa giusta (o con "Avanti"). S.tut = passo, −1 = guida finita o saltata. */
+  const TUT = [
+    { tab: 'garden', txt: 'Benvenuto nel giardino delle stelle! Con le missioni lo farai tornare bello. Tocca «Gioca» per cominciare.',
+      at: () => document.querySelector('#gpanel [data-play]'), done: () => $('game').classList.contains('on') },
+    { tab: 'game', txt: 'Tocca il pulsante col fulmine: sul tabellone arriva un seme. Fallo 2 volte.', at: () => $('gen'), done: () => freeOf(SEED).length >= 2 || !!S.found[keyOf(SEED + 1)] },
+    { tab: 'game', txt: "Trascina un seme sopra l'altro: insieme diventano un Germoglio!",
+      drag: () => { const f = freeOf(SEED); return f.length >= 2 ? [f[1], f[0]] : null; }, done: () => !!S.found[keyOf(SEED + 1)] || (S.unlocked || 0) > 0 },
+    { tab: 'game', txt: 'Il cespuglio nasconde altri oggetti. Porta sopra un oggetto uguale e lo liberi.',
+      at: () => { let best = -1; for (const i of ORDER) if (S.tile[i] === T_GLASS && S.grid[i] !== EMPTY && (best < 0 || S.grid[i] < S.grid[best])) best = i; return best < 0 ? null : cells[best]; },
+      done: () => (S.unlocked || 0) > 0 },
+    { tab: 'game', txt: 'Qui sopra ci sono le missioni del giardino. Quando hai tutti gli oggetti riquadrati in verde, tocca «Fai!».', at: () => $('goal').querySelector('.tks'), next: 'Avanti' },
+    { tab: 'game', txt: "Crea l'oggetto nel riquadro rosso in alto e passi al tabellone dopo. Buon divertimento!", at: () => $('goal').querySelector('.tgt') || $('goal'), next: 'Inizia!' }
+  ];
+  let tutKey = '';
+  function tutEnd() { S.tut = -1; save(); tutKey = ''; $('tut').classList.remove('on'); $('tutHand').classList.remove('on'); }
+  function tutTick() {
+    const k = S.tut, st = TUT[k], box = $('tut'), hand = $('tutHand');
+    if (k === undefined || k < 0 || !st) { box.classList.remove('on'); hand.classList.remove('on'); return; }
+    if (!st.next && st.done()) { S.tut = k + 1; save(); if (S.tut >= TUT.length) tutEnd(); return tutTick(); }
+    const here = $(st.tab).classList.contains('on') && !partyOn && !busy;
+    box.classList.toggle('on', here); if (!here) { hand.classList.remove('on'); return; }
+    if ($('tutTxt').dataset.k !== String(k)) { $('tutTxt').dataset.k = k; $('tutTxt').textContent = st.txt; $('tutNext').textContent = st.next || ''; $('tutNext').classList.toggle('hide', !st.next);
+      box.querySelector('.tutBox').style.animation = 'none'; void box.offsetWidth; box.querySelector('.tutBox').style.animation = ''; }
+    /* la manina: tocca il bersaglio, o trascina da un pezzo all'altro */
+    const dr = st.drag && st.drag(), el = !dr && st.at && st.at();
+    if (!dr && !el) { hand.classList.remove('on'); return; }
+    const a = dr ? center(cells[dr[0]]) : center(el), b = dr ? center(cells[dr[1]]) : null, low = a.y > innerHeight * .45;
+    box.classList.toggle('top', low); box.classList.toggle('bottom', !low);
+    const key = `${k}|${Math.round(a.x)},${Math.round(a.y)}|${b ? Math.round(b.x) + ',' + Math.round(b.y) : ''}`;
+    if (key === tutKey && hand.classList.contains('on')) return;
+    tutKey = key; hand.classList.add('on'); hand.getAnimations().forEach(x => x.cancel());
+    const at = (x, y, sc = 1) => `translate(${x - 18}px,${y - 4}px) scale(${sc})`;
+    if (b) hand.animate([{ transform: at(a.x, a.y), offset: 0 }, { transform: at(a.x, a.y, .85), offset: .15 }, { transform: at(b.x, b.y, .85), offset: .7 }, { transform: at(b.x, b.y), offset: .85 }, { transform: at(b.x, b.y), offset: 1 }],
+      { duration: 1600, iterations: Infinity, easing: 'ease-in-out' });
+    else hand.animate([{ transform: at(a.x, a.y + 14) }, { transform: at(a.x, a.y, .88) }, { transform: at(a.x, a.y + 14) }], { duration: 900, iterations: Infinity, easing: 'ease-in-out' });
+  }
+  $('tutNext').addEventListener('click', () => { S.tut++; save(); if (S.tut >= TUT.length) tutEnd(); tutKey = ''; tutTick(); });
+  $('tutSkip').addEventListener('click', () => tutEnd());
+  $('tutAgain').addEventListener('click', () => { S.tut = 0; save(); tutKey = ''; showTab('garden'); tutTick(); });
+  setInterval(tutTick, 250); addEventListener('resize', () => { tutKey = ''; });
+
   if (params.has('debug')) window.__v2 = {
     S: () => S, busy: () => busy, party: () => partyOn,
     logic: { mergeOnto, whyNot, bfs, nb, plan, codeOf, keyOf },
@@ -1853,6 +1911,7 @@
       freeze: f => { if (mg) mg.frozen = f; }, clear: () => { if (mg) { mg.obj = []; mg.bits = []; } }, put: (x, y, kind) => { if (mg) mg.obj.push({ x, y, y0: y, vx: 0, vy: 0, t: 0, amp: 0, w: 0, r: 40, rot: 0, vr: 0, wasp: kind === true || kind === 'wasp', shears: kind === 'shears', f: 0 }); }, diff: el => mgDiff(el),
       wasp: () => { if (mg) { const o = mg.obj.find(o => o.wasp); return o ? { x: o.x, y: o.y, vx: o.vx, y0: o.y0 } : null; } return null; }, spawnWasp: () => { if (mg) { const k = Math.random; Math.random = () => .01; mgSpawn(5); Math.random = k; } },
       state: () => mg && { n: mg.n, cut: mg.cut, hits: mg.hits, obj: mg.obj.length, over: mg.over }, prize: () => mgPrize, K: { MG_TIME, MG_WAIT, MG_GEMS, MG_FRUIT, MG_WASP, MG_SHEARS } },
+    tut: { step: () => S.tut, n: TUT.length, tick: () => tutTick() },
     spawnTop, K: { SPAWN_MS, N, ROWS, SIZE, EMPTY, T_NONE, T_GLASS, T_COVER, T_BIN, BIN, COVER, MAX_E, START_E, BASE_RATE, MIN_RATE, KEY, COMPOST_MAX, NLEV, SEED, NSPOT }
   };
 })();

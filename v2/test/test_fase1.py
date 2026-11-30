@@ -146,8 +146,12 @@ with sync_playwright() as pw:
              pg.locator('#gpanel .gnext').inner_text(), pg.locator('#garden .need').count(), pg.locator('#garden .hit').count()]
     check(start[:3] == [True, 1, 3] and "L'ingresso" in start[3] and 'ivello' not in start[3] and start[4] == 3 and start[5] == sum(HITS[:3]) and lay0 == [['stelle_prima.webp', '', '']],
           f'si parte dal giardino: il disegno "prima", i fumetti delle 3 missioni dell\'ingresso e il tasto Gioca ({start})')
-    pg.locator('#gpanel [data-play]').click(); pg.wait_for_timeout(150)
+    pg.wait_for_timeout(400); tut0 = [pg.locator('#tut').is_visible(), pg.locator('#tutTxt').inner_text(), pg.locator('#tutHand').is_visible()]
+    pg.locator('#gpanel [data-play]').click(); pg.wait_for_timeout(450)
     check(pg.evaluate("document.getElementById('game').classList.contains('on')"), 'Gioca porta al tabellone')
+    tut1 = pg.locator('#tutTxt').inner_text(); pg.locator('#tutSkip').click(); pg.wait_for_timeout(300)
+    check(tut0[0] and 'Benvenuto' in tut0[1] and tut0[2] and 'fulmine' in tut1 and S(pg)['tut'] == -1 and not pg.locator('#tut').is_visible() and not pg.locator('#tutHand').is_visible(),
+          f'partita nuova: la guida si apre col benvenuto e la manina su Gioca, poi passa al pulsante col fulmine; "Salta la guida" la chiude ({tut0[1][:30]}…, {tut1[:30]}…)')
 
     # ---------- 1) regola ----------
     rng = random.Random(7); bad = 0; cases = 0; merges = 0; batch = []
@@ -861,6 +865,31 @@ with sync_playwright() as pw:
     check('missioni' in info and 'Fai!' in info and '200' in info and 'riquadrati' in info and 'ivell' not in info and 'volano nella cesta' in info, 'Info spiega tabelloni, giardino, pezzi riquadrati e cariche (fino a 200), senza "livelli"')
     pg.locator('#reset').click(); pg.locator('#reset').click(); pg.wait_for_load_state('load'); pg.wait_for_timeout(600); s = S(pg)
     check(s['level'] == 1 and s['garden'] == {} and s['coins'] == 0 and s['energy'] == 100, f"\"Ricomincia da capo\": partita nuova davvero (il salvataggio all'uscita non la riscrive) ({s['coins']}, {s['energy']})")
+
+    # ---------- primo minuto guidato, tutto ----------
+    def hand_on(sel):
+        h = pg.locator('#tutHand').bounding_box(); t = pg.locator(sel).bounding_box()
+        return bool(h and t) and abs(h['x'] + 18 - (t['x'] + t['width'] / 2)) < 40 and abs(h['y'] + 4 - (t['y'] + t['height'] / 2)) < 50
+    pg.wait_for_timeout(500); steps = []
+    steps.append(['benvenuto', S(pg)['tut'] == 0 and 'Benvenuto' in pg.locator('#tutTxt').inner_text() and pg.evaluate("parseFloat(getComputedStyle(document.getElementById('tutTxt')).fontSize)") >= 22])
+    pg.locator('#gpanel [data-play]').click(); pg.wait_for_timeout(1300)
+    steps.append(['fulmine', 'fulmine' in pg.locator('#tutTxt').inner_text() and hand_on('#gen')])
+    pg.locator('#gen').click(); pg.wait_for_timeout(700); pg.locator('#gen').click(); pg.wait_for_timeout(1300)
+    steps.append(['trascina', 'Trascina' in pg.locator('#tutTxt').inner_text() and pg.locator('#tutHand').is_visible()])
+    f_ = pg.evaluate("__v2.S().grid.map((x, i) => x === 0 && __v2.S().tile[i] === 0 ? i : -1).filter(i => i >= 0)")
+    mouse_drag(pg, cell_xy(pg, f_[1]), cell_xy(pg, f_[0])); pg.wait_for_function("!__v2.busy()"); drain(pg); pg.wait_for_timeout(700)
+    t3 = pg.locator('#tutTxt').inner_text()
+    if 'cespuglio' in t3:
+        steps.append(['cespuglio', True])
+        j, fr = pg.evaluate("(() => { const S = __v2.S(); const g = __v2.level.order.filter(i => S.tile[i] === 1 && S.grid[i] >= 0); const f = __v2.level.order.filter(i => S.tile[i] === 0 && S.grid[i] < 0); return [g[0], f[0]]; })()")
+        pg.evaluate(f"__v2.set(S => {{ S.grid[{fr}] = S.grid[{j}]; }})"); pg.wait_for_timeout(100)
+        mouse_drag(pg, cell_xy(pg, fr), cell_xy(pg, j)); pg.wait_for_function("!__v2.busy()"); drain(pg); pg.wait_for_timeout(700)
+    steps.append(['missioni', 'missioni' in pg.locator('#tutTxt').inner_text() and pg.locator('#tutNext').inner_text() == 'Avanti' and pg.locator('#tut').evaluate("e => e.classList.contains('bottom')")])
+    pg.locator('#tutNext').click(); pg.wait_for_timeout(400)
+    steps.append(['obiettivo', 'riquadro rosso' in pg.locator('#tutTxt').inner_text() and pg.locator('#tutNext').inner_text() == 'Inizia!'])
+    pg.locator('#tutNext').click(); pg.wait_for_timeout(400)
+    steps.append(['fine', S(pg)['tut'] == -1 and not pg.locator('#tut').is_visible() and not pg.locator('#tutHand').is_visible()])
+    check(all(ok for _, ok in steps), f'primo minuto guidato, con scritte grandi e la manina: Gioca → pulsante col fulmine (2 semi) → trascina un seme sull\'altro → libera il cespuglio → le missioni → l\'obiettivo → fine ({steps})')
 
     # ---------- telefono ----------
     pg.goto(URL); pg.wait_for_load_state('networkidle'); pg.evaluate("__v2.tab('game')"); pg.wait_for_timeout(100)
