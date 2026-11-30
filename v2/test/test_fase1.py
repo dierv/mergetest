@@ -658,11 +658,19 @@ with sync_playwright() as pw:
     pg.evaluate("__v2.tab('shop')"); pg.wait_for_timeout(100)
     s = S(pg); c0, r0 = s['coins'], s['powers']['shears']
     free_txt = pg.locator('#shop .free').inner_text()
-    pg.locator('[data-buy-item="e20"]').click(); pg.locator('[data-buy-power="shears"]').click(); pg.locator('[data-buy-item="seeds"]').click()
+    pg.locator('[data-buy-item="e20"]').click(); pg.locator('[data-buy-power="shears"]').click()
     pg.wait_for_timeout(200); s = S(pg)
-    check('gratis' in free_txt and s['energy'] == 150 and s['coins'] == c0 and s['powers']['shears'] == r0 + 1 and s['grid'].count(0) == 5 and pg.locator('#shop h2', has_text='Altro').count() == 0,
-          'shop gratis: +20 cariche, +1 Cesoia, 5 Semi sul tabellone, monete non toccate')
+    secs = pg.evaluate("[...document.querySelectorAll('#shop h2')].map(h => h.textContent)"); shop_t = pg.locator('#shop').inner_text()
+    pw_prices = pg.evaluate("[...document.querySelectorAll('[data-buy-power]')].map(b => b.textContent.replace(/\\D/g, ''))")
+    check('gratis' in free_txt and s['energy'] == 150 and s['coins'] == c0 and s['powers']['shears'] == r0 + 1 and secs == ['Cariche', 'Poteri', 'Kit', 'Monete', 'Gemme']
+          and pg.locator('[data-buy-item="seeds"]').count() == 0 and pw_prices == ['150', '150', '150'] and pg.locator('#shop img[src*="pala"]').count() == 1
+          and '30 minuti di cariche gratis' in shop_t and '10.000 monete' in shop_t and 'Kit grande' in shop_t,
+          f'shop gratis: +20 cariche, +1 Cesoia, monete non toccate; sezioni Cariche, Poteri (tutti a 150 monete, Pala col suo disegno), Kit, Monete, Gemme; niente più oggetti da comprare ({secs}, {pw_prices})')
     check(pg.locator('#shop .btn[disabled]').count() == 3 and '0,99' in pg.locator('#shop').inner_text(), 'gemme con soldi veri: si vedono ma arrivano con gli store')
+    pg.wait_for_function("[...document.querySelectorAll('#shop .sh img')].every(i => i.complete)", timeout=5000)
+    imgs = pg.evaluate("[...document.querySelectorAll('#shop .sh img')].map(i => [i.src.split('/').pop().split('?')[0], i.naturalWidth > 0])")
+    check(all(ok for _, ok in imgs) and {'cariche20.webp', 'cariche50.webp', 'cariche_gratis.webp', 'kit1.webp', 'kit3.webp', 'monete3.webp', 'gemme2.webp', 'pala.webp'} <= {n for n, _ in imgs},
+          f'nello shop le icone disegnate (cariche, kit, monete, gemme, poteri), tutte caricate ({len(imgs)})')
     pg.wait_for_timeout(1600); pg.locator('[data-buy-item="e100"]').click(); pg.wait_for_timeout(120)
     fl = pg.locator('[data-fx="guadagno-energy"]').count(); shown_ = pg.locator('#shop [data-cnt="energy"] b').inner_text(); pg.wait_for_timeout(1600)
     check(pg.locator('#shop [data-cnt]').count() == 3 and fl >= 3 and shown_ == '150' and pg.locator('#shop [data-cnt="energy"] b').inner_text() == '200',
@@ -674,10 +682,22 @@ with sync_playwright() as pw:
     pg.evaluate("__v2.set(S => { S.energy = 199; })"); pg.evaluate("__v2.tab('shop')"); pg.wait_for_timeout(80)
     pg.locator('[data-buy-item="e100"]').click(); pg.wait_for_timeout(100)
     check(S(pg)['energy'] == 249, 'con 199 cariche compri +50 e arrivi a 249 (arrivano intere)')
+    s = S(pg); pw0 = dict(s['powers']); c0 = s['coins']
+    pg.locator('[data-buy-item="k1"]').click(); pg.wait_for_timeout(100); pg.locator('[data-buy-item="c1000"]').click(); pg.wait_for_timeout(1700); s = S(pg)
+    check(s['energy'] == 349 and all(s['powers'][k] == pw0.get(k, 0) + 1 for k in ('shovel', 'shears', 'magnet')) and s['coins'] == c0 + 1000,
+          f'kit piccolo: 100 cariche (intere anche oltre 200) e 1 di ogni potere; pacco da 1.000 monete ({s["energy"]}, {s["powers"]}, {s["coins"] - c0})')
+    pg.locator('[data-buy-item="free30"]').click(); pg.wait_for_timeout(100); pg.evaluate("__v2.tab('game')")
+    setup(pg, None, TB, extra='S.energy = 0;'); pg.wait_for_timeout(1100); en_ = pg.locator('#energy').inner_text()
+    pg.locator('#gen').click(); pg.locator('#gen').click(); pg.wait_for_timeout(150); s = S(pg)
+    pg.evaluate("__v2.time.shift(31 * 60000)"); pg.wait_for_timeout(1100); e_after = S(pg)['energy']; pg.locator('#gen').click(); pg.wait_for_timeout(150); s2_ = S(pg)
+    check(s['energy'] == 0 and sum(1 for x in s['grid'] if x >= 0) == 2 and ('gratis 30:00' in en_ or 'gratis 29:' in en_) and e_after >= 1 and s2_['energy'] == e_after - 1 and 'gratis' not in pg.locator('#energy').inner_text(),
+          f'30 minuti di cariche gratis: il pulsante non consuma cariche (anche a 0) e sotto le cariche si vede quanto manca; dopo 30 minuti si torna normali ({en_!r}, {s["energy"]}, {sum(1 for x in s["grid"] if x >= 0)}, {sum(1 for x in s2_["grid"] if x >= 0)})')
+    pg.evaluate("__v2.set(S => { S.freeUntil = 0; })")
     pg.evaluate("__v2.tab('game')")
     setup(pg, board(A2=[25, 26]), TB, extra='S.energy = 249; delete S.found.A3;')
-    mouse_drag(pg, cell_xy(pg, 26), cell_xy(pg, 25)); wait_idle(pg); pg.wait_for_timeout(1500)
-    check(S(pg)['energy'] == 252 and pg.locator('#eVal').inner_text() == '252', 'anche i premi arrivano interi sopra il massimo (Piantina scoperta: 249 + 3)')
+    mouse_drag(pg, cell_xy(pg, 26), cell_xy(pg, 25)); pg.wait_for_function("!__v2.busy()"); pg.wait_for_timeout(300); e_party = S(pg)['energy']
+    pg.locator('#party').click(); pg.wait_for_timeout(1500)
+    check(e_party == 252 and S(pg)['energy'] == 252 and pg.locator('#eVal').inner_text() == '252', 'anche i premi arrivano interi sopra il massimo (Piantina scoperta: 249 + 3; il numero sale quando chiudi la festa)')
     pg.evaluate("__v2.tab('shop')"); pg.screenshot(path=os.path.join(SHOTS, 'fase3_shop.png'), full_page=True); pg.evaluate("__v2.tab('game')")
 
     # ---------- 4e2) minigioco "Taglia la frutta": cariche, 1 giro gratis all'ora ----------

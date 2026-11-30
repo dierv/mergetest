@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261129-2236">
+<meta name="app-version" content="20261130-0830">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -30,6 +30,8 @@
   #eNum { display: flex; align-items: center; justify-content: center; gap: 2px; font-size: 27px; font-weight: 900; line-height: 1; color: #5a3a0c; white-space: nowrap; }
   #eNum .ic { width: 26px; height: 26px; }
   #energy.empty #eNum { color: #c0392b; }
+  #energy.free { border-color: #3fae45; box-shadow: 0 2px 0 #1f7a25, 0 0 0 3px rgba(63,174,69,.35), 0 4px 10px rgba(43,29,20,.14); }
+  #energy.free .eNx { color: #2e8a2f; }
   #energy .eNx { display: flex; align-items: center; justify-content: center; gap: 2px; margin-top: 3px; font-size: 13px; font-weight: 800; color: var(--ink); white-space: nowrap; }
   #energy .eNx .ic { width: 15px; height: 15px; }
   #energy #eRate { display: block; font-size: 10.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
@@ -344,6 +346,7 @@
     <p><b>Cariche</b>: si parte con 100 ⚡ e con il tempo si ricaricano fino a 200. A ogni tabellone nuovo 1 ogni 4 minuti; più apri il cespuglio, più la ricarica si accorcia, fino a 1 ogni 2 minuti e mezzo. Le cariche si comprano solo quando ne hai meno di 200 e arrivano intere.</p>
     <p><b>Taglia la frutta</b> (il bottone con la pesca accanto alla cesta): 30 secondi per tagliare i frutti che saltano: si tagliano strisciandoci sopra il dito. Ogni frutto vale 1 ⚡; più frutti tagliati insieme, nello stesso istante, valgono di più (2 frutti 3 ⚡, 3 frutti 5 ⚡, 4 frutti 7 ⚡…); la vespa toglie 5 ⚡ e le cesoie 2. Più passano i secondi, più diventa difficile. Un giro gratis ogni 2 ore, giri in più con le gemme.</p>
     <p><b>Poteri</b>: la Pala si apre quando crei la Pianta fiorita e libera subito un pezzo nel cespuglio rado (quello fitto non si rompe); la Cesoia si apre quando crei il Cespuglietto fiorito e divide un pezzo in 2 del gradino sotto; la Calamita si apre quando crei l'Alberello in fiore: tutti i pezzi uguali a quello che tocchi gli volano vicino e si fondono a due a due. Quando si apre un potere ricevi 3 usi; a ogni tabellone nuovo +1 uso di ogni potere aperto.</p>
+    <p><b>Shop</b>: cariche (anche 30 minuti di cariche gratis), poteri a 150 monete, tre kit con cariche e poteri, monete con le gemme.</p>
     <p><b>Oggetti in coda</b>: se al cambio di tabellone i pezzi portati non ci stanno, aspettano in coda sul pulsante del fulmine (si vede il prossimo e quanti sono); toccandolo escono prima loro, gratis, poi gli oggetti nuovi per 1 ⚡.</p>
     <p><b>Compostiera</b> (la casella in basso a destra): se resti senza posto, trascinaci un oggetto che non ti serve: sparisce e ti rende metà dei semi che è costato in cariche, al massimo 20 (i semi niente).</p>
     <p><a href="icone.html">Tutte le icone del mondo 1</a></p>
@@ -370,7 +373,7 @@
   <div class="pal" id="pal"></div><div id="devSel">Tocca un pezzo qui sopra, poi una casella.</div>
   <button data-dev="level">Pezzi delle missioni</button><button data-dev="reset">Resetta tutto</button>
 </div>
-<script src="art/mondo1.js?v=20261129-2236"></script>
+<script src="art/mondo1.js?v=20261130-0830"></script>
 <script>
 (function () {
   'use strict';
@@ -607,7 +610,7 @@
     : () => { if (boardEl.clientWidth) boardEl.style.height = (boardEl.clientWidth * ROWS / N) + 'px'; };
   addEventListener('resize', fitGrid);
   for (let i = 0; i < SIZE; i++) { const c = document.createElement('div'); c.className = 'cell'; c.dataset.cell = i; boardEl.appendChild(c); cells.push(c); }
-  $('genImg').src = UI('fulmine'); $('tabGen').src = ART.generator.url;
+  $('genImg').src = UI('fulmine'); $('tabGen').src = UI('fulmine');   /* 30/11, l'utente: "si cambia la cesta nel fulmine" */
   if (ART.background) $('bgGame').style.backgroundImage = `url(${ART.background.url})`;
 
   function renderCell(i, fx, hidden) {
@@ -866,10 +869,11 @@
     tick();
     refreshCounters();
     const r = rateOf(S);
-    $('eNext').textContent = S.energy >= MAX_E ? 'piena' : '+1 tra ' + mmss(Math.max(0, r - (now() - S.eAt) / 1000));
+    const fl = (S.freeUntil || 0) - now(); $('energy').classList.toggle('free', fl > 0);
+    $('eNext').textContent = fl > 0 ? 'gratis ' + mmss(Math.ceil(fl / 1000)) : S.energy >= MAX_E ? 'piena' : '+1 tra ' + mmss(Math.max(0, r - (now() - S.eAt) / 1000));
     $('eRate').textContent = 'ricarica ogni ' + mmss(Math.round(r));
     const qn = (S.queue || []).length, gq = $('genQ');
-    $('gen').classList.toggle('empty', S.energy < 1 && !qn); $('energy').classList.toggle('empty', S.energy < 1);
+    $('gen').classList.toggle('empty', S.energy < 1 && !qn && fl <= 0); $('energy').classList.toggle('empty', S.energy < 1);
     gq.classList.toggle('on', qn > 0);
     if (qn && gq.dataset.k !== `${S.queue[0]}-${qn}`) { gq.dataset.k = `${S.queue[0]}-${qn}`; gq.innerHTML = `<img src="${urlOf(S.queue[0])}" alt="${nameOf(S.queue[0])}"><b>${qn}</b>`; }
     /* "Fase" (29/11 notte, l'utente: "devono partire da 1 che è il seme, fino a 12, non deve indicare i livelli del tabellone, ma il numero
@@ -1218,13 +1222,13 @@
   /* ---------- azioni ---------- */
   const nearestFree = () => nearestFreeIn(S);
   function spawnNow() {
-    tick(); const gen = $('gen'), q = (S.queue || []).length;
-    if (!q && S.energy < 1) { shake(gen); toast(`Cariche finite: +1 tra ${mmss(rateOf(S) - (now() - S.eAt) / 1000)}`); return false; }
+    tick(); const gen = $('gen'), q = (S.queue || []).length, freeE = now() < (S.freeUntil || 0);   /* freeE: 30 minuti di cariche gratis */
+    if (!q && !freeE && S.energy < 1) { shake(gen); toast(`Cariche finite: +1 tra ${mmss(rateOf(S) - (now() - S.eAt) / 1000)}`); return false; }
     const i = nearestFree();
     if (i < 0) { shake(gen); toast('Tabellone pieno: fondi, fai una missione o metti un oggetto nella compostiera'); return false; }
     let p;
     if (q) p = S.queue.shift();                                      /* prima gli oggetti in coda, gratis */
-    else { if (S.energy >= MAX_E) S.eAt = now(); S.energy--; p = SEED + spawnGrade() - 1; }   /* poi un oggetto a caso, per 1 carica */
+    else { if (!freeE) { if (S.energy >= MAX_E) S.eAt = now(); S.energy--; } p = SEED + spawnGrade() - 1; }   /* poi un oggetto a caso, per 1 carica */
     S.grid[i] = p; discover(p, true); saveSoon();
     const a = center($('genImg')), b = center(cells[i]);           /* letture prima delle scritture: niente ricalcoli inutili */
     renderCell(i, null, true); fly(p, cells[i].querySelector('img.pc'), a, b, 'spawn');   /* dal centro della cesta */
@@ -1335,11 +1339,11 @@
      tolta il 29/11 sera: nel mondo a una catena sola non serve. ---------- */
   /* Poteri (29/11 tardi, l'utente: "reinserisci il potere pala, che può rompere un blocco di una casella trasparente, il cespuglio invece
      non può essere rotto. la calamita invece oltre che avvicinare fa il merge di tutti quelli uguali, raggruppandoli"). La Pala è il
-     Rastrello di prima (icona 🪏), si apre col 2º tabellone. */
+     Rastrello di prima, si apre col 2º tabellone; icona dell'utente (art/ui/pala.webp, 30/11). Tutti a 150 monete nello shop (30/11). */
   const POWERS = [
-    { id: 'shovel', name: 'Pala', icon: '🪏', at: 2, coins: 50, gems: 5, hint: 'Tocca un pezzo nel cespuglio rado: lo liberi (il cespuglio fitto no)', desc: 'libera subito un pezzo nel cespuglio rado, quello trasparente; il cespuglio fitto non si rompe' },
-    { id: 'shears', name: 'Cesoia', icon: '✂️', img: 'cesoie', at: 3, coins: 80, gems: 8, hint: 'Tocca un pezzo: si divide in 2 del gradino sotto', desc: 'divide un pezzo in 2 pezzi del gradino sotto (il secondo compare accanto)' },
-    { id: 'magnet', name: 'Calamita', icon: '🧲', img: 'calamita', at: 5, coins: 120, gems: 12, hint: 'Tocca un pezzo: tutti gli uguali gli volano vicino e si fondono', desc: 'tutti i pezzi uguali a quello che tocchi gli volano vicino e si fondono a due a due' }
+    { id: 'shovel', name: 'Pala', icon: '🪏', img: 'pala', at: 2, coins: 150, gems: 5, hint: 'Tocca un pezzo nel cespuglio rado: lo liberi (il cespuglio fitto no)', desc: 'libera subito un pezzo nel cespuglio rado, quello trasparente; il cespuglio fitto non si rompe' },
+    { id: 'shears', name: 'Cesoia', icon: '✂️', img: 'cesoie', at: 3, coins: 150, gems: 8, hint: 'Tocca un pezzo: si divide in 2 del gradino sotto', desc: 'divide un pezzo in 2 pezzi del gradino sotto (il secondo compare accanto)' },
+    { id: 'magnet', name: 'Calamita', icon: '🧲', img: 'calamita', at: 5, coins: 150, gems: 12, hint: 'Tocca un pezzo: tutti gli uguali gli volano vicino e si fondono', desc: 'tutti i pezzi uguali a quello che tocchi gli volano vicino e si fondono a due a due' }
   ];
   const powerIcon = (w, size) => w.img ? `<img src="${UI(w.img)}" alt="${w.icon}" style="width:${size}px;height:${size}px">` : `<span style="font-size:${Math.round(size * .8)}px">${w.icon}</span>`;
   const powerOpen = (w, st) => (st.level || 1) + (st.done ? 1 : 0) >= w.at;
@@ -1427,11 +1431,24 @@
   /* ---------- shop: per ora tutto gratis, per le prove (SHOP_FREE). Le gemme con i soldi veri arrivano con gli store. ---------- */
   const SHOP_FREE = true;
   const GEM_PACKS = [{ g: 80, eur: '0,99 €' }, { g: 500, eur: '4,99 €' }, { g: 1200, eur: '9,99 €' }];
+  /* Shop (30/11, l'utente: "poteri tutti allo stesso prezzo, 150 monete. 3 pack di acquisto monete, 100, 1000, 10000. «Cariche e oggetti»
+     lascia solo «Cariche», aggiungi che con 100 diamanti hai 30 minuti di energia gratis. Togli la possibilità di comprare gli oggetti.
+     Sezione 3× «kit»: con 100 gemme compri 100 energie, 1 pala, 1 cesoia e 1 calamita, con 500 gemme…"). Proposte di Claude: monete
+     con le gemme (100 = 10 💎, 1.000 = 90 💎, 10.000 = 800 💎); kit medio 500 💎 = 600 ⚡ + 5 di ogni potere, kit grande 1.000 💎 =
+     1.500 ⚡ + 12 di ogni potere. Le cariche dei kit arrivano intere anche oltre il massimo. Icone dell'utente (griglie/shop.png, 30/11). */
+  const FREE_MS = 30 * 60e3;
+  const kitBuy = (e, n) => () => { POWERS.forEach(w => { S.powers[w.id] = (S.powers[w.id] || 0) + n; }); };
   const SHOP = [
-    { id: 'e20', name: '+20 cariche', ic: 'fulmine', coins: 60, perDay: 3, sub: `Si comprano solo sotto ${MAX_E} cariche. Massimo 3 al giorno`, gain: ['energy', 20] },
-    { id: 'e100', name: '+50 cariche', ic: 'cassetta_fulmini', gems: 40, sub: `Si comprano solo sotto ${MAX_E} cariche`, gain: ['energy', 50] },
-    { id: 'seeds', name: `5 × ${CH[CHAIN].items[0]}`, img: ART.url(CH[CHAIN].id, 1), gems: 10, sub: 'Sul tabellone, nelle caselle libere',
-      buy: () => { let n = 0; for (let k = 0; k < 5; k++) { const i = nearestFree(); if (i < 0) break; S.grid[i] = SEED; renderCell(i, 'pop'); n++; } if (!n) { toast('Tabellone pieno'); return false; } } }
+    { id: 'e20', sec: 'Cariche', name: '+20 cariche', ic: 'cariche20', coins: 60, perDay: 3, sub: `Si comprano solo sotto ${MAX_E} cariche. Massimo 3 al giorno`, gain: ['energy', 20] },
+    { id: 'e100', sec: 'Cariche', name: '+50 cariche', ic: 'cariche50', gems: 40, sub: `Si comprano solo sotto ${MAX_E} cariche`, gain: ['energy', 50] },
+    { id: 'free30', sec: 'Cariche', name: '30 minuti di cariche gratis', ic: 'cariche_gratis', gems: 100, sub: 'Per 30 minuti il pulsante non consuma cariche',
+      buy: () => { S.freeUntil = Math.max(now(), S.freeUntil || 0) + FREE_MS; } },
+    { id: 'k1', sec: 'Kit', name: 'Kit piccolo', ic: 'kit1', gems: 100, sub: '100 cariche, 1 Pala, 1 Cesoia, 1 Calamita', kit: true, gain: ['energy', 100], buy: kitBuy(100, 1) },
+    { id: 'k2', sec: 'Kit', name: 'Kit medio', ic: 'kit2', gems: 500, sub: '600 cariche, 5 Pale, 5 Cesoie, 5 Calamite', kit: true, gain: ['energy', 600], buy: kitBuy(600, 5) },
+    { id: 'k3', sec: 'Kit', name: 'Kit grande', ic: 'kit3', gems: 1000, sub: '1.500 cariche, 12 Pale, 12 Cesoie, 12 Calamite', kit: true, gain: ['energy', 1500], buy: kitBuy(1500, 12) },
+    { id: 'c100', sec: 'Monete', name: '100 monete', ic: 'monete1', gems: 10, sub: 'Per comprare i poteri', gain: ['coins', 100] },
+    { id: 'c1000', sec: 'Monete', name: '1.000 monete', ic: 'monete2', gems: 90, sub: 'Per comprare i poteri', gain: ['coins', 1000] },
+    { id: 'c10000', sec: 'Monete', name: '10.000 monete', ic: 'monete3', gems: 800, sub: 'Per comprare i poteri', gain: ['coins', 10000] }
   ];
   const coinImg = `<img class="pic" src="${UI('moneta')}" alt="🪙">`, gemImg = `<img class="pic" src="${UI('gemma')}" alt="💎">`;
   function shopPrice(it) { return it.coins ? `${it.coins} ${coinImg}` : `${it.gems} ${gemImg}`; }
@@ -1440,10 +1457,12 @@
     if (SHOP_FREE) h += `<div class="free">Per le prove è tutto gratis. I prezzi barrati sono quelli che ci saranno.</div>`;
     const row = (ic, name, sub, price, attr, dis, lab) => `<div class="sh"><span class="ic">${ic}</span><span class="tx">${name}<small>${sub}</small></span><button class="btn" ${attr}${dis ? ' disabled' : ''}>${lab || (SHOP_FREE && !dis ? `<s>${price}</s>Gratis` : price)}</button></div>`;
     tick(); const full = S.energy >= MAX_E;
-    h += '<h2>Cariche e oggetti</h2>' + SHOP.map(it => row(it.img ? `<img src="${it.img}" alt="">` : `<img src="${UI(it.ic)}" alt="">`, it.name, it.sub, shopPrice(it), `data-buy-item="${it.id}"`,
-      it.gain && full, it.gain && full ? 'Cariche piene' : '')).join('');
+    const sec = n => `<h2>${n}</h2>` + SHOP.filter(it => it.sec === n).map(it => { const capped = it.gain && it.gain[0] === 'energy' && !it.kit && full;
+      return row(`<img src="${UI(it.ic)}" alt="">`, it.name, it.sub, shopPrice(it), `data-buy-item="${it.id}"`, capped, capped ? 'Cariche piene' : ''); }).join('');
+    h += sec('Cariche');
     h += '<h2>Poteri</h2>' + POWERS.map(w => row(powerIcon(w, 44), `${w.name} ×1`, `${w.desc.charAt(0).toUpperCase() + w.desc.slice(1)}. ${powerOpen(w, S) ? `Ne hai ${S.powers[w.id] || 0}` : `Si apre quando crei ${unlockOf(w)}`}`, `${w.coins} ${coinImg}`, `data-buy-power="${w.id}"`)).join('');
-    h += '<h2>Gemme</h2>' + GEM_PACKS.map(gp => row(`<img src="${UI('gemma')}" alt="">`, `${gp.g} gemme`, 'In arrivo quando il gioco sarà negli store', gp.eur, '', true)).join('');
+    h += sec('Kit') + sec('Monete');
+    h += '<h2>Gemme</h2>' + GEM_PACKS.map((gp, k) => row(`<img src="${UI('gemme' + (k + 1))}" alt="">`, `${gp.g} gemme`, 'In arrivo quando il gioco sarà negli store', gp.eur, '', true)).join('');
     $('shop').innerHTML = h;
   }
   function buyItem(id, el) {
@@ -1455,7 +1474,7 @@
       if (it.coins && S.coins < it.coins) { toast(`Servono ${it.coins} 🪙`); return false; }
       if (it.gems && (S.gems || 0) < it.gems) { toast(`Servono ${it.gems} 💎`); return false; }
     }
-    if (it.gain && it.gain[0] === 'energy') { tick(); if (S.energy >= MAX_E) { toast(`Le cariche si comprano solo sotto ${MAX_E}: torna quando ne hai ${MAX_E - 1} o meno`, 2600); return false; } }
+    if (it.gain && it.gain[0] === 'energy' && !it.kit) { tick(); if (S.energy >= MAX_E) { toast(`Le cariche si comprano solo sotto ${MAX_E}: torna quando ne hai ${MAX_E - 1} o meno`, 2600); return false; } }
     if (it.buy && it.buy() === false) return false;
     if (!SHOP_FREE) { if (it.coins) S.coins -= it.coins; if (it.gems) S.gems -= it.gems; S.shopDay.n[id] = (S.shopDay.n[id] || 0) + 1; }
     if (it.gain) addGain(it.gain[0], it.gain[1], from); else sparks(from.x, from.y, 12, 50);
