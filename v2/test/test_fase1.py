@@ -1011,13 +1011,15 @@ with sync_playwright() as pw:
     # minigioco del Borgo: bolle che salgono, si scoppiano strisciando
     pw.evaluate("__v2.mg.open(); __v2.mg.start(true)"); pw.wait_for_timeout(200); pw.evaluate("__v2.mg.freeze(true); __v2.mg.clear()")
     title2 = pw.evaluate("__v2.mg.title")
-    pw.evaluate("__v2.mg.put(120, 400); __v2.mg.put(200, 400)"); mouse_drag(pw, (60, 400), (260, 400)); pw.wait_for_timeout(500)
+    pw.evaluate("__v2.mg.put(120, 400); __v2.mg.put(200, 400)"); mouse_drag(pw, (60, 380), (260, 380)); pw.wait_for_timeout(400)
+    b0 = pw.evaluate("__v2.mg.state()")                                # strisciando non si scoppia: vale solo il tocco
+    pw.mouse.click(120, 400); pw.mouse.click(200, 400); pw.wait_for_timeout(500)
     b1 = pw.evaluate("__v2.mg.state()")
-    pw.evaluate("__v2.mg.put(200, 600, 'wasp')"); mouse_drag(pw, (150, 600), (250, 600)); pw.wait_for_timeout(300); b2 = pw.evaluate("__v2.mg.state()")
+    pw.evaluate("__v2.mg.put(200, 600, 'wasp')"); pw.mouse.click(200, 600); pw.wait_for_timeout(300); b2 = pw.evaluate("__v2.mg.state()")
     pw.evaluate("__v2.mg.freeze(false); __v2.mg.clear()"); pw.evaluate("__v2.mg.put(150, 700, undefined, -300)"); pw.wait_for_timeout(400); rise = pw.evaluate("__v2.mg.objs()")
     pw.evaluate("__v2.mg.end()"); pw.wait_for_timeout(1800); card2 = pw.locator('#mgCard').inner_text(); pw.locator('[data-mg="take"]').click()
-    check(title2 == 'Scoppia le bolle' and b1['n'] == 3 and b1['cut'] == 2 and b2['n'] == 0 and b2['hits'] == 1 and rise and rise[0]['rise'] and rise[0]['y'] < 700 and 'bolle' in card2,
-          f'Borgo: «Scoppia le bolle», 2 bolle insieme = 3 ⚡, la medusa toglie 5, le bolle salgono ({b1}, {b2})')
+    check(title2 == 'Scoppia le bolle' and b0['n'] == 0 and b0['obj'] == 2 and b1['n'] == 3 and b1['cut'] == 2 and b2['n'] == 0 and b2['hits'] == 1 and rise and rise[0]['rise'] and rise[0]['y'] < 700 and 'bolle' in card2,
+          f'Borgo: «Scoppia le bolle» solo col tocco (strisciando non scoppiano), 2 bolle toccate di fila = 3 ⚡, la medusa toglie 5, le bolle salgono ({b0}, {b1}, {b2})')
     # disegni del Borgo (30/11): bolle al posto del cespuglio, borgo prima/dopo con 24 maschere, sfondo, minigioco; parole delle bolle
     A2 = pw.evaluate("""(async () => { const A = window.ART[2], sc = A.garden.scene, mg = A.minigame, C = A.crust, K8 = [1, 2, 3, 4, 5, 6, 7, 8];
       const urls = [C.slab, ...K8.map(C.crack), ...[...K8, 9, 10, 11, 12].map(C.frag), ...K8.map(C.clump), sc.prima, sc.dopo, ...sc.masks, A.background.url,
@@ -1031,6 +1033,15 @@ with sync_playwright() as pw:
     if gi is not None:
         pw.mouse.click(*cell_xy(pw, gi)); pw.wait_for_timeout(250); tg = pw.locator('#toast').inner_text()
     pw.screenshot(path=f'{SHOTS}/mondo2_tabellone.png')
+    tl2 = [0] * SIZE; tl2[BIN] = 3; tl2[15] = 1; setup(pw, board(C1=[15, 16]), tl2, extra='S.unlocked = 0; S.tiles0 = 1;'); pw.wait_for_timeout(300)
+    mouse_drag(pw, cell_xy(pw, 16), cell_xy(pw, 15)); dr = [0, 0, 0]
+    for _ in range(30):
+        dr = [max(dr[0], pw.locator('.frag[data-fx="goccia"]').count()), max(dr[1], pw.locator('.frag[data-fx="gocciolina"]').count()), max(dr[2], pw.locator('.frag[data-fx="foglia"], .frag[data-fx="fogliolina"]').count())]
+        pw.wait_for_timeout(60)
+    srcs = pw.evaluate("[...new Set([...document.querySelectorAll('.frag')].map(i => i.src.split('/').pop().split('?')[0]))]")
+    wait_idle(pw); s2c = pw.evaluate("__v2.S()")
+    check(s2c['grid'][15] == code('C2') and s2c['tile'][15] == 0 and dr[0] >= 4 and dr[1] >= 1 and dr[2] == 0,
+          f'Borgo: le bolle si rompono in goccioline che cadono (non foglie/piume), 3 restano sul pezzo e colano ({dr}, {srcs})')
     pw.evaluate("__v2.tab('garden')"); pw.wait_for_timeout(900)
     home2 = pw.evaluate("[[...document.querySelectorAll('#garden .scene img.sc')].map(i => i.src.split('/').pop().split('?')[0]), document.querySelectorAll('#garden .hit').length, document.querySelectorAll('#garden .need').length]")
     pw.screenshot(path=f'{SHOTS}/mondo2_home.png')

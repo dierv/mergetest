@@ -25,11 +25,11 @@
   const levels = R.map((r, k) => ({ cover: r.cover, hidden: r.hidden, area: tasks[k][0],
     tasks: tasks[k][1].map(([t, ok], c) => T(k + 3 + c, 3 - c, t, ok)) }));
   /* Bolle d'acqua al posto del cespuglio: bolle fitte (lastra), bolle rade dai bordi (caselle trasparenti), gocce che volano,
-     schiuma lungo il bordo delle fitte. */
+     schiuma lungo il bordo delle fitte. Quando si rompono: solo goccioline ("come se siano piume" no, 30/11). */
   const crust = {
     kind: 'bush', slab: q(`${BASE}bolle/fitto.webp`),
     crack: k => q(`${BASE}bolle/rade${k}.webp`), cracks: 8, crackInset: 0,
-    frag: k => q(`${BASE}bolle/goccia${k}.webp`), frags: 12,
+    frag: k => q(`${BASE}bolle/goccia${k}.webp`), frags: 12, fragUse: [1, 8], drops: true,   /* solo le gocce (la 1 e la 8), che cadono dritte */
     clump: k => q(`${BASE}bolle/schiuma${k}.webp`), clumps: 8, clumpShade: 'rgba(0,40,90,.3)',
     glassOp: .16, rimOp: .05, crackOp: 1, rim: '#0b4f8a', jag: 6,
     words: { nel: 'nelle bolle', dal: 'dalle bolle', rado: 'nelle bolle rade', fitto: 'le bolle fitte', nonRompe: 'non si rompono', trasp: 'quelle trasparenti' }

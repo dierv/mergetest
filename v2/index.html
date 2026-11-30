@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261130-1404">
+<meta name="app-version" content="20261130-1512">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -491,10 +491,10 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="suoni.js?v=20261130-1404"></script>
-<script src="art/mondo1.js?v=20261130-1404"></script>
-<script src="art/mondo2.js?v=20261130-1404"></script>
-<script src="art/mondo3.js?v=20261130-1404"></script>
+<script src="suoni.js?v=20261130-1512"></script>
+<script src="art/mondo1.js?v=20261130-1512"></script>
+<script src="art/mondo2.js?v=20261130-1512"></script>
+<script src="art/mondo3.js?v=20261130-1512"></script>
 <script>
 (function () {
   'use strict';
@@ -937,7 +937,7 @@
     if (!base) { base = fragCache[u] = new Image(); base.src = u; if (base.decode) base.decode().catch(() => {}); }
     return base.cloneNode();
   }
-  if (ART.crust && ART.crust.frag) for (let k = 0; k < ART.crust.frags; k++) fragPic(ART.crust, k);
+  if (ART.crust && ART.crust.frag) (ART.crust.fragUse || [...Array(ART.crust.frags).keys()].map(k => k + 1)).forEach(k => fragPic(ART.crust, k - 1));
   function bushBreak(i, t, land, landDelay, k) {
     const { C, R, u, r, c, x, y, op, crack, rnd } = k;
     const box = document.createElement('div'); box.className = 'shatter'; box.dataset.fx = 'rottura';
@@ -947,6 +947,7 @@
     box.animate([{ transform: 'none', opacity: 1 }, { transform: 'rotate(-4deg) scale(1.04)', opacity: 1, offset: .12 }, { transform: 'rotate(4deg) scale(1.07)', opacity: 1, offset: .25 },
       { transform: 'rotate(-2deg) scale(1.1)', opacity: .9, offset: .4 }, { transform: 'scale(1.3)', opacity: 0 }], { duration: 700, easing: 'ease-out', fill: 'forwards' });
     document.body.appendChild(box); setTimeout(() => box.remove(), 760);
+    if (C.drops) return dropsBreak(C, u, x, y, t, land, landDelay, R, rnd);
     const leaf = (fx, sz, lx, ly, frames, dur, delay) => {
       const im = fragPic(C, Math.floor(Math.random() * C.frags)); im.className = 'frag'; im.dataset.fx = fx;
       im.style.width = im.style.height = sz + 'px'; im.style.left = lx + 'px'; im.style.top = ly + 'px';
@@ -980,6 +981,31 @@
         { transform: tr(sw, u * .45, r0 + 50), opacity: 1, offset: .75, easing: 'ease-in-out' },
         { transform: tr(-sw * .5, u * .85, r0 + 10), opacity: .7, offset: .9, easing: 'ease-in-out' },
         { transform: tr(sw * .4, u * 1.15, r0 + 60, .9), opacity: 0 }], rnd(1900, 2200), landDelay + q * 70);
+    }
+  }
+  /* bolle (30/11, l'utente: "fa cadere degli schizzi come se siano piume… piuttosto solo goccioline"): solo le gocce (C.fragUse), che
+     schizzano e ricadono dritte col peso dell'acqua, senza ondeggiare; 3 goccioline restano sul pezzo e poi colano giù */
+  function dropsBreak(C, u, x, y, t, land, landDelay, R, rnd) {
+    const drop = (fx, sz, lx, ly, frames, dur, delay) => {
+      const im = fragPic(C, C.fragUse[Math.floor(Math.random() * C.fragUse.length)] - 1); im.className = 'frag'; im.dataset.fx = fx;
+      im.style.width = im.style.height = sz + 'px'; im.style.left = lx + 'px'; im.style.top = ly + 'px'; document.body.appendChild(im);
+      im.animate(frames, { duration: dur, delay, fill: 'both' }).onfinish = () => im.remove();
+    };
+    const tr = (dx, dy, sc = 1) => `translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(${sc})`;
+    const cx = x + u / 2, cy = y + u / 2, n = t === T_GLASS ? 6 : 8, g = u * 9;
+    for (let q = 0; q < n; q++) {                                    /* gocce che schizzano: parabola vera (in alto e poi giù) */
+      const a = rnd(-Math.PI * .85, -Math.PI * .15), vx = Math.cos(a) * u * rnd(1.2, 2.4), vy = Math.sin(a) * u * rnd(1.6, 2.8), T = rnd(.75, 1), fr = [];
+      for (let s = 0; s <= 8; s++) { const tt = T * s / 8; fr.push({ transform: tr(vx * tt, vy * tt + g * tt * tt / 2, s ? 1 : .4), opacity: s === 0 ? 0 : s < 6 ? 1 : 1 - (s - 5) / 3, offset: s / 8 }); }
+      drop('goccia', u * rnd(.16, .26), cx + rnd(-.2, .2) * u, cy + rnd(-.2, .2) * u, fr, T * 1000, rnd(0, 90));
+    }
+    if (land < 0) return;
+    const lx0 = R.left + (land % N) * u + u / 2, ly0 = R.top + Math.floor(land / N) * u + u / 2;
+    for (let q = 0; q < 3; q++) {                                    /* goccioline sul pezzo liberato, poi colano */
+      const ox = rnd(-.25, .25) * u, oy = rnd(-.28, .05) * u;
+      drop('gocciolina', u * rnd(.14, .2), lx0 + ox, ly0 + oy, [
+        { transform: tr(0, 0, .3), opacity: 0 }, { transform: tr(0, 0, 1.1), opacity: 1, offset: .08, easing: 'ease-out' },
+        { transform: tr(0, 0, 1), opacity: 1, offset: .14 }, { transform: tr(0, u * .03, 1), opacity: 1, offset: .5, easing: 'ease-in' },
+        { transform: tr(0, u * .5, 1), opacity: 1, offset: .82, easing: 'ease-in' }, { transform: tr(0, u * .95, .9), opacity: 0 }], rnd(1500, 1800), landDelay + q * 90);
     }
   }
   /* Guadagni: lo stato cambia subito, ma il numero mostrato resta indietro finché le icone non arrivano al contatore. */
@@ -2139,7 +2165,7 @@
     frutta: { title: 'Taglia la frutta', icon: '🍑', prize: '🧺', verb: 'Taglia', noun: 'frutti', did: n => `Hai tagliato ${n} frutt${n === 1 ? 'o' : 'i'}!`, none: 'Nessun frutto tagliato',
       how: `Striscia il dito sui frutti per tagliarli: ognuno vale ${MG_FRUIT} ⚡. Più frutti tagliati insieme valgono di più: 2 frutti 3 ⚡, 3 frutti 5 ⚡…`, bad: [['la vespa', '🐝'], ['le cesoie', '✂️']], take: 'Prendi le cariche' },
     bolle: { title: 'Scoppia le bolle', icon: '🫧', prize: '🪣', verb: 'Scoppia', noun: 'bolle', did: n => `Hai scoppiato ${n} boll${n === 1 ? 'a' : 'e'}!`, none: 'Nessuna bolla scoppiata',
-      how: `Striscia il dito sulle bolle per scoppiarle: ognuna vale ${MG_FRUIT} ⚡. Più bolle scoppiate insieme valgono di più: 2 bolle 3 ⚡, 3 bolle 5 ⚡…`, bad: [['la medusa', '🪼'], ['il riccio di mare', '🦔']], take: 'Prendi le cariche' },
+      how: `Tocca le bolle per scoppiarle: ognuna vale ${MG_FRUIT} ⚡. Più bolle scoppiate di fila, veloci, valgono di più: 2 bolle 3 ⚡, 3 bolle 5 ⚡…`, bad: [['la medusa', '🪼'], ['il riccio di mare', '🦔']], take: 'Prendi le cariche' },
     mattoni: { title: 'Acchiappa i mattoni', icon: '🧱', prize: '🛒', verb: 'Prendi', noun: 'mattoni', did: n => `Hai preso ${n} matton${n === 1 ? 'e' : 'i'}!`, none: 'Nessun mattone preso',
       how: `Trascina la carriola col dito e prendi i mattoni che cadono: ognuno vale ${MG_FRUIT} ⚡. Più mattoni presi insieme valgono di più: 2 mattoni 3 ⚡, 3 mattoni 5 ⚡…`, bad: [['il mattone rovente', '🔥'], ['il vaso', '🏺']], take: 'Prendi le cariche' }
   }[MGK];
@@ -2259,7 +2285,7 @@
     else if (o.shears) { mgOuch(o, MG_SHEARS); snd('cesoie'); }
     else {
       const tc = at === undefined ? performance.now() : at; if (mg.stroke && tc - mg.lastCut > MG_COMBO_MS) mgComboEnd();
-      mg.lastCut = tc; mg.n += MG_FRUIT; mg.cut++; daily('fruit'); snd('taglio'); mg.stroke++; mg.bits.push({ txt: `+${MG_FRUIT}`, col: '#2e7d1f', x: o.x, y: o.y - o.r, vy: -70, life: .8 });
+      mg.lastCut = tc; mg.lastP = { x: o.x, y: o.y }; mg.n += MG_FRUIT; mg.cut++; daily('fruit'); snd('taglio'); mg.stroke++; mg.bits.push({ txt: `+${MG_FRUIT}`, col: '#2e7d1f', x: o.x, y: o.y - o.r, vy: -70, life: .8 });
       const nx = -Math.sin(ang), ny = Math.cos(ang);
       if (MGK === 'bolle') mg.bits.push({ pop: true, f: o.f, r: o.r, x: o.x, y: o.y, life: .45 });                  /* la bolla scoppia */
       else if (MGK === 'frutta') [1, -1].forEach(sd => mg.bits.push({ half: sd, ang, f: o.f, r: o.r, x: o.x, y: o.y, vx: o.vx * .4 + nx * sd * 90, vy: Math.min(o.vy, 0) * .3 - 80 + ny * sd * 90, rot: o.rot, vr: sd * 3, life: 1.4 }));
@@ -2283,11 +2309,16 @@
       $('mgCount').textContent = `⚡ ${mg.n}`; });
   }
   function mgComboEnd() {                                              /* combo: k frutti di fila valgono 2k − 1 (2 → 3, 3 → 5, 4 → 7…) */
-    if (mg && mg.stroke >= 2) { const k = mg.stroke, b = k - 1; snd('combo', { k }); const t = mg.trail[mg.trail.length - 1] || { x: mgW / 2, y: mgH / 2 };
+    if (mg && mg.stroke >= 2) { const k = mg.stroke, b = k - 1; snd('combo', { k }); const t = mg.trail[mg.trail.length - 1] || mg.lastP || { x: mgW / 2, y: mgH / 2 };
       mg.n += b; mg.bits.push({ txt: `Combo ×${k}! +${2 * k - 1} ⚡`, col: '#2e7d1f', x: Math.min(mgW - 110, Math.max(110, t.x)), y: t.y, vy: -50, life: 1.3, big: true }); $('mgCount').textContent = `⚡ ${mg.n}`; }
     if (mg) mg.stroke = 0;
   }
-  function mgStrokeEnd() { if (MGK !== 'mattoni') mgComboEnd(); if (mg) mg.down = false; }   /* mattoni: la combo si chiude col tempo, non alzando il dito */
+  function mgStrokeEnd() { if (MGK === 'frutta') mgComboEnd(); if (mg) mg.down = false; }   /* mattoni e bolle: la combo si chiude col tempo, non alzando il dito */
+  /* bolle (30/11, l'utente: "vale solo il tocco e non il taglio"): il tocco scoppia la bolla (o la medusa, il riccio) sotto il dito;
+     bolle toccate a meno di 0,3 s l'una dall'altra fanno la combo */
+  function mgTap(ev) { const x = ev.clientX, y = ev.clientY, te = ev.timeStamp || performance.now();
+    let best = null, bd = Infinity; mg.obj.forEach(o => { const d = (o.x - x) ** 2 + (o.y - y) ** 2; if (d <= o.r * o.r * 1.21 && d < bd) { bd = d; best = o; } });
+    if (best) mgCut(best, 0, te); }
   function mgPoint(ev) { const x = ev.clientX, y = ev.clientY, te = ev.timeStamp || performance.now(), p = mg.trail[mg.trail.length - 1]; mg.trail.push({ x, y, t: performance.now(), te });
     if (!p || !mg.down) return;
     const dx = x - p.x, dy = y - p.y, L2 = dx * dx + dy * dy; if (L2 < 1) return; const ang = Math.atan2(dy, dx), t0 = p.te || te;
@@ -2379,8 +2410,9 @@
   $('mgCard').addEventListener('click', ev => { const b = ev.target.closest('[data-mg]'); if (!b) return; const a = b.dataset.mg;
     if (a === 'play') mgStart(false); else if (a === 'pay') mgStart(true); else if (a === 'close') mgClose(); else if (a === 'take') mgTake(); });
   $('mgCv').addEventListener('pointerdown', ev => { if (mg && MGK === 'mattoni') { mg.tx = ev.clientX; mg.down = true; } }, true);
-  $('mgCv').addEventListener('pointerdown', ev => { if (!mg || MGK === 'mattoni') return; mgComboEnd(); mg.down = true; mg.trail.push({ x: ev.clientX, y: ev.clientY, t: performance.now(), te: ev.timeStamp || performance.now() });   /* il solo tocco non taglia */ try { $('mgCv').setPointerCapture(ev.pointerId); } catch (e) {} });
-  $('mgCv').addEventListener('pointermove', ev => { if (mg && mg.down) { if (MGK === 'mattoni') mg.tx = ev.clientX; else mgPoint(ev); } });
+  $('mgCv').addEventListener('pointerdown', ev => { if (mg && MGK === 'bolle') mgTap(ev); }, true);
+  $('mgCv').addEventListener('pointerdown', ev => { if (!mg || MGK !== 'frutta') return; mgComboEnd(); mg.down = true; mg.trail.push({ x: ev.clientX, y: ev.clientY, t: performance.now(), te: ev.timeStamp || performance.now() });   /* il solo tocco non taglia */ try { $('mgCv').setPointerCapture(ev.pointerId); } catch (e) {} });
+  $('mgCv').addEventListener('pointermove', ev => { if (mg && mg.down) { if (MGK === 'mattoni') mg.tx = ev.clientX; else if (MGK === 'frutta') mgPoint(ev); } });
   ['pointerup', 'pointercancel'].forEach(e => $('mgCv').addEventListener(e, () => mgStrokeEnd()));
   addEventListener('resize', () => { if ($('mg').classList.contains('on')) mgSize(); });
   mgBtnRender();
