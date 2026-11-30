@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261130-1016">
+<meta name="app-version" content="20261130-1023">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -224,7 +224,7 @@
   .tabs button { flex: 1; max-width: 150px; border: 0; background: none; font: inherit; font-weight: 800; font-size: 12px; color: var(--muted); padding: 6px 0; border-radius: 12px; }
   .tabs button.on { background: #e1f1d2; color: var(--ink); }
   .tabs button { position: relative; }
-  .tabs button.dot::after { content: ''; position: absolute; top: 3px; right: calc(50% - 22px); width: 12px; height: 12px; border-radius: 50%; background: #e0221a; box-shadow: 0 0 0 2px #fff; }
+  .tabs button.badge::after { content: ''; position: absolute; top: 3px; right: calc(50% - 22px); width: 12px; height: 12px; border-radius: 50%; background: #e0221a; box-shadow: 0 0 0 2px #fff; }
   /* compiti del giorno */
   #quest { padding: 4px 4px 90px; }
   #quest h2 { margin: 4px 6px 0; } #quest .qsub { margin: 2px 6px 10px; color: var(--muted); font-size: 13px; font-weight: 700; }
@@ -421,8 +421,8 @@
   <div class="pal" id="pal"></div><div id="devSel">Tocca un pezzo qui sopra, poi una casella.</div>
   <button data-dev="level">Pezzi delle missioni</button><button data-dev="reset">Resetta tutto</button>
 </div>
-<script src="suoni.js?v=20261130-1016"></script>
-<script src="art/mondo1.js?v=20261130-1016"></script>
+<script src="suoni.js?v=20261130-1023"></script>
+<script src="art/mondo1.js?v=20261130-1023"></script>
 <script>
 (function () {
   'use strict';
@@ -2001,7 +2001,7 @@
   }
   function dailyBadge() {
     const D = dailyState(), b = document.querySelector('.tabs [data-tab="quest"]'); if (!b) return;
-    b.classList.toggle('dot', D.tasks.some(t => t.have >= t.n && !t.got) || (!D.bonus && D.tasks.every(t => t.got)));
+    b.classList.toggle('badge', D.tasks.some(t => t.have >= t.n && !t.got) || (!D.bonus && D.tasks.every(t => t.got)));
   }
   const questLeft = () => { const e = new Date(now()); e.setHours(24, 0, 0, 0); return Math.max(0, Math.ceil((e - now()) / 1000)); };
   function questClock() { const q = $('qLeft'); if (q && $('quest').classList.contains('on')) { if (S.daily && S.daily.day !== dayKey()) renderQuest(); else q.textContent = hms(questLeft()); } }

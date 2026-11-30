@@ -797,13 +797,15 @@ with sync_playwright() as pw:
     pg.locator('#gen').click(); pg.wait_for_timeout(150); d1 = {t['id']: t['have'] for t in pg.evaluate("__v2.daily.state()")['tasks']}
     check(d1 == {'merge': 2, 'spawn': 1, 'bush': 1}, f'i compiti contano davvero: 2 fusioni, 1 tocco sul pulsante, 1 casella del cespuglio liberata ({d1})')
     pg.evaluate("__v2.daily.bump('merge', 100); __v2.daily.bump('spawn', 100); __v2.daily.bump('bush', 100)")
-    dot = pg.evaluate("document.querySelector('.tabs [data-tab=\"quest\"]').classList.contains('dot')")
+    dot = pg.evaluate("document.querySelector('.tabs [data-tab=\"quest\"]').classList.contains('badge')")
     pg.evaluate("__v2.tab('quest')"); pg.wait_for_timeout(150); s0 = S(pg)
     fly_q = []
     for k in range(3): pg.locator(f'#quest [data-q="{k}"]').click(); pg.wait_for_timeout(120); fly_q.append(pg.locator('[data-fx^="guadagno-"]').count())
     pg.wait_for_timeout(300); s1 = S(pg); bonus_btn = pg.locator('#quest [data-qb]').is_enabled()
     pg.locator('#quest [data-qb]').click(); pg.wait_for_timeout(400); s2 = S(pg)
-    dot2 = pg.evaluate("document.querySelector('.tabs [data-tab=\"quest\"]').classList.contains('dot')")
+    dot2 = pg.evaluate("document.querySelector('.tabs [data-tab=\"quest\"]').classList.contains('badge')")
+    tb_ = pg.evaluate("(() => { const q = document.querySelector('.tabs [data-tab=\"quest\"]').getBoundingClientRect(), g = document.querySelector('.tabs [data-tab=\"garden\"]').getBoundingClientRect(); return [Math.round(q.height), Math.round(g.height)]; })()")
+    check(tb_[0] == tb_[1] and tb_[0] > 40, f'il tasto Missioni col pallino rosso è alto come gli altri (evidenziato tutto, non solo una striscia) ({tb_})')
     check(dot and s1['coins'] == s0['coins'] + 60 + 50 and s1['energy'] == s0['energy'] + 15 and bonus_btn and s2['coins'] == s1['coins'] + 100 and s2['energy'] == s1['energy'] + 30
           and (s2.get('gems') or 0) == (s1.get('gems') or 0) and pg.locator('#quest img[src*="forziere_aperto"]').count() == 1 and not dot2
           and all(n_ >= 3 for n_ in fly_q) and pg.locator('#bar').is_visible(),
