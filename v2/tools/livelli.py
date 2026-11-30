@@ -19,7 +19,7 @@ import math, random
 N, ROWS = 5, 6                                             # tabellone 5 colonne × 6 righe; casella i = riga × N + colonna
 SIZE = N * ROWS; BIN = SIZE - 1                           # la casella in basso a destra è la compostiera
 GEN = (ROWS + .3, (N - 1) / 2)
-NONE, GLASS, COVER, TBIN = 0, 1, 2, 3                      # TBIN: la compostiera (non conta come casella libera)
+NONE, GLASS, COVER, TBIN, CHEST = 0, 1, 2, 3, 4            # TBIN: la compostiera (non conta come casella libera); CHEST: forziere fuori dal cespuglio, da toccare
 dist = lambda i: math.hypot(i // N - GEN[0], i % N - GEN[1])
 ORDER = sorted([i for i in range(SIZE) if i != BIN], key=lambda i: (dist(i), i))   # dalla più vicina alla cesta
 
@@ -60,8 +60,20 @@ def nb(i):
 
 def frontier(t):
     for i in range(SIZE):
-        if t[i] == COVER and any(t[k] == NONE for k in nb(i)):
+        if t[i] == COVER and any(t[k] in (NONE, CHEST) for k in nb(i)):
             t[i] = GLASS
+
+
+def settle(t, chests):
+    """forzieri raggiunti: escono dal cespuglio da soli (30/11, l'utente: "quando c'è lo scrigno, liberalo del tutto dal cespuglio, rimuovi
+    automaticamente la parte trasparente") e il cespuglio fitto accanto diventa rado, come nel gioco (settle in index.html)"""
+    while True:
+        frontier(t)
+        em = [i for i in chests if t[i] == GLASS]
+        if not em:
+            return
+        for i in em:
+            t[i] = CHEST
 
 
 SPAWN_W = [8, 4, 2, 1]                                     # probabilità di Seme, Germoglio, Piantina, Fiore (si usano i primi)
@@ -120,7 +132,7 @@ def build(hidden, carry, board=0):
     slots = chest_slots(len(covered), board); chests = [covered[k] for k in slots]
     for k, (i, gr) in enumerate(zip(covered, hidden)):
         g[i] = 0 if k in slots else gr; t[i] = COVER        # nel forziere niente pezzo
-    frontier(t)
+    settle(t, chests)
     free = [i for i in ORDER if t[i] == NONE and g[i] == 0]
     carry = sorted(carry, reverse=True)                   # i più alti nelle caselle libere; quelli che non ci stanno in coda sul pulsante
     for i, gr in zip(free, carry):
@@ -139,7 +151,7 @@ class World:
         """a fine tabellone il cespuglio rimasto si toglie: i suoi pezzi restano e passano al tabellone dopo (29/11 notte, l'utente)"""
         if self.t:
             for i in range(SIZE):
-                if self.t[i] in (COVER, GLASS): self.t[i] = NONE
+                if self.t[i] in (COVER, GLASS, CHEST): self.t[i] = NONE
         self.chests = set()                                # i forzieri rimasti si aprono da soli
 
     def start(self, hidden):
@@ -151,7 +163,7 @@ class World:
         """gioca il tabellone attuale fino all'obiettivo (con last: fino al giardino finito); restituisce i tocchi"""
         g, t = self.g, self.t; t0 = self.taps; G = 4 + self.board
         while True:
-            op = [i for i in self.chests if t[i] == GLASS]     # 0) un forziere raggiunto si apre (tocco gratis)
+            op = [i for i in self.chests if t[i] in (GLASS, CHEST)]   # 0) un forziere raggiunto si apre (tocco gratis)
             if op:
                 for i in op: t[i] = NONE; self.chests.discard(i)
                 frontier(t); continue

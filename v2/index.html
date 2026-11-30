@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261130-0908">
+<meta name="app-version" content="20261130-0921">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -217,6 +217,11 @@
   #quest { padding: calc(env(safe-area-inset-top) + 8px) 4px 90px; }
   #quest h2 { margin: 4px 6px 0; } #quest .qsub { margin: 2px 6px 10px; color: var(--muted); font-size: 13px; font-weight: 700; }
   .sh.q .tx { font-size: 16px; } .sh.q.got { opacity: .6; }
+  /* premio nella riga (30/11, l'utente: "invece di scrivere sotto i premi… fallo proprio nella riga della missione, es: 100 (moneta) missione") */
+  .qpr { flex: none; min-width: 66px; display: flex; align-items: center; justify-content: center; gap: 2px; font-size: 20px; font-weight: 900; color: var(--ink); }
+  .qpr img { width: 30px; height: 30px; }
+  .sh.q .tx small.qbx { display: flex; align-items: center; gap: 3px; margin-top: 3px; font-size: 17px; font-weight: 900; color: var(--ink); }
+  .qbx img { width: 24px; height: 24px; } .qbx img + b { margin-left: 8px; }
   .qbar { display: block; height: 8px; border-radius: 999px; background: #eadfcf; margin: 5px 0 3px; overflow: hidden; } .qbar i { display: block; height: 100%; background: #3fae45; border-radius: 999px; }
   .sh.q .btn.go { background: #3fae45; color: #fff; } .sh.q.bonus .ic { width: 56px; height: 56px; }
   .tabs button span { display: block; font-size: 20px; }
@@ -376,7 +381,7 @@
     <p><b>Poteri</b>: la Pala si apre quando crei la Pianta fiorita e libera subito un pezzo nel cespuglio rado (quello fitto non si rompe); la Cesoia si apre quando crei il Cespuglietto fiorito e divide un pezzo in 2 del gradino sotto; la Calamita si apre quando crei l'Alberello in fiore: tutti i pezzi uguali a quello che tocchi gli volano vicino e si fondono a due a due. Quando si apre un potere ricevi 3 usi; a ogni tabellone nuovo +1 uso di ogni potere aperto.</p>
     <p><b>Shop</b>: cariche (anche 30 minuti di cariche gratis), poteri a 150 monete, tre kit con cariche e poteri, monete con le gemme.</p>
     <p><b>Missioni</b>: ogni giorno 3 compiti nuovi (per esempio fare fusioni o giocare al minigioco), ognuno con il suo premio; fatti tutti e 3 si apre il forziere del giorno.</p>
-    <p><b>Mondo finito</b>: fatte tutte le missioni del giardino si continua a giocare sull'ultimo tabellone; ogni Albero delle stelle che crei esplode in 1.000 monete, 50 cariche e 2 gemme.</p>
+    <p><b>Mondo finito</b>: fatte tutte le missioni del giardino si continua a giocare sull'ultimo tabellone; ogni Albero delle stelle che crei esplode in 1.000 monete, 50 cariche e 1 gemma. Le gemme si hanno solo così o comprandole.</p>
     <p><b>Oggetti in coda</b>: se al cambio di tabellone i pezzi portati non ci stanno, aspettano in coda sul pulsante del fulmine (si vede il prossimo e quanti sono); toccandolo escono prima loro, gratis, poi gli oggetti nuovi per 1 ⚡.</p>
     <p><b>Compostiera</b> (la casella in basso a destra): se resti senza posto, trascinaci un oggetto che non ti serve: sparisce e ti rende metà dei semi che è costato in cariche, al massimo 20 (i semi niente).</p>
     <p><a href="icone.html">Tutte le icone del mondo 1</a></p>
@@ -407,8 +412,8 @@
   <div class="pal" id="pal"></div><div id="devSel">Tocca un pezzo qui sopra, poi una casella.</div>
   <button data-dev="level">Pezzi delle missioni</button><button data-dev="reset">Resetta tutto</button>
 </div>
-<script src="suoni.js?v=20261130-0908"></script>
-<script src="art/mondo1.js?v=20261130-0908"></script>
+<script src="suoni.js?v=20261130-0921"></script>
+<script src="art/mondo1.js?v=20261130-0921"></script>
 <script>
 (function () {
   'use strict';
@@ -422,7 +427,7 @@
   /* Tabellone 5 colonne × 6 righe (29/11 sera, proposta dell'utente: "possiamo fare un tabellone più piccolo? tipo 5 colonne e 6 righe").
      N = colonne (passo di una riga), ROWS = righe; casella i = riga × N + colonna. */
   const N = 5, ROWS = 6, SIZE = N * ROWS, EMPTY = -1;
-  const T_NONE = 0, T_GLASS = 1, T_COVER = 2, T_BIN = 3;
+  const T_NONE = 0, T_GLASS = 1, T_COVER = 2, T_BIN = 3, T_CHEST = 4;   /* T_CHEST: forziere uscito dal cespuglio, da toccare */
   const BIN = SIZE - 1;                    /* la casella in basso a destra è la compostiera: mai pezzi né cespuglio */
   const isRock = t => t === T_COVER || t === T_GLASS;
   const COVER = 22;                        /* al massimo il 75% del tabellone sotto il cespuglio (ultimo tabellone) */
@@ -526,7 +531,7 @@
     const p = src === 'board' ? state.grid[si] : state.bag[si], q = state.grid[ti];
     if (state.tile[ti] === T_COVER) return 'Sulle tessere coperte non si appoggia';
     if (q === p && gradeOf(p) >= 12) return 'È già l\'ultimo gradino: non si fonde';
-    if (state.tile[ti] === T_GLASS && state.chest && state.chest[ti]) return 'Un forziere: toccalo per aprirlo';
+    if (state.tile[ti] === T_CHEST) return 'Un forziere: toccalo per aprirlo';
     if (state.tile[ti] === T_GLASS) return 'Nel cespuglio: lasciaci sopra un pezzo uguale per liberarlo';
     return '';
   }
@@ -537,7 +542,20 @@
 
   /* ---------- stato ---------- */
   let S = null, busy = false;
-  function frontier(t) { const add = []; for (let i = 0; i < SIZE; i++) if (t[i] === T_COVER && nb(i).some(k => t[k] === T_NONE)) add.push(i); add.forEach(i => { t[i] = T_GLASS; }); return add; }
+  function frontier(t) { const add = []; for (let i = 0; i < SIZE; i++) if (t[i] === T_COVER && nb(i).some(k => t[k] === T_NONE || t[k] === T_CHEST)) add.push(i); add.forEach(i => { t[i] = T_GLASS; }); return add; }
+  /* Forzieri raggiunti (30/11, l'utente: "quando c'è lo scrigno, liberalo del tutto dal cespuglio, rimuovi automaticamente la parte
+     trasparente, così l'utente sa che deve cliccare"): appena il cespuglio sopra diventa rado, il forziere ne esce da solo (T_CHEST) e il
+     cespuglio fitto accanto diventa rado. Uguale al simulatore (settle in tools/livelli.py). Restituisce le caselle diventate rade e i
+     forzieri usciti. */
+  function settle(st, all = true) {                                /* all: anche il resto della frontiera (tabellone nuovo, Pala) */
+    const glass = all ? frontier(st.tile) : [], out = [], ch = st.chest || {};
+    for (;;) {
+      const em = Object.keys(ch).map(Number).filter(i => st.tile[i] === T_GLASS);
+      if (!em.length) break;
+      em.forEach(i => { st.tile[i] = T_CHEST; out.push(i); nb(i).forEach(k => { if (st.tile[k] === T_COVER) { st.tile[k] = T_GLASS; glass.push(k); } }); });
+    }
+    return { glass: glass.filter(i => !out.includes(i)), out };
+  }
   function nearestFreeIn(st) {
     let best = -1, bd = 1e9;
     for (let i = 0; i < SIZE; i++) if (st.grid[i] === EMPTY && st.tile[i] === T_NONE) {
@@ -574,7 +592,7 @@
     const covered = ORDER.slice(ORDER.length - hidden.length), slots = chestSlots(covered.length, L);
     st.chest = {};                                                   /* forzieri: al posto del pezzo, nelle posizioni fisse */
     covered.forEach((i, k) => { st.tile[i] = T_COVER; if (slots.includes(k)) { st.grid[i] = EMPTY; st.chest[i] = 1; } else st.grid[i] = SEED + hidden[k] - 1; });
-    frontier(st.tile);
+    settle(st);
     st.unlocked = 0; st.tiles0 = covered.length;
     const free = ORDER.filter(i => st.tile[i] === T_NONE);
     /* i pezzi portati: i più alti nelle caselle libere più vicine alla cesta; quelli che non ci stanno in coda sul pulsante delle cariche
@@ -614,7 +632,7 @@
       if (s && s.v === 6 && s.grid && s.grid.length === SIZE) {
         s.powers = { shovel: (s.powers || {}).shovel || 0, shears: (s.powers || {}).shears || 0, magnet: (s.powers || {}).magnet || 0 };
         if (!s.powers.shovel && (s.level || 1) + (s.done ? 1 : 0) >= 2 && !s.shovelGift) { s.powers.shovel = 3; s.shovelGift = 1; }   /* Pala rimessa: 3 usi a chi è già oltre il 1º tabellone */
-        s.garden = s.garden || {}; s.bag = []; s.score = s.score || 0; s.gems = s.gems || 0; s.mg = s.mg || { next: 0, runs: 0, best: 0 }; s.queue = s.queue || []; s.chest = s.chest || {};
+        s.garden = s.garden || {}; s.bag = []; s.score = s.score || 0; s.gems = s.gems || 0; s.mg = s.mg || { next: 0, runs: 0, best: 0 }; s.queue = s.queue || []; s.chest = s.chest || {}; settle(s);
         if (s.tut === undefined) s.tut = -1;                          /* chi giocava già non rivede la guida (c'è "Rivedi la guida" nelle Info) */
         if (s.tile[BIN] !== T_BIN) { const p = s.grid[BIN]; s.grid[BIN] = EMPTY; s.tile[BIN] = T_BIN; if (p !== EMPTY) { const i = nearestFreeIn(s); if (i >= 0) s.grid[i] = p; } }
         return s;
@@ -663,7 +681,7 @@
     c.innerHTML = ''; c.classList.toggle('bin', t === T_BIN);
     if (t === T_BIN) { const im = new Image(); im.className = 'binImg'; im.src = UI('compostiera'); im.alt = 'Compostiera'; c.appendChild(im); }
     if (p !== EMPTY && t !== T_COVER) { const im = new Image(); im.className = 'pc' + (fx ? ' ' + fx : ''); im.src = urlOf(p); im.alt = nameOf(p); im.dataset.piece = keyOf(p); if (hidden) im.style.opacity = 0; c.appendChild(im); }
-    if (t === T_GLASS && S.chest && S.chest[i]) { const im = new Image(); im.className = 'chest'; im.src = UI('forziere'); im.alt = 'Forziere'; c.appendChild(im); }
+    if ((t === T_CHEST || t === T_GLASS) && S.chest && S.chest[i]) { const im = new Image(); im.className = 'chest'; im.src = UI('forziere'); im.alt = 'Forziere'; c.appendChild(im); }
     scheduleCrust();
   }
   function renderBoard() { for (let i = 0; i < SIZE; i++) renderCell(i); }
@@ -1217,7 +1235,7 @@
   /* Mondo finito (30/11, l'utente: "quando finiamo il mondo giardino, il giocatore può continuare a giocare nel mondo giardino, con
      l'ultimo tabellone sbloccato e continuare a fare merge. Arrivato all'ultimo oggetto cioè l'albero di stelle, esploderà in tante
      monetine e qualche energia (tipo 1000 monete, 50 energie e 2 diamanti)") */
-  const STAR_PRIZE = { coins: 1000, energy: 50, gems: 2 };
+  const STAR_PRIZE = { coins: 1000, energy: 50, gems: 1 };   /* 30/11, l'utente: "le gemme arrivano solo pagando, oppure 1 quando esplode l'oggetto di livello 12" */
   const worldDone = () => S.done && !gArea();
   function starBurst(i) {
     const c = center(cells[i]); S.grid[i] = EMPTY; renderCell(i);
@@ -1260,7 +1278,9 @@
     await sleep(200);
     bush.forEach((i, k) => setTimeout(() => { const t = S.tile[i], ch = S.chest && S.chest[i]; crustBreak(i, t); S.tile[i] = T_NONE; renderCell(i, 'pop');
       if (ch) openChest(i); }, k * 70));
-    await sleep(bush.length * 70 + 650);
+    const out = box.filter(i => S.tile[i] === T_CHEST);                /* quelli già fuori dal cespuglio */
+    out.forEach((i, k) => setTimeout(() => openChest(i), 100 + k * 150));
+    await sleep(Math.max(bush.length * 70, out.length * 150) + 650);
   }
   async function boardComplete() {
     if (S.done || busy) return;
@@ -1390,6 +1410,7 @@
       }
       /* tessere coperte accanto alla fusione: diventano trasparenti */
       sim.reveal.forEach(k => { if (S.tile[k] === T_COVER) { S.tile[k] = T_GLASS; renderCell(k, 'pop'); } });   /* coperte accanto alle liberate */
+      settleFx(false);                                                /* forzieri raggiunti: escono dal cespuglio */
     }
     if (combo) daily('merge', combo);                                /* compiti del giorno */
     /* 3) caselle liberate: la ricarica si accorcia, con le scintille verso la carica */
@@ -1417,7 +1438,7 @@
     const t = S.tile[i], p = S.grid[i];
     if (t === T_BIN) return toast(`Compostiera: se resti senza posto, trascina qui un oggetto che non ti serve. Sparisce e ti rende metà delle cariche che è costato (al massimo ${COMPOST_MAX}; gli oggetti base niente)`, 3200);
     if (t === T_COVER) return toast('Cespuglio fitto: libera la casella accanto e diventa rado');
-    if (t === T_GLASS && S.chest && S.chest[i]) return openChest(i);
+    if (t === T_CHEST || (t === T_GLASS && S.chest && S.chest[i])) return openChest(i);
     if (t === T_GLASS) return toast(`${nameOf(p)} nel cespuglio: lasciaci sopra un altro ${nameOf(p)} per liberarlo`);
     if (p === EMPTY) return;
     toast(`${nameOf(p)} · ${CH[chainOf(p)].name} · ${gradeOf(p)}º di 12`);
@@ -1425,13 +1446,23 @@
 
   /* Forziere aperto (nel cespuglio rado, o a fine tabellone con at = false): il cespuglio si apre come per un pezzo liberato e il premio
      vola ai contatori */
+  /* dopo un pezzo liberato: il cespuglio accanto diventa rado e i forzieri raggiunti escono dal cespuglio (con le foglie che volano,
+     contano come caselle liberate) */
+  function settleFx(all = true) {
+    const r = settle(S, all);
+    r.glass.forEach(k => renderCell(k, 'pop'));
+    r.out.forEach((k, q) => { tick(); const old = rateOf(S); S.unlocked++; daily('bush'); crustBreak(k, T_GLASS); renderCell(k, 'pop'); sleep(200 + q * 160).then(() => unlockFx(k, old, rateOf(S))); });
+    if (r.out.length) toast(r.out.length > 1 ? 'Forzieri! Toccali per aprirli' : 'Un forziere! Toccalo per aprirlo', 2200);
+    return r;
+  }
   function openChest(i, at = true) {
     if (!S.chest || !S.chest[i]) return false;
     delete S.chest[i];
     const pr = chestPrize(S.level), c = at ? center(cells[i]) : null;
-    if (S.tile[i] === T_GLASS || S.tile[i] === T_COVER) {
+    if (S.tile[i] === T_CHEST) { S.tile[i] = T_NONE; if (at) renderCell(i, 'pop'); }        /* già fuori dal cespuglio (contato quando è uscito) */
+    else if (S.tile[i] === T_GLASS || S.tile[i] === T_COVER) {
       tick(); const old = rateOf(S), t = S.tile[i]; S.tile[i] = T_NONE; S.unlocked++; daily('bush');
-      if (at) { crustBreak(i, t); renderCell(i, 'pop'); frontier(S.tile).forEach(k => renderCell(k, 'pop')); unlockFx(i, old, rateOf(S)); }
+      if (at) { crustBreak(i, t); renderCell(i, 'pop'); settleFx(); unlockFx(i, old, rateOf(S)); }
     }
     if (c) {
       const im = new Image(); im.className = 'chestPop'; im.src = UI('forziere_aperto'); im.alt = ''; im.style.left = c.x + 'px'; im.style.top = c.y + 'px'; im.style.width = im.style.height = c.w * 1.3 + 'px';
@@ -1492,12 +1523,12 @@
     const p = S.grid[i];
     if (id === 'shovel') {                                           /* Pala: libera un pezzo nel cespuglio rado; il fitto no */
       if (S.tile[i] === T_COVER) { toast('Il cespuglio fitto non si rompe: con la Pala liberi solo i pezzi nel cespuglio rado'); return false; }
-      if (S.tile[i] !== T_GLASS) { toast('Tocca un pezzo nel cespuglio rado'); return false; }
+      if (S.tile[i] !== T_GLASS && S.tile[i] !== T_CHEST) { toast('Tocca un pezzo nel cespuglio rado'); return false; }
       if (S.chest && S.chest[i]) openChest(i);                        /* forziere: si apre e la Pala si consuma (30/11, l'utente: "se usi la pala, si deve consumare!") */
       else {
         tick(); const old = rateOf(S); S.tile[i] = T_NONE; S.unlocked++; daily('bush');
         crustBreak(i, T_GLASS); renderCell(i, 'pop');
-        frontier(S.tile).forEach(k => renderCell(k, 'pop'));
+        settleFx();
         unlockFx(i, old, rateOf(S));
       }
     } else if (id === 'magnet') {                                    /* Calamita: gli uguali volano al pezzo toccato e si fondono a 2 a 2 */
@@ -1725,7 +1756,7 @@
       if (a === 'e100') S.energy = MAX_E;
       if (a === 'c500') S.coins += 500;
       if (a === 't5') { shift += 5 * 60000; }
-      if (a === 'unveil') for (let i = 0; i < SIZE; i++) if (S.tile[i] === T_COVER) S.tile[i] = T_GLASS;
+      if (a === 'unveil') { for (let i = 0; i < SIZE; i++) if (S.tile[i] === T_COVER) S.tile[i] = T_GLASS; settle(S); }
       if (a === 'clear') for (let i = 0; i < SIZE; i++) { S.grid[i] = EMPTY; S.tile[i] = i === BIN ? T_BIN : T_NONE; }
       if (a === 'erase') { brush = 'erase'; $('devSel').textContent = 'Gomma: tocca una casella'; }
       if (a === 'reset') { wipe(); return; }
@@ -1932,8 +1963,8 @@
   const DAILY = [
     { id: 'merge', t: n => `Fai ${n} fusioni`, ns: [20, 30, 40], r: [['coins', 60], ['coins', 80], ['coins', 100]] },
     { id: 'spawn', t: n => `Tocca ${n} volte il pulsante col fulmine`, ns: [30, 50, 80], r: [['coins', 50], ['coins', 70], ['coins', 90]] },
-    { id: 'bush', t: n => `Libera ${n} caselle del cespuglio`, ns: [4, 7, 10], r: [['energy', 15], ['energy', 20], ['energy', 30]], ok: () => !S.done },
-    { id: 'garden', t: n => n === 1 ? 'Fai 1 missione del giardino' : `Fai ${n} missioni del giardino`, ns: [1, 2], r: [['coins', 100], ['coins', 150]], ok: () => !!gArea() },
+    { id: 'bush', t: n => `Libera ${n} caselle`, ns: [4, 7, 10], r: [['energy', 15], ['energy', 20], ['energy', 30]], ok: () => !S.done },
+    { id: 'garden', t: n => n === 1 ? 'Fai 1 missione' : `Fai ${n} missioni`, ns: [1, 2], r: [['coins', 100], ['coins', 150]], ok: () => !!gArea() },
     { id: 'mg', t: () => 'Gioca 1 volta a «Taglia la frutta»', ns: [1], r: [['energy', 20]] },
     { id: 'fruit', t: n => `Taglia ${n} frutti`, ns: [20, 40], r: [['coins', 50], ['coins', 80]] },
     { id: 'power', t: () => 'Usa un potere', ns: [1], r: [['coins', 60]], ok: () => POWERS.some(w => powerOpen(w, S)) }
@@ -1966,11 +1997,11 @@
     const D = dailyState(), all = D.tasks.every(t => t.got);
     let h = `<h2>Compiti di oggi</h2><p class="qsub">Nuovi compiti tra <b id="qLeft">${hms(questLeft())}</b></p>`;
     h += D.tasks.map((t, i) => { const [k, n] = dailyPrize(t), ok = t.have >= t.n;
-      return `<div class="sh q${t.got ? ' got' : ''}" data-qid="${t.id}"><span class="ic"><img src="${UI(k === 'coins' ? 'moneta' : 'fulmine')}" alt=""></span><span class="tx">${dailyText(t)}` +
-        `<small><span class="qbar"><i style="width:${Math.round(t.have / t.n * 100)}%"></i></span>${t.have}/${t.n} · premio +${n} ${k === 'coins' ? 'monete' : 'cariche'}</small></span>` +
+      return `<div class="sh q${t.got ? ' got' : ''}" data-qid="${t.id}"><span class="qpr"><b>${n}</b><img src="${UI(GAIN_ICON[k])}" alt="${k === 'coins' ? 'monete' : 'cariche'}"></span><span class="tx">${dailyText(t)}` +
+        `<small><span class="qbar"><i style="width:${Math.round(t.have / t.n * 100)}%"></i></span>${t.have}/${t.n}</small></span>` +
         `<button class="btn${ok && !t.got ? ' go' : ''}" data-q="${i}"${ok && !t.got ? '' : ' disabled'}>${t.got ? '✓' : ok ? 'Prendi' : 'Da fare'}</button></div>`; }).join('');
     h += `<div class="sh q bonus${D.bonus ? ' got' : ''}"><span class="ic"><img src="${UI(D.bonus ? 'forziere_aperto' : 'forziere')}" alt=""></span><span class="tx">Il forziere del giorno` +
-      `<small>Fai tutti e 3 i compiti: ${DAILY_BONUS.coins} monete e ${DAILY_BONUS.energy} cariche</small></span>` +
+      `<small class="qbx"><b>${DAILY_BONUS.coins}</b><img src="${UI('moneta')}" alt="monete"> <b>${DAILY_BONUS.energy}</b><img src="${UI('fulmine')}" alt="cariche"></small></span>` +
       `<button class="btn${all && !D.bonus ? ' go' : ''}" data-qb${all && !D.bonus ? '' : ' disabled'}>${D.bonus ? '✓' : 'Apri'}</button></div>`;
     $('quest').innerHTML = h; dailyBadge();
   }
@@ -1993,13 +2024,27 @@
     { tab: 'game', txt: 'Tocca il pulsante col fulmine: sul tabellone arriva un seme. Fallo 2 volte.', at: () => $('gen'), done: () => freeOf(SEED).length >= 2 || !!S.found[keyOf(SEED + 1)] },
     { tab: 'game', txt: "Trascina un seme sopra l'altro: insieme diventano un Germoglio!",
       drag: () => { const f = freeOf(SEED); return f.length >= 2 ? [f[1], f[0]] : null; }, hole: () => $('boardWrap'), done: () => !!S.found[keyOf(SEED + 1)] || (S.unlocked || 0) > 0 },
-    { tab: 'game', txt: 'Il cespuglio nasconde altri oggetti. Porta sopra un oggetto uguale e lo liberi.',
-      at: () => { let best = -1; for (const i of ORDER) if (S.tile[i] === T_GLASS && S.grid[i] !== EMPTY && (best < 0 || S.grid[i] < S.grid[best])) best = i; return best < 0 ? null : cells[best]; },
+    { tab: 'game', txt: 'Il cespuglio nasconde altri oggetti: trascina il tuo oggetto sopra quello uguale nel cespuglio e lo liberi!',
+      drag: () => tutPair(), at: () => { let best = -1; for (const i of ORDER) if (S.tile[i] === T_GLASS && S.grid[i] !== EMPTY && (best < 0 || S.grid[i] < S.grid[best])) best = i; return best < 0 ? null : cells[best]; },
       hole: () => $('boardWrap'), done: () => (S.unlocked || 0) > 0 },
     { tab: 'game', txt: 'Qui sopra ci sono le missioni del giardino. Quando hai tutti gli oggetti riquadrati in verde, tocca «Fai!».', at: () => $('goal').querySelector('.tks'), next: 'Avanti' },
     { tab: 'game', txt: "Crea l'oggetto nel riquadro rosso in alto e passi al tabellone dopo. Buon divertimento!", at: () => $('goal').querySelector('.tgt') || $('goal'), next: 'Inizia!' }
   ];
   let tutKey = '';
+  /* la manina per il cespuglio (30/11, l'utente: "devi far vedere la manina dall'oggetto appena creato (germoglio) all'altro germoglio
+     da sbloccare"): da un pezzo libero a quello uguale nel cespuglio rado; prima il gradino più alto (il Germoglio appena fatto), poi il
+     più vicino. Se non c'è, la manina tocca il pezzo più basso nel cespuglio rado. */
+  function tutPair() {
+    let best = null;
+    for (let j = 0; j < SIZE; j++) if (S.tile[j] === T_GLASS && S.grid[j] !== EMPTY) {
+      const p = S.grid[j];
+      for (let i = 0; i < SIZE; i++) if (S.tile[i] === T_NONE && S.grid[i] === p) {
+        const d = Math.hypot(Math.floor(i / N) - Math.floor(j / N), i % N - j % N);
+        if (!best || p > best.p || (p === best.p && d < best.d)) best = { i, j, p, d };
+      }
+    }
+    return best ? [best.i, best.j] : null;
+  }
   function tutEnd() { S.tut = -1; save(); tutKey = ''; $('tut').classList.remove('on'); $('tutHand').classList.remove('on'); $('tutShade').classList.remove('on'); }
   /* lo scuro della guida, con un buco sopra quello da toccare (il tabellone, il pulsante del fulmine, il bottone Gioca, le missioni) */
   function tutShade(el) {
@@ -2056,9 +2101,9 @@
       freeze: f => { if (mg) mg.frozen = f; }, clear: () => { if (mg) { mg.obj = []; mg.bits = []; } }, put: (x, y, kind) => { if (mg) mg.obj.push({ x, y, y0: y, vx: 0, vy: 0, t: 0, amp: 0, w: 0, r: 40, rot: 0, vr: 0, wasp: kind === true || kind === 'wasp', shears: kind === 'shears', f: 0 }); }, diff: el => mgDiff(el),
       wasp: () => { if (mg) { const o = mg.obj.find(o => o.wasp); return o ? { x: o.x, y: o.y, vx: o.vx, y0: o.y0 } : null; } return null; }, spawnWasp: () => { if (mg) { const k = Math.random; Math.random = () => .01; mgSpawn(5); Math.random = k; } },
       state: () => mg && { n: mg.n, cut: mg.cut, hits: mg.hits, obj: mg.obj.length, over: mg.over }, prize: () => mgPrize, K: { MG_TIME, MG_WAIT, MG_GEMS, MG_FRUIT, MG_WASP, MG_SHEARS } },
-    tut: { step: () => S.tut, n: TUT.length, tick: () => tutTick() }, snd: { log: () => sndLog.slice(), clear: () => { sndLog.length = 0; }, choice: SND },
+    tut: { step: () => S.tut, n: TUT.length, tick: () => tutTick(), drag: () => { const st = TUT[S.tut]; return st && st.drag ? st.drag() : null; } }, snd: { log: () => sndLog.slice(), clear: () => { sndLog.length = 0; }, choice: SND },
     daily: { state: () => dailyState(), bump: (id, k) => daily(id, k), force: ids => { const D = dailyState(); D.tasks = ids.map(id => ({ id, n: DAILY.find(d => d.id === id).ns[0], j: 0, have: 0, got: false })); D.bonus = false; dailyBadge(); }, render: () => renderQuest() },
-    spawnTop, K: { SPAWN_MS, N, ROWS, SIZE, EMPTY, T_NONE, T_GLASS, T_COVER, T_BIN, BIN, COVER, MAX_E, START_E, BASE_RATE, MIN_RATE, KEY, COMPOST_MAX, NLEV, SEED, NSPOT }
+    spawnTop, K: { SPAWN_MS, N, ROWS, SIZE, EMPTY, T_NONE, T_GLASS, T_COVER, T_BIN, T_CHEST, BIN, COVER, MAX_E, START_E, BASE_RATE, MIN_RATE, KEY, COMPOST_MAX, NLEV, SEED, NSPOT }
   };
 })();
 </script>
