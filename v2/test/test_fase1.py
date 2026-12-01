@@ -482,13 +482,16 @@ with sync_playwright() as pw:
     pg.evaluate("__v2.set(S => { S.grid[20] = -1; S.grid[21] = -1; })")
     pg.screenshot(path=os.path.join(SHOTS, 'fase4_missione_pronta.png'))
     c0, sc0 = S(pg)['coins'], S(pg)['score']
+    pg.evaluate("__v2.snd.clear()")
     tk0.click(force=True); pg.wait_for_timeout(150); flying = pg.locator('[data-fx="volo"]').count()
     pg.wait_for_timeout(400); gon = pg.evaluate("document.getElementById('garden').classList.contains('on')"); lay = pg.evaluate(LAYERS)
     pg.wait_for_timeout(700); clouds = pg.locator('[data-fx="nuvola"]').count()
     wait_idle(pg); s = S(pg); t_ = pg.locator('#toast').inner_text()
     check(flying >= 2 and gon and lay == [['stelle_prima.webp', '', ''], ['stelle_dopo.webp', 'm01.png', '1']] and s['grid'][25] == s['grid'][26] == s['grid'][28] == EMPTY and s['grid'][27] == code('A1'),
           f'"Fai!": le 3 Piantine volano via dal tabellone, si apre il giardino e nel disegno si scopre il "dopo" con la maschera della missione ({lay})')
-    check(clouds >= 4 and 'Piantine piantate!' in t_ and s['garden'].get('1-0') and not s['garden'].get('1-1'), f'mentre cambia, le nuvolette coprono il passaggio; poi "Piantine piantate!" ({clouds} nuvole)')
+    lgm = pg.evaluate("__v2.snd.log()")
+    check(clouds >= 4 and 'Piantine piantate!' in t_ and s['garden'].get('1-0') and not s['garden'].get('1-1') and 'missione' in lgm and 'nuvola' in lgm and 'tasto' not in lgm,
+          f'mentre cambia, le nuvolette coprono il passaggio, col loro suono; poi "Piantine piantate!" ({clouds} nuvole, {lgm})')
     check(s['score'] == sc0 + 300 and s['coins'] == c0 + 30 and '1 di 24' in pg.locator('.ghead').inner_text(), f"premio: 100 punti e 10 monete per gradino (Piantina: +300, +30) ({s['score'] - sc0}, {s['coins'] - c0})")
     lay = pg.evaluate(LAYERS); needs = pg.evaluate("[...document.querySelectorAll('#garden .need')].map(b => [b.dataset.task, b.querySelector('img').alt, (b.querySelector('b') || {}).textContent || ''])")
     check(lay == [['stelle_prima.webp', '', ''], ['stelle_dopo.webp', 'm01.png', '']] and needs == [['1', 'Fiore', '×2'], ['2', 'Pianta fiorita', '']] and pg.locator('#garden .hit').count() == HITS[1] + HITS[2],
@@ -781,8 +784,25 @@ with sync_playwright() as pw:
       return { inList, thrown, vars: SUONI.music.variants, on, steps: i && i.steps, level: i && i.level, bpm: i && i.bpm, off: !SUONI.music.playing() }; })()""")
     check(prop['inList'] and prop['thrown'] == 0 and prop['vars'] == ['A', 'B', 'C'] and prop['on'] and prop['steps'] >= 1 and prop['level'] == 4 and prop['bpm'] > 190 and prop['off'],
           f'suoni proposti: scrigno, tasto, acquisto, nuvolone in 3 versioni; musica del minigioco A/B/C che parte, a fine giro è al massimo (grado 4, oltre 190 battiti) e si ferma ({prop})')
-    check('spawn' in log_ and 'merge' in log_ and pg.evaluate("typeof SUONI.play") == 'function' and ch_ == {'spawn': 'A', 'merge': 'A', 'nuovo': 'C', 'cespuglio': 'C', 'missione': 'C', 'tabellone': 'A', 'monete': 'B', 'potere': 'C', 'errore': 'B', 'compost': 'C', 'taglio': 'C', 'combo': 'C', 'vespa': 'B', 'cesoie': 'B', 'fine': 'C', 'stelle': 'C'},
-          f'suoni: le scelte dell\'utente; il pulsante e la fusione suonano ({log_})')
+    check('spawn' in log_ and 'merge' in log_ and pg.evaluate("typeof SUONI.play") == 'function' and ch_ == {'spawn': 'A', 'merge': 'A', 'nuovo': 'C', 'cespuglio': 'C', 'missione': 'C', 'tabellone': 'A', 'monete': 'B', 'potere': 'C', 'errore': 'B', 'compost': 'C', 'taglio': 'C', 'combo': 'C', 'vespa': 'B', 'cesoie': 'B', 'fine': 'C', 'stelle': 'C', 'forziere': 'A', 'tasto': 'C', 'acquisto': 'A', 'nuvola': 'A'} and pg.evaluate("__v2.snd.music") == 'B' and 'tasto' not in log_,
+          f'suoni: le scelte dell\'utente (anche scrigno A, tasto C, acquisto A, nuvolone A, musica B); il pulsante col fulmine e la fusione suonano, senza «toc» ({log_})')
+    # suoni scelti l'1/12 nel gioco: «toc» a ogni pulsante (non se il pulsante ha già il suo suono), acquisto, scrigno, musica del minigioco
+    def heard(act, ms=160):
+        pg.evaluate("__v2.snd.clear()"); act(); pg.wait_for_timeout(ms); return pg.evaluate("__v2.snd.log()")
+    h_tab = heard(lambda: pg.locator('.tabs [data-tab="shop"]').click())
+    h_buy = heard(lambda: pg.locator('[data-buy-power="shears"]').click()); pg.evaluate("__v2.set(S => { S.powers.shears--; })")
+    pg.evaluate("__v2.tab('game')"); tch = list(TB); tch[7] = 4
+    setup(pg, board(A1=[25]), tch, extra='S.chest = {7: 1}; S.energy = 100;')
+    h_chest = heard(lambda: pg.mouse.click(*cell_xy(pg, 7)), 250); pg.wait_for_timeout(900)
+    check(h_tab == ['tasto'] and 'acquisto' in h_buy and 'tasto' not in h_buy and 'forziere' in h_chest and 'tasto' not in h_chest,
+          f'suoni scelti: «toc» sulle schede, «ca-cin» comprando (senza toc), lo scrigno che si apre ({h_tab}, {h_buy}, {h_chest})')
+    def mg_round():
+        pg.evaluate("__v2.mg.open(); __v2.mg.start(true)"); pg.wait_for_timeout(300); a = pg.evaluate("SUONI.music.info()")
+        pg.evaluate("__v2.mg.end()"); pg.locator('[data-mg="take"]').wait_for(state='visible', timeout=6000); b = pg.evaluate("SUONI.music.playing()")
+        pg.locator('[data-mg="take"]').click(); pg.wait_for_timeout(200); return a, b
+    pg.evaluate("__v2.set(S => { S.mute = true; })"); m_mute = mg_round(); pg.evaluate("__v2.set(S => { S.mute = false; })"); m_on = mg_round()
+    check(m_mute == (None, False) and m_on[0] and m_on[0]['v'] == 'B' and m_on[0]['level'] == 0 and m_on[1] is False,
+          f'musica del minigioco: parte col giro (versione B, calma all\'inizio), si ferma a fine giro; con «Suoni: no» non parte ({m_mute}, {m_on})')
     pg.locator('#gear').click(); pg.wait_for_timeout(100); pg.locator('.setTabs [data-set="snd"]').click(); pg.wait_for_timeout(80)
     pg.locator('#sndBtn').click(); pg.wait_for_timeout(80); b_ = pg.locator('#sndBtn').inner_text(); m_ = S(pg).get('mute')
     pg.locator('#sndBtn').click(); pg.wait_for_timeout(80)
@@ -810,7 +830,10 @@ with sync_playwright() as pw:
     fly_q = []
     for k in range(3): pg.locator(f'#quest [data-q="{k}"]').click(); pg.wait_for_timeout(120); fly_q.append(pg.locator('[data-fx^="guadagno-"]').count())
     pg.wait_for_timeout(300); s1 = S(pg); bonus_btn = pg.locator('#quest [data-qb]').is_enabled()
+    pg.evaluate("__v2.snd.clear()")
     pg.locator('#quest [data-qb]').click(); pg.wait_for_timeout(400); s2 = S(pg)
+    lq = pg.evaluate("__v2.snd.log()")
+    check('forziere' in lq and 'tasto' not in lq, f'il forziere del giorno suona come lo scrigno, senza «toc» ({lq})')
     dot2 = pg.evaluate("document.querySelector('.tabs [data-tab=\"quest\"]').classList.contains('badge')")
     tb_ = pg.evaluate("(() => { const q = document.querySelector('.tabs [data-tab=\"quest\"]').getBoundingClientRect(), g = document.querySelector('.tabs [data-tab=\"garden\"]').getBoundingClientRect(); return [Math.round(q.height), Math.round(g.height)]; })()")
     check(tb_[0] == tb_[1] and tb_[0] > 40, f'il tasto Missioni col pallino rosso è alto come gli altri (evidenziato tutto, non solo una striscia) ({tb_})')

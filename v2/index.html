@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261201-1328">
+<meta name="app-version" content="20261201-1342">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -498,10 +498,10 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="suoni.js?v=20261201-1328"></script>
-<script src="art/mondo1.js?v=20261201-1328"></script>
-<script src="art/mondo2.js?v=20261201-1328"></script>
-<script src="art/mondo3.js?v=20261201-1328"></script>
+<script src="suoni.js?v=20261201-1342"></script>
+<script src="art/mondo1.js?v=20261201-1342"></script>
+<script src="art/mondo2.js?v=20261201-1342"></script>
+<script src="art/mondo3.js?v=20261201-1342"></script>
 <script>
 (function () {
   'use strict';
@@ -1251,6 +1251,7 @@
   /* Nuvoletta sopra l'oggetto mentre cambia (29/11 sera): copre il passaggio dal vecchio al nuovo, che dura poco, così non si vedono
      i due sovrapposti. Nuvole bianche sparse nel riquadro della maschera (lungo il centro, se è stretto e lungo come la stradina). */
   function puff(scEl, sc, c) {
+    snd('nuvola');
     const r = scEl.getBoundingClientRect(), kx = r.width / (sc ? sc.w : 100), ky = r.height / (sc ? sc.h : 100);
     const b = sc && sc.boxes ? sc.boxes[c] : sc ? (([x, y, rx, ry]) => [x - rx * .7, y - ry * .7, x + rx * .7, y + ry * .7])(sc.spots[c]) : (([x, y, w]) => [x - w * .6, y - w * .6 / PH_AR, x + w * .6, y + w * .6 / PH_AR])(PH[c]);
     const L = r.left + b[0] * kx, T = r.top + b[1] * ky, Wd = (b[2] - b[0]) * kx, Ht = (b[3] - b[1]) * ky;
@@ -1309,14 +1310,27 @@
   /* Suoni (30/11, scelte dell'utente nella pagina suoni.html): generati dal codice in suoni.js. snd() li suona, se non sono spenti
      (Info → "Suoni"); lo stesso suono non si ripete più di una volta ogni 60 ms (il cespuglio ogni 120 ms). */
   const SND = { spawn: 'A', merge: 'A', nuovo: 'C', cespuglio: 'C', missione: 'C', tabellone: 'A', monete: 'B', potere: 'C', errore: 'B',
-    compost: 'C', taglio: 'C', combo: 'C', vespa: 'B', cesoie: 'B', fine: 'C', stelle: 'C' };
-  const sndAt = {}, sndLog = [];
+    compost: 'C', taglio: 'C', combo: 'C', vespa: 'B', cesoie: 'B', fine: 'C', stelle: 'C',
+    forziere: 'A', tasto: 'C', acquisto: 'A', nuvola: 'A' };           /* 1/12: "scrigno A · tasto C · acquisto A · nuvolone A · musica B" */
+  const MUSIC = 'B';                                                  /* la musica dei minigiochi (inseguimento) */
+  const sndAt = {}, sndLog = []; let sndN = 0;
   function snd(ev, p) {
+    sndN++;
     const t = performance.now(); if (sndAt[ev] && t - sndAt[ev] < (ev === 'cespuglio' ? 120 : 60)) return; sndAt[ev] = t;
     if (sndLog.length < 400) sndLog.push(ev);
     if (S && S.mute) return; if (window.SUONI) SUONI.play(ev, SND[ev], p);
   }
   addEventListener('pointerdown', () => { if (window.SUONI && !(S && S.mute)) SUONI.unlock(); }, { passive: true, capture: true });   /* iPhone: l'audio parte solo dopo un tocco */
+  /* Tasto (1/12, l'utente: "ad ogni click su un pulsante, tipo chiudi, apri, gioca"): un "toc" a ogni pulsante e chiudendo una festa.
+     Se quel tocco fa già un altro suono (acquisto, forziere del giorno, missione, sbaglio…) il toc non si aggiunge; il pulsante col
+     fulmine ha il suo suono (esce un oggetto). */
+  document.addEventListener('click', ev => {
+    const b = ev.target.closest ? ev.target.closest('button, #party') : null; if (!b || b.id === 'gen') return;
+    const n = sndN; setTimeout(() => { if (sndN === n) snd('tasto'); }, 0);
+  }, true);
+  /* Musica dei minigiochi (1/12): dura quanto il giro, da calma ad agitata; si ferma a fine giro, chiudendo, o se il gioco va in secondo piano */
+  function mgMusic(on, dur) { if (!window.SUONI || !SUONI.music) return; if (on) { if (!(S && S.mute)) SUONI.music.start(MUSIC, { dur }); } else SUONI.music.stop(); }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) mgMusic(false); });
   function shake(el) { snd('errore'); el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
   function sparks(x, y, n, spread) {
     for (let k = 0; k < n; k++) {
@@ -1681,6 +1695,7 @@
       if (at) { crustBreak(i, t); renderCell(i, 'pop'); settleFx(); unlockFx(i, old, rateOf(S)); }
     }
     if (c) {
+      snd('forziere');
       const im = new Image(); im.className = 'chestPop'; im.src = UI('forziere_aperto'); im.alt = ''; im.style.left = c.x + 'px'; im.style.top = c.y + 'px'; im.style.width = im.style.height = c.w * 1.3 + 'px';
       document.body.appendChild(im);
       im.animate([{ transform: 'translate(-50%,-50%) scale(.5)', opacity: 0 }, { transform: 'translate(-50%,-60%) scale(1.25)', opacity: 1, offset: .25 },
@@ -1838,14 +1853,14 @@
     if (it.buy && it.buy() === false) return false;
     if (!SHOP_FREE) { if (it.coins) S.coins -= it.coins; if (it.gems) S.gems -= it.gems; S.shopDay.n[id] = (S.shopDay.n[id] || 0) + 1; }
     if (it.gain) addGain(it.gain[0], it.gain[1], from); else sparks(from.x, from.y, 12, 50);
-    renderAll(); renderShop();
+    renderAll(); renderShop(); snd('acquisto');
     save(); toast(`${it.name}: fatto!`); return true;
   }
   function buyPower(id, el) {
     const w = POWERS.find(x => x.id === id); if (!w) return false;
     if (!SHOP_FREE && S.coins < w.coins) { toast(`Servono ${w.coins} 🪙`); return false; }
     if (!SHOP_FREE) S.coins -= w.coins;
-    S.powers[id] = (S.powers[id] || 0) + 1; save(); renderAll(); renderShop();
+    S.powers[id] = (S.powers[id] || 0) + 1; save(); renderAll(); renderShop(); snd('acquisto');
     if (el) { const c = center(el); sparks(c.x, c.y, 12, 50); }
     toast(`${w.name}: ne hai ${S.powers[id]}`); return true;
   }
@@ -2286,7 +2301,7 @@
       `<button class="btn" data-mg="close">Chiudi</button>`);
     return true;
   }
-  function mgClose() { mg = null; mgCard(''); $('mg').classList.remove('on'); }
+  function mgClose() { mg = null; mgMusic(false); mgCard(''); $('mg').classList.remove('on'); }
   function mgStart(paid) {
     if (mg) return false;
     if (paid) { if (!SHOP_FREE) { if ((S.gems || 0) < MG_GEMS) { toast(`Servono ${MG_GEMS} 💎`); return false; } S.gems -= MG_GEMS; } }
@@ -2294,6 +2309,7 @@
     S.mg.runs = (S.mg.runs || 0) + 1; daily('mg'); save(); mgBtnRender(); mgCard('');
     const t = performance.now();
     mg = { t0: t, last: t, obj: [], bits: [], trail: [], n: 0, cut: 0, hits: 0, stroke: 0, spawnAt: .3, over: false, endAt: 0, down: false, frozen: false, cx: mgW / 2, tx: mgW / 2 };
+    mgMusic(true, mgDur);
     requestAnimationFrame(mgLoop); return true;
   }
   const mgG = () => mgH * .62;                                         /* gravità bassa all'inizio: i frutti salgono e scendono lenti (~2,7 s) */
@@ -2473,7 +2489,7 @@
     requestAnimationFrame(mgLoop);
   }
   function mgFinish() {
-    if (!mg) return; mgComboEnd(); snd('fine'); const n = mg.n, cut = mg.cut; mg = null; mgPrize = n;
+    if (!mg) return; mgComboEnd(); mgMusic(false); snd('fine'); const n = mg.n, cut = mg.cut; mg = null; mgPrize = n;
     S.mg.best = Math.max(S.mg.best || 0, n); save();
     mgCard(`<div class="big">${n ? mgPic('basket', 'bigImg', MGT.prize) : '🍃'}</div><h3>${cut ? MGT.did(cut) : MGT.none}</h3><div class="gift">+${n} ⚡</div><p class="sub">Record: ${S.mg.best} ⚡</p>` +
       `<button class="btn go" data-mg="take">${n ? MGT.take : 'Chiudi'}</button>`);
@@ -2544,7 +2560,7 @@
     if (b) { const t = D.tasks[+b.dataset.q]; if (!t || t.got || t.have < t.n) return;
       t.got = true; const [k, n] = dailyPrize(t), c = center(b); addGain(k, n, c); sparks(c.x, c.y, 12, 40); save(); renderQuest(); renderTop(); }
     if (bb) { if (D.bonus || !D.tasks.every(t => t.got)) return;
-      D.bonus = true; const c = center(bb); addGain('coins', DAILY_BONUS.coins, c); addGain('energy', DAILY_BONUS.energy, c); sparks(c.x, c.y, 24, 70);
+      D.bonus = true; snd('forziere'); const c = center(bb); addGain('coins', DAILY_BONUS.coins, c); addGain('energy', DAILY_BONUS.energy, c); sparks(c.x, c.y, 24, 70);
       toast(`Forziere del giorno: +${DAILY_BONUS.coins} monete e +${DAILY_BONUS.energy} cariche`, 2600); save(); renderQuest(); renderTop(); }
   });
   dailyBadge();
@@ -2639,7 +2655,7 @@
       kind: MGK, title: MGT.title, cart: x => { if (mg && x !== undefined) { mg.tx = x; mg.cx = x; } return mg && { cx: mg.cx, y: mgCartY(), w: mgCartW() }; }, objs: () => mg ? mg.obj.map(o => ({ x: o.x, y: o.y, vy: o.vy, rise: !!o.rise, fall: !!o.fall, wasp: !!o.wasp, shears: !!o.shears })) : [],
       wasp: () => { if (mg) { const o = mg.obj.find(o => o.wasp); return o ? { x: o.x, y: o.y, vx: o.vx, y0: o.y0 } : null; } return null; }, spawnWasp: () => { if (mg) { const k = Math.random; Math.random = () => .01; mgSpawn(5); Math.random = k; } },
       state: () => mg && { n: mg.n, cut: mg.cut, hits: mg.hits, obj: mg.obj.length, over: mg.over }, prize: () => mgPrize, K: { MG_TIME, MG_WAIT, MG_GEMS, MG_FRUIT, MG_WASP, MG_SHEARS } },
-    tut: { step: () => S.tut, n: TUT.length, tick: () => tutTick(), drag: () => { const st = TUT[S.tut]; return st && st.drag ? st.drag() : null; } }, snd: { log: () => sndLog.slice(), clear: () => { sndLog.length = 0; }, choice: SND },
+    tut: { step: () => S.tut, n: TUT.length, tick: () => tutTick(), drag: () => { const st = TUT[S.tut]; return st && st.drag ? st.drag() : null; } }, snd: { log: () => sndLog.slice(), clear: () => { sndLog.length = 0; }, choice: SND, music: MUSIC },
     daily: { state: () => dailyState(), bump: (id, k) => daily(id, k), force: ids => { const D = dailyState(); D.tasks = ids.map(id => ({ id, n: DAILY.find(d => d.id === id).ns[0], j: 0, have: 0, got: false })); D.bonus = false; dailyBadge(); }, render: () => renderQuest() },
     spawnTop, K: { SPAWN_MS, N, ROWS, SIZE, EMPTY, T_NONE, T_GLASS, T_COVER, T_BIN, T_CHEST, BIN, COVER, MAX_E, START_E, BASE_RATE, MIN_RATE, KEY, COMPOST_MAX, NLEV, SEED, NSPOT }
   };

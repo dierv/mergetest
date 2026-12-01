@@ -36,12 +36,12 @@
   <h1>Suoni da scegliere</h1>
   <p class="note">Tocca A, B o C per sentire: l'ultimo che tocchi diventa la tua scelta e si vede in fondo. Se il telefono è in silenzioso, gli iPhone non suonano.</p>
   <div class="vol">Volume <input type="range" id="vol" min="0" max="1" step="0.05" value="0.7"></div>
-  <h3>Suoni nuovi</h3>
+  <h3>Suoni nuovi (scelti l'1/12: sono nel gioco)</h3>
   <div id="nuovi"></div>
   <div class="ev" id="musica">
     <h2>Musica del minigioco (30 secondi)</h2>
     <small>Parte calma e diventa sempre più agitata. A: allegra · B: inseguimento · C: carillon con l'orologio.</small>
-    <div class="row"><button data-m="A">A</button><button data-m="B">B</button><button data-m="C">C</button></div>
+    <div class="row"><button data-m="A">A</button><button data-m="B" class="sel">B</button><button data-m="C">C</button></div>
     <div class="bar"><i id="mBar"></i></div>
     <div class="mrow"><span id="mTxt">ferma</span><button class="stop" id="mStop">Ferma</button></div>
     <label class="fin"><input type="checkbox" id="mFin"> Fammi sentire solo gli ultimi 10 secondi</label>
@@ -49,14 +49,14 @@
   <details><summary>Suoni già scelti il 30/11 (per riascoltarli)</summary><div id="list"></div></details>
   <div id="scelta">Le tue scelte: <b id="sc">nessuna</b></div>
 </main>
-<script src="suoni.js?v=20261201-1328"></script>
+<script src="suoni.js?v=20261201-1342"></script>
 <script>
-  const SCELTI = { spawn: 'A', merge: 'A', nuovo: 'C', cespuglio: 'C', missione: 'C', tabellone: 'A', monete: 'B', potere: 'C', errore: 'B', compost: 'C', taglio: 'C', combo: 'C', vespa: 'B', cesoie: 'B', fine: 'C', stelle: 'C' };
+  const SCELTI = { forziere: 'A', tasto: 'C', acquisto: 'A', nuvola: 'A', spawn: 'A', merge: 'A', nuovo: 'C', cespuglio: 'C', missione: 'C', tabellone: 'A', monete: 'B', potere: 'C', errore: 'B', compost: 'C', taglio: 'C', combo: 'C', vespa: 'B', cesoie: 'B', fine: 'C', stelle: 'C' };
   const CORTO = { forziere: 'scrigno', tasto: 'tasto', acquisto: 'acquisto', nuvola: 'nuvolone', musica: 'musica' };
   const pick = {}, nuovi = document.getElementById('nuovi'), list = document.getElementById('list');
   SUONI.list.forEach(([id, name, nw]) => {
     const d = document.createElement('div'); d.className = 'ev';
-    d.innerHTML = `<h2>${name}</h2><div class="row">` + SUONI.variants.map(v => `<button data-ev="${id}" data-v="${v}"${!nw && SCELTI[id] === v ? ' class="sel"' : ''}>${v}</button>`).join('') + `</div>`;
+    d.innerHTML = `<h2>${name}</h2><div class="row">` + SUONI.variants.map(v => `<button data-ev="${id}" data-v="${v}"${SCELTI[id] === v ? ' class="sel"' : ''}>${v}</button>`).join('') + `</div>`;
     (nw ? nuovi : list).appendChild(d);
   });
   const scelte = () => { document.getElementById('sc').textContent = Object.keys(CORTO).filter(i => pick[i]).map(i => `${CORTO[i]} ${pick[i]}`).join(' · ') || 'nessuna'; };
