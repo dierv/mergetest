@@ -1274,9 +1274,9 @@ with sync_playwright() as pw:
     p2.on('pageerror', lambda e: e2.append(str(e)))
     p2.goto(f'http://127.0.0.1:{port}/mergetest/?debug=1'); p2.wait_for_function("!!window.__v2", timeout=10000)
     at2 = p2.evaluate("location.pathname + location.search"); head2 = p2.evaluate("[document.title, !!document.querySelector('link[rel=manifest]'), !!document.querySelector('link[rel=\"apple-touch-icon\"]')]")
-    man2 = p2.evaluate("fetch('../manifest.webmanifest').then(r => r.json()).then(m => [m.start_url, m.scope, m.icons.length, /giardino/.test(m.description)])")
+    man2 = p2.evaluate("fetch('../manifest.webmanifest').then(r => r.json()).then(m => [m.start_url, m.scope, m.icons.length + m.icons.filter(i => i.purpose === 'maskable').length, /giardino/.test(m.description)])")   # 2 icone, nessuna "maskable" (il disegno arriva ai bordi: su Android verrebbe tagliato)
     root_src = open(os.path.join(REPO, 'index.html')).read()
-    check(at2 == '/mergetest/v2/?debug=1' and head2 == ['Dal seme alle stelle', True, True] and man2 == ['./', './', 3, True] and len(root_src) < 2000 and 'semeStelle' not in root_src,
+    check(at2 == '/mergetest/v2/?debug=1' and head2 == ['Dal seme alle stelle', True, True] and man2 == ['./', './', 2, True] and len(root_src) < 2000 and 'semeStelle' not in root_src,
           f"l'indirizzo principale porta subito al gioco nuovo, tenendo quello che c'è dopo il ?; il gioco di prima non è più sul sito ({at2}, {head2})")
     # telefono che aveva il gioco di prima: la sua cache c'è ancora; con il service worker nuovo sparisce, e il gioco nuovo si apre anche offline
     p2.evaluate("caches.open('seme-stelle-v4').then(c => c.put('./vecchio', new Response('v1')))")
@@ -1314,7 +1314,7 @@ with sync_playwright() as pw:
     store = {'names': {'anna': 'u-anna', 'zed': 'u-zed'}, 'saves': {},
              'players': {'u-anna': {'name': 'Anna', 'icon': '🐼', 'world': 1, 'score': 9000, 'rank': 1e10 + 9000, 'top': 6, 'updated': 1},
                          'u-zed': {'name': 'Zed', 'icon': '🦄', 'world': 2, 'score': 10, 'rank': 2e10 + 10, 'top': 9, 'updated': 1}}}
-    calls = []; deny = {'saves': False}
+    calls = []; deny = {'saves': False, 'names': False, 'get_saves': False}
     HDR = {'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,PUT,DELETE,PATCH,OPTIONS', 'access-control-allow-headers': '*', 'content-type': 'application/json'}
     def fake_db(route, request):
         """Realtime Database finto con le regole della v2 (names: chi lo prende per primo; players e saves: solo il proprio uid)"""
@@ -1331,7 +1331,7 @@ with sync_playwright() as pw:
         if len(path) < 2 or path[0] != 'v2' or path[1] not in store: return no()
         col, key = store[path[1]], (path[2] if len(path) > 2 else None)
         if m == 'GET':
-            if path[1] == 'saves' and (not key or key != uid): return no()
+            if path[1] == 'saves' and (not key or key != uid or deny['get_saves']): return no()
             if key:
                 v = col.get(key)
                 for sub in path[3:]: v = v.get(sub) if isinstance(v, dict) else None
@@ -1341,6 +1341,7 @@ with sync_playwright() as pw:
             return ok(dict(rows[-n:]))
         if not uid or not key: return no()
         if path[1] == 'names':
+            if deny['names']: return no()
             cur = col.get(key)
             if m == 'PUT' and body == uid and cur in (None, uid): col[key] = uid; return ok(uid)
             if m == 'DELETE' and cur == uid: col.pop(key); return ok(None)
@@ -1510,6 +1511,34 @@ with sync_playwright() as pw:
     check(store['names'].get('luca') == 'g-new' and 'u3' not in store['players'] and store['players'].get('g-new', {}).get('name') == 'Luca' and s3.get('name') == 'Luca'
           and store['saves'].get('g-new', {}).get('score') == 50, f"Google già usato altrove: si entra in quell'account, nome e progressi passano ({s3.get('name')})")
     c3.close()
+    # ---------- la riga della classifica non dipende dal salvataggio (1/12 sera, l'utente: "nella classifica non vedo giulia, mentre lei
+    # vede me": nel database c'era il suo nome ma non la sua riga) ----------
+    deny['get_saves'] = True                                           # il cloud non si riesce a leggere: niente salvataggio online…
+    c5, o5 = online_page(next_uid='u5'); o5.wait_for_function("!!window.__v2", timeout=10000); o5.wait_for_timeout(600)
+    o5.evaluate("__v2.set(S => { S.score = 70; S.tut = -1; })"); t5 = prof_save(o5, 'Rita', '🦉'); o5.wait_for_timeout(300)
+    st5 = o5.evaluate("__v2.online.state()")
+    check(not st5['cloudOk'] and 'u5' not in store['saves'] and store['names'].get('rita') == 'u5' and store['players'].get('u5', {}).get('name') == 'Rita' and store['players']['u5']['score'] == 70 and 'Ciao Rita' in t5,
+          f"…ma chi sceglie il nome entra lo stesso in classifica: la riga parte per conto suo (cloud letto: {st5['cloudOk']}, riga: {store['players'].get('u5')})")
+    o5.evaluate("__v2.set(S => { S.score = 90; })"); o5.evaluate("__v2.online.tick()"); o5.wait_for_timeout(400)
+    check(store['players']['u5']['score'] == 90 and 'u5' not in store['saves'], "e la riga si aggiorna anche dopo, col controllo di ogni mezzo minuto")
+    deny['get_saves'] = False
+    store['players'].pop('u5')                                         # sul server la riga non c'è (come è successo a Giulia), ma il telefono crede di averla mandata
+    o5.locator('.tabs [data-tab="rank"]').click(); o5.wait_for_timeout(900)
+    rk5 = o5.evaluate("[...document.querySelectorAll('#rank .rk')].map(r => r.querySelector('.nm').textContent)")
+    check(store['players'].get('u5', {}).get('name') == 'Rita' and 'Rita' in rk5, f"aprendo la classifica il gioco si accorge che la propria riga sul server manca e la rimanda ({rk5})")
+    c5.close()
+    c6, o6 = online_page(next_uid='u6'); settle_load(o6); o6.wait_for_timeout(300)
+    rk6 = o6.evaluate("(async () => { __v2.tab('rank'); await new Promise(r => setTimeout(r, 700)); return [...document.querySelectorAll('#rank .rk')].map(r => r.querySelector('.nm').textContent); })()")
+    check('Rita' in rk6, f"e un altro telefono adesso la vede ({rk6})")
+    c6.close()
+    # giocatore della v1 senza rete per i nomi all'avvio: il nome di prima si riprova da solo, senza riaprire il gioco
+    deny['names'] = True
+    c7, o7 = online_page(next_uid='u7', v1={'list': [{'id': 'p1', 'name': 'Nonna', 'icon': '🐢', 'updated': 5}], 'current': 'p1'}); settle_load(o7); o7.wait_for_timeout(500)
+    o7.evaluate("__v2.act.closeParty()"); s7a = o7.evaluate("__v2.S()")
+    deny['names'] = False; o7.evaluate("__v2.online.tick()"); o7.wait_for_timeout(600); s7b = o7.evaluate("__v2.S()")
+    check(not s7a.get('name') and s7a.get('nameAgain') == 'Nonna' and s7b.get('name') == 'Nonna' and store['names'].get('nonna') == 'u7' and store['players'].get('u7', {}).get('name') == 'Nonna',
+          f"nome della v1 non preso all'avvio (database che rifiuta): si riprova da solo e poi nome e riga ci sono ({s7a.get('name')!r} → {s7b.get('name')!r})")
+    c7.close()
     v1calls = [(m_, p_) for m_, p_ in calls if not p_.startswith('v2/')]
     check(all(m_ == 'GET' and p_.startswith('users/') and p_.endswith('/players') for m_, p_ in v1calls) and len(calls) > 10 and not oerr,
           f"online: si scrive solo sotto v2/; dei dati della v1 si leggono soltanto i giocatori del proprio account ({len(v1calls)} letture su {len(calls)} richieste), nessun errore {oerr[:2]}")

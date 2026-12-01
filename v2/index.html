@@ -10,7 +10,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="icon" href="../icon-192.png">
-<meta name="app-version" content="20261201-2217">
+<meta name="app-version" content="20261201-2254">
 <title>Dal seme alle stelle</title>
 <script>
 /* Il gioco a misura di ogni schermo (1/12 sera, l'utente con due foto dall'iPhone: "sul telefono è un po' tagliato il tabellone in basso e
@@ -567,10 +567,10 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="suoni.js?v=20261201-2217"></script>
-<script src="art/mondo1.js?v=20261201-2217"></script>
-<script src="art/mondo2.js?v=20261201-2217"></script>
-<script src="art/mondo3.js?v=20261201-2217"></script>
+<script src="suoni.js?v=20261201-2254"></script>
+<script src="art/mondo1.js?v=20261201-2254"></script>
+<script src="art/mondo2.js?v=20261201-2254"></script>
+<script src="art/mondo3.js?v=20261201-2254"></script>
 <script>
 (function () {
   'use strict';
@@ -2336,8 +2336,20 @@
   async function afterAuth() {
     renderProf(); await pullCloud();
     if (cloudOk && !S.v1) v1Welcome(await v1Cloud());
-    if (cloudOk && !S.name && S.nameAgain && await claimName(S.nameAgain) === 'ok') { S.name = S.nameAgain; S.nameKey = nameKey(S.name); delete S.nameAgain; save(); renderProf(); }
+    await nameRetry();
     pushCloud(); if ($('rank').classList.contains('on')) renderRank(true);
+  }
+  /* il nome da riprendere (quello della v1, o quello lasciato entrando in un account Google): si prova all'accesso e poi ogni mezzo
+     minuto finché non riesce (prima solo all'accesso: se in quel momento non c'era rete restava senza nome fino alla riapertura) */
+  let nameBusy = false;
+  async function nameRetry() {
+    if (nameBusy || !authUser || !cloudOk || S.name || !S.nameAgain) return false;
+    nameBusy = true;
+    try {
+      const n = S.nameAgain;
+      if (await claimName(n) === 'ok' && !S.name && S.nameAgain === n) { S.name = n; S.nameKey = nameKey(n); delete S.nameAgain; save(); renderProf(); pushRow(); rankAt = 0; return true; }
+    } finally { nameBusy = false; }
+    return false;
   }
   /* Giocatori della v1 (lancio dell'1/12, l'utente: "gli utenti che esistevano nella vecchia versione li migrerei in questo da zero, con
      un premio di 100 monete e 10 energie"; fra più giocatori sullo stesso telefono: "l'ultimo usato"). Chi giocava alla v1 si riconosce
@@ -2416,8 +2428,24 @@
   const topGrade = () => { let g = 1; Object.keys(S.found || {}).forEach(k => { if (k[0] === 'ABC'[CHAIN]) g = Math.max(g, +k.slice(1)); }); return g; };
   const plRow = () => ({ name: S.name, icon: S.icon || ICONS[0], world: myWorld(), score: S.score || 0, rank: myWorld() * 1e10 + (S.score || 0), top: topGrade(), updated: S.updated || now() });
   function pushSoon() { if (!pushT) pushT = setTimeout(() => { pushT = 0; pushCloud(); }, 4000); }
+  /* La riga della classifica (v2/players/uid) parte per conto suo: basta avere l'accesso e un nome. Fino all'1/12 partiva dopo il
+     salvataggio nel cloud, nello stesso giro: se quello non partiva (cloud non ancora letto) o non riusciva, il giocatore aveva il nome
+     (v2/names) ma non la riga, e nella sua classifica si vedeva lo stesso, perché la propria riga la disegna il telefono. Così l'utente
+     non vedeva Giulia mentre lei vedeva lui (1/12 sera: nel database c'era names/giulia ma nessuna riga sua). force: anche se uguale
+     all'ultima inviata (quando si scopre che sul server non c'è). */
+  let rowErr = '';
+  async function pushRow(keep, force) {
+    if (!authUser || !S.name || stale || wiping) return false;
+    const uid = authUser.uid, pl = plRow(), ps = JSON.stringify(pl);
+    if (!force && ps === lastPl) return true;
+    lastPl = ps;
+    try { await db(`players/${uid}`, 'PUT', pl, { keep }); rowErr = ''; return true; }
+    catch (e) { if (lastPl === ps) lastPl = ''; rowErr = errText(e); return false; }
+  }
   async function pushCloud(keep) {
-    if (!authUser || !cloudOk || stale || wiping) return;
+    if (!authUser || stale || wiping) return;
+    const row = pushRow(keep);
+    if (!cloudOk) { await row; return; }
     const uid = authUser.uid, data = JSON.stringify(S);
     try {
       if (data !== lastSent) {
@@ -2427,9 +2455,9 @@
           if ((ce || 0) > (S.epoch || 0)) { await pullCloud(); return; }
         }
         await db(`saves/${uid}`, 'PUT', { data, score: S.score || 0, updated: S.updated || now(), epoch: S.epoch || 0 }, { keep }); lastSent = data; try { localStorage.setItem(KEY + '.cloud', String(now())); } catch (e) {} }
-      if (S.name) { const pl = plRow(), ps = JSON.stringify(pl); if (ps !== lastPl) { await db(`players/${uid}`, 'PUT', pl, { keep }); lastPl = ps; } }
       netErr = '';
     } catch (e) { netErr = errText(e); }
+    await row;
     if ($('set').classList.contains('on')) renderProfLine();
   }
   /* nome unico: names/{nome} = uid di chi lo usa; cambiando nome il vecchio si libera */
@@ -2469,12 +2497,13 @@
     } catch (e) {
       if (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request') return;
       toast(e.code === 'auth/popup-blocked' ? 'La finestra di accesso è stata bloccata: riprova' : e.code === 'auth/network-request-failed' ? 'Serve internet per accedere' : 'Accesso non riuscito (' + (e.code || 'errore') + ')');
+      nameRetry();                                                    /* se il nome era già stato lasciato per passare all'account Google, si riprende */
     }
   }
   function renderProfLine() {
     const el = $('profLine'); if (!el) return;
     const at = +(localStorage.getItem(KEY + '.cloud') || 0), when = at ? new Date(at).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'mai';
-    el.textContent = !AUTH ? (authFailed ? 'Online non disponibile: apri il gioco con internet.' : 'Collegamento in corso…') : `Salvataggio online: ${when}.` + (netErr ? ` Ultimo tentativo non riuscito: ${netErr}.` : '');
+    el.textContent = !AUTH ? (authFailed ? 'Online non disponibile: apri il gioco con internet.' : 'Collegamento in corso…') : `Salvataggio online: ${when}.` + (netErr ? ` Ultimo tentativo non riuscito: ${netErr}.` : '') + (rowErr ? ` Classifica non aggiornata: ${rowErr}.` : '');
   }
   function renderProf() {
     const box = $('profBox'); if (!box || !S) return;
@@ -2503,7 +2532,7 @@
     if (res === 'taken') { renderProf(); $('pfName').value = name; toast(`«${name}» è già usato da un altro giocatore: scegline un altro`, 2600); return; }
     if (res !== 'ok') { renderProf(); $('pfName').value = name; toast('Nome non salvato: ' + (netErr || 'nessun collegamento'), 2600); return; }
     S.name = name; S.nameKey = nameKey(name); S.icon = icon; delete S.nameAgain; save(); rankAt = 0;
-    renderProf(); toast(`Ciao ${name}! Sei in classifica`); pushCloud();
+    renderProf(); toast(`Ciao ${name}! Sei in classifica`); pushRow(); pushCloud();
   });
   /* classifica: righe ordinate per rank = mondo × 10¹⁰ + punti (prima il mondo, poi i punti) */
   async function loadRank() {
@@ -2528,11 +2557,18 @@
         `<span class="wd">${worldBadge(r.world)}${worldName(r.world)}</span><span class="sc">${fmt(r.score)}</span></div>`).join('') + (rankErr ? `<p class="rkMsg">Ultimo aggiornamento non riuscito: ${rankErr}</p>` : '');
     };
     el.innerHTML = head + rows();
-    if (force || !rankAt || now() - rankAt > 30e3) { await loadRank(); if ($('rank').classList.contains('on')) el.innerHTML = head + rows(); }
+    nameRetry();
+    if (force || !rankAt || now() - rankAt > 30e3) {
+      await loadRank();
+      if (S.name && me && rankRows && !rankErr) { const r = rankRows.find(x => x.uid === me);                       /* la propria riga sul server manca: si manda adesso */
+        if ((!r || r.name !== S.name) && await pushRow(false, true)) await loadRank(); }
+      if ($('rank').classList.contains('on')) el.innerHTML = head + rows();
+    }
   }
   $('rank').addEventListener('click', ev => { if (ev.target.closest('[data-rk="name"]')) openSet('prof'); });
   document.addEventListener('visibilitychange', () => { if (!authUser) return; if (document.hidden) pushCloud(true); else pullCloud().then(() => pushCloud()); });
-  setInterval(() => { if (!document.hidden && authUser) { if (!cloudOk) pullCloud(); else pushCloud(); } if (AUTH && !authUser && !document.hidden) signInAnon(); }, 30e3);
+  function onlineTick() { if (!document.hidden && authUser) { if (!cloudOk) { pushRow(); pullCloud(); } else { nameRetry(); pushCloud(); } } if (AUTH && !authUser && !document.hidden) signInAnon(); }
+  setInterval(onlineTick, 30e3);
 
   /* ---------- avvio ---------- */
   const raw0 = (() => { try { return localStorage.getItem(KEY); } catch (e) { return null; } })();
@@ -2996,7 +3032,7 @@
     S: () => S, busy: () => busy, party: () => partyOn,
     logic: { mergeOnto, whyNot, bfs, nb, plan, codeOf, keyOf },
     chest: { open: i => openChest(i), slots: chestSlots, prize: chestPrize },
-    online: { state: () => ({ uid: authUser && authUser.uid, anon: !!(authUser && authUser.isAnonymous), cloudOk, netErr, auth: !!AUTH, failed: authFailed }), pull: () => pullCloud(), push: () => pushCloud(), check: () => { epochAt = 0; }, rank: () => renderRank(true), nameKey },
+    online: { state: () => ({ uid: authUser && authUser.uid, anon: !!(authUser && authUser.isAnonymous), cloudOk, netErr, auth: !!AUTH, failed: authFailed }), pull: () => pullCloud(), push: () => pushCloud(), tick: () => onlineTick(), row: () => ({ err: rowErr, last: lastPl }), check: () => { epochAt = 0; }, rank: () => renderRank(true), nameKey },
     sett: { open: s => openSet(s), close: () => closeSet(), sec: s => setSec(s) },
     world: { go: (w, f) => goWorld(w, f), now: WORLD_NOW, n: Object.keys(window.ART).length, name: worldName },
     level: { build: (L, carry) => { const st = {}; buildLevel(st, L, carry || []); return st; }, recipes: LEVELS, spawnW: SPAWN_W, order: ORDER, goal: () => S.done ? null : keyOf(goalPiece(S.level)), check: checkGoal, pending: () => boardPending },
