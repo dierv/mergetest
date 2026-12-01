@@ -7,4 +7,4 @@ Tre mondi, nomi giocatore unici, salvataggio e classifica online su Firebase.
 
 Sul telefono: apri il link e usa "Aggiungi a schermata Home" per averlo come un'app, anche offline.
 
-Il gioco è nella cartella `v2/` (l'indirizzo principale ci porta da solo). Il gioco di prima (v1) è nella cronologia, etichetta `v1-ultima`.
+Il gioco è nella cartella `v2/` (l'indirizzo principale ci porta da solo). Il gioco di prima (v1) è nella cronologia, commit `d8ec9cf`.

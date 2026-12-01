@@ -1,8 +1,8 @@
 """Test della Fase 0 (prova di stile). Uso: python3 v2/test/test_fase0.py [cartella_screenshot]
 Serve il repo come GitHub Pages (/mergetest/...), apre la v2 su un telefono finto e controlla:
 pagina senza errori, 36 icone caricate (3 catene da 12, nomi approvati), tabellone, versione negli indirizzi,
-e che con il gioco di oggi già aperto (service worker v1 attivo) le immagini della v2 arrivino comunque."""
-import sys, os, threading, tempfile, functools, http.server, socketserver, subprocess
+che con il service worker del sito attivo le immagini arrivino comunque, e che l'indirizzo principale porti al gioco."""
+import sys, os, threading, tempfile, functools, http.server, socketserver
 from playwright.sync_api import sync_playwright
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
@@ -65,26 +65,26 @@ with sync_playwright() as p:
     check(not r['overflow'], 'niente scorrimento orizzontale sul telefono')
     page.screenshot(path=os.path.join(SHOTS, 'fase0_telefono.png'), full_page=True)
 
-    # Telefono che ha già il gioco di oggi: il service worker v1 (scope /mergetest/) è attivo e controlla anche /v2/.
+    # Il service worker del sito (sw.js nella radice, scope /mergetest/) controlla anche /v2/.
     ctx2 = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2)
     p2 = ctx2.new_page()
-    p2.goto(f'http://127.0.0.1:{port}/mergetest/')
-    # in https la v1 lo registra da sola; qui (http locale) lo registriamo con lo stesso file sw.js della v1
-    scope = p2.evaluate("""() => Promise.race([
-      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(() => navigator.serviceWorker.ready).then(r => r.scope),
-      new Promise(res => setTimeout(() => res(null), 20000))])""")
-    check(bool(scope) and scope.endswith('/mergetest/'), f'service worker del gioco di oggi attivo (scope {scope})')
     p2.goto(V2); p2.wait_for_load_state('networkidle')
-    p2.reload(); p2.wait_for_load_state('networkidle')  # seconda apertura: immagini già nella cache della v1
+    # in https il gioco lo registra da solo; qui (http locale) lo registriamo dalla pagina di prova, stesso file
+    scope = p2.evaluate("""() => Promise.race([
+      navigator.serviceWorker.register('../sw.js', { updateViaCache: 'none' }).then(() => navigator.serviceWorker.ready).then(r => r.scope),
+      new Promise(res => setTimeout(() => res(null), 20000))])""")
+    check(bool(scope) and scope.endswith('/mergetest/'), f'service worker del sito attivo (scope {scope})')
+    p2.reload(); p2.wait_for_load_state('networkidle')
+    p2.reload(); p2.wait_for_load_state('networkidle')  # seconda apertura: immagini già nella cache
     ctrl = p2.evaluate("!!(navigator.serviceWorker && navigator.serviceWorker.controller)")
     r2 = inspect(p2)
-    check(ctrl, 'con il gioco di oggi installato la v2 passa dal suo service worker (caso reale)')
-    check(all(i['w'] == 512 for c in r2['chains'] for i in c['imgs']), 'anche così le 36 icone della v2 si caricano')
+    check(ctrl, 'la pagina passa dal service worker del sito (caso reale)')
+    check(all(i['w'] == 512 for c in r2['chains'] for i in c['imgs']), 'anche così le 36 icone si caricano')
+    # l'indirizzo principale porta da solo al gioco nuovo
+    p3 = ctx2.new_page(); p3.goto(f'http://127.0.0.1:{port}/mergetest/'); p3.wait_for_url('**/mergetest/v2/**', timeout=15000)
+    check('/mergetest/v2/' in p3.url, "l'indirizzo principale porta al gioco nuovo (" + p3.url.split('/mergetest')[1] + ')')
     ctx2.close(); b.close()
 
-st = subprocess.run(['git', '-C', REPO, 'status', '--porcelain'], capture_output=True, text=True).stdout.split('\n')
-outside = [l for l in st if l.strip() and not l[3:].startswith('v2/')]
-check(not outside, 'il gioco di oggi non è toccato (modifiche solo in v2/) ' + (str(outside) if outside else ''))
 httpd.shutdown()
 print('\nRISULTATO:', 'TUTTO OK' if not fails else f'{len(fails)} problemi')
 sys.exit(1 if fails else 0)
