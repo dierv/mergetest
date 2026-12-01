@@ -5,8 +5,9 @@
 3) partita nuova: primo tabellone, cespuglio con la ricetta (semi, germogli e il Fiore in fondo), tabellone uguale al simulatore
    (v2/tools/livelli.py), barra degli oggetti con l'obiettivo, le 3 missioni; cesta, spostamento, presa, cespuglio, ricarica,
    cariche, compostiera (tolta e rimessa il 29/11 tardi, per sicurezza);
-4) missioni del giardino (zona dopo zona, quando vuole il giocatore): "Fai!" quando ci sono i pezzi, i pezzi vanno al giardino e il
-   disegno si scopre con la maschera della missione; obiettivo creato → i pezzi volano nella cesta, il tabellone esce a sinistra, il
+4) missioni del giardino con la consegna automatica (1/12 sera): i pezzi che servono alla zona volano nella missione appena creati,
+   "Fai!" a missione piena e il disegno si scopre con la maschera della missione; obiettivo creato → vola nella terza missione, zona
+   finita, poi i pezzi rimasti volano nella cesta, il tabellone esce a sinistra, il
    nuovo entra da destra e i pezzi escono dalla cesta; primi tabelloni giocati davvero come il simulatore; poteri ai tabelloni 3 e 5;
    shop; salvataggio e vecchi salvataggi; giardino finito = mondo completato; due schede; telefono; dev; service worker."""
 import sys, os, json, random, threading, tempfile, functools, http.server, socketserver, subprocess, time
@@ -76,7 +77,7 @@ def rand_board(rng, fill=0.55, kinds=4):
     return g, t
 
 def wait_idle(pg, ms=6000):
-    pg.wait_for_function("!__v2.busy()", timeout=ms)
+    pg.wait_for_function("!__v2.busy() && !__v2.task.flowing()", timeout=ms)
     if pg.evaluate("__v2.party()"): pg.evaluate("__v2.act.closeParty()")
     pg.wait_for_timeout(30)
 def drain(pg, ms=9000):
@@ -86,7 +87,7 @@ def drain(pg, ms=9000):
         if pg.evaluate("__v2.party()"):
             out.append((pg.locator('#party').inner_text(), pg.evaluate("document.getElementById('garden').classList.contains('on')")))
             pg.locator('#party').click(); pg.wait_for_timeout(150); quiet = 0; continue
-        if pg.evaluate("__v2.busy()"): pg.wait_for_timeout(80); quiet = 0; continue
+        if pg.evaluate("__v2.busy() || __v2.task.flowing()"): pg.wait_for_timeout(80); quiet = 0; continue
         quiet += 1
         if quiet > 8: break
         pg.wait_for_timeout(100)
@@ -123,15 +124,14 @@ PLAYER = """() => { const S = __v2.S(), K = __v2.K, A = __v2.task.area(), T = A 
   for (let i = 0; i < K.SIZE; i++) if (S.tile[i] === K.T_CHEST) return ['c', i];   // forziere raggiunto: si apre (gratis, come nel simulatore)
   const todo = A ? [0, 1, 2].filter(c => !__v2.task.done(A, c)) : [];
   for (const c of todo) if (__v2.task.ready(c)) return ['t', c];
-  const need = {}; todo.forEach(c => { need[T[c].g] = (need[T[c].g] || 0) + T[c].n; });
-  const top = Math.max(S.done ? 0 : S.level + 4, ...todo.map(c => T[c].g));
+  const top = Math.max(S.done ? 0 : S.level + 4, ...todo.filter(c => __v2.task.prog(A, c) < T[c].n).map(c => T[c].g));
   const free = []; for (let i = 0; i < K.SIZE; i++) if (S.tile[i] === K.T_NONE && S.grid[i] >= 0) free.push(i);
   const gr = i => S.grid[i] % 12 + 1, dist = i => Math.hypot(Math.floor(i / K.N) - (K.ROWS + .3), i % K.N - (K.N - 1) / 2);
   const glass = []; for (let i = 0; i < K.SIZE; i++) if (S.tile[i] === K.T_GLASS) glass.push(i);
   glass.sort((a, b) => gr(a) - gr(b) || dist(b) - dist(a));
   for (const j of glass) { if (gr(j) >= top) continue; const s = free.find(i => S.grid[i] === S.grid[j]); if (s !== undefined) return ['m', s, j]; }
   const by = {}; for (const i of free) (by[gr(i)] = by[gr(i)] || []).push(i);
-  for (const k of Object.keys(by).map(Number).sort((a, b) => a - b)) if (k < top && by[k].length - (need[k] || 0) >= 2) return ['m', by[k][0], by[k][1]];
+  for (const k of Object.keys(by).map(Number).sort((a, b) => a - b)) if (k < top && by[k].length >= 2) return ['m', by[k][0], by[k][1]];
   return ['s']; }"""
 
 ART = None
@@ -140,7 +140,9 @@ with sync_playwright() as pw:
     ctx = br.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
     pg = ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: m.type == 'error' and not ('Failed to load resource' in m.text and '127.0.0.1' not in (m.location or {}).get('url', '')) and errs.append(m.text))   # Firebase da internet: qui non si raggiunge
-    pg.goto(URL); pg.wait_for_load_state('networkidle'); pg.wait_for_timeout(300)
+    # pagina principale delle prove: ?noauto=1 = senza consegna automatica delle missioni (i pezzi restano dove li mette la prova);
+    # la consegna si accende, con __v2.task.auto(true), nelle prove delle missioni. Le altre pagine (mondi, fumetti, online, dev) la tengono accesa.
+    pg.goto(URL + '&noauto=1'); pg.wait_for_load_state('networkidle'); pg.wait_for_timeout(300)
     ART = pg.evaluate("(() => { const A = window.ART[1]; return { levels: A.levels, scene: A.garden.scene }; })()")
     HITS = [len(h) for h in ART['scene']['hits']]
     lay0 = pg.evaluate(LAYERS)
@@ -225,15 +227,16 @@ with sync_playwright() as pw:
         g, t, q, ch = LV.build(LV.hidden_of(LV.RICETTE[L - 1]), list(carry), L)
         bad += [g, t, LV.RICETTE[L - 1][0], 0, q, sorted(ch)] != j
     check(bad == 0 and js[-2][4] == [1] * (40 - (29 - LV.RICETTE[7][0])), f'tutti i tabelloni, con i pezzi del tabellone prima (anche quando non ci stanno: quelli in più in coda), e i forzieri negli stessi posti, uguali al simulatore ({len(bcases)} casi; forzieri per tabellone {[len(j[5]) for j in js[::3][:8]]})')
-    tot, wout, wlog = LV.world(verbose=False); tot2, wout2, wlog2 = LV.world(reserve=False, verbose=False); tot3, wout3, wlog3 = LV.world(garden=False, verbose=False)
+    tot, wout, wlog = LV.world(verbose=False)
     MAXE, STE = pg.evaluate("[__v2.K.MAX_E, __v2.K.START_E]")
-    check(all(o['compost'] == 0 for o in wout + wout2 + wout3) and 4600 <= tot <= 5800 and 4300 <= tot3 <= 5400 and MAXE == 200 and STE == 100 and len(wlog) == 24 and len(wlog3) == 24,
-          f"simulatore (regola dell'1/12 sera): mai bloccati; chi fa il giardino al passo coi tabelloni {tot} tocchi ({[o['taps'] for o in wout]}), chi gioca prima i tabelloni {tot3} (in giorni: tools/durata.py)")
-    t3 = [o['taps'] for o in wout3]; op3 = [round(o['open'], 2) for o in wout3]
-    check(all(x >= 3 for x in t3) and t3[3] >= 15 and t3[4] >= 30 and t3[5] >= 60 and t3[6] >= 80 and t3[7] >= 170 and sum(t3) >= 400 and all(x >= .5 for x in op3),
-          f"il tabellone aiuta ma non toglie le cariche: chi gioca solo i tabelloni (senza giardino) spende {t3} tocchi (prima 3 in tutto) e apre almeno metà del cespuglio in ognuno ({op3})")
-    check(all(o['area'] >= L for L, o in enumerate(wout, 1)) and len(wlog2) == 24 and tot2 < 6500,
-          f"il giocatore tipo fa il giardino al passo coi tabelloni (zona raggiunta {[o['area'] for o in wout]}); il distratto finisce comunque, in {tot2} tocchi")
+    t3 = [o['taps'] for o in wout]; op3 = [round(o['open'], 2) for o in wout]
+    check(all(o['compost'] == 0 for o in wout) and 4600 <= tot <= 5800 and MAXE == 200 and STE == 100 and len(wlog) == 24 and tot == sum(t3),
+          f"simulatore con la consegna automatica (1/12 sera): mai bloccato; {tot} tocchi a mondo, tabelloni {t3} (in giorni: tools/durata.py)")
+    check(t3[0] >= 20 and all(b > a for a, b in zip(t3, t3[1:])) and t3[0] + t3[1] >= STE and all(x >= .9 for x in op3),
+          f"il tabellone aiuta ma non toglie le cariche: ogni tabellone costa più del precedente ({t3}; prima, giocando solo i tabelloni, 3 tocchi in tutto), le 100 cariche iniziali finiscono entro il 2º, il cespuglio si apre tutto ({op3})")
+    check([o['area'] for o in wout] == [L + 1 for L in range(1, 9)] and [(z, c) for z, c, _ in wlog] == [(z, c) for z in range(1, 9) for c in range(3)]
+          and all(wlog[3 * L - 1][2] == sum(t3[:L]) for L in range(1, 9)),
+          f"giardino e tabelloni vanno insieme: la terza missione di ogni zona si chiude con l'obiettivo del tabellone, allo stesso tocco ({[x[2] for x in wlog[2::3]]})")
     fr = [i for i in tiled if any(s['tile'][k] == 0 for k in nbs(i))]
     check(all(s['tile'][i] == 1 for i in fr) and all(s['tile'][i] == 2 for i in tiled if i not in fr) and s['tile'].count(2) > 0,
           f"cespuglio accanto all'area libera rado ({s['tile'].count(1)}), il resto fitto ({s['tile'].count(2)})")
@@ -471,36 +474,39 @@ with sync_playwright() as pw:
     check('Compostiera' in pg.locator('#toast').inner_text(), 'tocco sulla compostiera: spiega a cosa serve')
 
     # ---------- 4a) barra e missioni sul tabellone ----------
-    setup(pg, board(A3=[25, 26], A1=[27]), TB, extra="S.level = 1; S.done = false; S.garden = {}; S.score = 0;")
+    pg.evaluate("__v2.task.auto(true)")
+    setup(pg, board(A3=[25, 26], A1=[27]), TB, extra="S.level = 1; S.done = false; S.garden = {}; S.tprog = {}; S.score = 0; S.found.A2 = S.found.A3 = S.found.A4 = S.found.A5 = 1;")
     bar = pg.evaluate("[...document.querySelectorAll('#goal .li')].map(e => e.className.replace('li ', ''))")
     tk0 = pg.locator('#goal [data-task="0"]')
-    check(bar[:5] == ['got', 'got', 'got', 'next', 'tgt'] and pg.locator('#goal .ln.on').count() == 2 and tk0.locator('.tn').inner_text() == '2/3' and 'ready' not in tk0.get_attribute('class'),
-          f'barra: la linea verde arriva al pezzo più grande sul tabellone (Piantina); la missione segna 2/3 ({bar[:5]})')
-    marks = pg.evaluate("[...document.querySelectorAll('.cell.tkm')].map(c => [+c.dataset.cell, c.classList.contains('ok')])")
-    check(marks == [[25, False], [26, False]], f'sul tabellone le 2 Piantine della missione sono riquadrate in oro, il Seme no ({marks})')
+    check(bar[:5] == ['got', 'got', 'got', 'next', 'tgt'] and pg.locator('#goal .ln.on').count() == 2 and tk0.locator('.tn').inner_text() == '0/3' and 'ready' not in tk0.get_attribute('class'),
+          f'barra: la linea verde arriva al pezzo più grande sul tabellone (Piantina); la missione parte da 0/3 ({bar[:5]})')
+    # consegna automatica (1/12 sera): i pezzi che servono alla zona volano nella missione appena sono liberi
+    pg.evaluate("__v2.task.deliver()"); pg.wait_for_timeout(130); flying = pg.locator('[data-fx="volo"]').count(); pg.wait_for_timeout(400); s = S(pg)
+    tk0 = pg.locator('#goal [data-task="0"]')
+    check(flying >= 2 and s['grid'][25] == s['grid'][26] == EMPTY and s['grid'][27] == code('A1') and s['tprog'] == {'1-0': 2} and tk0.locator('.tn').inner_text() == '2/3' and 'ready' not in tk0.get_attribute('class')
+          and s['garden'] == {} and pg.locator('.cell.tkm').count() == 0,
+          f"consegna automatica: le 2 Piantine volano da sole nella missione, che segna 2/3; il Seme resta; niente più riquadri sui pezzi ({s['tprog']})")
     tk0.click(); pg.wait_for_timeout(100)
     tt0 = pg.locator('#toast').inner_text()
-    check('servono 3 × Piantina' in tt0 and 'ce ne sono 2' in tt0 and S(pg)['garden'] == {}, f'missione senza tutti i pezzi: non parte e dice cosa manca ({tt0})')
+    check('servono 3 × Piantina' in tt0 and 'ne sono arrivati 2' in tt0 and S(pg)['garden'] == {}, f'missione non ancora piena: non parte e dice quanti pezzi sono arrivati ({tt0})')
     pg.locator('#goal [data-g="5"]').click(); pg.wait_for_timeout(80)
     check('Pianta fiorita' in pg.locator('#toast').inner_text() and 'obiettivo del tabellone' in pg.locator('#toast').inner_text(), 'tocco sull\'obiettivo nella barra: nome e "obiettivo del tabellone"')
-    pg.evaluate(f"__v2.set(S => {{ S.grid[28] = {code('A3')}; }})")
+    pg.evaluate(f"__v2.set(S => {{ S.grid[25] = {code('A2')}; S.grid[26] = {code('A2')}; }})")
+    mouse_drag(pg, cell_xy(pg, 26), cell_xy(pg, 25)); wait_idle(pg); pg.wait_for_timeout(450); s = S(pg)
     tk0 = pg.locator('#goal [data-task="0"]')
-    marks = pg.evaluate("[...document.querySelectorAll('.cell.tkm')].map(c => [+c.dataset.cell, c.classList.contains('ok')])")
-    check('ready' in tk0.get_attribute('class') and tk0.locator('i').inner_text() == 'Fai!' and tk0.locator('.tn').inner_text() == '3/3' and marks == [[25, True], [26, True], [28, True]],
-          f'con 3 Piantine sul tabellone la missione si illumina con "Fai!" (3/3) e i 3 pezzi riquadrati diventano verdi ({marks})')
-    pg.evaluate(f"__v2.set(S => {{ S.grid[20] = {code('A3')}; S.grid[21] = {code('A5')}; }})")
-    marks = pg.evaluate("[...document.querySelectorAll('.cell.tkm')].map(c => [+c.dataset.cell, c.classList.contains('ok')])")
-    check(marks == [[20, True], [21, True], [25, True], [26, True]], f'con 4 Piantine se ne riquadrano 3 (quelle che partono col "Fai!"); riquadrata anche la Pianta fiorita dell\'altra missione ({marks})')
-    pg.evaluate("__v2.set(S => { S.grid[20] = -1; S.grid[21] = -1; })")
+    check('ready' in tk0.get_attribute('class') and tk0.locator('i').inner_text() == 'Fai!' and tk0.locator('.tn').inner_text() == '3/3' and s['grid'][25] == EMPTY and s['tprog'] == {'1-0': 3} and s['garden'] == {},
+          f'la terza Piantina, appena creata con una fusione, vola via da sola: missione piena (3/3) con "Fai!", senza interrompere il gioco ({s["tprog"]})')
+    pg.evaluate(f"__v2.set(S => {{ S.grid[20] = {code('A3')}; }})"); pg.evaluate("__v2.task.deliver()"); pg.wait_for_timeout(300)
+    check(S(pg)['grid'][20] == code('A3') and S(pg)['tprog'] == {'1-0': 3}, 'a missione piena le Piantine in più restano sul tabellone (servono per andare avanti)')
+    pg.evaluate("__v2.set(S => { S.grid[20] = -1; })")
     pg.screenshot(path=os.path.join(SHOTS, 'fase4_missione_pronta.png'))
     c0, sc0 = S(pg)['coins'], S(pg)['score']
     pg.evaluate("__v2.snd.clear()")
-    tk0.click(force=True); pg.wait_for_timeout(150); flying = pg.locator('[data-fx="volo"]').count()
-    pg.wait_for_timeout(400); gon = pg.evaluate("document.getElementById('garden').classList.contains('on')"); lay = pg.evaluate(LAYERS)
+    tk0.click(force=True); pg.wait_for_timeout(550); gon = pg.evaluate("document.getElementById('garden').classList.contains('on')"); lay = pg.evaluate(LAYERS)
     pg.wait_for_timeout(700); clouds = pg.locator('[data-fx="nuvola"]').count()
     wait_idle(pg); s = S(pg); t_ = pg.locator('#toast').inner_text()
-    check(flying >= 2 and gon and lay == [['stelle_prima.webp', '', ''], ['stelle_dopo.webp', 'm01.png', '1']] and s['grid'][25] == s['grid'][26] == s['grid'][28] == EMPTY and s['grid'][27] == code('A1'),
-          f'"Fai!": le 3 Piantine volano via dal tabellone, si apre il giardino e nel disegno si scopre il "dopo" con la maschera della missione ({lay})')
+    check(gon and lay == [['stelle_prima.webp', '', ''], ['stelle_dopo.webp', 'm01.png', '1']] and s['grid'][27] == code('A1') and s['tprog'] == {},
+          f'"Fai!": si apre il giardino e nel disegno si scopre il "dopo" con la maschera della missione ({lay})')
     lgm = pg.evaluate("__v2.snd.log()")
     check(clouds >= 4 and 'Piantine piantate!' in t_ and s['garden'].get('1-0') and not s['garden'].get('1-1') and 'missione' in lgm and 'nuvola' in lgm and 'tasto' not in lgm,
           f'mentre cambia, le nuvolette coprono il passaggio, col loro suono; poi "Piantine piantate!" ({clouds} nuvole, {lgm})')
@@ -509,17 +515,19 @@ with sync_playwright() as pw:
     check(lay == [['stelle_prima.webp', '', ''], ['stelle_dopo.webp', 'm01.png', '']] and needs == [['1', 'Fiore', '×2'], ['2', 'Pianta fiorita', '']] and pg.locator('#garden .hit').count() == HITS[1] + HITS[2],
           f'nel giardino restano i fumetti delle altre 2 missioni (Fiore ×2, Pianta fiorita) ({needs})')
     check('done' in pg.locator('#gpanel [data-task="0"]').get_attribute('class') and pg.locator('#gpanel [data-task="0"] .ti b').inner_text() == '✓', 'nel pannello la missione fatta ha la spunta')
-    pg.evaluate(f"__v2.set(S => {{ S.grid[15] = {code('A4')}; S.grid[16] = {code('A4')}; }})"); pg.evaluate("__v2.tab('garden')"); pg.wait_for_timeout(100)
+    pg.evaluate(f"__v2.set(S => {{ S.grid[15] = {code('A4')}; S.grid[16] = {code('A4')}; }})"); pg.evaluate("__v2.task.deliver()"); pg.wait_for_timeout(200)
+    pg.evaluate("__v2.tab('garden')"); pg.wait_for_timeout(100)
     rdy = pg.locator('#garden .need[data-task="1"]').get_attribute('class')
     pg.locator('#garden .need[data-task="1"]').click(force=True); pg.wait_for_timeout(1700); wait_idle(pg); s = S(pg)
     lay = pg.evaluate(LAYERS)
     check('ready' in rdy and s['garden'].get('1-1') and s['grid'][15] == s['grid'][16] == EMPTY and 'Cancelletto fiorito!' in pg.locator('#toast').inner_text() and lay[1][1] == 'm01.png, m02.png',
-          f'la missione si fa anche dal fumetto nel giardino quando i pezzi ci sono (il fumetto pulsa); il "dopo" ora si vede su 2 maschere ({lay[1][1]})')
+          f'la missione piena si fa anche dal fumetto nel giardino (il fumetto pulsa); il "dopo" ora si vede su 2 maschere ({lay[1][1]})')
     pg.locator('#garden .need[data-task="2"]').click(force=True); pg.wait_for_timeout(150)
     on1 = pg.evaluate("[document.getElementById('game').classList.contains('on'), document.getElementById('garden').classList.contains('on')]"); tt1 = pg.locator('#toast').inner_text() if pg.locator('#toast.on').count() else ''
     pg.evaluate("__v2.tab('garden')"); pg.wait_for_timeout(100); pg.locator('#gpanel [data-task="2"]').click(); pg.wait_for_timeout(150)
     on2 = pg.evaluate("document.getElementById('game').classList.contains('on')")
-    check(on1 == [True, False] and 'serve' not in tt1 and on2 and not S(pg)['garden'].get('1-2'), f'nel giardino, toccando la nuvoletta (o la scheda) di una missione senza i pezzi si va al tabellone ({on1}, {tt1!r})')
+    check(on1 == [True, False] and 'serve' not in tt1 and on2 and not S(pg)['garden'].get('1-2'), f'nel giardino, toccando la nuvoletta (o la scheda) di una missione non ancora piena si va al tabellone ({on1}, {tt1!r})')
+    pg.evaluate("__v2.task.auto(false)")
     pg.evaluate("__v2.tab('garden')"); pg.wait_for_timeout(100)
     gfit = pg.evaluate("""(() => { const g = document.getElementById('garden').getBoundingClientRect(), t = document.querySelector('.tabs').getBoundingClientRect(), p = document.getElementById('gpanel').getBoundingClientRect(),
       h = document.querySelector('.ghead').getBoundingClientRect();
@@ -533,40 +541,51 @@ with sync_playwright() as pw:
 
     # ---------- 4b) cambio di tabellone quando crei l'obiettivo ----------
     pg.evaluate("__v2.tab('game')")
-    setup(pg, board(A4=[25, 26], A2=[27], A3=[20]), TB, extra="S.level = 1; S.done = false; S.garden = {}; S.found = {A1: 1, A2: 1, A3: 1, A4: 1}; S.powers = {shovel: 0, shears: 0, magnet: 0};")
+    # le prime 2 missioni della zona sono già piene (i loro pezzi sono volati via man mano), col «Fai!» non ancora toccato
+    pg.evaluate("__v2.task.auto(true)")
+    setup(pg, board(A4=[25, 26], A2=[27], A3=[20]), TB, extra="S.level = 1; S.done = false; S.garden = {}; S.tprog = {'1-0': 3, '1-1': 2}; S.found = {A1: 1, A2: 1, A3: 1, A4: 1}; S.powers = {shovel: 0, shears: 0, magnet: 0};")
     pg.evaluate("window.__fx = {}; new MutationObserver(m => m.forEach(r => r.addedNodes.forEach(n => { if (n.dataset && n.dataset.fx) __fx[n.dataset.fx] = (__fx[n.dataset.fx] || 0) + 1; }))).observe(document.body, {childList: true})")
     c0 = S(pg)['coins']
     mouse_drag(pg, cell_xy(pg, 26), cell_xy(pg, 25))
     try: pg.wait_for_function("__v2.party()", timeout=3000); p1 = pg.locator('#party').inner_text()
     except Exception: p1 = ''
-    pg.wait_for_timeout(400); wait1 = [S(pg)['level'], pg.evaluate("__v2.level.pending()")]
-    pg.locator('#party').click(); slid = False
-    for _ in range(60):
+    pg.wait_for_timeout(400); wait1 = [S(pg)['level'], S(pg)['grid'][25] == code('A5'), S(pg)['garden']]
+    pg.locator('#party').click(); slid = False; gseen = False; gdone = []
+    for _ in range(400):
         slid = slid or pg.evaluate("document.getElementById('boardWrap').getAnimations().length > 0")
-        if S(pg)['level'] == 2 and not pg.evaluate("__v2.busy()"): break
+        if pg.evaluate("document.getElementById('garden').classList.contains('on')"): gseen = True; gdone = sorted(S(pg)['garden'])
+        if S(pg)['level'] == 2 and not pg.evaluate("__v2.busy() || __v2.task.flowing()"): break
         pg.wait_for_timeout(50)
     pg.wait_for_timeout(300); s = S(pg); fx = pg.evaluate("__fx")
     free_ = {i: s['grid'][i] for i in range(SIZE) if s['grid'][i] != EMPTY and s['tile'][i] == 0}
-    eg, et, *_ = LV.build(LV.hidden_of(LV.RICETTE[1]), [5, 3, 2], 2)
-    check('Pianta fiorita' in p1 and wait1 == [1, True], f'creata la Pianta fiorita (nuova): prima la festa del pezzo nuovo, il tabellone aspetta ({wait1})')
-    check(fx.get('alla-cesta') == 3 and slid and fx.get('volo', 0) >= 3 and s['level'] == 2,
-          f'chiusa la festa: i 3 pezzi volano nella cesta, il tabellone esce a sinistra ed entra il nuovo, i pezzi escono dalla cesta ({fx})')
-    check(free_ == {27: code('A5'), 26: code('A3'), 28: code('A2')} and grades(s['grid']) == eg and s['tile'] == et and s['tiles0'] == LV.RICETTE[1][0] and s['coins'] == c0 + 50,
-          f'tabellone nuovo: cespuglio con la sua ricetta, la Pianta fiorita e gli altri pezzi davanti alla cesta, +50 monete ({free_})')
-    check('Obiettivo: Cespuglietto fiorito' in pg.locator('#goal .lvh').inner_text() and pg.locator('#fVal').inner_text() == '5/12' and pg.locator('#goal .tgt').get_attribute('data-g') == '6' and s['garden'] == {}
-          and 'ready' in pg.locator('#goal [data-task="2"]').get_attribute('class') and not pg.evaluate("document.getElementById('garden').classList.contains('on')"),
-          'si resta sul tabellone (niente giardino); obiettivo Cespuglietto fiorito; la Pianta fiorita portata accende la missione "L\'aiuola dell\'ingresso"')
+    eg, et, *_ = LV.build(LV.hidden_of(LV.RICETTE[1]), [3, 2], 2)
+    check('Pianta fiorita' in p1 and wait1 == [1, True, {}], f"creata la Pianta fiorita (nuova): prima la festa del pezzo nuovo, il resto aspetta ({wait1})")
+    check(gseen and gdone == ['1-0', '1-1', '1-2'] and sorted(s['garden']) == ['1-0', '1-1', '1-2'] and s['tprog'] == {} and fx.get('nuvola', 0) >= 12,
+          f"chiusa la festa: la Pianta fiorita vola nella terza missione (0/1 → 1/1), si apre il giardino e si vedono cambiare le missioni non ancora guardate: zona finita ({gdone}, {fx.get('nuvola')} nuvole)")
+    check(fx.get('alla-cesta') == 2 and slid and s['level'] == 2 and pg.evaluate("document.getElementById('game').classList.contains('on')"),
+          f"poi si torna da soli al tabellone: i 2 pezzi rimasti volano nella cesta, il tabellone esce a sinistra ed entra il nuovo, i pezzi escono dalla cesta ({fx})")
+    check(free_ == {27: code('A3'), 26: code('A2')} and code('A5') not in s['grid'] and grades(s['grid']) == eg and s['tile'] == et and s['tiles0'] == LV.RICETTE[1][0] and s['coins'] == c0 + 50 + 30 + 40 + 50,
+          f"tabellone nuovo: cespuglio con la sua ricetta e i pezzi rimasti davanti alla cesta; l'obiettivo non passa (è nella missione); +50 monete del tabellone e i premi delle 3 missioni ({free_})")
+    check('Obiettivo: Cespuglietto fiorito' in pg.locator('#goal .lvh').inner_text() and pg.locator('#fVal').inner_text() == '5/12' and pg.locator('#goal .tgt').get_attribute('data-g') == '6'
+          and [pg.locator(f'#goal [data-task="{c_}"] .tn').inner_text() for c_ in range(3)] == ['0/3', '0/2', '0/1'] and pg.locator('#goal [data-task="0"] img').get_attribute('alt') == 'Fiore',
+          'obiettivo Cespuglietto fiorito; in alto le 3 missioni della zona dopo (Fiore 0/3 …)')
     pg.screenshot(path=os.path.join(SHOTS, 'fase4_tabellone2.png'))
     ptx = drain(pg); s = S(pg)
     check([x[0].splitlines()[0] for x in ptx] == ['Nuovo potere: Pala!'] and s['powers']['shovel'] == 3, f'col 2º tabellone si apre la Pala con 3 usi ({[x[0].splitlines()[0] for x in ptx]})')
+    # l'obiettivo arrivato prima che le altre missioni siano piene (pennello dev, salvataggi di prima): resta nella sua missione, il tabellone finisce a zona piena
+    setup(pg, board(A6=[25], A1=[27]), TB, extra="S.level = 2; S.done = false; S.tprog = {}; S.found.A6 = 1;")
+    pg.evaluate("__v2.task.deliver()"); pg.wait_for_timeout(700); s = S(pg)
+    check(s['level'] == 2 and s['grid'][25] == EMPTY and s['tprog'] == {'2-2': 1} and sorted(s['garden']) == ['1-0', '1-1', '1-2'] and not pg.evaluate("__v2.busy() || __v2.task.flowing()"),
+          f"obiettivo arrivato a zona non piena: vola nella terza missione e si resta sul tabellone finché le altre due non sono piene ({s['tprog']})")
     t_ = list(TB)
     for i_ in range(5): t_[i_] = 2
     for i_ in range(5, 10): t_[i_] = 1
-    setup(pg, board(A5=[25, 26], A1=[0, 1, 2, 3, 4], A2=[5, 6, 7, 8, 9]), t_, extra="S.level = 2; S.done = false; S.found.A6 = 1; S.powers = {shovel: 3, shears: 0, magnet: 0};")
-    pg.evaluate("window.__fx = {}"); mouse_drag(pg, cell_xy(pg, 26), cell_xy(pg, 25)); ptx = drain(pg); pg.wait_for_timeout(600); s = S(pg); fx = pg.evaluate("__fx")
+    setup(pg, board(A5=[25, 26], A1=[0, 1, 2, 3, 4], A2=[5, 6, 7, 8, 9]), t_, extra="S.level = 2; S.done = false; S.found.A6 = 1; S.powers = {shovel: 3, shears: 0, magnet: 0}; S.garden = {'1-0': 1, '1-1': 1, '1-2': 1}; S.tprog = {'2-0': 3, '2-1': 2};")
+    pg.evaluate("window.__fx = {}"); mouse_drag(pg, cell_xy(pg, 26), cell_xy(pg, 25)); ptx = drain(pg, 20000); pg.wait_for_timeout(600); s = S(pg); fx = pg.evaluate("__fx")
     free_ = sorted(x % 12 + 1 for i, x in enumerate(s['grid']) if x >= 0 and s['tile'][i] == 0)
-    check(s['level'] == 3 and free_ == [1] * 5 + [2] * 5 + [6] and fx.get('rottura', 0) >= 10 and fx.get('alla-cesta') == 11,
-          f'obiettivo con il cespuglio ancora chiuso: prima il cespuglio si toglie, poi tutti i pezzi (anche quelli che c\'erano sotto) passano al tabellone dopo ({free_}, {fx})')
+    check(s['level'] == 3 and free_ == [1] * 5 + [2] * 5 and fx.get('rottura', 0) >= 10 and fx.get('alla-cesta') == 10 and len(s['garden']) == 6,
+          f'obiettivo con il cespuglio ancora chiuso: l\'obiettivo va nella missione, poi il cespuglio si toglie e tutti gli altri pezzi (anche quelli che c\'erano sotto) passano al tabellone dopo ({free_}, {fx})')
+    pg.evaluate("__v2.task.auto(false)"); pg.evaluate("__v2.set(S => { S.garden = {}; S.tprog = {}; })")
     g_ = [code('A1')] * SIZE; g_[BIN] = EMPTY; g_[25] = g_[26] = code('A10')
     setup(pg, g_, TB, extra="S.level = 7; S.done = false; S.found.A11 = 1; S.queue = [];")
     mouse_drag(pg, cell_xy(pg, 26), cell_xy(pg, 25)); drain(pg); pg.wait_for_timeout(400); s = S(pg)
@@ -588,37 +607,44 @@ with sync_playwright() as pw:
           'creato l\'Albero delle stelle (ultimo tabellone): si resta su questo tabellone, l\'albero resta lì per il giardino')
 
     # ---------- 4c) primi tabelloni giocati davvero, come il simulatore ----------
-    pg.evaluate("__v2.set(S => { Object.assign(S, __v2.level.build(1, [])); S.level = 1; S.done = false; S.garden = {}; S.score = 0; S.energy = 200; S.found = {A1: 1}; S.powers = {shovel: 0, shears: 0, magnet: 0}; })")
-    taps = 0; steps = 0; log = []; changes = []; hidden_used = False; snap = None; last = None; chests_opened = 0
-    while steps < 2500:
-        lv = S(pg)['level']
+    pg.evaluate("__v2.set(S => { Object.assign(S, __v2.level.build(1, [])); S.level = 1; S.done = false; S.garden = {}; S.tprog = {}; S.score = 0; S.energy = 200; S.found = {A1: 1}; S.powers = {shovel: 0, shears: 0, magnet: 0}; })")
+    pg.evaluate("__v2.task.auto(true)"); pg.evaluate("__v2.tab('game')"); pg.wait_for_timeout(100)
+    taps = 0; steps = 0; log = []; seen = set(); changes = []; snap = None; last = None; chests_opened = 0; board2 = None; carry2 = None; tabs_seen = set(); t_end = time.time() + 240
+    while steps < 2500 and time.time() < t_end:
+        st = pg.evaluate("(() => { const S = __v2.S(); return { level: S.level, garden: Object.keys(S.garden), party: __v2.party(), busy: __v2.busy() || __v2.level.pending() || __v2.task.flowing(), tab: document.body.dataset.tab }; })()")
+        for k in sorted(st['garden']):                    # missioni fatte: col «Fai!» del giocatore di prova o da sole a zona finita
+            if k not in seen: seen.add(k); log.append((int(k[0]), int(k[2]), taps))
+        lv = st['level']
         if lv != (changes[-1][0] if changes else 1):
             changes.append((lv, taps))
-            if lv == 2:                                    # tabellone 2 = ricetta + i pezzi liberi dopo la fusione che ha fatto l'obiettivo
+            if lv == 2:                                    # tabellone 2 = ricetta + i pezzi liberi dopo la fusione che ha fatto l'obiettivo, tolto l'obiettivo (è volato nella sua missione)
                 g2, t2 = ref_plan(snap['grid'], snap['tile'], last[1], last[2])
                 carry2 = [x % 12 + 1 for i, x in enumerate(g2) if x >= 0]          # anche i pezzi del cespuglio rimasto passano
-                board2 = S(pg)
+                carry2.remove(5)
             if lv == 3: break
-        if pg.evaluate("__v2.party()"): pg.locator('#party').click(); pg.wait_for_timeout(120); continue
-        if pg.evaluate("__v2.busy() || __v2.level.pending()"): pg.wait_for_timeout(60); continue
+        if st['tab'] == 'garden': tabs_seen.add(lv)
+        if st['party']: pg.locator('#party').click(); pg.wait_for_timeout(120); continue
+        if st['busy']: pg.wait_for_timeout(60); continue
+        if st['tab'] != 'game': pg.evaluate("__v2.tab('game')"); pg.wait_for_timeout(60); continue
+        if lv == 2 and board2 is None: board2 = S(pg)
         a_ = pg.evaluate(PLAYER); steps += 1
         if a_[0] == 's': pg.evaluate("__v2.act.spawn()"); taps += 1; pg.wait_for_timeout(20)
         elif a_[0] == 'm':
-            if S(pg)['level'] == 1 and a_[2] == LV.ORDER[-1]: hidden_used = True
             snap = S(pg); last = a_
             pg.evaluate(f"__v2.act.dropOn('board', {a_[1]}, {{kind: 'cell', i: {a_[2]}}})"); pg.wait_for_timeout(100)
         elif a_[0] == 'c': pg.evaluate(f"__v2.act.tap({a_[1]})"); chests_opened += 1; pg.wait_for_timeout(60)
-        else:
-            ar = pg.evaluate("__v2.task.area()")
-            if pg.evaluate(f"__v2.task.do({a_[1]})"): log.append((ar, a_[1], taps))      # se in quel momento non si poteva, si riprova
-            pg.wait_for_timeout(200)
-            pg.wait_for_function("!__v2.busy()", timeout=6000); pg.evaluate("__v2.tab('game')"); pg.wait_for_timeout(60)
+        else: pg.evaluate(f"__v2.task.do({a_[1]})"); pg.wait_for_timeout(200)          # «Fai!» appena la missione è piena
     cum = [sum(o['taps'] for o in wout[:k]) for k in (1, 2)]
-    simlog = [tuple(x) for x in wlog if x[2] < cum[1]]
-    check([t for _, t in changes] == cum and log == simlog,
-          f"primi 2 tabelloni col giocatore tipo: cambi di tabellone ai tocchi {[t for _, t in changes]} e missioni {log}, come il simulatore ({cum}, {simlog})")
+    simlog = [tuple(x) for x in wlog if x[2] <= cum[1]]
+    check([t for _, t in changes] == cum and log == simlog and len(log) == 6 and log[2][2] == cum[0] and log[5][2] == cum[1],
+          f"primi 2 tabelloni giocati davvero: cambi di tabellone ai tocchi {[t for _, t in changes]} e missioni {log}, come il simulatore ({cum}, {simlog}); la terza missione si chiude con l'obiettivo")
     eg, et, *_ = LV.build(LV.hidden_of(LV.RICETTE[1]), carry2, 2)
-    check(grades(board2['grid']) == eg and board2['tile'] == et, f'tabellone 2 uguale al simulatore con i pezzi portati ({sorted(carry2, reverse=True)})')
+    left = {g_: n_ for g_, n_ in LV.missioni(2)}                 # all'arrivo, i pezzi che servono alla zona 2 volano subito nelle missioni
+    for i in LV.ORDER:
+        if et[i] == 0 and eg[i] and left.get(eg[i], 0) > 0: left[eg[i]] -= 1; eg[i] = 0
+    check(board2 is not None and grades(board2['grid']) == eg and board2['tile'] == et and 5 not in carry2 + [0] * 0 and 1 in tabs_seen,
+          f"tabellone 2 uguale al simulatore con i pezzi portati: l'obiettivo non passa (è nella sua missione); a zona finita si è aperto il giardino ({sorted(carry2, reverse=True)})")
+    pg.evaluate("__v2.task.auto(false)")
 
     # ---------- 4d) poteri: Cesoia al 3º tabellone, Calamita al 5º ----------
     drain(pg); pg.wait_for_timeout(2500)                  # fine del cambio di tabellone e dei messaggi
@@ -882,8 +908,11 @@ with sync_playwright() as pw:
           f'forziere raggiunto: esce da solo dal cespuglio (niente parte trasparente sopra), il cespuglio accanto diventa rado ({tt})')
     pg.mouse.click(*cell_xy(pg, 7)); tt = pg.locator('#toast').inner_text(); pg.wait_for_timeout(900); s2 = S(pg)
     check(s2['chest'] == {} and s2['tile'][7] == 0 and s2['unlocked'] == s1['unlocked'] and s2['coins'] == s1['coins'] + pr['coins'] == s1['coins'] + 45
-          and s1['energy'] + 9 <= s2['energy'] <= s1['energy'] + 10 and 'Forziere' in tt,
+          and s1['energy'] + 2 <= s2['energy'] <= s1['energy'] + 3 and pr['energy'] == 2 and 'Forziere' in tt,
           f'toccato si apre: +{pr["coins"]} monete e +{pr["energy"]} cariche al 3º tabellone ({tt})')
+    prs = pg.evaluate("[1, 2, 3, 4, 5, 6, 7, 8].map(L => __v2.chest.prize(L))")
+    check([x['energy'] for x in prs] == LV.FORZIERE_E == [1, 1, 2, 3, 4, 6, 8, 12] and [x['coins'] for x in prs] == [15 + 10 * L for L in range(1, 9)],
+          f"forzieri più piccoli (1/12 sera): cariche {[x['energy'] for x in prs]} per i tabelloni 1–8 (prima 5 … 19), monete uguali ({[x['coins'] for x in prs]})")
     t_ = list(TB); t_[2] = 2; t_[3] = 1
     setup(pg, board(A3=[20, 2]), t_, extra='S.chest = {7: 1}; S.tile[7] = 4; S.level = 3; S.powers.shovel = 2;'); s1 = S(pg)
     pg.locator('[data-pw="shovel"]').click(); pg.wait_for_timeout(80); res_ = []
@@ -942,7 +971,7 @@ with sync_playwright() as pw:
     # ---------- 4h) giardino finito: mondo completato ----------
     allg = ', '.join(f"'{L}-{c}': 1" for L in range(1, 9) for c in range(3) if (L, c) != (8, 2))
     setup(pg, board(A12=[15]), TB, extra=f"S.level = 8; S.done = true; S.garden = {{{allg}}};")
-    pg.evaluate("__v2.task.do(2)"); pg.wait_for_function("__v2.party()", timeout=8000); t8 = pg.locator('#party').inner_text()
+    pg.evaluate("__v2.task.auto(true); __v2.task.deliver()"); pg.wait_for_function("__v2.party()", timeout=8000); t8 = pg.locator('#party').inner_text()     # l'Albero delle stelle vola nell'ultima missione: giardino finito
     pg.locator('#party').click(); pg.wait_for_timeout(2500); pg.wait_for_load_state('networkidle'); pg.wait_for_function("!!window.__v2 && __v2.party()", timeout=8000)
     in2 = pg.evaluate("__v2.S().world"); pg.locator('#party').click()
     pg.evaluate("__v2.world.go(1)"); pg.wait_for_timeout(2500); pg.wait_for_load_state('networkidle'); pg.wait_for_function("!!window.__v2", timeout=8000); pg.wait_for_timeout(300); s = S(pg)
@@ -984,10 +1013,10 @@ with sync_playwright() as pw:
     pg.evaluate("""([g, t]) => { const s = JSON.parse(localStorage.getItem('semeV2.save'));
       Object.assign(s, { v: 6, level: 2, done: false, garden: {'1-0': 1, '1-1': 1, '1-2': 1, '2-0': 1}, grid: g, tile: t, coins: 555, unlocked: 3, tiles0: 16 });
       localStorage.setItem('semeV2.save', JSON.stringify(s)); Storage.prototype.setItem = () => {}; }""", [g64, t64])
-    reload_game(pg); s = S(pg)
+    reload_game(pg); pg.evaluate("__v2.task.auto(true); __v2.task.deliver()"); pg.wait_for_timeout(400); s = S(pg); pg.evaluate("__v2.task.auto(false)")
     free_ = sorted(x % 12 + 1 for i, x in enumerate(s['grid']) if x >= 0 and s['tile'][i] == 0)
-    check(s['level'] == 2 and sorted(s['garden']) == ['1-0', '1-1', '1-2', '2-0'] and s['coins'] == 555 and len(s['grid']) == 30 and s['tiles0'] == LV.RICETTE[1][0] and free_ == [3, 5] and s['tile'][BIN] == 3,
-          f"salvataggio del tabellone 8×8: stesso tabellone e missioni fatte, tabellone nuovo 5×6 con i pezzi liberi (Piantina, Pianta fiorita) ({free_})")
+    check(s['level'] == 2 and sorted(s['garden']) == ['1-0', '1-1', '1-2', '2-0'] and s['coins'] == 555 and len(s['grid']) == 30 and s['tiles0'] == LV.RICETTE[1][0] and free_ == [3] and s.get('tprog') == {'2-1': 1} and s['tile'][BIN] == 3,
+          f"salvataggio del tabellone 8×8: stesso tabellone e missioni fatte, tabellone nuovo 5×6 con i pezzi liberi; la Pianta fiorita, che serve alla zona di adesso, vola subito nella sua missione ({free_}, {s.get('tprog')})")
     # due schede aperte: quella rimasta indietro non sovrascrive e si ricarica
     p2 = ctx.new_page(); p2.goto(URL); p2.wait_for_timeout(1200)
     pg.evaluate("window.__vecchia = 1")
@@ -1001,7 +1030,7 @@ with sync_playwright() as pw:
     p2.close(); pg.wait_for_timeout(300)
     pg.evaluate("__v2.sett.open('info')"); pg.wait_for_timeout(100)
     info = pg.locator('#info').inner_text()
-    check('missioni' in info and 'Fai!' in info and '200' in info and 'riquadrati' in info and 'ivell' not in info and 'volano nella cesta' in info, 'Info spiega tabelloni, giardino, pezzi riquadrati e cariche (fino a 200), senza "livelli"')
+    check('missioni' in info and 'Fai!' in info and '200' in info and 'riquadrati' not in info and 'volano da soli' in info and 'ivell' not in info and 'volano nella cesta' in info, 'Info spiega tabelloni, giardino, pezzi riquadrati e cariche (fino a 200), senza "livelli"')
     pg.evaluate("__v2.sett.sec('prof')"); pg.locator('#reset').click(); pg.locator('#reset').click(); pg.wait_for_load_state('load'); pg.wait_for_timeout(600); s = S(pg)
     check(s['level'] == 1 and s['garden'] == {} and s['coins'] == 0 and s['energy'] == 100, f"\"Ricomincia da capo\": partita nuova davvero (il salvataggio all'uscita non la riscrive) ({s['coins']}, {s['energy']})")
 
@@ -1046,7 +1075,7 @@ with sync_playwright() as pw:
     pw.on('pageerror', lambda e: werr.append(str(e))); pw.goto(URL); pw.wait_for_load_state('networkidle')
     keys = [f'{L}-{c}' for L in range(1, 9) for c in range(3) if f'{L}-{c}' != '8-2']
     pw.evaluate(f"__v2.set(S => {{ S.tut = -1; S.level = 8; S.done = true; S.garden = Object.fromEntries({json.dumps(keys)}.map(k => [k, 1])); S.grid[25] = __v2.K.SEED + 11; S.coins = 4321; S.gems = 7; S.powers = {{shovel: 2, shears: 3, magnet: 4}}; S.score = 99000; }})")
-    pw.evaluate("__v2.tab('game')"); pw.evaluate("__v2.task.do(2)"); pw.wait_for_function("__v2.party()", timeout=8000); p1 = pw.locator('#party').inner_text()
+    pw.evaluate("__v2.tab('game')"); pw.evaluate("__v2.task.deliver()"); pw.wait_for_function("__v2.party()", timeout=8000); p1 = pw.locator('#party').inner_text()
     pw.locator('#party').click(); pw.wait_for_timeout(2500); pw.wait_for_load_state('networkidle'); pw.wait_for_function("!!window.__v2 && __v2.party()", timeout=8000)
     s2 = pw.evaluate("__v2.S()"); p2 = pw.locator('#party').inner_text()
     check('Giardino completato' in p1 and 'borgo delle fontane' in p1 and s2['world'] == 2 and s2['maxWorld'] == 2 and s2['level'] == 1 and not s2['garden'] and '1' in s2.get('wsave', {})
@@ -1169,7 +1198,7 @@ with sync_playwright() as pw:
     cn.close()
 
     # ---------- telefono ----------
-    pg.goto(URL); pg.wait_for_load_state('networkidle'); pg.evaluate("__v2.tab('game')"); pg.wait_for_timeout(100)
+    pg.goto(URL + '&noauto=1'); pg.wait_for_load_state('networkidle'); pg.evaluate("__v2.tab('game')"); pg.wait_for_timeout(100)
     check(not pg.evaluate("document.documentElement.scrollWidth > innerWidth"), 'niente scorrimento orizzontale sul telefono')
     check(not pg.locator('#dev').is_visible(), 'barra dev nascosta sul telefono')
     bb = pg.locator('#board').bounding_box(); eb = pg.locator('#energy').bounding_box(); gl = pg.locator('#goal').bounding_box()
@@ -1185,9 +1214,9 @@ with sync_playwright() as pw:
 
     # ---------- dev ----------
     pd = br.new_page(viewport={'width': 1280, 'height': 900}); pd.goto(URL.replace('?debug=1', '?dev=1&debug=1')); pd.wait_for_load_state('networkidle')
-    pd.evaluate("__v2.tab('game')"); pd.locator('[data-dev="level"]').click(); pd.wait_for_timeout(150)
-    rd = pd.evaluate("[0, 1, 2].map(c => __v2.task.ready(c))")
-    check(pd.locator('#dev').is_visible() and pd.locator('#pal img').count() == 12 and rd == [True, True, True], f'barra dev con ?dev=1: 12 piante per il pennello; "Pezzi delle missioni" mette i pezzi che mancano ({rd})')
+    pd.evaluate("__v2.set(S => { S.tut = -1; })"); pd.evaluate("__v2.tab('game')"); pd.locator('[data-dev="level"]').click(); drain(pd, 15000); pd.wait_for_timeout(300)
+    rd = pd.evaluate("[Object.keys(__v2.S().garden).sort(), __v2.S().level]")
+    check(pd.locator('#dev').is_visible() and pd.locator('#pal img').count() == 12 and rd == [['1-0', '1-1', '1-2'], 2], f'barra dev con ?dev=1: 12 piante per il pennello; "Pezzi delle missioni" mette i pezzi che mancano, che volano nelle missioni: zona finita e tabellone dopo ({rd})')
     pd.close()
 
     # ---------- telefono con il gioco di oggi già installato ----------

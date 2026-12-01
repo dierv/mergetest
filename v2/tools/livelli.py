@@ -40,9 +40,9 @@ ORDER = sorted([i for i in range(SIZE) if i != BIN], key=lambda i: (dist(i), i))
 # tabellone anche con soli semi, quindi vale più della regola (16 e 14 semi contro 4 e 8). I pezzi restano mescolati su 2–4 gradini che
 # salgono coi tabelloni (il più alto: 2, 1, 2, 3, 4, 5, 6, 7); nel 1º restano dei Germogli perché la guida fa liberare un Germoglio.
 # Il pulsante torna a 8:4:2:1 (il 16:4:2:1 serviva ad allungare il mondo, ora lo allunga il cespuglio più povero).
-# Tocchi (mediana di 8 partite): chi fa il giardino al passo coi tabelloni 27, 74, 120, 235, 381, 756, 1.196, 2.370 = ~5.180; chi gioca solo
-# i tabelloni 4, 3, 9, 22, 39, 83, 105, 224 (cespuglio aperto dal 55% in su) e poi ~4.330 per il giardino = ~4.820.
-# Durata con tools/durata.py: 14–15 giorni con una visita al giorno, 8–9 con due, 5–6 giocando spesso.
+# Dall'1/12 sera (2) le missioni si chiudono da sole (consegna automatica, vedi World): giardino e tabelloni vanno insieme e l'obiettivo
+# non passa più al tabellone dopo. Tocchi: 28, 74, 121, 237, 378, 748, 1.201, 2.352 = ~5.140 (prima, giocando solo i tabelloni: 5, 3, 9, 24,
+# 41, 89, 102, 219). Durata con tools/durata.py: 15 giorni con una visita al giorno, 9 con due, 6 giocando spesso.
 RICETTE = [
     (15, [(1, 12), (2, 3)]),
     (16, [(1, 16)]),
@@ -92,6 +92,7 @@ def settle(t, chests):
 
 
 SPAWN_W = [8, 4, 2, 1]                                     # probabilità di Seme, Germoglio, Piantina, Fiore (si usano i primi)
+FORZIERE_E = [1, 1, 2, 3, 4, 6, 8, 12]                     # cariche di un forziere nei tabelloni 1–8 (1/12 sera: "fai forzieri più piccoli"; prima 3 + 2 × tabellone)
 
 
 def spawn(board, rng):
@@ -156,11 +157,14 @@ def build(hidden, carry, board=0):
 
 
 class World:
-    def __init__(self, reserve=True, seed=1, garden=True):
-        self.do_garden = garden                            # False: gioca solo i tabelloni, il giardino lo fa tutto alla fine (come l'utente)
+    """Tabelloni e giardino insieme, con la CONSEGNA AUTOMATICA (1/12 sera, l'utente: "le missioni si chiudono obbligatoriamente: appena
+    creo il fiore, il fiore vola nella missione che diventa 1/3… l'ultimo, da 0/1, chiude la missione e va al livello successivo"): ogni
+    pezzo libero che serve a una missione della zona di adesso lascia subito il tabellone; a zona piena si passa alla zona dopo; il
+    tabellone finisce quando il suo obiettivo arriva nella terza missione (non passa al tabellone dopo). Uguale al gioco (deliver)."""
+    def __init__(self, seed=1):
         self.rng = random.Random(seed)                     # dalla cesta un oggetto a caso (vedi spawn)
-        self.g = self.t = None; self.board = 0; self.area = 1; self.garden = [[True] * 3 for _ in range(8)]
-        self.taps = 0; self.log = []; self.compost = 0; self.reserve = reserve; self.how = ''; self.queue = []   # queue: oggetti in coda sul pulsante
+        self.g = self.t = None; self.board = 0; self.area = 1; self.prog = [0, 0, 0]   # prog: pezzi già arrivati nelle 3 missioni della zona
+        self.taps = 0; self.log = []; self.compost = 0; self.queue = []   # queue: oggetti in coda sul pulsante
         self.chests = set()                                # forzieri ancora chiusi nel cespuglio
         # diario per tools/durata.py (non cambia il gioco): ev = (tocchi fatti, cosa, valore); frac[k] = quanta parte del cespuglio è aperta al tocco k
         self.ev = []; self.frac = []; self.found = set(); self.cov0 = 1
@@ -175,8 +179,29 @@ class World:
     def start(self, hidden):
         self.clear_bush()
         carry = ([self.g[i] for i in range(SIZE) if self.t[i] == NONE and self.g[i]] if self.g else []) + self.queue
-        self.board += 1; self.g, self.t, self.queue, ch = build(hidden, carry, self.board); self.chests = set(ch); self.how = ''
+        self.board += 1; self.g, self.t, self.queue, ch = build(hidden, carry, self.board); self.chests = set(ch)
         self.cov0 = max(1, sum(1 for x in self.t if x in (COVER, GLASS)))
+
+    def deliver(self):
+        """consegna automatica; restituisce True se la zona finita era quella del tabellone (obiettivo consegnato: tabellone finito)"""
+        g, t = self.g, self.t; goal = False
+        while self.area <= 8:
+            ms = missioni(self.area); took = False
+            for i in ORDER:
+                if t[i] != NONE or not g[i]: continue
+                for c, (gr, n) in enumerate(ms):
+                    if self.prog[c] < n and g[i] == gr:
+                        g[i] = 0; self.prog[c] += 1; took = True
+                        if self.prog[c] == n:
+                            self.log.append((self.area, c, self.taps)); self.ev.append((self.taps, 'missione', gr))
+                        break
+            if all(self.prog[c] >= n for c, (gr, n) in enumerate(ms)):
+                goal = goal or self.area == self.board
+                self.area += 1; self.prog = [0, 0, 0]
+                if goal: return True                       # prima il tabellone dopo, poi le consegne della zona nuova (come nel gioco)
+                continue
+            if not took: break
+        return goal
 
     def step(self, last=False, cap=100000):
         """gioca il tabellone attuale fino all'obiettivo (con last: fino al giardino finito); restituisce i tocchi"""
@@ -186,32 +211,19 @@ class World:
             if op:
                 for i in op: t[i] = NONE; self.chests.discard(i); self.ev.append((self.taps, 'forziere', self.board))
                 frontier(t); continue
+            for i in range(SIZE):
+                if t[i] == NONE and g[i] and g[i] not in self.found: self.found.add(g[i]); self.ev.append((self.taps, 'nuovo', g[i]))
+            if self.deliver() and not last:                # 1) consegna automatica; l'obiettivo nella terza missione chiude il tabellone
+                return self.taps - t0
             free = [i for i in range(SIZE) if t[i] == NONE and g[i]]
-            for i in free:
-                if g[i] not in self.found: self.found.add(g[i]); self.ev.append((self.taps, 'nuovo', g[i]))
-            if not last and any(g[i] == G for i in free):
+            if not last and any(g[i] == G for i in free):  # giardino rimasto indietro (salvataggi di prima): l'obiettivo resta e chiude il tabellone
                 return self.taps - t0
             if self.area > 8:
                 return self.taps - t0
             cnt = {}
             for i in free:
                 cnt[g[i]] = cnt.get(g[i], 0) + 1
-            todo = [(c, m) for c, m in enumerate(missioni(self.area)) if self.garden[self.area - 1][c]]
-            play = self.do_garden or last                                                  # fa le missioni adesso?
-            m = next(((c, mm) for c, mm in todo if cnt.get(mm[0], 0) >= mm[1]), None) if play else None   # 1) consegna
-            if m:
-                c, (gr, n) = m; k = n
-                for i in free:
-                    if k and g[i] == gr:
-                        g[i] = 0; k -= 1
-                self.garden[self.area - 1][c] = False; self.log.append((self.area, c, self.taps)); self.ev.append((self.taps, 'missione', gr))
-                if not any(self.garden[self.area - 1]):
-                    self.area += 1
-                continue
-            need = {}
-            for c, (gr, n) in todo:
-                need[gr] = need.get(gr, 0) + n
-            top = max([gr for c, (gr, n) in todo] + ([G] if not last else [])) if play else G
+            top = max([gr for c, (gr, n) in enumerate(missioni(self.area)) if self.prog[c] < n] + ([G] if not last else []))
             done = False                                                                   # 2) cespuglio rado
             for j in sorted([i for i in range(SIZE) if t[i] == GLASS], key=lambda i: (g[i], -dist(i))):
                 if g[j] >= top:
@@ -219,23 +231,18 @@ class World:
                 src = [i for i in free if g[i] == g[j]]
                 if src:
                     g[src[0]] = 0; g[j] += 1; t[j] = NONE; frontier(t); done = True
-                    if g[j] == G and not self.how: self.how = 'nascosto'
                     break
             if done:
                 continue
-            res = need if self.reserve and play else {}
-            pair = next((gr for gr in sorted(cnt) if gr < top and cnt[gr] - res.get(gr, 0) >= 2), None)   # 3) coppia
+            pair = next((gr for gr in sorted(cnt) if gr < top and cnt[gr] >= 2), None)       # 3) coppia (la più bassa)
             if pair is None and not any(t[i] == NONE and g[i] == 0 for i in ORDER):       # tabellone pieno: fonde una coppia qualsiasi per fare posto
-                pair = next((gr for gr in sorted(cnt) if gr < 12 and cnt[gr] - res.get(gr, 0) >= 2), None)
-                if pair is None: pair = next((gr for gr in sorted(cnt) if gr < 12 and cnt[gr] >= 2), None)
+                pair = next((gr for gr in sorted(cnt) if gr < 12 and cnt[gr] >= 2), None)
             if pair:
                 l = [i for i in free if g[i] == pair]; g[l[0]] = 0; g[l[1]] += 1
-                if g[l[1]] == G and not self.how: self.how = 'coppia'
                 continue
             empty = [i for i in ORDER if t[i] == NONE and g[i] == 0]                       # 4) cesta
             if not empty:                                  # tabellone pieno e niente da fondere: un pezzo nella compostiera
-                spare = [i for i in free if cnt[g[i]] > need.get(g[i], 0)]
-                g[min(spare or free, key=lambda i: g[i])] = 0; self.compost += 1; continue
+                g[min(free, key=lambda i: g[i])] = 0; self.compost += 1; continue
             if self.queue:                                 # prima gli oggetti in coda, gratis
                 g[empty[0]] = self.queue.pop(0); continue
             self.frac.append(1 - sum(1 for x in t if x in (COVER, GLASS)) / self.cov0)
@@ -244,16 +251,16 @@ class World:
                 return None
 
 
-def world(recipes=None, reserve=True, verbose=True, seed=1, garden=True):
-    """restituisce (tocchi in tutto, [per tabellone: tocchi, zona raggiunta, come si è fatto l'obiettivo], missioni [(zona, c, tocco)])"""
+def world(recipes=None, verbose=True, seed=1):
+    """restituisce (tocchi in tutto, [per tabellone: tocchi, zona raggiunta, quanta parte del cespuglio aperta], missioni [(zona, c, tocco)])"""
     recipes = recipes or [hidden_of(r) for r in RICETTE]
-    w = World(reserve, seed, garden); out = []
+    w = World(seed); out = []
     for L, hidden in enumerate(recipes, 1):
         w.start(hidden); T = w.step(); w.ev.append((w.taps, 'tabellone', L))
-        out.append(dict(taps=T, area=w.area, how=w.how, compost=w.compost, open=w.frac[-1] if w.frac else 0))   # open: quanta parte del cespuglio era aperta all'ultimo tocco
+        out.append(dict(taps=T, area=w.area, compost=w.compost, open=w.frac[-1] if w.frac else 0))   # open: quanta parte del cespuglio era aperta all'ultimo tocco
         if verbose:
             val = sum(2 ** (h - 1) for h in hidden)
-            print(f"tabellone {L} (obiettivo {4 + L}º): coperte {len(hidden):2d}, nascosto {val:5d}, tocchi {T:4d}, obiettivo fatto con {w.how}, "
+            print(f"tabellone {L} (obiettivo {4 + L}º): coperte {len(hidden):2d}, nascosto {val:5d}, tocchi {T:4d}, cespuglio aperto {out[-1]['open']:.0%}, "
                   f"giardino arrivato alla zona {w.area}")
     w.clear_bush(); tail = w.step(last=True)
     if verbose:
@@ -265,7 +272,3 @@ def world(recipes=None, reserve=True, verbose=True, seed=1, garden=True):
 
 if __name__ == '__main__':
     world()
-    print('\nGiocatore distratto (fonde tutto, non tiene da parte i pezzi delle missioni):')
-    world(reserve=False)
-    print('\nSolo i tabelloni, il giardino tutto alla fine:')
-    world(garden=False)

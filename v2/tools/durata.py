@@ -29,7 +29,7 @@ def partita(seed=1):
     LV.world(verbose=False, seed=seed); w = LV.world.last; premi = {}
     for k, cosa, v in w.ev:
         e = c = 0
-        if cosa == 'forziere': e, c = 3 + 2 * v, 15 + 10 * v
+        if cosa == 'forziere': e, c = LV.FORZIERE_E[v - 1], 15 + 10 * v
         elif cosa == 'nuovo': e, c = (v, 0) if v % 2 else (0, 10 * v)
         elif cosa == 'missione': c = 10 * v
         elif cosa == 'tabellone': c = 10 * (4 + v)

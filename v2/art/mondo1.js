@@ -45,9 +45,10 @@
      almeno metà tabellone anche con soli semi). Non c'è più il pezzo G − 1 in fondo: l'altro G − 1 arriva dal tabellone prima, e così chi
      giocava solo i tabelloni li passava senza cariche. Pezzi sempre mescolati, su 2–4 gradini che salgono coi tabelloni (il più alto:
      2, 1, 2, 3, 4, 5, 6, 7); dal pulsante 8:4:2:1.
-     Tarati con il simulatore (v2/tools/livelli.py): ~5.180 tocchi a mondo per chi fa il giardino al passo coi tabelloni (27, 74, 120, 235,
-     381, 756, 1.196, 2.370), ~4.820 per chi gioca prima i tabelloni (4, 3, 9, 22, 39, 83, 105, 224 e poi ~4.330 di giardino); in giorni
-     (tools/durata.py) 14–15 con una visita al giorno, 8–9 con due, 5–6 giocando spesso (a fine tabellone il cespuglio rimasto si toglie e i suoi pezzi passano al tabellone dopo). Nel cespuglio 2 forzieri (tabelloni 1-4) o 3 (5-8) al posto
+     Dall'1/12 sera (2) le missioni si chiudono da sole (consegna automatica: i pezzi che servono alla zona volano nella missione
+     appena creati, e l'obiettivo del tabellone è l'ultima missione della zona): giardino e tabelloni vanno insieme.
+     Tarati con il simulatore (v2/tools/livelli.py): 28, 74, 121, 237, 378, 748, 1.201, 2.352 tocchi per tabellone, ~5.140 a mondo; in
+     giorni (tools/durata.py) 15 con una visita al giorno, 9 con due, 6 giocando spesso (a fine tabellone il cespuglio rimasto si toglie e i suoi pezzi passano al tabellone dopo). Nel cespuglio 2 forzieri (tabelloni 1-4) o 3 (5-8) al posto
      di un pezzo: premio 15 + 10 × tabellone monete e 3 + 2 × tabellone cariche, ~256 cariche in tutto il mondo. */
   const worldChain = 'A';
   const T = (g, n, t, ok) => ({ g, n, t, ok });
