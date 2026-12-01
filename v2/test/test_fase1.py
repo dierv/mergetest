@@ -143,7 +143,7 @@ with sync_playwright() as pw:
     # pagina principale delle prove: ?noauto=1 = senza consegna automatica delle missioni (i pezzi restano dove li mette la prova);
     # la consegna si accende, con __v2.task.auto(true), nelle prove delle missioni. Le altre pagine (mondi, fumetti, online, dev) la tengono accesa.
     # &shopfree=1: shop gratis come nelle prove di prima; i prezzi veri (quelli del gioco pubblicato) si provano in 4e con __v2.shop.free(false)
-    pg.goto(URL + '&noauto=1&shopfree=1'); pg.wait_for_load_state('networkidle'); pg.wait_for_timeout(300)
+    pg.goto(URL + '&noauto=1&shopfree=1&fit=0'); pg.wait_for_load_state('networkidle'); pg.wait_for_timeout(300)
     ART = pg.evaluate("(() => { const A = window.ART[1]; return { levels: A.levels, scene: A.garden.scene }; })()")
     HITS = [len(h) for h in ART['scene']['hits']]
     lay0 = pg.evaluate(LAYERS)
@@ -1202,6 +1202,30 @@ with sync_playwright() as pw:
           and '«Acchiappa i mattoni»' in qt and 'Prendi 20 mattoni' in qt and not werr,
           f'Villaggio: «Acchiappa i mattoni», la carriola segue il dito, 2 mattoni presi insieme = 3 ⚡ (quello lontano no), mattone rovente −5, vaso −2; i compiti del giorno parlano del minigioco del mondo ({m1}, {m2}, {m3}, {cx:.0f}) {werr[:2]}')
     cw.close()
+    # ---------- più oggetti di quelli che servono (1/12 sera, l'utente: "verifica che quando ho sul tabellone più oggetti di quelli che
+    # servono per le missioni… prenda solo il numero che serve… una volta mi è sembrato che mi ha preso 4 piante fiorite") ----------
+    cq = br.new_context(viewport={'width': 390, 'height': 844}); pq = cq.new_page(); qerr = []
+    pq.on('pageerror', lambda e: qerr.append(str(e)))
+    pq.goto(URL); pq.wait_for_function("!!window.__v2", timeout=10000); pq.wait_for_timeout(400)
+    pq.evaluate("document.getElementById('tutSkip').click()"); pq.evaluate("__v2.tab('game')"); pq.wait_for_timeout(300)
+    QCNT = "(g => { const S = __v2.S(), K = __v2.K; let n = 0; for (let i = 0; i < K.SIZE; i++) if (S.tile[i] === K.T_NONE && S.grid[i] === K.SEED + g - 1) n++; return n; })"
+    QPUT = "((g, n) => __v2.set(S => { const K = __v2.K; let k = 0; for (let i = 0; i < K.SIZE && k < n; i++) if (S.tile[i] === K.T_NONE && S.grid[i] === K.EMPTY) { S.grid[i] = K.SEED + g - 1; k++; } }))"
+    QCARDS = "[...document.querySelectorAll('#goal .tk')].map(b => b.querySelector('.tn').textContent + ' ' + b.querySelector('.tt').textContent)"
+    pq.evaluate(QPUT + "(3, 5)"); pq.evaluate("__v2.task.deliver()"); pq.wait_for_timeout(1200)
+    q1 = (pq.evaluate("__v2.task.prog(1, 0)"), pq.evaluate(QCNT + "(3)"))
+    pq.evaluate(QPUT + "(4, 4)"); pq.evaluate("__v2.task.deliver()"); pq.wait_for_timeout(1200)
+    q2 = (pq.evaluate("__v2.task.prog(1, 1)"), pq.evaluate(QCNT + "(4)")); qc1 = pq.evaluate(QCARDS)
+    check(q1 == (3, 2) and q2 == (2, 2) and qc1 == ['3/3 Piantina', '2/2 Fiore', '0/1 Pianta fiorita'],
+          f"più oggetti di quelli che servono: con 5 Piantine la missione ne prende 3 e 2 restano; con 4 Fiori ne prende 2 e 2 restano; le schede dicono {qc1}")
+    pq.evaluate(QPUT + "(5, 4)"); pq.evaluate("__v2.task.deliver()")
+    for _ in range(60):
+        pq.wait_for_timeout(500); pq.evaluate("__v2.party() && __v2.act.closeParty()")
+        if not pq.evaluate("__v2.task.flowing() || __v2.busy()") and pq.evaluate("__v2.S().level") == 2: break
+    pq.wait_for_timeout(1500); pq.evaluate("__v2.party() && __v2.act.closeParty()"); pq.wait_for_timeout(400); pq.evaluate("__v2.tab('game')"); pq.wait_for_timeout(300)
+    q3 = pq.evaluate("(() => { const S = __v2.S(); return [S.level, __v2.task.area(), S.tprog]; })()"); qc2 = pq.evaluate(QCARDS)
+    check(q3[0] == 2 and q3[1] == 2 and q3[2] == {'2-0': 2, '2-1': 2} and pq.evaluate(QCNT + "(5)") == 1 and pq.evaluate(QCNT + "(4)") == 0 and qc2 == ['2/3 Fiore', '2/2 Pianta fiorita', '0/1 Cespuglietto fiorito'] and not qerr,
+          f"4 Piante fiorite quando la zona ne chiede 1: una chiude la zona, si passa al tabellone dopo e la zona nuova (che ne chiede 2) prende le sue 2: ne resta 1, e le schede lo dicono giuste ({qc2}) {qerr[:2]}")
+    cq.close()
     # ---------- fumetti delle missioni in cima alla mappa (1/12): verso il basso, interi, mai sotto il titolo o i pulsanti dei mondi ----------
     cn = br.new_context(viewport={'width': 390, 'height': 844}); pn = cn.new_page(); pn.goto(URL); pn.wait_for_function("!!window.__v2", timeout=10000); pn.wait_for_timeout(400)
     NEEDJS = """(() => { const R = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }, sc = R(document.querySelector('#garden .scene'));
@@ -1217,13 +1241,14 @@ with sync_playwright() as pw:
     pn.evaluate("__v2.set(S => { S.maxWorld = 2; })"); pn.evaluate("__v2.world.go(2, true)"); pn.wait_for_timeout(2500); pn.wait_for_load_state('networkidle'); pn.wait_for_function("!!window.__v2", timeout=8000); pn.wait_for_timeout(400)
     pn.evaluate("__v2.act.closeParty()"); n2 = [needs_of(pn, z) for z in (1, 7, 8)]; pn.screenshot(path=f'{SHOTS}/46_fumetti_borgo.png')
     pn.set_viewport_size({'width': 360, 'height': 640}); pn.wait_for_timeout(300); pn.evaluate("document.getElementById('gscroll').scrollTop = 0"); n3 = pn.evaluate(NEEDJS)
-    check(all(x['n'] == 3 and x['cut'] == 0 and x['tip'] and not x['cover'] for x in n1 + n2 + [n3]) and n1[0]['dn'] == 0 and n2[0]['dn'] == 0 and n1[2]['dn'] == 3 and n2[2]['dn'] == 3 and n1[1]['dn'] >= 1 and n2[1]['dn'] >= 1
+    # dall'1/12 sera la mappa sta tutta fra il titolo e il pannello: vanno in giù solo i fumetti che uscirebbero dal bordo alto della mappa
+    check(all(x['n'] == 3 and x['cut'] == 0 and x['tip'] and not x['cover'] for x in n1 + n2 + [n3]) and n1[0]['dn'] == 0 and n2[0]['dn'] == 0 and n1[2]['dn'] >= 1 and n2[2]['dn'] >= 1
           and n2[2]['ob'] == 2 and n3['dn'] >= 1,
-          f"missioni in cima alla mappa: i fumetti vanno sotto l'oggetto con la punta in su, interi, mai sotto il titolo né sotto i pulsanti dei mondi, anche su uno schermo piccolo (in giù: Giardino {[x['dn'] for x in n1]}, Borgo {[x['dn'] for x in n2]}, 360×640 {n3['dn']})")
+          f"missioni in cima alla mappa: i fumetti che uscirebbero dal bordo vanno sotto l'oggetto con la punta in su, tutti interi, mai sotto il titolo né sotto i pulsanti dei mondi, anche su uno schermo piccolo (in giù: Giardino {[x['dn'] for x in n1]}, Borgo {[x['dn'] for x in n2]}, 360×640 {n3['dn']})")
     cn.close()
 
     # ---------- telefono ----------
-    pg.goto(URL + '&noauto=1&shopfree=1'); pg.wait_for_load_state('networkidle'); pg.evaluate("__v2.tab('game')"); pg.wait_for_timeout(100)
+    pg.goto(URL + '&noauto=1&shopfree=1&fit=0'); pg.wait_for_load_state('networkidle'); pg.evaluate("__v2.tab('game')"); pg.wait_for_timeout(100)
     check(not pg.evaluate("document.documentElement.scrollWidth > innerWidth"), 'niente scorrimento orizzontale sul telefono')
     check(not pg.locator('#dev').is_visible(), 'barra dev nascosta sul telefono')
     bb = pg.locator('#board').bounding_box(); eb = pg.locator('#energy').bounding_box(); gl = pg.locator('#goal').bounding_box()

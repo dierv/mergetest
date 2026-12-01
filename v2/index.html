@@ -10,11 +10,63 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="icon" href="../icon-192.png">
-<meta name="app-version" content="20261201-2107">
+<meta name="app-version" content="20261201-2217">
 <title>Dal seme alle stelle</title>
+<script>
+/* Il gioco a misura di ogni schermo (1/12 sera, l'utente con due foto dall'iPhone: "sul telefono è un po' tagliato il tabellone in basso e
+   anche la mappa in alto tagliata e nascosta. il gioco deve essere visibile su tutti gli iphone e ipad degli ultimi 10 anni in maniera
+   impeccabile"). La schermata di gioco ha un'altezza sua (barra, missioni, tabellone alto quanto la colonna è larga, pulsante, schede):
+   su ogni schermo si sceglie la larghezza di pagina (il tag viewport) con cui quella schermata ci sta giusta in altezza, e il telefono
+   rimpicciolisce o ingrandisce tutta la pagina di conseguenza (schermi bassi: tutto un po' più piccolo; iPad: tutto più grande).
+   Qui, prima del primo disegno, si usa l'altezza misurata l'ultima volta (o una stima); a pagina pronta si misura quella vera (viewFit).
+   Se il browser non ascolta il tag (computer) non cambia niente: lì il tabellone si stringe da solo finché ci sta (fitGame).
+   ?fit=0 spegne tutto. */
+(function () {
+  var V = window.VIEW = { s: 1, w: 0, on: false, F: 0, colW: 480, minS: .6, maxS: 1.6, minW: 360 };
+  try {
+    var m = document.querySelector('meta[name="viewport"]');
+    if (!m || /[?&]fit=0(&|$)/.test(location.search)) return;
+    if (!('ontouchstart' in window) && !(navigator.maxTouchPoints > 0)) return;      /* computer: il tag non conta */
+    V.m = m; V.base = m.getAttribute('content'); V.on = true;
+    try { V.F = +localStorage.getItem('semeV2.fitF') || 0; } catch (e) {}
+    if (!(V.F > 250 && V.F < 700)) V.F = 420;
+    /* margini di sicurezza dello schermo (tacca, barra di casa), nelle unità di pagina di adesso */
+    V.ins = function () {
+      var d = document.createElement('div'), r = [0, 0];
+      d.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';
+      try { document.documentElement.appendChild(d); var c = getComputedStyle(d); r = [parseFloat(c.paddingTop) || 0, parseFloat(c.paddingBottom) || 0]; d.parentNode.removeChild(d); } catch (e) {}
+      return r;
+    };
+    /* la larghezza di pagina più piccola (= tutto più grande) con cui la schermata di gioco sta in altezza: serve F + la colonna
+       (al massimo 480) + i margini di sicurezza; l'altezza di pagina è larghezza × (alto / largo) dello schermo */
+    V.solve = function () {
+      var Wd = V.Wd, Hd = V.Hd, lo = Math.max(V.minW, Wd / V.maxS), hi = Math.max(lo, Wd / V.minS), w;
+      for (w = Math.ceil(lo); w <= hi; w++) {
+        var k = Math.max(1, w / Wd);                                 /* i margini, nel dubbio, contati nel modo più largo */
+        if (w * Hd / Wd >= V.F + Math.min(w, V.colW) + (V.t + V.b) * k) return w;
+      }
+      return Math.ceil(hi);
+    };
+    V.set = function (w) {
+      var s = V.Wd / w;
+      if (Math.abs(s - 1) < .006) { s = 1; w = V.Wd; V.m.setAttribute('content', V.base); }
+      else { var k = s.toFixed(4); V.m.setAttribute('content', 'width=' + w + ', initial-scale=' + k + ', minimum-scale=' + k + ', maximum-scale=' + k + ', user-scalable=no, viewport-fit=cover'); }
+      V.w = w; V.s = s; V.r = V.Hd / V.Wd; V.land = V.Wd > V.Hd; V.n = (V.n || 0) + 1;
+      document.documentElement.style.setProperty('--vs', s.toFixed(4));
+    };
+    /* misura lo schermo com'è adesso (la pagina dev'essere a larghezza del dispositivo) e sceglie */
+    V.take = function () {
+      V.Wd = window.innerWidth; V.Hd = window.innerHeight; var i = V.ins(); V.t = i[0]; V.b = i[1];
+      if (V.Wd > 50 && V.Hd > 50) V.set(V.solve());
+    };
+    V.take();
+  } catch (e) { V.on = false; }
+})();
+</script>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
   * { box-sizing: border-box; -webkit-user-select: none; user-select: none; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }      /* la pagina può essere più larga dello schermo (vedi VIEW): il telefono non deve gonfiare i testi */
   html, body { margin: 0; height: 100%; color: var(--ink);
     font-family: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     -webkit-tap-highlight-color: transparent; overscroll-behavior: none; touch-action: manipulation; }
@@ -26,12 +78,13 @@
   #bgGame { position: fixed; inset: 0; z-index: 0; background: center / cover no-repeat; opacity: 0; transition: opacity .25s; pointer-events: none; }
   #bgGame.on { opacity: 1; }
   #app { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column;
-    padding: calc(var(--barH, 52px) + 2px) 8px calc(64px + env(safe-area-inset-bottom)); }
+    padding: calc(var(--barH, 52px) + 2px) 8px calc(var(--tabsH, 72px) + 4px); }
   /* barra in alto sempre visibile, in tutte le schede (30/11, l'utente: "la barra con soldi, gemme ed energia, lasciala sempre visibile in
      alto (come nello shop)"); nella scheda Gioco a destra i poteri */
   #bar { position: fixed; z-index: 30; top: 0; left: 0; right: 0; max-width: 480px; margin: 0 auto; box-sizing: border-box; display: flex; align-items: center;
     justify-content: space-between; gap: 6px; padding: calc(env(safe-area-inset-top) + 6px) 8px 6px; }
-  body:not([data-tab="game"]) #bar { background: linear-gradient(#d9f0f7 78%, rgba(217,240,247,0)); }
+  #bar::before { content: ''; position: absolute; z-index: -1; top: 0; bottom: 0; left: -100vw; right: -100vw; pointer-events: none; }   /* lo sfondo della barra va da un bordo all'altro dello schermo, anche quando la pagina è più larga della colonna */
+  body:not([data-tab="game"]) #bar::before { background: linear-gradient(#d9f0f7 78%, rgba(217,240,247,0)); }
   #bar .cnts { display: flex; gap: 4px; min-width: 0; }
   #bar .cnt { display: flex; align-items: center; gap: 3px; background: var(--card); border-radius: 999px; padding: 3px 8px 3px 3px; font-weight: 900; font-size: 15px;
     white-space: nowrap; box-shadow: 0 2px 0 rgba(43,29,20,.1), 0 4px 10px rgba(43,29,20,.08); }
@@ -61,7 +114,7 @@
   .pfTop { display: flex; align-items: center; gap: 12px; margin: 4px 0 12px; } .pfIc { font-size: 46px; line-height: 1; }
   .pfTop b { display: block; font-size: 20px; } .pfTop small { color: var(--muted); font-weight: 700; }
   .pfLbl { display: block; font-size: 13px; font-weight: 800; color: var(--muted); margin: 4px 2px; }
-  .pfRow { display: flex; gap: 8px; } .pfRow input { flex: 1; min-width: 0; font: inherit; font-size: 17px; font-weight: 700; padding: 9px 12px; border: 2px solid #e3d6bf; border-radius: 12px; background: #fff; }
+  .pfRow { display: flex; gap: 8px; } .pfRow input { flex: 1; min-width: 0; font: inherit; font-size: 17px; font-size: max(17px, calc(16.5px / var(--vs, 1))); font-weight: 700; padding: 9px 12px; border: 2px solid #e3d6bf; border-radius: 12px; background: #fff; }
   .pfRow .btn.go, .rkName .btn.go { background: #3fae45; color: #fff; }
   .pfIcons { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin: 12px 0; } .pfIcons button { border: 0; background: #f3ead9; border-radius: 10px; font-size: 22px; padding: 4px 0; }
   .pfIcons button.on { background: #ffe08a; box-shadow: 0 0 0 2px #f2a900; }
@@ -143,7 +196,7 @@
   .tk i { position: absolute; right: -3px; top: -8px; background: #3fae45; color: #fff; font-style: normal; font-weight: 900; font-size: 11px; border-radius: 999px; padding: 1px 7px; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
   @keyframes tkGo { 50% { transform: scale(1.04); } }
   /* tabellone */
-  .board { position: relative; width: calc(100% * var(--cols, 8) / var(--rows, 8)); margin: 0 auto; padding: 6px; touch-action: none; border-radius: 16px; background: #7fbf55; box-shadow: inset 0 0 0 3px #5f9d3c; }
+  .board { position: relative; width: calc(100% * var(--cols, 8) / var(--rows, 8)); max-width: var(--bwMax, none); margin: 0 auto; padding: 6px; touch-action: none; border-radius: 16px; background: #7fbf55; box-shadow: inset 0 0 0 3px #5f9d3c; }
   .grid8 { width: 100%; aspect-ratio: var(--cols, 8) / var(--rows, 8); display: grid; grid-template-columns: repeat(var(--cols, 8), 1fr); grid-template-rows: repeat(var(--rows, 8), 1fr);
     gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; touch-action: none; }
   .cell { position: relative; background: var(--grass); min-width: 0; min-height: 0; }
@@ -295,6 +348,7 @@
   .tabs button img { display: block; width: 30px; height: 30px; margin: -2px auto 0; }
   .panel { display: none; } .panel.on { display: block; }
   #game.on { display: flex; flex-direction: column; }
+  #game.msr { display: flex; flex-direction: column; visibility: hidden; position: absolute; left: 8px; right: 8px; top: 0; }   /* solo per misurarla (viewMeasure) */
   h2 { font-size: 17px; margin: 12px 2px 8px; }
   .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
   .cw { display: flex; align-items: center; gap: 8px; width: 100%; margin: 10px 0 8px; padding: 10px 14px; border: 0; border-radius: 12px; background: #fff; color: inherit;
@@ -352,7 +406,7 @@
   .ghead .tot { text-align: right; line-height: 1.15; }
   .gscroll { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: none; display: flex; flex-direction: column; }
   .gscroll::-webkit-scrollbar { display: none; }
-  .gcol { position: relative; margin: auto auto 0; width: var(--gw, 100%); flex: none; }
+  .gcol { position: relative; margin: auto; width: var(--gw, 100%); flex: none; border-radius: 14px; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,.28); }
   .scene { position: relative; width: 100%; overflow: hidden; }
   .scene > img.sc { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
   .scene > img.sc.new { opacity: 0; }
@@ -513,10 +567,10 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="suoni.js?v=20261201-2107"></script>
-<script src="art/mondo1.js?v=20261201-2107"></script>
-<script src="art/mondo2.js?v=20261201-2107"></script>
-<script src="art/mondo3.js?v=20261201-2107"></script>
+<script src="suoni.js?v=20261201-2217"></script>
+<script src="art/mondo1.js?v=20261201-2217"></script>
+<script src="art/mondo2.js?v=20261201-2217"></script>
+<script src="art/mondo3.js?v=20261201-2217"></script>
 <script>
 (function () {
   'use strict';
@@ -799,9 +853,76 @@
   addEventListener('resize', fitGrid);
   for (let i = 0; i < SIZE; i++) { const c = document.createElement('div'); c.className = 'cell'; c.dataset.cell = i; boardEl.appendChild(c); cells.push(c); }
   $('genImg').src = UI('fulmine');
-  function barH() { document.documentElement.style.setProperty('--barH', $('bar').offsetHeight + 'px'); }
+  function barH() { document.documentElement.style.setProperty('--barH', $('bar').offsetHeight + 'px'); document.documentElement.style.setProperty('--tabsH', document.querySelector('.tabs').offsetHeight + 'px'); }
   document.body.dataset.tab = 'game'; barH(); addEventListener('resize', barH);   /* 30/11, l'utente: "si cambia la cesta nel fulmine" */
   if (ART.background) $('bgGame').style.backgroundImage = `url(${ART.background.url})`;
+  /* ---------- a misura di ogni schermo (1/12 sera; vedi anche VIEW in cima alla pagina) ----------
+     fitGame: il tabellone è largo 5/6 della colonna, ma mai più di quanto ne sta in altezza fra le missioni e il pulsante: se lo schermo
+     è basso si stringe lui (le caselle restano quadrate) e niente finisce sotto le schede. Se per starci le caselle dovrebbero scendere
+     sotto le 44 unità (telefono sdraiato, finestra bassa sul computer) non si stringe: resta com'è e la pagina scorre, come prima.
+     Vale sempre, anche dove la pagina non si può rimpicciolire (computer). */
+  const VIEW = window.VIEW || { s: 1, on: false };
+  const pxr = () => Math.max(1, Math.min(VIEW.s > 1 ? 3 : 2, (window.devicePixelRatio || 1) * (VIEW.s || 1)));   /* punti del disegno per unità di pagina: quelli veri dello schermo, al massimo 2 (3 se la pagina è ingrandita) */
+  const BOARD_PAD = 12, CELL_MIN = 44;
+  function fitGame() {
+    const g = $('game'), bw = $('boardWrap'); if (!g.classList.contains('on')) return;
+    const bt = g.querySelector('.bottom'), tabs = document.querySelector('.tabs');
+    const room = innerHeight - tabs.offsetHeight - 4 - (bw.getBoundingClientRect().top + (window.pageYOffset || 0)) - bt.offsetHeight - 2;   /* altezza che resta al tabellone */
+    const maxW = (room - BOARD_PAD) * N / ROWS + BOARD_PAD, minW = CELL_MIN * N + BOARD_PAD + 2;
+    const v = maxW >= minW ? Math.round(maxW * 10) / 10 + 'px' : '';
+    if (bw.style.getPropertyValue('--bwMax') !== v) { if (v) bw.style.setProperty('--bwMax', v); else bw.style.removeProperty('--bwMax'); fitGrid(); crustSig = ''; scheduleCrust(); }
+  }
+  addEventListener('resize', fitGame);
+  /* viewFit: misura quanto è alta davvero la schermata di gioco su questo telefono (i caratteri cambiano da un sistema all'altro) e, se
+     serve, corregge la larghezza di pagina scelta all'avvio; la misura resta salvata per la prossima apertura. F = tutto tranne il
+     tabellone, che è alto quanto la colonna è larga (meno 18,4), e tranne i margini di sicurezza. */
+  function viewMeasure() {
+    const g = $('game'), was = document.body.dataset.tab, hid = !g.classList.contains('on');
+    if (hid) g.classList.add('msr'); document.body.dataset.tab = 'game';
+    const i = VIEW.ins ? VIEW.ins() : [0, 0];
+    const F = ($('bar').offsetHeight - i[0]) + 2 + $('goal').offsetHeight + 8 - 18.4 + 2 + g.querySelector('.bottom').offsetHeight + 4 + (document.querySelector('.tabs').offsetHeight - i[1]);
+    if (hid) g.classList.remove('msr'); document.body.dataset.tab = was;
+    return Math.ceil(F);
+  }
+  function viewApply() { try { window.dispatchEvent(new Event('resize')); } catch (e) { barH(); fitGrid(); fitGame(); fitGarden(); } }   /* tutto quello che si regola sulla misura dello schermo si rifà */
+  function viewFit() {
+    if (!VIEW.on) return;
+    if (!(VIEW.Wd > 50 && VIEW.Hd > 50)) { if (VIEW.s === 1 && innerWidth > 50 && innerHeight > 50) VIEW.take(); else return; }   /* all'avvio lo schermo non aveva ancora una misura */
+    const F = viewMeasure(); if (!(F > 250 && F < 700)) return;
+    try { localStorage.setItem('semeV2.fitF', F); } catch (e) {}
+    VIEW.F = F;
+    const i = VIEW.ins(), k = Math.min(1, VIEW.s);                 /* i margini di sicurezza, se in cima alla pagina non c'erano ancora */
+    VIEW.t = Math.max(VIEW.t || 0, i[0] * k); VIEW.b = Math.max(VIEW.b || 0, i[1] * k);
+    const w = VIEW.solve();
+    if (Math.abs(w - VIEW.w) > 2) { VIEW.set(w); viewApply(); }
+    viewHonored();
+  }
+  /* se dopo un attimo la pagina non ha la larghezza chiesta, il browser non ascolta il tag: si lascia stare */
+  function viewHonored() { setTimeout(() => { if (VIEW.on && !VIEW.busy && Math.abs(innerWidth - VIEW.w) > 2) {
+    VIEW.on = false; VIEW.s = 1; VIEW.m.setAttribute('content', VIEW.base); document.documentElement.style.setProperty('--vs', 1); viewApply(); } }, 600); }
+  /* lo schermo è cambiato (telefono girato, finestra dell'iPad allargata): si torna alla larghezza del dispositivo, si misura e si sceglie
+     di nuovo. Su iPhone dentro Safari le barre del browser che si ritirano scorrendo allungano la pagina: lì non si tocca niente
+     (quando tornano ci si sta già); se invece la pagina si accorcia si rifà. Mai mentre si scrive (la tastiera cambia l'altezza). */
+  function viewChanged() {
+    if (!VIEW.on || VIEW.busy || !innerWidth) return false;
+    const ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName)) return false;
+    const r = innerHeight / innerWidth; if (Math.abs(r - VIEW.r) < .005 * VIEW.r) return false;
+    const land = innerWidth > innerHeight, phone = Math.min(screen.width, screen.height) < 600;
+    const alone = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    return !(phone && !alone && land === VIEW.land && r > VIEW.r);
+  }
+  function viewCheck(again) {
+    if (!viewChanged()) return;
+    if (!again) { clearTimeout(viewT); viewT = setTimeout(() => viewCheck(true), 180); return; }   /* solo se resta cambiato: mentre il telefono applica una misura i numeri ballano */
+    VIEW.busy = true; const w0 = innerWidth; let n = 0;
+    VIEW.m.setAttribute('content', VIEW.base);
+    (function wait() {
+      if (Math.abs(innerWidth - w0) > 1 || VIEW.s === 1 || ++n > 15) { VIEW.take(); VIEW.busy = false; viewApply(); viewHonored(); return; }
+      setTimeout(wait, 20);
+    })();
+  }
+  let viewT = 0; const viewSoon = () => { clearTimeout(viewT); viewT = setTimeout(() => viewCheck(false), 120); };
+  addEventListener('resize', viewSoon); addEventListener('orientationchange', viewSoon); addEventListener('pageshow', viewSoon);
 
   function renderCell(i, fx, hidden) {
     const c = cells[i], p = S.grid[i], t = S.tile[i];
@@ -919,7 +1040,7 @@
     const cw = cv.clientWidth, ch = cv.clientHeight; if (!cw || !ch) { crustSig = ''; return; }
     const T = S.tile || []; crustGone.forEach((at, i) => { if (T[i] === T_NONE || now() - at > 1500) crustGone.delete(i); });
     const tileAt = i => crustGone.has(i) ? T_NONE : T[i];
-    const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(cw * dpr), H = Math.round(ch * dpr);
+    const dpr = pxr(), W = Math.round(cw * dpr), H = Math.round(ch * dpr);
     const sig = W + 'x' + H + ':' + T.map((x, i) => tileAt(i)).join('');   /* ridisegno solo se le tessere cambiano: niente scatti sul telefono */
     if (sig === crustSig) return; crustSig = sig;
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
@@ -1306,14 +1427,22 @@
     const y = $('gcol').offsetTop + el.offsetTop + fy * el.offsetHeight - (top + bot) / 2;
     if (smooth) gs.scrollTo({ top: y, behavior: 'smooth' }); else gs.scrollTop = y;
   }
-  /* colonna larga quanto lo schermo (al massimo 600 px); spazio in fondo per il pannello, così si vede anche la parte bassa della zona 1 */
+  /* La mappa si vede sempre tutta intera (1/12 sera, l'utente: "la mappa in alto tagliata e nascosta"): sta fra il titolo (e i pulsanti
+     dei mondi) in alto e il pannello delle missioni in basso, grande quanto ci sta, senza finire sotto nessuno dei due; intorno, lo
+     stesso disegno sfocato. Prima era larga quanto lo schermo e scorreva sotto il titolo. Solo se lo spazio è pochissimo (finestra
+     bassa sul computer) resta larga almeno 240 e scorre. */
+  const MAP_MIN = 240, MAP_MAX = 640;
   function fitGarden() {
-    const pg = $('garden'), col = $('gcol'); if (!col || !pg.classList.contains('on')) return;
+    const pg = $('garden'), col = $('gcol'), gs = $('gscroll'); if (!col || !pg.classList.contains('on')) return;
     document.documentElement.style.setProperty('--tabsH', document.querySelector('.tabs').offsetHeight + 'px');
-    const W = pg.clientWidth, gw = Math.min(W, 600), gp = $('gpanel'), bl = pg.querySelector('.gblur');
-    col.style.setProperty('--gw', gw + 'px');
-    col.style.paddingBottom = (gp ? gp.offsetHeight + 16 : 0) + 'px';
-    if (bl) bl.style.display = gw < W ? '' : 'none';
+    const W = pg.clientWidth, H = pg.clientHeight, hd = pg.querySelector('.ghead'), gwb = pg.querySelector('.gworlds'), gp = $('gpanel'), bl = pg.querySelector('.gblur'), sc = GD.scene;
+    let top = hd ? hd.offsetTop + hd.offsetHeight + 6 : 0;
+    if (gwb) { gwb.style.top = top + 'px'; top += gwb.offsetHeight + 6; }
+    const bot = gp ? gp.offsetHeight + 8 + 6 : 0, ar = sc ? sc.h / sc.w : PH_AR, room = Math.max(0, H - top - bot);
+    const gw = Math.max(Math.min(W, MAP_MIN), Math.min(W - 8, MAP_MAX, room / ar));
+    gs.style.top = top + 'px'; gs.style.bottom = bot + 'px';
+    col.style.setProperty('--gw', Math.floor(gw) + 'px'); col.style.paddingBottom = '';
+    if (bl) bl.style.display = '';
     placeNeeds();
   }
   /* I fumetti delle missioni in cima alla mappa (1/12, l'utente: "per le missioni in alto, fai le nuvolette verso il basso, se no
@@ -1356,7 +1485,7 @@
     if (name === 'shop') renderShop();
     if (name === 'quest') renderQuest();
     if (name === 'rank') renderRank();
-    if (name === 'game') { fitGrid(); crustSig = ''; scheduleCrust(); scrollBar(); }
+    if (name === 'game') { fitGrid(); fitGame(); crustSig = ''; scheduleCrust(); scrollBar(); }
     if (name !== 'game' && pmode) { pmode = null; renderPowers(); }
   }
   function renderAll() { renderBoard(); renderTop(); renderGoal(); renderPowers(); }
@@ -1835,10 +1964,10 @@
   const POWERS = [
     /* Nomi e descrizioni uguali in tutti i mondi (1/12 sera, l'utente: "la descrizione di pala, cesoia e calamita va resa univoca per tutti
        i mondi… cambiamo anche il nome di pala e cesoia per renderle più usufruibili per tutti i mondi odierni e futuri"; scelta: "Martello
-       e Lama"). Gli id restano shovel e shears (salvataggi). Icone: finché non arrivano i 2 disegni nuovi dell'utente (art/ui/martello.webp
-       e lama.webp, poi img: 'martello' e img: 'lama') si usano le emoji; i disegni della pala e delle cesoie non si usano per un'altra cosa. */
-    { id: 'shovel', name: 'Martello', icon: '🔨', at: 2, coins: 150, gems: 5, hint: 'Tocca un oggetto coperto che si intravede: lo liberi', desc: 'libera subito un oggetto coperto che si intravede' },
-    { id: 'shears', name: 'Lama', icon: '🔪', at: 3, coins: 150, gems: 8, hint: 'Tocca un oggetto: si divide in 2 del gradino sotto', desc: 'divide un oggetto in 2 del gradino sotto' },
+       e Lama"). Gli id restano shovel e shears (salvataggi). Icone: i 2 disegni nuovi dell'utente (1/12 sera, "ti allego anche martello e
+       coltello": griglie/martello_lama.png → art/ui/martello.webp e lama.webp); i disegni della pala e delle cesoie non si usano per un'altra cosa. */
+    { id: 'shovel', name: 'Martello', icon: '🔨', img: 'martello', at: 2, coins: 150, gems: 5, hint: 'Tocca un oggetto coperto che si intravede: lo liberi', desc: 'libera subito un oggetto coperto che si intravede' },
+    { id: 'shears', name: 'Lama', icon: '🔪', img: 'lama', at: 3, coins: 150, gems: 8, hint: 'Tocca un oggetto: si divide in 2 del gradino sotto', desc: 'divide un oggetto in 2 del gradino sotto' },
     { id: 'magnet', name: 'Calamita', icon: '🧲', img: 'calamita', at: 5, coins: 150, gems: 12, hint: 'Tocca un oggetto: tutti gli uguali gli volano vicino e si fondono', desc: 'gli oggetti uguali a quello che tocchi gli volano vicino e si fondono a due a due' }
   ];
   const powerIcon = (w, size) => w.img ? `<img src="${UI(w.img)}" alt="${w.icon}" style="width:${size}px;height:${size}px">` : `<span style="font-size:${Math.round(size * .8)}px">${w.icon}</span>`;
@@ -2415,6 +2544,7 @@
     localStorage.removeItem(KEY + '.keep'); } catch (e) {}
   if (JSON.stringify(S) !== raw0) save(); renderAll();   /* salva solo se è cambiato qualcosa: niente rimbalzi tra due schede */
   showTab('garden');                                               /* il giardino è la schermata di partenza, con il tasto Gioca */
+  viewFit();                                                       /* la pagina a misura dello schermo, con le altezze vere di questo telefono */
   v1Welcome(v1Local());                                            /* chi giocava alla v1 su questo dispositivo: bentornato col regalo */
   setTimeout(afterMove, 50);                                       /* pezzi che servono alle missioni già sul tabellone (salvataggi di prima), obiettivo, Albero delle stelle */
   initAuth();                                                      /* nei test l'accesso finto c'è già; altrimenti arriva con 'seme-auth-ready' */
@@ -2513,7 +2643,7 @@
   }
   function mgCard(html) { const c = $('mgCard'); c.innerHTML = html ? `<div class="box">${html}</div>` : ''; c.classList.toggle('on', !!html); }
   function mgSize() {
-    const cv = $('mgCv'), d = Math.min(2, window.devicePixelRatio || 1); mgW = innerWidth; mgH = innerHeight;
+    const cv = $('mgCv'), d = pxr(); mgW = innerWidth; mgH = innerHeight;
     cv.width = Math.round(mgW * d); cv.height = Math.round(mgH * d); mgCtx = cv.getContext('2d'); mgCtx.setTransform(d, 0, 0, d, 0, 0);
   }
   function mgOpen() {
