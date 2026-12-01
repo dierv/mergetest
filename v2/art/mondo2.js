@@ -2,7 +2,7 @@
    bene"). Catena dell'acqua (C, icone già in art/mondo1/), al posto del cespuglio le bolle d'acqua; Home = il borgo che torna vivo.
    Ricette dei tabelloni uguali al mondo 1 (stessi gradini, stessa durata: tools/livelli.py); missioni 3 × G−2, 2 × G−1, 1 × G.
    Disegni dell'utente arrivati il 30/11 sera (originali in mondo2/griglie/): bolle (mondo2/bolle/), borgo prima/dopo con le 24 maschere
-   (mondo2/borgo/, tools/giardino.py 2), sfondo del tabellone, minigioco (mondo2/minigioco/, tools/minigioco.py 2). Manca l'icona tonda. */
+   (mondo2/borgo/, tools/giardino.py 2), sfondo del tabellone, minigioco (mondo2/minigioco/, tools/minigioco.py 2). Icona tonda (medaglione con la fontana) arrivata l'1/12: griglie/mondo2.png → art/ui/mondo2.webp. */
 (function (root) {
   'use strict';
   const W1 = root.ART[1];
@@ -46,7 +46,7 @@
   const minigame = { kind: 'bolle', title: 'Scoppia le bolle', items: [...Array(6).keys()].map(k => ({ whole: q(`${MGD}bolla${k + 1}.webp`), pop: q(`${MGD}scoppio${k + 1}.webp`) })),
     bad1: q(`${MGD}medusa.webp`), bad1Dir: 1, bad2: q(`${MGD}riccio.webp`), prize: q(`${MGD}secchio.webp`), bg: q(`${MGD}sfondo.webp`) };
   root.ART[2] = Object.assign({}, W1, {
-    world: 2, short: 'Borgo', badge: null, badgeEm: '⛲', worldChain: 'C', levels,
+    world: 2, short: 'Borgo', badge: 'mondo2', badgeEm: '⛲', worldChain: 'C', levels,
     garden: { name: 'Il borgo delle fontane', scene },
     crust, background: { url: q(`${BASE}sfondo_gioco.webp`) },
     minigame
