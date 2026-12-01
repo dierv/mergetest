@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261130-1512">
+<meta name="app-version" content="20261201-1027">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -286,6 +286,11 @@
   #game.on { display: flex; flex-direction: column; }
   h2 { font-size: 17px; margin: 12px 2px 8px; }
   .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+  .cw { display: flex; align-items: center; gap: 8px; width: 100%; margin: 10px 0 8px; padding: 10px 14px; border: 0; border-radius: 12px; background: #fff; color: inherit;
+    font: inherit; font-size: 17px; font-weight: 800; text-align: left; box-shadow: 0 2px 0 rgba(43,29,20,.12); }
+  .cw .ar { margin-left: auto; width: 9px; height: 9px; border-right: 3px solid currentColor; border-bottom: 3px solid currentColor; transform: translateY(-3px) rotate(45deg); transition: transform .15s; }
+  .cw[aria-expanded="true"] .ar { transform: translateY(2px) rotate(-135deg); }
+  .coll[hidden] { display: none; }
   .coll { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .coll .it { text-align: center; font-size: 11.5px; font-weight: 700; line-height: 1.15; }
   .coll .it img { width: 100%; aspect-ratio: 1; display: block; }
@@ -491,10 +496,10 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="suoni.js?v=20261130-1512"></script>
-<script src="art/mondo1.js?v=20261130-1512"></script>
-<script src="art/mondo2.js?v=20261130-1512"></script>
-<script src="art/mondo3.js?v=20261130-1512"></script>
+<script src="suoni.js?v=20261201-1027"></script>
+<script src="art/mondo1.js?v=20261201-1027"></script>
+<script src="art/mondo2.js?v=20261201-1027"></script>
+<script src="art/mondo3.js?v=20261201-1027"></script>
 <script>
 (function () {
   'use strict';
@@ -1062,10 +1067,20 @@
     let best = 1; for (let g = 12; g >= 1; g--) if ((S.found || {})[keyOf(SEED + g - 1)]) { best = g; break; }
     $('fVal').textContent = `${best}/12`;
   }
+  /* Collezione (1/12, l'utente: "devi far vedere tutte le catene di tutti i mondi, non solo il corrente. in basso i mondi vecchi. fai un
+     titolo con nome mondo, icona mondo, freccetta per espandere e sotto la sua catena"): un titolo per ogni mondo aperto, prima quello
+     di adesso (aperto), sotto gli altri dal più recente (chiusi: si aprono toccando il titolo); sotto il titolo i 12 pezzi della catena. */
+  const collOpen = {};
   function renderColl() {
-    $('coll').innerHTML = '<h2>Collezione</h2>' + [CH[CHAIN]].map((ch, ci) => `<h2><span class="dot" style="background:${ch.tint}"></span>${ch.name}</h2><div class="coll">` +
-      ch.items.map((n, g) => { const k = ch.id + (g + 1); return S.found[k] ? `<div class="it" data-found="${k}"><img src="${ART.url(ch.id, g + 1)}" alt="${n}">${n}<br><small>${g + 1}º</small></div>` : `<div class="it" data-hidden="${k}"><div class="q">?</div><small>${g + 1}º</small></div>`; }).join('') + '</div>').join('');
+    const top = Math.max(S.maxWorld || 1, S.world || 1), ws = [WORLD_NOW];
+    for (let w = top; w >= 1; w--) if (w !== WORLD_NOW && window.ART[w]) ws.push(w);
+    $('coll').innerHTML = '<h2>Collezione</h2>' + ws.map(w => {
+      const ch = CH.find(c => c.id === window.ART[w].worldChain), open = collOpen[w] === undefined ? w === WORLD_NOW : collOpen[w];
+      return `<button class="cw" data-w="${w}" aria-expanded="${open}"><span class="cwn">${worldName(w)}</span>${worldBadge(w)}<i class="ar"></i></button><div class="coll" data-w="${w}"${open ? '' : ' hidden'}>` +
+        ch.items.map((n, g) => { const k = ch.id + (g + 1); return S.found[k] ? `<div class="it" data-found="${k}"><img src="${ART.url(ch.id, g + 1)}" alt="${n}">${n}<br><small>${g + 1}º</small></div>` : `<div class="it" data-hidden="${k}"><div class="q">?</div><small>${g + 1}º</small></div>`; }).join('') + '</div>';
+    }).join('');
   }
+  $('coll').addEventListener('click', ev => { const b = ev.target.closest('.cw'); if (!b) return; collOpen[+b.dataset.w] = b.getAttribute('aria-expanded') !== 'true'; renderColl(); });
   /* Barra degli oggetti in alto (29/11 sera, come Merge Smith): la catena dal seme in su, con la linea verde fino al pezzo più grande
      che hai sul tabellone; l'obiettivo del tabellone in un riquadro rosso con "Obiettivo!"; dopo, quelli ancora da fare, spenti. */
   function bestGrade() { let b = 0; for (let i = 0; i < SIZE; i++) { const p = S.grid[i]; if (p !== EMPTY && S.tile[i] === T_NONE && chainOf(p) === CHAIN) b = Math.max(b, gradeOf(p)); } return b; }

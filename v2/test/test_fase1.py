@@ -864,7 +864,9 @@ with sync_playwright() as pw:
     check('Piantina' in pg.locator('#toast').inner_text(), 'tocco su un pezzo: nome, catena e gradino')
     pg.locator('.tabs [data-tab="coll"]').click(); pg.wait_for_timeout(150)
     nf = pg.locator('[data-found]').count(); nh = pg.locator('[data-hidden]').count()
-    check(nf + nh == 12 and nf == len([k for k in S(pg)['found'] if k[0] == 'A']) and pg.locator('[data-hidden] .q').first.inner_text() == '?', f'Collezione: la catena delle piante, {nf} scoperti e {nh} col "?"')
+    cw1 = pg.evaluate("[...document.querySelectorAll('#coll .cw')].map(b => [b.querySelector('.cwn').textContent, !!b.querySelector('img.wb'), b.getAttribute('aria-expanded')])")
+    check(nf + nh == 12 and nf == len([k for k in S(pg)['found'] if k[0] == 'A']) and pg.locator('[data-hidden] .q').first.inner_text() == '?' and cw1 == [['Giardino', True, 'true']],
+          f'Collezione: un solo mondo aperto, titolo «Giardino» con la sua icona e la freccetta, sotto la catena delle piante, {nf} scoperti e {nh} col "?" ({cw1})')
     pg.screenshot(path=os.path.join(SHOTS, 'fase1_collezione.png'), full_page=True)
     pg.evaluate("__v2.tab('game')")
 
@@ -1001,12 +1003,25 @@ with sync_playwright() as pw:
           and all(x < 0 or x // 12 == 2 for x in s2['grid']) and s2['coins'] >= 4321, f"finito il Giardino: festa, poi si va nel Borgo (mondo 2, catena dell'acqua, tabellone 1) ({p1[:60]!r})")
     check('Benvenuto nel borgo delle fontane' in p2 and s2['gems'] == 7 and s2['powers'] == {'shovel': 2, 'shears': 3, 'magnet': 4} and s2['score'] >= 99000,
           f'nel Borgo: benvenuto; monete, gemme, poteri e punti sono quelli di prima ({p2[:50]!r})')
-    pw.locator('#party').click(); pw.evaluate("__v2.tab('garden')"); pw.wait_for_timeout(300)
+    pw.locator('#party').click()
+    # Collezione (1/12): tutte le catene dei mondi aperti; in alto il mondo di adesso (aperto), sotto i vecchi (chiusi, si aprono dal titolo)
+    CJ = "[...document.querySelectorAll('#coll .cw')].map(b => [b.querySelector('.cwn').textContent, !!b.querySelector('.wb'), !!b.querySelector('.ar'), b.getAttribute('aria-expanded') === 'true', [...b.nextElementSibling.querySelectorAll('.it')].map(i => (i.dataset.found || i.dataset.hidden)[0]).join(''), b.nextElementSibling.offsetParent !== null])"
+    pw.evaluate("__v2.set(S => { S.found.A1 = 1; S.found.A2 = 1; S.found.A12 = 1; })")
+    pw.evaluate("__v2.tab('coll')"); pw.wait_for_timeout(200); c2a = pw.evaluate(CJ)
+    pw.locator('#coll .cw[data-w="1"]').click(); pw.wait_for_timeout(150); c2b = pw.evaluate(CJ); nfA = pw.locator('#coll .coll[data-w="1"] [data-found]').count()
+    pw.screenshot(path=f'{SHOTS}/collezione_mondi.png', full_page=True)
+    pw.locator('#coll .cw[data-w="1"]').click(); pw.wait_for_timeout(150); c2c = pw.evaluate(CJ)
+    check(c2a == [['Borgo', True, True, True, 'C' * 12, True], ['Giardino', True, True, False, 'A' * 12, False]] and c2b[1][3] and c2b[1][5] and c2b[0][3] and nfA == len([k for k in pw.evaluate('__v2.S()')['found'] if k[0] == 'A']) and nfA >= 3
+          and c2c == c2a, f'Collezione nel Borgo: in alto «Borgo» aperto con la catena dell\'acqua, sotto «Giardino» chiuso; toccando il titolo si apre (piante: {nfA} scoperte) e si richiude ({c2a})')
+    pw.evaluate("__v2.tab('garden')"); pw.wait_for_timeout(300)
     gws = pw.evaluate("[...document.querySelectorAll('#garden .gw')].map(b => [b.textContent.trim().replace(/^[^A-Za-z]+/, ''), b.classList.contains('on'), !!b.querySelector('.wb')])")
     pw.locator('#garden .gw[data-world="1"]').click(); pw.wait_for_timeout(2500); pw.wait_for_load_state('networkidle'); pw.wait_for_function("!!window.__v2", timeout=8000); pw.wait_for_timeout(500)
     s1 = pw.evaluate("__v2.S()"); t1 = pw.locator('#toast').inner_text()
     check(gws == [['Giardino', False, True], ['Borgo', True, True]] and s1['world'] == 1 and s1['level'] == 8 and len(s1['garden']) == 24 and '2' in s1['wsave'] and 'giardino' in t1,
           f'dalla Home si torna nel Giardino (tutto com\'era, tabellone infinito) e il Borgo resta salvato ({gws}, {t1!r})')
+    pw.evaluate("__v2.tab('coll')"); pw.wait_for_timeout(200); c1 = pw.evaluate(CJ); pw.evaluate("__v2.tab('garden')"); pw.wait_for_timeout(200)
+    check([x[0] for x in c1] == ['Giardino', 'Borgo'] and [x[3] for x in c1] == [True, False] and c1[0][4] == 'A' * 12 and c1[1][4] == 'C' * 12,
+          f'Collezione tornati nel Giardino: in alto «Giardino» aperto, sotto «Borgo» chiuso ({[x[:4] for x in c1]})')
     pw.locator('#garden .gw[data-world="2"]').click(); pw.wait_for_timeout(2500); pw.wait_for_load_state('networkidle'); pw.wait_for_function("!!window.__v2", timeout=8000)
     # minigioco del Borgo: bolle che salgono, si scoppiano strisciando
     pw.evaluate("__v2.mg.open(); __v2.mg.start(true)"); pw.wait_for_timeout(200); pw.evaluate("__v2.mg.freeze(true); __v2.mg.clear()")
