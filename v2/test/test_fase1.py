@@ -191,26 +191,30 @@ with sync_playwright() as pw:
     check(len(tiled) == C1 and C1 >= .5 * 29 and s['tile'][BIN] == 3 and s['grid'][BIN] == EMPTY and pg.locator(f'[data-cell="{BIN}"] img.binImg').count() == 1,
           f'cespuglio su metà del tabellone ({len(tiled)} caselle su 29); la casella in basso a destra è la compostiera')
     hid = sorted(s['grid'][i] % 12 + 1 for i in tiled if s['grid'][i] != EMPTY); ch1 = sorted(int(k) for k in s.get('chest', {}))
-    check(not (Counter(hid) - Counter(LV.hidden_of(LV.RICETTE[0]))) and len(hid) == C1 - 2 and set(hid) == {1, 2, 4} and hid.count(4) == 1 and all(s['grid'][i] // 12 == 0 for i in tiled if s['grid'][i] != EMPTY) and s['grid'][LV.ORDER[-1]] == code('A4') and LV.ORDER[-1] == 4,
-          f'nel cespuglio Semi, Germogli e 1 Fiore (2 posti sono forzieri), il Fiore nella casella più lontana dalla cesta (in alto a destra): con lui si fa la Pianta fiorita ({hid})')
+    check(not (Counter(hid) - Counter(LV.hidden_of(LV.RICETTE[0]))) and len(hid) == C1 - 2 and set(hid) == {1, 2} and 1 <= hid.count(2) <= 3 and all(s['grid'][i] // 12 == 0 for i in tiled if s['grid'][i] != EMPTY) and s['grid'][LV.ORDER[-1]] == code('A2') and LV.ORDER[-1] == 4
+          and any(s['tile'][i] == 1 and s['grid'][i] == code('A2') for i in tiled),
+          f'nel cespuglio del 1º tabellone solo Semi e qualche Germoglio (2 posti sono forzieri), niente più Fiore in fondo; un Germoglio nel cespuglio rado, per la guida ({hid})')
     eg, et, _, ech = LV.build(LV.hidden_of(LV.RICETTE[0]), [], 1)
     check(len(ch1) == 2 and ch1 == sorted(ech) and all(s['grid'][i] == EMPTY and s['tile'][i] in (1, 2) for i in ch1), f'2 forzieri nel cespuglio del 1º tabellone, negli stessi posti del simulatore ({ch1})')
     check(et[BIN] == 3, 'anche nel simulatore la casella in basso a destra è la compostiera')
     check(grades(s['grid']) == eg and s['tile'] == et, 'primo tabellone uguale a quello del simulatore (tools/livelli.py)')
     js_rec = [[l['cover'], [tuple(x) for x in l['hidden']], [(t['g'], t['n']) for t in l['tasks']]] for l in ART['levels']]
     py_rec = [[c, list(h), LV.missioni(L)] for L, (c, h) in enumerate(LV.RICETTE, 1)]
-    shape = all(sum(n for _, n in h) == c and 15 <= c <= 22 and max(g for g, _ in h) == L + 3 and dict(h)[L + 3] == 1 and all((g <= 2) if L <= 2 else (max(1, L - 4) <= g <= L) for g, _ in h if g != L + 3)
+    shape = all(sum(n for _, n in h) == c and 15 <= c <= 22 and c >= .5 * 29 and all(1 <= g <= max(2, L - 1) for g, _ in h)
                 and [t[0] for t in m] == [L + 2, L + 3, L + 4] and [t[1] for t in m] == [3, 2, 1] for L, (c, h, m) in enumerate(js_rec, 1))
-    # proposta B (1/12): oggetti nascosti più bassi, ma con una progressione: il più alto sotto il cespuglio sale piano, e così il valore in semi
-    tops = [max(g for g, _ in h if g != L + 3) for L, (c, h, m) in enumerate(js_rec, 1)]
-    vals = [sum(n * 2 ** (g - 1) for g, n in h if g != L + 3) for L, (c, h, m) in enumerate(js_rec, 1)]
+    # regola dell'utente (1/12 sera): "(tutto quello coperto dal tabellone) × 2 = penultimo oggetto (circa)": il cespuglio di un tabellone,
+    # tolti i pezzi dove ci sono i forzieri, vale circa 2^(G−3) semi (metà del pezzo G−1); nei primi 2 è il minimo possibile (quasi solo semi)
+    tops = [max(g for g, _ in h) for L, (c, h, m) in enumerate(js_rec, 1)]
+    vals = pg.evaluate("[1, 2, 3, 4, 5, 6, 7, 8].map(L => { const st = __v2.level.build(L, []); return st.grid.reduce((a, x) => a + (x < 0 ? 0 : 2 ** (x % 12)), 0); })")
+    rule = [2 ** (L + 1) for L in range(1, 9)]
     check(js_rec == py_rec and shape and all(l['area'] and all(t['t'] and t['ok'] for t in l['tasks']) for l in ART['levels'])
-          and tops == [2, 2, 3, 4, 5, 5, 6, 7] and all(b > a for a, b in zip(vals, vals[1:])),
-          f'ricette e missioni di art/mondo1.js uguali a quelle del simulatore: cespuglio dal 50% al 75% del tabellone, in fondo 1 solo pezzo del gradino obiettivo − 1, gli altri bassi ma in crescita (il più alto {tops}, in semi {vals}); missioni 3 × G−2, 2 × G−1, 1 × G')
+          and tops == [2, 1, 2, 3, 4, 5, 6, 7] and all(.85 * r <= v <= 1.15 * r for v, r in zip(vals[2:], rule[2:])) and vals[0] <= 17 and vals[1] <= 14 and all(b >= a for a, b in zip(vals[1:], vals[2:])),
+          f'ricette e missioni di art/mondo1.js uguali a quelle del simulatore: cespuglio dal 50% al 75% del tabellone; tutto il coperto vale circa metà del penultimo oggetto (in semi {vals}, regola {rule}; nei primi 2 il minimo), niente pezzo obiettivo − 1 in fondo, il più alto {tops}; missioni 3 × G−2, 2 × G−1, 1 × G')
     b3 = pg.evaluate("(() => { const st = __v2.level.build(3, []); return __v2.level.order.filter(i => st.tile[i] !== 0 && st.tile[i] !== 3).map(i => st.grid[i] % 12 + 1); })()")
-    check(all(dict(h).get(1, 0) >= 2 for c, h in LV.RICETTE[:4]) and all(1 not in dict(h) for c, h in LV.RICETTE[4:]) and b3[-1] == 6 and b3[:-1] != sorted(b3[:-1]) and len(set(b3[:5])) >= 2
-          and pg.evaluate("__v2.level.spawnW") == LV.SPAWN_W == [16, 4, 2, 1],
-          f"semi nel cespuglio nei primi 4 tabelloni; i pezzi sono mescolati, l'ultimo (per l'obiettivo) sempre in fondo (tabellone 3: {b3}); il pulsante dà più spesso Semi (16:4:2:1)")
+    b5 = pg.evaluate("(() => { const st = __v2.level.build(5, []); return __v2.level.order.filter(i => st.tile[i] !== 0 && st.tile[i] !== 3).map(i => st.grid[i] % 12 + 1); })()")
+    check(all(dict(h).get(1, 0) >= 3 for c, h in LV.RICETTE[:5]) and all(1 not in dict(h) for c, h in LV.RICETTE[5:]) and b3[-1] == 2 and b5[-1] == 4 and b5[:-1] != sorted(b5[:-1]) and len(set(b5[:6])) >= 2
+          and pg.evaluate("__v2.level.spawnW") == LV.SPAWN_W == [8, 4, 2, 1],
+          f"semi nel cespuglio nei primi 5 tabelloni; i pezzi sono mescolati, in fondo uno dei più alti (tabellone 5: {b5}); dal pulsante più spesso il Seme (8:4:2:1)")
     rng = random.Random(3); bcases = []
     for L in range(1, 9):
         for _ in range(3): bcases.append((L, sorted(rng.choice([1, 1, 2, 3, 4, 5, 6]) for _ in range(rng.randrange(0, 12)))))
@@ -221,12 +225,15 @@ with sync_playwright() as pw:
         g, t, q, ch = LV.build(LV.hidden_of(LV.RICETTE[L - 1]), list(carry), L)
         bad += [g, t, LV.RICETTE[L - 1][0], 0, q, sorted(ch)] != j
     check(bad == 0 and js[-2][4] == [1] * (40 - (29 - LV.RICETTE[7][0])), f'tutti i tabelloni, con i pezzi del tabellone prima (anche quando non ci stanno: quelli in più in coda), e i forzieri negli stessi posti, uguali al simulatore ({len(bcases)} casi; forzieri per tabellone {[len(j[5]) for j in js[::3][:8]]})')
-    tot, wout, wlog = LV.world(verbose=False); tot2, wout2, wlog2 = LV.world(reserve=False, verbose=False)
+    tot, wout, wlog = LV.world(verbose=False); tot2, wout2, wlog2 = LV.world(reserve=False, verbose=False); tot3, wout3, wlog3 = LV.world(garden=False, verbose=False)
     MAXE, STE = pg.evaluate("[__v2.K.MAX_E, __v2.K.START_E]")
-    check(all(o['how'] == 'nascosto' and o['compost'] == 0 for o in wout) and all(o['compost'] == 0 for o in wout2) and 4300 <= tot <= 5400 and MAXE == 200 and STE == 100 and 21 <= tot / MAXE <= 27 and len(wlog) == 24,
-          f"simulatore (mondi più lunghi dall'1/12, ~4.850 tocchi): in ogni tabellone l'obiettivo si fa con l'ultimo pezzo nascosto; tabelloni e giardino {tot} tocchi = {tot / MAXE:.1f} ceste piene da {MAXE} (in giorni: tools/durata.py) ({[o['taps'] for o in wout]})")
-    check(all(o['area'] >= L for L, o in enumerate(wout, 1)) and len(wlog2) == 24 and tot2 < 6000,
-          f"il giocatore tipo fa il giardino al passo coi tabelloni (zona raggiunta {[o['area'] for o in wout]}); chi corre coi tabelloni senza giardino finisce comunque, in {tot2} tocchi")
+    check(all(o['compost'] == 0 for o in wout + wout2 + wout3) and 4600 <= tot <= 5800 and 4300 <= tot3 <= 5400 and MAXE == 200 and STE == 100 and len(wlog) == 24 and len(wlog3) == 24,
+          f"simulatore (regola dell'1/12 sera): mai bloccati; chi fa il giardino al passo coi tabelloni {tot} tocchi ({[o['taps'] for o in wout]}), chi gioca prima i tabelloni {tot3} (in giorni: tools/durata.py)")
+    t3 = [o['taps'] for o in wout3]; op3 = [round(o['open'], 2) for o in wout3]
+    check(all(x >= 3 for x in t3) and t3[3] >= 15 and t3[4] >= 30 and t3[5] >= 60 and t3[6] >= 80 and t3[7] >= 170 and sum(t3) >= 400 and all(x >= .5 for x in op3),
+          f"il tabellone aiuta ma non toglie le cariche: chi gioca solo i tabelloni (senza giardino) spende {t3} tocchi (prima 3 in tutto) e apre almeno metà del cespuglio in ognuno ({op3})")
+    check(all(o['area'] >= L for L, o in enumerate(wout, 1)) and len(wlog2) == 24 and tot2 < 6500,
+          f"il giocatore tipo fa il giardino al passo coi tabelloni (zona raggiunta {[o['area'] for o in wout]}); il distratto finisce comunque, in {tot2} tocchi")
     fr = [i for i in tiled if any(s['tile'][k] == 0 for k in nbs(i))]
     check(all(s['tile'][i] == 1 for i in fr) and all(s['tile'][i] == 2 for i in tiled if i not in fr) and s['tile'].count(2) > 0,
           f"cespuglio accanto all'area libera rado ({s['tile'].count(1)}), il resto fitto ({s['tile'].count(2)})")
@@ -299,7 +306,7 @@ with sync_playwright() as pw:
         cdp0.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': gx, 'y': gy}]})
         cdp0.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
         time.sleep(max(0, t0 + (k + 1) * 0.1 - time.time()))
-    pg.wait_for_timeout(500)
+    pg.wait_for_timeout(900)                               # l'ultimo seme vola ~550 ms dopo l'ultimo tocco: con 500 ms di attesa a volte mancava
     tt, vis_ = pg.evaluate("[__tt, __vis]"); lat = [b_ - a_ for a_, b_ in zip(tt, vis_)]
     SPMS = pg.evaluate("__v2.K.SPAWN_MS")
     check(len(lat) == 10 and SPMS == 500 and 500 <= min(lat) and max(lat) < 650, f'10 tocchi al secondo: ogni seme vola dal centro della cesta alla casella in almeno mezzo secondo (in media {sum(lat) / max(1, len(lat)):.0f} ms, da {min(lat or [0]):.0f} a {max(lat or [0]):.0f} ms)')
@@ -583,7 +590,7 @@ with sync_playwright() as pw:
     # ---------- 4c) primi tabelloni giocati davvero, come il simulatore ----------
     pg.evaluate("__v2.set(S => { Object.assign(S, __v2.level.build(1, [])); S.level = 1; S.done = false; S.garden = {}; S.score = 0; S.energy = 200; S.found = {A1: 1}; S.powers = {shovel: 0, shears: 0, magnet: 0}; })")
     taps = 0; steps = 0; log = []; changes = []; hidden_used = False; snap = None; last = None; chests_opened = 0
-    while steps < 600:
+    while steps < 2500:
         lv = S(pg)['level']
         if lv != (changes[-1][0] if changes else 1):
             changes.append((lv, taps))
@@ -608,8 +615,8 @@ with sync_playwright() as pw:
             pg.wait_for_function("!__v2.busy()", timeout=6000); pg.evaluate("__v2.tab('game')"); pg.wait_for_timeout(60)
     cum = [sum(o['taps'] for o in wout[:k]) for k in (1, 2)]
     simlog = [tuple(x) for x in wlog if x[2] < cum[1]]
-    check([t for _, t in changes] == cum and log == simlog and hidden_used,
-          f"primi 2 tabelloni col giocatore tipo: cambi di tabellone ai tocchi {[t for _, t in changes]} e missioni {log}, come il simulatore ({cum}, {simlog}); la prima Pianta fiorita fatta con il Fiore nascosto in fondo")
+    check([t for _, t in changes] == cum and log == simlog,
+          f"primi 2 tabelloni col giocatore tipo: cambi di tabellone ai tocchi {[t for _, t in changes]} e missioni {log}, come il simulatore ({cum}, {simlog})")
     eg, et, *_ = LV.build(LV.hidden_of(LV.RICETTE[1]), carry2, 2)
     check(grades(board2['grid']) == eg and board2['tile'] == et, f'tabellone 2 uguale al simulatore con i pezzi portati ({sorted(carry2, reverse=True)})')
 

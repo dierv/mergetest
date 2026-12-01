@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261201-1728">
+<meta name="app-version" content="20261201-1741">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -502,10 +502,10 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="suoni.js?v=20261201-1728"></script>
-<script src="art/mondo1.js?v=20261201-1728"></script>
-<script src="art/mondo2.js?v=20261201-1728"></script>
-<script src="art/mondo3.js?v=20261201-1728"></script>
+<script src="suoni.js?v=20261201-1741"></script>
+<script src="art/mondo1.js?v=20261201-1741"></script>
+<script src="art/mondo2.js?v=20261201-1741"></script>
+<script src="art/mondo3.js?v=20261201-1741"></script>
 <script>
 (function () {
   'use strict';
@@ -1622,7 +1622,7 @@
   /* Dalla cesta un oggetto a caso (29/11 tardi, l'utente: "lo spawn fai uscire oggetti casuali invece che sempre semi. livello 1-2 solo
      oggetto 1 (semi), livello 3-4 solo oggetto 1-2, livello 5-6 solo oggetto 1-2-3, livello 7-8 solo oggetto 1-2-3-4"): tutti con la
      stessa probabilità; dal 29/11 notte il Seme più spesso, 8 : 4 : 2 : 1, perché il cespuglio più ricco non accorci il mondo. */
-  const SPAWN_W = [16, 4, 2, 1];                                     /* 1/12, mondi più lunghi: il Seme più spesso (prima 8:4:2:1) */
+  const SPAWN_W = [8, 4, 2, 1];                                      /* il Seme più spesso; uguale al simulatore (tools/livelli.py) */
   const spawnTop = L => Math.min(4, Math.ceil(L / 2));
   const spawnGrade = () => { const w = SPAWN_W.slice(0, spawnTop(S.level || 1)); let x = Math.random() * w.reduce((a, b) => a + b, 0);
     for (let g = 0; g < w.length; g++) { x -= w[g]; if (x < 0) return g + 1; } return w.length; };

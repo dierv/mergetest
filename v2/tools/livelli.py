@@ -29,19 +29,29 @@ ORDER = sorted([i for i in range(SIZE) if i != BIN], key=lambda i: (dist(i), i))
 # sotto ci sono pezzi da G−6 a G−3 (niente semi, ognuno chiede un pezzo da costruire) e la cesta dà più spesso il Seme (spawn); tabelloni
 # 1 e 2 come prima (semi e germogli).
 # 1/12, mondi più lunghi (l'utente: "io inizierei a ridurre gli oggetti nascosti, proposta B. però non fare solo 100 semi, deve esserci
-# comunque una progressione ma più lenta"): sotto il cespuglio i pezzi sono circa 2 gradini più bassi di prima, sempre mescolati su 3–4
-# gradini che salgono coi tabelloni (il più alto: 2, 2, 3, 4, 5, 5, 6, 7; prima 2, 2, 4, 5, 6, 7, 8, 9), e dal pulsante esce più spesso
-# il Seme (SPAWN_W 16:4:2:1, prima 8:4:2:1). Tocchi: 5, 33, 69, 145, 243, 552, 881, 1.746 + ~1.170 per finire il giardino = ~4.850
-# (prima ~2.550). Durata con tools/durata.py: 14 giorni con una visita al giorno, 8 con due, 5 giocando spesso.
+# comunque una progressione ma più lenta"), poi lo stesso giorno, dopo aver ricominciato da capo: "sono già alla fase 8 con 149 energie e
+# ho appena iniziato… il tabellone deve aiutarti ma non togliere l'uso delle energie… io completo il livello senza nemmeno scoprire 50% del
+# tabellone… (tutto quello coperto dal tabellone) × 2 = penultimo oggetto (circa)".
+# Il difetto: in fondo al cespuglio c'era il pezzo G−1, e l'altro G−1 arriva dal tabellone prima (l'obiettivo appena fatto passa al
+# tabellone dopo): chi gioca solo i tabelloni, senza giardino, li passava tutti e 8 con 3 tocchi (world(garden=False)).
+# REGOLA DI ADESSO: tutto quello che sta sotto il cespuglio (contato dopo aver tolto i pezzi dove ci sono i forzieri) vale circa metà del
+# penultimo oggetto, cioè 2^(G−3) semi: 4, 8, 16, 32, 64, 128, 256, 512. Niente più pezzo G−1 in fondo (da solo varrebbe il doppio di tutto
+# il resto): il secondo penultimo si fa metà col cespuglio e metà con le cariche. Nei tabelloni 1 e 2 il cespuglio copre almeno metà
+# tabellone anche con soli semi, quindi vale più della regola (16 e 14 semi contro 4 e 8). I pezzi restano mescolati su 2–4 gradini che
+# salgono coi tabelloni (il più alto: 2, 1, 2, 3, 4, 5, 6, 7); nel 1º restano dei Germogli perché la guida fa liberare un Germoglio.
+# Il pulsante torna a 8:4:2:1 (il 16:4:2:1 serviva ad allungare il mondo, ora lo allunga il cespuglio più povero).
+# Tocchi (mediana di 8 partite): chi fa il giardino al passo coi tabelloni 27, 74, 120, 235, 381, 756, 1.196, 2.370 = ~5.180; chi gioca solo
+# i tabelloni 4, 3, 9, 22, 39, 83, 105, 224 (cespuglio aperto dal 55% in su) e poi ~4.330 per il giardino = ~4.820.
+# Durata con tools/durata.py: 14–15 giorni con una visita al giorno, 8–9 con due, 5–6 giocando spesso.
 RICETTE = [
-    (15, [(1, 7), (2, 7), (4, 1)]),
-    (16, [(1, 8), (2, 7), (5, 1)]),
-    (17, [(1, 5), (2, 6), (3, 5), (6, 1)]),
-    (18, [(1, 4), (2, 5), (3, 5), (4, 3), (7, 1)]),
-    (19, [(2, 6), (3, 5), (4, 4), (5, 3), (8, 1)]),
-    (20, [(2, 5), (3, 5), (4, 5), (5, 4), (9, 1)]),
-    (21, [(3, 5), (4, 5), (5, 5), (6, 5), (10, 1)]),
-    (22, [(4, 6), (5, 5), (6, 5), (7, 5), (11, 1)]),
+    (15, [(1, 12), (2, 3)]),
+    (16, [(1, 16)]),
+    (17, [(1, 15), (2, 2)]),
+    (18, [(1, 6), (2, 8), (3, 4)]),
+    (19, [(1, 3), (2, 6), (3, 6), (4, 4)]),
+    (20, [(2, 4), (3, 6), (4, 6), (5, 4)]),
+    (21, [(3, 5), (4, 6), (5, 6), (6, 4)]),
+    (22, [(4, 6), (5, 6), (6, 6), (7, 4)]),
 ]
 
 
@@ -81,7 +91,7 @@ def settle(t, chests):
             t[i] = CHEST
 
 
-SPAWN_W = [16, 4, 2, 1]                                    # probabilità di Seme, Germoglio, Piantina, Fiore (si usano i primi); 8:4:2:1 fino all'1/12
+SPAWN_W = [8, 4, 2, 1]                                     # probabilità di Seme, Germoglio, Piantina, Fiore (si usano i primi)
 
 
 def spawn(board, rng):
@@ -108,7 +118,7 @@ def mulberry32(a):
 
 
 def mix(hidden, board):
-    """pezzi del cespuglio (29/11 notte, l'utente: "è fatto a step uniformi invece che avere sotto oggetti casuali"): il più alto (G−1)
+    """pezzi del cespuglio (29/11 notte, l'utente: "è fatto a step uniformi invece che avere sotto oggetti casuali"): uno dei più alti
     resta nella casella più lontana dalla cesta, gli altri mescolati a caso col seme del tabellone (sempre uguali per quel tabellone)"""
     h = sorted(hidden); rest, last = h[:-1], h[-1:]
     if board:
@@ -146,7 +156,8 @@ def build(hidden, carry, board=0):
 
 
 class World:
-    def __init__(self, reserve=True, seed=1):
+    def __init__(self, reserve=True, seed=1, garden=True):
+        self.do_garden = garden                            # False: gioca solo i tabelloni, il giardino lo fa tutto alla fine (come l'utente)
         self.rng = random.Random(seed)                     # dalla cesta un oggetto a caso (vedi spawn)
         self.g = self.t = None; self.board = 0; self.area = 1; self.garden = [[True] * 3 for _ in range(8)]
         self.taps = 0; self.log = []; self.compost = 0; self.reserve = reserve; self.how = ''; self.queue = []   # queue: oggetti in coda sul pulsante
@@ -186,7 +197,8 @@ class World:
             for i in free:
                 cnt[g[i]] = cnt.get(g[i], 0) + 1
             todo = [(c, m) for c, m in enumerate(missioni(self.area)) if self.garden[self.area - 1][c]]
-            m = next(((c, mm) for c, mm in todo if cnt.get(mm[0], 0) >= mm[1]), None)      # 1) consegna
+            play = self.do_garden or last                                                  # fa le missioni adesso?
+            m = next(((c, mm) for c, mm in todo if cnt.get(mm[0], 0) >= mm[1]), None) if play else None   # 1) consegna
             if m:
                 c, (gr, n) = m; k = n
                 for i in free:
@@ -199,7 +211,7 @@ class World:
             need = {}
             for c, (gr, n) in todo:
                 need[gr] = need.get(gr, 0) + n
-            top = max([gr for c, (gr, n) in todo] + ([G] if not last else []))
+            top = max([gr for c, (gr, n) in todo] + ([G] if not last else [])) if play else G
             done = False                                                                   # 2) cespuglio rado
             for j in sorted([i for i in range(SIZE) if t[i] == GLASS], key=lambda i: (g[i], -dist(i))):
                 if g[j] >= top:
@@ -211,7 +223,7 @@ class World:
                     break
             if done:
                 continue
-            res = need if self.reserve else {}
+            res = need if self.reserve and play else {}
             pair = next((gr for gr in sorted(cnt) if gr < top and cnt[gr] - res.get(gr, 0) >= 2), None)   # 3) coppia
             if pair is None and not any(t[i] == NONE and g[i] == 0 for i in ORDER):       # tabellone pieno: fonde una coppia qualsiasi per fare posto
                 pair = next((gr for gr in sorted(cnt) if gr < 12 and cnt[gr] - res.get(gr, 0) >= 2), None)
@@ -232,13 +244,13 @@ class World:
                 return None
 
 
-def world(recipes=None, reserve=True, verbose=True, seed=1):
+def world(recipes=None, reserve=True, verbose=True, seed=1, garden=True):
     """restituisce (tocchi in tutto, [per tabellone: tocchi, zona raggiunta, come si è fatto l'obiettivo], missioni [(zona, c, tocco)])"""
     recipes = recipes or [hidden_of(r) for r in RICETTE]
-    w = World(reserve, seed); out = []
+    w = World(reserve, seed, garden); out = []
     for L, hidden in enumerate(recipes, 1):
         w.start(hidden); T = w.step(); w.ev.append((w.taps, 'tabellone', L))
-        out.append(dict(taps=T, area=w.area, how=w.how, compost=w.compost))
+        out.append(dict(taps=T, area=w.area, how=w.how, compost=w.compost, open=w.frac[-1] if w.frac else 0))   # open: quanta parte del cespuglio era aperta all'ultimo tocco
         if verbose:
             val = sum(2 ** (h - 1) for h in hidden)
             print(f"tabellone {L} (obiettivo {4 + L}º): coperte {len(hidden):2d}, nascosto {val:5d}, tocchi {T:4d}, obiettivo fatto con {w.how}, "
@@ -255,3 +267,5 @@ if __name__ == '__main__':
     world()
     print('\nGiocatore distratto (fonde tutto, non tiene da parte i pezzi delle missioni):')
     world(reserve=False)
+    print('\nSolo i tabelloni, il giardino tutto alla fine:')
+    world(garden=False)

@@ -39,31 +39,34 @@
      germogli); dall'1/12 più bassi, vedi sotto.
      area e tasks = la zona del giardino con lo stesso numero e le sue 3 missioni (scelte 1.b e 3.a; proposta di Claude: 3 pezzi del
      gradino G−2, 2 del G−1, 1 del G; g = gradino, n = quanti, t = nome, ok = scritta), fatte quando il giocatore vuole, zona dopo zona.
-     Mondi più lunghi dall'1/12 (l'utente: "io inizierei a ridurre gli oggetti nascosti, proposta B. però non fare solo 100 semi, deve
-     esserci comunque una progressione ma più lenta"): sotto il cespuglio pezzi circa 2 gradini più bassi di prima, sempre mescolati su
-     3–4 gradini che salgono coi tabelloni (il più alto: 2, 2, 3, 4, 5, 5, 6, 7), e dal pulsante più spesso il Seme (16:4:2:1).
-     Tarati con il simulatore (v2/tools/livelli.py): circa 5, 33, 69, 145, 243, 552, 881, 1.746 tocchi sul pulsante per i tabelloni e
-     ~1.170 per finire il giardino dopo l'ultimo, ~4.850 in tutto (fino all'1/12: ~2.550); in giorni (tools/durata.py) 14 con una visita
-     al giorno, 8 con due, 5 giocando spesso (a fine tabellone il cespuglio rimasto si toglie e i suoi pezzi passano al tabellone dopo). Nel cespuglio 2 forzieri (tabelloni 1-4) o 3 (5-8) al posto
+     Dall'1/12 sera vale la regola dell'utente: "(tutto quello coperto dal tabellone) × 2 = penultimo oggetto (circa)" ("il tabellone
+     deve aiutarti ma non togliere l'uso delle energie"): tutto il cespuglio di un tabellone, tolti i pezzi dove ci sono i forzieri, vale
+     circa metà del pezzo G − 1, cioè 2^(G−3) semi (4, 8, 16, 32, 64, 128, 256, 512; nei tabelloni 1 e 2 di più, perché il cespuglio copre
+     almeno metà tabellone anche con soli semi). Non c'è più il pezzo G − 1 in fondo: l'altro G − 1 arriva dal tabellone prima, e così chi
+     giocava solo i tabelloni li passava senza cariche. Pezzi sempre mescolati, su 2–4 gradini che salgono coi tabelloni (il più alto:
+     2, 1, 2, 3, 4, 5, 6, 7); dal pulsante 8:4:2:1.
+     Tarati con il simulatore (v2/tools/livelli.py): ~5.180 tocchi a mondo per chi fa il giardino al passo coi tabelloni (27, 74, 120, 235,
+     381, 756, 1.196, 2.370), ~4.820 per chi gioca prima i tabelloni (4, 3, 9, 22, 39, 83, 105, 224 e poi ~4.330 di giardino); in giorni
+     (tools/durata.py) 14–15 con una visita al giorno, 8–9 con due, 5–6 giocando spesso (a fine tabellone il cespuglio rimasto si toglie e i suoi pezzi passano al tabellone dopo). Nel cespuglio 2 forzieri (tabelloni 1-4) o 3 (5-8) al posto
      di un pezzo: premio 15 + 10 × tabellone monete e 3 + 2 × tabellone cariche, ~256 cariche in tutto il mondo. */
   const worldChain = 'A';
   const T = (g, n, t, ok) => ({ g, n, t, ok });
   const levels = [
-    { cover: 15, hidden: [[1, 7], [2, 7], [4, 1]], area: "L'ingresso",
+    { cover: 15, hidden: [[1, 12], [2, 3]], area: "L'ingresso",
       tasks: [T(3, 3, 'Le piantine nelle cassette', 'Piantine piantate!'), T(4, 2, 'Fiori al cancelletto', 'Cancelletto fiorito!'), T(5, 1, "L'aiuola dell'ingresso", 'Aiuola fiorita!')] },
-    { cover: 16, hidden: [[1, 8], [2, 7], [5, 1]], area: 'Il vialetto',
+    { cover: 16, hidden: [[1, 16]], area: 'Il vialetto',
       tasks: [T(4, 3, 'Vasi lungo il vialetto', 'Vasi fioriti!'), T(5, 2, 'Piante alla panchina', 'Panchina fiorita!'), T(6, 1, 'La siepe bassa', 'Siepe piantata!')] },
-    { cover: 17, hidden: [[1, 5], [2, 6], [3, 5], [6, 1]], area: 'Le aiuole',
+    { cover: 17, hidden: [[1, 15], [2, 2]], area: 'Le aiuole',
       tasks: [T(5, 3, 'Le aiuole piccole', 'Aiuole piene!'), T(6, 2, 'Il bordo delle aiuole', 'Bordo fiorito!'), T(7, 1, "L'aiuola grande", 'Aiuola grande fiorita!')] },
-    { cover: 18, hidden: [[1, 4], [2, 5], [3, 5], [4, 3], [7, 1]], area: 'Il prato',
+    { cover: 18, hidden: [[1, 6], [2, 8], [3, 4]], area: 'Il prato',
       tasks: [T(6, 3, 'Intorno al prato', 'Prato fiorito!'), T(7, 2, 'Cespugli al dondolo', 'Dondolo fiorito!'), T(8, 1, "L'alberello del prato", 'Alberello piantato!')] },
-    { cover: 19, hidden: [[2, 6], [3, 5], [4, 4], [5, 3], [8, 1]], area: 'Il frutteto',
+    { cover: 19, hidden: [[1, 3], [2, 6], [3, 6], [4, 4]], area: 'Il frutteto',
       tasks: [T(7, 3, 'La siepe del frutteto', 'Siepe piantata!'), T(8, 2, 'Il filare di alberelli', 'Filare piantato!'), T(9, 1, "L'albero in fiore", 'Albero piantato!')] },
-    { cover: 20, hidden: [[2, 5], [3, 5], [4, 5], [5, 4], [9, 1]], area: 'Lo stagno',
+    { cover: 20, hidden: [[2, 4], [3, 6], [4, 6], [5, 4]], area: 'Lo stagno',
       tasks: [T(8, 3, 'Alberelli sulla riva', 'Riva fiorita!'), T(9, 2, 'Alberi al ponticello', 'Ponticello in fiore!'), T(10, 1, 'Il grande albero dello stagno', 'Il grande albero è cresciuto!')] },
-    { cover: 21, hidden: [[3, 5], [4, 5], [5, 5], [6, 5], [10, 1]], area: 'La casetta',
+    { cover: 21, hidden: [[3, 5], [4, 6], [5, 6], [6, 4]], area: 'La casetta',
       tasks: [T(9, 3, 'Il viale in fiore', 'Viale fiorito!'), T(10, 2, "Grandi alberi per l'ombra", 'Che bella ombra!'), T(11, 1, "La casetta sull'albero", 'Casetta costruita!')] },
-    { cover: 22, hidden: [[4, 6], [5, 5], [6, 5], [7, 5], [11, 1]], area: 'La radura delle stelle',
+    { cover: 22, hidden: [[4, 6], [5, 6], [6, 6], [7, 4]], area: 'La radura delle stelle',
       tasks: [T(10, 3, 'I grandi alberi della radura', 'Radura piena di alberi!'), T(11, 2, 'Casette per gli amici del bosco', 'Casette costruite!'), T(12, 1, "L'albero delle stelle", "L'albero delle stelle brilla!")] }
   ];
   /* Il giardino delle stelle (29/11 sera: "un solo giardino… tutte in unica immagine"): 8 zone, una per livello, ognuna con le sue
