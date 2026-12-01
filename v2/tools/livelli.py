@@ -149,8 +149,8 @@ def build(hidden, carry, board=0):
     for k, (i, gr) in enumerate(zip(covered, hidden)):
         g[i] = 0 if k in slots else gr; t[i] = COVER        # nel forziere niente pezzo
     settle(t, chests)
-    free = [i for i in ORDER if t[i] == NONE and g[i] == 0]
-    carry = sorted(carry, reverse=True)                   # i più alti nelle caselle libere; quelli che non ci stanno in coda sul pulsante
+    free = [i for i in range(SIZE) if t[i] == NONE and g[i] == 0]   # dall'alto (1/12 sera: "gli oggetti, quando escono, devono andare nella prima casella libera in alto")
+    carry = sorted(carry, reverse=True)                   # i più alti nelle prime caselle libere; quelli che non ci stanno in coda sul pulsante
     for i, gr in zip(free, carry):
         g[i] = gr
     return g, t, carry[len(free):], chests
@@ -240,7 +240,7 @@ class World:
             if pair:
                 l = [i for i in free if g[i] == pair]; g[l[0]] = 0; g[l[1]] += 1
                 continue
-            empty = [i for i in ORDER if t[i] == NONE and g[i] == 0]                       # 4) cesta
+            empty = [i for i in range(SIZE) if t[i] == NONE and g[i] == 0]                 # 4) pulsante: l'oggetto va nella prima casella libera dall'alto
             if not empty:                                  # tabellone pieno e niente da fondere: un pezzo nella compostiera
                 g[min(free, key=lambda i: g[i])] = 0; self.compost += 1; continue
             if self.queue:                                 # prima gli oggetti in coda, gratis

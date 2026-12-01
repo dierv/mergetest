@@ -4,8 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261201-1827">
-<title>Dal seme alle stelle v2</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Seme e stelle">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="icon" href="../icon-192.png">
+<meta name="app-version" content="20261201-2057">
+<title>Dal seme alle stelle</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
   * { box-sizing: border-box; -webkit-user-select: none; user-select: none; }
@@ -235,6 +241,10 @@
   #mg { position: fixed; inset: 0; z-index: 70; display: none; background: linear-gradient(#bfe6f5, #e8f6d8 70%, #b9dd8e); touch-action: none; user-select: none; -webkit-user-select: none; }
   #mg.on { display: block; }
   #mgCv { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* titolo del minigioco sempre visibile (1/12 sera, l'utente: "metti un titolo sempre visibile, in grande in alto, che non dà fastidio"):
+     sta sotto il disegno del gioco, così frutti, bolle e mattoni gli passano davanti */
+  #mgTitle { position: absolute; top: calc(env(safe-area-inset-top) + 56px); left: 8px; right: 8px; text-align: center; font-size: clamp(24px, 7.6vw, 40px); font-weight: 900; line-height: 1.05;
+    color: #fff; text-shadow: 0 2px 0 rgba(40,60,20,.28), 0 0 16px rgba(20,40,10,.35); letter-spacing: .3px; pointer-events: none; }
   #mgFlash { position: absolute; inset: 0; background: #e0221a; opacity: 0; pointer-events: none; z-index: 1; }
   .mgTop { position: absolute; top: calc(env(safe-area-inset-top) + 10px); left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; z-index: 2; pointer-events: none; }
   .mgTop span, .mgTop b { background: rgba(255,255,255,.92); border-radius: 999px; padding: 4px 14px; font-size: 20px; font-weight: 900; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
@@ -406,6 +416,7 @@
   #party .goals.gift img { width: 18%; }
   #party img.zpic { width: auto; max-width: 74%; max-height: 38vh; border-radius: 14px; margin: 6px auto 4px; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
   #party .gic { width: 28px; height: 28px; vertical-align: -6px; }
+  #party .gift .g2 { display: inline-flex; align-items: center; gap: 5px; margin: 0 10px; font-size: 22px; white-space: nowrap; } #party .gift .g2 img { display: inline-block; margin: 0; }
   #party .big3 { font-size: 40px; letter-spacing: 2px; margin: 4px 0 0; }
   #party .gift .pts { font-size: 22px; font-weight: 900; margin: 2px 0; }
   #party .gift small { display: block; font-size: 13px; font-weight: 700; color: var(--muted); }
@@ -459,14 +470,14 @@
     <p><b>Come si gioca</b>: tocca il pulsante col fulmine e sul tabellone arriva un oggetto: nei primi 2 tabelloni un seme, poi a caso anche germogli (dal 3º), piantine (dal 5º) e fiori (dal 7º), ma più spesso il seme. Trascina un pezzo <b>sopra</b> uno uguale: si fondono in 1 del gradino dopo (due semi fanno un germoglio, due germogli una piantina, e così via fino all'Albero delle stelle). Lasciato su una casella vuota si sposta; su un pezzo diverso prende il suo posto e quello che c'era va nella casella libera più vicina.</p>
     <p><b>Schermate</b>: in basso Missioni, Collezione, Home (il giardino, col pulsante verde «Gioca» che porta al tabellone), Classifica e Shop. In alto monete, cariche e gemme; l'ingranaggio apre profilo, suoni e questa guida.</p>
     <p><b>Profilo e classifica</b>: nel profilo scegli un nome (unico) e un'icona ed entri nella classifica generale, in ordine di mondo e poi di punti. Il gioco si salva anche online: collega Google per ritrovarlo su un altro telefono.</p>
-    <p><b>Tabelloni</b>: in alto la barra con l'obiettivo del tabellone (il riquadro rosso): si parte dalla Pianta fiorita, poi il Cespuglietto fiorito… fino all'Albero delle stelle. Il tabellone è in parte coperto dal cespuglio: nel cespuglio rado si vedono i pezzi nascosti, e si liberano lasciandoci sopra un pezzo uguale; allora il cespuglio fitto accanto diventa rado. Tutto quello che sta sotto il cespuglio è una spinta: vale circa metà del penultimo oggetto, il resto si fa con le cariche. Nel cespuglio ci sono anche 2 o 3 forzieri (3 dal 5º tabellone): quando il cespuglio sopra diventa rado toccali e si aprono, con monete e cariche (di più nei tabelloni più avanti); quelli rimasti si aprono da soli al cambio di tabellone. Quando crei l'obiettivo, lui vola nell'ultima missione della zona; poi gli altri pezzi volano nella cesta, arriva il tabellone nuovo e i pezzi escono dalla cesta e ci entrano (prima si toglie il cespuglio rimasto, così passano anche i suoi pezzi; quelli che non ci stanno aspettano in coda sul pulsante); in premio 10 monete per gradino dell'obiettivo.</p>
-    <p><b>Il giardino delle stelle</b>: 8 zone, una dopo l'altra, con 3 missioni ciascuna, sotto la barra in alto. Per esempio all'ingresso «Le piantine nelle cassette» chiede 3 Piantine, «Fiori al cancelletto» 2 Fiori e «L'aiuola dell'ingresso» 1 Pianta fiorita. Gli oggetti che servono alle missioni ci volano da soli appena li crei (1/3, 2/3, 3/3). A missione piena compare «Fai!»: toccala quando vuoi e guarda il giardino cambiare. L'ultima missione della zona chiede l'obiettivo del tabellone: quando lo crei la zona è finita e si passa al tabellone dopo. Ogni missione vale 100 punti e 10 monete per gradino dei suoi pezzi; ogni fusione 10 punti per gradino del pezzo nuovo. Fatte tutte le missioni, il mondo 1 è completato.</p>
+    <p><b>Tabelloni</b>: in alto la barra con l'obiettivo del tabellone (il riquadro rosso): si parte dalla Pianta fiorita, poi il Cespuglietto fiorito… fino all'Albero delle stelle. Il tabellone è in parte coperto dal cespuglio: nel cespuglio rado si vedono i pezzi nascosti, e si liberano lasciandoci sopra un pezzo uguale; allora il cespuglio fitto accanto diventa rado. Tutto quello che sta sotto il cespuglio è una spinta: vale circa metà del penultimo oggetto, il resto si fa con le cariche. Nel cespuglio ci sono anche 2 o 3 forzieri (3 dal 5º tabellone): quando il cespuglio sopra diventa rado toccali e si aprono, con monete e cariche (di più nei tabelloni più avanti); quelli rimasti si aprono da soli al cambio di tabellone. Quando crei l'obiettivo, lui vola nell'ultima missione della zona; poi gli altri pezzi volano nella cesta, arriva il tabellone nuovo e i pezzi escono dalla cesta e ci entrano (prima si toglie il cespuglio rimasto, così passano anche i suoi pezzi; quelli che non ci stanno aspettano in coda sul pulsante); in premio tante monete quanto il gradino dell'obiettivo (5 … 12).</p>
+    <p><b>Il giardino delle stelle</b>: 8 zone, una dopo l'altra, con 3 missioni ciascuna, sotto la barra in alto. Per esempio all'ingresso «Le piantine nelle cassette» chiede 3 Piantine, «Fiori al cancelletto» 2 Fiori e «L'aiuola dell'ingresso» 1 Pianta fiorita. Gli oggetti che servono alle missioni ci volano da soli appena li crei (1/3, 2/3, 3/3). A missione piena compare «Vai!»: toccala quando vuoi e guarda il giardino cambiare. L'ultima missione della zona chiede l'obiettivo del tabellone: quando lo crei la zona è finita e si passa al tabellone dopo. Ogni missione vale 100 punti per gradino dei suoi pezzi e tante monete quanto il gradino; ogni fusione 10 punti per gradino del pezzo nuovo. Fatte tutte le missioni, il mondo 1 è completato.</p>
     <p><b>Cariche</b>: si parte con 100 ⚡ e con il tempo si ricaricano fino a 200. A ogni tabellone nuovo 1 ogni 4 minuti; più apri il cespuglio, più la ricarica si accorcia, fino a 1 ogni 2 minuti e mezzo. Le cariche si comprano solo quando ne hai meno di 200 e arrivano intere.</p>
     <p><b>Taglia la frutta</b> (il bottone con la pesca accanto alla cesta): 30 secondi per tagliare i frutti che saltano: si tagliano strisciandoci sopra il dito. Ogni frutto vale 1 ⚡; più frutti tagliati insieme, nello stesso istante, valgono di più (2 frutti 3 ⚡, 3 frutti 5 ⚡, 4 frutti 7 ⚡…); la vespa toglie 5 ⚡ e le cesoie 2. Più passano i secondi, più diventa difficile. Un giro gratis ogni 2 ore, giri in più con le gemme.</p>
-    <p><b>Poteri</b>: la Pala si apre quando crei la Pianta fiorita e libera subito un pezzo nel cespuglio rado (quello fitto non si rompe); la Cesoia si apre quando crei il Cespuglietto fiorito e divide un pezzo in 2 del gradino sotto; la Calamita si apre quando crei l'Alberello in fiore: tutti i pezzi uguali a quello che tocchi gli volano vicino e si fondono a due a due. Quando si apre un potere ricevi 3 usi; a ogni tabellone nuovo +1 uso di ogni potere aperto.</p>
+    <p><b>Poteri</b> (uguali in tutti i mondi): il Martello si apre al 2º tabellone e libera subito un oggetto coperto che si intravede; la Lama si apre al 3º tabellone e divide un oggetto in 2 del gradino sotto; la Calamita si apre al 5º tabellone: gli oggetti uguali a quello che tocchi gli volano vicino e si fondono a due a due. Quando si apre un potere ricevi 3 usi; a ogni tabellone nuovo +1 uso di ogni potere aperto.</p>
     <p><b>Shop</b>: cariche (anche 30 minuti di cariche gratis), poteri a 150 monete, tre kit con cariche e poteri, monete con le gemme.</p>
     <p><b>Missioni</b>: ogni giorno 3 compiti nuovi (per esempio fare fusioni o giocare al minigioco), ognuno con il suo premio; fatti tutti e 3 si apre il forziere del giorno.</p>
-    <p><b>Mondo finito</b>: fatte tutte le missioni del giardino si continua a giocare sull'ultimo tabellone; ogni Albero delle stelle che crei esplode in 1.000 monete, 50 cariche e 2 gemme. Le gemme si hanno solo così o comprandole.</p>
+    <p><b>Mondo finito</b>: fatte tutte le missioni del giardino si continua a giocare sull'ultimo tabellone; ogni Albero delle stelle che crei esplode in 100 monete, 50 cariche e 2 gemme. Le gemme si hanno solo così o comprandole.</p>
     <p><b>Oggetti in coda</b>: se al cambio di tabellone i pezzi portati non ci stanno, aspettano in coda sul pulsante del fulmine (si vede il prossimo e quanti sono); toccandolo escono prima loro, gratis, poi gli oggetti nuovi per 1 ⚡.</p>
     <p><b>Compostiera</b> (la casella in basso a destra): se resti senza posto, trascinaci un oggetto che non ti serve: sparisce e ti rende metà dei semi che è costato in cariche, al massimo 20 (i semi niente).</p>
     <p><a href="icone.html">Tutte le icone del mondo 1</a></p>
@@ -475,7 +486,7 @@
   </section>
 </div></div>
 <div id="toast"></div>
-<div id="mg" aria-hidden="true"><canvas id="mgCv"></canvas><div id="mgFlash"></div>
+<div id="mg" aria-hidden="true"><div id="mgTitle"></div><canvas id="mgCv"></canvas><div id="mgFlash"></div>
   <div class="mgTop"><span id="mgTime">0:30</span><b id="mgCount">⚡ 0</b><button id="mgX" aria-label="Chiudi">✕</button></div>
   <div class="mgCard" id="mgCard"></div></div>
 <div id="pwShade"></div><div id="pwBig"></div>
@@ -502,10 +513,10 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="suoni.js?v=20261201-1827"></script>
-<script src="art/mondo1.js?v=20261201-1827"></script>
-<script src="art/mondo2.js?v=20261201-1827"></script>
-<script src="art/mondo3.js?v=20261201-1827"></script>
+<script src="suoni.js?v=20261201-2057"></script>
+<script src="art/mondo1.js?v=20261201-2057"></script>
+<script src="art/mondo2.js?v=20261201-2057"></script>
+<script src="art/mondo3.js?v=20261201-2057"></script>
 <script>
 (function () {
   'use strict';
@@ -685,7 +696,13 @@
      3 + 2 × tabellone = 5 … 19: nei primi tabelloni ridavano più cariche di quante se ne spendevano); monete uguali, 15 + 10 × tabellone. */
   const chestSlots = (n, L) => [...new Set((L <= 4 ? [.35, .7] : [.25, .55, .8]).map(f => Math.min(n - 2, Math.max(0, Math.floor(n * f + .5)))))].sort((a, b) => a - b);
   const CHEST_E = [1, 1, 2, 3, 4, 6, 8, 12];
-  const chestPrize = L => ({ coins: 15 + 10 * L, energy: CHEST_E[Math.max(1, Math.min(CHEST_E.length, L)) - 1] });
+  /* Monete (1/12 sera, l'utente: "mi son fermato alla fase 6, missione 8, con 1.070 monete… così potrei acquistare già oltre 200 cariche.
+     Invece devo poterne comprare massimo 1 o 2: sistema le monete che si ricevono nel gioco e con le missioni"): tutte le monete che il
+     gioco regala sono un decimo di prima. Forziere 2 + tabellone (prima 15 + 10 × tabellone), oggetto nuovo pari = il suo gradino (prima
+     × 10), missione del giardino = gradino del pezzo (prima × 10), tabellone finito = gradino dell'obiettivo (prima × 10), compiti del
+     giorno 5–15 (prima 50–150), forziere del giorno 10 (prima 100), Albero delle stelle che esplode 100 (prima 1.000). I prezzi dello shop
+     non cambiano (+20 cariche 60 monete, poteri 150): a quel punto del gioco si arriva a ~115 monete, cioè 1 pacchetto di cariche, quasi 2. */
+  const chestPrize = L => ({ coins: 2 + L, energy: CHEST_E[Math.max(1, Math.min(CHEST_E.length, L)) - 1] });
   function buildLevel(st, L, carry) {
     const R = LEVELS[L - 1]; let hidden = [];
     R.hidden.forEach(([g, n]) => { for (let k = 0; k < n; k++) hidden.push(g); }); hidden = mixHidden(hidden, L);
@@ -695,8 +712,8 @@
     covered.forEach((i, k) => { st.tile[i] = T_COVER; if (slots.includes(k)) { st.grid[i] = EMPTY; st.chest[i] = 1; } else st.grid[i] = SEED + hidden[k] - 1; });
     settle(st);
     st.unlocked = 0; st.tiles0 = covered.length;
-    const free = ORDER.filter(i => st.tile[i] === T_NONE);
-    /* i pezzi portati: i più alti nelle caselle libere più vicine alla cesta; quelli che non ci stanno in coda sul pulsante delle cariche
+    const free = []; for (let i = 0; i < SIZE; i++) if (st.tile[i] === T_NONE) free.push(i);   /* dall'alto, come gli oggetti che escono dal pulsante */
+    /* i pezzi portati: i più alti nelle prime caselle libere dall'alto; quelli che non ci stanno in coda sul pulsante delle cariche
        (29/11 notte, l'utente: "devono essere impilati in coda sul pulsante energia, così quando liberi prima metti quelli e poi i nuovi
        consumando energia, altrimenti adesso li perdi") */
     const c = (carry || []).filter(p => chainOf(p) === CHAIN).map(gradeOf).sort((a, b) => b - a);
@@ -725,7 +742,7 @@
   const tFull = (L, c) => tProg(L, c) >= TASKS(L)[c].n;
   const lvDone = L => [0, 1, 2].every(c => tDone(L, c));
   const gArea = () => { for (let L = 1; L <= NLEV; L++) if (!lvDone(L)) return L; return 0; };
-  const tReady = c => { const A = gArea(); return !!A && !tDone(A, c) && tFull(A, c); };            /* piena: si può guardare il giardino cambiare («Fai!») */
+  const tReady = c => { const A = gArea(); return !!A && !tDone(A, c) && tFull(A, c); };            /* piena: si può guardare il giardino cambiare («Vai!») */
   const zoneFull = L => [0, 1, 2].every(c => tFull(L, c));
   const tWant = p => { const A = gArea(); if (!A) return -1; for (let c = 0; c < 3; c++) if (!tFull(A, c) && tPiece(A, c) === p) return c; return -1; };
   const spotOf = (L, c) => (L - 1) * 3 + c, NSPOT = NLEV * 3;
@@ -1165,14 +1182,14 @@
       `<div class="lvtrack" id="lvtrack"><div class="lvrow">${row}</div></div>` + taskCards(true);
     scrollBar();
   }
-  /* le 3 missioni della zona del giardino di adesso: oggetto e quanti, quanti ne sono già volati nella missione, nome; "Fai!" quando è
+  /* le 3 missioni della zona del giardino di adesso: oggetto e quanti, quanti ne sono già volati nella missione, nome; "Vai!" quando è
      piena (i riquadri verdi sui pezzi del tabellone non servono più: i pezzi delle missioni volano via appena creati) */
   function taskCards(big) {                                          /* big: sul tabellone, l'oggetto grande col suo nome */
     const L = gArea(); if (!L) return '';
     return `<div class="tks">` + [0, 1, 2].map(c => {
       const T = TASKS(L)[c], p = tPiece(L, c), d = tDone(L, c), h = tProg(L, c), r = !d && h >= T.n, cnt = d ? '✓' : `${h}/${T.n}`;
       return `<button class="tk${big ? ' big' : ''}${d ? ' done' : r ? ' ready' : ''}" data-task="${c}" title="${T.t}: ${T.n} × ${nameOf(p)}"><span class="ti"><img src="${urlOf(p)}" alt="${nameOf(p)}"><b>${cnt}</b></span>` +
-        (big ? `<span class="tx"><span class="tn">${cnt}</span><span class="tt">${nameOf(p)}</span></span>` : `<span class="tt">${T.t}</span>`) + `${r ? '<i>Fai!</i>' : ''}</button>`;
+        (big ? `<span class="tx"><span class="tn">${cnt}</span><span class="tt">${nameOf(p)}</span></span>` : `<span class="tt">${T.t}</span>`) + `${r ? '<i>Vai!</i>' : ''}</button>`;
     }).join('') + `</div>`;
   }
   function scrollBar() {                                            /* l'obiettivo verso destra, con davanti i pezzi che portano a lui */
@@ -1405,7 +1422,7 @@
 
   /* festa per il primo pezzo di un gradino: si scopre nella Collezione e arriva un premio */
   const partyQ = []; let partyOn = false;
-  function rewardOf(grade) { return grade % 2 ? { e: grade } : { c: grade * 10 }; }   /* dispari ⚡ = gradino, pari monete = 10 × gradino */
+  function rewardOf(grade) { return grade % 2 ? { e: grade } : { c: grade }; }        /* dispari ⚡ = gradino, pari monete = gradino (fino all'1/12: 10 × gradino) */
   function discover(p, quiet) {
     const k = keyOf(p); if (S.found[k]) return;
     S.found[k] = now();
@@ -1433,6 +1450,12 @@
       if (nx) partyClose = () => goWorld(S.world + 1, true);
       return;
     }
+    if (x.v1 !== undefined) {                                        /* giocatore della v1: il saluto col regalo */
+      $('pImg').src = urlOf(SEED); $('pName').textContent = x.v1 ? `Che bello rivederti, ${x.v1}!` : 'Che bello rivederti!';   /* l'utente: «Che bello rivederti, "Nome"!» invece di «Bentornato» */
+      $('pSub').textContent = `Il gioco è tutto nuovo: si riparte da capo${x.v1 ? ', con il tuo nome e la tua icona di prima' : ''}. Questo è per te:`;
+      $('pGift').innerHTML = `<span class="g2">+${V1_GIFT.coins} <img class="gic" src="${UI('moneta')}" alt="🪙"></span><span class="g2">+${V1_GIFT.energy} <img class="gic" src="${UI('fulmine')}" alt="⚡"></span>`;
+      $('party').classList.add('on'); return;
+    }
     if (x.welcome) {                                                 /* mondo nuovo: benvenuto */
       $('pImg').src = urlOf(SEED); $('pName').textContent = `Benvenuto nel ${GD.name.replace(/^Il /, '')}!`;
       $('pSub').textContent = `Nuova catena: si parte da ${nameOf(SEED)} e si arriva a ${nameOf(SEED + 11)}. Monete, cariche, gemme e poteri sono quelli di prima.`;
@@ -1447,6 +1470,7 @@
   $('party').addEventListener('click', () => {
     const x = curParty, from = center($('pGift')); const f = partyClose; partyClose = null;
     if (x && x.gain) flyGain(x.gain.k, x.gain.n, from);
+    if (x && x.v1 !== undefined) { flyGain('coins', V1_GIFT.coins, from); flyGain('energy', V1_GIFT.energy, from); }
     if (f) f(); nextParty();
   });
   /* Consegna automatica: ogni pezzo libero che serve a una missione della zona di adesso vola nella sua scheda (1/3, 2/3, 3/3). Lo stato
@@ -1500,7 +1524,7 @@
     checkGoal();
   }
   /* Missione piena (dal tabellone o dal giardino; da sola a zona finita): si va al giardino e in quel posto del disegno si scopre il
-     "dopo"; premio: 100 punti e 10 monete per gradino dei pezzi. Fatte le 3 missioni della zona si passa alla zona dopo; fatte tutte e
+     "dopo"; premio: 100 punti per gradino dei pezzi e tante monete quanto il gradino. Fatte le 3 missioni della zona si passa alla zona dopo; fatte tutte e
      24, mondo completato. I pezzi sono già arrivati con la consegna automatica. */
   async function doTask(c) {
     const L = gArea();
@@ -1525,9 +1549,9 @@
       if (nw) nw.animate(sc ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translate(-50%,-50%) scale(.4)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1.15)', offset: .6 }, { opacity: 1, transform: 'translate(-50%,-50%)' }],
         { duration: sc ? 180 : 420, delay: 340, easing: 'ease-out', fill: 'both' });
       scEl.querySelectorAll(`[data-task="${c}"]`).forEach(b => b.remove());
-      sparks(at.x, at.y, 18, at.w * .9); floatPts(100 * T.g, at); addGain('coins', 10 * T.g, at);
+      sparks(at.x, at.y, 18, at.w * .9); floatPts(100 * T.g, at); addGain('coins', T.g, at);
       await sleep(1000);
-    } else addGain('coins', 10 * T.g, null);
+    } else addGain('coins', T.g, null);
     const zone = lvDone(L), all = !gArea();
     toast(zone && !all ? `${T.ok} ${LEVELS[L - 1].area}: sistemata!` : T.ok, 2400);
     busy = false; renderGarden(); renderGoal();
@@ -1538,13 +1562,13 @@
   }
   /* Tabellone finito (29/11 sera, l'utente: "quando crei l'ultimo oggetto, tutti gli oggetti viaggiano verso il cestino, il tabellone
      shifta a sinistra comparendo quello nuovo da destra e gli oggetti vecchi escono dal cestino entrando nel tabellone nuovo").
-     Premio: 10 monete per gradino dell'obiettivo. I pezzi ancora nel cespuglio si perdono. Dopo l'ultimo tabellone (Albero delle
+     Premio: tante monete quanto il gradino dell'obiettivo. I pezzi ancora nel cespuglio si perdono. Dopo l'ultimo tabellone (Albero delle
      stelle) si resta su quello: il giardino si finisce quando si vuole. Se c'è una festa aperta (il pezzo nuovo) si aspetta che si chiuda. */
   let boardPending = false;
   /* Mondo finito (30/11, l'utente: "quando finiamo il mondo giardino, il giocatore può continuare a giocare nel mondo giardino, con
      l'ultimo tabellone sbloccato e continuare a fare merge. Arrivato all'ultimo oggetto cioè l'albero di stelle, esploderà in tante
      monetine e qualche energia (tipo 1000 monete, 50 energie e 2 diamanti)") */
-  const STAR_PRIZE = { coins: 1000, energy: 50, gems: 2 };   /* gemme solo pagando o da qui (30/11, l'utente: "rimetti 2 gemme all'esplosione del 12esimo oggetto") */
+  const STAR_PRIZE = { coins: 100, energy: 50, gems: 2 };   /* gemme solo pagando o da qui (30/11, l'utente: "rimetti 2 gemme all'esplosione del 12esimo oggetto") */
   const worldDone = () => S.done && !gArea();
   /* Mondi (30/11, l'utente: finito il Giardino "si va al Borgo, si può tornare"; monete, cariche, gemme e poteri "uguali per tutti i
      mondi"): ogni mondo ha il suo tabellone e la sua Home; quelli lasciati restano in S.wsave. Si cambia salvando e ricaricando. */
@@ -1607,7 +1631,7 @@
   async function boardComplete() {
     if (S.done || busy) return;
     const L = S.level, G = goalOf(L), last = L >= NLEV;
-    addGain('coins', 10 * G, null);
+    addGain('coins', G, null);
     const onGame = $('game').classList.contains('on'), gen = $('genImg');
     busy = true; await clearBush(onGame);
     if (last) {                                                      /* ultimo tabellone: si resta qui */
@@ -1646,10 +1670,13 @@
 
   /* ---------- azioni ---------- */
   const nearestFree = () => nearestFreeIn(S);
+  /* Dove va un oggetto che esce dal pulsante (1/12 sera, l'utente: "gli oggetti, quando escono, devono andare nella prima casella libera
+     in alto, non dal basso"): la prima casella libera partendo dall'alto, da sinistra a destra. Uguale nel simulatore. */
+  const topFreeIn = st => { for (let i = 0; i < SIZE; i++) if (st.tile[i] === T_NONE && st.grid[i] === EMPTY) return i; return -1; };
   function spawnNow() {
     tick(); const gen = $('gen'), q = (S.queue || []).length, freeE = now() < (S.freeUntil || 0);   /* freeE: 30 minuti di cariche gratis */
     if (!q && !freeE && S.energy < 1) { shake(gen); toast(`Cariche finite: +1 tra ${mmss(rateOf(S) - (now() - S.eAt) / 1000)}`); return false; }
-    const i = nearestFree();
+    const i = topFreeIn(S);
     if (i < 0) { shake(gen); toast('Tabellone pieno: fondi due oggetti uguali o mettine uno nella compostiera'); return false; }
     let p;
     daily('spawn');
@@ -1806,9 +1833,13 @@
      non può essere rotto. la calamita invece oltre che avvicinare fa il merge di tutti quelli uguali, raggruppandoli"). La Pala è il
      Rastrello di prima, si apre col 2º tabellone; icona dell'utente (art/ui/pala.webp, 30/11). Tutti a 150 monete nello shop (30/11). */
   const POWERS = [
-    { id: 'shovel', name: 'Pala', icon: '🪏', img: 'pala', at: 2, coins: 150, gems: 5, hint: `Tocca un pezzo ${OB.rado}: lo liberi (${OB.fitto} no)`, desc: `libera subito un pezzo ${OB.rado}, ${OB.trasp}; ${OB.fitto} ${OB.nonRompe}` },
-    { id: 'shears', name: 'Cesoia', icon: '✂️', img: 'cesoie', at: 3, coins: 150, gems: 8, hint: 'Tocca un pezzo: si divide in 2 del gradino sotto', desc: 'divide un pezzo in 2 pezzi del gradino sotto (il secondo compare accanto)' },
-    { id: 'magnet', name: 'Calamita', icon: '🧲', img: 'calamita', at: 5, coins: 150, gems: 12, hint: 'Tocca un pezzo: tutti gli uguali gli volano vicino e si fondono', desc: 'tutti i pezzi uguali a quello che tocchi gli volano vicino e si fondono a due a due' }
+    /* Nomi e descrizioni uguali in tutti i mondi (1/12 sera, l'utente: "la descrizione di pala, cesoia e calamita va resa univoca per tutti
+       i mondi… cambiamo anche il nome di pala e cesoia per renderle più usufruibili per tutti i mondi odierni e futuri"; scelta: "Martello
+       e Lama"). Gli id restano shovel e shears (salvataggi). Icone: finché non arrivano i 2 disegni nuovi dell'utente (art/ui/martello.webp
+       e lama.webp, poi img: 'martello' e img: 'lama') si usano le emoji; i disegni della pala e delle cesoie non si usano per un'altra cosa. */
+    { id: 'shovel', name: 'Martello', icon: '🔨', at: 2, coins: 150, gems: 5, hint: 'Tocca un oggetto coperto che si intravede: lo liberi', desc: 'libera subito un oggetto coperto che si intravede' },
+    { id: 'shears', name: 'Lama', icon: '🔪', at: 3, coins: 150, gems: 8, hint: 'Tocca un oggetto: si divide in 2 del gradino sotto', desc: 'divide un oggetto in 2 del gradino sotto' },
+    { id: 'magnet', name: 'Calamita', icon: '🧲', img: 'calamita', at: 5, coins: 150, gems: 12, hint: 'Tocca un oggetto: tutti gli uguali gli volano vicino e si fondono', desc: 'gli oggetti uguali a quello che tocchi gli volano vicino e si fondono a due a due' }
   ];
   const powerIcon = (w, size) => w.img ? `<img src="${UI(w.img)}" alt="${w.icon}" style="width:${size}px;height:${size}px">` : `<span style="font-size:${Math.round(size * .8)}px">${w.icon}</span>`;
   const powerOpen = (w, st) => (st.maxWorld || 1) > 1 || (st.level || 1) + (st.done ? 1 : 0) >= w.at;   /* dal mondo 2 tutti aperti: i poteri valgono per tutti i mondi */
@@ -1846,11 +1877,11 @@
   function usePower(id, i) {
     const p = S.grid[i];
     if (id === 'shovel') {                                           /* Pala: libera un pezzo nel cespuglio rado; il fitto no */
-      if (S.tile[i] === T_COVER) { toast(`${cap1(OB.fitto)} ${OB.nonRompe}: con la Pala liberi solo i pezzi ${OB.rado}`); return false; }
+      if (S.tile[i] === T_COVER) { toast('Qui è ancora tutto coperto: il Martello libera solo gli oggetti che si intravedono'); return false; }
       /* 30/11, l'utente: "sul cespuglio la pala non funziona, ma nemmeno sullo scrigno o gli altri oggetti. la pala funziona solo sulla
          casella diradata con sotto un oggetto" */
-      if (S.tile[i] === T_CHEST) { toast(`Il forziere è già fuori ${OB.dal}: toccalo per aprirlo`); return false; }
-      if (S.tile[i] !== T_GLASS || S.grid[i] === EMPTY) { toast(`La Pala funziona solo ${OB.rado}, dove sotto c'è un oggetto`); return false; }
+      if (S.tile[i] === T_CHEST) { toast('Il forziere è già scoperto: toccalo per aprirlo'); return false; }
+      if (S.tile[i] !== T_GLASS || S.grid[i] === EMPTY) { toast('Il Martello funziona solo sugli oggetti coperti che si intravedono'); return false; }
       tick(); const old = rateOf(S); S.tile[i] = T_NONE; S.unlocked++; daily('bush');
       crustBreak(i, T_GLASS); renderCell(i, 'pop');
       settleFx();
@@ -1896,8 +1927,9 @@
     return POWERS.filter(w => w.at === newLevel).map(w => { S.powers[w.id] = (S.powers[w.id] || 0) + 3; return { power: w }; });
   }
 
-  /* ---------- shop: per ora tutto gratis, per le prove (SHOP_FREE). Le gemme con i soldi veri arrivano con gli store. ---------- */
-  const SHOP_FREE = true;
+  /* ---------- shop: a pagamento dal lancio (1/12 sera, l'utente: "sì, a pagamento"); gratis solo per le prove, con ?shopfree=1 o
+     __v2.shop.free(true). Le gemme con i soldi veri arrivano con gli store. ---------- */
+  let SHOP_FREE = params.has('shopfree');
   const GEM_PACKS = [{ g: 80, eur: '0,99 €' }, { g: 500, eur: '4,99 €' }, { g: 1200, eur: '9,99 €' }];
   /* Shop (30/11, l'utente: "poteri tutti allo stesso prezzo, 150 monete. 3 pack di acquisto monete, 100, 1000, 10000. «Cariche e oggetti»
      lascia solo «Cariche», aggiungi che con 100 diamanti hai 30 minuti di energia gratis. Togli la possibilità di comprare gli oggetti.
@@ -1911,9 +1943,9 @@
     { id: 'e100', sec: 'Cariche', name: '+50 cariche', ic: 'cariche50', gems: 40, sub: `Si comprano solo sotto ${MAX_E} cariche`, gain: ['energy', 50] },
     { id: 'free30', sec: 'Cariche', name: '30 minuti di cariche gratis', ic: 'cariche_gratis', gems: 100, sub: 'Per 30 minuti il pulsante non consuma cariche',
       buy: () => { S.freeUntil = Math.max(now(), S.freeUntil || 0) + FREE_MS; } },
-    { id: 'k1', sec: 'Kit', name: 'Kit piccolo', ic: 'kit1', gems: 100, sub: '100 cariche, 1 Pala, 1 Cesoia, 1 Calamita', kit: true, gain: ['energy', 100], buy: kitBuy(100, 1) },
-    { id: 'k2', sec: 'Kit', name: 'Kit medio', ic: 'kit2', gems: 500, sub: '600 cariche, 5 Pale, 5 Cesoie, 5 Calamite', kit: true, gain: ['energy', 600], buy: kitBuy(600, 5) },
-    { id: 'k3', sec: 'Kit', name: 'Kit grande', ic: 'kit3', gems: 1000, sub: '1.500 cariche, 12 Pale, 12 Cesoie, 12 Calamite', kit: true, gain: ['energy', 1500], buy: kitBuy(1500, 12) },
+    { id: 'k1', sec: 'Kit', name: 'Kit piccolo', ic: 'kit1', gems: 100, sub: '100 cariche, 1 Martello, 1 Lama, 1 Calamita', kit: true, gain: ['energy', 100], buy: kitBuy(100, 1) },
+    { id: 'k2', sec: 'Kit', name: 'Kit medio', ic: 'kit2', gems: 500, sub: '600 cariche, 5 Martelli, 5 Lame, 5 Calamite', kit: true, gain: ['energy', 600], buy: kitBuy(600, 5) },
+    { id: 'k3', sec: 'Kit', name: 'Kit grande', ic: 'kit3', gems: 1000, sub: '1.500 cariche, 12 Martelli, 12 Lame, 12 Calamite', kit: true, gain: ['energy', 1500], buy: kitBuy(1500, 12) },
     { id: 'c100', sec: 'Monete', name: '100 monete', ic: 'monete1', gems: 10, sub: 'Per comprare i poteri', gain: ['coins', 100] },
     { id: 'c1000', sec: 'Monete', name: '1.000 monete', ic: 'monete2', gems: 90, sub: 'Per comprare i poteri', gain: ['coins', 1000] },
     { id: 'c10000', sec: 'Monete', name: '10.000 monete', ic: 'monete3', gems: 800, sub: 'Per comprare i poteri', gain: ['coins', 10000] }
@@ -2097,7 +2129,7 @@
       for (const t0 = Date.now(); !authUser && !authFailed && Date.now() - t0 < 4000;) await sleep(100);
     }
     const ep = Math.max(now(), (S.epoch || 0) + 1), uid = authUser ? authUser.uid : S.cuid;
-    try { localStorage.setItem(KEY + '.keep', JSON.stringify({ name: S.name, nameKey: S.nameKey, icon: S.icon, epoch: ep, cuid: uid, rst: uid ? 0 : 1 })); } catch (e) {}
+    try { localStorage.setItem(KEY + '.keep', JSON.stringify({ name: S.name, nameKey: S.nameKey, icon: S.icon, epoch: ep, cuid: uid, rst: uid ? 0 : 1, v1: S.v1 })); } catch (e) {}
     if (authUser) await Promise.race([db(`saves/${authUser.uid}`, 'PUT', { data: '{}', score: 0, updated: ep, epoch: ep }), sleep(4000)]).catch(() => {});
     wipe();
   }
@@ -2121,7 +2153,7 @@
       if (a === 'erase') { brush = 'erase'; $('devSel').textContent = 'Gomma: tocca una casella'; }
       if (a === 'reset') { resetAll(); return; }
       if (a === 'level') { const A = gArea(); if (!A || busy) return;      /* i pezzi che mancano alle missioni della zona */
-        for (let c = 0; c < 3; c++) if (!tDone(A, c)) for (let k = tProg(A, c); k < TASKS(A)[c].n; k++) { const i = nearestFree(); if (i < 0) { toast('Tabellone pieno'); break; } S.grid[i] = tPiece(A, c); discover(S.grid[i], true); renderCell(i, 'pop'); }
+        for (let c = 0; c < 3; c++) if (!tDone(A, c)) for (let k = tProg(A, c); k < TASKS(A)[c].n; k++) { const i = topFreeIn(S); if (i < 0) { toast('Tabellone pieno'); break; } S.grid[i] = tPiece(A, c); discover(S.grid[i], true); renderCell(i, 'pop'); }
         save(); renderGoal(); afterMove(); return; }                 /* volano subito nelle missioni: zona finita, tabellone dopo */
       save(); renderAll();
     });
@@ -2174,8 +2206,38 @@
   addEventListener('seme-auth-failed', () => { authFailed = true; renderProf(); });
   async function afterAuth() {
     renderProf(); await pullCloud();
+    if (cloudOk && !S.v1) v1Welcome(await v1Cloud());
     if (cloudOk && !S.name && S.nameAgain && await claimName(S.nameAgain) === 'ok') { S.name = S.nameAgain; S.nameKey = nameKey(S.name); delete S.nameAgain; save(); renderProf(); }
     pushCloud(); if ($('rank').classList.contains('on')) renderRank(true);
+  }
+  /* Giocatori della v1 (lancio dell'1/12, l'utente: "gli utenti che esistevano nella vecchia versione li migrerei in questo da zero, con
+     un premio di 100 monete e 10 energie"; fra più giocatori sullo stesso telefono: "l'ultimo usato"). Chi giocava alla v1 si riconosce
+     dai suoi dati sul dispositivo (semeStelle.players.v1, mai modificati) oppure, con Google, dai giocatori salvati nel suo account
+     (users/{uid}/players, solo lettura). Parte da zero come tutti, con il nome e l'icona di prima (il nome si riprende nella v2 appena c'è
+     l'accesso, se è libero e valido) e il regalo, una volta sola (S.v1, che resta anche ricominciando da capo). */
+  const V1_GIFT = { coins: 100, energy: 10 };
+  const v1Of = list => {
+    const L = (list || []).filter(x => x && typeof x === 'object'); if (!L.length) return null;
+    return L.slice().sort((a, b) => (b.updated || 0) - (a.updated || 0))[0];
+  };
+  const v1Who = p => p ? { name: p.provisional ? '' : String(p.name || '').trim(), icon: p.icon } : null;
+  function v1Local() {
+    try { const P = JSON.parse(localStorage.getItem('semeStelle.players.v1')); if (!P || !Array.isArray(P.list)) return null;
+      return v1Who(P.list.find(x => x && x.id === P.current) || v1Of(P.list)); } catch (e) { return null; }
+  }
+  async function v1Cloud() {
+    if (!authUser || authUser.isAnonymous) return null;
+    try { const t = await token(); if (!t) return null;
+      const r = await fetch(`${DB}/users/${authUser.uid}/players.json?auth=${encodeURIComponent(t)}`, { cache: 'no-store' }); if (!r.ok) return null;
+      return v1Who(v1Of(Object.values((await r.json()) || {}))); } catch (e) { return null; }
+  }
+  function v1Welcome(c) {
+    if (!c || S.v1) return false;
+    S.v1 = { at: now(), name: c.name || '' };
+    if (!S.name) { if (ICONS.includes(c.icon)) S.icon = c.icon; if (c.name && nameOk(c.name)) S.nameAgain = c.name; }
+    addGain('coins', V1_GIFT.coins, null); addGain('energy', V1_GIFT.energy, null);
+    save(); partyQ.push({ v1: c.name || S.name || '' }); if (!partyOn) nextParty();
+    return true;
   }
   /* prima di inviare qualcosa si guarda il cloud: un telefono nuovo non deve coprire il salvataggio vero */
   /* vince il cloud? Prima chi ha ricominciato da capo più di recente (epoch; solo fra salvataggi dello stesso account), poi chi ha più
@@ -2219,7 +2281,7 @@
     location.reload();
   }
   function forceReset(ep, uid) {                                      /* partita nuova anche qui: nome e icona restano */
-    try { localStorage.setItem(KEY + '.keep', JSON.stringify({ name: S.name, nameKey: S.nameKey, icon: S.icon, epoch: ep, cuid: uid })); sessionStorage.setItem('semeV2.restored', '2'); } catch (e) {}
+    try { localStorage.setItem(KEY + '.keep', JSON.stringify({ name: S.name, nameKey: S.nameKey, icon: S.icon, epoch: ep, cuid: uid, v1: S.v1 })); sessionStorage.setItem('semeV2.restored', '2'); } catch (e) {}
     wipe();
   }
   const topGrade = () => { let g = 1; Object.keys(S.found || {}).forEach(k => { if (k[0] === 'ABC'[CHAIN]) g = Math.max(g, +k.slice(1)); }); return g; };
@@ -2348,10 +2410,12 @@
   S = load() || newGame();
   try { const k = JSON.parse(localStorage.getItem(KEY + '.keep'));                                                    /* dopo "Ricomincia da capo": restano nome, icona e la data del reset */
     if (k) { if (k.name && !S.name) { S.name = k.name; S.nameKey = k.nameKey; S.icon = k.icon; }
+      if (k.v1 && !S.v1) S.v1 = k.v1;                                 /* il regalo ai giocatori della v1 si dà una volta sola */
       if (k.epoch && k.epoch > (S.epoch || 0)) { S.epoch = k.epoch; if (k.cuid) S.cuid = k.cuid; else if (k.rst) S.rst = 1; } }
     localStorage.removeItem(KEY + '.keep'); } catch (e) {}
   if (JSON.stringify(S) !== raw0) save(); renderAll();   /* salva solo se è cambiato qualcosa: niente rimbalzi tra due schede */
   showTab('garden');                                               /* il giardino è la schermata di partenza, con il tasto Gioca */
+  v1Welcome(v1Local());                                            /* chi giocava alla v1 su questo dispositivo: bentornato col regalo */
   setTimeout(afterMove, 50);                                       /* pezzi che servono alle missioni già sul tabellone (salvataggi di prima), obiettivo, Albero delle stelle */
   initAuth();                                                      /* nei test l'accesso finto c'è già; altrimenti arriva con 'seme-auth-ready' */
   try { const wv = sessionStorage.getItem('semeV2.world'); sessionStorage.removeItem('semeV2.world');
@@ -2359,6 +2423,34 @@
   try { const r = sessionStorage.getItem('semeV2.restored'); if (r) { sessionStorage.removeItem('semeV2.restored'); setTimeout(() => toast(r === '2' ? 'Partita ricominciata da capo su un altro dispositivo' : 'Ripreso il salvataggio dal cloud', 2600), 600); } } catch (e) {}
   setInterval(() => { renderTop(); mgBtnRender(); questClock(); }, 1000);
   document.addEventListener('visibilitychange', () => { if (stale) { refresh(); return; } if (document.hidden) save(); else renderTop(); });
+
+  /* ---------- gioco pubblicato (dall'1/12/2026 al posto della v1) ----------
+     Service worker della radice (../sw.js): gioco anche offline, e toglie la cache del gioco di prima. Solo in https, come la v1.
+     Aggiornamento da solo, come la v1: si guarda ../version.json all'avvio, quando si torna nell'app e ogni 5 minuti; se c'è una
+     versione più nuova la pagina si ricarica appena non si sta facendo niente. Una volta sola per versione: se il sito serve ancora la
+     pagina di prima non si entra in un giro di ricariche. */
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('../sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
+  let updWant = '';
+  const updIdle = () => !busy && !partyOn && !flowing && !mg && !drag && !$('mg').classList.contains('on') && !wiping;
+  function updTry() {
+    if (!updWant) return;
+    if (!updIdle()) { setTimeout(updTry, 3000); return; }
+    try { sessionStorage.setItem('semeV2.upd', updWant); } catch (e) {}
+    save(); location.reload();
+  }
+  async function updCheck() {
+    if (updWant || document.hidden) return;
+    try {
+      const r = await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
+      const v = String(((await r.json()) || {}).v || '');
+      if (!/^\d{8}-\d{4}$/.test(v) || v <= VER) return;               /* solo versioni più nuove, scritte come le nostre */
+      let tried = ''; try { tried = sessionStorage.getItem('semeV2.upd') || ''; } catch (e) {}
+      if (tried === v) return;
+      updWant = v; updTry();
+    } catch (e) {}
+  }
+  setTimeout(updCheck, 4000); setInterval(updCheck, 5 * 60e3);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) updCheck(); });
   window.addEventListener('pagehide', () => save());
 
   /* ---------- aggancio per i test automatici (?debug=1) ---------- */
@@ -2428,6 +2520,7 @@
     if (busy || partyOn || mg || $('mg').classList.contains('on')) return false;
     if (!S.mg) S.mg = { next: 0, runs: 0, best: 0 };
     $('mg').classList.add('on'); mgSize(); mgCtx.clearRect(0, 0, mgW, mgH);
+    $('mgTitle').textContent = MGT.title;
     $('mgTime').textContent = mmss(mgDur); $('mgCount').textContent = '⚡ 0';
     const free = mgReady();
     mgCard(`<div class="big">${mgPic('peach', 'bigImg', MGT.icon)}</div><h3>${MGT.title}</h3><p class="sub" style="font-size:17px">${MGT.how}<br>${MGK === 'mattoni' ? 'Non prendere' : 'Non toccare'} ${MGT.bad[0][0]} ${mgPic('wasp', 'inl', WASP)} (−${MG_WASP} ⚡) e ${MGT.bad[1][0]} ${mgPic('shears', 'inl', SHEARS)} (−${MG_SHEARS} ⚡).<br>Diventa sempre più difficile!</p>` +
@@ -2647,15 +2740,15 @@
      Ogni giorno 3 compiti scelti col seme della data (uguali per tutti in quel giorno), ognuno col suo premio; fatti tutti e 3 si apre
      il forziere del giorno. Compiti e premi sono proposte di Claude. */
   const DAILY = [
-    { id: 'merge', t: n => `Fai ${n} fusioni`, ns: [20, 30, 40], r: [['coins', 60], ['coins', 80], ['coins', 100]] },
-    { id: 'spawn', t: n => `Tocca ${n} volte il pulsante col fulmine`, ns: [30, 50, 80], r: [['coins', 50], ['coins', 70], ['coins', 90]] },
+    { id: 'merge', t: n => `Fai ${n} fusioni`, ns: [20, 30, 40], r: [['coins', 6], ['coins', 8], ['coins', 10]] },
+    { id: 'spawn', t: n => `Tocca ${n} volte il pulsante col fulmine`, ns: [30, 50, 80], r: [['coins', 5], ['coins', 7], ['coins', 9]] },
     { id: 'bush', t: n => `Libera ${n} caselle`, ns: [4, 7, 10], r: [['energy', 15], ['energy', 20], ['energy', 30]], ok: () => !S.done },
-    { id: 'garden', t: n => n === 1 ? 'Fai 1 missione' : `Fai ${n} missioni`, ns: [1, 2], r: [['coins', 100], ['coins', 150]], ok: () => !!gArea() },
+    { id: 'garden', t: n => n === 1 ? 'Fai 1 missione' : `Fai ${n} missioni`, ns: [1, 2], r: [['coins', 10], ['coins', 15]], ok: () => !!gArea() },
     { id: 'mg', t: () => `Gioca 1 volta a «${MGT.title}»`, ns: [1], r: [['energy', 20]] },              /* il minigioco del mondo in cui sei */
-    { id: 'fruit', t: n => `${MGT.verb} ${n} ${MGT.noun}`, ns: [20, 40], r: [['coins', 50], ['coins', 80]] },
-    { id: 'power', t: () => 'Usa un potere', ns: [1], r: [['coins', 60]], ok: () => POWERS.some(w => powerOpen(w, S)) }
+    { id: 'fruit', t: n => `${MGT.verb} ${n} ${MGT.noun}`, ns: [20, 40], r: [['coins', 5], ['coins', 8]] },
+    { id: 'power', t: () => 'Usa un potere', ns: [1], r: [['coins', 6]], ok: () => POWERS.some(w => powerOpen(w, S)) }
   ];
-  const DAILY_BONUS = { coins: 100, energy: 30 };   /* 30/11, l'utente: "100 monete 30 cariche, ma senza gemma" */
+  const DAILY_BONUS = { coins: 10, energy: 30 };    /* 30/11, l'utente: "100 monete 30 cariche, ma senza gemma"; monete un decimo dall'1/12 sera */
   const dayKey = () => { const d = new Date(now()); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
   function dailyState() {
     const k = dayKey();
@@ -2713,7 +2806,7 @@
     { tab: 'game', txt: 'Il cespuglio nasconde altri oggetti: trascina il tuo oggetto sopra quello uguale nel cespuglio e lo liberi!',
       drag: () => tutPair(), at: () => { let best = -1; for (const i of ORDER) if (S.tile[i] === T_GLASS && S.grid[i] !== EMPTY && (best < 0 || S.grid[i] < S.grid[best])) best = i; return best < 0 ? null : cells[best]; },
       hole: () => $('boardWrap'), done: () => (S.unlocked || 0) > 0 },
-    { tab: 'game', txt: 'Qui sopra ci sono le missioni del giardino: gli oggetti che servono ci volano da soli appena li crei. Quando una è piena, tocca «Fai!» e guarda il giardino cambiare.', at: () => $('goal').querySelector('.tks'), next: 'Avanti' },
+    { tab: 'game', txt: 'Qui sopra ci sono le missioni del giardino: gli oggetti che servono ci volano da soli appena li crei. Quando una è piena, tocca «Vai!» e guarda il giardino cambiare.', at: () => $('goal').querySelector('.tks'), next: 'Avanti' },
     { tab: 'game', txt: "Crea l'oggetto nel riquadro rosso in alto e passi al tabellone dopo. Buon divertimento!", at: () => $('goal').querySelector('.tgt') || $('goal'), next: 'Inizia!' }
   ];
   let tutKey = '';
@@ -2781,7 +2874,7 @@
     tab: showTab,
     cellAt: (x, y) => cellAt(x, y, 6),
     power: { pick: pickPower, use: usePower, mode: () => pmode, list: POWERS.map(w => w.id) },
-    shop: { item: buyItem, power: buyPower, free: SHOP_FREE },
+    shop: { item: buyItem, power: buyPower, free: v => { if (v !== undefined) { SHOP_FREE = !!v; renderShop(); } return SHOP_FREE; } },
     act: { spawn, dropOn: (src, si, tg) => dropOn(src, si, tg), tap: tapCell, toTrash, compostOf, closeParty: () => { partyQ.length = 0; nextParty(); } },
     time: { shift: ms => { shift += ms; renderTop(); }, rate: () => rateOf(S) },
     set: fn => { fn(S); save(); renderAll(); },

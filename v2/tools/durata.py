@@ -7,7 +7,8 @@ ogni tocco costa 1 carica; le cariche arrivano da
   - ricarica: una ogni 4:00 a inizio tabellone → 2:30 a cespuglio aperto, fino a 200 (BASE_RATE, MIN_RATE, MAX_E in index.html);
   - dentro il tabellone: forzieri (3 + 2 × tabellone cariche) e pezzi nuovi (gradini dispari: cariche = gradino);
   - minigioco: un giro gratis ogni 2 ore (MG_WAIT); cariche per giro secondo la bravura (prove del 29/11: principiante ~12, medio ~46, bravo ~86);
-  - compiti del giorno: in media 18 cariche e 170 monete dai 3 compiti, più il forziere del giorno (30 cariche, 100 monete);
+  - compiti del giorno: in media 18 cariche e 17 monete dai 3 compiti, più il forziere del giorno (30 cariche, 10 monete);
+    (dall'1/12 sera tutte le monete regalate sono un decimo di prima: i prezzi dello shop no)
   - shop a prezzi veri: +20 cariche per 60 monete, al massimo 3 al giorno (le monete arrivano da missioni, tabelloni, forzieri, compiti).
 Non contati: gemme (a pagamento), compostiera, poteri (non creano pezzi).
 
@@ -18,7 +19,7 @@ import livelli as LV
 
 MAX_E, START_E, BASE_RATE, MIN_RATE = 200, 100, 240, 150
 MG_WAIT_H = 2
-DAILY_E, DAILY_C = 18 + 30, 170 + 100                      # compiti (in media) + forziere del giorno
+DAILY_E, DAILY_C = 18 + 30, 17 + 10                        # compiti (in media) + forziere del giorno
 SHOP_E, SHOP_C, SHOP_N = 20, 60, 3
 TAP_S = 2                                                  # secondi di gioco per ogni tocco (fusioni comprese)
 VISITE = {'una visita al giorno': [20], 'due visite al giorno': [8, 20], 'gioca spesso (7 volte al giorno)': [8, 10.5, 13, 15.5, 18, 20.5, 23]}
@@ -29,10 +30,10 @@ def partita(seed=1):
     LV.world(verbose=False, seed=seed); w = LV.world.last; premi = {}
     for k, cosa, v in w.ev:
         e = c = 0
-        if cosa == 'forziere': e, c = LV.FORZIERE_E[v - 1], 15 + 10 * v
-        elif cosa == 'nuovo': e, c = (v, 0) if v % 2 else (0, 10 * v)
-        elif cosa == 'missione': c = 10 * v
-        elif cosa == 'tabellone': c = 10 * (4 + v)
+        if cosa == 'forziere': e, c = LV.FORZIERE_E[v - 1], 2 + v
+        elif cosa == 'nuovo': e, c = (v, 0) if v % 2 else (0, v)
+        elif cosa == 'missione': c = v
+        elif cosa == 'tabellone': c = 4 + v
         a = premi.setdefault(k, [0, 0]); a[0] += e; a[1] += c
     return w.frac, premi
 
