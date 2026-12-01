@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261201-1711">
+<meta name="app-version" content="20261201-1728">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -502,10 +502,10 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="suoni.js?v=20261201-1711"></script>
-<script src="art/mondo1.js?v=20261201-1711"></script>
-<script src="art/mondo2.js?v=20261201-1711"></script>
-<script src="art/mondo3.js?v=20261201-1711"></script>
+<script src="suoni.js?v=20261201-1728"></script>
+<script src="art/mondo1.js?v=20261201-1728"></script>
+<script src="art/mondo2.js?v=20261201-1728"></script>
+<script src="art/mondo3.js?v=20261201-1728"></script>
 <script>
 (function () {
   'use strict';
@@ -2029,19 +2029,27 @@
   let resetArm = 0;
   $('reset').addEventListener('click', () => {
     if (now() - resetArm > 3000) { resetArm = now(); $('reset').textContent = 'Tocca di nuovo per confermare'; setTimeout(() => { $('reset').textContent = 'Ricomincia da capo'; }, 3000); return; }
-    /* Reset forzato (1/12, l'utente: "resetta tutto non funziona perché prende i dati dal cloud, forza il reset"): prima si cancellava
-       il salvataggio nel cloud, ma un altro telefono con la partita vecchia lo rimetteva, e avendo più punti tornava. Ora ogni
-       partita porta la data dell'ultimo "Ricomincia da capo" (S.epoch): la più recente vince sempre, sui punti e su tutti i telefoni.
-       Nel cloud va subito un segnaposto con quella data; il nome e l'icona restano. */
-    const ep = Math.max(now(), (S.epoch || 0) + 1), uid = authUser ? authUser.uid : S.cuid;
-    try { localStorage.setItem(KEY + '.keep', JSON.stringify({ name: S.name, nameKey: S.nameKey, icon: S.icon, epoch: ep, cuid: uid })); } catch (e) {}
-    if (authUser) {
-      wiping = true;
-      Promise.race([db(`saves/${authUser.uid}`, 'PUT', { data: '{}', score: 0, updated: ep, epoch: ep }), sleep(4000)]).catch(() => {}).then(() => wipe());
-      return;
-    }
-    wipe();
+    resetAll();
   });
+  /* Reset forzato (1/12, l'utente: "resetta tutto non funziona perché prende i dati dal cloud, forza il reset"; poi "no, esce
+     ancora": il tasto «Resetta tutto» della barra dev cancellava solo il telefono, e il cloud rimetteva la partita). Ora «Ricomincia
+     da capo» e «Resetta tutto» fanno la stessa cosa: ogni partita porta la data dell'ultimo reset (S.epoch) e la più recente vince
+     sempre, sui punti e su tutti i dispositivi. Nel cloud va subito un segnaposto con quella data; nome e icona restano.
+     Se l'accesso non è ancora pronto (tasto premuto appena aperta la pagina) lo si aspetta fino a 4 s; se non arriva, il reset resta
+     "in sospeso" (S.rst) e vale sul primo account con cui il dispositivo entra da solo. Intanto niente letture né scritture del cloud. */
+  let resetting = false;
+  async function resetAll() {
+    if (resetting) return;
+    resetting = true; wiping = true; clearTimeout(saveT); saveT = 0;
+    if (!authUser && !authFailed && navigator.onLine !== false) {
+      toast('Ricomincio da capo…', 4000);
+      for (const t0 = Date.now(); !authUser && !authFailed && Date.now() - t0 < 4000;) await sleep(100);
+    }
+    const ep = Math.max(now(), (S.epoch || 0) + 1), uid = authUser ? authUser.uid : S.cuid;
+    try { localStorage.setItem(KEY + '.keep', JSON.stringify({ name: S.name, nameKey: S.nameKey, icon: S.icon, epoch: ep, cuid: uid, rst: uid ? 0 : 1 })); } catch (e) {}
+    if (authUser) await Promise.race([db(`saves/${authUser.uid}`, 'PUT', { data: '{}', score: 0, updated: ep, epoch: ep }), sleep(4000)]).catch(() => {});
+    wipe();
+  }
   const v = document.querySelector('meta[name="app-version"]').content;
   $('ver').textContent = `Versione del ${v.slice(6, 8)}/${v.slice(4, 6)}/${v.slice(0, 4)}, ${v.slice(9, 11)}:${v.slice(11, 13)} UTC`;
 
@@ -2060,7 +2068,7 @@
       if (a === 'unveil') { for (let i = 0; i < SIZE; i++) if (S.tile[i] === T_COVER) S.tile[i] = T_GLASS; settle(S); }
       if (a === 'clear') for (let i = 0; i < SIZE; i++) { S.grid[i] = EMPTY; S.tile[i] = i === BIN ? T_BIN : T_NONE; }
       if (a === 'erase') { brush = 'erase'; $('devSel').textContent = 'Gomma: tocca una casella'; }
-      if (a === 'reset') { wipe(); return; }
+      if (a === 'reset') { resetAll(); return; }
       if (a === 'level') { const A = gArea(); if (!A || busy) return;      /* i pezzi che mancano alle missioni della zona */
         for (let c = 0; c < 3; c++) if (!tDone(A, c)) for (let k = tHave(A, c); k < TASKS(A)[c].n; k++) { const i = nearestFree(); if (i < 0) { toast('Tabellone pieno'); break; } S.grid[i] = tPiece(A, c); discover(S.grid[i], true); renderCell(i, 'pop'); }
         save(); renderGoal(); return; }
@@ -2125,27 +2133,28 @@
     : (c.score || 0) > (l.score || 0) || ((c.score || 0) === (l.score || 0) && (c.updated || 0) > (l.updated || 0) + 1000);
   let epochAt = 0;                                                    /* quando si è guardata l'ultima volta la data del reset nel cloud */
   function pullCloud() {
-    if (!authUser) return Promise.resolve();
+    if (!authUser || wiping) return Promise.resolve();
     if (pulling) return pulling;
     const uid = authUser.uid;
     pulling = (async () => {
       try {
         const c = await db(`saves/${uid}`);
-        if (!authUser || authUser.uid !== uid) return;
+        if (!authUser || authUser.uid !== uid || wiping) return;
         epochAt = now();
         if (c && typeof c.data === 'string') {
           let cs = null; try { cs = JSON.parse(c.data); } catch (e) {}
           const ok = !!(cs && cs.v === 6 && Array.isArray(cs.grid)), ce = Math.max(c.epoch || 0, ok ? cs.epoch || 0 : 0);
           /* S.cuid = l'account con cui questa partita è stata salvata l'ultima volta. La data del reset conta solo sullo stesso account
              (chi entra con un altro account Google riprende quella partita, come prima); una partita mai salvata nel cloud cede a un
-             reset più recente, ma non copre da sola un salvataggio con più punti */
-          const same = S.cuid ? S.cuid === uid : ce >= (S.epoch || 0);
+             reset più recente, ma non copre da sola un salvataggio con più punti, a meno che il reset sia stato chiesto qui
+             prima che l'accesso fosse pronto (S.rst) */
+          const same = S.cuid ? S.cuid === uid : !!S.rst || ce >= (S.epoch || 0);
           if (same && ce > (S.epoch || 0) && !ok) { forceReset(ce, uid); return; }   /* ricominciato da capo su un altro telefono, che non ha ancora salvato la partita nuova */
           if (ok && cloudWins(Object.assign({}, cs, { epoch: ce }), S, same)) { restoreCloud(c.data, ce, uid); return; }
           lastSent = c.data;
           if (!same && ce > (S.epoch || 0)) S.epoch = ce;
         }
-        if (S.cuid !== uid) { S.cuid = uid; save(); }
+        if (S.cuid !== uid || S.rst) { S.cuid = uid; delete S.rst; save(); }
         cloudOk = true; netErr = '';
       } catch (e) { netErr = errText(e); }
       finally { pulling = null; renderProf(); }
@@ -2170,9 +2179,9 @@
     const uid = authUser.uid, data = JSON.stringify(S);
     try {
       if (data !== lastSent) {
-        if (now() - epochAt > (keep ? 300e3 : 60e3)) {                /* ogni tanto, prima di inviare: un altro telefono ha ricominciato da capo? Allora non lo si copre, si prende la sua partita */
+        if (now() - epochAt > (keep ? 60e3 : 10e3)) {                 /* prima di inviare (al più ogni 10 s): un altro telefono ha ricominciato da capo? Allora non lo si copre, si prende la sua partita */
           const ce = await db(`saves/${uid}/epoch`); epochAt = now();
-          if (!authUser || authUser.uid !== uid) return;
+          if (!authUser || authUser.uid !== uid || wiping) return;
           if ((ce || 0) > (S.epoch || 0)) { await pullCloud(); return; }
         }
         await db(`saves/${uid}`, 'PUT', { data, score: S.score || 0, updated: S.updated || now(), epoch: S.epoch || 0 }, { keep }); lastSent = data; try { localStorage.setItem(KEY + '.cloud', String(now())); } catch (e) {} }
@@ -2209,11 +2218,12 @@
           const cred = A.GoogleAuthProvider.credentialFromError(e); if (!cred) throw e;
           if (S.nameKey) await db('names/' + encodeURIComponent(S.nameKey), 'DELETE').catch(() => {});
           await db('players/' + auth.currentUser.uid, 'DELETE').catch(() => {});
-          if (S.name) S.nameAgain = S.name; S.name = ''; S.nameKey = ''; save();     /* il nome passa all'account Google (afterAuth) */
+          if (S.name) S.nameAgain = S.name; S.name = ''; S.nameKey = '';
+          delete S.rst; if (!S.cuid) S.cuid = auth.currentUser.uid; save();          /* il nome passa all'account Google (afterAuth); è un altro account: lì vale chi ha più punti */
           await A.signInWithCredential(auth, cred);
           toast('Bentornato! Cerco il tuo salvataggio…');
         }
-      } else await A.signInWithPopup(auth, provider);
+      } else { delete S.rst; if (!S.cuid) S.cuid = auth.currentUser ? auth.currentUser.uid : '-'; save(); await A.signInWithPopup(auth, provider); }
     } catch (e) {
       if (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request') return;
       toast(e.code === 'auth/popup-blocked' ? 'La finestra di accesso è stata bloccata: riprova' : e.code === 'auth/network-request-failed' ? 'Serve internet per accedere' : 'Accesso non riuscito (' + (e.code || 'errore') + ')');
@@ -2287,7 +2297,7 @@
   S = load() || newGame();
   try { const k = JSON.parse(localStorage.getItem(KEY + '.keep'));                                                    /* dopo "Ricomincia da capo": restano nome, icona e la data del reset */
     if (k) { if (k.name && !S.name) { S.name = k.name; S.nameKey = k.nameKey; S.icon = k.icon; }
-      if (k.epoch && k.epoch > (S.epoch || 0)) { S.epoch = k.epoch; if (k.cuid) S.cuid = k.cuid; } }
+      if (k.epoch && k.epoch > (S.epoch || 0)) { S.epoch = k.epoch; if (k.cuid) S.cuid = k.cuid; else if (k.rst) S.rst = 1; } }
     localStorage.removeItem(KEY + '.keep'); } catch (e) {}
   if (JSON.stringify(S) !== raw0) save(); renderAll();   /* salva solo se è cambiato qualcosa: niente rimbalzi tra due schede */
   checkGoal();

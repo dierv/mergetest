@@ -1239,7 +1239,7 @@ with sync_playwright() as pw:
       const auth = { currentUser: mk(load()) }, cbs = [];
       const set = d => { localStorage.setItem(K, JSON.stringify(d)); auth.currentUser = mk(d); cbs.forEach(cb => cb(auth.currentUser)); };
       const A = {
-        onAuthStateChanged: (a, cb) => { cbs.push(cb); setTimeout(() => cb(auth.currentUser), 30); },
+        onAuthStateChanged: (a, cb) => { cbs.push(cb); setTimeout(() => cb(auth.currentUser), window.__fakeAuthDelay || 30); },
         signInAnonymously: async () => set({ uid: window.__fakeNextUid || 'anon-x', anon: true }),
         GoogleAuthProvider: class { static credentialFromError(e) { return e.cred || null; } },
         linkWithPopup: async u => { if (window.__fakeGoogleUid) { const e = new Error('in uso'); e.code = 'auth/credential-already-in-use'; e.cred = { uid: window.__fakeGoogleUid }; throw e; }
@@ -1332,6 +1332,35 @@ with sync_playwright() as pw:
     check(s2f['score'] == 0 and s2f.get('epoch') == ep_d + 5000 and s2f.get('name') == 'Marco2' and 'altro dispositivo' in t2f and store['saves']['u1'].get('epoch') == ep_d + 5000,
           f"reset forzato: con nel cloud solo la data del reset, l'altro telefono ricomincia anche lui, col suo nome ({s2f['score']}, {t2f!r})")
     c1.close(); c2_.close()
+    # «Resetta tutto» della barra dev (1/12 sera, l'utente: "no, esce ancora"): cancellava solo il telefono e il cloud rimetteva la partita
+    DEVRESET = "document.querySelector('[data-dev=\"reset\"]').click()"
+    c7, o7 = online_page(next_uid='u7'); settle_load(o7)
+    o7.evaluate("__v2.set(S => { S.score = 900; S.tut = -1; })"); o7.evaluate("__v2.online.push()"); old7 = dict(store['saves']['u7'])
+    o7.goto(URL + '&dev=1'); o7.wait_for_load_state('networkidle'); settle_load(o7)
+    o7.evaluate(DEVRESET); o7.wait_for_timeout(600); settle_load(o7); o7.wait_for_timeout(500); s7 = o7.evaluate("__v2.S()"); t7 = o7.locator('#toast').inner_text()
+    check(old7['score'] == 900 and s7['score'] == 0 and s7.get('epoch', 0) > 0 and 'cloud' not in t7 and store['saves']['u7']['score'] == 0 and store['saves']['u7'].get('epoch') == s7['epoch'],
+          f"«Resetta tutto» della barra dev: reset forzato come «Ricomincia da capo», il cloud (900 punti) non rimette la partita ({s7['score']}, cloud {store['saves']['u7']['score']}, {t7!r})")
+    c7.close()
+    def late_page(uid, delay):                 # un dispositivo già entrato con Google, dove l'accesso arriva dopo `delay` ms dall'apertura
+        c = br.new_context(viewport={'width': 390, 'height': 844})
+        c.add_init_script(f"window.__fakeSeed = {json.dumps({'uid': uid, 'anon': False, 'email': 'prova@gmail.com'})}; window.__fakeAuthDelay = {delay};"); c.add_init_script(FAKE_AUTH)
+        c.route(_re2.compile(_re2.escape(DBHOST) + '.*'), fake_db)
+        px = c.new_page(); px.on('pageerror', lambda e: oerr.append(str(e))); px.goto(URL + '&dev=1', wait_until='domcontentloaded'); px.wait_for_function("!!window.__v2", timeout=10000)
+        return c, px
+    # tasto premuto appena aperta la pagina, prima che l'accesso sia pronto: si aspetta l'accesso, poi il reset vale anche nel cloud
+    store['saves']['u8'] = dict(old7); c8, o8 = late_page('u8', 2500)
+    o8.evaluate(DEVRESET); o8.wait_for_timeout(3500); settle_load(o8, 9000); o8.wait_for_timeout(500); s8 = o8.evaluate("__v2.S()"); t8r = o8.locator('#toast').inner_text()
+    check(s8['score'] == 0 and s8.get('cuid') == 'u8' and 'cloud' not in t8r and store['saves']['u8']['score'] == 0 and store['saves']['u8'].get('epoch') == s8.get('epoch', -1),
+          f"reset premuto prima che l'accesso sia pronto: aspetta l'accesso e il cloud (900 punti) non rimette la partita ({s8['score']}, cloud {store['saves']['u8']['score']}, {t8r!r})")
+    c8.close()
+    # l'accesso non arriva in tempo: il reset resta in sospeso e vale appena il dispositivo entra
+    store['saves']['u9'] = dict(old7); c9, o9 = late_page('u9', 7000)
+    o9.evaluate(DEVRESET); o9.wait_for_timeout(5200); o9.wait_for_function("!!window.__v2", timeout=8000); mid9 = o9.evaluate("__v2.S()")
+    settle_load(o9, 12000); o9.wait_for_timeout(500); s9 = o9.evaluate("__v2.S()"); t9 = o9.locator('#toast').inner_text()
+    check(mid9.get('rst') == 1 and not mid9.get('cuid') and mid9.get('epoch', 0) > 0 and s9['score'] == 0 and s9.get('cuid') == 'u9' and not s9.get('rst') and 'cloud' not in t9
+          and store['saves']['u9']['score'] == 0 and store['saves']['u9'].get('epoch') == s9.get('epoch', -1),
+          f"reset senza accesso (4 s di attesa, poi in sospeso): quando l'accesso arriva il cloud (900 punti) non rimette la partita ({s9['score']}, cloud {store['saves']['u9']['score']}, {t9!r})")
+    c9.close()
     # anonimo con nome che collega un account Google già esistente: il nome passa al nuovo account
     c3, o3 = online_page(next_uid='u3'); settle_load(o3); o3.evaluate("__v2.set(S => { S.score = 50; S.tut = -1; })"); prof_save(o3, 'Luca')
     o3.evaluate("window.__fakeGoogleUid = 'g-new'"); o3.evaluate("__v2.sett.open('prof')"); o3.locator('#pfGoogle').click(); o3.wait_for_timeout(1500)
