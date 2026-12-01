@@ -15,21 +15,21 @@
   }
   function env(g, t0, a, d, v) { g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + a); g.gain.exponentialRampToValueAtTime(0.0001, t0 + a + d); }
   /* nota con l'inviluppo: f → f2 in a + d secondi; vib = vibrato (Hz); lp = filtro passa-basso */
-  function tone({ f = 440, f2, type = 'sine', at = 0, a = 0.005, d = 0.15, v = 0.3, vib = 0, lp }) {
+  function tone({ f = 440, f2, type = 'sine', at = 0, a = 0.005, d = 0.15, v = 0.3, vib = 0, lp, out }) {
     const c = ac(); if (!c) return;
     const t0 = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
     o.type = type; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + a + d);
     if (vib) { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = vib; lg.gain.value = f * 0.04; l.connect(lg); lg.connect(o.frequency); l.start(t0); l.stop(t0 + a + d + 0.05); }
-    o.connect(g); let out = g;
+    o.connect(g); const dst = out; out = g;
     if (lp) { const fl = c.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = lp; g.connect(fl); out = fl; }
-    out.connect(master); env(g, t0, a, d, v); o.start(t0); o.stop(t0 + a + d + 0.05);
+    out.connect(dst || master); env(g, t0, a, d, v); o.start(t0); o.stop(t0 + a + d + 0.05);
   }
   /* rumore filtrato (fruscii, schiocchi, soffi) */
-  function noise({ at = 0, a = 0.005, d = 0.15, v = 0.3, type = 'bandpass', f = 2000, f2, q = 1 }) {
+  function noise({ at = 0, a = 0.005, d = 0.15, v = 0.3, type = 'bandpass', f = 2000, f2, q = 1, out }) {
     const c = ac(); if (!c) return;
     const t0 = c.currentTime + at, s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain();
     s.buffer = noiseBuf; fl.type = type; fl.frequency.setValueAtTime(f, t0); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t0 + a + d); fl.Q.value = q;
-    s.connect(fl); fl.connect(g); g.connect(master); env(g, t0, a, d, v); s.start(t0, Math.random() * 0.8); s.stop(t0 + a + d + 0.05);
+    s.connect(fl); fl.connect(g); g.connect(out || master); env(g, t0, a, d, v); s.start(t0, Math.random() * 0.8); s.stop(t0 + a + d + 0.05);
   }
   const N = n => 440 * Math.pow(2, (n - 69) / 12);                     /* nota MIDI → Hz (60 = Do centrale) */
   const arp = (notes, step, o, at0 = 0) => notes.forEach((n, k) => tone(Object.assign({}, o, { f: N(n), at: at0 + k * step })));
@@ -110,13 +110,105 @@
       B: () => arp([84, 79, 76, 72, 76, 79, 84, 88], 0.07, { d: 0.25, v: 0.12 }),
       C: () => { tone({ f: N(72), type: 'sawtooth', d: 0.15, v: 0.1, lp: 2000 }); tone({ f: N(72), type: 'sawtooth', at: 0.17, d: 0.15, v: 0.1, lp: 2000 }); [72, 76, 79].forEach(n => tone({ f: N(n), type: 'sawtooth', at: 0.34, a: 0.02, d: 0.7, v: 0.06, lp: 2400 })); }
     },
+    /* 1/12, l'utente: "inserisci il suono, prima proponimeli, di: quando clicco su uno scrigno; quando compro qualcosa (o più generico,
+       ad ogni click su un pulsante); quando sulla mappa compare il nuvolone di polvere; una musichetta che duri i 30 secondi dei
+       minigiochi" (la musica è più sotto: MUSICA) */
+    forziere: {
+      A: () => { noise({ type: 'lowpass', f: 500, f2: 900, d: 0.1, v: 0.28 }); tone({ f: 190, f2: 120, type: 'triangle', d: 0.1, v: 0.25 });               /* il coperchio di legno, poi le scintille */
+        arp([79, 84, 88, 91], 0.06, { type: 'triangle', d: 0.3, v: 0.14 }, 0.12); },
+      B: () => { noise({ type: 'highpass', f: 4000, d: 0.03, v: 0.3 }); tone({ f: 320, f2: 210, type: 'triangle', at: 0.07, d: 0.07, v: 0.25 });             /* il lucchetto che scatta, poi le monete */
+        for (let k = 0; k < 6; k++) tone({ f: 2000 + Math.random() * 1600, at: 0.16 + k * 0.05, d: 0.13, v: 0.09 }); },
+      C: () => { [67, 72, 76].forEach(n => tone({ f: N(n), type: 'sawtooth', d: 0.13, v: 0.045, lp: 2200 }));                                               /* "ta-da!" */
+        [72, 76, 79, 84].forEach(n => tone({ f: N(n), type: 'sawtooth', at: 0.16, a: 0.02, d: 0.6, v: 0.04, lp: 2600 })); noise({ type: 'highpass', f: 6000, at: 0.16, d: 0.25, v: 0.05 }); }
+    },
+    tasto: {                                                          /* a ogni tasto: corto e leggero */
+      A: () => { tone({ f: 880, type: 'triangle', d: 0.035, v: 0.16 }); noise({ f: 3000, d: 0.015, v: 0.05 }); },                                            /* tic */
+      B: () => tone({ f: 420, f2: 760, d: 0.06, v: 0.2 }),                                                                                               /* bollicina */
+      C: () => { tone({ f: 520, f2: 380, type: 'triangle', d: 0.05, v: 0.24 }); noise({ type: 'lowpass', f: 1200, d: 0.02, v: 0.12 }); }                    /* toc di legno */
+    },
+    acquisto: {
+      A: () => { noise({ type: 'highpass', f: 5000, d: 0.04, v: 0.18 }); tone({ f: N(88), type: 'square', at: 0.05, d: 0.08, v: 0.06, lp: 5000 });          /* la cassa: "ca-cin!" */
+        tone({ f: N(95), type: 'triangle', at: 0.12, d: 0.5, v: 0.14 }); tone({ f: N(100), at: 0.12, d: 0.4, v: 0.06 }); },
+      B: () => { for (let k = 0; k < 4; k++) tone({ f: 2200 + Math.random() * 1400, at: k * 0.045, d: 0.1, v: 0.08 });                                      /* monetine, poi la scaletta che sale */
+        arp([76, 79, 83, 88], 0.07, { type: 'triangle', d: 0.25, v: 0.14 }, 0.2); },
+      C: () => { tone({ f: N(72), d: 0.12, v: 0.2 }); tone({ f: N(79), at: 0.11, d: 0.35, v: 0.2 }); noise({ type: 'highpass', f: 6000, at: 0.11, d: 0.2, v: 0.05 }); }   /* due note: "fatto!" */
+    },
+    nuvola: {                                                         /* dura quanto il nuvolone, circa un secondo */
+      A: () => { noise({ type: 'lowpass', f: 400, f2: 1800, a: 0.15, d: 0.75, v: 0.22 });                                                                 /* polvere e martellate */
+        [0.12, 0.32, 0.52, 0.72].forEach(at => { tone({ f: 300, f2: 180, type: 'triangle', at, d: 0.05, v: 0.3 }); noise({ f: 2000, at, d: 0.02, v: 0.15 }); }); },
+      B: () => { noise({ f: 1500, f2: 6000, a: 0.3, d: 0.6, v: 0.17 }); arp([84, 88, 91, 96, 100], 0.14, { d: 0.35, v: 0.13 }, 0.1); },                      /* magia: un soffio e i campanellini */
+      C: () => { [0, 0.28, 0.56].forEach(at => noise({ f: 2500, f2: 900, at, a: 0.03, d: 0.2, v: 0.22, q: 0.8 })); tone({ f: N(91), at: 0.85, d: 0.4, v: 0.12 }); }   /* tre spazzate e un "pling" */
+    },
     stelle: {
       A: () => { noise({ type: 'lowpass', f: 2500, f2: 300, d: 0.6, v: 0.4 }); for (let k = 0; k < 14; k++) tone({ f: 1500 + Math.random() * 2500, at: 0.15 + k * 0.05, d: 0.12, v: 0.07 }); },
       B: () => { tone({ f: 300, f2: 1500, a: 0.3, d: 0.1, v: 0.12 }); noise({ at: 0.4, type: 'lowpass', f: 3000, f2: 200, d: 0.8, v: 0.45 }); for (let k = 0; k < 10; k++) noise({ at: 0.5 + k * 0.07, type: 'highpass', f: 5000, d: 0.03, v: 0.15 }); },
       C: () => { arp([72, 76, 79, 84, 88, 91], 0.06, { type: 'triangle', d: 0.3, v: 0.12 }); for (let k = 0; k < 12; k++) tone({ f: N(96 + (k % 5)), at: 0.4 + k * 0.06, d: 0.1, v: 0.06, type: 'square', lp: 4000 }); }
     }
   };
+  /* Musichetta dei minigiochi (1/12, l'utente: "una musichetta che duri i 30 secondi dei minigiochi, che da calma diventa super agitata
+     nell'avanzare con il tempo/difficoltà"). Si suona a passi di un ottavo; x = quanto è passato (0 → 1) decide tutto:
+     - la velocità: da 96 a 208 battiti al minuto, sempre più in fretta;
+     - quante cose suonano (5 gradi): 0 calma (poche note lunghe, niente batteria) · 1 melodia piena e piattini · 2 cassa, rullante e
+       basso su ogni battito · 3 un tono più su, melodia raddoppiata all'ottava, basso e piattini a ogni passo · 4 (ultimi secondi)
+       ancora un tono più su, rullata continua e allarme acuto.
+     3 versioni: A allegra (marimba, Do maggiore) · B inseguimento (La minore, suono da videogioco) · C carillon con l'orologio che
+     ticchetta sempre più in fretta (Re maggiore). */
+  const MUSICA = {
+    A: { bars: [[48, [72, 76, 79, 76, 84, 79, 76, 79]], [43, [71, 74, 79, 74, 83, 79, 74, 79]], [45, [72, 76, 81, 76, 84, 81, 76, 81]], [41, [72, 77, 81, 77, 84, 81, 77, 79]]],
+         lead: { type: 'triangle' }, bass: { type: 'sine' } },
+    B: { bars: [[45, [69, 72, 76, 72, 69, 72, 76, 81]], [41, [69, 72, 77, 72, 69, 72, 77, 81]], [43, [71, 74, 79, 74, 71, 74, 79, 83]], [40, [68, 71, 76, 71, 68, 71, 76, 80]]],
+         lead: { type: 'square', lp: 2200, v: 0.55 }, bass: { type: 'sawtooth', lp: 500 } },
+    C: { bars: [[50, [74, 78, 81, 78, 86, 81, 78, 81]], [47, [74, 78, 83, 78, 86, 83, 78, 83]], [43, [74, 79, 83, 79, 86, 83, 79, 83]], [45, [73, 76, 81, 76, 85, 81, 76, 81]]],
+         lead: { type: 'sine', long: 1.8 }, bass: { type: 'sine' }, clock: true }
+  };
+  const LEVELS = [0.2, 0.45, 0.7, 0.88];                               /* dove cambia il grado (frazione del tempo) */
+  let mus = null;
+  function musicStop() {
+    if (!mus) return; const m = mus; mus = null; clearInterval(m.timer);
+    try { m.out.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.04); setTimeout(() => { try { m.out.disconnect(); } catch (e) {} }, 400); } catch (e) {}
+  }
+  function musicStep(m, k, t, x) {                                     /* il passo k (un ottavo) all'istante t */
+    const c = ctx, at = Math.max(0, t - c.currentTime), out = m.out, V = MUSICA[m.v], st = k % 8, bar = V.bars[Math.floor(k / 8) % V.bars.length];
+    const L = LEVELS.filter(v => x >= v).length, sd = m.step;
+    if (st === 0) m.tr = L >= 4 ? 4 : L >= 3 ? 2 : 0;                  /* il tono sale solo a inizio battuta */
+    const tr = m.tr, root = bar[0] + tr, note = bar[1][st] + tr, lv = V.lead.v || 1;
+    /* melodia */
+    if (L >= 1 || st % 2 === 0) {
+      const d = L === 0 ? sd * 1.7 * (V.lead.long || 1) : Math.max(0.09, sd * (L >= 3 ? 0.8 : 1.1) * (V.lead.long && L < 2 ? V.lead.long : 1));
+      tone({ f: N(note), type: V.lead.type, lp: V.lead.lp, at, d, v: (L === 0 ? 0.16 : 0.2) * lv, out });
+      if (L >= 3) tone({ f: N(note + 12), type: V.lead.type, lp: V.lead.lp, at, d: d * 0.8, v: 0.08 * lv, out });
+    }
+    /* basso */
+    if (L >= 3 || (L >= 2 && st % 2 === 0) || (L === 1 && st % 4 === 0) || (L === 0 && st === 0))
+      tone({ f: N(root + (L >= 3 && st % 2 ? 12 : 0)), type: V.bass.type, lp: V.bass.lp, at, d: L === 0 ? sd * 3.5 : Math.max(0.1, sd * 1.2), v: 0.26, out });
+    /* orologio (solo C): tic sui passi pari, tac sui dispari, dall'inizio */
+    if (V.clock) tone({ f: st % 2 ? 1000 : 1500, type: 'triangle', at, d: 0.03, v: 0.1, out });
+    /* batteria */
+    if (L >= 1 && (st % 2 === 1 || L >= 3)) noise({ type: 'highpass', f: 7000, at, d: 0.03, v: st % 2 ? 0.1 : 0.06, out });      /* piattino */
+    if (L >= 2 && (st % 4 === 0 || (L >= 3 && st % 2 === 0))) tone({ f: 130, f2: 50, at, d: 0.11, v: 0.42, out });                 /* cassa */
+    if (L >= 2 && (st === 2 || st === 6)) noise({ f: 1800, q: 0.7, at, d: 0.09, v: 0.22, out });                                  /* rullante */
+    if (L >= 4) { if (st % 2 === 1) noise({ f: 1800, q: 0.7, at, d: 0.05, v: 0.14, out });                                        /* rullata e allarme */
+      tone({ f: N(root + (st % 2 ? 31 : 36)), type: 'square', lp: 5000, at, d: Math.max(0.05, sd * 0.6), v: 0.05, out }); }
+    m.level = L;
+  }
+  function musicStart(v, { dur = 30, x0 = 0, onEnd } = {}) {             /* x0 = da che punto partire (0 → 1): serve alla pagina di ascolto */
+    const c = ac(); if (!c || !MUSICA[v]) return; musicStop();
+    const out = c.createGain(); out.gain.value = 0.45; out.connect(master);   /* sotto i suoni del gioco: i tagli si devono sentire */
+    const m = mus = { v, out, dur, t0: c.currentTime + 0.06 - x0 * dur, next: c.currentTime + 0.06, k: 0, tr: 0, level: 0, bpm: 96, step: 0.3, x: x0 };
+    const tick = () => {
+      if (mus !== m) return;
+      while (m.next < c.currentTime + 0.2) {
+        const x = Math.min(1, Math.max(0, (m.next - m.t0) / m.dur));
+        if (m.next - m.t0 >= m.dur) { musicStop(); if (onEnd) onEnd(); return; }
+        m.x = x; m.bpm = 96 + 112 * Math.pow(x, 1.3); m.step = 30 / m.bpm;
+        musicStep(m, m.k, m.next, x); m.next += m.step; m.k++;
+      }
+    };
+    m.timer = setInterval(tick, 40); tick();
+  }
   const LIST = [
+    ['forziere', 'Tocchi uno scrigno e si apre', 1], ['tasto', 'Ogni tasto (Gioca, chiudi, apri, le schede in basso…)', 1], ['acquisto', 'Hai comprato qualcosa nello shop', 1],
+    ['nuvola', 'Sulla mappa: il nuvolone mentre la missione sistema il suo pezzo', 1],
     ['spawn', 'Pulsante: esce un oggetto'], ['merge', 'Fusione (più alto il pezzo, più acuto)'], ['nuovo', 'Oggetto nuovo scoperto'],
     ['cespuglio', 'Il cespuglio si rompe'], ['missione', 'Missione fatta'], ['tabellone', 'Cambio tabellone'], ['monete', 'Monete e cariche che arrivano'],
     ['potere', 'Potere usato'], ['errore', 'Sbaglio o tabellone pieno'], ['compost', 'Compostiera'], ['taglio', 'Minigioco: frutto tagliato'],
@@ -126,6 +218,9 @@
   window.SUONI = {
     play(ev, v = 'A', p) { const s = S[ev] && S[ev][v]; if (s) try { s(p || {}); } catch (e) { /* niente audio: si gioca lo stesso */ } },
     volume(x) { vol = x; if (master) master.gain.value = x; },
-    unlock: ac, list: LIST, variants: ['A', 'B', 'C']
+    unlock: ac, list: LIST, variants: ['A', 'B', 'C'],
+    /* musica del minigioco: start('A', { dur: 30 }) parte, stop() la ferma subito; info() dice a che punto è (per le prove) */
+    music: { start: (v, o) => { try { musicStart(v, o); } catch (e) { /* niente audio: si gioca lo stesso */ } }, stop: musicStop, playing: () => !!mus,
+      info: () => mus ? { v: mus.v, x: +mus.x.toFixed(3), bpm: Math.round(mus.bpm), level: mus.level, steps: mus.k } : null, variants: Object.keys(MUSICA) }
   };
 })();

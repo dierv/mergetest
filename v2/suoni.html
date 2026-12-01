@@ -8,6 +8,7 @@
   body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f3f8ea; color: #2b1d14; }
   main { max-width: 520px; margin: 0 auto; padding: 16px 14px 40px; }
   h1 { font-size: 22px; margin: 6px 0 4px; }
+  h3 { font-size: 18px; margin: 22px 2px 4px; }
   p.note { font-size: 14px; color: #6b5a4a; margin: 4px 0 14px; line-height: 1.4; }
   .vol { display: flex; align-items: center; gap: 10px; font-weight: 700; margin-bottom: 12px; }
   .vol input { flex: 1; }
@@ -17,6 +18,15 @@
   .ev button { flex: 1; font: inherit; font-size: 20px; font-weight: 900; padding: 12px 0; border-radius: 12px; border: 2px solid #f2b22a; background: #fff3cf; color: #5a3a0c; }
   .ev button:active { transform: translateY(2px); }
   .ev button.sel { background: #3fae45; border-color: #1f7a25; color: #fff; }
+  .ev small { display: block; font-size: 13px; color: #6b5a4a; margin: 0 0 8px; line-height: 1.35; }
+  .bar { height: 10px; border-radius: 5px; background: #eadfc6; margin: 10px 0 6px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #3fae45, #f2b22a 60%, #e0221a); }
+  .mrow { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; }
+  .mrow span { flex: 1; }
+  .ev button.stop { flex: none; font-size: 15px; padding: 8px 16px; border-color: #b9aa8c; background: #fff; color: #2b1d14; }
+  label.fin { display: flex; align-items: center; gap: 8px; font-size: 14px; margin-top: 8px; }
+  details { margin-top: 22px; }
+  summary { font-size: 16px; font-weight: 800; padding: 8px 2px; }
   #scelta { position: sticky; bottom: 0; background: #2b1d14; color: #fff; border-radius: 14px; padding: 10px 12px; font-size: 14px; margin-top: 16px; }
   #scelta b { color: #ffd76a; }
 </style>
@@ -24,29 +34,51 @@
 <body>
 <main>
   <h1>Suoni da scegliere</h1>
-  <p class="note">Per ogni momento del gioco tocca A, B o C per sentirlo: l'ultimo che tocchi diventa la tua scelta e si vede in fondo. Se il telefono è in silenzioso, gli iPhone non suonano.</p>
+  <p class="note">Tocca A, B o C per sentire: l'ultimo che tocchi diventa la tua scelta e si vede in fondo. Se il telefono è in silenzioso, gli iPhone non suonano.</p>
   <div class="vol">Volume <input type="range" id="vol" min="0" max="1" step="0.05" value="0.7"></div>
-  <div id="list"></div>
+  <h3>Suoni nuovi</h3>
+  <div id="nuovi"></div>
+  <div class="ev" id="musica">
+    <h2>Musica del minigioco (30 secondi)</h2>
+    <small>Parte calma e diventa sempre più agitata. A: allegra · B: inseguimento · C: carillon con l'orologio.</small>
+    <div class="row"><button data-m="A">A</button><button data-m="B">B</button><button data-m="C">C</button></div>
+    <div class="bar"><i id="mBar"></i></div>
+    <div class="mrow"><span id="mTxt">ferma</span><button class="stop" id="mStop">Ferma</button></div>
+    <label class="fin"><input type="checkbox" id="mFin"> Fammi sentire solo gli ultimi 10 secondi</label>
+  </div>
+  <details><summary>Suoni già scelti il 30/11 (per riascoltarli)</summary><div id="list"></div></details>
   <div id="scelta">Le tue scelte: <b id="sc">nessuna</b></div>
 </main>
-<script src="suoni.js?v=20261201-1248"></script>
+<script src="suoni.js?v=20261201-1328"></script>
 <script>
-  const pick = {}, list = document.getElementById('list');
-  SUONI.list.forEach(([id, name]) => {
+  const SCELTI = { spawn: 'A', merge: 'A', nuovo: 'C', cespuglio: 'C', missione: 'C', tabellone: 'A', monete: 'B', potere: 'C', errore: 'B', compost: 'C', taglio: 'C', combo: 'C', vespa: 'B', cesoie: 'B', fine: 'C', stelle: 'C' };
+  const CORTO = { forziere: 'scrigno', tasto: 'tasto', acquisto: 'acquisto', nuvola: 'nuvolone', musica: 'musica' };
+  const pick = {}, nuovi = document.getElementById('nuovi'), list = document.getElementById('list');
+  SUONI.list.forEach(([id, name, nw]) => {
     const d = document.createElement('div'); d.className = 'ev';
-    d.innerHTML = `<h2>${name}</h2><div class="row">` + SUONI.variants.map(v => `<button data-ev="${id}" data-v="${v}">${v}</button>`).join('') + `</div>`;
-    list.appendChild(d);
+    d.innerHTML = `<h2>${name}</h2><div class="row">` + SUONI.variants.map(v => `<button data-ev="${id}" data-v="${v}"${!nw && SCELTI[id] === v ? ' class="sel"' : ''}>${v}</button>`).join('') + `</div>`;
+    (nw ? nuovi : list).appendChild(d);
   });
-  list.addEventListener('click', ev => {
-    const b = ev.target.closest('button'); if (!b) return;
+  const scelte = () => { document.getElementById('sc').textContent = Object.keys(CORTO).filter(i => pick[i]).map(i => `${CORTO[i]} ${pick[i]}`).join(' · ') || 'nessuna'; };
+  document.querySelector('main').addEventListener('click', ev => {
+    const b = ev.target.closest('button[data-ev]'); if (!b) return;
     const id = b.dataset.ev, v = b.dataset.v; SUONI.unlock();
     if (id === 'merge') [2, 6, 10].forEach((g, k) => setTimeout(() => SUONI.play('merge', v, { g }), k * 380));   /* tre fusioni: il suono sale col pezzo */
     else if (id === 'combo') [2, 3, 5].forEach((k, j) => setTimeout(() => SUONI.play('combo', v, { k }), j * 500));
     else SUONI.play(id, v);
-    pick[id] = v; document.querySelectorAll(`[data-ev="${id}"]`).forEach(x => x.classList.toggle('sel', x === b));
-    document.getElementById('sc').textContent = SUONI.list.filter(([i]) => pick[i]).map(([i, n]) => `${n.split(':').pop().split('(')[0].trim()} ${pick[i]}`).join(' · ');
+    if (CORTO[id]) { pick[id] = v; document.querySelectorAll(`[data-ev="${id}"]`).forEach(x => x.classList.toggle('sel', x === b)); scelte(); }
   });
-  document.getElementById('vol').addEventListener('input', e => { SUONI.unlock(); SUONI.volume(+e.target.value); SUONI.play('merge', 'A', { g: 4 }); });
+  /* musica: tutta (30 secondi) o solo il finale; la barra e i secondi seguono la musica */
+  const mBar = document.getElementById('mBar'), mTxt = document.getElementById('mTxt'); let mT = 0;
+  const mShow = () => { const i = SUONI.music.info(); mBar.style.width = (i ? i.x * 100 : 0) + '%'; mTxt.textContent = i ? `${i.v} · ${Math.round(i.x * 30)} s di 30 · ${i.bpm} battiti al minuto` : 'ferma'; if (!i) { clearInterval(mT); mT = 0; } };
+  document.getElementById('musica').addEventListener('click', ev => {
+    const b = ev.target.closest('button[data-m]'); if (!b) return; SUONI.unlock();
+    SUONI.music.start(b.dataset.m, { dur: 30, x0: document.getElementById('mFin').checked ? 2 / 3 : 0 });
+    pick.musica = b.dataset.m; document.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('sel', x === b)); scelte();
+    clearInterval(mT); mT = setInterval(mShow, 150); mShow();
+  });
+  document.getElementById('mStop').addEventListener('click', () => { SUONI.music.stop(); mShow(); });
+  document.getElementById('vol').addEventListener('input', e => { SUONI.unlock(); SUONI.volume(+e.target.value); if (!SUONI.music.playing()) SUONI.play('tasto', 'A'); });
 </script>
 </body>
 </html>

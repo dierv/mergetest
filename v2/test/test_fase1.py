@@ -774,6 +774,13 @@ with sync_playwright() as pw:
     pg.evaluate("__v2.tab('game')"); setup(pg, board(A1=[25, 26]), TB, extra='S.energy = 100; S.mute = false;'); pg.evaluate("__v2.snd.clear()")
     pg.locator('#gen').click(); pg.wait_for_timeout(120); mouse_drag(pg, cell_xy(pg, 26), cell_xy(pg, 25)); wait_idle(pg)
     log_ = pg.evaluate("__v2.snd.log()"); ch_ = pg.evaluate("__v2.snd.choice")
+    # suoni proposti l'1/12 (scrigno, tasto, acquisto, nuvolone) e musica del minigioco: 3 versioni ciascuno, la musica parte e si ferma
+    prop = pg.evaluate("""(async () => { SUONI.unlock(); const ev = ['forziere', 'tasto', 'acquisto', 'nuvola'], inList = ev.every(e => SUONI.list.some(l => l[0] === e));
+      let thrown = 0; const P = SUONI.play; ev.forEach(e => SUONI.variants.forEach(v => { try { P.call(SUONI, e, v); } catch (x) { thrown++; } }));
+      SUONI.music.start('B', { dur: 30, x0: .9 }); await new Promise(r => setTimeout(r, 500)); const i = SUONI.music.info(), on = SUONI.music.playing(); SUONI.music.stop();
+      return { inList, thrown, vars: SUONI.music.variants, on, steps: i && i.steps, level: i && i.level, bpm: i && i.bpm, off: !SUONI.music.playing() }; })()""")
+    check(prop['inList'] and prop['thrown'] == 0 and prop['vars'] == ['A', 'B', 'C'] and prop['on'] and prop['steps'] >= 1 and prop['level'] == 4 and prop['bpm'] > 190 and prop['off'],
+          f'suoni proposti: scrigno, tasto, acquisto, nuvolone in 3 versioni; musica del minigioco A/B/C che parte, a fine giro è al massimo (grado 4, oltre 190 battiti) e si ferma ({prop})')
     check('spawn' in log_ and 'merge' in log_ and pg.evaluate("typeof SUONI.play") == 'function' and ch_ == {'spawn': 'A', 'merge': 'A', 'nuovo': 'C', 'cespuglio': 'C', 'missione': 'C', 'tabellone': 'A', 'monete': 'B', 'potere': 'C', 'errore': 'B', 'compost': 'C', 'taglio': 'C', 'combo': 'C', 'vespa': 'B', 'cesoie': 'B', 'fine': 'C', 'stelle': 'C'},
           f'suoni: le scelte dell\'utente; il pulsante e la fusione suonano ({log_})')
     pg.locator('#gear').click(); pg.wait_for_timeout(100); pg.locator('.setTabs [data-set="snd"]').click(); pg.wait_for_timeout(80)
