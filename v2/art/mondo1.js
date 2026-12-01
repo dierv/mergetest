@@ -46,7 +46,7 @@
   const T = (g, n, t, ok) => ({ g, n, t, ok });
   const levels = [
     { cover: 15, hidden: [[1, 7], [2, 7], [4, 1]], area: "L'ingresso",
-      tasks: [T(3, 3, 'Pulire il vialetto', 'Vialetto pulito!'), T(4, 2, 'Fiori al cancelletto', 'Cancelletto fiorito!'), T(5, 1, "L'aiuola dell'ingresso", 'Aiuola fiorita!')] },
+      tasks: [T(3, 3, 'Le piantine nelle cassette', 'Piantine piantate!'), T(4, 2, 'Fiori al cancelletto', 'Cancelletto fiorito!'), T(5, 1, "L'aiuola dell'ingresso", 'Aiuola fiorita!')] },
     { cover: 16, hidden: [[1, 8], [2, 7], [5, 1]], area: 'Il vialetto',
       tasks: [T(4, 3, 'Vasi lungo il vialetto', 'Vasi fioriti!'), T(5, 2, 'Piante alla panchina', 'Panchina fiorita!'), T(6, 1, 'La siepe bassa', 'Siepe piantata!')] },
     { cover: 17, hidden: [[2, 6], [3, 5], [4, 5], [6, 1]], area: 'Le aiuole',

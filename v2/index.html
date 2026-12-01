@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261201-1124">
+<meta name="app-version" content="20261201-1143">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -380,8 +380,9 @@
     box-shadow: 0 3px 12px rgba(0,0,0,.22); padding: 7px; display: grid; grid-template-columns: 1fr auto; gap: 7px; align-items: center; }
   .gpanel .tks { gap: 4px; grid-column: 1 / -1; grid-row: 2; margin-top: 0; }
   .gpanel .play { grid-row: 1; grid-column: 2; background: #3fae45; color: #fff; font-size: 17px; padding: 10px 26px; border-radius: 14px; box-shadow: 0 3px 0 #2c7f31; }
-  .gpanel .fin { font-weight: 800; font-size: 13px; color: var(--muted); padding: 4px; }
-  .gpanel .fin .btn.go { background: #3fae45; color: #fff; padding: 6px 12px; margin-left: 6px; }
+  .gpanel .tks.fin { grid-template-columns: 1fr; min-height: 44px; align-items: stretch; font-weight: 800; font-size: 13px; color: var(--muted); }
+  .gpanel .fin span { align-self: center; padding: 0 6px; }
+  .gpanel .fin .btn.go { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 3px 12px; border-radius: 11px; background: #3fae45; color: #fff; font-size: 15px; }
   .gworlds { position: absolute; z-index: 6; top: 66px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; }
   .gw { display: flex; align-items: center; gap: 4px; border: 0; border-radius: 999px; padding: 3px 10px 3px 3px; font: inherit; font-weight: 800; font-size: 13px;
     background: rgba(255,253,247,.9); color: var(--muted); box-shadow: 0 2px 6px rgba(0,0,0,.15); } .gw.on { background: #3fae45; color: #fff; }
@@ -454,7 +455,7 @@
     <p><b>Schermate</b>: in basso Missioni, Collezione, Home (il giardino, col pulsante verde «Gioca» che porta al tabellone), Classifica e Shop. In alto monete, cariche e gemme; l'ingranaggio apre profilo, suoni e questa guida.</p>
     <p><b>Profilo e classifica</b>: nel profilo scegli un nome (unico) e un'icona ed entri nella classifica generale, in ordine di mondo e poi di punti. Il gioco si salva anche online: collega Google per ritrovarlo su un altro telefono.</p>
     <p><b>Tabelloni</b>: in alto la barra con l'obiettivo del tabellone (il riquadro rosso): si parte dalla Pianta fiorita, poi il Cespuglietto fiorito… fino all'Albero delle stelle. Il tabellone è in parte coperto dal cespuglio: nel cespuglio rado si vedono i pezzi nascosti, e si liberano lasciandoci sopra un pezzo uguale; allora il cespuglio fitto accanto diventa rado. In fondo al cespuglio c'è sempre il pezzo che serve per fare l'obiettivo. Nel cespuglio ci sono anche 2 o 3 forzieri (3 dal 5º tabellone): quando il cespuglio sopra diventa rado toccali e si aprono, con monete e cariche (di più nei tabelloni più avanti); quelli rimasti si aprono da soli al cambio di tabellone. Quando crei l'obiettivo tutti i pezzi volano nella cesta, arriva il tabellone nuovo e i pezzi escono dalla cesta e ci entrano (prima si toglie il cespuglio rimasto, così passano anche i suoi pezzi; quelli che non ci stanno aspettano in coda sul pulsante); in premio 10 monete per gradino dell'obiettivo.</p>
-    <p><b>Il giardino delle stelle</b>: 8 zone, una dopo l'altra, con 3 missioni ciascuna, sotto la barra in alto. Per esempio all'ingresso «Pulire il vialetto» chiede 3 Piantine, «Fiori al cancelletto» 2 Fiori e «L'aiuola dell'ingresso» 1 Pianta fiorita. Le fai quando vuoi: i tabelloni vanno avanti da soli. Sul tabellone i pezzi che servono alle missioni sono riquadrati (in verde quando la missione è pronta); quando ci sono tutti compare «Fai!»: toccala e i pezzi vanno al giardino. Ogni missione vale 100 punti e 10 monete per gradino dei suoi pezzi; ogni fusione 10 punti per gradino del pezzo nuovo. Fatte tutte le missioni, il mondo 1 è completato.</p>
+    <p><b>Il giardino delle stelle</b>: 8 zone, una dopo l'altra, con 3 missioni ciascuna, sotto la barra in alto. Per esempio all'ingresso «Le piantine nelle cassette» chiede 3 Piantine, «Fiori al cancelletto» 2 Fiori e «L'aiuola dell'ingresso» 1 Pianta fiorita. Le fai quando vuoi: i tabelloni vanno avanti da soli. Sul tabellone i pezzi che servono alle missioni sono riquadrati (in verde quando la missione è pronta); quando ci sono tutti compare «Fai!»: toccala e i pezzi vanno al giardino. Ogni missione vale 100 punti e 10 monete per gradino dei suoi pezzi; ogni fusione 10 punti per gradino del pezzo nuovo. Fatte tutte le missioni, il mondo 1 è completato.</p>
     <p><b>Cariche</b>: si parte con 100 ⚡ e con il tempo si ricaricano fino a 200. A ogni tabellone nuovo 1 ogni 4 minuti; più apri il cespuglio, più la ricarica si accorcia, fino a 1 ogni 2 minuti e mezzo. Le cariche si comprano solo quando ne hai meno di 200 e arrivano intere.</p>
     <p><b>Taglia la frutta</b> (il bottone con la pesca accanto alla cesta): 30 secondi per tagliare i frutti che saltano: si tagliano strisciandoci sopra il dito. Ogni frutto vale 1 ⚡; più frutti tagliati insieme, nello stesso istante, valgono di più (2 frutti 3 ⚡, 3 frutti 5 ⚡, 4 frutti 7 ⚡…); la vespa toglie 5 ⚡ e le cesoie 2. Più passano i secondi, più diventa difficile. Un giro gratis ogni 2 ore, giri in più con le gemme.</p>
     <p><b>Poteri</b>: la Pala si apre quando crei la Pianta fiorita e libera subito un pezzo nel cespuglio rado (quello fitto non si rompe); la Cesoia si apre quando crei il Cespuglietto fiorito e divide un pezzo in 2 del gradino sotto; la Calamita si apre quando crei l'Alberello in fiore: tutti i pezzi uguali a quello che tocchi gli volano vicino e si fondono a due a due. Quando si apre un potere ricevi 3 usi; a ogni tabellone nuovo +1 uso di ogni potere aperto.</p>
@@ -496,10 +497,10 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="suoni.js?v=20261201-1124"></script>
-<script src="art/mondo1.js?v=20261201-1124"></script>
-<script src="art/mondo2.js?v=20261201-1124"></script>
-<script src="art/mondo3.js?v=20261201-1124"></script>
+<script src="suoni.js?v=20261201-1143"></script>
+<script src="art/mondo1.js?v=20261201-1143"></script>
+<script src="art/mondo2.js?v=20261201-1143"></script>
+<script src="art/mondo3.js?v=20261201-1143"></script>
 <script>
 (function () {
   'use strict';
@@ -1182,7 +1183,10 @@
     if (myWorld() > 1) h += `<div class="gworlds">` + [...Array(myWorld()).keys()].map(k => k + 1).filter(w => window.ART[w]).map(w =>
       `<button class="gw${w === S.world ? ' on' : ''}" data-world="${w}">${worldBadge(w)}${worldName(w)}</button>`).join('') + `</div>`;   /* si può tornare nei mondi già aperti */
     const NX = window.ART[S.world + 1];
-    h += `<div class="gpanel" id="gpanel">` + (!A ? `<div class="fin">${ART.short} completato!${NX ? (myWorld() > S.world ? ` <button class="btn go" data-world="${S.world + 1}">Vai nel ${NX.short}</button>` : '') : ' Altri mondi in arrivo.'}</div>`
+    /* a mondo finito il pannello resta su due righe, alto come quello con le 3 missioni: il disegno sta appoggiato sopra il pannello,
+       e con un pannello più basso finiva più in basso (1/12, l'utente: "perché la mappa del giardino risulta più in basso che quella del borgo?") */
+    h += `<div class="gpanel" id="gpanel">` + (!A ? `<div class="gnext">${ART.short} completato!</div><div class="tks fin">` +
+        (NX ? (myWorld() > S.world ? `<button class="btn go" data-world="${S.world + 1}">${worldBadge(S.world + 1)}Vai nel ${NX.short}</button>` : `<span>Tutte le ${NSPOT} missioni fatte.</span>`) : `<span>Altri mondi in arrivo.</span>`) + `</div>`
       : `<div class="gnext">${LEVELS[A - 1].area}</div>` + taskCards()) + `<button class="btn play" data-play>Gioca</button></div>`;
     pg.innerHTML = h;
     fitGarden();

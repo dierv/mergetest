@@ -488,7 +488,7 @@ with sync_playwright() as pw:
     wait_idle(pg); s = S(pg); t_ = pg.locator('#toast').inner_text()
     check(flying >= 2 and gon and lay == [['stelle_prima.webp', '', ''], ['stelle_dopo.webp', 'm01.png', '1']] and s['grid'][25] == s['grid'][26] == s['grid'][28] == EMPTY and s['grid'][27] == code('A1'),
           f'"Fai!": le 3 Piantine volano via dal tabellone, si apre il giardino e nel disegno si scopre il "dopo" con la maschera della missione ({lay})')
-    check(clouds >= 4 and 'Vialetto pulito!' in t_ and s['garden'].get('1-0') and not s['garden'].get('1-1'), f'mentre cambia, le nuvolette coprono il passaggio; poi "Vialetto pulito!" ({clouds} nuvole)')
+    check(clouds >= 4 and 'Piantine piantate!' in t_ and s['garden'].get('1-0') and not s['garden'].get('1-1'), f'mentre cambia, le nuvolette coprono il passaggio; poi "Piantine piantate!" ({clouds} nuvole)')
     check(s['score'] == sc0 + 300 and s['coins'] == c0 + 30 and '1 di 24' in pg.locator('.ghead').inner_text(), f"premio: 100 punti e 10 monete per gradino (Piantina: +300, +30) ({s['score'] - sc0}, {s['coins'] - c0})")
     lay = pg.evaluate(LAYERS); needs = pg.evaluate("[...document.querySelectorAll('#garden .need')].map(b => [b.dataset.task, b.querySelector('img').alt, (b.querySelector('b') || {}).textContent || ''])")
     check(lay == [['stelle_prima.webp', '', ''], ['stelle_dopo.webp', 'm01.png', '']] and needs == [['1', 'Fiore', '×2'], ['2', 'Pianta fiorita', '']] and pg.locator('#garden .hit').count() == HITS[1] + HITS[2],
@@ -898,7 +898,7 @@ with sync_playwright() as pw:
     pg.evaluate("__v2.world.go(1)"); pg.wait_for_timeout(2500); pg.wait_for_load_state('networkidle'); pg.wait_for_function("!!window.__v2", timeout=8000); pg.wait_for_timeout(300); s = S(pg)
     lay = pg.evaluate(LAYERS)
     check('Giardino completato!' in t8 and 'borgo delle fontane' in t8 and in2 == 2 and s['world'] == 1 and s['done'] and len(s['garden']) == 24 and lay == [['stelle_dopo.webp', '', '']] and pg.locator('#garden .need, #garden .hit').count() == 0
-          and 'Giardino completato' in pg.locator('#gpanel .fin').inner_text() and 'Giardino completato' in pg.locator('.ghead').inner_text() and pg.locator('#gpanel .fin [data-world="2"]').count() == 1,
+          and 'Giardino completato' in pg.locator('#gpanel .gnext').inner_text() and 'Giardino completato' in pg.locator('.ghead').inner_text() and pg.locator('#gpanel .fin [data-world="2"]').count() == 1,
           f'fatta l\'ultima missione del giardino: "Giardino completato!", si va nel Borgo; tornando, il giardino è tutto "dopo", senza più fumetti, con «Vai nel Borgo» ({t8.splitlines()[:2]})')
     pg.screenshot(path=os.path.join(SHOTS, 'fase4_mondo_finito.png'))
     pg.evaluate("__v2.tab('game')")
@@ -1015,8 +1015,11 @@ with sync_playwright() as pw:
           and c2c == c2a, f'Collezione nel Borgo: in alto «Borgo» aperto con la catena dell\'acqua, sotto «Giardino» chiuso; toccando il titolo si apre (piante: {nfA} scoperte) e si richiude ({c2a})')
     pw.evaluate("__v2.tab('garden')"); pw.wait_for_timeout(300)
     gws = pw.evaluate("[...document.querySelectorAll('#garden .gw')].map(b => [b.textContent.trim().replace(/^[^A-Za-z]+/, ''), b.classList.contains('on'), !!b.querySelector('.wb')])")
+    pos2 = pw.evaluate("(() => { const g = document.getElementById('gscroll'), s = document.querySelector('#garden .scene').getBoundingClientRect(), p = document.getElementById('gpanel').getBoundingClientRect(); return [Math.round(s.top + g.scrollTop), Math.round(p.height)]; })()")
     pw.locator('#garden .gw[data-world="1"]').click(); pw.wait_for_timeout(2500); pw.wait_for_load_state('networkidle'); pw.wait_for_function("!!window.__v2", timeout=8000); pw.wait_for_timeout(500)
     s1 = pw.evaluate("__v2.S()"); t1 = pw.locator('#toast').inner_text()
+    pos1 = pw.evaluate("(() => { const g = document.getElementById('gscroll'), s = document.querySelector('#garden .scene').getBoundingClientRect(), p = document.getElementById('gpanel').getBoundingClientRect(); return [Math.round(s.top + g.scrollTop), Math.round(p.height)]; })()")
+    check(abs(pos1[0] - pos2[0]) <= 3 and abs(pos1[1] - pos2[1]) <= 3, f'il disegno sta alla stessa altezza nel Borgo in corso e nel Giardino finito (pannello in basso alto uguale: {pos2} e {pos1})')
     check(gws == [['Giardino', False, True], ['Borgo', True, True]] and s1['world'] == 1 and s1['level'] == 8 and len(s1['garden']) == 24 and '2' in s1['wsave'] and 'giardino' in t1,
           f'dalla Home si torna nel Giardino (tutto com\'era, tabellone infinito) e il Borgo resta salvato ({gws}, {t1!r})')
     pw.evaluate("__v2.tab('coll')"); pw.wait_for_timeout(200); c1 = pw.evaluate(CJ); pw.evaluate("__v2.tab('garden')"); pw.wait_for_timeout(200)
@@ -1031,10 +1034,11 @@ with sync_playwright() as pw:
     pw.mouse.click(120, 400); pw.mouse.click(200, 400); pw.wait_for_timeout(500)
     b1 = pw.evaluate("__v2.mg.state()")
     pw.evaluate("__v2.mg.put(200, 600, 'wasp')"); pw.mouse.click(200, 600); pw.wait_for_timeout(300); b2 = pw.evaluate("__v2.mg.state()")
-    pw.evaluate("__v2.mg.freeze(false); __v2.mg.clear()"); pw.evaluate("__v2.mg.put(150, 700, undefined, -300)"); pw.wait_for_timeout(400); rise = pw.evaluate("__v2.mg.objs()")
-    pw.evaluate("__v2.mg.end()"); pw.wait_for_timeout(1800); card2 = pw.locator('#mgCard').inner_text(); pw.locator('[data-mg="take"]').click()
+    pw.evaluate("__v2.mg.freeze(false); __v2.mg.clear(); __v2.mg.put(150, 700, undefined, -300)"); pw.wait_for_timeout(400)
+    rise = [o for o in pw.evaluate("__v2.mg.objs()") if abs(o['x'] - 150) < 1]      # la bolla messa dalla prova (intanto il gioco ne lancia altre dal fondo)
+    pw.evaluate("__v2.mg.end()"); pw.locator('[data-mg="take"]').wait_for(state='visible', timeout=6000); card2 = pw.locator('#mgCard').inner_text(); pw.locator('[data-mg="take"]').click()
     check(title2 == 'Scoppia le bolle' and b0['n'] == 0 and b0['obj'] == 2 and b1['n'] == 3 and b1['cut'] == 2 and b2['n'] == 0 and b2['hits'] == 1 and rise and rise[0]['rise'] and rise[0]['y'] < 700 and 'bolle' in card2,
-          f'Borgo: «Scoppia le bolle» solo col tocco (strisciando non scoppiano), 2 bolle toccate di fila = 3 ⚡, la medusa toglie 5, le bolle salgono ({b0}, {b1}, {b2})')
+          f'Borgo: «Scoppia le bolle» solo col tocco (strisciando non scoppiano), 2 bolle toccate di fila = 3 ⚡, la medusa toglie 5, le bolle salgono ({b0}, {b1}, {b2}, {rise[:1]}, {card2[:40]!r})')
     # disegni del Borgo (30/11): bolle al posto del cespuglio, borgo prima/dopo con 24 maschere, sfondo, minigioco; parole delle bolle
     A2 = pw.evaluate("""(async () => { const A = window.ART[2], sc = A.garden.scene, mg = A.minigame, C = A.crust, K8 = [1, 2, 3, 4, 5, 6, 7, 8];
       const urls = [C.slab, ...K8.map(C.crack), ...[...K8, 9, 10, 11, 12].map(C.frag), ...K8.map(C.clump), sc.prima, sc.dopo, ...sc.masks, A.background.url,
@@ -1072,7 +1076,7 @@ with sync_playwright() as pw:
     pw.evaluate(f"__v2.mg.cart(200); __v2.mg.put(200, {cart['y'] - 140}, 'wasp', 400)"); pw.wait_for_timeout(700); m2 = pw.evaluate("__v2.mg.state()")
     pw.evaluate(f"__v2.mg.cart(200); __v2.mg.put(200, {cart['y'] - 140}, 'shears', 400)"); pw.wait_for_timeout(700); m3 = pw.evaluate("__v2.mg.state()")
     pw.mouse.move(300, cart['y']); pw.mouse.down(); pw.mouse.move(80, cart['y'], steps=5); pw.wait_for_timeout(300); cx = pw.evaluate("__v2.mg.cart().cx"); pw.mouse.up()
-    pw.evaluate("__v2.mg.end()"); pw.wait_for_timeout(1800); card3 = pw.locator('#mgCard').inner_text(); pw.locator('[data-mg="take"]').click()
+    pw.evaluate("__v2.mg.end()"); pw.locator('[data-mg="take"]').wait_for(state='visible', timeout=6000); card3 = pw.locator('#mgCard').inner_text(); pw.locator('[data-mg="take"]').click()
     dq = pw.evaluate("__v2.daily.force(['mg', 'fruit']); __v2.daily.state().tasks.map(t => __v2.daily.state() && t.id)"); pw.evaluate("__v2.tab('quest')"); pw.wait_for_timeout(200); qt = pw.locator('#quest').inner_text()
     check(s3['world'] == 3 and all(x < 0 or x // 12 == 1 for x in s3['grid']) and m1['cut'] == 2 and m1['n'] == 3 and m2['n'] == 0 and m2['hits'] == 1 and m3['hits'] == 2 and abs(cx - 80) < 70 and 'mattoni' in card3
           and '«Acchiappa i mattoni»' in qt and 'Prendi 20 mattoni' in qt and not werr,

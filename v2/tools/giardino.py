@@ -35,7 +35,7 @@ W, H = 512, 768
 # Mondo 1, mappa dell'1/12 (stessi oggetti di prima, spostati un po'; le casette sull'albero ora sono 2)
 SEMI1 = {
     # 1 L'ingresso
-    0: [(474, 1131), (631, 1154), (799, 1178)],                                  # Pulire il vialetto: le piantine nelle 3 cassette
+    0: [(474, 1131), (631, 1154), (799, 1178)],                                  # Le piantine nelle cassette (fino all'1/12 «Pulire il vialetto»)
     1: [(196, 1443), (815, 1443), (31, 1389)],                                    # Fiori al cancelletto (e il fiore sul bordo a sinistra)
     2: [(171, 1284)],                                                             # L'aiuola dell'ingresso
     # 2 Il vialetto
