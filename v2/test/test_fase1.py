@@ -1041,7 +1041,7 @@ with sync_playwright() as pw:
           f'Borgo: «Scoppia le bolle» solo col tocco (strisciando non scoppiano), 2 bolle toccate di fila = 3 ⚡, la medusa toglie 5, le bolle salgono ({b0}, {b1}, {b2}, {rise[:1]}, {card2[:40]!r})')
     # disegni del Borgo (30/11): bolle al posto del cespuglio, borgo prima/dopo con 24 maschere, sfondo, minigioco; parole delle bolle
     A2 = pw.evaluate("""(async () => { const A = window.ART[2], sc = A.garden.scene, mg = A.minigame, C = A.crust, K8 = [1, 2, 3, 4, 5, 6, 7, 8];
-      const urls = [C.slab, ...K8.map(C.crack), ...[...K8, 9, 10, 11, 12].map(C.frag), ...K8.map(C.clump), sc.prima, sc.dopo, ...sc.masks, A.background.url,
+      const urls = [...K8.map(C.pile), ...[1, 2, 3, 4].map(C.bubble), ...[1, 2, 3, 4].map(C.pop), ...[...K8, 9, 10, 11, 12].map(C.frag), sc.prima, sc.dopo, ...sc.masks, A.background.url,
         mg.bg, mg.bad1, mg.bad2, mg.prize, ...mg.items.flatMap(i => [i.whole, i.pop])];
       const ok = await Promise.all(urls.map(u => fetch(u).then(r => r.ok, () => false)));
       return { n: urls.length, bad: urls.filter((u, i) => !ok[i]), all: [sc.hits, sc.spots, sc.need, sc.boxes].map(x => x.length), z1: sc.hits.slice(0, 3).flat().length, mondo2: urls.every(u => u.includes('/mondo2/')) }; })()""")
@@ -1052,6 +1052,22 @@ with sync_playwright() as pw:
     if gi is not None:
         pw.mouse.click(*cell_xy(pw, gi)); pw.wait_for_timeout(250); tg = pw.locator('#toast').inner_text()
     pw.screenshot(path=f'{SHOTS}/mondo2_tabellone.png')
+    # bolle del Borgo (1/12): solo disegni interi. Caselle fitte = mucchi pieni; caselle rade = una bolla grande col centro trasparente
+    # e l'oggetto dentro; niente sulle caselle libere; nessun disegno esce dal tabellone; niente lastra da ritagliare
+    fo = pw.evaluate("""(() => { const cv = document.getElementById('crust'), x = cv.getContext('2d'), W = cv.width, H = cv.height, d = x.getImageData(0, 0, W, H).data;
+      const S = __v2.S(), N = 5, R = 6, cw = W / N, ch = H / R, al = (px, py) => d[(Math.round(py) * W + Math.round(px)) * 4 + 3], C = window.ART[2].crust;
+      let cov = 0, covOk = 0, gl = 0, glRim = 0, glMid = 0, free = 0, freeInk = 0;
+      S.tile.forEach((t, i) => { const c = i % N, r = Math.floor(i / N), mx = (c + .5) * cw, my = (r + .5) * ch;
+        if (t === 2) { cov++; let ok = 1; for (let a = .2; a <= .81; a += .1) for (let b = .2; b <= .81; b += .1) if (al((c + a) * cw, (r + b) * ch) < 250) ok = 0; covOk += ok; }
+        else if (t === 1) { gl++; let rim = 0; for (let b = .03; b <= .13; b += .01) rim = Math.max(rim, al(mx, (r + b) * ch)); if (rim > 150) glRim++; if (al(mx, my) < 40) glMid++; }
+        else if (t === 0) { free++; if (al(mx, my) > 20) freeInk++; } });
+      const pcs = [...document.querySelectorAll('#board .cell')].map((el, i) => [S.tile[i], el.querySelector('img.pc')]).filter(([t, im]) => im);
+      const sc = im => +new DOMMatrix(getComputedStyle(im).transform).a.toFixed(2);
+      return { cov, covOk, gl, glRim, glMid, free, freeInk, whole: cv.dataset.whole, old: ['slab', 'crack', 'clump'].filter(k => k in C),
+        inBubble: [...new Set(pcs.filter(([t]) => t === 1).map(([t, im]) => sc(im)))], freePieces: [...new Set(pcs.filter(([t]) => t === 0).map(([t, im]) => sc(im)))] }; })()""")
+    check(fo['whole'] == '1' and not fo['old'] and fo['cov'] > 0 and fo['cov'] == fo['covOk'] and fo['gl'] > 0 and fo['gl'] == fo['glRim'] == fo['glMid'] and fo['freeInk'] == 0
+          and fo['inBubble'] == [.84] and fo['freePieces'] in ([1], []),
+          f'Borgo: solo disegni interi (niente lastra ritagliata, niente fuori dal tabellone): mucchi pieni sulle caselle fitte, una bolla grande col centro trasparente e l\'oggetto dentro sulle rade, niente sulle libere ({fo})')
     tl2 = [0] * SIZE; tl2[BIN] = 3; tl2[15] = 1; setup(pw, board(C1=[15, 16]), tl2, extra='S.unlocked = 0; S.tiles0 = 1;'); pw.wait_for_timeout(300)
     mouse_drag(pw, cell_xy(pw, 16), cell_xy(pw, 15)); dr = [0, 0, 0]
     for _ in range(30):
@@ -1064,9 +1080,9 @@ with sync_playwright() as pw:
     pw.evaluate("__v2.tab('garden')"); pw.wait_for_timeout(900)
     home2 = pw.evaluate("[[...document.querySelectorAll('#garden .scene img.sc')].map(i => i.src.split('/').pop().split('?')[0]), document.querySelectorAll('#garden .hit').length, document.querySelectorAll('#garden .need').length]")
     pw.screenshot(path=f'{SHOTS}/mondo2_home.png')
-    check(A2['n'] == 72 and not A2['bad'] and A2['all'] == [24, 24, 24, 24] and A2['mondo2'] and 'mondo2/sfondo_gioco' in bg2[0] and bg2[1]
-          and home2 == [['borgo_prima.webp'], A2['z1'], 3] and 'nelle bolle' in tg and 'cespuglio' not in tg,
-          f'Borgo con i disegni dell\'utente: {A2["n"]} immagini (bolle, borgo con 24 maschere, sfondo, minigioco) tutte presenti, Home col borgo «prima», sul tabellone si parla di bolle ({A2["bad"]}, {home2}, {tg!r})')
+    check(A2['n'] == 71 and not A2['bad'] and A2['all'] == [24, 24, 24, 24] and A2['mondo2'] and 'mondo2/sfondo_gioco' in bg2[0] and bg2[1]
+          and home2 == [['borgo_prima.webp'], A2['z1'], 3] and 'nella bolla' in tg and 'cespuglio' not in tg,
+          f'Borgo con i disegni dell\'utente: {A2["n"]} immagini (mucchi, bolle grandi e scoppi, gocce, borgo con 24 maschere, sfondo, minigioco) tutte presenti, Home col borgo «prima», sul tabellone si parla della bolla ({A2["bad"]}, {home2}, {tg!r})')
     # mondo 3: «Acchiappa i mattoni» con la carriola
     pw.evaluate("__v2.set(S => { S.maxWorld = 3; })"); pw.evaluate("__v2.world.go(3, true)"); pw.wait_for_timeout(2500); pw.wait_for_load_state('networkidle'); pw.wait_for_function("!!window.__v2 && __v2.party()", timeout=8000)
     pw.locator('#party').click(); s3 = pw.evaluate("__v2.S()")

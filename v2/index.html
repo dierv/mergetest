@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cbe8ef">
-<meta name="app-version" content="20261201-1143">
+<meta name="app-version" content="20261201-1248">
 <title>Dal seme alle stelle v2</title>
 <style>
   :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
@@ -143,6 +143,7 @@
   .cell { position: relative; background: var(--grass); min-width: 0; min-height: 0; }
   .cell img { position: absolute; pointer-events: none; -webkit-user-drag: none; }
   .cell img.pc { inset: 2%; width: 96%; height: 96%; }
+  .cell img.pc.inb { transform: scale(.84); }   /* Borgo: l'oggetto sta tutto dentro la sua bolla */
   .cell img.tile { inset: 0; width: 100%; height: 100%; }
   .cell img.chest { inset: 8%; width: 84%; height: 84%; animation: chestBob 1.4s ease-in-out infinite alternate; filter: drop-shadow(0 2px 2px rgba(0,0,0,.3)); }
   @keyframes chestBob { from { transform: translateY(2%) rotate(-4deg); } to { transform: translateY(-4%) rotate(4deg) scale(1.06); } }
@@ -497,10 +498,10 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="suoni.js?v=20261201-1143"></script>
-<script src="art/mondo1.js?v=20261201-1143"></script>
-<script src="art/mondo2.js?v=20261201-1143"></script>
-<script src="art/mondo3.js?v=20261201-1143"></script>
+<script src="suoni.js?v=20261201-1248"></script>
+<script src="art/mondo1.js?v=20261201-1248"></script>
+<script src="art/mondo2.js?v=20261201-1248"></script>
+<script src="art/mondo3.js?v=20261201-1248"></script>
 <script>
 (function () {
   'use strict';
@@ -508,7 +509,7 @@
      ART[mondo]. Cambiando mondo (goWorld) si salva e si ricarica la pagina. */
   const WORLD_NOW = (() => { try { const s = JSON.parse(localStorage.getItem('semeV2.save')); return s && window.ART[s.world] ? s.world : 1; } catch (e) { return 1; } })();
   const ART = window.ART[WORLD_NOW];
-  /* parole dell'ostacolo del mondo (30/11): «nel cespuglio rado» nel Giardino, «nelle bolle rade» nel Borgo… (ART.crust.words) */
+  /* parole dell'ostacolo del mondo (30/11): «nel cespuglio rado» nel Giardino, «in una bolla» / «i mucchi di bolle» nel Borgo… (ART.crust.words) */
   const OB = Object.assign({ nel: 'nel cespuglio', dal: 'dal cespuglio', rado: 'nel cespuglio rado', fitto: 'il cespuglio fitto', nonRompe: 'non si rompe', trasp: 'quello trasparente' }, (ART.crust && ART.crust.words) || {});
   const cap1 = t => t.charAt(0).toUpperCase() + t.slice(1);
   const VER = document.querySelector('meta[name="app-version"]').content;
@@ -776,7 +777,7 @@
     const c = cells[i], p = S.grid[i], t = S.tile[i];
     c.innerHTML = ''; c.classList.toggle('bin', t === T_BIN);
     if (t === T_BIN) { const im = new Image(); im.className = 'binImg'; im.src = UI('compostiera'); im.alt = 'Compostiera'; c.appendChild(im); }
-    if (p !== EMPTY && t !== T_COVER) { const im = new Image(); im.className = 'pc' + (fx ? ' ' + fx : ''); im.src = urlOf(p); im.alt = nameOf(p); im.dataset.piece = keyOf(p); if (hidden) im.style.opacity = 0; c.appendChild(im); }
+    if (p !== EMPTY && t !== T_COVER) { const im = new Image(); im.className = 'pc' + (fx ? ' ' + fx : '') + (t === T_GLASS && ART.crust && ART.crust.piles ? ' inb' : '');   /* inb: dentro la bolla grande, un po' più piccolo */ im.src = urlOf(p); im.alt = nameOf(p); im.dataset.piece = keyOf(p); if (hidden) im.style.opacity = 0; c.appendChild(im); }
     if ((t === T_CHEST || t === T_GLASS) && S.chest && S.chest[i]) { const im = new Image(); im.className = 'chest'; im.src = UI('forziere'); im.alt = 'Forziere'; c.appendChild(im); }
     scheduleCrust();
   }
@@ -845,6 +846,44 @@
     }
     return { cover, glass };
   }
+  /* Bolle del Borgo (1/12, l'utente: "le bolle… vengono tagliate e quindi non hanno senso fisicamente. O riusciamo a tagliare in modo
+     preciso, senza lasciare le mezze bolle…"): niente lastra ritagliata, solo disegni INTERI.
+     Casella fitta = un mucchio di bolle intero (C.pile, 8 disegni), un po' più grande della casella (C.pileSize su 100) così si accavalla
+     ai vicini come bolle una sull'altra; dove si incontrano più caselle fitte un mucchio piccolo dietro chiude i buchi; sul bordo del
+     tabellone il mucchio rientra, così niente esce dal disegno. Casella rada = una bolla grande intera e trasparente (C.bubble, 4
+     disegni) con l'oggetto dentro. I disegni non si specchiano (la luce viene sempre da in alto a sinistra) e caselle vicine hanno
+     sempre disegni diversi. Restituisce true se ogni disegno sta tutto dentro il tabellone. */
+  const pileVar = (C, i) => ((i % N) * 3 + Math.floor(i / N) * 2) % C.piles + 1, bubVar = (C, i) => ((i % N) + Math.floor(i / N) * 2) % C.bubbles + 1;
+  const pileShadeCache = {};
+  function pileShade(C, v, im) {                                    /* la sagoma del mucchio in blu scuro: la sua ombra */
+    if (pileShadeCache[v]) return pileShadeCache[v];
+    const cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight; const x = cv.getContext('2d');
+    x.drawImage(im, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = C.pileShade || 'rgba(0,40,90,.24)'; x.fillRect(0, 0, cv.width, cv.height);
+    return (pileShadeCache[v] = cv);
+  }
+  function renderPiles(ctx, tileAt, C) {
+    const cov = (r, c) => r >= 0 && c >= 0 && r < ROWS && c < N && tileAt(r * N + c) === T_COVER;
+    const PS = C.pileSize || 116, FS = C.fillSize || 52, BW = N * 100, BH = ROWS * 100, clamp = (v, hi) => Math.min(Math.max(v, 0), hi), fill = [], main = [];
+    for (let vy = 0; vy <= ROWS; vy++) for (let vx = 0; vx <= N; vx++) {          /* incroci con tutte le caselle intorno fitte: mucchio piccolo, dietro */
+      const ar = [[vy - 1, vx - 1], [vy - 1, vx], [vy, vx - 1], [vy, vx]].filter(([r, c]) => r >= 0 && c >= 0 && r < ROWS && c < N);
+      if (ar.length >= 2 && ar.every(([r, c]) => cov(r, c))) fill.push({ v: (vx * 5 + vy * 3) % C.piles + 1, x: clamp(vx * 100 - FS / 2, BW - FS), y: clamp(vy * 100 - FS / 2, BH - FS), s: FS });
+    }
+    for (let i = SIZE - 1; i >= 0; i--) {                             /* dal basso a destra verso l'alto a sinistra: chi sta sopra fa ombra a chi sta sotto */
+      if (tileAt(i) !== T_COVER) continue; const r = Math.floor(i / N), c = i % N;
+      main.push({ v: pileVar(C, i), x: clamp(c * 100 + 50 - PS / 2, BW - PS), y: clamp(r * 100 + 50 - PS / 2, BH - PS), s: PS });
+    }
+    let whole = true;
+    fill.concat(main).forEach(q => {
+      const im = crustPic(C.pile(q.v)); if (!im.complete || !im.naturalWidth) return;
+      if (q.x < 0 || q.y < 0 || q.x + q.s > BW || q.y + q.s > BH) whole = false;
+      ctx.drawImage(pileShade(C, q.v, im), q.x + 3, q.y + 4, q.s, q.s); ctx.drawImage(im, q.x, q.y, q.s, q.s);
+    });
+    for (let i = 0; i < SIZE; i++) {                                  /* le bolle grandi per ultime: il loro bordo resta tutto in vista */
+      if (tileAt(i) !== T_GLASS) continue; const im = crustPic(C.bubble(bubVar(C, i)));
+      if (im.complete && im.naturalWidth) ctx.drawImage(im, (i % N) * 100, Math.floor(i / N) * 100, 100, 100);
+    }
+    return whole;
+  }
   function renderCrust() {
     const C = ART.crust, cv = $('crust'); if (!C || !cv) return;
     const cw = cv.clientWidth, ch = cv.clientHeight; if (!cw || !ch) { crustSig = ''; return; }
@@ -856,9 +895,10 @@
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     const ctx = cv.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
     ctx.setTransform(W / (N * 100), 0, 0, H / (ROWS * 100), 0, 0);
-    const o = crustOpt(C), { cover, glass } = crustPaths(tileAt, o.jag), slab = crustPic(C.slab), SQ = Math.max(N, ROWS) * 100;   /* lastra quadrata, non deformata */
     let rockN = 0; const cracks = [];
     for (let i = 0; i < SIZE; i++) { const t = tileAt(i); if (isRock(t)) rockN++; if (t === T_GLASS) cracks.push(i); }
+    if (C.piles) { cv.dataset.whole = renderPiles(ctx, tileAt, C) ? 1 : 0; cv.dataset.rock = rockN; cv.dataset.cracks = cracks.join(','); cv.dataset.draws = ++crustDraws; return; }
+    const o = crustOpt(C), { cover, glass } = crustPaths(tileAt, o.jag), slab = crustPic(C.slab), SQ = Math.max(N, ROWS) * 100;   /* lastra quadrata, non deformata */
     ctx.save(); ctx.translate(0, 13); ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.fill(cover); ctx.restore();          /* ombra */
     ctx.save(); ctx.translate(0, 8); ctx.fillStyle = o.rim; ctx.fill(cover); ctx.restore();                         /* spessore */
     ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.fill(glass); ctx.restore();                   /* niente ombra sotto le trasparenti */
@@ -896,7 +936,7 @@
     snd('cespuglio');
     const C = ART.crust, cv = $('crust'); if (!C || !cv) return;
     const R = cv.getBoundingClientRect(), u = R.width / N, r = Math.floor(i / N), c = i % N, x = R.left + c * u, y = R.top + r * u;
-    const o = crustOpt(C), rnd = (a, b) => a + Math.random() * (b - a), op = t === T_GLASS ? o.glassOp : 1, crack = t === T_GLASS ? C.crack(i % C.cracks + 1) : '';
+    const o = crustOpt(C), rnd = (a, b) => a + Math.random() * (b - a), op = t === T_GLASS ? o.glassOp : 1, crack = t === T_GLASS && C.crack ? C.crack(i % C.cracks + 1) : '';
     crustGone.set(i, now()); renderCrust();
     if (C.kind === 'bush') return bushBreak(i, t, land, landDelay, { C, o, R, u, r, c, x, y, op, crack, rnd });
     const box = document.createElement('div'); box.className = 'shatter'; box.dataset.fx = 'rottura';
@@ -944,10 +984,25 @@
     return base.cloneNode();
   }
   if (ART.crust && ART.crust.frag) (ART.crust.fragUse || [...Array(ART.crust.frags).keys()].map(k => k + 1)).forEach(k => fragPic(ART.crust, k - 1));
+  if (ART.crust && ART.crust.pop) for (let k = 1; k <= ART.crust.bubbles; k++) new Image().src = ART.crust.pop(k);   /* gli scoppi già scaricati */
   function bushBreak(i, t, land, landDelay, k) {
     const { C, R, u, r, c, x, y, op, crack, rnd } = k;
     const box = document.createElement('div'); box.className = 'shatter'; box.dataset.fx = 'rottura';
     box.style.cssText = `left:${x}px;top:${y}px;width:${u}px;height:${u}px`;
+    if (C.piles) {                                                   /* Borgo: la bolla grande scoppia (il suo disegno dello scoppio); il mucchio si gonfia e svanisce; poi le goccioline */
+      const full = 'left:0;top:0;width:100%;height:100%', big = `left:${50 - C.pileSize / 2}%;top:${50 - C.pileSize / 2}%;width:${C.pileSize}%;height:${C.pileSize}%`;
+      if (t === T_GLASS) {
+        const v = bubVar(C, i); box.innerHTML = `<img src="${C.bubble(v)}" alt="" style="${full}"><img src="${C.pop(v)}" alt="" style="${full};opacity:0">`;
+        box.children[0].animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(1.1)', opacity: 0 }], { duration: 130, easing: 'ease-out', fill: 'forwards' });
+        box.children[1].animate([{ transform: 'scale(.85)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: .2 }, { transform: 'scale(1.18)', opacity: 1, offset: .6 }, { transform: 'scale(1.35)', opacity: 0 }],
+          { duration: 480, easing: 'ease-out', fill: 'forwards' });
+      } else {
+        box.innerHTML = `<img src="${C.pile(pileVar(C, i))}" alt="" style="${big}">`;
+        box.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(1.08)', opacity: 1, offset: .3 }, { transform: 'scale(1.25)', opacity: 0 }], { duration: 520, easing: 'ease-out', fill: 'forwards' });
+      }
+      document.body.appendChild(box); setTimeout(() => box.remove(), 560);
+      return dropsBreak(C, u, x, y, t, land, landDelay, R, rnd);
+    }
     box.innerHTML = `<i style="background-image:url('${C.slab}');background-size:${R.width}px ${R.height}px;background-position:${-c * u}px ${-r * u}px;opacity:${op}"></i>` +
       (crack ? `<img src="${crack}" alt="" style="left:0;top:0;width:100%;height:100%">` : '');
     box.animate([{ transform: 'none', opacity: 1 }, { transform: 'rotate(-4deg) scale(1.04)', opacity: 1, offset: .12 }, { transform: 'rotate(4deg) scale(1.07)', opacity: 1, offset: .25 },

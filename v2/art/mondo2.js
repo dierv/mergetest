@@ -1,7 +1,7 @@
 /* Dal seme alle stelle v2 — catalogo del mondo 2: «Il borgo delle fontane» (30/11, proposta di Claude confermata dall'utente: "Va tutto
    bene"). Catena dell'acqua (C, icone già in art/mondo1/), al posto del cespuglio le bolle d'acqua; Home = il borgo che torna vivo.
    Ricette dei tabelloni uguali al mondo 1 (stessi gradini, stessa durata: tools/livelli.py); missioni 3 × G−2, 2 × G−1, 1 × G.
-   Disegni dell'utente arrivati il 30/11 sera (originali in mondo2/griglie/): bolle (mondo2/bolle/), borgo prima/dopo con le 24 maschere
+   Disegni dell'utente arrivati il 30/11 sera (originali in mondo2/griglie/): bolle (mondo2/bolle/: dall'1/12 mucchi interi e bolla grande, vedi crust), borgo prima/dopo con le 24 maschere
    (mondo2/borgo/, tools/giardino.py 2), sfondo del tabellone, minigioco (mondo2/minigioco/, tools/minigioco.py 2). Icona tonda (medaglione con la fontana) arrivata l'1/12: griglie/mondo2.png → art/ui/mondo2.webp. */
 (function (root) {
   'use strict';
@@ -24,15 +24,17 @@
   ];
   const levels = R.map((r, k) => ({ cover: r.cover, hidden: r.hidden, area: tasks[k][0],
     tasks: tasks[k][1].map(([t, ok], c) => T(k + 3 + c, 3 - c, t, ok)) }));
-  /* Bolle d'acqua al posto del cespuglio: bolle fitte (lastra), bolle rade dai bordi (caselle trasparenti), gocce che volano,
-     schiuma lungo il bordo delle fitte. Quando si rompono: solo goccioline ("come se siano piume" no, 30/11). */
+  /* Bolle d'acqua al posto del cespuglio, solo disegni INTERI (1/12: le bolle fitte del 30/11 erano una trama ritagliata casella per
+     casella e lasciavano "mezze bolle"; l'utente: "non hanno senso fisicamente"). Disegni nuovi dell'utente, ritagliati con
+     tools/bolle.py: casella fitta = un mucchio di bolle intero (mucchio1–8), un po' più grande della casella così si accavalla ai
+     vicini; casella rada = l'oggetto dentro una bolla grande intera e trasparente (bolla1–4), che scoppia col suo disegno (scoppio1–4);
+     volano solo goccioline (goccia 1 e 8). Tutto in index.html: renderPiles e bushBreak. Le bolle fitte, rade e il bordo di schiuma
+     del 30/11 restano solo negli originali (griglie/bolle_fitte.png, bolle_rade.png, bordo_schiuma.png). */
   const crust = {
-    kind: 'bush', slab: q(`${BASE}bolle/fitto.webp`),
-    crack: k => q(`${BASE}bolle/rade${k}.webp`), cracks: 8, crackInset: 0,
+    kind: 'bush', piles: 8, pile: k => q(`${BASE}bolle/mucchio${k}.webp`), pileSize: 116, fillSize: 52, pileShade: 'rgba(0,40,90,.24)',
+    bubbles: 4, bubble: k => q(`${BASE}bolle/bolla${k}.webp`), pop: k => q(`${BASE}bolle/scoppio${k}.webp`),
     frag: k => q(`${BASE}bolle/goccia${k}.webp`), frags: 12, fragUse: [1, 8], drops: true,   /* solo le gocce (la 1 e la 8), che cadono dritte */
-    clump: k => q(`${BASE}bolle/schiuma${k}.webp`), clumps: 8, clumpShade: 'rgba(0,40,90,.3)',
-    glassOp: .16, rimOp: .05, crackOp: 1, rim: '#0b4f8a', jag: 6,
-    words: { nel: 'nelle bolle', dal: 'dalle bolle', rado: 'nelle bolle rade', fitto: 'le bolle fitte', nonRompe: 'non si rompono', trasp: 'quelle trasparenti' }
+    words: { nel: 'nella bolla', dal: 'dalle bolle', rado: 'in una bolla', fitto: 'i mucchi di bolle', nonRompe: 'non si rompono', trasp: 'quella trasparente' }
   };
   /* Il borgo (1024×1536). Mappa nuova dell'1/12 (regola dell'utente: prima la mappa FINALE, poi il "prima" fatto TOGLIENDO acqua,
      fiori, panni, secchi; fra i 4 "prima" mandati si usa l'unico con tutte le fontane asciutte; le mappe del 30/11 sono in
