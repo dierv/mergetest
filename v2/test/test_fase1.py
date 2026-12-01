@@ -790,7 +790,10 @@ with sync_playwright() as pw:
     def heard(act, ms=160):
         pg.evaluate("__v2.snd.clear()"); act(); pg.wait_for_timeout(ms); return pg.evaluate("__v2.snd.log()")
     h_tab = heard(lambda: pg.locator('.tabs [data-tab="shop"]').click())
-    h_buy = heard(lambda: pg.locator('[data-buy-power="shears"]').click()); pg.evaluate("__v2.set(S => { S.powers.shears--; })")
+    bc = pg.evaluate("(() => { const r = document.querySelector('[data-buy-power=\"shears\"]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()")
+    h_buy = heard(lambda: pg.locator('[data-buy-power="shears"]').click()); sp = pg.evaluate("[...document.querySelectorAll('.spark')].map(s => [parseFloat(s.style.left), parseFloat(s.style.top)])")
+    pg.evaluate("__v2.set(S => { S.powers.shears--; })")
+    check(len(sp) >= 10 and all(abs(x - bc[0]) < 3 and abs(y - bc[1]) < 3 for x, y in sp), f'comprando un potere lo sbuffo di scintille parte dal suo bottone, come con le cariche gratis ({len(sp)} scintille da {sp[:1]}, bottone {[round(v) for v in bc]})')
     pg.evaluate("__v2.tab('game')"); tch = list(TB); tch[7] = 4
     setup(pg, board(A1=[25]), tch, extra='S.chest = {7: 1}; S.energy = 100;')
     h_chest = heard(lambda: pg.mouse.click(*cell_xy(pg, 7)), 250); pg.wait_for_timeout(900)
@@ -801,6 +804,11 @@ with sync_playwright() as pw:
         pg.evaluate("__v2.mg.end()"); pg.locator('[data-mg="take"]').wait_for(state='visible', timeout=6000); b = pg.evaluate("SUONI.music.playing()")
         pg.locator('[data-mg="take"]').click(); pg.wait_for_timeout(200); return a, b
     pg.evaluate("__v2.set(S => { S.mute = true; })"); m_mute = mg_round(); pg.evaluate("__v2.set(S => { S.mute = false; })"); m_on = mg_round()
+    # a tempo scaduto gli ultimi oggetti volano ancora (fino a 1,6 s): la musica resta, al massimo, e si ferma con la scheda di fine giro
+    pg.evaluate("__v2.mg.dur(1)"); pg.evaluate("__v2.mg.open(); __v2.mg.start(true)"); pg.wait_for_timeout(100); pg.evaluate("__v2.mg.freeze(true); __v2.mg.put(120, 300)")
+    pg.wait_for_timeout(1500); tail = pg.evaluate("[SUONI.music.playing(), (SUONI.music.info() || {}).x, document.getElementById('mgTime').textContent, !!document.querySelector('#mgCard [data-mg=\"take\"]')]")
+    pg.locator('[data-mg="take"]').wait_for(state='visible', timeout=6000); m_after = pg.evaluate("SUONI.music.playing()"); pg.locator('[data-mg="take"]').click(); pg.wait_for_timeout(200); pg.evaluate("__v2.mg.dur(30)")
+    check(tail == [True, 1, '0:00', False] and m_after is False, f'musica del minigioco: a tempo scaduto, finché gli ultimi oggetti volano, suona ancora (al massimo); si ferma quando compare la scheda di fine giro ({tail}, poi {m_after})')
     check(m_mute == (None, False) and m_on[0] and m_on[0]['v'] == 'B' and m_on[0]['level'] == 0 and m_on[1] is False,
           f'musica del minigioco: parte col giro (versione B, calma all\'inizio), si ferma a fine giro; con «Suoni: no» non parte ({m_mute}, {m_on})')
     pg.locator('#gear').click(); pg.wait_for_timeout(100); pg.locator('.setTabs [data-set="snd"]').click(); pg.wait_for_timeout(80)

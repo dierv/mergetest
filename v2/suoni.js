@@ -191,15 +191,21 @@
       tone({ f: N(root + (st % 2 ? 31 : 36)), type: 'square', lp: 5000, at, d: Math.max(0.05, sd * 0.6), v: 0.05, out }); }
     m.level = L;
   }
-  function musicStart(v, { dur = 30, x0 = 0, onEnd } = {}) {             /* x0 = da che punto partire (0 → 1): serve alla pagina di ascolto */
+  /* x0 = da che punto partire (0 → 1): serve alla pagina di ascolto. hold = finito il tempo la musica resta al massimo finché non la
+     fermi (nel gioco: a tempo scaduto gli ultimi oggetti volano ancora per un secondo e mezzo, e la musica li accompagna; 1/12, l'utente:
+     "mi sembra che la musichetta termina prima della fine del gioco"); al massimo altri 6 secondi. */
+  function musicStart(v, { dur = 30, x0 = 0, hold = false, onEnd } = {}) {
     const c = ac(); if (!c || !MUSICA[v]) return; musicStop();
     const out = c.createGain(); out.gain.value = 0.45; out.connect(master);   /* sotto i suoni del gioco: i tagli si devono sentire */
     const m = mus = { v, out, dur, t0: c.currentTime + 0.06 - x0 * dur, next: c.currentTime + 0.06, k: 0, tr: 0, level: 0, bpm: 96, step: 0.3, x: x0 };
     const tick = () => {
       if (mus !== m) return;
       while (m.next < c.currentTime + 0.2) {
-        const x = Math.min(1, Math.max(0, (m.next - m.t0) / m.dur));
-        if (m.next - m.t0 >= m.dur) { musicStop(); if (onEnd) onEnd(); return; }
+        const el = m.next - m.t0;
+        if (el >= m.dur && !(hold && el < m.dur + 6)) {                  /* finita: le ultime note suonano fino in fondo, poi si ferma */
+          clearInterval(m.timer); setTimeout(() => { if (mus === m) { musicStop(); if (onEnd) onEnd(); } }, Math.max(0, m.next - c.currentTime) * 1000); return;
+        }
+        const x = Math.min(1, Math.max(0, el / m.dur));
         m.x = x; m.bpm = 96 + 112 * Math.pow(x, 1.3); m.step = 30 / m.bpm;
         musicStep(m, m.k, m.next, x); m.next += m.step; m.k++;
       }
