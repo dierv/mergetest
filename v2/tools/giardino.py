@@ -102,7 +102,7 @@ SEMI2 = {
     20: [(232, 301), (202, 259)],                                                 # La grande fontana
     # 8 La piazza delle stelle
     21: [(507, 169), (775, 170), (647, 203)],                                     # Le vasche delle stelle
-    22: [(479, 81), (804, 85)],                                                   # Le fontane gemelle
+    22: [(804, 85), (479, 81)],                                                   # Le fontane gemelle (il fumetto sulla prima: quella di destra)
     23: [(642, 84)],                                                              # La Fontana delle stelle
 }
 AREE2 = {

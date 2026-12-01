@@ -28,15 +28,20 @@ ORDER = sorted([i for i in range(SIZE) if i != BIN], key=lambda i: (dist(i), i))
 # uniformi invece che avere sotto oggetti casuali… lasciando il tempo per finire il mondo simile" → "che si apra più piano": dal 3º tabellone
 # sotto ci sono pezzi da G−6 a G−3 (niente semi, ognuno chiede un pezzo da costruire) e la cesta dà più spesso il Seme (spawn); tabelloni
 # 1 e 2 come prima (semi e germogli).
+# 1/12, mondi più lunghi (l'utente: "io inizierei a ridurre gli oggetti nascosti, proposta B. però non fare solo 100 semi, deve esserci
+# comunque una progressione ma più lenta"): sotto il cespuglio i pezzi sono circa 2 gradini più bassi di prima, sempre mescolati su 3–4
+# gradini che salgono coi tabelloni (il più alto: 2, 2, 3, 4, 5, 5, 6, 7; prima 2, 2, 4, 5, 6, 7, 8, 9), e dal pulsante esce più spesso
+# il Seme (SPAWN_W 16:4:2:1, prima 8:4:2:1). Tocchi: 5, 33, 69, 145, 243, 552, 881, 1.746 + ~1.170 per finire il giardino = ~4.850
+# (prima ~2.550). Durata con tools/durata.py: 14 giorni con una visita al giorno, 8 con due, 5 giocando spesso.
 RICETTE = [
     (15, [(1, 7), (2, 7), (4, 1)]),
     (16, [(1, 8), (2, 7), (5, 1)]),
-    (17, [(2, 6), (3, 5), (4, 5), (6, 1)]),
-    (18, [(2, 5), (3, 4), (4, 4), (5, 4), (7, 1)]),
-    (19, [(3, 5), (4, 5), (5, 4), (6, 4), (8, 1)]),
-    (20, [(4, 5), (5, 5), (6, 5), (7, 4), (9, 1)]),
-    (21, [(5, 5), (6, 5), (7, 5), (8, 5), (10, 1)]),
-    (22, [(6, 6), (7, 5), (8, 5), (9, 5), (11, 1)]),
+    (17, [(1, 5), (2, 6), (3, 5), (6, 1)]),
+    (18, [(1, 4), (2, 5), (3, 5), (4, 3), (7, 1)]),
+    (19, [(2, 6), (3, 5), (4, 4), (5, 3), (8, 1)]),
+    (20, [(2, 5), (3, 5), (4, 5), (5, 4), (9, 1)]),
+    (21, [(3, 5), (4, 5), (5, 5), (6, 5), (10, 1)]),
+    (22, [(4, 6), (5, 5), (6, 5), (7, 5), (11, 1)]),
 ]
 
 
@@ -76,7 +81,7 @@ def settle(t, chests):
             t[i] = CHEST
 
 
-SPAWN_W = [8, 4, 2, 1]                                     # probabilità di Seme, Germoglio, Piantina, Fiore (si usano i primi)
+SPAWN_W = [16, 4, 2, 1]                                    # probabilità di Seme, Germoglio, Piantina, Fiore (si usano i primi); 8:4:2:1 fino all'1/12
 
 
 def spawn(board, rng):

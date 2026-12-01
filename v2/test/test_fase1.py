@@ -199,13 +199,18 @@ with sync_playwright() as pw:
     check(grades(s['grid']) == eg and s['tile'] == et, 'primo tabellone uguale a quello del simulatore (tools/livelli.py)')
     js_rec = [[l['cover'], [tuple(x) for x in l['hidden']], [(t['g'], t['n']) for t in l['tasks']]] for l in ART['levels']]
     py_rec = [[c, list(h), LV.missioni(L)] for L, (c, h) in enumerate(LV.RICETTE, 1)]
-    shape = all(sum(n for _, n in h) == c and 15 <= c <= 22 and max(g for g, _ in h) == L + 3 and dict(h)[L + 3] == 1 and all((g <= 2) if L <= 2 else (max(2, L - 2) <= g <= L + 1) for g, _ in h if g != L + 3)
+    shape = all(sum(n for _, n in h) == c and 15 <= c <= 22 and max(g for g, _ in h) == L + 3 and dict(h)[L + 3] == 1 and all((g <= 2) if L <= 2 else (max(1, L - 4) <= g <= L) for g, _ in h if g != L + 3)
                 and [t[0] for t in m] == [L + 2, L + 3, L + 4] and [t[1] for t in m] == [3, 2, 1] for L, (c, h, m) in enumerate(js_rec, 1))
-    check(js_rec == py_rec and shape and all(l['area'] and all(t['t'] and t['ok'] for t in l['tasks']) for l in ART['levels']),
-          'ricette e missioni di art/mondo1.js uguali a quelle del simulatore: cespuglio dal 50% al 75% del tabellone, in fondo 1 solo pezzo del gradino obiettivo − 1, gli altri (dal 3º tabellone) da obiettivo − 6 a obiettivo − 3; missioni 3 × G−2, 2 × G−1, 1 × G')
+    # proposta B (1/12): oggetti nascosti più bassi, ma con una progressione: il più alto sotto il cespuglio sale piano, e così il valore in semi
+    tops = [max(g for g, _ in h if g != L + 3) for L, (c, h, m) in enumerate(js_rec, 1)]
+    vals = [sum(n * 2 ** (g - 1) for g, n in h if g != L + 3) for L, (c, h, m) in enumerate(js_rec, 1)]
+    check(js_rec == py_rec and shape and all(l['area'] and all(t['t'] and t['ok'] for t in l['tasks']) for l in ART['levels'])
+          and tops == [2, 2, 3, 4, 5, 5, 6, 7] and all(b > a for a, b in zip(vals, vals[1:])),
+          f'ricette e missioni di art/mondo1.js uguali a quelle del simulatore: cespuglio dal 50% al 75% del tabellone, in fondo 1 solo pezzo del gradino obiettivo − 1, gli altri bassi ma in crescita (il più alto {tops}, in semi {vals}); missioni 3 × G−2, 2 × G−1, 1 × G')
     b3 = pg.evaluate("(() => { const st = __v2.level.build(3, []); return __v2.level.order.filter(i => st.tile[i] !== 0 && st.tile[i] !== 3).map(i => st.grid[i] % 12 + 1); })()")
-    check(all(dict(h).get(1, 0) >= 2 for c, h in LV.RICETTE[:2]) and all(1 not in dict(h) for c, h in LV.RICETTE[2:]) and b3[-1] == 6 and b3[:-1] != sorted(b3[:-1]) and len(set(b3[:5])) >= 2,
-          f"semi nel cespuglio solo nei primi 2 tabelloni; i pezzi sono mescolati, l'ultimo (per l'obiettivo) sempre in fondo (tabellone 3: {b3})")
+    check(all(dict(h).get(1, 0) >= 2 for c, h in LV.RICETTE[:4]) and all(1 not in dict(h) for c, h in LV.RICETTE[4:]) and b3[-1] == 6 and b3[:-1] != sorted(b3[:-1]) and len(set(b3[:5])) >= 2
+          and pg.evaluate("__v2.level.spawnW") == LV.SPAWN_W == [16, 4, 2, 1],
+          f"semi nel cespuglio nei primi 4 tabelloni; i pezzi sono mescolati, l'ultimo (per l'obiettivo) sempre in fondo (tabellone 3: {b3}); il pulsante dà più spesso Semi (16:4:2:1)")
     rng = random.Random(3); bcases = []
     for L in range(1, 9):
         for _ in range(3): bcases.append((L, sorted(rng.choice([1, 1, 2, 3, 4, 5, 6]) for _ in range(rng.randrange(0, 12)))))
@@ -218,10 +223,10 @@ with sync_playwright() as pw:
     check(bad == 0 and js[-2][4] == [1] * (40 - (29 - LV.RICETTE[7][0])), f'tutti i tabelloni, con i pezzi del tabellone prima (anche quando non ci stanno: quelli in più in coda), e i forzieri negli stessi posti, uguali al simulatore ({len(bcases)} casi; forzieri per tabellone {[len(j[5]) for j in js[::3][:8]]})')
     tot, wout, wlog = LV.world(verbose=False); tot2, wout2, wlog2 = LV.world(reserve=False, verbose=False)
     MAXE, STE = pg.evaluate("[__v2.K.MAX_E, __v2.K.START_E]")
-    check(all(o['how'] == 'nascosto' and o['compost'] == 0 for o in wout) and all(o['compost'] == 0 for o in wout2) and 1900 <= tot <= 2700 and MAXE == 200 and STE == 100 and 9 <= tot / MAXE <= 14 and len(wlog) == 24,
-          f"simulatore: in ogni tabellone l'obiettivo si fa con l'ultimo pezzo nascosto; tabelloni e giardino {tot} tocchi = {tot / MAXE:.1f} ceste piene da {MAXE} (una visita al giorno ~{tot / MAXE:.0f} giorni) ({[o['taps'] for o in wout]})")
-    check(all(o['area'] >= L for L, o in enumerate(wout, 1)) and len(wlog2) == 24 and tot2 < 4000,
-          f"il giocatore tipo fa il giardino al passo coi tabelloni (zona raggiunta {[o['area'] for o in wout]}); chi corre coi tabelloni senza giardino finisce comunque, ma in {tot2} tocchi")
+    check(all(o['how'] == 'nascosto' and o['compost'] == 0 for o in wout) and all(o['compost'] == 0 for o in wout2) and 4300 <= tot <= 5400 and MAXE == 200 and STE == 100 and 21 <= tot / MAXE <= 27 and len(wlog) == 24,
+          f"simulatore (mondi più lunghi dall'1/12, ~4.850 tocchi): in ogni tabellone l'obiettivo si fa con l'ultimo pezzo nascosto; tabelloni e giardino {tot} tocchi = {tot / MAXE:.1f} ceste piene da {MAXE} (in giorni: tools/durata.py) ({[o['taps'] for o in wout]})")
+    check(all(o['area'] >= L for L, o in enumerate(wout, 1)) and len(wlog2) == 24 and tot2 < 6000,
+          f"il giocatore tipo fa il giardino al passo coi tabelloni (zona raggiunta {[o['area'] for o in wout]}); chi corre coi tabelloni senza giardino finisce comunque, in {tot2} tocchi")
     fr = [i for i in tiled if any(s['tile'][k] == 0 for k in nbs(i))]
     check(all(s['tile'][i] == 1 for i in fr) and all(s['tile'][i] == 2 for i in tiled if i not in fr) and s['tile'].count(2) > 0,
           f"cespuglio accanto all'area libera rado ({s['tile'].count(1)}), il resto fitto ({s['tile'].count(2)})")
@@ -1136,6 +1141,25 @@ with sync_playwright() as pw:
           and '«Acchiappa i mattoni»' in qt and 'Prendi 20 mattoni' in qt and not werr,
           f'Villaggio: «Acchiappa i mattoni», la carriola segue il dito, 2 mattoni presi insieme = 3 ⚡ (quello lontano no), mattone rovente −5, vaso −2; i compiti del giorno parlano del minigioco del mondo ({m1}, {m2}, {m3}, {cx:.0f}) {werr[:2]}')
     cw.close()
+    # ---------- fumetti delle missioni in cima alla mappa (1/12): verso il basso, interi, mai sotto il titolo o i pulsanti dei mondi ----------
+    cn = br.new_context(viewport={'width': 390, 'height': 844}); pn = cn.new_page(); pn.goto(URL); pn.wait_for_function("!!window.__v2", timeout=10000); pn.wait_for_timeout(400)
+    NEEDJS = """(() => { const R = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }, sc = R(document.querySelector('#garden .scene'));
+      const ob = [...document.querySelectorAll('#garden .ghead, #garden .gworlds')].map(R), nd = [...document.querySelectorAll('#garden .need')];
+      const cut = nd.filter(b => { const r = R(b); return r[1] < sc[1] - 1 || r[0] < sc[0] - 1 || r[2] > sc[2] + 1 || ob.some(o => r[0] < o[2] && r[2] > o[0] && r[1] < o[3] && r[3] > o[1]); }).length;
+      const dn = nd.filter(b => b.classList.contains('dn')), tip = dn.every(b => { const a = getComputedStyle(b, '::after'); return parseFloat(a.top) < 0 && parseFloat(a.borderBottomWidth) > 0 && parseFloat(a.borderTopWidth) === 0; });
+      const cover = dn.some((a, i) => dn.slice(i + 1).some(b => { const p = R(a), q = R(b); return Math.min(p[2], q[2]) - Math.max(p[0], q[0]) > 2 && Math.min(p[3], q[3]) - Math.max(p[1], q[1]) > 8; }));
+      return { n: nd.length, cut, dn: dn.length, tip, cover, ob: ob.length }; })()"""
+    def needs_of(px, z):
+        px.evaluate(f"__v2.set(S => {{ S.tut = -1; S.garden = {{}}; for (let L = 1; L < {z}; L++) for (let c = 0; c < 3; c++) S.garden[L + '-' + c] = 1; }})")
+        px.evaluate("__v2.tab('garden')"); px.wait_for_timeout(500); return px.evaluate(NEEDJS)
+    n1 = [needs_of(pn, z) for z in (1, 7, 8)]; pn.screenshot(path=f'{SHOTS}/45_fumetti_giardino.png')
+    pn.evaluate("__v2.set(S => { S.maxWorld = 2; })"); pn.evaluate("__v2.world.go(2, true)"); pn.wait_for_timeout(2500); pn.wait_for_load_state('networkidle'); pn.wait_for_function("!!window.__v2", timeout=8000); pn.wait_for_timeout(400)
+    pn.evaluate("__v2.act.closeParty()"); n2 = [needs_of(pn, z) for z in (1, 7, 8)]; pn.screenshot(path=f'{SHOTS}/46_fumetti_borgo.png')
+    pn.set_viewport_size({'width': 360, 'height': 640}); pn.wait_for_timeout(300); pn.evaluate("document.getElementById('gscroll').scrollTop = 0"); n3 = pn.evaluate(NEEDJS)
+    check(all(x['n'] == 3 and x['cut'] == 0 and x['tip'] and not x['cover'] for x in n1 + n2 + [n3]) and n1[0]['dn'] == 0 and n2[0]['dn'] == 0 and n1[2]['dn'] == 3 and n2[2]['dn'] == 3 and n1[1]['dn'] >= 1 and n2[1]['dn'] >= 1
+          and n2[2]['ob'] == 2 and n3['dn'] >= 1,
+          f"missioni in cima alla mappa: i fumetti vanno sotto l'oggetto con la punta in su, interi, mai sotto il titolo né sotto i pulsanti dei mondi, anche su uno schermo piccolo (in giù: Giardino {[x['dn'] for x in n1]}, Borgo {[x['dn'] for x in n2]}, 360×640 {n3['dn']})")
+    cn.close()
 
     # ---------- telefono ----------
     pg.goto(URL); pg.wait_for_load_state('networkidle'); pg.evaluate("__v2.tab('game')"); pg.wait_for_timeout(100)
@@ -1192,7 +1216,10 @@ with sync_playwright() as pw:
         col, key = store[path[1]], (path[2] if len(path) > 2 else None)
         if m == 'GET':
             if path[1] == 'saves' and (not key or key != uid): return no()
-            if key: return ok(col.get(key))
+            if key:
+                v = col.get(key)
+                for sub in path[3:]: v = v.get(sub) if isinstance(v, dict) else None
+                return ok(v)
             if path[1] != 'players': return no()
             rows = sorted(col.items(), key=lambda kv: kv[1].get('rank', 0)); n = int(q.get('limitToLast', ['1000'])[0])
             return ok(dict(rows[-n:]))
@@ -1202,7 +1229,7 @@ with sync_playwright() as pw:
             if m == 'PUT' and body == uid and cur in (None, uid): col[key] = uid; return ok(uid)
             if m == 'DELETE' and cur == uid: col.pop(key); return ok(None)
             return no()
-        if key != uid or (path[1] == 'saves' and deny['saves']): return no()
+        if key != uid or (path[1] == 'saves' and deny['saves']) or len(path) > 3: return no()
         if m == 'PUT': col[key] = body; return ok(body)
         if m == 'DELETE': col.pop(key, None); return ok(None)
         return no()
@@ -1275,7 +1302,35 @@ with sync_playwright() as pw:
     o2.evaluate("__v2.sett.open('prof')"); line_d = o2.locator('#profLine').inner_text(); o2.evaluate("__v2.sett.close()"); deny['saves'] = False
     check('regole' in st_d['netErr'] and 'regole' in line_d, f'se il database rifiuta (regole mancanti) lo dice nel profilo ({line_d!r})')
     o2.evaluate("__v2.sett.open('prof')"); o2.locator('#reset').click(); o2.locator('#reset').click(); o2.wait_for_timeout(600); settle_load(o2); s2r = o2.evaluate("__v2.S()")
-    check(s2r['score'] == 0 and s2r.get('name') == 'Marco2' and ('u1' not in store['saves'] or store['saves']['u1']['score'] == 0), f'"Ricomincia da capo": partita nuova anche nel cloud, il nome resta ({s2r["score"]}, {s2r.get("name")})')
+    ep_r = store['saves'].get('u1', {}).get('epoch', 0)
+    check(s2r['score'] == 0 and s2r.get('name') == 'Marco2' and store['saves']['u1']['score'] == 0 and ep_r > 0 and s2r.get('epoch') == ep_r and s2r.get('cuid') == 'u1',
+          f'"Ricomincia da capo": partita nuova anche nel cloud, con la data del reset; il nome resta ({s2r["score"]}, {s2r.get("name")}, {ep_r})')
+    # reset forzato (1/12): il primo telefono ha ancora la partita vecchia (800 punti) e la rimanda nel cloud: non deve più vincere
+    o1.evaluate("__v2.set(S => { S.coins = (S.coins || 0) + 1; })"); o1.evaluate("__v2.online.push()"); back = store['saves']['u1'].get('score')
+    o2.evaluate("__v2.online.pull()"); o2.wait_for_timeout(300); o2.evaluate("__v2.online.push()"); s2k = o2.evaluate("__v2.S()")
+    check(back == 800 and s2k['score'] == 0 and store['saves']['u1']['score'] == 0 and store['saves']['u1'].get('epoch') == ep_r,
+          f"reset forzato: se un altro telefono rimette nel cloud la partita vecchia ({back} punti), chi ha ricominciato non la riprende e la ricopre ({s2k['score']}, cloud {store['saves']['u1']['score']})")
+    o1.evaluate("__v2.online.check()"); o1.evaluate("__v2.set(S => { S.coins = (S.coins || 0) + 1; })")
+    try: o1.evaluate("__v2.online.push()")
+    except Exception: pass
+    o1.wait_for_timeout(500); settle_load(o1); o1.wait_for_timeout(700); s1r = o1.evaluate("__v2.S()"); t1r = o1.locator('#toast').inner_text()
+    check(s1r['score'] == 0 and s1r.get('epoch') == ep_r and s1r.get('name') == 'Marco2' and store['saves']['u1']['score'] == 0 and ('saves/u1/epoch' in str(calls)),
+          f"reset forzato: il telefono con la partita vecchia, prima di salvare, vede il reset e passa alla partita nuova ({s1r['score']} punti, {t1r!r})")
+    # il database rifiuta proprio mentre si ricomincia: il reset vale lo stesso, anche se nel cloud c'è una partita con più punti
+    o1.evaluate("__v2.set(S => { S.score = 300; })"); o1.evaluate("__v2.online.push()"); cl300 = store['saves']['u1']['score']
+    deny['saves'] = True
+    o1.evaluate("__v2.sett.open('prof')"); o1.locator('#reset').click(); o1.locator('#reset').click(); o1.wait_for_timeout(600); settle_load(o1); o1.wait_for_timeout(400)
+    s1d = o1.evaluate("__v2.S()"); still = store['saves']['u1']['score']; deny['saves'] = False
+    o1.evaluate("__v2.online.push()"); ep_d = store['saves']['u1'].get('epoch', 0)
+    check(cl300 == 300 and still == 300 and s1d['score'] == 0 and s1d.get('epoch', 0) > ep_r and store['saves']['u1']['score'] == 0 and ep_d == s1d.get('epoch'),
+          f"reset forzato: anche se il cloud non si lascia scrivere e tiene la partita con più punti ({still}), il telefono resta sulla partita nuova e poi la ricopre ({s1d['score']}, cloud {store['saves']['u1']['score']})")
+    # un telefono che ha ricominciato ma non ha ancora salvato la partita nuova lascia nel cloud solo la data: l'altro ricomincia anche lui
+    o2.evaluate("__v2.set(S => { S.score = 40; })"); store['saves']['u1'] = {'data': '{}', 'score': 0, 'updated': ep_d + 5000, 'epoch': ep_d + 5000}
+    try: o2.evaluate("__v2.online.pull()")
+    except Exception: pass
+    o2.wait_for_timeout(500); settle_load(o2); o2.wait_for_timeout(700); s2f = o2.evaluate("__v2.S()"); t2f = o2.locator('#toast').inner_text()
+    check(s2f['score'] == 0 and s2f.get('epoch') == ep_d + 5000 and s2f.get('name') == 'Marco2' and 'altro dispositivo' in t2f and store['saves']['u1'].get('epoch') == ep_d + 5000,
+          f"reset forzato: con nel cloud solo la data del reset, l'altro telefono ricomincia anche lui, col suo nome ({s2f['score']}, {t2f!r})")
     c1.close(); c2_.close()
     # anonimo con nome che collega un account Google già esistente: il nome passa al nuovo account
     c3, o3 = online_page(next_uid='u3'); settle_load(o3); o3.evaluate("__v2.set(S => { S.score = 50; S.tut = -1; })"); prof_save(o3, 'Luca')
