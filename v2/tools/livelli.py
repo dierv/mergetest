@@ -146,6 +146,8 @@ class World:
         self.g = self.t = None; self.board = 0; self.area = 1; self.garden = [[True] * 3 for _ in range(8)]
         self.taps = 0; self.log = []; self.compost = 0; self.reserve = reserve; self.how = ''; self.queue = []   # queue: oggetti in coda sul pulsante
         self.chests = set()                                # forzieri ancora chiusi nel cespuglio
+        # diario per tools/durata.py (non cambia il gioco): ev = (tocchi fatti, cosa, valore); frac[k] = quanta parte del cespuglio è aperta al tocco k
+        self.ev = []; self.frac = []; self.found = set(); self.cov0 = 1
 
     def clear_bush(self):
         """a fine tabellone il cespuglio rimasto si toglie: i suoi pezzi restano e passano al tabellone dopo (29/11 notte, l'utente)"""
@@ -158,6 +160,7 @@ class World:
         self.clear_bush()
         carry = ([self.g[i] for i in range(SIZE) if self.t[i] == NONE and self.g[i]] if self.g else []) + self.queue
         self.board += 1; self.g, self.t, self.queue, ch = build(hidden, carry, self.board); self.chests = set(ch); self.how = ''
+        self.cov0 = max(1, sum(1 for x in self.t if x in (COVER, GLASS)))
 
     def step(self, last=False, cap=100000):
         """gioca il tabellone attuale fino all'obiettivo (con last: fino al giardino finito); restituisce i tocchi"""
@@ -165,9 +168,11 @@ class World:
         while True:
             op = [i for i in self.chests if t[i] in (GLASS, CHEST)]   # 0) un forziere raggiunto si apre (tocco gratis)
             if op:
-                for i in op: t[i] = NONE; self.chests.discard(i)
+                for i in op: t[i] = NONE; self.chests.discard(i); self.ev.append((self.taps, 'forziere', self.board))
                 frontier(t); continue
             free = [i for i in range(SIZE) if t[i] == NONE and g[i]]
+            for i in free:
+                if g[i] not in self.found: self.found.add(g[i]); self.ev.append((self.taps, 'nuovo', g[i]))
             if not last and any(g[i] == G for i in free):
                 return self.taps - t0
             if self.area > 8:
@@ -182,7 +187,7 @@ class World:
                 for i in free:
                     if k and g[i] == gr:
                         g[i] = 0; k -= 1
-                self.garden[self.area - 1][c] = False; self.log.append((self.area, c, self.taps))
+                self.garden[self.area - 1][c] = False; self.log.append((self.area, c, self.taps)); self.ev.append((self.taps, 'missione', gr))
                 if not any(self.garden[self.area - 1]):
                     self.area += 1
                 continue
@@ -216,6 +221,7 @@ class World:
                 g[min(spare or free, key=lambda i: g[i])] = 0; self.compost += 1; continue
             if self.queue:                                 # prima gli oggetti in coda, gratis
                 g[empty[0]] = self.queue.pop(0); continue
+            self.frac.append(1 - sum(1 for x in t if x in (COVER, GLASS)) / self.cov0)
             g[empty[0]] = spawn(self.board, self.rng); self.taps += 1
             if self.taps - t0 > cap:
                 return None
@@ -226,7 +232,7 @@ def world(recipes=None, reserve=True, verbose=True, seed=1):
     recipes = recipes or [hidden_of(r) for r in RICETTE]
     w = World(reserve, seed); out = []
     for L, hidden in enumerate(recipes, 1):
-        w.start(hidden); T = w.step()
+        w.start(hidden); T = w.step(); w.ev.append((w.taps, 'tabellone', L))
         out.append(dict(taps=T, area=w.area, how=w.how, compost=w.compost))
         if verbose:
             val = sum(2 ** (h - 1) for h in hidden)
@@ -236,6 +242,7 @@ def world(recipes=None, reserve=True, verbose=True, seed=1):
     if verbose:
         print(f"dopo l'ultimo tabellone, per finire il giardino: {tail} tocchi")
         print('tocchi in tutto:', w.taps, '· missioni (zona, missione, tocco):', w.log)
+    world.last = w                                         # per tools/durata.py: il diario dell'ultima partita
     return w.taps, out, w.log
 
 
