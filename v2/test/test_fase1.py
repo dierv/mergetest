@@ -468,12 +468,13 @@ with sync_playwright() as pw:
     g_ = [code('B1')] * SIZE; g_[29] = EMPTY; g_[28] = EMPTY
     setup(pg, g_, TB, extra='S.energy = 50;'); pg.locator('#gen').click(); pg.wait_for_timeout(300); s = S(pg)
     pg.locator('#gen').click(); pg.wait_for_timeout(200); s2 = S(pg)
-    check(s['grid'][28] != EMPTY and s['grid'][29] == EMPTY and s2['energy'] == 49 and 'compostiera' in pg.locator('#toast').inner_text(), 'la cesta non mette mai un seme nella compostiera; a tabellone pieno ricorda la compostiera')
+    check(s['grid'][28] != EMPTY and s['grid'][29] == EMPTY and s2['energy'] == 49 and 'cestino' in pg.locator('#toast').inner_text(), 'la cesta non mette mai un seme nella compostiera; a tabellone pieno ricorda la compostiera')
     setup(pg, board(A1=[23], B1=[24], C1=[19]), TB)
     mouse_drag(pg, cell_xy(pg, 23), cell_xy(pg, 24)); wait_idle(pg); s = S(pg)
     check(s['grid'][24] == code('A1') and s['grid'][29] == EMPTY and s['grid'][18] == code('B1'), 'spingendo un pezzo verso la compostiera, quello sotto va in un\'altra casella libera')
     pg.evaluate("__v2.act.tap(29)")
-    check('Compostiera' in pg.locator('#toast').inner_text(), 'tocco sulla compostiera: spiega a cosa serve')
+    check(pg.locator('#toast').inner_text().startswith('Cestino:') and 'cestino.webp' in pg.locator('[data-cell="29"] img.binImg').get_attribute('src') and pg.locator('[data-cell="29"] img.binImg').evaluate('i => i.naturalWidth') == 256,
+          'tocco sul cestino (fino al 2/12 «compostiera»): spiega a cosa serve; il disegno è il cestino del riciclo')
 
     # ---------- 4a) barra e missioni sul tabellone ----------
     pg.evaluate("__v2.task.auto(true)")

@@ -217,7 +217,7 @@
     ['nuvola', 'Sulla mappa: il nuvolone mentre la missione sistema il suo pezzo', 1],
     ['spawn', 'Pulsante: esce un oggetto'], ['merge', 'Fusione (più alto il pezzo, più acuto)'], ['nuovo', 'Oggetto nuovo scoperto'],
     ['cespuglio', 'Il cespuglio si rompe'], ['missione', 'Missione fatta'], ['tabellone', 'Cambio tabellone'], ['monete', 'Monete e cariche che arrivano'],
-    ['potere', 'Potere usato'], ['errore', 'Sbaglio o tabellone pieno'], ['compost', 'Compostiera'], ['taglio', 'Minigioco: frutto tagliato'],
+    ['potere', 'Potere usato'], ['errore', 'Sbaglio o tabellone pieno'], ['compost', 'Cestino'], ['taglio', 'Minigioco: frutto tagliato'],
     ['combo', 'Minigioco: combo (più frutti, più acuto)'], ['vespa', 'Minigioco: vespa'], ['cesoie', 'Minigioco: cesoie'], ['fine', 'Minigioco: fine del giro'],
     ['stelle', "L'Albero delle stelle esplode"]
   ];

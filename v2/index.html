@@ -10,7 +10,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="icon" href="../icon-192.png">
-<meta name="app-version" content="20261202-1440">
+<meta name="app-version" content="20261202-1455">
 <title>Dal seme alle stelle</title>
 <script>
 /* Il gioco a misura di ogni schermo (1/12 sera, l'utente con due foto dall'iPhone: "sul telefono è un po' tagliato il tabellone in basso e
@@ -253,9 +253,11 @@
   #toast.on { opacity: 1; }
   /* in basso: cestino, cesta, annulla */
   .bottom { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; margin-top: 2px; }
-  /* compostiera: la casella in basso a destra del tabellone (29/11, idea dell'utente: "sacrificare la tessera in basso a destra");
+  /* cestino (fino al 2/12 «compostiera»: l'utente: "il compost non va più bene, dobbiamo trovare un «cestino» che va bene per tutti gli
+     oggetti (magari con il simbolo di riciclo con il fulmine)"; disegno suo, art/ui/cestino.webp; nel codice restano i nomi bin e compost):
+     la casella in basso a destra del tabellone (29/11, idea dell'utente: "sacrificare la tessera in basso a destra");
      tolta e poi rimessa il 29/11 tardi, l'utente: "rimetti la compostiera per sicurezza, così fa evitare il blocco della 1/120 partite" */
-  .cell.bin { background: radial-gradient(circle at 50% 60%, rgba(120,80,30,.22), rgba(120,80,30,.08) 70%); border-radius: 8px; }
+  .cell.bin { background: radial-gradient(circle at 50% 60%, rgba(70,60,110,.18), rgba(70,60,110,.06) 70%); border-radius: 8px; }
   .cell.bin img.binImg { position: absolute; inset: 4%; width: 92%; height: 92%; pointer-events: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
   .cell.bin.aim { box-shadow: inset 0 0 0 3px #8f989c, 0 0 0 2px #fff; }
   .binN { position: absolute; left: 50%; top: -12px; transform: translateX(-50%); z-index: 6; background: #fff; border-radius: 999px; padding: 0 6px; font-size: 13px; font-weight: 900;
@@ -533,7 +535,7 @@
     <p><b>Missioni</b>: ogni giorno 3 compiti nuovi (per esempio fare fusioni o giocare al minigioco), ognuno con il suo premio; fatti tutti e 3 si apre il forziere del giorno.</p>
     <p><b>Mondo finito</b>: fatte tutte le missioni del giardino si continua a giocare sull'ultimo tabellone; ogni Albero delle stelle che crei esplode in 100 monete, 50 cariche e 2 gemme. Le gemme si hanno solo così o comprandole.</p>
     <p><b>Oggetti in coda</b>: se al cambio di tabellone i pezzi portati non ci stanno, aspettano in coda sul pulsante del fulmine (si vede il prossimo e quanti sono); toccandolo escono prima loro, gratis, poi gli oggetti nuovi per 1 ⚡.</p>
-    <p><b>Compostiera</b> (la casella in basso a destra): se resti senza posto, trascinaci un oggetto che non ti serve: sparisce e ti rende metà dei semi che è costato in cariche, al massimo 20 (i semi niente).</p>
+    <p><b>Cestino</b> (la casella in basso a destra): se resti senza posto, trascinaci un oggetto che non ti serve: sparisce e ti rende metà delle cariche che è costato, al massimo 20 (gli oggetti base niente).</p>
     <p><a href="icone.html">Tutte le icone del mondo 1</a></p>
     <p><button class="btn" id="tutAgain">Rivedi la guida</button></p>
     <footer id="ver"></footer>
@@ -567,10 +569,10 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="suoni.js?v=20261202-1440"></script>
-<script src="art/mondo1.js?v=20261202-1440"></script>
-<script src="art/mondo2.js?v=20261202-1440"></script>
-<script src="art/mondo3.js?v=20261202-1440"></script>
+<script src="suoni.js?v=20261202-1455"></script>
+<script src="art/mondo1.js?v=20261202-1455"></script>
+<script src="art/mondo2.js?v=20261202-1455"></script>
+<script src="art/mondo3.js?v=20261202-1455"></script>
 <script>
 (function () {
   'use strict';
@@ -935,7 +937,7 @@
   function renderCell(i, fx, hidden) {
     const c = cells[i], p = S.grid[i], t = S.tile[i];
     c.innerHTML = ''; c.classList.toggle('bin', t === T_BIN);
-    if (t === T_BIN) { const im = new Image(); im.className = 'binImg'; im.src = UI('compostiera'); im.alt = 'Compostiera'; c.appendChild(im); }
+    if (t === T_BIN) { const im = new Image(); im.className = 'binImg'; im.src = UI('cestino'); im.alt = 'Cestino'; c.appendChild(im); }
     if (p !== EMPTY && t !== T_COVER) { const im = new Image(); im.className = 'pc' + (fx ? ' ' + fx : '') + (t === T_GLASS && ART.crust && (ART.crust.piles || ART.crust.glassScale) ? ' inb' : '');   /* inb: dentro la bolla grande (o il buco del muro), un po' più piccolo */ im.src = urlOf(p); im.alt = nameOf(p); im.dataset.piece = keyOf(p); if (hidden) im.style.opacity = 0; c.appendChild(im); }
     if ((t === T_CHEST || t === T_GLASS) && S.chest && S.chest[i]) { const im = new Image(); im.className = 'chest'; im.src = UI('forziere'); im.alt = 'Forziere'; c.appendChild(im); }
     scheduleCrust();
@@ -1847,7 +1849,7 @@
     tick(); const gen = $('gen'), q = (S.queue || []).length, freeE = now() < (S.freeUntil || 0);   /* freeE: 30 minuti di cariche gratis */
     if (!q && !freeE && S.energy < 1) { shake(gen); toast(`Cariche finite: +1 tra ${mmss(rateOf(S) - (now() - S.eAt) / 1000)}`); return false; }
     const i = topFreeIn(S);
-    if (i < 0) { shake(gen); toast('Tabellone pieno: fondi due oggetti uguali o mettine uno nella compostiera'); return false; }
+    if (i < 0) { shake(gen); toast('Tabellone pieno: fondi due oggetti uguali o mettine uno nel cestino'); return false; }
     let p;
     daily('spawn');
     snd('spawn');
@@ -1951,12 +1953,12 @@
     const n = compostOf(p), t = center(cells[BIN]), bi = cells[BIN].querySelector('img.binImg');
     if (n) addGain('energy', n, t);
     sparks(t.x, t.y, 8, 30); if (bi) bi.animate([{ transform: 'scale(1.15,.88)' }, { transform: 'none' }], { duration: 220 });
-    toast(n ? `${nameOf(p)} nella compostiera: +${n} ⚡` : `${nameOf(p)} nella compostiera (gli oggetti base non rendono cariche)`);
+    toast(n ? `${nameOf(p)} nel cestino: +${n} ⚡` : `${nameOf(p)} nel cestino (gli oggetti base non rendono cariche)`);
     renderGoal(); save(); renderTop(); return true;
   }
   function tapCell(i) {
     const t = S.tile[i], p = S.grid[i];
-    if (t === T_BIN) return toast(`Compostiera: se resti senza posto, trascina qui un oggetto che non ti serve. Sparisce e ti rende metà delle cariche che è costato (al massimo ${COMPOST_MAX}; gli oggetti base niente)`, 3200);
+    if (t === T_BIN) return toast(`Cestino: se resti senza posto, trascina qui un oggetto che non ti serve. Sparisce e ti rende metà delle cariche che è costato (al massimo ${COMPOST_MAX}; gli oggetti base niente)`, 3200);
     if (t === T_COVER) return toast('Cespuglio fitto: libera la casella accanto e diventa rado');
     if (t === T_CHEST || (t === T_GLASS && S.chest && S.chest[i])) return openChest(i);
     if (t === T_GLASS) return toast(`${nameOf(p)} ${OB.nel}: lasciaci sopra un altro ${nameOf(p)} per liberarlo`);
