@@ -1226,6 +1226,57 @@ with sync_playwright() as pw:
     check(q3[0] == 2 and q3[1] == 2 and q3[2] == {'2-0': 2, '2-1': 2} and pq.evaluate(QCNT + "(5)") == 1 and pq.evaluate(QCNT + "(4)") == 0 and qc2 == ['2/3 Fiore', '2/2 Pianta fiorita', '0/1 Cespuglietto fiorito'] and not qerr,
           f"4 Piante fiorite quando la zona ne chiede 1: una chiude la zona, si passa al tabellone dopo e la zona nuova (che ne chiede 2) prende le sue 2: ne resta 1, e le schede lo dicono giuste ({qc2}) {qerr[:2]}")
     cq.close()
+    # ---------- mondo finito (2/12, l'utente su Giulia: "è normale che finito il 1 mondo… come mai non passa al secondo?") ----------
+    # a) chi aveva già fatto tutte le 24 missioni quando il mondo dopo non c'era: all'avvio il mondo dopo si apre e ci si va
+    cw = br.new_context(viewport={'width': 390, 'height': 844}); pw2 = cw.new_page(); werr = []
+    pw2.on('pageerror', lambda e: werr.append(str(e)))
+    pw2.goto(URL); pw2.wait_for_function("!!window.__v2", timeout=10000); pw2.wait_for_timeout(300)
+    pw2.evaluate("__v2.set(S => { S.tut = -1; for (let L = 1; L <= 8; L++) for (let c = 0; c < 3; c++) S.garden[L + '-' + c] = 1; S.level = 8; S.done = true; S.score = 137840; delete S.maxWorld; })")
+    pan0 = pw2.evaluate("(() => { __v2.tab('garden'); return document.getElementById('gpanel').innerText; })()")
+    pw2.wait_for_timeout(700); pw2.reload(); pw2.wait_for_function("!!window.__v2 && __v2.party()", timeout=10000); pw2.wait_for_timeout(300)
+    pt1 = pw2.locator('#party').inner_text(); sA = pw2.evaluate("__v2.S()")
+    pw2.locator('#party').click(); pw2.wait_for_timeout(2500); pw2.wait_for_load_state('networkidle'); pw2.wait_for_function("!!window.__v2", timeout=10000); pw2.wait_for_timeout(400)
+    sB = pw2.evaluate("__v2.S()")
+    check('Tutte le 24 missioni fatte' in pan0 and 'Vai nel' not in pan0 and 'Giardino completato' in pt1 and 'borgo delle fontane' in pt1.lower() and sA.get('maxWorld') == 2 and sB['world'] == 2 and sB['level'] == 1 and sB['score'] == 137840 and not werr,
+          f"Giardino già finito quando il Borgo non c'era (prima: «{pan0.splitlines()[1] if len(pan0.splitlines()) > 1 else pan0}», senza tasto): riaprendo il gioco parte «Giardino completato!» e si va nel Borgo, coi punti ({sB['world']}, {sB['score']}) {werr[:2]}")
+    cw.close()
+    # b) fine del mondo giocata davvero: l'ultimo oggetto chiude l'ultima zona; chiudendo subito la festa (l'ultimo tabellone si sta ancora chiudendo) si passa lo stesso
+    cw = br.new_context(viewport={'width': 390, 'height': 844}); pw2 = cw.new_page(); werr = []
+    pw2.on('pageerror', lambda e: werr.append(str(e)))
+    pw2.goto(URL); pw2.wait_for_function("!!window.__v2", timeout=10000); pw2.wait_for_timeout(300)
+    pw2.evaluate("document.getElementById('tutSkip').click()"); pw2.evaluate("__v2.tab('game')"); pw2.wait_for_timeout(200)
+    pw2.evaluate("""__v2.set(S => { const K = __v2.K; for (let L = 1; L <= 7; L++) for (let c = 0; c < 3; c++) S.garden[L + '-' + c] = 1; S.level = 8; S.done = false;
+      const put = [10, 10, 10, 11, 11, 12]; let k = 0; for (let i = 0; i < K.SIZE && k < put.length; i++) if (S.tile[i] === K.T_NONE && S.grid[i] === K.EMPTY) S.grid[i] = K.SEED + put[k++] - 1; })""")
+    pw2.evaluate("__v2.task.deliver()")
+    seen = ''
+    for _ in range(80):
+        pw2.wait_for_timeout(250)
+        try:
+            if pw2.evaluate("!!window.__v2 && __v2.party()"):
+                tx = pw2.locator('#party').inner_text()
+                if 'completato' in tx: seen = tx; pw2.locator('#party').click(); break       # chiusa subito
+                pw2.locator('#party').click()
+        except Exception: pass
+    ok_w = False
+    for _ in range(40):
+        pw2.wait_for_timeout(300)
+        try:
+            if pw2.evaluate("!!window.__v2 && __v2.S().world === 2"): ok_w = True; break
+        except Exception: pass
+    sC = pw2.evaluate("__v2.S()")
+    check('Giardino completato' in seen and ok_w and sC['maxWorld'] == 2 and len(sC['wsave']['1']['garden']) == 24 and sC['wsave']['1']['done'] and not werr,
+          f"fine del mondo giocata: l'ultimo oggetto chiude l'ultima zona, «Giardino completato!», e anche chiudendo subito la festa si arriva nel Borgo (mondo {sC['world']}) {werr[:2]}")
+    cw.close()
+    # c) il regalo di bentornato è uno per telefono, anche se il salvataggio perde il segno (ripreso dal cloud, sostituito)
+    cw = br.new_context(viewport={'width': 390, 'height': 844})
+    cw.add_init_script("try { if (!localStorage.getItem('semeStelle.players.v1')) localStorage.setItem('semeStelle.players.v1', JSON.stringify({ list: [{ id: 'p1', name: 'Giulia', icon: '🦊', updated: 5 }], current: 'p1' })); } catch (e) {}")
+    pw2 = cw.new_page(); pw2.goto(URL); pw2.wait_for_function("!!window.__v2 && __v2.party()", timeout=10000); pw2.wait_for_timeout(200)
+    g1 = pw2.locator('#party').inner_text(); pw2.locator('#party').click(); pw2.wait_for_timeout(600); c1 = pw2.evaluate("__v2.S().coins")
+    pw2.evaluate("__v2.set(S => { delete S.v1; S.tut = -1; })"); pw2.wait_for_timeout(700); pw2.reload(); pw2.wait_for_function("!!window.__v2", timeout=10000); pw2.wait_for_timeout(600)
+    sD = pw2.evaluate("__v2.S()")
+    check('Che bello rivederti' in g1 and c1 == 100 and sD['coins'] == 100 and not pw2.evaluate("__v2.party()") and (sD.get('v1') or {}).get('name') == 'Giulia',
+          f"bentornato della v1: una volta sola per telefono, anche se il salvataggio perde il segno (monete {c1} → {sD['coins']}, nessuna seconda festa)")
+    cw.close()
     # ---------- fumetti delle missioni in cima alla mappa (1/12): verso il basso, interi, mai sotto il titolo o i pulsanti dei mondi ----------
     cn = br.new_context(viewport={'width': 390, 'height': 844}); pn = cn.new_page(); pn.goto(URL); pn.wait_for_function("!!window.__v2", timeout=10000); pn.wait_for_timeout(400)
     NEEDJS = """(() => { const R = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }, sc = R(document.querySelector('#garden .scene'));
@@ -1535,10 +1586,24 @@ with sync_playwright() as pw:
     deny['names'] = True
     c7, o7 = online_page(next_uid='u7', v1={'list': [{'id': 'p1', 'name': 'Nonna', 'icon': '🐢', 'updated': 5}], 'current': 'p1'}); settle_load(o7); o7.wait_for_timeout(500)
     o7.evaluate("__v2.act.closeParty()"); s7a = o7.evaluate("__v2.S()")
-    deny['names'] = False; o7.evaluate("__v2.online.tick()"); o7.wait_for_timeout(600); s7b = o7.evaluate("__v2.S()")
+    deny['names'] = False
+    for _ in range(12):                                               # il controllo di ogni mezzo minuto, finché il primo tentativo è finito e il nome è preso
+        o7.evaluate("__v2.online.tick()"); o7.wait_for_timeout(400)
+        if o7.evaluate("__v2.S().name"): break
+    o7.wait_for_timeout(300); s7b = o7.evaluate("__v2.S()")
     check(not s7a.get('name') and s7a.get('nameAgain') == 'Nonna' and s7b.get('name') == 'Nonna' and store['names'].get('nonna') == 'u7' and store['players'].get('u7', {}).get('name') == 'Nonna',
           f"nome della v1 non preso all'avvio (database che rifiuta): si riprova da solo e poi nome e riga ci sono ({s7a.get('name')!r} → {s7b.get('name')!r})")
     c7.close()
+    # il salvataggio ripreso dal cloud non ha il nome (salvato prima di sceglierlo): il nome di questo telefono, registrato all'account, resta
+    c8, o8 = online_page(next_uid='u21'); settle_load(o8); o8.evaluate("__v2.set(S => { S.score = 40; S.tut = -1; })"); prof_save(o8, 'Pino'); o8.wait_for_timeout(300)
+    d8 = json.loads(store['saves']['u21']['data']); d8.pop('name', None); d8.pop('nameKey', None); d8['score'] = 5000; d8['updated'] = d8.get('updated', 0) + 5000
+    store['saves']['u21'] = {'data': json.dumps(d8), 'score': 5000, 'updated': d8['updated'], 'epoch': store['saves']['u21'].get('epoch', 0)}
+    try: o8.evaluate("__v2.online.pull()")
+    except Exception: pass
+    settle_load(o8); o8.wait_for_timeout(400); s8 = o8.evaluate("__v2.S()")
+    check(s8['score'] == 5000 and s8.get('name') == 'Pino' and s8.get('nameKey') == 'pino' and store['names'].get('pino') == 'u21' and store['players'].get('u21', {}).get('score') == 5000,
+          f"salvataggio ripreso dal cloud senza nome: il nome del telefono resta e la riga in classifica si aggiorna ({s8.get('name')}, {s8['score']})")
+    c8.close()
     v1calls = [(m_, p_) for m_, p_ in calls if not p_.startswith('v2/')]
     check(all(m_ == 'GET' and p_.startswith('users/') and p_.endswith('/players') for m_, p_ in v1calls) and len(calls) > 10 and not oerr,
           f"online: si scrive solo sotto v2/; dei dati della v1 si leggono soltanto i giocatori del proprio account ({len(v1calls)} letture su {len(calls)} richieste), nessun errore {oerr[:2]}")

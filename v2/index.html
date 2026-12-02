@@ -10,7 +10,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="icon" href="../icon-192.png">
-<meta name="app-version" content="20261201-2254">
+<meta name="app-version" content="20261202-0712">
 <title>Dal seme alle stelle</title>
 <script>
 /* Il gioco a misura di ogni schermo (1/12 sera, l'utente con due foto dall'iPhone: "sul telefono è un po' tagliato il tabellone in basso e
@@ -567,10 +567,10 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="suoni.js?v=20261201-2254"></script>
-<script src="art/mondo1.js?v=20261201-2254"></script>
-<script src="art/mondo2.js?v=20261201-2254"></script>
-<script src="art/mondo3.js?v=20261201-2254"></script>
+<script src="suoni.js?v=20261202-0712"></script>
+<script src="art/mondo1.js?v=20261202-0712"></script>
+<script src="art/mondo2.js?v=20261202-0712"></script>
+<script src="art/mondo3.js?v=20261202-0712"></script>
 <script>
 (function () {
   'use strict';
@@ -829,7 +829,14 @@
   let wiping = false;                                              /* "Ricomincia da capo": niente più salvataggi, nemmeno all'uscita */
   let stale = false;                                               /* il gioco ha salvato da un'altra scheda: questa non salva più e si ricarica */
   const refresh = () => { if (stale && !document.hidden && document.hasFocus()) location.reload(); };   /* con due finestre affiancate: solo quella che si usa */
-  addEventListener('storage', e => { if (e.key !== KEY || wiping) return; stale = true; refresh(); });
+  addEventListener('storage', e => {
+    if (e.key !== KEY || wiping) return;
+    /* Non è un'altra scheda se il salvataggio che arriva è quello che questa pagina ha già letto (o uno più vecchio): è la pagina di prima
+       che salva mentre esce, a ogni ricarica. Prima bastava questo a far ricaricare la pagina una seconda volta, e le feste dell'avvio
+       (bentornato, mondo finito) si perdevano (2/12). */
+    if (e.newValue) { let u = 0; try { u = (JSON.parse(e.newValue) || {}).updated || 0; } catch (err) {} if (S && u <= (S.updated || 0)) return; }
+    stale = true; refresh();
+  });
   addEventListener('focus', refresh);
   function wipe() { wiping = true; clearTimeout(saveT); saveT = 0; try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); }
   function save() { if (wiping || stale) return; clearTimeout(saveT); saveT = 0; S.updated = now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (authUser) pushSoon(); }
@@ -1576,7 +1583,10 @@
       $('pImg').src = urlOf(goalPiece(NLEV)); $('pName').textContent = `${ART.short} completato!`;
       $('pSub').textContent = nx ? `${GD.name} è tutto sistemato. Adesso si va nel ${nx.garden.name.replace(/^Il /, '')}! Dalla Home potrai sempre tornare qui.` : `${GD.name} è tutto sistemato. Altri mondi in arrivo.`;
       $('pGift').innerHTML = `<div class="pts">${fmt(S.score || 0)} punti</div>`; $('party').classList.add('on');
-      if (nx) partyClose = () => goWorld(S.world + 1, true);
+      if (nx) partyClose = async () => {                            /* se l'ultimo tabellone si sta ancora chiudendo (busy) si aspetta: prima il cambio di mondo andava perso */
+        for (let i = 0; i < 60 && busy; i++) await sleep(100);
+        if (!goWorld(S.world + 1, true)) renderGarden();
+      };
       return;
     }
     if (x.v1 !== undefined) {                                        /* giocatore della v1: il saluto col regalo */
@@ -2374,7 +2384,10 @@
   }
   function v1Welcome(c) {
     if (!c || S.v1) return false;
+    let had = null; try { had = JSON.parse(localStorage.getItem(KEY + '.v1')); } catch (e) {}
+    if (had && had.at) { S.v1 = had; save(); return false; }           /* già salutato su questo telefono (il salvataggio è stato ripreso dal cloud o sostituito): niente secondo regalo */
     S.v1 = { at: now(), name: c.name || '' };
+    try { localStorage.setItem(KEY + '.v1', JSON.stringify(S.v1)); } catch (e) {}
     if (!S.name) { if (ICONS.includes(c.icon)) S.icon = c.icon; if (c.name && nameOk(c.name)) S.nameAgain = c.name; }
     addGain('coins', V1_GIFT.coins, null); addGain('energy', V1_GIFT.energy, null);
     save(); partyQ.push({ v1: c.name || S.name || '' }); if (!partyOn) nextParty();
@@ -2417,7 +2430,11 @@
   }
   function restoreCloud(data, ep, uid) {
     wiping = true; clearTimeout(saveT); saveT = 0;
-    try { const o = JSON.parse(data); if (ep) o.epoch = Math.max(o.epoch || 0, ep); if (uid) o.cuid = uid; data = JSON.stringify(o); } catch (e) {}
+    try { const o = JSON.parse(data); if (ep) o.epoch = Math.max(o.epoch || 0, ep); if (uid) o.cuid = uid; if (S.v1 && !o.v1) o.v1 = S.v1;
+      /* quello che vale per il telefono e per l'account resta: il bentornato già dato e il nome (se il salvataggio ripreso non ne ha uno,
+         quello di qui è registrato a questo account: perderlo lo lasciava preso ma senza giocatore) */
+      if (!o.name) { if (S.name) { o.name = S.name; o.nameKey = S.nameKey; if (!o.icon) o.icon = S.icon; } else if (S.nameAgain && !o.nameAgain) o.nameAgain = S.nameAgain; }
+      data = JSON.stringify(o); } catch (e) {}
     try { localStorage.setItem(KEY, data); sessionStorage.setItem('semeV2.restored', '1'); } catch (e) {}
     location.reload();
   }
@@ -2582,6 +2599,17 @@
   showTab('garden');                                               /* il giardino è la schermata di partenza, con il tasto Gioca */
   viewFit();                                                       /* la pagina a misura dello schermo, con le altezze vere di questo telefono */
   v1Welcome(v1Local());                                            /* chi giocava alla v1 su questo dispositivo: bentornato col regalo */
+  /* Chi aveva fatto tutte le missioni del mondo quando quello dopo non esisteva ancora restava fermo a «Tutte le 24 missioni fatte», senza
+     il tasto per andare avanti (2/12, l'utente su Giulia, che aveva finito il Giardino nei giorni di prova: "come mai non passa al
+     secondo?"): all'avvio il mondo dopo si apre e parte la festa che ci porta. Vale finché nel mondo dopo non si è mai entrati (anche per
+     chi aveva chiuso la festa mentre l'ultimo tabellone si stava ancora chiudendo, e il cambio era andato perso). */
+  function worldUnlock() {
+    if (gArea() || !window.ART[S.world + 1] || (S.wsave && S.wsave[S.world + 1])) return false;    /* missioni da fare, niente mondo dopo, oppure nel mondo dopo ci si è già stati */
+    if (myWorld() <= S.world) { S.maxWorld = S.world + 1; save(); }
+    partyQ.push({ world: true }); if (!partyOn) nextParty();
+    return true;
+  }
+  worldUnlock();
   setTimeout(afterMove, 50);                                       /* pezzi che servono alle missioni già sul tabellone (salvataggi di prima), obiettivo, Albero delle stelle */
   initAuth();                                                      /* nei test l'accesso finto c'è già; altrimenti arriva con 'seme-auth-ready' */
   try { const wv = sessionStorage.getItem('semeV2.world'); sessionStorage.removeItem('semeV2.world');
