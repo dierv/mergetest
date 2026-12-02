@@ -10,7 +10,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="icon" href="../icon-192.png">
-<meta name="app-version" content="20261202-1430">
+<meta name="app-version" content="20261202-1440">
 <title>Dal seme alle stelle</title>
 <script>
 /* Il gioco a misura di ogni schermo (1/12 sera, l'utente con due foto dall'iPhone: "sul telefono è un po' tagliato il tabellone in basso e
@@ -64,7 +64,7 @@
 })();
 </script>
 <style>
-  :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --grass: #a8d77c; --line: rgba(255,255,255,.45); --gold: #f4b400; }
+  :root { --ink: #2b1d14; --muted: #7a6a5c; --card: #fffdf7; --field: #e3e5e4; --line: rgba(255,255,255,.45); --gold: #f4b400; }
   * { box-sizing: border-box; -webkit-user-select: none; user-select: none; }
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }      /* la pagina può essere più larga dello schermo (vedi VIEW): il telefono non deve gonfiare i testi */
   html, body { margin: 0; height: 100%; color: var(--ink);
@@ -196,10 +196,10 @@
   .tk i { position: absolute; right: -3px; top: -8px; background: #3fae45; color: #fff; font-style: normal; font-weight: 900; font-size: 11px; border-radius: 999px; padding: 1px 7px; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
   @keyframes tkGo { 50% { transform: scale(1.04); } }
   /* tabellone */
-  .board { position: relative; width: calc(100% * var(--cols, 8) / var(--rows, 8)); max-width: var(--bwMax, none); margin: 0 auto; padding: 6px; touch-action: none; border-radius: 16px; background: #7fbf55; box-shadow: inset 0 0 0 3px #5f9d3c; }
+  .board { position: relative; width: calc(100% * var(--cols, 8) / var(--rows, 8)); max-width: var(--bwMax, none); margin: 0 auto; padding: 6px; touch-action: none; border-radius: 16px; background: #b9bfc1; box-shadow: inset 0 0 0 3px #8f989c; }   /* tabellone grigio chiaro in tutti i mondi (2/12, scelta dell'utente fra verde, sabbia e grigio: "confermo tutto grigio chiaro esce bene"); prima era verde prato (#a8d77c, cornice #7fbf55 e #5f9d3c) */
   .grid8 { width: 100%; aspect-ratio: var(--cols, 8) / var(--rows, 8); display: grid; grid-template-columns: repeat(var(--cols, 8), 1fr); grid-template-rows: repeat(var(--rows, 8), 1fr);
     gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; touch-action: none; }
-  .cell { position: relative; background: var(--grass); min-width: 0; min-height: 0; }
+  .cell { position: relative; background: var(--field); min-width: 0; min-height: 0; }
   .cell img { position: absolute; pointer-events: none; -webkit-user-drag: none; }
   .cell img.pc { inset: 2%; width: 96%; height: 96%; }
   .cell img.pc.inb { transform: scale(var(--inb, .84)); }   /* Borgo: l'oggetto sta tutto dentro la sua bolla; Villaggio: dentro il buco del muro (--inb = crust.glassScale) */
@@ -257,7 +257,7 @@
      tolta e poi rimessa il 29/11 tardi, l'utente: "rimetti la compostiera per sicurezza, così fa evitare il blocco della 1/120 partite" */
   .cell.bin { background: radial-gradient(circle at 50% 60%, rgba(120,80,30,.22), rgba(120,80,30,.08) 70%); border-radius: 8px; }
   .cell.bin img.binImg { position: absolute; inset: 4%; width: 92%; height: 92%; pointer-events: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
-  .cell.bin.aim { box-shadow: inset 0 0 0 3px #5f9d3c, 0 0 0 2px #fff; }
+  .cell.bin.aim { box-shadow: inset 0 0 0 3px #8f989c, 0 0 0 2px #fff; }
   .binN { position: absolute; left: 50%; top: -12px; transform: translateX(-50%); z-index: 6; background: #fff; border-radius: 999px; padding: 0 6px; font-size: 13px; font-weight: 900;
     color: #2e7d1f; box-shadow: 0 1px 4px rgba(0,0,0,.25); white-space: nowrap; pointer-events: none; }
   /* minigioco "Taglia la frutta" (29/11 notte, scelte dell'utente: strada b, taglia la frutta, premio in cariche, 1 giro gratis all'ora) */
@@ -567,10 +567,10 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="suoni.js?v=20261202-1430"></script>
-<script src="art/mondo1.js?v=20261202-1430"></script>
-<script src="art/mondo2.js?v=20261202-1430"></script>
-<script src="art/mondo3.js?v=20261202-1430"></script>
+<script src="suoni.js?v=20261202-1440"></script>
+<script src="art/mondo1.js?v=20261202-1440"></script>
+<script src="art/mondo2.js?v=20261202-1440"></script>
+<script src="art/mondo3.js?v=20261202-1440"></script>
 <script>
 (function () {
   'use strict';
