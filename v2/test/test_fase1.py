@@ -1201,12 +1201,14 @@ with sync_playwright() as pw:
     check(s3['world'] == 3 and all(x < 0 or x // 12 == 1 for x in s3['grid']) and m1['cut'] == 2 and m1['n'] == 3 and m2['n'] == 0 and m2['hits'] == 1 and m3['hits'] == 2 and abs(cx - 80) < 70 and 'mattoni' in card3
           and '«Acchiappa i mattoni»' in qt and 'Prendi 20 mattoni' in qt and not werr,
           f'Villaggio: «Acchiappa i mattoni», la carriola segue il dito, 2 mattoni presi insieme = 3 ⚡ (quello lontano no), mattone rovente −5, vaso −2; i compiti del giorno parlano del minigioco del mondo ({m1}, {m2}, {m3}, {cx:.0f}) {werr[:2]}')
-    # muro del Villaggio (2/12, disegni dell'utente): trama ripetuta a quadrati di 2 caselle, così ogni casella è fatta di mattoni interi
-    # e i bordi cadono sulla malta; casella crepata = resti negli angoli col centro libero; si rompe in polvere e cocci (niente foglie né gocce)
+    # muro del Villaggio (2/12, seconda versione dei disegni dell'utente: mattoni grigio-azzurri a file sfalsate): trama ripetuta a quadrati
+    # di 2 caselle, così ogni casella è larga 2 mattoni e alta 4 file e i bordi cadono sulla malta; casella crepata = muro con un buco al
+    # centro, da cui si vede il pezzo (più piccolo); si rompe in polvere e cocci (niente foglie né gocce)
     A3 = pw.evaluate("""(async () => { const A = window.ART[3], C = A.crust, K = n => [...Array(n).keys()].map(k => k + 1);
       const urls = [C.slab, ...K(8).map(C.crack), ...K(12).map(C.frag), A.background.url];
       const ok = await Promise.all(urls.map(u => fetch(u).then(r => r.ok, () => false)));
-      return { n: urls.length, bad: urls.filter((u, i) => !ok[i]), mondo3: urls.every(u => u.includes('/mondo3/')), size: C.slabSize, clump: 'clump' in C, use: C.fragUse.concat(C.dust).sort((a, b) => a - b).join(',') }; })()""")
+      return { n: urls.length, bad: urls.filter((u, i) => !ok[i]), mondo3: urls.every(u => u.includes('/mondo3/')), size: C.slabSize, clump: 'clump' in C, use: C.fragUse.concat(C.dust).sort((a, b) => a - b).join(','),
+        nomi: [A.levels[0].tasks.map(t => t.t).join(' | '), A.levels[3].tasks.map(t => t.t).join(' | '), A.levels[7].tasks.map(t => t.t).join(' | ')] }; })()""")
     tl3 = [0] * SIZE; tl3[BIN] = 3
     for i in (3, 4, 8, 9, 13, 14): tl3[i] = 2
     for i in (7, 12, 15): tl3[i] = 1
@@ -1216,21 +1218,23 @@ with sync_playwright() as pw:
     pw.screenshot(path=f'{SHOTS}/mondo3_tabellone.png')
     mu = pw.evaluate("""(() => { const cv = document.getElementById('crust'), x = cv.getContext('2d'), W = cv.width, H = cv.height, d = x.getImageData(0, 0, W, H).data;
       const S = __v2.S(), N = 5, R = 6, cw = W / N, ch = H / R, px = (ux, uy) => { const k = (Math.round(uy / 100 * ch) * W + Math.round(ux / 100 * cw)) * 4; return [d[k], d[k + 1], d[k + 2], d[k + 3]]; };
-      const chiaro = c => c[3] > 250 && c[0] > 200 && c[1] > 150 && c[2] > 110, mattone = c => c[3] > 250 && c[0] > 180 && c[2] < 90;
-      const malta = (ux, uy) => [-1, 0, 1].some(k => chiaro(px(ux + k * 100 / cw, uy)) || chiaro(px(ux, uy + k * 100 / ch)));   /* la riga di malta è larga un paio di punti: va bene anche il punto accanto */
+      const mattone = c => c[3] > 250 && c[2] - c[0] >= 18 && c[0] < 135;
+      /* la riga di malta è larga meno di un punto a questa misura: si riconosce perché lì (o nel punto accanto) è molto più chiaro dei mattoni della casella */
+      const malta = (ux, uy, ref) => Math.max(...[-1, 0, 1].map(k => px(ux, uy + k * 100 / ch)[0])) >= ref + 15;
       let fitte = 0, intere = 0, crepate = 0, crepOk = 0, libere = 0, sporche = 0;
       S.tile.forEach((t, i) => { const c = i % N, r = Math.floor(i / N), X = c * 100, Y = r * 100;
-        if (t === 2) { fitte++;                                       /* 2 mattoni × 4 file per casella: il centro di ogni mattone è mattone, le righe fra i mattoni sono malta */
-          let ok = 1; for (let a = 0; a < 2; a++) for (let b = 0; b < 4; b++) if (!mattone(px(X + 25 + a * 50, Y + 12.5 + b * 25))) ok = 0;
-          for (let b = 1; b < 4; b++) if (!malta(X + 25, Y + b * 25) || !malta(X + 75, Y + b * 25)) ok = 0;
-          for (let b = 0; b < 4; b++) if (!malta(X + 50, Y + 12.5 + b * 25)) ok = 0;
-          if (r > 0 && S.tile[i - N] === 2 && !malta(X + 25, Y)) ok = 0;                 /* il bordo fra due caselle fitte è malta: nessun mattone tagliato */
-          if (c > 0 && S.tile[i - 1] === 2 && !malta(X, Y + 12.5)) ok = 0;
+        if (t === 2) { fitte++;                                       /* file 1 e 3: due mattoni interi; file 2 e 4: sfalsate di mezzo mattone (uno intero al centro) */
+          let ok = 1; const mm = [[25, 12.5], [75, 12.5], [50, 37.5], [25, 62.5], [75, 62.5], [50, 87.5]].map(([a, b]) => px(X + a, Y + b)), ref = Math.max(...mm.map(c => c[0]));
+          if (!mm.every(mattone)) ok = 0;
+          for (const b of [25, 50, 75]) if (!malta(X + 37, Y + b, ref)) ok = 0;                /* fra una fila e l'altra c'è la malta */
+          if (r > 0 && S.tile[i - N] === 2 && !malta(X + 37, Y, ref)) ok = 0;                  /* il bordo fra due caselle fitte, una sopra l'altra, è malta */
+          if (c > 0 && S.tile[i - 1] === 2 && !mattone(px(X, Y + 37.5))) ok = 0;               /* nelle file sfalsate il mattone continua nella casella accanto */
           intere += ok; }
         else if (t === 1) { crepate++; const ang = [[8, 8], [92, 8], [8, 92], [92, 92]].filter(([a, b]) => px(X + a, Y + b)[3] > 200).length;
-          if (px(X + 50, Y + 50)[3] < 20 && ang >= 1) crepOk++; }
+          if (px(X + 50, Y + 50)[3] < 20 && ang === 4) crepOk++; }
         else if (t === 0) { libere++; if (px(X + 50, Y + 50)[3] > 20) sporche++; } });
-      return { fitte, intere, crepate, crepOk, libere, sporche }; })()""")
+      const pcs = [...document.querySelectorAll('#board .cell')].map((el, i) => [S.tile[i], el.querySelector('img.pc')]).filter(([t, im]) => im), sc = im => +new DOMMatrix(getComputedStyle(im).transform).a.toFixed(2);
+      return { fitte, intere, crepate, crepOk, libere, sporche, nelBuco: [...new Set(pcs.filter(([t]) => t === 1).map(([t, im]) => sc(im)))], liberi: [...new Set(pcs.filter(([t]) => t === 0).map(([t, im]) => sc(im)))] }; })()""")
     mouse_drag(pw, cell_xy(pw, 16), cell_xy(pw, 15)); dr3 = [0, 0, 0]
     for _ in range(25):
         dr3 = [max(dr3[0], pw.locator('.frag[data-fx="coccio"]').count()), max(dr3[1], pw.locator('.frag[data-fx="polvere"]').count()),
@@ -1238,10 +1242,12 @@ with sync_playwright() as pw:
         pw.wait_for_timeout(60)
     wait_idle(pw); s3c = pw.evaluate("__v2.S()")
     check(A3['n'] == 22 and not A3['bad'] and A3['mondo3'] and A3['size'] == 200 and not A3['clump'] and A3['use'] == '1,2,3,4,5,6,7,8,9,10,11,12' and 'mondo3/sfondo_gioco' in bg3[0] and bg3[1]
-          and mu['fitte'] == 6 and mu['intere'] == 6 and mu['crepate'] == 3 and mu['crepOk'] == 3 and mu['sporche'] == 0 and 'nel muro' in tg3 and 'cespuglio' not in tg3,
-          f"Villaggio: muro dell'utente ({A3['n']} immagini presenti, sfondo del tabellone): ogni casella fitta è fatta di 8 mattoni interi con la malta sui bordi, la crepata ha i resti negli angoli e il centro libero, niente sulle libere ({mu}, {A3['bad']}, {tg3!r})")
+          and mu['fitte'] == 6 and mu['intere'] == 6 and mu['crepate'] == 3 and mu['crepOk'] == 3 and mu['sporche'] == 0 and mu['nelBuco'] == [.7] and mu['liberi'] in ([1], []) and 'nel muro' in tg3 and 'cespuglio' not in tg3,
+          f"Villaggio: muro dell'utente ({A3['n']} immagini presenti, sfondo del tabellone): ogni casella fitta è larga 2 mattoni e alta 4 file sfalsate con la malta sui bordi, la crepata è un muro col buco al centro e il pezzo dentro più piccolo, niente sulle libere ({mu}, {A3['bad']}, {tg3!r})")
     check(s3c['grid'][15] == code('B2') and s3c['tile'][15] == 0 and dr3[0] >= 4 and dr3[1] >= 1 and dr3[2] == 0,
           f'Villaggio: il muro si rompe in una nuvola di polvere e cocci che volano (niente foglie né gocce) ({dr3})')
+    check(A3['nomi'] == ['La fornace | Il bancale dei mattoni | La tettoia del deposito', 'Le pareti | Il tetto | Il portico con le lanterne', 'Le aiuole delle stelle | Le case nuove | Il Cancello delle stelle'],
+          f"Villaggio: missioni con i nomi adattati alla mappa (zona 1, 4 e 8: {A3['nomi']})")
     cw.close()
     # ---------- più oggetti di quelli che servono (1/12 sera, l'utente: "verifica che quando ho sul tabellone più oggetti di quelli che
     # servono per le missioni… prenda solo il numero che serve… una volta mi è sembrato che mi ha preso 4 piante fiorite") ----------

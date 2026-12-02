@@ -10,7 +10,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="icon" href="../icon-192.png">
-<meta name="app-version" content="20261202-1352">
+<meta name="app-version" content="20261202-1430">
 <title>Dal seme alle stelle</title>
 <script>
 /* Il gioco a misura di ogni schermo (1/12 sera, l'utente con due foto dall'iPhone: "sul telefono è un po' tagliato il tabellone in basso e
@@ -202,7 +202,7 @@
   .cell { position: relative; background: var(--grass); min-width: 0; min-height: 0; }
   .cell img { position: absolute; pointer-events: none; -webkit-user-drag: none; }
   .cell img.pc { inset: 2%; width: 96%; height: 96%; }
-  .cell img.pc.inb { transform: scale(.84); }   /* Borgo: l'oggetto sta tutto dentro la sua bolla */
+  .cell img.pc.inb { transform: scale(var(--inb, .84)); }   /* Borgo: l'oggetto sta tutto dentro la sua bolla; Villaggio: dentro il buco del muro (--inb = crust.glassScale) */
   .cell img.tile { inset: 0; width: 100%; height: 100%; }
   .cell img.chest { inset: 8%; width: 84%; height: 84%; animation: chestBob 1.4s ease-in-out infinite alternate; filter: drop-shadow(0 2px 2px rgba(0,0,0,.3)); }
   @keyframes chestBob { from { transform: translateY(2%) rotate(-4deg); } to { transform: translateY(-4%) rotate(4deg) scale(1.06); } }
@@ -567,10 +567,10 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="suoni.js?v=20261202-1352"></script>
-<script src="art/mondo1.js?v=20261202-1352"></script>
-<script src="art/mondo2.js?v=20261202-1352"></script>
-<script src="art/mondo3.js?v=20261202-1352"></script>
+<script src="suoni.js?v=20261202-1430"></script>
+<script src="art/mondo1.js?v=20261202-1430"></script>
+<script src="art/mondo2.js?v=20261202-1430"></script>
+<script src="art/mondo3.js?v=20261202-1430"></script>
 <script>
 (function () {
   'use strict';
@@ -863,6 +863,7 @@
   function barH() { document.documentElement.style.setProperty('--barH', $('bar').offsetHeight + 'px'); document.documentElement.style.setProperty('--tabsH', document.querySelector('.tabs').offsetHeight + 'px'); }
   document.body.dataset.tab = 'game'; barH(); addEventListener('resize', barH);   /* 30/11, l'utente: "si cambia la cesta nel fulmine" */
   if (ART.background) $('bgGame').style.backgroundImage = `url(${ART.background.url})`;
+  if (ART.crust && ART.crust.glassScale) document.documentElement.style.setProperty('--inb', ART.crust.glassScale);
   /* ---------- a misura di ogni schermo (1/12 sera; vedi anche VIEW in cima alla pagina) ----------
      fitGame: il tabellone è largo 5/6 della colonna, ma mai più di quanto ne sta in altezza fra le missioni e il pulsante: se lo schermo
      è basso si stringe lui (le caselle restano quadrate) e niente finisce sotto le schede. Se per starci le caselle dovrebbero scendere
@@ -935,7 +936,7 @@
     const c = cells[i], p = S.grid[i], t = S.tile[i];
     c.innerHTML = ''; c.classList.toggle('bin', t === T_BIN);
     if (t === T_BIN) { const im = new Image(); im.className = 'binImg'; im.src = UI('compostiera'); im.alt = 'Compostiera'; c.appendChild(im); }
-    if (p !== EMPTY && t !== T_COVER) { const im = new Image(); im.className = 'pc' + (fx ? ' ' + fx : '') + (t === T_GLASS && ART.crust && ART.crust.piles ? ' inb' : '');   /* inb: dentro la bolla grande, un po' più piccolo */ im.src = urlOf(p); im.alt = nameOf(p); im.dataset.piece = keyOf(p); if (hidden) im.style.opacity = 0; c.appendChild(im); }
+    if (p !== EMPTY && t !== T_COVER) { const im = new Image(); im.className = 'pc' + (fx ? ' ' + fx : '') + (t === T_GLASS && ART.crust && (ART.crust.piles || ART.crust.glassScale) ? ' inb' : '');   /* inb: dentro la bolla grande (o il buco del muro), un po' più piccolo */ im.src = urlOf(p); im.alt = nameOf(p); im.dataset.piece = keyOf(p); if (hidden) im.style.opacity = 0; c.appendChild(im); }
     if ((t === T_CHEST || t === T_GLASS) && S.chest && S.chest[i]) { const im = new Image(); im.className = 'chest'; im.src = UI('forziere'); im.alt = 'Forziere'; c.appendChild(im); }
     scheduleCrust();
   }
@@ -1061,6 +1062,15 @@
     ctx.save(); ctx.translate(0, 8); ctx.fillStyle = o.rim; ctx.fill(cover); ctx.restore();                         /* spessore */
     ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.fill(glass); ctx.restore();                   /* niente ombra sotto le trasparenti */
     ctx.save(); ctx.translate(0, 8); ctx.fillStyle = o.rim; ctx.globalAlpha = o.rimOp; ctx.fill(glass); ctx.restore();
+    /* muro del Villaggio: anche la casella crepata ha sotto lo spessore e l'ombra, come il muro intero (2/12, l'utente: "il bordo sotto
+       non dovrebbe vedersi in ogni tessera? fa schifo che si vede solo sopra il compost"): una striscia sotto ogni casella crepata che
+       non ha altro muro sotto, disegnata prima del suo disegno */
+    if (C.glassRim) for (let i = 0; i < SIZE - N; i++) {
+      if (tileAt(i) !== T_GLASS || isRock(tileAt(i + N))) continue;
+      const c = i % N, x0 = c === 0 ? -12 : c * 100, x1 = c === N - 1 ? N * 100 + 12 : (c + 1) * 100, y = (Math.floor(i / N) + 1) * 100;
+      ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.fillRect(x0, y, x1 - x0, 13);
+      ctx.fillStyle = o.rim; ctx.fillRect(x0, y - 4, x1 - x0, 12);
+    }
     /* la trama: di solito un disegno solo, quadrato, grande come il tabellone; con C.slabSize (muro del Villaggio) si ripete a quadrati
        di quella misura (100 = una casella), così le file di mattoni cadono sui bordi delle caselle e nessun mattone resta tagliato */
     const slabDraw = () => { const TS = C.slabSize || SQ, [ox, oy] = C.slabOff || [0, 0];   /* slabOff: di quanto spostare la trama perché la malta cada giusta sui bordi (misurato sul disegno) */
