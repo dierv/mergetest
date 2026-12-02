@@ -1209,6 +1209,7 @@ with sync_playwright() as pw:
       const urls = [C.slab, ...K(8).map(C.crack), ...K(12).map(C.frag), A.background.url, sc.prima, sc.dopo, ...sc.masks];
       const ok = await Promise.all(urls.map(u => fetch(u).then(r => r.ok, () => false)));
       return { n: urls.length, bad: urls.filter((u, i) => !ok[i]), mondo3: urls.every(u => u.includes('/mondo3/')), size: C.slabSize, clump: 'clump' in C, use: C.fragUse.concat(C.dust).sort((a, b) => a - b).join(','),
+        casetta: sc.boxes[11][0] < 20 && sc.boxes[11][2] > 360 && sc.boxes[11][1] < 600 && sc.boxes[11][3] > 840 && sc.hits[11].length === 1,   /* la casetta intera (tetto, pareti e portico) è una missione sola, con un solo posto da toccare */
         all: [sc.hits, sc.spots, sc.need, sc.boxes].map(x => x.length), z1: sc.hits.slice(0, 3).flat().length, vuote: sc.hits.filter(h => !h.length).length, wh: [sc.w, sc.h],
         dentro: sc.need.every(([x, y]) => x > 0 && x < sc.w && y > 0 && y < sc.h) && sc.hits.flat().every(([x, y]) => x > 0 && x < sc.w && y > 0 && y < sc.h),
         nomi: [A.levels[0].tasks.map(t => t.t).join(' | '), A.levels[3].tasks.map(t => t.t).join(' | '), A.levels[7].tasks.map(t => t.t).join(' | ')] }; })()""")
@@ -1249,9 +1250,10 @@ with sync_playwright() as pw:
           f"Villaggio: muro dell'utente ({A3['n']} immagini presenti, sfondo del tabellone): ogni casella fitta è larga 2 mattoni e alta 4 file sfalsate con la malta sui bordi, la crepata è un muro col buco al centro e il pezzo dentro più piccolo, niente sulle libere ({mu}, {A3['bad']}, {tg3!r})")
     check(s3c['grid'][15] == code('B2') and s3c['tile'][15] == 0 and dr3[0] >= 4 and dr3[1] >= 1 and dr3[2] == 0,
           f'Villaggio: il muro si rompe in una nuvola di polvere e cocci che volano (niente foglie né gocce) ({dr3})')
-    check(A3['nomi'] == ['La fornace | Il bancale dei mattoni | La tettoia del deposito', 'Le pareti | Il tetto | Il portico con le lanterne', 'Le aiuole delle stelle | Le case nuove | Il Cancello delle stelle'],
+    check(A3['nomi'] == ['La fornace | Il bancale dei mattoni | La tettoia del deposito', "L'aiuola di lavanda | Il pergolato | La casetta", 'Le aiuole delle stelle | Le case nuove | Il Cancello delle stelle'],
           f"Villaggio: missioni con i nomi adattati alla mappa (zona 1, 4 e 8: {A3['nomi']})")
-    # mappa del Villaggio (2/12): "prima" = paesaggio coi cantieri, "dopo" = villaggio costruito, 24 maschere; la casetta si costruisce a pezzi
+    # mappa del Villaggio (2/12): "prima" = paesaggio vuoto, senza fondamenta (scelta dell'utente), "dopo" = villaggio costruito, 24 maschere; nessuna costruzione divisa
+    # (regola dell'utente: "non puoi dividermi le case, ogni costruzione deve essere fine a se stessa"): la casetta è una missione sola
     pw.evaluate("__v2.tab('garden')"); pw.wait_for_timeout(900)
     home3 = pw.evaluate("[[...document.querySelectorAll('#garden .scene img.sc')].map(i => i.src.split('/').pop().split('?')[0]), document.querySelectorAll('#garden .hit').length, document.querySelectorAll('#garden .need').length]")
     pw.screenshot(path=f'{SHOTS}/mondo3_home.png')
@@ -1259,8 +1261,8 @@ with sync_playwright() as pw:
     home3b = pw.evaluate("[[...document.querySelectorAll('#garden .scene img.sc')].map(i => i.src.split('/').pop().split('?')[0]), document.querySelectorAll('#garden .need').length, document.getElementById('garden').innerText.includes('La casetta')]")
     pw.screenshot(path=f'{SHOTS}/mondo3_home_zona4.png')
     check(A3['all'] == [24, 24, 24, 24] and A3['vuote'] == 0 and A3['wh'] == [1025, 1535] and A3['dentro'] and home3 == [['villaggio_prima.webp'], A3['z1'], 3] and A3['z1'] == 4
-          and 'villaggio_dopo.webp' in home3b[0] and home3b[1] == 2 and home3b[2],
-          f"Villaggio: Home col paesaggio dei cantieri e i 3 fumetti della fornace, 24 maschere con i loro posti da toccare; con la zona 4 a metà restano i fumetti di tetto e portico ({home3}, {home3b}, {A3['all']})")
+          and 'villaggio_dopo.webp' in home3b[0] and home3b[1] == 2 and home3b[2] and A3['casetta'],
+          f"Villaggio: Home col paesaggio vuoto e i 3 fumetti della fornace, 24 maschere con i loro posti da toccare; con la zona 4 a metà restano i fumetti di pergolato e casetta ({home3}, {home3b}, {A3['all']})")
     cw.close()
     # ---------- più oggetti di quelli che servono (1/12 sera, l'utente: "verifica che quando ho sul tabellone più oggetti di quelli che
     # servono per le missioni… prenda solo il numero che serve… una volta mi è sembrato che mi ha preso 4 piante fiorite") ----------

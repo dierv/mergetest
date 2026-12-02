@@ -118,9 +118,9 @@ TOCCHI2 = {
     19: [(345, 275, 36, 50), (435, 235, 36, 50)],                                 # i 2 pozzi del sentiero
 }
 
-# Mondo 3, mappa del 2/12 (1025×1535): il "prima" è il paesaggio coi cantieri (fondamenta, paletti e corda al posto di ogni costruzione;
-# la prima prova, col paesaggio vuoto, è griglie/villaggio_prima_vuota.png: all'utente non piaceva), il "dopo" il villaggio costruito, quindi cambia tutto ciò che è
-# costruito e molte cose si toccano (casetta: pareti, tetto e portico; mura, casa e torre). Qui ogni missione ha i suoi POLIGONI: i punti
+# Mondo 3, mappa del 2/12 (1025×1535): il "prima" è il paesaggio vuoto (sentieri, ruscello, alberi, rocce), scelta finale dell'utente
+# ("parti dalla mappa vuota, senza fondamenta"; la prova coi cantieri è griglie/villaggio_prima_cantieri.png), il "dopo" il villaggio costruito, quindi cambia tutto ciò che è
+# costruito e alcune cose si toccano (mura, casa e torre; colonne e casette in cima). Qui ogni missione ha i suoi POLIGONI: i punti
 # che cambiano dentro il poligono vanno a quella missione, nell'ordine della lista (chi viene prima si prende i punti contesi).
 # I SEMI servono solo a dire qual è l'oggetto principale (dove va il fumetto).
 R = lambda x0, y0, x1, y1: [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
@@ -138,13 +138,13 @@ POLI3 = [
     (8, [(170, 875), (270, 845), (315, 850), (440, 885), (440, 958), (425, 960), (425, 975), (420, 1000), (385, 1015), (335, 1012), (330, 985), (200, 985), (190, 955), (172, 950)]),   # Il ponticello
     (6, [(425, 960), (440, 958), (440, 880), (1025, 825), (1025, 930), (960, 935), (900, 975), (600, 1005), (455, 1002), (425, 997)]),   # Gli argini del ruscello: il tratto lungo, a destra del ponte
     (7, [(0, 930), (170, 935), (172, 952), (190, 957), (200, 987), (330, 987), (335, 1014), (345, 1030), (100, 1100), (0, 1060)]),      # Gli argini della curva: a sinistra del ponte
-    # 4 La casetta: prima il tetto, poi il portico, il resto sono le pareti
-    (10, [(8, 704), (92, 621), (146, 625), (146, 576), (200, 576), (200, 629), (234, 629), (294, 674), (290, 687), (229, 647), (152, 718), (8, 706)]),   # Il tetto (col camino)
-    (11, [(262, 668), (300, 668), (380, 706), (380, 822), (262, 838), (250, 838), (250, 745), (262, 745)]),                      # Il portico con le lanterne
-    (9, R(0, 640, 262, 875)),                                                                                        # Le pareti
-    # 5 Il forno del pane
-    (12, R(275, 552, 392, 656)), (12, R(405, 555, 530, 656)), (12, R(540, 548, 660, 656)),                           # Le aiuole rotonde
-    (13, R(640, 670, 888, 845)),                                                                                     # Il pergolato
+    # 4 La casetta e 5 Il forno del pane. Regola dell'utente (2/12): "non puoi dividermi le case, ogni costruzione deve essere fine a se stessa":
+    # la casetta è una missione sola, col tetto e col portico (prima era divisa in pareti, tetto e portico); le 3 aiuole rotonde vanno una per missione
+    (9, R(275, 552, 392, 656)),                                                                                      # L'aiuola di lavanda
+    (10, R(640, 670, 888, 845)),                                                                                     # Il pergolato
+    (11, [(8, 704), (92, 621), (146, 625), (146, 576), (200, 576), (200, 629), (234, 629), (294, 674), (300, 668), (380, 706), (380, 822), (262, 838), (262, 875), (0, 875), (0, 704)]),   # La casetta, intera: tetto, pareti e portico
+    (12, R(405, 555, 530, 656)),                                                                                     # L'aiuola delle ortensie
+    (13, R(540, 548, 660, 656)),                                                                                     # L'aiuola dei girasoli
     (14, R(655, 462, 1012, 670)),                                                                                    # Il forno a legna
     # 6 Il mercato
     (15, R(322, 330, 502, 490)), (15, R(502, 326, 648, 448)), (15, R(648, 328, 792, 458)),                           # Le botteghe: le 3 bancarelle (e i vasi vicini)
@@ -160,8 +160,8 @@ POLI3 = [
     (18, R(60, 80, 880, 322)),                                                                                       # Le mura del villaggio: tutto il resto
 ]
 SEMI3 = {0: [(250, 1340)], 1: [(555, 1355)], 2: [(815, 1335)], 3: [(395, 1110), (582, 1110), (780, 1110)], 4: [(600, 1045)], 5: [(590, 1180)],
-         6: [(700, 885)], 7: [(90, 990)], 8: [(280, 915)], 9: [(120, 790)], 10: [(110, 670)], 11: [(320, 715)],
-         12: [(333, 625), (468, 625), (600, 625)], 13: [(760, 740)], 14: [(840, 580)], 15: [(430, 400), (575, 390), (720, 395)], 16: [(180, 385)], 17: [(890, 395)],
+         6: [(700, 885)], 7: [(90, 990)], 8: [(280, 915)], 9: [(333, 625)], 10: [(760, 740)], 11: [(120, 790)],
+         12: [(468, 625)], 13: [(600, 625)], 14: [(840, 580)], 15: [(430, 400), (575, 390), (720, 395)], 16: [(180, 385)], 17: [(890, 395)],
          18: [(570, 255)], 19: [(350, 240)], 20: [(925, 200)], 21: [(600, 155), (440, 158), (755, 158)], 22: [(430, 85), (795, 85)], 23: [(612, 60)]}
 
 MONDI = {

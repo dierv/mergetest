@@ -10,7 +10,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="icon" href="../icon-192.png">
-<meta name="app-version" content="20261202-1609">
+<meta name="app-version" content="20261202-1630">
 <title>Dal seme alle stelle</title>
 <script>
 /* Il gioco a misura di ogni schermo (1/12 sera, l'utente con due foto dall'iPhone: "sul telefono è un po' tagliato il tabellone in basso e
@@ -569,10 +569,10 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="suoni.js?v=20261202-1609"></script>
-<script src="art/mondo1.js?v=20261202-1609"></script>
-<script src="art/mondo2.js?v=20261202-1609"></script>
-<script src="art/mondo3.js?v=20261202-1609"></script>
+<script src="suoni.js?v=20261202-1630"></script>
+<script src="art/mondo1.js?v=20261202-1630"></script>
+<script src="art/mondo2.js?v=20261202-1630"></script>
+<script src="art/mondo3.js?v=20261202-1630"></script>
 <script>
 (function () {
   'use strict';
@@ -1695,8 +1695,8 @@
     if (busy || partyOn || !L) return false;
     const T = TASKS(L)[c], p = tPiece(L, c);
     if (tDone(L, c)) { toast(T.ok); return false; }
-    /* In ordine (2/12, regola confermata dall'utente: "in ogni zona le missioni devono scoprirsi in ordine (da 3, da 2, da 1)"; nel
-       Villaggio la casetta si costruisce a pezzi: pareti, poi tetto, poi portico). Una missione piena non si scopre finché quelle prima
+    /* In ordine (2/12, regola confermata dall'utente: "in ogni zona le missioni devono scoprirsi in ordine (da 3, da 2, da 1)"; era
+       nata per costruire la casetta del Villaggio a pezzi, idea poi scartata dall'utente: la regola resta). Una missione piena non si scopre finché quelle prima
        non sono fatte: se quella prima è piena si scopre lei, se le mancano pezzi lo si dice. Con la consegna automatica succedeva già
        quasi sempre da solo; a zona finita le missioni si scoprono comunque in fila (zoneFinish). */
     if (tFull(L, c)) for (let k = 0; k < c; k++) if (!tDone(L, k)) {
