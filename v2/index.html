@@ -10,7 +10,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="icon" href="../icon-192.png">
-<meta name="app-version" content="20261202-1630">
+<meta name="app-version" content="20261202-1647">
 <title>Dal seme alle stelle</title>
 <script>
 /* Il gioco a misura di ogni schermo (1/12 sera, l'utente con due foto dall'iPhone: "sul telefono è un po' tagliato il tabellone in basso e
@@ -553,7 +553,7 @@
   <button data-dev="e100">⚡ al massimo</button><button data-dev="c500">+500 🪙</button><button data-dev="t5">+5 min</button>
   <button data-dev="unveil">Scopri tessere</button><button data-dev="clear">Svuota</button><button data-dev="erase">Gomma</button>
   <div class="pal" id="pal"></div><div id="devSel">Tocca un pezzo qui sopra, poi una casella.</div>
-  <button data-dev="level">Pezzi delle missioni</button><button data-dev="reset">Resetta tutto</button>
+  <button data-dev="level">Pezzi delle missioni</button><button data-dev="wreset">Resetta mondo corrente</button><button data-dev="reset">Resetta tutto</button>
 </div>
 <script type="module">
   /* Firebase Authentication (Fase 5, come la v1): accesso anonimo automatico e collegamento a Google. Stesso progetto della v1
@@ -569,10 +569,10 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="suoni.js?v=20261202-1630"></script>
-<script src="art/mondo1.js?v=20261202-1630"></script>
-<script src="art/mondo2.js?v=20261202-1630"></script>
-<script src="art/mondo3.js?v=20261202-1630"></script>
+<script src="suoni.js?v=20261202-1647"></script>
+<script src="art/mondo1.js?v=20261202-1647"></script>
+<script src="art/mondo2.js?v=20261202-1647"></script>
+<script src="art/mondo3.js?v=20261202-1647"></script>
 <script>
 (function () {
   'use strict';
@@ -1745,14 +1745,27 @@
   /* Mondi (30/11, l'utente: finito il Giardino "si va al Borgo, si può tornare"; monete, cariche, gemme e poteri "uguali per tutti i
      mondi"): ogni mondo ha il suo tabellone e la sua Home; quelli lasciati restano in S.wsave. Si cambia salvando e ricaricando. */
   const WFIELDS = ['level', 'done', 'garden', 'tprog', 'grid', 'tile', 'unlocked', 'tiles0', 'chest', 'queue'];
+  const WORLD0 = () => ({ level: 1, done: false, garden: {}, tprog: {}, grid: null, tile: null, unlocked: 0, tiles0: 0, chest: {}, queue: [] });   /* mondo mai iniziato: il tabellone lo fa load() */
   function goWorld(w, first) {
     if (w === S.world || !window.ART[w] || w > myWorld() || busy) return false;
     S.wsave = S.wsave || {};
     S.wsave[S.world] = JSON.parse(JSON.stringify(Object.fromEntries(WFIELDS.map(k => [k, S[k]]))));
     const nx = S.wsave[w]; delete S.wsave[w];
-    Object.assign(S, nx || { level: 1, done: false, garden: {}, tprog: {}, grid: null, tile: null, unlocked: 0, tiles0: 0, chest: {}, queue: [] });
+    Object.assign(S, nx || WORLD0());
     S.world = w; save();
     try { sessionStorage.setItem('semeV2.world', first ? 'new' : 'back'); } catch (e) {}
+    wiping = true; location.reload(); return true;
+  }
+  /* «Resetta mondo corrente» della barra dev (2/12, l'utente: "nel debug mi metti «resetta mondo corrente»?"): il mondo di adesso torna
+     com'è la prima volta che ci si entra: primo tabellone, nessuna missione fatta, i suoi pezzi di nuovo da scoprire (collezione e «Fase»
+     del mondo). Monete, cariche, gemme, poteri, punti, nome e gli altri mondi restano. I punti non si toccano apposta: con meno punti
+     vincerebbe il salvataggio del cloud (cloudWins) e la partita di prima tornerebbe; a pari punti vince questo, che è il più nuovo. */
+  function resetWorld() {
+    if (wiping || stale) return false;
+    Object.assign(S, WORLD0());
+    const id = CH[CHAIN].id; Object.keys(S.found || {}).forEach(k => { if (k[0] === id && /^\d+$/.test(k.slice(1))) delete S.found[k]; });
+    save();
+    try { sessionStorage.setItem('semeV2.world', 'reset'); } catch (e) {}
     wiping = true; location.reload(); return true;
   }
   function starBurst(i) {
@@ -2324,6 +2337,7 @@
       if (a === 'clear') for (let i = 0; i < SIZE; i++) { S.grid[i] = EMPTY; S.tile[i] = i === BIN ? T_BIN : T_NONE; }
       if (a === 'erase') { brush = 'erase'; $('devSel').textContent = 'Gomma: tocca una casella'; }
       if (a === 'reset') { resetAll(); return; }
+      if (a === 'wreset') { resetWorld(); return; }
       if (a === 'level') { const A = gArea(); if (!A || busy) return;      /* i pezzi che mancano alle missioni della zona */
         for (let c = 0; c < 3; c++) if (!tDone(A, c)) for (let k = tProg(A, c); k < TASKS(A)[c].n; k++) { const i = topFreeIn(S); if (i < 0) { toast('Tabellone pieno'); break; } S.grid[i] = tPiece(A, c); discover(S.grid[i], true); renderCell(i, 'pop'); }
         save(); renderGoal(); afterMove(); return; }                 /* volano subito nelle missioni: zona finita, tabellone dopo */
@@ -2684,7 +2698,8 @@
   setTimeout(afterMove, 50);                                       /* pezzi che servono alle missioni già sul tabellone (salvataggi di prima), obiettivo, Albero delle stelle */
   initAuth();                                                      /* nei test l'accesso finto c'è già; altrimenti arriva con 'seme-auth-ready' */
   try { const wv = sessionStorage.getItem('semeV2.world'); sessionStorage.removeItem('semeV2.world');
-    if (wv === 'new') { partyQ.push({ welcome: true }); if (!partyOn) nextParty(); } else if (wv === 'back') setTimeout(() => toast(`Sei tornato nel ${GD.name.replace(/^Il /, '')}`, 2200), 400); } catch (e) {}
+    if (wv === 'new') { partyQ.push({ welcome: true }); if (!partyOn) nextParty(); } else if (wv === 'back') setTimeout(() => toast(`Sei tornato nel ${GD.name.replace(/^Il /, '')}`, 2200), 400);
+    else if (wv === 'reset') setTimeout(() => toast(`${worldName(WORLD_NOW)}: mondo ricominciato da capo`, 2600), 400); } catch (e) {}
   try { const r = sessionStorage.getItem('semeV2.restored'); if (r) { sessionStorage.removeItem('semeV2.restored'); setTimeout(() => toast(r === '2' ? 'Partita ricominciata da capo su un altro dispositivo' : 'Ripreso il salvataggio dal cloud', 2600), 600); } } catch (e) {}
   setInterval(() => { renderTop(); mgBtnRender(); questClock(); }, 1000);
   document.addEventListener('visibilitychange', () => { if (stale) { refresh(); return; } if (document.hidden) save(); else renderTop(); });
@@ -3133,7 +3148,7 @@
     chest: { open: i => openChest(i), slots: chestSlots, prize: chestPrize },
     online: { state: () => ({ uid: authUser && authUser.uid, anon: !!(authUser && authUser.isAnonymous), cloudOk, netErr, auth: !!AUTH, failed: authFailed }), pull: () => pullCloud(), push: () => pushCloud(), tick: () => onlineTick(), gift: () => v1Gift(), row: () => ({ err: rowErr, last: lastPl }), check: () => { epochAt = 0; }, rank: () => renderRank(true), nameKey },
     sett: { open: s => openSet(s), close: () => closeSet(), sec: s => setSec(s) },
-    world: { go: (w, f) => goWorld(w, f), now: WORLD_NOW, n: Object.keys(window.ART).length, name: worldName },
+    world: { go: (w, f) => goWorld(w, f), reset: () => resetWorld(), now: WORLD_NOW, n: Object.keys(window.ART).length, name: worldName },
     level: { build: (L, carry) => { const st = {}; buildLevel(st, L, carry || []); return st; }, recipes: LEVELS, spawnW: SPAWN_W, order: ORDER, goal: () => S.done ? null : keyOf(goalPiece(S.level)), check: checkGoal, pending: () => boardPending },
     task: { do: c => doTask(c), ready: c => tReady(c), done: (L, c) => tDone(L, c), prog: (L, c) => tProg(L, c), want: p => tWant(p), deliver: () => afterMove(), flowing: () => flowing, auto: v => { autoOff = !v; }, list: L => TASKS(L), area: () => gArea() },
     tab: showTab,

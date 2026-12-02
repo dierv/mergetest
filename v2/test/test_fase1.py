@@ -1389,6 +1389,20 @@ with sync_playwright() as pw:
     pd.evaluate("__v2.set(S => { S.tut = -1; })"); pd.evaluate("__v2.tab('game')"); pd.locator('[data-dev="level"]').click(); drain(pd, 15000); pd.wait_for_timeout(300)
     rd = pd.evaluate("[Object.keys(__v2.S().garden).sort(), __v2.S().level]")
     check(pd.locator('#dev').is_visible() and pd.locator('#pal img').count() == 12 and rd == [['1-0', '1-1', '1-2'], 2], f'barra dev con ?dev=1: 12 piante per il pennello; "Pezzi delle missioni" mette i pezzi che mancano, che volano nelle missioni: zona finita e tabellone dopo ({rd})')
+    # «Resetta mondo corrente» (2/12, l'utente: "nel debug mi metti «resetta mondo corrente»?"): nel Borgo, col Giardino messo da parte
+    pd.evaluate("__v2.set(S => { S.maxWorld = 2; })"); pd.evaluate("__v2.world.go(2, true)"); pd.wait_for_timeout(2000); pd.wait_for_load_state('networkidle'); pd.wait_for_function("!!window.__v2 && __v2.party()", timeout=8000)
+    pd.locator('#party').click(); pd.wait_for_timeout(300); wr0 = pd.evaluate("__v2.S()")
+    pd.evaluate("__v2.tab('game')"); pd.locator('[data-dev="level"]').click(); drain(pd, 15000); pd.wait_for_timeout(300); wr1 = pd.evaluate("__v2.S()")
+    pd.locator('[data-dev="wreset"]').click(); pd.wait_for_timeout(1500); pd.wait_for_load_state('networkidle'); pd.wait_for_function("!!window.__v2", timeout=8000); pd.wait_for_timeout(700)
+    wr2 = pd.evaluate("__v2.S()"); wrt = pd.locator('#toast').inner_text(); wrf = pd.evaluate("[document.getElementById('fVal').textContent, __v2.party(), document.getElementById('garden').classList.contains('on')]")
+    same = lambda k: wr2.get(k) == wr1.get(k)
+    check(pd.locator('[data-dev="wreset"]').inner_text() == 'Resetta mondo corrente' and sorted(wr1['garden']) == ['1-0', '1-1', '1-2'] and wr1['level'] == 2 and any(k[0] == 'C' for k in wr1['found'])
+          and wr2['world'] == 2 and wr2['level'] == 1 and wr2['garden'] == {} and wr2['tprog'] == {} and not wr2['done'] and not wr2['unlocked'] and not wr2['queue']
+          and sorted(wr2['found']) == sorted(wr0['found']) and not any(k[0] == 'C' for k in wr2['found'])
+          and len(wr2['grid']) == 30 and sum(1 for q in wr2['grid'] if q >= 0) == sum(1 for q in wr0['grid'] if q >= 0) and sum(1 for q in wr2['tile'] if q) == sum(1 for q in wr0['tile'] if q)
+          and all(same(k) for k in ('score', 'coins', 'energy', 'gems', 'powers', 'maxWorld', 'wsave', 'name', 'mg'))
+          and wrf == ['1/12', False, True] and 'Borgo' in wrt and 'ricominciato' in wrt,
+          f"barra dev, «Resetta mondo corrente»: il Borgo torna al primo tabellone senza missioni fatte e coi suoi pezzi da scoprire; punti, monete, cariche, poteri e il Giardino messo da parte restano ({wr2['level']}, {sorted(wr2['garden'])}, {sorted(wr2['found'])}, {wr2['score']}, {wrf}, {wrt!r})")
     pd.close()
 
     # ---------- gioco pubblicato al posto della v1 (1/12 sera): indirizzo principale, service worker nuovo, aggiornamento da solo ----------
@@ -1594,6 +1608,17 @@ with sync_playwright() as pw:
     check(old7['score'] == 900 and s7['score'] == 0 and s7.get('epoch', 0) > 0 and 'cloud' not in t7 and store['saves']['u7']['score'] == 0 and store['saves']['u7'].get('epoch') == s7['epoch'],
           f"«Resetta tutto» della barra dev: reset forzato come «Ricomincia da capo», il cloud (900 punti) non rimette la partita ({s7['score']}, cloud {store['saves']['u7']['score']}, {t7!r})")
     c7.close()
+    # «Resetta mondo corrente» con il cloud: i punti restano gli stessi, quindi vince il telefono (più nuovo) e il cloud prende il mondo ricominciato
+    c7w, o7w = online_page(next_uid='u7w'); settle_load(o7w)
+    o7w.evaluate("__v2.set(S => { S.score = 900; S.tut = -1; S.garden = { '1-0': 5, '1-1': 6 }; S.found.A6 = 1; })"); o7w.evaluate("__v2.online.push()"); old7w = json.loads(store['saves']['u7w']['data'])
+    o7w.goto(URL + '&dev=1'); o7w.wait_for_load_state('networkidle'); settle_load(o7w); o7w.wait_for_timeout(1200)
+    o7w.evaluate("document.querySelector('[data-dev=\"wreset\"]').click()"); o7w.wait_for_timeout(800); settle_load(o7w); o7w.wait_for_timeout(1500); s7w = o7w.evaluate("__v2.S()"); t7w = o7w.locator('#toast').inner_text()
+    o7w.evaluate("__v2.online.push()"); o7w.wait_for_timeout(300); new7w = json.loads(store['saves']['u7w']['data'])
+    o7w.reload(); o7w.wait_for_load_state('networkidle'); settle_load(o7w); o7w.wait_for_timeout(800); s7x = o7w.evaluate("__v2.S()"); t7x = o7w.locator('#toast').inner_text()
+    check(sorted(old7w['garden']) == ['1-0', '1-1'] and s7w['garden'] == {} and s7w['score'] == 900 and 'A6' not in s7w['found'] and 'cloud' not in t7w
+          and new7w['garden'] == {} and new7w['score'] == 900 and s7x['garden'] == {} and 'cloud' not in t7x,
+          f"«Resetta mondo corrente» col cloud: il cloud (stessi punti, più vecchio) non rimette le missioni, e riceve il mondo ricominciato ({sorted(s7w['garden'])}, cloud {sorted(new7w['garden'])}, {t7w!r}, {t7x!r})")
+    c7w.close()
     def late_page(uid, delay):                 # un dispositivo già entrato con Google, dove l'accesso arriva dopo `delay` ms dall'apertura
         c = br.new_context(viewport={'width': 390, 'height': 844})
         c.add_init_script(f"window.__fakeSeed = {json.dumps({'uid': uid, 'anon': False, 'email': 'prova@gmail.com'})}; window.__fakeAuthDelay = {delay};"); c.add_init_script(FAKE_AUTH)
