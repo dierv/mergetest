@@ -1201,6 +1201,47 @@ with sync_playwright() as pw:
     check(s3['world'] == 3 and all(x < 0 or x // 12 == 1 for x in s3['grid']) and m1['cut'] == 2 and m1['n'] == 3 and m2['n'] == 0 and m2['hits'] == 1 and m3['hits'] == 2 and abs(cx - 80) < 70 and 'mattoni' in card3
           and '«Acchiappa i mattoni»' in qt and 'Prendi 20 mattoni' in qt and not werr,
           f'Villaggio: «Acchiappa i mattoni», la carriola segue il dito, 2 mattoni presi insieme = 3 ⚡ (quello lontano no), mattone rovente −5, vaso −2; i compiti del giorno parlano del minigioco del mondo ({m1}, {m2}, {m3}, {cx:.0f}) {werr[:2]}')
+    # muro del Villaggio (2/12, disegni dell'utente): trama ripetuta a quadrati di 2 caselle, così ogni casella è fatta di mattoni interi
+    # e i bordi cadono sulla malta; casella crepata = resti negli angoli col centro libero; si rompe in polvere e cocci (niente foglie né gocce)
+    A3 = pw.evaluate("""(async () => { const A = window.ART[3], C = A.crust, K = n => [...Array(n).keys()].map(k => k + 1);
+      const urls = [C.slab, ...K(8).map(C.crack), ...K(12).map(C.frag), A.background.url];
+      const ok = await Promise.all(urls.map(u => fetch(u).then(r => r.ok, () => false)));
+      return { n: urls.length, bad: urls.filter((u, i) => !ok[i]), mondo3: urls.every(u => u.includes('/mondo3/')), size: C.slabSize, clump: 'clump' in C, use: C.fragUse.concat(C.dust).sort((a, b) => a - b).join(',') }; })()""")
+    tl3 = [0] * SIZE; tl3[BIN] = 3
+    for i in (3, 4, 8, 9, 13, 14): tl3[i] = 2
+    for i in (7, 12, 15): tl3[i] = 1
+    pw.evaluate("__v2.tab('game')"); setup(pw, board(B1=[15, 16], B2=[7, 12]), tl3, extra='S.unlocked = 0; S.tiles0 = 1;'); pw.wait_for_timeout(900)
+    bg3 = pw.evaluate("[getComputedStyle(document.getElementById('bgGame')).backgroundImage, document.getElementById('bgGame').classList.contains('on')]")
+    pw.mouse.click(*cell_xy(pw, 7)); pw.wait_for_timeout(250); tg3 = pw.locator('#toast').inner_text()
+    pw.screenshot(path=f'{SHOTS}/mondo3_tabellone.png')
+    mu = pw.evaluate("""(() => { const cv = document.getElementById('crust'), x = cv.getContext('2d'), W = cv.width, H = cv.height, d = x.getImageData(0, 0, W, H).data;
+      const S = __v2.S(), N = 5, R = 6, cw = W / N, ch = H / R, px = (ux, uy) => { const k = (Math.round(uy / 100 * ch) * W + Math.round(ux / 100 * cw)) * 4; return [d[k], d[k + 1], d[k + 2], d[k + 3]]; };
+      const chiaro = c => c[3] > 250 && c[0] > 200 && c[1] > 150 && c[2] > 110, mattone = c => c[3] > 250 && c[0] > 180 && c[2] < 90;
+      const malta = (ux, uy) => [-1, 0, 1].some(k => chiaro(px(ux + k * 100 / cw, uy)) || chiaro(px(ux, uy + k * 100 / ch)));   /* la riga di malta è larga un paio di punti: va bene anche il punto accanto */
+      let fitte = 0, intere = 0, crepate = 0, crepOk = 0, libere = 0, sporche = 0;
+      S.tile.forEach((t, i) => { const c = i % N, r = Math.floor(i / N), X = c * 100, Y = r * 100;
+        if (t === 2) { fitte++;                                       /* 2 mattoni × 4 file per casella: il centro di ogni mattone è mattone, le righe fra i mattoni sono malta */
+          let ok = 1; for (let a = 0; a < 2; a++) for (let b = 0; b < 4; b++) if (!mattone(px(X + 25 + a * 50, Y + 12.5 + b * 25))) ok = 0;
+          for (let b = 1; b < 4; b++) if (!malta(X + 25, Y + b * 25) || !malta(X + 75, Y + b * 25)) ok = 0;
+          for (let b = 0; b < 4; b++) if (!malta(X + 50, Y + 12.5 + b * 25)) ok = 0;
+          if (r > 0 && S.tile[i - N] === 2 && !malta(X + 25, Y)) ok = 0;                 /* il bordo fra due caselle fitte è malta: nessun mattone tagliato */
+          if (c > 0 && S.tile[i - 1] === 2 && !malta(X, Y + 12.5)) ok = 0;
+          intere += ok; }
+        else if (t === 1) { crepate++; const ang = [[8, 8], [92, 8], [8, 92], [92, 92]].filter(([a, b]) => px(X + a, Y + b)[3] > 200).length;
+          if (px(X + 50, Y + 50)[3] < 20 && ang >= 1) crepOk++; }
+        else if (t === 0) { libere++; if (px(X + 50, Y + 50)[3] > 20) sporche++; } });
+      return { fitte, intere, crepate, crepOk, libere, sporche }; })()""")
+    mouse_drag(pw, cell_xy(pw, 16), cell_xy(pw, 15)); dr3 = [0, 0, 0]
+    for _ in range(25):
+        dr3 = [max(dr3[0], pw.locator('.frag[data-fx="coccio"]').count()), max(dr3[1], pw.locator('.frag[data-fx="polvere"]').count()),
+               max(dr3[2], pw.locator('.frag[data-fx="foglia"], .frag[data-fx="fogliolina"], .frag[data-fx="goccia"], .frag[data-fx="gocciolina"]').count())]
+        pw.wait_for_timeout(60)
+    wait_idle(pw); s3c = pw.evaluate("__v2.S()")
+    check(A3['n'] == 22 and not A3['bad'] and A3['mondo3'] and A3['size'] == 200 and not A3['clump'] and A3['use'] == '1,2,3,4,5,6,7,8,9,10,11,12' and 'mondo3/sfondo_gioco' in bg3[0] and bg3[1]
+          and mu['fitte'] == 6 and mu['intere'] == 6 and mu['crepate'] == 3 and mu['crepOk'] == 3 and mu['sporche'] == 0 and 'nel muro' in tg3 and 'cespuglio' not in tg3,
+          f"Villaggio: muro dell'utente ({A3['n']} immagini presenti, sfondo del tabellone): ogni casella fitta è fatta di 8 mattoni interi con la malta sui bordi, la crepata ha i resti negli angoli e il centro libero, niente sulle libere ({mu}, {A3['bad']}, {tg3!r})")
+    check(s3c['grid'][15] == code('B2') and s3c['tile'][15] == 0 and dr3[0] >= 4 and dr3[1] >= 1 and dr3[2] == 0,
+          f'Villaggio: il muro si rompe in una nuvola di polvere e cocci che volano (niente foglie né gocce) ({dr3})')
     cw.close()
     # ---------- più oggetti di quelli che servono (1/12 sera, l'utente: "verifica che quando ho sul tabellone più oggetti di quelli che
     # servono per le missioni… prenda solo il numero che serve… una volta mi è sembrato che mi ha preso 4 piante fiorite") ----------
@@ -1267,6 +1308,16 @@ with sync_playwright() as pw:
     check('Giardino completato' in seen and ok_w and sC['maxWorld'] == 2 and len(sC['wsave']['1']['garden']) == 24 and sC['wsave']['1']['done'] and not werr,
           f"fine del mondo giocata: l'ultimo oggetto chiude l'ultima zona, «Giardino completato!», e anche chiudendo subito la festa si arriva nel Borgo (mondo {sC['world']}) {werr[:2]}")
     cw.close()
+    # missioni in ordine (2/12, regola dell'utente): una missione piena non si scopre prima di quelle che la precedono
+    co = br.new_context(viewport={'width': 390, 'height': 844}); po = co.new_page(); po.goto(URL + '&noauto=1&fit=0'); po.wait_for_function("!!window.__v2", timeout=10000); po.wait_for_timeout(300)
+    setup(po, board(A1=[27]), TB, extra="S.tut = -1; S.level = 1; S.done = false; S.garden = {}; S.tprog = {'1-0': 3, '1-1': 2}; S.score = 0;"); po.evaluate("__v2.tab('game'); __v2.tut.tick()"); po.wait_for_timeout(500)
+    po.locator('#goal [data-task="1"]').click(force=True); po.wait_for_timeout(2600); wait_idle(po); so1 = sorted(po.evaluate("__v2.S().garden")); po.evaluate("__v2.tab('game')"); po.wait_for_timeout(300)
+    po.locator('#goal [data-task="1"]').click(force=True); po.wait_for_timeout(2600); wait_idle(po); so2 = sorted(po.evaluate("__v2.S().garden"))
+    setup(po, board(A1=[27]), TB, extra="S.level = 1; S.done = false; S.garden = {}; S.tprog = {'1-0': 1, '1-1': 2}; S.score = 0;"); po.evaluate("__v2.tab('game')"); po.wait_for_timeout(300)
+    po.locator('#goal [data-task="1"]').click(force=True); po.wait_for_timeout(500); to3 = po.locator('#toast').inner_text(); so3 = po.evaluate("[Object.keys(__v2.S().garden).length, __v2.S().tprog]")
+    check(so1 == ['1-0'] and so2 == ['1-0', '1-1'] and so3 == [0, {'1-0': 1, '1-1': 2}] and to3.startswith('Prima «'),
+          f"missioni in ordine: con la prima e la seconda piene, toccando la seconda si scopre la prima e poi la seconda ({so1} → {so2}); se alla prima mancano pezzi la seconda aspetta ({to3!r})")
+    co.close()
     # c) il regalo di bentornato lo decide il cloud (2/12): senza collegamento non si dà, nemmeno a chi ha sul telefono il gioco di prima
     cw = br.new_context(viewport={'width': 390, 'height': 844})
     cw.add_init_script("try { if (!localStorage.getItem('semeStelle.players.v1')) localStorage.setItem('semeStelle.players.v1', JSON.stringify({ list: [{ id: 'p1', name: 'Giulia', icon: '🦊', updated: 5 }], current: 'p1' })); } catch (e) {}")

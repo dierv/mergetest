@@ -10,7 +10,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="icon" href="../icon-192.png">
-<meta name="app-version" content="20261202-0738">
+<meta name="app-version" content="20261202-1352">
 <title>Dal seme alle stelle</title>
 <script>
 /* Il gioco a misura di ogni schermo (1/12 sera, l'utente con due foto dall'iPhone: "sul telefono è un po' tagliato il tabellone in basso e
@@ -567,10 +567,10 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="suoni.js?v=20261202-0738"></script>
-<script src="art/mondo1.js?v=20261202-0738"></script>
-<script src="art/mondo2.js?v=20261202-0738"></script>
-<script src="art/mondo3.js?v=20261202-0738"></script>
+<script src="suoni.js?v=20261202-1352"></script>
+<script src="art/mondo1.js?v=20261202-1352"></script>
+<script src="art/mondo2.js?v=20261202-1352"></script>
+<script src="art/mondo3.js?v=20261202-1352"></script>
 <script>
 (function () {
   'use strict';
@@ -1061,9 +1061,13 @@
     ctx.save(); ctx.translate(0, 8); ctx.fillStyle = o.rim; ctx.fill(cover); ctx.restore();                         /* spessore */
     ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.fill(glass); ctx.restore();                   /* niente ombra sotto le trasparenti */
     ctx.save(); ctx.translate(0, 8); ctx.fillStyle = o.rim; ctx.globalAlpha = o.rimOp; ctx.fill(glass); ctx.restore();
+    /* la trama: di solito un disegno solo, quadrato, grande come il tabellone; con C.slabSize (muro del Villaggio) si ripete a quadrati
+       di quella misura (100 = una casella), così le file di mattoni cadono sui bordi delle caselle e nessun mattone resta tagliato */
+    const slabDraw = () => { const TS = C.slabSize || SQ, [ox, oy] = C.slabOff || [0, 0];   /* slabOff: di quanto spostare la trama perché la malta cada giusta sui bordi (misurato sul disegno) */
+      for (let y = oy; y < ROWS * 100; y += TS) for (let x = ox; x < N * 100; x += TS) ctx.drawImage(slab, x, y, TS + (C.slabSize ? .5 : 0), TS + (C.slabSize ? .5 : 0)); };
     if (slab.complete && slab.naturalWidth) {
-      ctx.save(); ctx.clip(cover); ctx.drawImage(slab, 0, 0, SQ, SQ); ctx.restore();
-      ctx.save(); ctx.clip(glass); ctx.globalAlpha = o.glassOp; ctx.drawImage(slab, 0, 0, SQ, SQ); ctx.restore();
+      ctx.save(); ctx.clip(cover); slabDraw(); ctx.restore();
+      if (o.glassOp > 0) { ctx.save(); ctx.clip(glass); ctx.globalAlpha = o.glassOp; slabDraw(); ctx.restore(); }
     }
     ctx.globalAlpha = o.crackOp;
     cracks.forEach(i => { const im = crustPic(C.crack(i % C.cracks + 1)); if (im.complete && im.naturalWidth) ctx.drawImage(im, (i % N) * 100 + o.inset, Math.floor(i / N) * 100 + o.inset, 100 - 2 * o.inset, 100 - 2 * o.inset); });
@@ -1141,7 +1145,7 @@
     if (!base) { base = fragCache[u] = new Image(); base.src = u; if (base.decode) base.decode().catch(() => {}); }
     return base.cloneNode();
   }
-  if (ART.crust && ART.crust.frag) (ART.crust.fragUse || [...Array(ART.crust.frags).keys()].map(k => k + 1)).forEach(k => fragPic(ART.crust, k - 1));
+  if (ART.crust && ART.crust.frag) (ART.crust.fragUse || [...Array(ART.crust.frags).keys()].map(k => k + 1)).concat(ART.crust.dust || []).forEach(k => fragPic(ART.crust, k - 1));
   if (ART.crust && ART.crust.pop) for (let k = 1; k <= ART.crust.bubbles; k++) new Image().src = ART.crust.pop(k);   /* gli scoppi già scaricati */
   function bushBreak(i, t, land, landDelay, k) {
     const { C, R, u, r, c, x, y, op, crack, rnd } = k;
@@ -1161,7 +1165,9 @@
       document.body.appendChild(box); setTimeout(() => box.remove(), 560);
       return dropsBreak(C, u, x, y, t, land, landDelay, R, rnd);
     }
-    box.innerHTML = `<i style="background-image:url('${C.slab}');background-size:${R.width}px ${R.height}px;background-position:${-c * u}px ${-r * u}px;opacity:${op}"></i>` +
+    const bs = C.slabSize ? `${C.slabSize * u / 100}px ${C.slabSize * u / 100}px` : `${R.width}px ${R.height}px`;   /* la stessa trama del tabellone */
+    const [box0, boy0] = C.slabOff || [0, 0];
+    box.innerHTML = `<i style="background-image:url('${C.slab}');background-size:${bs};${C.slabSize ? 'background-repeat:repeat;' : ''}background-position:${-c * u + box0 * u / 100}px ${-r * u + boy0 * u / 100}px;opacity:${op}"></i>` +
       (crack ? `<img src="${crack}" alt="" style="left:0;top:0;width:100%;height:100%">` : '');
     box.animate([{ transform: 'none', opacity: 1 }, { transform: 'rotate(-4deg) scale(1.04)', opacity: 1, offset: .12 }, { transform: 'rotate(4deg) scale(1.07)', opacity: 1, offset: .25 },
       { transform: 'rotate(-2deg) scale(1.1)', opacity: .9, offset: .4 }, { transform: 'scale(1.3)', opacity: 0 }], { duration: 700, easing: 'ease-out', fill: 'forwards' });
@@ -1204,20 +1210,27 @@
   }
   /* bolle (30/11, l'utente: "fa cadere degli schizzi come se siano piume… piuttosto solo goccioline"): solo le gocce (C.fragUse), che
      schizzano e ricadono dritte col peso dell'acqua, senza ondeggiare; 3 goccioline restano sul pezzo e poi colano giù */
+  /* Pezzi che schizzano e ricadono (parabola vera): le gocce delle bolle del Borgo e, dal 2/12, i cocci del muro del Villaggio, che in più
+     girano su se stessi (C.fragSpin), sono più grossi (C.fragSize) e partono da una nuvola di polvere (C.dust = i disegni della polvere);
+     sul pezzo liberato restano le goccioline, non i cocci (C.landBits === false). */
   function dropsBreak(C, u, x, y, t, land, landDelay, R, rnd) {
-    const drop = (fx, sz, lx, ly, frames, dur, delay) => {
-      const im = fragPic(C, C.fragUse[Math.floor(Math.random() * C.fragUse.length)] - 1); im.className = 'frag'; im.dataset.fx = fx;
+    const use = C.fragUse || [...Array(C.frags).keys()].map(k => k + 1);
+    const drop = (fx, sz, lx, ly, frames, dur, delay, list) => {
+      const L = list || use, im = fragPic(C, L[Math.floor(Math.random() * L.length)] - 1); im.className = 'frag'; im.dataset.fx = fx;
       im.style.width = im.style.height = sz + 'px'; im.style.left = lx + 'px'; im.style.top = ly + 'px'; document.body.appendChild(im);
       im.animate(frames, { duration: dur, delay, fill: 'both' }).onfinish = () => im.remove();
     };
-    const tr = (dx, dy, sc = 1) => `translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(${sc})`;
-    const cx = x + u / 2, cy = y + u / 2, n = t === T_GLASS ? 6 : 8, g = u * 9;
-    for (let q = 0; q < n; q++) {                                    /* gocce che schizzano: parabola vera (in alto e poi giù) */
+    const tr = (dx, dy, sc = 1, rot = 0) => `translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))${rot ? ` rotate(${rot}deg)` : ''} scale(${sc})`;
+    const cx = x + u / 2, cy = y + u / 2, n = t === T_GLASS ? 6 : 8, g = u * 9, sz = C.fragSize || [.16, .26];
+    if (C.dust) drop('polvere', u * 1.15, cx, cy, [{ transform: tr(0, 0, .45), opacity: 0 }, { transform: tr(0, 0, .85), opacity: .95, offset: .18, easing: 'ease-out' },
+      { transform: tr(0, -u * .06, 1.15), opacity: .7, offset: .6 }, { transform: tr(0, -u * .12, 1.35), opacity: 0 }], 700, 0, C.dust);
+    for (let q = 0; q < n; q++) {                                    /* parabola vera (in alto e poi giù) */
       const a = rnd(-Math.PI * .85, -Math.PI * .15), vx = Math.cos(a) * u * rnd(1.2, 2.4), vy = Math.sin(a) * u * rnd(1.6, 2.8), T = rnd(.75, 1), fr = [];
-      for (let s = 0; s <= 8; s++) { const tt = T * s / 8; fr.push({ transform: tr(vx * tt, vy * tt + g * tt * tt / 2, s ? 1 : .4), opacity: s === 0 ? 0 : s < 6 ? 1 : 1 - (s - 5) / 3, offset: s / 8 }); }
-      drop('goccia', u * rnd(.16, .26), cx + rnd(-.2, .2) * u, cy + rnd(-.2, .2) * u, fr, T * 1000, rnd(0, 90));
+      const r0 = C.fragSpin ? rnd(-180, 180) : 0, vr = C.fragSpin ? rnd(-420, 420) : 0;
+      for (let s = 0; s <= 8; s++) { const tt = T * s / 8; fr.push({ transform: tr(vx * tt, vy * tt + g * tt * tt / 2, s ? 1 : .4, r0 + vr * tt), opacity: s === 0 ? 0 : s < 6 ? 1 : 1 - (s - 5) / 3, offset: s / 8 }); }
+      drop(C.fragFx || 'goccia', u * rnd(sz[0], sz[1]), cx + rnd(-.2, .2) * u, cy + rnd(-.2, .2) * u, fr, T * 1000, rnd(0, 90));
     }
-    if (land < 0) return;
+    if (land < 0 || C.landBits === false) return;
     const lx0 = R.left + (land % N) * u + u / 2, ly0 = R.top + Math.floor(land / N) * u + u / 2;
     for (let q = 0; q < 3; q++) {                                    /* goccioline sul pezzo liberato, poi colano */
       const ox = rnd(-.25, .25) * u, oy = rnd(-.28, .05) * u;
@@ -1670,6 +1683,14 @@
     if (busy || partyOn || !L) return false;
     const T = TASKS(L)[c], p = tPiece(L, c);
     if (tDone(L, c)) { toast(T.ok); return false; }
+    /* In ordine (2/12, regola confermata dall'utente: "in ogni zona le missioni devono scoprirsi in ordine (da 3, da 2, da 1)"; nel
+       Villaggio la casetta si costruisce a pezzi: pareti, poi tetto, poi portico). Una missione piena non si scopre finché quelle prima
+       non sono fatte: se quella prima è piena si scopre lei, se le mancano pezzi lo si dice. Con la consegna automatica succedeva già
+       quasi sempre da solo; a zona finita le missioni si scoprono comunque in fila (zoneFinish). */
+    if (tFull(L, c)) for (let k = 0; k < c; k++) if (!tDone(L, k)) {
+      if (tFull(L, k)) return doTask(k);
+      toast(`Prima «${TASKS(L)[k].t}»: poi tocca a «${T.t}»`, 2600); return false;
+    }
     const have = tProg(L, c);
     if (have < T.n) { toast(`${T.t}: ${T.n > 1 ? `servono ${T.n} × ${nameOf(p)}` : `serve: ${nameOf(p)}`} (${T.g}º di 12), ${have === 1 ? 'ne è arrivato 1' : `ne sono arrivati ${have}`}. Appena ne crei uno vola qui da solo.`, 3000); return false; }
     busy = true;
