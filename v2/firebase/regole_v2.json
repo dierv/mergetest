@@ -1,5 +1,14 @@
 {
   "v2": {
+    "gifts": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$gift": {
+          ".write": "auth != null && auth.uid === $uid && !data.exists()",
+          ".validate": "newData.isNumber()"
+        }
+      }
+    },
     "names": {
       "$name": {
         ".read": true,

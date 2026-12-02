@@ -10,7 +10,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="icon" href="../icon-192.png">
-<meta name="app-version" content="20261202-0712">
+<meta name="app-version" content="20261202-0738">
 <title>Dal seme alle stelle</title>
 <script>
 /* Il gioco a misura di ogni schermo (1/12 sera, l'utente con due foto dall'iPhone: "sul telefono è un po' tagliato il tabellone in basso e
@@ -567,10 +567,10 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="suoni.js?v=20261202-0712"></script>
-<script src="art/mondo1.js?v=20261202-0712"></script>
-<script src="art/mondo2.js?v=20261202-0712"></script>
-<script src="art/mondo3.js?v=20261202-0712"></script>
+<script src="suoni.js?v=20261202-0738"></script>
+<script src="art/mondo1.js?v=20261202-0738"></script>
+<script src="art/mondo2.js?v=20261202-0738"></script>
+<script src="art/mondo3.js?v=20261202-0738"></script>
 <script>
 (function () {
   'use strict';
@@ -2345,7 +2345,7 @@
   addEventListener('seme-auth-failed', () => { authFailed = true; renderProf(); });
   async function afterAuth() {
     renderProf(); await pullCloud();
-    if (cloudOk && !S.v1) v1Welcome(await v1Cloud());
+    try { await v1Gift(); } catch (e) {}                              /* il regalo ai giocatori della v1: lo decide il cloud */
     await nameRetry();
     pushCloud(); if ($('rank').classList.contains('on')) renderRank(true);
   }
@@ -2365,7 +2365,13 @@
      un premio di 100 monete e 10 energie"; fra più giocatori sullo stesso telefono: "l'ultimo usato"). Chi giocava alla v1 si riconosce
      dai suoi dati sul dispositivo (semeStelle.players.v1, mai modificati) oppure, con Google, dai giocatori salvati nel suo account
      (users/{uid}/players, solo lettura). Parte da zero come tutti, con il nome e l'icona di prima (il nome si riprende nella v2 appena c'è
-     l'accesso, se è libero e valido) e il regalo, una volta sola (S.v1, che resta anche ricominciando da capo). */
+     l'accesso, se è libero e valido) e il regalo, una volta sola.
+     Il regalo lo decide il cloud (2/12, l'utente: "è il cloud a decidere se darlo, se manca comunicazione o non c'è risposta non si dà.
+     una volta che è scritto online è per sempre"). v2/gifts/{uid}/v1 = quando è stato dato: le regole lo lasciano scrivere una volta
+     sola, poi non si cambia e non si toglie (nemmeno ricominciando da capo). Si dà soltanto quando il cloud ha risposto che non c'era e
+     ha accettato la scrittura; senza risposta niente, e si richiede al giro dopo (accesso, poi ogni mezzo minuto). S.v1 nel salvataggio
+     è solo il ricordo della risposta (on = l'account a cui è stato chiesto): da solo non dà niente. Fino al 2/12 mattina decideva il
+     telefono (S.v1 e basta): chi l'ha già avuto così viene scritto nel cloud alla prima occasione, senza altro regalo. */
   const V1_GIFT = { coins: 100, energy: 10 };
   const v1Of = list => {
     const L = (list || []).filter(x => x && typeof x === 'object'); if (!L.length) return null;
@@ -2376,22 +2382,54 @@
     try { const P = JSON.parse(localStorage.getItem('semeStelle.players.v1')); if (!P || !Array.isArray(P.list)) return null;
       return v1Who(P.list.find(x => x && x.id === P.current) || v1Of(P.list)); } catch (e) { return null; }
   }
-  async function v1Cloud() {
+  async function v1Cloud() {                                          /* null = nessun giocatore della v1 in questo account; undefined = non si è riusciti a saperlo */
     if (!authUser || authUser.isAnonymous) return null;
-    try { const t = await token(); if (!t) return null;
-      const r = await fetch(`${DB}/users/${authUser.uid}/players.json?auth=${encodeURIComponent(t)}`, { cache: 'no-store' }); if (!r.ok) return null;
-      return v1Who(v1Of(Object.values((await r.json()) || {}))); } catch (e) { return null; }
+    try { const t = await token(); if (!t) return undefined;
+      const r = await fetch(`${DB}/users/${authUser.uid}/players.json?auth=${encodeURIComponent(t)}`, { cache: 'no-store' });
+      if (!r.ok) return r.status === 401 || r.status === 403 ? null : undefined;
+      return v1Who(v1Of(Object.values((await r.json()) || {}))); } catch (e) { return undefined; }
   }
-  function v1Welcome(c) {
-    if (!c || S.v1) return false;
-    let had = null; try { had = JSON.parse(localStorage.getItem(KEY + '.v1')); } catch (e) {}
-    if (had && had.at) { S.v1 = had; save(); return false; }           /* già salutato su questo telefono (il salvataggio è stato ripreso dal cloud o sostituito): niente secondo regalo */
-    S.v1 = { at: now(), name: c.name || '' };
-    try { localStorage.setItem(KEY + '.v1', JSON.stringify(S.v1)); } catch (e) {}
-    if (!S.name) { if (ICONS.includes(c.icon)) S.icon = c.icon; if (c.name && nameOk(c.name)) S.nameAgain = c.name; }
-    addGain('coins', V1_GIFT.coins, null); addGain('energy', V1_GIFT.energy, null);
-    save(); partyQ.push({ v1: c.name || S.name || '' }); if (!partyOn) nextParty();
-    return true;
+  /* la richiesta in corso (account e data scritta), tenuta sul telefono: se la scrittura arriva al cloud ma la risposta si perde, al giro
+     dopo nel cloud si ritrova proprio quella data, ed è il cloud a dire che il regalo è di questo telefono */
+  const v1Pend = () => { try { return JSON.parse(localStorage.getItem(KEY + '.v1p')); } catch (e) { return null; } };
+  const v1PendSet = v => { try { if (v) localStorage.setItem(KEY + '.v1p', JSON.stringify(v)); else localStorage.removeItem(KEY + '.v1p'); } catch (e) {} };
+  const v1Take = c => { if (!S.name) { if (ICONS.includes(c.icon)) S.icon = c.icon; if (c.name && nameOk(c.name)) S.nameAgain = c.name; } };   /* nome e icona di prima */
+  let v1Busy = false, v1Off = '';                                     /* v1Off: l'account per cui, finché il gioco resta aperto, non c'è altro da chiedere */
+  async function v1Gift() {
+    if (v1Busy || !authUser || !cloudOk || stale || wiping) return false;
+    const uid = authUser.uid, path = `gifts/${uid}/v1`, live = () => !!authUser && authUser.uid === uid && !stale && !wiping;
+    if (v1Off === uid) return false;
+    if (S.v1 && S.v1.on === uid) { v1Off = uid; return false; }       /* già deciso dal cloud per questo account */
+    if (!S.v1 && (mg || drag || $('mg').classList.contains('on'))) return false;   /* non in mezzo al minigioco o a un trascinamento: al giro dopo */
+    v1Busy = true;
+    try {
+      const c = S.v1 ? null : (v1Local() || await v1Cloud());
+      if (!S.v1 && !c) { if (c === null) v1Off = uid; return false; }  /* non giocava alla v1 */
+      let m;
+      try { m = await db(path); } catch (e) { if (e.status === 401 || e.status === 403) v1Off = uid; return false; }   /* il cloud non risponde: non si dà */
+      if (!live()) return false;
+      if (S.v1) {                                                     /* regalo già avuto in questa partita (prima del 2/12, o con un altro account): si scrive nel cloud e basta */
+        if (typeof m !== 'number') { try { await db(path, 'PUT', S.v1.at || now()); } catch (e) { return false; } }
+        if (live() && S.v1) { S.v1.on = uid; save(); v1Off = uid; }
+        return false;
+      }
+      if (typeof m === 'number') {
+        const p = v1Pend();
+        if (!p || p.uid !== uid || p.at !== m) {                      /* già dato a questo account: restano nome e icona di prima, niente regalo */
+          v1PendSet(null); S.v1 = { at: m, name: c.name || '', on: uid }; v1Take(c); save(); v1Off = uid; return false;
+        }
+      } else {
+        m = now(); v1PendSet({ uid, at: m });
+        try { await db(path, 'PUT', m); } catch (e) { return false; }  /* scrittura non confermata: non si dà */
+      }
+      if (!live() || S.v1) return false;
+      if (mg || $('mg').classList.contains('on')) return false;       /* scritto nel cloud ma è partito il minigioco: si consegna al giro dopo (la richiesta è segnata) */
+      S.v1 = { at: m, name: c.name || '', on: uid }; v1Take(c);
+      addGain('coins', V1_GIFT.coins, null); addGain('energy', V1_GIFT.energy, null);
+      save(); v1PendSet(null); v1Off = uid;
+      partyQ.push({ v1: c.name || S.name || '' }); if (!partyOn) nextParty();
+      return true;
+    } finally { v1Busy = false; }
   }
   /* prima di inviare qualcosa si guarda il cloud: un telefono nuovo non deve coprire il salvataggio vero */
   /* vince il cloud? Prima chi ha ricominciato da capo più di recente (epoch; solo fra salvataggi dello stesso account), poi chi ha più
@@ -2584,7 +2622,7 @@
   }
   $('rank').addEventListener('click', ev => { if (ev.target.closest('[data-rk="name"]')) openSet('prof'); });
   document.addEventListener('visibilitychange', () => { if (!authUser) return; if (document.hidden) pushCloud(true); else pullCloud().then(() => pushCloud()); });
-  function onlineTick() { if (!document.hidden && authUser) { if (!cloudOk) { pushRow(); pullCloud(); } else { nameRetry(); pushCloud(); } } if (AUTH && !authUser && !document.hidden) signInAnon(); }
+  function onlineTick() { if (!document.hidden && authUser) { if (!cloudOk) { pushRow(); pullCloud(); } else { v1Gift().catch(() => false).then(() => nameRetry()); pushCloud(); } } if (AUTH && !authUser && !document.hidden) signInAnon(); }
   setInterval(onlineTick, 30e3);
 
   /* ---------- avvio ---------- */
@@ -2595,10 +2633,10 @@
       if (k.v1 && !S.v1) S.v1 = k.v1;                                 /* il regalo ai giocatori della v1 si dà una volta sola */
       if (k.epoch && k.epoch > (S.epoch || 0)) { S.epoch = k.epoch; if (k.cuid) S.cuid = k.cuid; else if (k.rst) S.rst = 1; } }
     localStorage.removeItem(KEY + '.keep'); } catch (e) {}
+  if (!S.v1) try { const h = JSON.parse(localStorage.getItem(KEY + '.v1')); if (h && h.at) S.v1 = h; } catch (e) {}   /* il segno lasciato sul telefono dalla versione del 2/12 mattina: regalo già avuto qui (poi lo scrive nel cloud v1Gift) */
   if (JSON.stringify(S) !== raw0) save(); renderAll();   /* salva solo se è cambiato qualcosa: niente rimbalzi tra due schede */
   showTab('garden');                                               /* il giardino è la schermata di partenza, con il tasto Gioca */
   viewFit();                                                       /* la pagina a misura dello schermo, con le altezze vere di questo telefono */
-  v1Welcome(v1Local());                                            /* chi giocava alla v1 su questo dispositivo: bentornato col regalo */
   /* Chi aveva fatto tutte le missioni del mondo quando quello dopo non esisteva ancora restava fermo a «Tutte le 24 missioni fatte», senza
      il tasto per andare avanti (2/12, l'utente su Giulia, che aveva finito il Giardino nei giorni di prova: "come mai non passa al
      secondo?"): all'avvio il mondo dopo si apre e parte la festa che ci porta. Vale finché nel mondo dopo non si è mai entrati (anche per
@@ -3060,7 +3098,7 @@
     S: () => S, busy: () => busy, party: () => partyOn,
     logic: { mergeOnto, whyNot, bfs, nb, plan, codeOf, keyOf },
     chest: { open: i => openChest(i), slots: chestSlots, prize: chestPrize },
-    online: { state: () => ({ uid: authUser && authUser.uid, anon: !!(authUser && authUser.isAnonymous), cloudOk, netErr, auth: !!AUTH, failed: authFailed }), pull: () => pullCloud(), push: () => pushCloud(), tick: () => onlineTick(), row: () => ({ err: rowErr, last: lastPl }), check: () => { epochAt = 0; }, rank: () => renderRank(true), nameKey },
+    online: { state: () => ({ uid: authUser && authUser.uid, anon: !!(authUser && authUser.isAnonymous), cloudOk, netErr, auth: !!AUTH, failed: authFailed }), pull: () => pullCloud(), push: () => pushCloud(), tick: () => onlineTick(), gift: () => v1Gift(), row: () => ({ err: rowErr, last: lastPl }), check: () => { epochAt = 0; }, rank: () => renderRank(true), nameKey },
     sett: { open: s => openSet(s), close: () => closeSet(), sec: s => setSec(s) },
     world: { go: (w, f) => goWorld(w, f), now: WORLD_NOW, n: Object.keys(window.ART).length, name: worldName },
     level: { build: (L, carry) => { const st = {}; buildLevel(st, L, carry || []); return st; }, recipes: LEVELS, spawnW: SPAWN_W, order: ORDER, goal: () => S.done ? null : keyOf(goalPiece(S.level)), check: checkGoal, pending: () => boardPending },

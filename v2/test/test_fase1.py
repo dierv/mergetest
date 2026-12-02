@@ -1267,15 +1267,14 @@ with sync_playwright() as pw:
     check('Giardino completato' in seen and ok_w and sC['maxWorld'] == 2 and len(sC['wsave']['1']['garden']) == 24 and sC['wsave']['1']['done'] and not werr,
           f"fine del mondo giocata: l'ultimo oggetto chiude l'ultima zona, «Giardino completato!», e anche chiudendo subito la festa si arriva nel Borgo (mondo {sC['world']}) {werr[:2]}")
     cw.close()
-    # c) il regalo di bentornato è uno per telefono, anche se il salvataggio perde il segno (ripreso dal cloud, sostituito)
+    # c) il regalo di bentornato lo decide il cloud (2/12): senza collegamento non si dà, nemmeno a chi ha sul telefono il gioco di prima
     cw = br.new_context(viewport={'width': 390, 'height': 844})
     cw.add_init_script("try { if (!localStorage.getItem('semeStelle.players.v1')) localStorage.setItem('semeStelle.players.v1', JSON.stringify({ list: [{ id: 'p1', name: 'Giulia', icon: '🦊', updated: 5 }], current: 'p1' })); } catch (e) {}")
-    pw2 = cw.new_page(); pw2.goto(URL); pw2.wait_for_function("!!window.__v2 && __v2.party()", timeout=10000); pw2.wait_for_timeout(200)
-    g1 = pw2.locator('#party').inner_text(); pw2.locator('#party').click(); pw2.wait_for_timeout(600); c1 = pw2.evaluate("__v2.S().coins")
-    pw2.evaluate("__v2.set(S => { delete S.v1; S.tut = -1; })"); pw2.wait_for_timeout(700); pw2.reload(); pw2.wait_for_function("!!window.__v2", timeout=10000); pw2.wait_for_timeout(600)
-    sD = pw2.evaluate("__v2.S()")
-    check('Che bello rivederti' in g1 and c1 == 100 and sD['coins'] == 100 and not pw2.evaluate("__v2.party()") and (sD.get('v1') or {}).get('name') == 'Giulia',
-          f"bentornato della v1: una volta sola per telefono, anche se il salvataggio perde il segno (monete {c1} → {sD['coins']}, nessuna seconda festa)")
+    pw2 = cw.new_page(); pw2.goto(URL); pw2.wait_for_function("!!window.__v2", timeout=10000); pw2.wait_for_timeout(1500)
+    sD = pw2.evaluate("__v2.S()"); pD = pw2.evaluate("__v2.party()")
+    pw2.reload(); pw2.wait_for_function("!!window.__v2", timeout=10000); pw2.wait_for_timeout(1000); sD2 = pw2.evaluate("__v2.S()"); pD2 = pw2.evaluate("__v2.party()")
+    check(not pD and not pD2 and sD['coins'] == 0 and sD2['coins'] == 0 and sD['energy'] == sD2['energy'] and not sD.get('v1') and not sD2.get('v1') and not sD2.get('nameAgain'),
+          f"bentornato della v1 senza collegamento: niente regalo e niente festa, lo decide il cloud (monete {sD['coins']} → {sD2['coins']}, cariche {sD['energy']})")
     cw.close()
     # ---------- fumetti delle missioni in cima alla mappa (1/12): verso il basso, interi, mai sotto il titolo o i pulsanti dei mondi ----------
     cn = br.new_context(viewport={'width': 390, 'height': 844}); pn = cn.new_page(); pn.goto(URL); pn.wait_for_function("!!window.__v2", timeout=10000); pn.wait_for_timeout(400)
@@ -1362,10 +1361,10 @@ with sync_playwright() as pw:
     from urllib.parse import urlparse, parse_qs, unquote
     DBHOST = 'https://mergetest-65a4e-default-rtdb.europe-west1.firebasedatabase.app'
     v1users = {'g-mamma': {'pA': {'name': 'Vecchio', 'icon': '🐸', 'updated': 3}, 'pB': {'name': 'Mamma', 'icon': '🦉', 'updated': 9}}}   # giocatori della v1 salvati negli account Google
-    store = {'names': {'anna': 'u-anna', 'zed': 'u-zed'}, 'saves': {},
+    store = {'names': {'anna': 'u-anna', 'zed': 'u-zed'}, 'saves': {}, 'gifts': {},
              'players': {'u-anna': {'name': 'Anna', 'icon': '🐼', 'world': 1, 'score': 9000, 'rank': 1e10 + 9000, 'top': 6, 'updated': 1},
                          'u-zed': {'name': 'Zed', 'icon': '🦄', 'world': 2, 'score': 10, 'rank': 2e10 + 10, 'top': 9, 'updated': 1}}}
-    calls = []; deny = {'saves': False, 'names': False, 'get_saves': False}
+    calls = []; deny = {'saves': False, 'names': False, 'get_saves': False, 'gifts': False}   # gifts: True = le regole rifiutano, 'net' = nessuna risposta, 'lost' = la scrittura arriva ma la risposta si perde
     HDR = {'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,PUT,DELETE,PATCH,OPTIONS', 'access-control-allow-headers': '*', 'content-type': 'application/json'}
     def fake_db(route, request):
         """Realtime Database finto con le regole della v2 (names: chi lo prende per primo; players e saves: solo il proprio uid)"""
@@ -1381,6 +1380,18 @@ with sync_playwright() as pw:
             return ok(v1users.get(path[1])) if m == 'GET' and uid == path[1] else no()
         if len(path) < 2 or path[0] != 'v2' or path[1] not in store: return no()
         col, key = store[path[1]], (path[2] if len(path) > 2 else None)
+        if path[1] == 'gifts':                                         # regali: li legge solo il loro account, si scrivono una volta sola (un numero), non si cambiano e non si tolgono
+            g = deny['gifts']
+            if g == 'net': return route.abort()
+            if g is True or not key or key != uid: return no()
+            if m == 'GET':
+                v = col.get(key)
+                for sub in path[3:]: v = v.get(sub) if isinstance(v, dict) else None
+                return ok(v)
+            if m == 'PUT' and len(path) == 4 and isinstance(body, (int, float)) and not isinstance(body, bool) and path[3] not in col.get(key, {}):
+                col.setdefault(key, {})[path[3]] = body
+                return route.abort() if g == 'lost' else ok(body)
+            return no()
         if m == 'GET':
             if path[1] == 'saves' and (not key or key != uid or deny['get_saves']): return no()
             if key:
@@ -1418,9 +1429,10 @@ with sync_playwright() as pw:
       window.semeAuth = { auth, A };
     })();"""
     oerr = []
-    def online_page(seed=None, next_uid=None, v1=None):
+    def online_page(seed=None, next_uid=None, v1=None, init=None):
         c = br.new_context(viewport={'width': 390, 'height': 844})
         if v1 is not None: c.add_init_script(f"try {{ localStorage.setItem('semeStelle.players.v1', {json.dumps(json.dumps(v1))}); }} catch (e) {{}}")   # il telefono ha i dati del gioco di prima
+        if init: c.add_init_script(init)
         c.add_init_script(f"window.__fakeSeed = {json.dumps(seed)}; window.__fakeNextUid = {json.dumps(next_uid)};"); c.add_init_script(FAKE_AUTH)
         c.route(_re2.compile(_re2.escape(DBHOST) + '.*'), fake_db)
         px = c.new_page(); px.on('pageerror', lambda e: oerr.append(str(e))); px.goto(URL); px.wait_for_load_state('networkidle')
@@ -1536,14 +1548,73 @@ with sync_playwright() as pw:
     og.wait_for_function("__v2.party()", timeout=6000); pg1 = og.locator('#party').inner_text().replace('\n', ' ')
     og.locator('#party').click(); settle_load(og); og.wait_for_timeout(700); sg1 = og.evaluate("__v2.S()")
     check('Che bello rivederti, Giulia!' in pg1 and 'Bentornato' not in pg1 and 'si riparte da capo' in pg1 and '+100' in pg1 and '+10' in pg1 and sg1['coins'] == 100 and sg1['energy'] == 110 and sg1['score'] == 0 and sg1['level'] == 1
-          and sg1.get('icon') == '🐼' and sg1.get('name') == 'Giulia' and store['names'].get('giulia') == 'u-giu' and sg1['v1']['name'] == 'Giulia',
+          and sg1.get('icon') == '🐼' and sg1.get('name') == 'Giulia' and store['names'].get('giulia') == 'u-giu' and sg1['v1']['name'] == 'Giulia'
+          and store['gifts'].get('u-giu', {}).get('v1') == sg1['v1']['at'] and sg1['v1'].get('on') == 'u-giu',
           f"giocatore della v1 sul suo telefono (l'ultimo usato fra i due): «Che bello rivederti», partita da zero, nome e icona di prima, +100 monete e +10 cariche ({pg1[:60]!r}, {sg1['coins']}, {sg1['energy']}, {sg1.get('name')})")
     og.reload(); og.wait_for_load_state('networkidle'); settle_load(og); og.wait_for_timeout(500); sg2 = og.evaluate("[__v2.S().coins, __v2.party()]")
     og.evaluate("__v2.set(S => { S.tut = -1; })"); og.evaluate("__v2.sett.open('prof')"); og.locator('#reset').click(); og.locator('#reset').click(); og.wait_for_timeout(600); settle_load(og); og.wait_for_timeout(500)
     sg3 = og.evaluate("__v2.S()"); pt3 = og.evaluate("__v2.party()")
     check(sg2 == [100, False] and sg3['coins'] == 0 and sg3['energy'] == 100 and not pt3 and sg3.get('name') == 'Giulia' and sg3.get('v1', {}).get('name') == 'Giulia',
           f"il regalo si dà una volta sola: non torna riaprendo il gioco né ricominciando da capo ({sg2}, {sg3['coins']}, {sg3['energy']})")
+    # il salvataggio perde il segno del regalo (sostituito, ripreso da una copia): nel cloud è scritto, non si dà di nuovo
+    mk_g = store['gifts']['u-giu']['v1']
+    og.evaluate("__v2.set(S => { delete S.v1; S.tut = -1; })"); og.wait_for_timeout(500); og.reload(); og.wait_for_load_state('networkidle'); settle_load(og); og.wait_for_timeout(900)
+    sg4 = og.evaluate("__v2.S()"); pt4 = og.evaluate("__v2.party()")
+    check(not pt4 and sg4['coins'] == 0 and sg4['energy'] == 100 and (sg4.get('v1') or {}).get('at') == mk_g and store['gifts']['u-giu']['v1'] == mk_g,
+          f"il salvataggio perde il segno del regalo: il cloud dice che è già stato dato, niente secondo regalo ({sg4['coins']}, {sg4['energy']}, segno ripreso dal cloud: {(sg4.get('v1') or {}).get('at') == mk_g})")
     cg.close()
+    V1 = lambda name, icon='🐢': {'list': [{'id': 'p1', 'name': name, 'icon': icon, 'updated': 5}], 'current': 'p1'}
+    gcalls = lambda u: sum(1 for m_, p_ in calls if p_.startswith('v2/gifts/' + u))
+    # nessuna risposta dal cloud: il regalo non si dà; quando il collegamento torna, al giro dopo arriva
+    deny['gifts'] = 'net'
+    cn1, on1 = online_page(next_uid='u-g2', v1=V1('Carla')); settle_load(on1); on1.wait_for_timeout(1200)
+    sn1 = on1.evaluate("__v2.S()"); pn1 = on1.evaluate("__v2.party()")
+    on1.evaluate("__v2.online.tick()"); on1.wait_for_timeout(800); sn2 = on1.evaluate("__v2.S()"); pn2 = on1.evaluate("__v2.party()")
+    check(not pn1 and not pn2 and sn1['coins'] == 0 and sn2['coins'] == 0 and sn2['energy'] == 100 and not sn2.get('v1') and 'u-g2' not in store['gifts'] and gcalls('u-g2') >= 2,
+          f"regalo della v1 senza risposta dal cloud: non si dà, né all'avvio né al controllo dopo ({sn2['coins']}, {sn2['energy']}, richieste {gcalls('u-g2')})")
+    deny['gifts'] = False
+    on1.evaluate("__v2.online.tick()"); on1.wait_for_function("__v2.party()", timeout=6000); tn3 = on1.locator('#party').inner_text().replace('\n', ' ')
+    on1.locator('#party').click(); on1.wait_for_timeout(900); sn3 = on1.evaluate("__v2.S()")
+    on1.evaluate("__v2.online.tick()"); on1.wait_for_timeout(700); sn4 = on1.evaluate("__v2.S()")
+    check('Che bello rivederti, Carla!' in tn3 and sn3['coins'] == 100 and sn3['energy'] == 110 and store['gifts'].get('u-g2', {}).get('v1') == sn3['v1']['at'] and sn4['coins'] == 100 and sn4.get('name') == 'Carla' and not on1.evaluate("__v2.party()"),
+          f"quando il cloud risponde il regalo arriva, una volta, ed è scritto online ({sn3['coins']}, {sn3['energy']}, {sn4.get('name')})")
+    cn1.close()
+    # il database rifiuta (regole non ancora pubblicate): niente regalo e non si insiste finché il gioco resta aperto; alla riapertura, con le regole, arriva
+    deny['gifts'] = True
+    cr3, or3 = online_page(next_uid='u-g3', v1=V1('Dino')); settle_load(or3); or3.wait_for_timeout(1200); n3a = gcalls('u-g3')
+    or3.evaluate("__v2.online.tick()"); or3.wait_for_timeout(700); n3b = gcalls('u-g3'); sr3 = or3.evaluate("__v2.S()"); pr3 = or3.evaluate("__v2.party()")
+    deny['gifts'] = False
+    or3.reload(); or3.wait_for_load_state('networkidle'); or3.wait_for_function("__v2.party()", timeout=8000); or3.locator('#party').click(); or3.wait_for_timeout(800); sr3b = or3.evaluate("__v2.S()")
+    check(n3a == 1 and n3b == 1 and not pr3 and sr3['coins'] == 0 and not sr3.get('v1') and sr3b['coins'] == 100 and sr3b['energy'] == 110 and store['gifts'].get('u-g3', {}).get('v1') == sr3b['v1']['at'],
+          f"il database rifiuta il regalo (regole): non si dà e si chiede una volta sola ({n3a}, {n3b}); riaprendo con le regole a posto arriva ({sr3b['coins']})")
+    cr3.close()
+    # la scrittura arriva al cloud ma la risposta si perde: non si dà subito; al giro dopo il cloud ha proprio quella richiesta e il regalo arriva, una volta
+    deny['gifts'] = 'lost'
+    cl4, ol4 = online_page(next_uid='u-g4', v1=V1('Elsa')); settle_load(ol4); ol4.wait_for_timeout(1200)
+    sl1 = ol4.evaluate("__v2.S()"); pl1 = ol4.evaluate("__v2.party()"); mk4 = store['gifts'].get('u-g4', {}).get('v1')
+    deny['gifts'] = False
+    ol4.evaluate("__v2.online.tick()"); ol4.wait_for_function("__v2.party()", timeout=6000); ol4.locator('#party').click(); ol4.wait_for_timeout(800); sl2 = ol4.evaluate("__v2.S()")
+    ol4.evaluate("__v2.online.tick()"); ol4.wait_for_timeout(700); sl3 = ol4.evaluate("__v2.S()")
+    check(not pl1 and sl1['coins'] == 0 and not sl1.get('v1') and mk4 and sl2['coins'] == 100 and sl2['energy'] == 110 and sl2['v1']['at'] == mk4 and sl3['coins'] == 100 and store['gifts']['u-g4']['v1'] == mk4 and not ol4.evaluate("__v2.party()"),
+          f"scrittura arrivata e risposta persa: niente regalo subito ({sl1['coins']}), poi il cloud conferma quella richiesta e arriva una volta sola ({sl2['coins']} → {sl3['coins']})")
+    cl4.close()
+    # nel cloud il regalo risulta già dato a questo account (da un altro telefono): niente regalo, restano nome e icona di prima
+    store['gifts']['u-g5'] = {'v1': 12345}
+    c5g, o5g = online_page(next_uid='u-g5', v1=V1('Furio', '🦉')); settle_load(o5g); o5g.wait_for_timeout(1500); s5g = o5g.evaluate("__v2.S()"); p5g = o5g.evaluate("__v2.party()")
+    check(not p5g and s5g['coins'] == 0 and s5g['energy'] == 100 and (s5g.get('v1') or {}).get('at') == 12345 and s5g.get('name') == 'Furio' and s5g.get('icon') == '🦉' and store['gifts']['u-g5']['v1'] == 12345,
+          f"regalo già scritto nel cloud per questo account: non si dà di nuovo, il nome e l'icona di prima sì ({s5g['coins']}, {s5g.get('name')}, {s5g.get('icon')})")
+    c5g.close()
+    # chi l'ha avuto prima del 2/12 (lo decideva il telefono): alla prima occasione viene scritto nel cloud, senza altro regalo
+    c6g, o6g = online_page(next_uid='u-g6'); settle_load(o6g); o6g.evaluate("__v2.set(S => { S.v1 = { at: 777, name: 'Gina' }; S.coins = 100; S.tut = -1; })"); o6g.wait_for_timeout(400)
+    o6g.reload(); o6g.wait_for_load_state('networkidle'); settle_load(o6g); o6g.wait_for_timeout(1000); s6g = o6g.evaluate("__v2.S()"); p6g = o6g.evaluate("__v2.party()")
+    check(not p6g and s6g['coins'] == 100 and store['gifts'].get('u-g6', {}).get('v1') == 777 and s6g['v1'].get('on') == 'u-g6',
+          f"regalo avuto prima del 2/12: scritto nel cloud alla prima apertura, senza altro regalo ({s6g['coins']}, cloud {store['gifts'].get('u-g6')})")
+    c6g.close()
+    c7g, o7g = online_page(next_uid='u-g7', v1=V1('Ida'), init="try { if (!localStorage.getItem('semeV2.save.v1')) localStorage.setItem('semeV2.save.v1', JSON.stringify({ at: 888, name: 'Ida' })); } catch (e) {}")
+    settle_load(o7g); o7g.wait_for_timeout(1500); s7g = o7g.evaluate("__v2.S()"); p7g = o7g.evaluate("__v2.party()")
+    check(not p7g and s7g['coins'] == 0 and store['gifts'].get('u-g7', {}).get('v1') == 888 and (s7g.get('v1') or {}).get('at') == 888,
+          f"segno lasciato sul telefono dalla versione del 2/12 mattina: vale come regalo già avuto e finisce nel cloud ({s7g['coins']}, cloud {store['gifts'].get('u-g7')})")
+    c7g.close()
     cm, om = online_page(seed={'uid': 'g-mamma', 'anon': False, 'email': 'mamma@gmail.com'})
     om.wait_for_function("__v2.party()", timeout=8000); pm1 = om.locator('#party').inner_text().replace('\n', ' ')
     om.locator('#party').click(); settle_load(om); om.wait_for_timeout(700); sm = om.evaluate("__v2.S()")
@@ -1585,7 +1656,7 @@ with sync_playwright() as pw:
     # giocatore della v1 senza rete per i nomi all'avvio: il nome di prima si riprova da solo, senza riaprire il gioco
     deny['names'] = True
     c7, o7 = online_page(next_uid='u7', v1={'list': [{'id': 'p1', 'name': 'Nonna', 'icon': '🐢', 'updated': 5}], 'current': 'p1'}); settle_load(o7); o7.wait_for_timeout(500)
-    o7.evaluate("__v2.act.closeParty()"); s7a = o7.evaluate("__v2.S()")
+    o7.wait_for_function("__v2.party()", timeout=8000); o7.evaluate("__v2.act.closeParty()"); s7a = o7.evaluate("__v2.S()")
     deny['names'] = False
     for _ in range(12):                                               # il controllo di ogni mezzo minuto, finché il primo tentativo è finito e il nome è preso
         o7.evaluate("__v2.online.tick()"); o7.wait_for_timeout(400)
