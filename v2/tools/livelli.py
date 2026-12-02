@@ -19,7 +19,7 @@ import math, random
 N, ROWS = 5, 6                                             # tabellone 5 colonne × 6 righe; casella i = riga × N + colonna
 SIZE = N * ROWS; BIN = SIZE - 1                           # la casella in basso a destra è la compostiera
 GEN = (ROWS + .3, (N - 1) / 2)
-NONE, GLASS, COVER, TBIN, CHEST = 0, 1, 2, 3, 4            # TBIN: la compostiera (non conta come casella libera); CHEST: forziere fuori dal cespuglio, da toccare
+NONE, GLASS, COVER, TBIN, CHEST = 0, 1, 2, 3, 4            # TBIN: la compostiera (non conta come casella libera); CHEST: premio fuori dal cespuglio, da incassare (fino al 2/12: forziere)
 dist = lambda i: math.hypot(i // N - GEN[0], i % N - GEN[1])
 ORDER = sorted([i for i in range(SIZE) if i != BIN], key=lambda i: (dist(i), i))   # dalla più vicina alla cesta
 
@@ -34,7 +34,7 @@ ORDER = sorted([i for i in range(SIZE) if i != BIN], key=lambda i: (dist(i), i))
 # tabellone… (tutto quello coperto dal tabellone) × 2 = penultimo oggetto (circa)".
 # Il difetto: in fondo al cespuglio c'era il pezzo G−1, e l'altro G−1 arriva dal tabellone prima (l'obiettivo appena fatto passa al
 # tabellone dopo): chi gioca solo i tabelloni, senza giardino, li passava tutti e 8 con 3 tocchi (world(garden=False)).
-# REGOLA DI ADESSO: tutto quello che sta sotto il cespuglio (contato dopo aver tolto i pezzi dove ci sono i forzieri) vale circa metà del
+# REGOLA DI ADESSO: tutto quello che sta sotto il cespuglio (contato dopo aver tolto i pezzi dove ci sono i premi) vale circa metà del
 # penultimo oggetto, cioè 2^(G−3) semi: 4, 8, 16, 32, 64, 128, 256, 512. Niente più pezzo G−1 in fondo (da solo varrebbe il doppio di tutto
 # il resto): il secondo penultimo si fa metà col cespuglio e metà con le cariche. Nei tabelloni 1 e 2 il cespuglio copre almeno metà
 # tabellone anche con soli semi, quindi vale più della regola (16 e 14 semi contro 4 e 8). I pezzi restano mescolati su 2–4 gradini che
@@ -80,8 +80,9 @@ def frontier(t):
 
 
 def settle(t, chests):
-    """forzieri raggiunti: escono dal cespuglio da soli (30/11, l'utente: "quando c'è lo scrigno, liberalo del tutto dal cespuglio, rimuovi
-    automaticamente la parte trasparente") e il cespuglio fitto accanto diventa rado, come nel gioco (settle in index.html)"""
+    """premi raggiunti (prima forzieri): escono dal cespuglio da soli (30/11, l'utente: "quando c'è lo scrigno, liberalo del tutto dal
+    cespuglio, rimuovi automaticamente la parte trasparente") e il cespuglio fitto accanto diventa rado, come nel gioco (settle in
+    index.html, dove la casella torna libera col premio sopra)"""
     while True:
         frontier(t)
         em = [i for i in chests if t[i] == GLASS]
@@ -92,7 +93,9 @@ def settle(t, chests):
 
 
 SPAWN_W = [8, 4, 2, 1]                                     # probabilità di Seme, Germoglio, Piantina, Fiore (si usano i primi)
-FORZIERE_E = [1, 1, 2, 3, 4, 6, 8, 12]                     # cariche di un forziere nei tabelloni 1–8 (1/12 sera: "fai forzieri più piccoli"; prima 3 + 2 × tabellone)
+# Premi a catena al posto dei forzieri (2/12 sera, l'utente): nei posti dei forzieri premi 1× (carica, moneta, carica), dal pulsante il 4% delle
+# volte un premio 1× (70% carica, 30% moneta). Il giocatore tipo li incassa appena li vede (1 carica o 1 moneta), senza fonderli.
+PREMIO_P, PREMIO_E = .04, .7
 
 
 def spawn(board, rng):
@@ -130,8 +133,8 @@ def mix(hidden, board):
 
 
 def chest_slots(n, board):
-    """forzieri nel cespuglio (30/11, l'utente: "fissando 2 3 forzieri sotto il cespuglio, che danno un premio calcolato, che non rompa il
-    gioco"): al posto dei pezzi nelle posizioni fisse (indici nell'ordine delle caselle coperte, dalla più vicina alla cesta), 2 nei
+    """premi nel cespuglio, nei posti dei forzieri (30/11, l'utente: "fissando 2 3 forzieri sotto il cespuglio, che danno un premio calcolato,
+    che non rompa il gioco"; dal 2/12 sera premi 1× a catena): al posto dei pezzi nelle posizioni fisse (indici nell'ordine delle caselle coperte, dalla più vicina alla cesta), 2 nei
     tabelloni 1-4 e 3 negli altri; mai nell'ultima casella (lì c'è il pezzo per l'obiettivo)"""
     if not board:
         return []
@@ -147,7 +150,7 @@ def build(hidden, carry, board=0):
     g = [0] * SIZE; t = [NONE] * SIZE; t[BIN] = TBIN
     slots = chest_slots(len(covered), board); chests = [covered[k] for k in slots]
     for k, (i, gr) in enumerate(zip(covered, hidden)):
-        g[i] = 0 if k in slots else gr; t[i] = COVER        # nel forziere niente pezzo
+        g[i] = 0 if k in slots else gr; t[i] = COVER        # dove c'è il premio niente pezzo
     settle(t, chests)
     free = [i for i in range(SIZE) if t[i] == NONE and g[i] == 0]   # dall'alto (1/12 sera: "gli oggetti, quando escono, devono andare nella prima casella libera in alto")
     carry = sorted(carry, reverse=True)                   # i più alti nelle prime caselle libere; quelli che non ci stanno in coda sul pulsante
@@ -165,7 +168,7 @@ class World:
         self.rng = random.Random(seed)                     # dalla cesta un oggetto a caso (vedi spawn)
         self.g = self.t = None; self.board = 0; self.area = 1; self.prog = [0, 0, 0]   # prog: pezzi già arrivati nelle 3 missioni della zona
         self.taps = 0; self.log = []; self.compost = 0; self.queue = []   # queue: oggetti in coda sul pulsante
-        self.chests = set()                                # forzieri ancora chiusi nel cespuglio
+        self.chests = {}                                   # premi ancora nel cespuglio: casella → 'E' (carica) o 'M' (moneta)
         # diario per tools/durata.py (non cambia il gioco): ev = (tocchi fatti, cosa, valore); frac[k] = quanta parte del cespuglio è aperta al tocco k
         self.ev = []; self.frac = []; self.found = set(); self.cov0 = 1
 
@@ -174,12 +177,13 @@ class World:
         if self.t:
             for i in range(SIZE):
                 if self.t[i] in (COVER, GLASS, CHEST): self.t[i] = NONE
-        self.chests = set()                                # i forzieri rimasti si aprono da soli
+        for i, kind in self.chests.items(): self.ev.append((self.taps, 'premio', kind))   # i premi rimasti si incassano da soli
+        self.chests = {}
 
     def start(self, hidden):
         self.clear_bush()
         carry = ([self.g[i] for i in range(SIZE) if self.t[i] == NONE and self.g[i]] if self.g else []) + self.queue
-        self.board += 1; self.g, self.t, self.queue, ch = build(hidden, carry, self.board); self.chests = set(ch)
+        self.board += 1; self.g, self.t, self.queue, ch = build(hidden, carry, self.board); self.chests = {i: 'EM'[k % 2] for k, i in enumerate(ch)}
         self.cov0 = max(1, sum(1 for x in self.t if x in (COVER, GLASS)))
 
     def deliver(self):
@@ -207,9 +211,9 @@ class World:
         """gioca il tabellone attuale fino all'obiettivo (con last: fino al giardino finito); restituisce i tocchi"""
         g, t = self.g, self.t; t0 = self.taps; G = 4 + self.board
         while True:
-            op = [i for i in self.chests if t[i] in (GLASS, CHEST)]   # 0) un forziere raggiunto si apre (tocco gratis)
+            op = [i for i in self.chests if t[i] in (GLASS, CHEST)]   # 0) un premio raggiunto si incassa (tocco gratis)
             if op:
-                for i in op: t[i] = NONE; self.chests.discard(i); self.ev.append((self.taps, 'forziere', self.board))
+                for i in op: t[i] = NONE; self.ev.append((self.taps, 'premio', self.chests.pop(i)))
                 frontier(t); continue
             for i in range(SIZE):
                 if t[i] == NONE and g[i] and g[i] not in self.found: self.found.add(g[i]); self.ev.append((self.taps, 'nuovo', g[i]))
@@ -246,7 +250,11 @@ class World:
             if self.queue:                                 # prima gli oggetti in coda, gratis
                 g[empty[0]] = self.queue.pop(0); continue
             self.frac.append(1 - sum(1 for x in t if x in (COVER, GLASS)) / self.cov0)
-            g[empty[0]] = spawn(self.board, self.rng); self.taps += 1
+            self.taps += 1
+            if self.rng.random() < PREMIO_P:               # dal pulsante un premio 1× (4%): si incassa subito, la casella resta libera
+                self.ev.append((self.taps, 'premio', 'E' if self.rng.random() < PREMIO_E else 'M'))
+            else:
+                g[empty[0]] = spawn(self.board, self.rng)
             if self.taps - t0 > cap:
                 return None
 

@@ -109,6 +109,7 @@ def touch_drag(cdp, a, b):
 def setup(pg, grid=None, tile=None, extra=''):
     pg.evaluate("([g, t, x]) => __v2.set(S => { S.grid = g; S.tile = t; S.chest = {}; eval(x); })", [grid or [EMPTY] * SIZE, tile or [0] * SIZE, extra])
 def code(k): return 'ABC'.index(k[0]) * 12 + int(k[1:]) - 1
+RW = 120                                                       # premi a catena (2/12 sera): 120–123 cariche 1·2·5·12, 132–135 monete 1·3·8·20 (__v2.K.RW)
 def board(**kw):
     g = [EMPTY] * SIZE
     for k, cells in kw.items():
@@ -116,12 +117,12 @@ def board(**kw):
     return g
 TB = [0] * SIZE; TB[BIN] = 3                                   # tabellone senza cespuglio, con la compostiera
 def S(pg): return pg.evaluate("__v2.S()")
-def grades(g): return [0 if x == EMPTY else x % 12 + 1 for x in g]
+def grades(g): return [0 if x == EMPTY or x >= RW else x % 12 + 1 for x in g]   # i premi come le caselle vuote (nel simulatore il posto del premio non ha pezzo)
 def reload_game(pg):                 # il gioco si apre sul giardino: per le prove sul tabellone si passa alla scheda Gioco
     pg.reload(); pg.wait_for_load_state('networkidle'); pg.evaluate("__v2.tab('game')"); pg.wait_for_timeout(60)
 LAYERS = "[...document.querySelectorAll('#garden .scene img.sc')].map(i => [i.getAttribute('src').split('/').pop().split('?')[0], (i.style.webkitMaskImage || i.style.maskImage || '').replace(/url\\(\"?([^\")]*)\"?\\)/g, (m, u) => u.split('/').pop().split('?')[0]), i.dataset.fresh || ''])"
 PLAYER = """() => { const S = __v2.S(), K = __v2.K, A = __v2.task.area(), T = A ? __v2.task.list(A) : [];
-  for (let i = 0; i < K.SIZE; i++) if (S.tile[i] === K.T_CHEST) return ['c', i];   // forziere raggiunto: si apre (gratis, come nel simulatore)
+  for (let i = 0; i < K.SIZE; i++) if (S.tile[i] === K.T_NONE && S.grid[i] >= K.RW) return ['c', i];   // premio fuori dal cespuglio (o dal pulsante): si incassa (gratis, come nel simulatore)
   const todo = A ? [0, 1, 2].filter(c => !__v2.task.done(A, c)) : [];
   for (const c of todo) if (__v2.task.ready(c)) return ['t', c];
   const top = Math.max(S.done ? 0 : S.level + 4, ...todo.filter(c => __v2.task.prog(A, c) < T[c].n).map(c => T[c].g));
@@ -193,12 +194,13 @@ with sync_playwright() as pw:
           'partita nuova: tabellone 5 colonne × 6 righe, primo tabellone, giardino da fare')
     check(len(tiled) == C1 and C1 >= .5 * 29 and s['tile'][BIN] == 3 and s['grid'][BIN] == EMPTY and pg.locator(f'[data-cell="{BIN}"] img.binImg').count() == 1,
           f'cespuglio su metà del tabellone ({len(tiled)} caselle su 29); la casella in basso a destra è la compostiera')
-    hid = sorted(s['grid'][i] % 12 + 1 for i in tiled if s['grid'][i] != EMPTY); ch1 = sorted(int(k) for k in s.get('chest', {}))
-    check(not (Counter(hid) - Counter(LV.hidden_of(LV.RICETTE[0]))) and len(hid) == C1 - 2 and set(hid) == {1, 2} and 1 <= hid.count(2) <= 3 and all(s['grid'][i] // 12 == 0 for i in tiled if s['grid'][i] != EMPTY) and s['grid'][LV.ORDER[-1]] == code('A2') and LV.ORDER[-1] == 4
+    hid = sorted(s['grid'][i] % 12 + 1 for i in tiled if EMPTY < s['grid'][i] < RW); ch1 = sorted(i for i in tiled if s['grid'][i] >= RW)
+    check(not (Counter(hid) - Counter(LV.hidden_of(LV.RICETTE[0]))) and len(hid) == C1 - 2 and set(hid) == {1, 2} and 1 <= hid.count(2) <= 3 and all(s['grid'][i] // 12 == 0 for i in tiled if EMPTY < s['grid'][i] < RW) and s['grid'][LV.ORDER[-1]] == code('A2') and LV.ORDER[-1] == 4
           and any(s['tile'][i] == 1 and s['grid'][i] == code('A2') for i in tiled),
-          f'nel cespuglio del 1º tabellone solo Semi e qualche Germoglio (2 posti sono forzieri), niente più Fiore in fondo; un Germoglio nel cespuglio rado, per la guida ({hid})')
+          f'nel cespuglio del 1º tabellone solo Semi e qualche Germoglio (2 posti sono premi), niente più Fiore in fondo; un Germoglio nel cespuglio rado, per la guida ({hid})')
     eg, et, _, ech = LV.build(LV.hidden_of(LV.RICETTE[0]), [], 1)
-    check(len(ch1) == 2 and ch1 == sorted(ech) and all(s['grid'][i] == EMPTY and s['tile'][i] in (1, 2) for i in ch1), f'2 forzieri nel cespuglio del 1º tabellone, negli stessi posti del simulatore ({ch1})')
+    check(len(ch1) == 2 and ch1 == sorted(ech) and [s['grid'][i] for i in ech] == [RW, RW + 12] and all(s['tile'][i] in (1, 2) for i in ch1) and not s.get('chest'),
+          f'2 premi 1× nel cespuglio del 1º tabellone (1 carica, poi 1 moneta), nei posti dei forzieri del simulatore ({ch1})')
     check(et[BIN] == 3, 'anche nel simulatore la casella in basso a destra è la compostiera')
     check(grades(s['grid']) == eg and s['tile'] == et, 'primo tabellone uguale a quello del simulatore (tools/livelli.py)')
     js_rec = [[l['cover'], [tuple(x) for x in l['hidden']], [(t['g'], t['n']) for t in l['tasks']]] for l in ART['levels']]
@@ -206,15 +208,15 @@ with sync_playwright() as pw:
     shape = all(sum(n for _, n in h) == c and 15 <= c <= 22 and c >= .5 * 29 and all(1 <= g <= max(2, L - 1) for g, _ in h)
                 and [t[0] for t in m] == [L + 2, L + 3, L + 4] and [t[1] for t in m] == [3, 2, 1] for L, (c, h, m) in enumerate(js_rec, 1))
     # regola dell'utente (1/12 sera): "(tutto quello coperto dal tabellone) × 2 = penultimo oggetto (circa)": il cespuglio di un tabellone,
-    # tolti i pezzi dove ci sono i forzieri, vale circa 2^(G−3) semi (metà del pezzo G−1); nei primi 2 è il minimo possibile (quasi solo semi)
+    # tolti i pezzi dove ci sono i premi (prima forzieri), vale circa 2^(G−3) semi (metà del pezzo G−1); nei primi 2 è il minimo possibile (quasi solo semi)
     tops = [max(g for g, _ in h) for L, (c, h, m) in enumerate(js_rec, 1)]
-    vals = pg.evaluate("[1, 2, 3, 4, 5, 6, 7, 8].map(L => { const st = __v2.level.build(L, []); return st.grid.reduce((a, x) => a + (x < 0 ? 0 : 2 ** (x % 12)), 0); })")
+    vals = pg.evaluate("[1, 2, 3, 4, 5, 6, 7, 8].map(L => { const st = __v2.level.build(L, []); return st.grid.reduce((a, x) => a + (x < 0 || x >= __v2.K.RW ? 0 : 2 ** (x % 12)), 0); })")
     rule = [2 ** (L + 1) for L in range(1, 9)]
     check(js_rec == py_rec and shape and all(l['area'] and all(t['t'] and t['ok'] for t in l['tasks']) for l in ART['levels'])
           and tops == [2, 1, 2, 3, 4, 5, 6, 7] and all(.85 * r <= v <= 1.15 * r for v, r in zip(vals[2:], rule[2:])) and vals[0] <= 17 and vals[1] <= 14 and all(b >= a for a, b in zip(vals[1:], vals[2:])),
           f'ricette e missioni di art/mondo1.js uguali a quelle del simulatore: cespuglio dal 50% al 75% del tabellone; tutto il coperto vale circa metà del penultimo oggetto (in semi {vals}, regola {rule}; nei primi 2 il minimo), niente pezzo obiettivo − 1 in fondo, il più alto {tops}; missioni 3 × G−2, 2 × G−1, 1 × G')
-    b3 = pg.evaluate("(() => { const st = __v2.level.build(3, []); return __v2.level.order.filter(i => st.tile[i] !== 0 && st.tile[i] !== 3).map(i => st.grid[i] % 12 + 1); })()")
-    b5 = pg.evaluate("(() => { const st = __v2.level.build(5, []); return __v2.level.order.filter(i => st.tile[i] !== 0 && st.tile[i] !== 3).map(i => st.grid[i] % 12 + 1); })()")
+    b3 = pg.evaluate("(() => { const st = __v2.level.build(3, []); return __v2.level.order.filter(i => st.tile[i] !== 0 && st.tile[i] !== 3).map(i => st.grid[i] >= __v2.K.RW ? 0 : st.grid[i] % 12 + 1); })()")
+    b5 = pg.evaluate("(() => { const st = __v2.level.build(5, []); return __v2.level.order.filter(i => st.tile[i] !== 0 && st.tile[i] !== 3).map(i => st.grid[i] >= __v2.K.RW ? 0 : st.grid[i] % 12 + 1); })()")
     check(all(dict(h).get(1, 0) >= 3 for c, h in LV.RICETTE[:5]) and all(1 not in dict(h) for c, h in LV.RICETTE[5:]) and b3[-1] == 2 and b5[-1] == 4 and b5[:-1] != sorted(b5[:-1]) and len(set(b5[:6])) >= 2
           and pg.evaluate("__v2.level.spawnW") == LV.SPAWN_W == [8, 4, 2, 1],
           f"semi nel cespuglio nei primi 5 tabelloni; i pezzi sono mescolati, in fondo uno dei più alti (tabellone 5: {b5}); dal pulsante più spesso il Seme (8:4:2:1)")
@@ -222,12 +224,12 @@ with sync_playwright() as pw:
     for L in range(1, 9):
         for _ in range(3): bcases.append((L, sorted(rng.choice([1, 1, 2, 3, 4, 5, 6]) for _ in range(rng.randrange(0, 12)))))
     bcases.append((8, [1] * 40)); bcases.append((7, [3, 3, 2, 2, 1] * 4))
-    js = pg.evaluate("cs => cs.map(([L, c]) => { const st = __v2.level.build(L, c.map(g => __v2.K.SEED + g - 1)); return [st.grid.map(x => x < 0 ? 0 : x % 12 + 1), st.tile, st.tiles0, st.unlocked, st.queue.map(x => x % 12 + 1), Object.keys(st.chest).map(Number).sort((a, b) => a - b)]; })", bcases)
+    js = pg.evaluate("cs => cs.map(([L, c]) => { const st = __v2.level.build(L, c.map(g => __v2.K.SEED + g - 1)); const R = __v2.K.RW; return [st.grid.map(x => x < 0 || x >= R ? 0 : x % 12 + 1), st.tile.map((t, i) => t === 0 && st.grid[i] >= R ? 4 : t), st.tiles0, st.unlocked, st.queue.map(x => x % 12 + 1), st.grid.map((x, i) => x >= R ? i : -1).filter(i => i >= 0)]; })", bcases)
     bad = 0
     for (L, carry), j in zip(bcases, js):
         g, t, q, ch = LV.build(LV.hidden_of(LV.RICETTE[L - 1]), list(carry), L)
         bad += [g, t, LV.RICETTE[L - 1][0], 0, q, sorted(ch)] != j
-    check(bad == 0 and js[-2][4] == [1] * (40 - (29 - LV.RICETTE[7][0])), f'tutti i tabelloni, con i pezzi del tabellone prima (anche quando non ci stanno: quelli in più in coda), e i forzieri negli stessi posti, uguali al simulatore ({len(bcases)} casi; forzieri per tabellone {[len(j[5]) for j in js[::3][:8]]})')
+    check(bad == 0 and js[-2][4] == [1] * (40 - (29 - LV.RICETTE[7][0])), f'tutti i tabelloni, con i pezzi del tabellone prima (anche quando non ci stanno: quelli in più in coda), e i premi nei posti dei forzieri, uguali al simulatore ({len(bcases)} casi; premi per tabellone {[len(j[5]) for j in js[::3][:8]]})')
     tot, wout, wlog = LV.world(verbose=False)
     MAXE, STE = pg.evaluate("[__v2.K.MAX_E, __v2.K.START_E]")
     t3 = [o['taps'] for o in wout]; op3 = [round(o['open'], 2) for o in wout]
@@ -612,6 +614,7 @@ with sync_playwright() as pw:
     # ---------- 4c) primi tabelloni giocati davvero, come il simulatore ----------
     pg.evaluate("__v2.set(S => { Object.assign(S, __v2.level.build(1, [])); S.level = 1; S.done = false; S.garden = {}; S.tprog = {}; S.score = 0; S.energy = 200; S.found = {A1: 1}; S.powers = {shovel: 0, shears: 0, magnet: 0}; })")
     pg.evaluate("__v2.task.auto(true)"); pg.evaluate("__v2.tab('game')"); pg.wait_for_timeout(100)
+    r_ = random.Random(1); pg.evaluate("q => { let k = 0; __v2.rw.rnd(() => k < q.length ? q[k++] : Math.random()); }", [r_.random() for _ in range(6000)])   # il pulsante coi numeri a caso del simulatore (premi del 4% compresi)
     taps = 0; steps = 0; log = []; seen = set(); changes = []; snap = None; last = None; chests_opened = 0; board2 = None; carry2 = None; tabs_seen = set(); t_end = time.time() + 240
     while steps < 2500 and time.time() < t_end:
         st = pg.evaluate("(() => { const S = __v2.S(); return { level: S.level, garden: Object.keys(S.garden), party: __v2.party(), busy: __v2.busy() || __v2.level.pending() || __v2.task.flowing(), tab: document.body.dataset.tab }; })()")
@@ -637,6 +640,7 @@ with sync_playwright() as pw:
             pg.evaluate(f"__v2.act.dropOn('board', {a_[1]}, {{kind: 'cell', i: {a_[2]}}})"); pg.wait_for_timeout(100)
         elif a_[0] == 'c': pg.evaluate(f"__v2.act.tap({a_[1]})"); chests_opened += 1; pg.wait_for_timeout(60)
         else: pg.evaluate(f"__v2.task.do({a_[1]})"); pg.wait_for_timeout(200)          # «Vai!» appena la missione è piena
+    pg.evaluate("__v2.rw.rnd(null)")
     cum = [sum(o['taps'] for o in wout[:k]) for k in (1, 2)]
     simlog = [tuple(x) for x in wlog if x[2] <= cum[1]]
     check([t for _, t in changes] == cum and log == simlog and len(log) == 6 and log[2][2] == cum[0] and log[5][2] == cum[1],
@@ -645,7 +649,7 @@ with sync_playwright() as pw:
     left = {g_: n_ for g_, n_ in LV.missioni(2)}                 # all'arrivo, i pezzi che servono alla zona 2 volano subito nelle missioni
     for i in LV.ORDER:
         if et[i] == 0 and eg[i] and left.get(eg[i], 0) > 0: left[eg[i]] -= 1; eg[i] = 0
-    check(board2 is not None and grades(board2['grid']) == eg and board2['tile'] == et and 5 not in carry2 + [0] * 0 and 1 in tabs_seen,
+    check(board2 is not None and grades(board2['grid']) == eg and [4 if t_ == 0 and board2['grid'][i] >= RW else t_ for i, t_ in enumerate(board2['tile'])] == et and 5 not in carry2 + [0] * 0 and 1 in tabs_seen,
           f"tabellone 2 uguale al simulatore con i pezzi portati: l'obiettivo non passa (è nella sua missione); a zona finita si è aperto il giardino ({sorted(carry2, reverse=True)})")
     pg.evaluate("__v2.task.auto(false)")
 
@@ -857,11 +861,11 @@ with sync_playwright() as pw:
     h_buy = heard(lambda: pg.locator('[data-buy-power="shears"]').click()); sp = pg.evaluate("[...document.querySelectorAll('.spark')].map(s => [parseFloat(s.style.left), parseFloat(s.style.top)])")
     pg.evaluate("__v2.set(S => { S.powers.shears--; })")
     check(len(sp) >= 10 and all(abs(x - bc[0]) < 3 and abs(y - bc[1]) < 3 for x, y in sp), f'comprando un potere lo sbuffo di scintille parte dal suo bottone, come con le cariche gratis ({len(sp)} scintille da {sp[:1]}, bottone {[round(v) for v in bc]})')
-    pg.evaluate("__v2.tab('game')"); tch = list(TB); tch[7] = 4
-    setup(pg, board(A1=[25]), tch, extra='S.chest = {7: 1}; S.energy = 100;')
-    h_chest = heard(lambda: pg.mouse.click(*cell_xy(pg, 7)), 250); pg.wait_for_timeout(900)
-    check(h_tab == ['tasto'] and 'acquisto' in h_buy and 'tasto' not in h_buy and 'forziere' in h_chest and 'tasto' not in h_chest,
-          f'suoni scelti: «toc» sulle schede, «ca-cin» comprando (senza toc), lo scrigno che si apre ({h_tab}, {h_buy}, {h_chest})')
+    pg.evaluate("__v2.tab('game')")
+    setup(pg, board(A1=[25]), TB, extra=f'S.grid[7] = {RW + 12}; S.energy = 100;')
+    h_chest = heard(lambda: pg.mouse.click(*cell_xy(pg, 7)), 250); pg.wait_for_timeout(900); h_after = pg.evaluate("__v2.snd.log()")
+    check(h_tab == ['tasto'] and 'acquisto' in h_buy and 'tasto' not in h_buy and h_chest == ['monete'] and h_after.count('monete') == 1,
+          f'suoni scelti: «toc» sulle schede, «ca-cin» comprando (senza toc), le monete quando tocchi un premio (una volta sola, non di nuovo quando arrivano) ({h_tab}, {h_buy}, {h_chest}, {h_after})')
     def mg_round():
         pg.evaluate("__v2.mg.open(); __v2.mg.start(true)"); pg.wait_for_timeout(300); a = pg.evaluate("SUONI.music.info()")
         pg.evaluate("__v2.mg.end()"); pg.locator('[data-mg="take"]').wait_for(state='visible', timeout=6000); b = pg.evaluate("SUONI.music.playing()")
@@ -917,42 +921,68 @@ with sync_playwright() as pw:
           f'il giorno dopo compiti nuovi ({d0["day"]} → {d2["day"]})')
     pg.evaluate("__v2.tab('game')")
 
-    # ---------- 4e5) forzieri nel cespuglio ----------
-    def chest_board(L, extra=''):
-        pg.evaluate(f"__v2.set(S => {{ Object.assign(S, __v2.level.build({L}, [])); S.level = {L}; S.done = false; S.energy = 50; S.powers.shovel = 2; S.found.A{L + 4} = 1; {extra} }})"); pg.wait_for_timeout(120)
-        return sorted(int(k) for k in S(pg)['chest'])
-    pr = pg.evaluate("__v2.chest.prize(3)")
+    # ---------- 4e5) premi a catena al posto dei forzieri (2/12 sera, l'utente: "farei le catene anche per il forziere, eliminando il forziere,
+    # sotto i cespugli (e similari). catena1: 1x fulmine, 2x fulmine, 5x fulmine, 12x fulmine. catena2: 1x moneta, 3x moneta, 8x moneta, 20x moneta";
+    # poi: "sotto farei trovare solo 1x", "ceste va bene 4%", icone di adesso col numero, "i poteri non mettiamoli") ----------
+    E1, E2, E4, M1 = RW, RW + 1, RW + 3, RW + 12
+    vals_ = pg.evaluate(f"[[{RW}, {RW + 1}, {RW + 2}, {RW + 3}].map(__v2.rw.val), [{RW + 12}, {RW + 13}, {RW + 14}, {RW + 15}].map(__v2.rw.val), __v2.K.RW, __v2.rw.p, __v2.rw.e]")
+    check(vals_ == [[1, 2, 5, 12], [1, 3, 8, 20], RW, .04, .7], f'premi a catena: cariche 1, 2, 5, 12 e monete 1, 3, 8, 20 (i numeri dell\'utente); dal pulsante il 4% (70% cariche) ({vals_})')
+    def rw_board(L, extra=''):
+        pg.evaluate(f"__v2.set(S => {{ Object.assign(S, __v2.level.build({L}, [])); S.level = {L}; S.done = false; S.energy = 300; S.powers.shovel = 2; S.found.A{L + 4} = 1; {extra} }})"); pg.wait_for_timeout(120)
+        s_ = S(pg); return sorted(i for i in range(SIZE) if s_['grid'][i] >= RW)
     t_ = list(TB)
     for i in range(10): t_[i] = 2
     for i in range(10, 15): t_[i] = 1
-    setup(pg, board(A1=[12, 20], A3=[10, 11, 13, 14]), t_, extra='S.chest = {7: 1}; S.level = 3; S.done = false; S.energy = 50; S.powers.shovel = 2; S.found.A2 = 1; S.found.A3 = 1;')
-    s0 = S(pg); hid0 = pg.locator('[data-cell="7"] img.chest').count()
+    setup(pg, board(A1=[12, 20], A3=[10, 11, 13, 14]), t_, extra=f'S.grid[7] = {E1}; S.level = 3; S.done = false; S.energy = 300; S.powers.shovel = 2; S.found.A2 = 1; S.found.A3 = 1;')
+    s0 = S(pg); hid0 = pg.locator('[data-cell="7"] img.pc').count()
     mouse_drag(pg, cell_xy(pg, 20), cell_xy(pg, 12)); wait_idle(pg); tt = pg.locator('#toast').inner_text(); s1 = S(pg)
-    check(hid0 == 0 and s1['tile'][12] == 0 and s1['tile'][7] == 4 and [s1['tile'][k] for k in (2, 6, 8)] == [1, 1, 1] and pg.locator('[data-cell="7"] img.chest').count() == 1
-          and s1['unlocked'] == s0['unlocked'] + 2 and 'orziere' in tt,
-          f'forziere raggiunto: esce da solo dal cespuglio (niente parte trasparente sopra), il cespuglio accanto diventa rado ({tt})')
-    pg.mouse.click(*cell_xy(pg, 7)); tt = pg.locator('#toast').inner_text(); pg.wait_for_timeout(900); s2 = S(pg)
-    check(s2['chest'] == {} and s2['tile'][7] == 0 and s2['unlocked'] == s1['unlocked'] and s2['coins'] == s1['coins'] + pr['coins'] == s1['coins'] + 5
-          and s1['energy'] + 2 <= s2['energy'] <= s1['energy'] + 3 and pr['energy'] == 2 and 'Forziere' in tt,
-          f'toccato si apre: +{pr["coins"]} monete e +{pr["energy"]} cariche al 3º tabellone ({tt})')
-    prs = pg.evaluate("[1, 2, 3, 4, 5, 6, 7, 8].map(L => __v2.chest.prize(L))")
-    check([x['energy'] for x in prs] == LV.FORZIERE_E == [1, 1, 2, 3, 4, 6, 8, 12] and [x['coins'] for x in prs] == [2 + L for L in range(1, 9)],
-          f"forzieri più piccoli (1/12 sera): cariche {[x['energy'] for x in prs]} per i tabelloni 1–8 (prima 5 … 19), monete {[x['coins'] for x in prs]} (un decimo di prima)")
-    t_ = list(TB); t_[2] = 2; t_[3] = 1
-    setup(pg, board(A3=[20, 2]), t_, extra='S.chest = {7: 1}; S.tile[7] = 4; S.level = 3; S.powers.shovel = 2;'); s1 = S(pg)
-    pg.locator('[data-pw="shovel"]').click(); pg.wait_for_timeout(80); res_ = []
-    for c_ in (7, 2, 20, 3):                                   # forziere fuori, cespuglio fitto, oggetto libero, cespuglio rado senza niente sotto
-        pg.mouse.click(*cell_xy(pg, c_)); pg.wait_for_timeout(120); res_.append(pg.locator('#toast').inner_text())
-    s2 = S(pg)
-    check(s2['powers']['shovel'] == 2 and s2['chest'] == {'7': 1} and s2['tile'][:8] == s1['tile'][:8] and s2['coins'] == s1['coins'] and 'forziere' in res_[0] and 'tutto coperto' in res_[1]
-          and all('solo sugli oggetti coperti che si intravedono' in x for x in res_[2:]) and not any('cespuglio' in x or 'Pala' in x for x in res_),
-          f'il Martello non funziona sul forziere, dove è tutto coperto, sugli oggetti liberi né dove non c\'è niente sotto: non si consuma; messaggi uguali in tutti i mondi ({res_})')
-    pg.mouse.click(*pg.evaluate("(() => { const e = document.getElementById('energy').getBoundingClientRect(); return [e.left + 10, e.top + 10]; })()")); pg.wait_for_timeout(80)
-    ch = chest_board(5); pr5 = pg.evaluate("__v2.chest.prize(5)")
-    pg.evaluate(f"__v2.set(S => {{ S.grid[25] = __v2.K.SEED + 8; S.tile[{ch[0]}] = 4; }})"); s0 = S(pg)          # Albero in fiore (9º): obiettivo del 5º tabellone; un forziere già fuori dal cespuglio
+    cell7 = pg.evaluate("(() => { const c = document.querySelector('[data-cell=\"7\"]'), im = c.querySelector('img.pc'); return [im ? im.className : '', im ? im.getAttribute('src').split('/').pop().split('?')[0] : '', (c.querySelector('b.rwn') || {}).textContent || '']; })()")
+    check(hid0 == 0 and s1['tile'][12] == 0 and s1['tile'][7] == 0 and s1['grid'][7] == E1 and [s1['tile'][k] for k in (2, 6, 8)] == [1, 1, 1] and 'rw' in cell7[0] and cell7[1:] == ['fulmine.webp', '1']
+          and s1['unlocked'] == s0['unlocked'] + 2 and '1 carica' in tt and 'incass' in tt,
+          f'premio raggiunto: esce da solo dal cespuglio (niente parte trasparente sopra), il cespuglio accanto diventa rado; si vede l\'icona della carica col numero ({cell7}, {tt})')
+    pg.mouse.click(*cell_xy(pg, 7)); pg.wait_for_timeout(900); s2 = S(pg)
+    check(s2['grid'][7] == EMPTY and s2['tile'][7] == 0 and s2['unlocked'] == s1['unlocked'] and s2['energy'] == s1['energy'] + 1 and s2['coins'] == s1['coins'] and 'E1' not in s2['found'],
+          f'toccato si incassa: +1 carica, la casella si vuota; i premi non entrano nella collezione')
+    # fusione, ultimo gradino, cestino, poteri
+    setup(pg, None, TB, extra=f'S.grid[20] = {E1}; S.grid[21] = {E1}; S.grid[15] = {E4}; S.grid[16] = {E4}; S.grid[22] = {M1}; S.level = 5; S.done = false; S.energy = 300; S.powers.magnet = 1; S.powers.shears = 1; S.powers.shovel = 1;')
+    mouse_drag(pg, cell_xy(pg, 20), cell_xy(pg, 21)); wait_idle(pg); s1 = S(pg)
+    mouse_drag(pg, cell_xy(pg, 15), cell_xy(pg, 16)); wait_idle(pg); t_top = pg.locator('#toast').inner_text(); s2 = S(pg)
+    mouse_drag(pg, cell_xy(pg, 22), cell_xy(pg, BIN)); wait_idle(pg); t_bin = pg.locator('#toast').inner_text(); s3 = S(pg)
+    res_ = []
+    for pw_, c_ in (('magnet', 21), ('shears', 21), ('shovel', 21)):
+        pg.evaluate(f"__v2.power.pick('{pw_}')"); pg.wait_for_timeout(80); pg.mouse.click(*cell_xy(pg, c_)); pg.wait_for_timeout(120); res_.append(pg.locator('#toast').inner_text())
+        if pg.evaluate("__v2.power.mode()"): pg.evaluate(f"__v2.power.pick('{pw_}')"); pg.wait_for_timeout(80)
+    s4 = S(pg)
+    check(s1['grid'][21] == E2 and s1['grid'][20] == EMPTY and [s2['grid'][15], s2['grid'][16]] == [E4, E4] and 'premio più grande' in t_top
+          and s3['grid'][22] == M1 and s3['coins'] == s2['coins'] and 'cestino' in t_bin and s4['powers'] == s3['powers'] and s4['grid'] == s3['grid']
+          and 'non attira i premi' in res_[0] and 'non si dividono' in res_[1] and 'solo sugli oggetti coperti' in res_[2],
+          f'due premi uguali si fondono nel gradino dopo (1 → 2 cariche); 12 cariche è l\'ultimo; i premi non vanno nel cestino; Calamita, Lama e Martello non li toccano e non si consumano ({t_top}, {t_bin}, {res_})')
+    # dal pulsante: il 4% delle volte un premio 1× (70% carica, 30% moneta)
+    tut0 = S(pg)['tut']
+    setup(pg, None, TB, extra='S.level = 5; S.done = false; S.energy = 300; S.queue = []; S.freeUntil = 0; S.tut = -1;')
+    sp_ = pg.evaluate("""(() => { const R = Math.random, out = []; let q;
+      const one = v => { q = v.slice(); Math.random = () => q.length ? q.shift() : .5; const S = __v2.S(), e = S.energy; __v2.act.spawn(); const i = S.grid.findIndex(x => x >= 0); out.push([S.grid[i], e - S.energy]); S.grid[i] = -1; };
+      try { one([.01, .2]); one([.01, .9]); one([.039, .69]); one([.05]); __v2.S().tut = 0; one([.01, .2]); } finally { Math.random = R; __v2.S().tut = -1; } return out; })()""")
+    pg.evaluate(f"__v2.set(S => {{ S.tut = {tut0}; }})")
+    SEED_ = pg.evaluate("__v2.K.SEED")
+    check([x[0] for x in sp_] == [E1, M1, E1, SEED_, SEED_] and all(x[1] == 1 for x in sp_) and not any(k[0] in 'EM' for k in S(pg)['found']),
+          f'dal pulsante (sempre 1 carica): sotto il 4% un premio 1× (sotto il 70% una carica, sopra una moneta), altrimenti un oggetto; durante la guida del primo minuto mai premi ({sp_})')
+    # fine tabellone: i premi rimasti (fuori o dentro il cespuglio) si incassano da soli; nel tabellone nuovo 3 premi 1× nei posti dei forzieri
+    ch = rw_board(5)
+    pg.evaluate(f"""__v2.set(S => {{ S.grid[25] = __v2.K.SEED + 8; S.tile[{ch[0]}] = 0; const f = S.grid.findIndex((x, i) => x < 0 && S.tile[i] === 0 && i !== {BIN}); S.grid[f] = {E2}; }})"""); s0 = S(pg)   # Albero in fiore (9º): obiettivo del 5º tabellone; un premio già fuori, uno dal pulsante
     pg.evaluate("__v2.level.check()"); drain(pg, 12000); s1 = S(pg)
-    check(len(ch) == 3 and s1['level'] == 6 and s1['coins'] == s0['coins'] + 9 + 3 * pr5['coins'] and pr5['coins'] == 7 and len(s1['chest']) == 3,
-          f'a fine tabellone i forzieri rimasti (fuori o dentro il cespuglio) si aprono da soli col premio (3 × {pr5["coins"]} monete al 5º tabellone); nel tabellone nuovo 3 forzieri chiusi')
+    _, _, _, ech6 = LV.build(LV.hidden_of(LV.RICETTE[5]), [], 6)
+    check(len(ch) == 3 and [s0['grid'][i] for i in sorted(ch, key=LV.ORDER.index)] == [E1, M1, E1] and s1['level'] == 6 and s1['coins'] == s0['coins'] + 9 + 1 and s1['energy'] == s0['energy'] + 1 + 1 + 2
+          and [s1['grid'][i] for i in ech6] == [E1, M1, E1] and sum(1 for x in s1['grid'] if x >= RW) == 3,
+          f'a fine tabellone i premi rimasti (fuori o dentro il cespuglio) si incassano da soli (+1 moneta, +4 cariche); nel tabellone nuovo 3 premi 1× (carica, moneta, carica)')
+    # salvataggi di prima: i forzieri diventano premi 1× negli stessi posti (uno fuori dal cespuglio, uno ancora dentro)
+    t_ = list(TB)
+    for i in (0, 1, 2, 3, 4, 8, 9): t_[i] = 2                 # intorno al 3 tutto coperto: resta nel cespuglio fitto anche dopo il caricamento
+    o7 = min((7, 3), key=LV.ORDER.index)
+    setup(pg, board(A1=[20]), t_, extra='S.chest = {7: 1, 3: 1}; S.tile[7] = 4;')
+    reload_game(pg); s1 = S(pg)
+    check(s1['chest'] == {} and s1['tile'][7] == 0 and s1['tile'][3] == 2 and s1['grid'][o7] == E1 and s1['grid'][10 - o7] == M1 and s1['grid'][20] == code('A1') and pg.locator('[data-cell="7"] b.rwn').count() == 1,
+          f'salvataggio di prima con 2 forzieri: diventano premi 1× negli stessi posti (fuori dal cespuglio si vede, dentro resta coperto) ({[s1["grid"][7], s1["tile"][7], s1["grid"][3], s1["tile"][3]]})')
     pg.evaluate("__v2.tab('game')")
 
     # ---------- 4f) salvataggio ----------
@@ -1105,7 +1135,7 @@ with sync_playwright() as pw:
     pw.locator('#party').click(); pw.wait_for_timeout(2500); pw.wait_for_load_state('networkidle'); pw.wait_for_function("!!window.__v2 && __v2.party()", timeout=8000)
     s2 = pw.evaluate("__v2.S()"); p2 = pw.locator('#party').inner_text()
     check('Giardino completato' in p1 and 'borgo delle fontane' in p1 and s2['world'] == 2 and s2['maxWorld'] == 2 and s2['level'] == 1 and not s2['garden'] and '1' in s2.get('wsave', {})
-          and all(x < 0 or x // 12 == 2 for x in s2['grid']) and s2['coins'] >= 4321, f"finito il Giardino: festa, poi si va nel Borgo (mondo 2, catena dell'acqua, tabellone 1) ({p1[:60]!r})")
+          and all(x < 0 or x >= RW or x // 12 == 2 for x in s2['grid']) and s2['coins'] >= 4321, f"finito il Giardino: festa, poi si va nel Borgo (mondo 2, catena dell'acqua, tabellone 1) ({p1[:60]!r})")
     check('Benvenuto nel borgo delle fontane' in p2 and s2['gems'] == 7 and s2['powers'] == {'shovel': 2, 'shears': 3, 'magnet': 4} and s2['score'] >= 99000,
           f'nel Borgo: benvenuto; monete, gemme, poteri e punti sono quelli di prima ({p2[:50]!r})')
     pw.locator('#party').click()
@@ -1199,7 +1229,7 @@ with sync_playwright() as pw:
     pw.mouse.move(300, cart['y']); pw.mouse.down(); pw.mouse.move(80, cart['y'], steps=5); pw.wait_for_timeout(300); cx = pw.evaluate("__v2.mg.cart().cx"); pw.mouse.up()
     pw.evaluate("__v2.mg.end()"); pw.locator('[data-mg="take"]').wait_for(state='visible', timeout=6000); card3 = pw.locator('#mgCard').inner_text(); pw.locator('[data-mg="take"]').click()
     dq = pw.evaluate("__v2.daily.force(['mg', 'fruit']); __v2.daily.state().tasks.map(t => __v2.daily.state() && t.id)"); pw.evaluate("__v2.tab('quest')"); pw.wait_for_timeout(200); qt = pw.locator('#quest').inner_text()
-    check(s3['world'] == 3 and all(x < 0 or x // 12 == 1 for x in s3['grid']) and m1['cut'] == 2 and m1['n'] == 3 and m2['n'] == 0 and m2['hits'] == 1 and m3['hits'] == 2 and abs(cx - 80) < 70 and 'mattoni' in card3
+    check(s3['world'] == 3 and all(x < 0 or x >= RW or x // 12 == 1 for x in s3['grid']) and m1['cut'] == 2 and m1['n'] == 3 and m2['n'] == 0 and m2['hits'] == 1 and m3['hits'] == 2 and abs(cx - 80) < 70 and 'mattoni' in card3
           and '«Acchiappa i mattoni»' in qt and 'Prendi 20 mattoni' in qt and not werr,
           f'Villaggio: «Acchiappa i mattoni», la carriola segue il dito, 2 mattoni presi insieme = 3 ⚡ (quello lontano no), mattone rovente −5, vaso −2; i compiti del giorno parlano del minigioco del mondo ({m1}, {m2}, {m3}, {cx:.0f}) {werr[:2]}')
     # muro del Villaggio (2/12, seconda versione dei disegni dell'utente: mattoni grigio-azzurri a file sfalsate): trama ripetuta a quadrati

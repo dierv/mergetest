@@ -10,7 +10,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="icon" href="../icon-192.png">
-<meta name="app-version" content="20261202-1647">
+<meta name="app-version" content="20261202-2205">
 <title>Dal seme alle stelle</title>
 <script>
 /* Il gioco a misura di ogni schermo (1/12 sera, l'utente con due foto dall'iPhone: "sul telefono è un po' tagliato il tabellone in basso e
@@ -204,9 +204,9 @@
   .cell img.pc { inset: 2%; width: 96%; height: 96%; }
   .cell img.pc.inb { transform: scale(var(--inb, .84)); }   /* Borgo: l'oggetto sta tutto dentro la sua bolla; Villaggio: dentro il buco del muro (--inb = crust.glassScale) */
   .cell img.tile { inset: 0; width: 100%; height: 100%; }
-  .cell img.chest { inset: 8%; width: 84%; height: 84%; animation: chestBob 1.4s ease-in-out infinite alternate; filter: drop-shadow(0 2px 2px rgba(0,0,0,.3)); }
-  @keyframes chestBob { from { transform: translateY(2%) rotate(-4deg); } to { transform: translateY(-4%) rotate(4deg) scale(1.06); } }
-  .chestPop { position: fixed; z-index: 45; pointer-events: none; filter: drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
+  .cell img.pc.rw { inset: 12%; width: 76%; height: 76%; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }   /* premi a catena: l'icona di adesso, un po' più piccola, col numero */
+  .cell b.rwn { position: absolute; right: 5%; bottom: 3%; pointer-events: none; font: 900 15px/1 system-ui, -apple-system, sans-serif; color: #fff;
+    text-shadow: 0 0 2px #4a3410, 1px 1px 0 #4a3410, -1px 1px 0 #4a3410, 1px -1px 0 #4a3410, -1px -1px 0 #4a3410; }
   #crust { position: absolute; left: 6px; top: 6px; width: calc(100% - 12px); height: calc(100% - 12px); z-index: 2; pointer-events: none; will-change: transform; border-radius: 10px; }
   .shatter { position: fixed; z-index: 44; pointer-events: none; }
   .shatter .shard { position: absolute; inset: 0; will-change: transform, opacity; }
@@ -526,7 +526,7 @@
     <p><b>Come si gioca</b>: tocca il pulsante col fulmine e sul tabellone arriva un oggetto: nei primi 2 tabelloni un seme, poi a caso anche germogli (dal 3º), piantine (dal 5º) e fiori (dal 7º), ma più spesso il seme. Trascina un pezzo <b>sopra</b> uno uguale: si fondono in 1 del gradino dopo (due semi fanno un germoglio, due germogli una piantina, e così via fino all'Albero delle stelle). Lasciato su una casella vuota si sposta; su un pezzo diverso prende il suo posto e quello che c'era va nella casella libera più vicina.</p>
     <p><b>Schermate</b>: in basso Missioni, Collezione, Home (il giardino, col pulsante verde «Gioca» che porta al tabellone), Classifica e Shop. In alto monete, cariche e gemme; l'ingranaggio apre profilo, suoni e questa guida.</p>
     <p><b>Profilo e classifica</b>: nel profilo scegli un nome (unico) e un'icona ed entri nella classifica generale, in ordine di mondo e poi di punti. Il gioco si salva anche online: collega Google per ritrovarlo su un altro telefono.</p>
-    <p><b>Tabelloni</b>: in alto la barra con l'obiettivo del tabellone (il riquadro rosso): si parte dalla Pianta fiorita, poi il Cespuglietto fiorito… fino all'Albero delle stelle. Il tabellone è in parte coperto dal cespuglio: nel cespuglio rado si vedono i pezzi nascosti, e si liberano lasciandoci sopra un pezzo uguale; allora il cespuglio fitto accanto diventa rado. Tutto quello che sta sotto il cespuglio è una spinta: vale circa metà del penultimo oggetto, il resto si fa con le cariche. Nel cespuglio ci sono anche 2 o 3 forzieri (3 dal 5º tabellone): quando il cespuglio sopra diventa rado toccali e si aprono, con monete e cariche (di più nei tabelloni più avanti); quelli rimasti si aprono da soli al cambio di tabellone. Quando crei l'obiettivo, lui vola nell'ultima missione della zona; poi gli altri pezzi volano nella cesta, arriva il tabellone nuovo e i pezzi escono dalla cesta e ci entrano (prima si toglie il cespuglio rimasto, così passano anche i suoi pezzi; quelli che non ci stanno aspettano in coda sul pulsante); in premio tante monete quanto il gradino dell'obiettivo (5 … 12).</p>
+    <p><b>Tabelloni</b>: in alto la barra con l'obiettivo del tabellone (il riquadro rosso): si parte dalla Pianta fiorita, poi il Cespuglietto fiorito… fino all'Albero delle stelle. Il tabellone è in parte coperto dal cespuglio: nel cespuglio rado si vedono i pezzi nascosti, e si liberano lasciandoci sopra un pezzo uguale; allora il cespuglio fitto accanto diventa rado. Tutto quello che sta sotto il cespuglio è una spinta: vale circa metà del penultimo oggetto, il resto si fa con le cariche. Nel cespuglio ci sono anche 2 o 3 premi (3 dal 5º tabellone): 1 carica o 1 moneta. Quando il cespuglio sopra diventa rado escono da soli; ogni tanto ne esce uno anche dal pulsante. Toccali per incassarli, oppure fondi due premi uguali per averne uno più grande: cariche 1, 2, 5, 12; monete 1, 3, 8, 20. Quelli rimasti si incassano da soli al cambio di tabellone. Quando crei l'obiettivo, lui vola nell'ultima missione della zona; poi gli altri pezzi volano nella cesta, arriva il tabellone nuovo e i pezzi escono dalla cesta e ci entrano (prima si toglie il cespuglio rimasto, così passano anche i suoi pezzi; quelli che non ci stanno aspettano in coda sul pulsante); in premio tante monete quanto il gradino dell'obiettivo (5 … 12).</p>
     <p><b>Il giardino delle stelle</b>: 8 zone, una dopo l'altra, con 3 missioni ciascuna, sotto la barra in alto. Per esempio all'ingresso «Le piantine nelle cassette» chiede 3 Piantine, «Fiori al cancelletto» 2 Fiori e «L'aiuola dell'ingresso» 1 Pianta fiorita. Gli oggetti che servono alle missioni ci volano da soli appena li crei (1/3, 2/3, 3/3). A missione piena compare «Vai!»: toccala quando vuoi e guarda il giardino cambiare. L'ultima missione della zona chiede l'obiettivo del tabellone: quando lo crei la zona è finita e si passa al tabellone dopo. Ogni missione vale 100 punti per gradino dei suoi pezzi e tante monete quanto il gradino; ogni fusione 10 punti per gradino del pezzo nuovo. Fatte tutte le missioni, il mondo 1 è completato.</p>
     <p><b>Cariche</b>: si parte con 100 ⚡ e con il tempo si ricaricano fino a 200. A ogni tabellone nuovo 1 ogni 4 minuti; più apri il cespuglio, più la ricarica si accorcia, fino a 1 ogni 2 minuti e mezzo. Le cariche si comprano solo quando ne hai meno di 200 e arrivano intere.</p>
     <p><b>Taglia la frutta</b> (il bottone con la pesca accanto alla cesta): 30 secondi per tagliare i frutti che saltano: si tagliano strisciandoci sopra il dito. Ogni frutto vale 1 ⚡; più frutti tagliati insieme, nello stesso istante, valgono di più (2 frutti 3 ⚡, 3 frutti 5 ⚡, 4 frutti 7 ⚡…); la vespa toglie 5 ⚡ e le cesoie 2. Più passano i secondi, più diventa difficile. Un giro gratis ogni 2 ore, giri in più con le gemme.</p>
@@ -569,10 +569,10 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="suoni.js?v=20261202-1647"></script>
-<script src="art/mondo1.js?v=20261202-1647"></script>
-<script src="art/mondo2.js?v=20261202-1647"></script>
-<script src="art/mondo3.js?v=20261202-1647"></script>
+<script src="suoni.js?v=20261202-2205"></script>
+<script src="art/mondo1.js?v=20261202-2205"></script>
+<script src="art/mondo2.js?v=20261202-2205"></script>
+<script src="art/mondo3.js?v=20261202-2205"></script>
 <script>
 (function () {
   'use strict';
@@ -592,7 +592,7 @@
   /* Tabellone 5 colonne × 6 righe (29/11 sera, proposta dell'utente: "possiamo fare un tabellone più piccolo? tipo 5 colonne e 6 righe").
      N = colonne (passo di una riga), ROWS = righe; casella i = riga × N + colonna. */
   const N = 5, ROWS = 6, SIZE = N * ROWS, EMPTY = -1;
-  const T_NONE = 0, T_GLASS = 1, T_COVER = 2, T_BIN = 3, T_CHEST = 4;   /* T_CHEST: forziere uscito dal cespuglio, da toccare */
+  const T_NONE = 0, T_GLASS = 1, T_COVER = 2, T_BIN = 3, T_CHEST = 4;   /* T_CHEST: forziere uscito dal cespuglio (fino al 2/12; nei salvataggi di prima diventa un premio, vedi rwFromChest) */
   const BIN = SIZE - 1;                    /* la casella in basso a destra è la compostiera: mai pezzi né cespuglio */
   const isRock = t => t === T_COVER || t === T_GLASS;
   const COVER = 22;                        /* al massimo il 75% del tabellone sotto il cespuglio (ultimo tabellone) */
@@ -616,10 +616,24 @@
 
   /* ---------- pezzi: codice = catena × 12 + (gradino − 1) ---------- */
   const CH = ART.chains;                                   /* A, B, C */
+  /* Premi a catena al posto dei forzieri (2/12 sera, l'utente: "farei le catene anche per il forziere, eliminando il forziere, sotto i
+     cespugli (e similari). catena1: 1x fulmine, 2x fulmine, 5x fulmine, 12x fulmine. catena2: 1x moneta, 3x moneta, 8x moneta, 20x moneta";
+     poi, sulla proposta di Claude: "sotto farei trovare solo 1x", "ceste va bene 4%", icone di adesso col numero sopra, "i poteri non
+     mettiamoli"). Sono pezzi del tabellone: si toccano per incassarli, due uguali si fondono nel gradino dopo (fino al 4º). Non vanno nel
+     cestino, non servono a missioni né obiettivi, i poteri non li toccano, non entrano nella collezione; a fine tabellone quelli rimasti
+     si incassano da soli. Dal pulsante: il 4% delle volte un premio 1× (70% carica, 30% moneta; proposta di Claude).
+     Codice = 120 + 12 × tipo + (gradino − 1): 120–123 cariche, 132–135 monete (le catene degli oggetti arrivano a 35). */
+  const RW = 120, RW_P = .04, RW_E = .7, RWK = [
+    { id: 'E', k: 'energy', name: 'Cariche', img: 'fulmine', v: [1, 2, 5, 12], items: ['1 carica', '2 cariche', '5 cariche', '12 cariche'] },
+    { id: 'M', k: 'coins', name: 'Monete', img: 'moneta', v: [1, 3, 8, 20], items: ['1 moneta', '3 monete', '8 monete', '20 monete'] }];
+  const isRw = p => p >= RW, rwOf = p => RWK[Math.floor((p - RW) / 12)], rwCode = (kind, g) => RW + 12 * kind + g - 1;
   const chainOf = p => Math.floor(p / 12), gradeOf = p => (p % 12) + 1;
-  const keyOf = p => CH[chainOf(p)].id + gradeOf(p);
-  const nameOf = p => CH[chainOf(p)].items[gradeOf(p) - 1];
-  const urlOf = p => ART.url(CH[chainOf(p)].id, gradeOf(p));
+  const topOf = p => isRw(p) ? 4 : 12;                                 /* ultimo gradino: 4 per i premi, 12 per gli oggetti */
+  const rwVal = p => rwOf(p).v[gradeOf(p) - 1];
+  const chDef = p => isRw(p) ? rwOf(p) : CH[chainOf(p)];
+  const keyOf = p => chDef(p).id + gradeOf(p);
+  const nameOf = p => chDef(p).items[gradeOf(p) - 1];
+  const urlOf = p => isRw(p) ? UI(rwOf(p).img) : ART.url(CH[chainOf(p)].id, gradeOf(p));
   const codeOf = k => CH.findIndex(c => c.id === k[0]) * 12 + (+k.slice(1) - 1);
   const CHAIN = CH.findIndex(c => c.id === ART.worldChain), SEED = CHAIN * 12;   /* la catena del mondo (piante) */
   const goalPiece = L => SEED + goalOf(L) - 1;
@@ -641,7 +655,7 @@
      1 pezzo del gradino dopo nella casella di sotto; niente gruppi né combo. Se quello sotto è nel cespuglio rado, il cespuglio si apre
      e quello fitto accanto diventa rado. null se non si fonde. */
   function mergeOnto(g0, t0, idx, p) {
-    if (g0[idx] !== p || t0[idx] === T_COVER || gradeOf(p) >= 12) return null;
+    if (g0[idx] !== p || t0[idx] === T_COVER || gradeOf(p) >= topOf(p)) return null;
     const g = g0.slice(), t = t0.slice(), glass = t[idx] === T_GLASS ? [idx] : [];
     glass.forEach(j => { t[j] = T_NONE; });
     g[idx] = p + 1;
@@ -695,8 +709,7 @@
   function whyNot(state, src, si, ti) {
     const p = src === 'board' ? state.grid[si] : state.bag[si], q = state.grid[ti];
     if (state.tile[ti] === T_COVER) return 'Sulle tessere coperte non si appoggia';
-    if (q === p && gradeOf(p) >= 12) return 'È già l\'ultimo gradino: non si fonde';
-    if (state.tile[ti] === T_CHEST) return 'Un forziere: toccalo per aprirlo';
+    if (q === p && gradeOf(p) >= topOf(p)) return isRw(p) ? `${nameOf(p)}: è già il premio più grande, toccalo per incassarlo` : 'È già l\'ultimo gradino: non si fonde';
     if (state.tile[ti] === T_GLASS) return `${cap1(OB.nel)}: lasciaci sopra un pezzo uguale per liberarlo`;
     return '';
   }
@@ -708,18 +721,25 @@
   /* ---------- stato ---------- */
   let S = null, busy = false;
   function frontier(t) { const add = []; for (let i = 0; i < SIZE; i++) if (t[i] === T_COVER && nb(i).some(k => t[k] === T_NONE || t[k] === T_CHEST)) add.push(i); add.forEach(i => { t[i] = T_GLASS; }); return add; }
-  /* Forzieri raggiunti (30/11, l'utente: "quando c'è lo scrigno, liberalo del tutto dal cespuglio, rimuovi automaticamente la parte
-     trasparente, così l'utente sa che deve cliccare"): appena il cespuglio sopra diventa rado, il forziere ne esce da solo (T_CHEST) e il
-     cespuglio fitto accanto diventa rado. Uguale al simulatore (settle in tools/livelli.py). Restituisce le caselle diventate rade e i
-     forzieri usciti. */
+  /* Premi raggiunti (come i forzieri dal 30/11, l'utente: "quando c'è lo scrigno, liberalo del tutto dal cespuglio, rimuovi automaticamente
+     la parte trasparente, così l'utente sa che deve cliccare"): appena il cespuglio sopra diventa rado, il premio ne esce da solo (casella
+     libera) e il cespuglio fitto accanto diventa rado. Uguale al simulatore (settle in tools/livelli.py, dove la casella resta CHEST finché
+     non lo incassa). Restituisce le caselle diventate rade e i premi usciti. */
   function settle(st, all = true) {                                /* all: anche il resto della frontiera (tabellone nuovo, Pala) */
-    const glass = all ? frontier(st.tile) : [], out = [], ch = st.chest || {};
+    const glass = all ? frontier(st.tile) : [], out = [];
     for (;;) {
-      const em = Object.keys(ch).map(Number).filter(i => st.tile[i] === T_GLASS);
+      const em = []; for (let i = 0; i < SIZE; i++) if (st.tile[i] === T_GLASS && isRw(st.grid[i])) em.push(i);
       if (!em.length) break;
-      em.forEach(i => { st.tile[i] = T_CHEST; out.push(i); nb(i).forEach(k => { if (st.tile[k] === T_COVER) { st.tile[k] = T_GLASS; glass.push(k); } }); });
+      em.forEach(i => { st.tile[i] = T_NONE; out.push(i); nb(i).forEach(k => { if (st.tile[k] === T_COVER) { st.tile[k] = T_GLASS; glass.push(k); } }); });
     }
     return { glass: glass.filter(i => !out.includes(i)), out };
+  }
+  /* salvataggi di prima del 2/12: i forzieri diventano premi 1× negli stessi posti, alternati come nei tabelloni nuovi (carica, moneta, carica) */
+  function rwFromChest(st) {
+    const ks = Object.keys(st.chest || {}).map(Number).sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
+    ks.forEach((i, k) => { if (st.grid[i] === EMPTY) st.grid[i] = rwCode(k % 2, 1); });
+    for (let i = 0; i < SIZE; i++) if (st.tile[i] === T_CHEST) st.tile[i] = T_NONE;
+    st.chest = {};
   }
   function nearestFreeIn(st) {
     let best = -1, bd = 1e9;
@@ -743,32 +763,28 @@
     for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
     return rest.concat(last);
   }
-  /* Forzieri nel cespuglio (30/11, l'utente: "non casuale, costruito. cioè fissando 2 3 forzieri sotto il cespuglio, che danno un premio
-     calcolato, che non rompa il gioco (quindi qualche moneta e qualche energia, magari calibrata in base a quale tabellone sei della
-     catena)"). Posizioni fisse nell'ordine delle caselle coperte (dalla più vicina alla cesta): 2 nei tabelloni 1-4, 3 negli altri; mai
-     nell'ultima (lì c'è uno dei pezzi più alti). Al posto del pezzo, uguale al simulatore (tools/livelli.py, chest_slots).
-     Nel cespuglio rado si vede e si apre toccandolo; a fine tabellone quelli rimasti si aprono da soli.
-     Cariche di un forziere (1/12 sera, l'utente: "sì, fai forzieri più piccoli"): 1, 1, 2, 3, 4, 6, 8, 12 per i tabelloni 1–8 (prima
-     3 + 2 × tabellone = 5 … 19: nei primi tabelloni ridavano più cariche di quante se ne spendevano); monete uguali, 15 + 10 × tabellone. */
+  /* Premi nel cespuglio, nei posti dei forzieri (30/11, l'utente: "non casuale, costruito. cioè fissando 2 3 forzieri sotto il cespuglio,
+     che danno un premio calcolato, che non rompa il gioco"). Posizioni fisse nell'ordine delle caselle coperte (dalla più vicina alla
+     cesta): 2 nei tabelloni 1-4, 3 negli altri; mai nell'ultima (lì c'è uno dei pezzi più alti). Al posto del pezzo, uguale al simulatore
+     (tools/livelli.py, chest_slots). Dal 2/12 sera (premi a catena) ci sono premi 1×: carica, moneta, carica.
+     Prima (fino al 2/12) erano forzieri: 2 + tabellone monete e 1, 1, 2, 3, 4, 6, 8, 12 cariche (1/12 sera, "fai forzieri più piccoli"). */
   const chestSlots = (n, L) => [...new Set((L <= 4 ? [.35, .7] : [.25, .55, .8]).map(f => Math.min(n - 2, Math.max(0, Math.floor(n * f + .5)))))].sort((a, b) => a - b);
-  const CHEST_E = [1, 1, 2, 3, 4, 6, 8, 12];
   /* Monete (1/12 sera, l'utente: "mi son fermato alla fase 6, missione 8, con 1.070 monete… così potrei acquistare già oltre 200 cariche.
      Invece devo poterne comprare massimo 1 o 2: sistema le monete che si ricevono nel gioco e con le missioni"): tutte le monete che il
-     gioco regala sono un decimo di prima. Forziere 2 + tabellone (prima 15 + 10 × tabellone), oggetto nuovo pari = il suo gradino (prima
+     gioco regala sono un decimo di prima. Forziere 2 + tabellone (prima 15 + 10 × tabellone; dal 2/12 sera premi a catena), oggetto nuovo pari = il suo gradino (prima
      × 10), missione del giardino = gradino del pezzo (prima × 10), tabellone finito = gradino dell'obiettivo (prima × 10), compiti del
      giorno 5–15 (prima 50–150), forziere del giorno 10 (prima 100), Albero delle stelle che esplode 100 (prima 1.000). I prezzi dello shop
      non cambiano (+20 cariche 60 monete, poteri 150): a quel punto del gioco si arriva a ~115 monete, cioè 1 pacchetto di cariche, quasi 2. */
-  const chestPrize = L => ({ coins: 2 + L, energy: CHEST_E[Math.max(1, Math.min(CHEST_E.length, L)) - 1] });
   function buildLevel(st, L, carry) {
     const R = LEVELS[L - 1]; let hidden = [];
     R.hidden.forEach(([g, n]) => { for (let k = 0; k < n; k++) hidden.push(g); }); hidden = mixHidden(hidden, L);
     st.grid = Array(SIZE).fill(EMPTY); st.tile = Array(SIZE).fill(T_NONE); st.tile[BIN] = T_BIN;
     const covered = ORDER.slice(ORDER.length - hidden.length), slots = chestSlots(covered.length, L);
-    st.chest = {};                                                   /* forzieri: al posto del pezzo, nelle posizioni fisse */
-    covered.forEach((i, k) => { st.tile[i] = T_COVER; if (slots.includes(k)) { st.grid[i] = EMPTY; st.chest[i] = 1; } else st.grid[i] = SEED + hidden[k] - 1; });
+    st.chest = {};                                                   /* premi: al posto del pezzo, nelle posizioni fisse */
+    covered.forEach((i, k) => { st.tile[i] = T_COVER; const r = slots.indexOf(k); st.grid[i] = r >= 0 ? rwCode(r % 2, 1) : SEED + hidden[k] - 1; });
     settle(st);
     st.unlocked = 0; st.tiles0 = covered.length;
-    const free = []; for (let i = 0; i < SIZE; i++) if (st.tile[i] === T_NONE) free.push(i);   /* dall'alto, come gli oggetti che escono dal pulsante */
+    const free = []; for (let i = 0; i < SIZE; i++) if (st.tile[i] === T_NONE && st.grid[i] === EMPTY) free.push(i);   /* dall'alto, come gli oggetti che escono dal pulsante (non dove è già uscito un premio) */
     /* i pezzi portati: i più alti nelle prime caselle libere dall'alto; quelli che non ci stanno in coda sul pulsante delle cariche
        (29/11 notte, l'utente: "devono essere impilati in coda sul pulsante energia, così quando liberi prima metti quelli e poi i nuovi
        consumando energia, altrimenti adesso li perdi") */
@@ -813,7 +829,7 @@
       if (s && s.v === 6 && s.grid && s.grid.length === SIZE) {
         s.powers = { shovel: (s.powers || {}).shovel || 0, shears: (s.powers || {}).shears || 0, magnet: (s.powers || {}).magnet || 0 };
         if (!s.powers.shovel && (s.level || 1) + (s.done ? 1 : 0) >= 2 && !s.shovelGift) { s.powers.shovel = 3; s.shovelGift = 1; }   /* Pala rimessa: 3 usi a chi è già oltre il 1º tabellone */
-        s.garden = s.garden || {}; s.bag = []; s.score = s.score || 0; s.gems = s.gems || 0; s.mg = s.mg || { next: 0, runs: 0, best: 0 }; s.queue = s.queue || []; s.chest = s.chest || {}; settle(s); s.world = s.world || 1; s.maxWorld = Math.max(s.maxWorld || 1, s.world);
+        s.garden = s.garden || {}; s.bag = []; s.score = s.score || 0; s.gems = s.gems || 0; s.mg = s.mg || { next: 0, runs: 0, best: 0 }; s.queue = s.queue || []; rwFromChest(s); settle(s); s.world = s.world || 1; s.maxWorld = Math.max(s.maxWorld || 1, s.world);
         if (s.tut === undefined) s.tut = -1;                          /* chi giocava già non rivede la guida (c'è "Rivedi la guida" nelle Info) */
         if (s.tile[BIN] !== T_BIN) { const p = s.grid[BIN]; s.grid[BIN] = EMPTY; s.tile[BIN] = T_BIN; if (p !== EMPTY) { const i = nearestFreeIn(s); if (i >= 0) s.grid[i] = p; } }
         return s;
@@ -938,8 +954,8 @@
     const c = cells[i], p = S.grid[i], t = S.tile[i];
     c.innerHTML = ''; c.classList.toggle('bin', t === T_BIN);
     if (t === T_BIN) { const im = new Image(); im.className = 'binImg'; im.src = UI('cestino'); im.alt = 'Cestino'; c.appendChild(im); }
-    if (p !== EMPTY && t !== T_COVER) { const im = new Image(); im.className = 'pc' + (fx ? ' ' + fx : '') + (t === T_GLASS && ART.crust && (ART.crust.piles || ART.crust.glassScale) ? ' inb' : '');   /* inb: dentro la bolla grande (o il buco del muro), un po' più piccolo */ im.src = urlOf(p); im.alt = nameOf(p); im.dataset.piece = keyOf(p); if (hidden) im.style.opacity = 0; c.appendChild(im); }
-    if ((t === T_CHEST || t === T_GLASS) && S.chest && S.chest[i]) { const im = new Image(); im.className = 'chest'; im.src = UI('forziere'); im.alt = 'Forziere'; c.appendChild(im); }
+    if (p !== EMPTY && t !== T_COVER) { const im = new Image(); im.className = 'pc' + (isRw(p) ? ' rw' : '') + (fx ? ' ' + fx : '') + (t === T_GLASS && ART.crust && (ART.crust.piles || ART.crust.glassScale) ? ' inb' : '');   /* inb: dentro la bolla grande (o il buco del muro), un po' più piccolo */ im.src = urlOf(p); im.alt = nameOf(p); im.dataset.piece = keyOf(p); if (hidden) im.style.opacity = 0; c.appendChild(im); }
+    if (p !== EMPTY && t !== T_COVER && isRw(p)) { const b = document.createElement('b'); b.className = 'rwn'; b.textContent = rwVal(p); if (hidden) b.style.opacity = 0; c.appendChild(b); }   /* il numero del premio */
     scheduleCrust();
   }
   function renderBoard() { for (let i = 0; i < SIZE; i++) renderCell(i); }
@@ -1264,14 +1280,14 @@
     if (k === 'energy' && $('game').classList.contains('on')) return $('eNum');
     return document.querySelector(`#bar [data-cnt="${k}"]`);
   }
-  function addGain(k, amount, from) {
+  function addGain(k, amount, from, quiet) {
     if (k === 'energy') tick();                                      /* acquisti e premi arrivano interi, anche oltre il massimo (sopra MAX_E la ricarica si ferma) */
     if (!amount) return;
     if (shown[k] === null) shown[k] = S[k] || 0;
     S[k] = (S[k] || 0) + amount;
-    if (from) flyGain(k, amount, from); else refreshCounters();
+    if (from) flyGain(k, amount, from, quiet); else refreshCounters();
   }
-  function flyGain(k, amount, from) {
+  function flyGain(k, amount, from, quiet) {
     const to = gainTarget(k);
     if (!to) { if (!inFlight[k]) shown[k] = null; refreshCounters(); return; }
     const b = center(to), n = Math.max(3, Math.min(10, Math.round(Math.log2(amount + 1) * 2))), step = Math.ceil(amount / n);
@@ -1283,7 +1299,7 @@
       im.animate([{ transform: 'translate(-50%,-50%) scale(.3)' }, { transform: `translate(calc(-50% + ${sx}px),calc(-50% + ${sy}px)) scale(1.15)`, offset: .2 },
         { transform: `translate(calc(-50% + ${mx}px),calc(-50% + ${my}px)) scale(1)`, offset: .6 }, { transform: `translate(calc(-50% + ${b.x - from.x}px),calc(-50% + ${b.y - from.y}px)) scale(.6)` }],
         { duration: 700 + j * 55, delay: j * 35, easing: 'ease-in', fill: 'forwards' }).onfinish = () => {
-          im.remove(); inFlight[k]--; if (j === 0) snd('monete');
+          im.remove(); inFlight[k]--; if (j === 0 && !quiet) snd('monete');
           if (shown[k] !== null) shown[k] = Math.min(S[k] || 0, shown[k] + step);
           if (inFlight[k] <= 0) { inFlight[k] = 0; shown[k] = null; }
           refreshCounters(); to.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 160 });
@@ -1585,6 +1601,7 @@
   const partyQ = []; let partyOn = false;
   function rewardOf(grade) { return grade % 2 ? { e: grade } : { c: grade }; }        /* dispari ⚡ = gradino, pari monete = gradino (fino all'1/12: 10 × gradino) */
   function discover(p, quiet) {
+    if (isRw(p)) return;                                             /* i premi non sono oggetti da collezione */
     const k = keyOf(p); if (S.found[k]) return;
     S.found[k] = now();
     if (quiet || gradeOf(p) < 2) return;
@@ -1802,16 +1819,15 @@
   /* A fine tabellone il cespuglio rimasto si toglie e i suoi pezzi restano sul tabellone (29/11 notte, l'utente: "se finisco il livello, se
      presente ancora il cespuglio, prima si rimuove il cespuglio e da adesso tutti gli oggetti devono passare nel tabellone successivo") */
   async function clearBush(onGame) {
-    const bush = []; for (let i = 0; i < SIZE; i++) if (S.tile[i] === T_COVER || S.tile[i] === T_GLASS) bush.push(i);
-    const box = Object.keys(S.chest || {}).map(Number);               /* i forzieri rimasti si aprono da soli, col premio */
-    if (!onGame) { bush.forEach(i => { S.tile[i] = T_NONE; }); box.forEach(i => openChest(i, false)); S.chest = {}; return; }
-    if (!bush.length && !box.length) return;
+    const bush = [], rw = [];
+    for (let i = 0; i < SIZE; i++) { if (S.tile[i] === T_COVER || S.tile[i] === T_GLASS) bush.push(i); if (isRw(S.grid[i])) rw.push(i); }   /* i premi rimasti (fuori o dentro il cespuglio) si incassano da soli */
+    if (!onGame) { bush.forEach(i => { S.tile[i] = T_NONE; }); rw.forEach(i => cashRw(i, false)); return; }
+    if (!bush.length && !rw.length) return;
     await sleep(200);
-    bush.forEach((i, k) => setTimeout(() => { const t = S.tile[i], ch = S.chest && S.chest[i]; crustBreak(i, t); S.tile[i] = T_NONE; renderCell(i, 'pop');
-      if (ch) openChest(i); }, k * 70));
-    const out = box.filter(i => S.tile[i] === T_CHEST);                /* quelli già fuori dal cespuglio */
-    out.forEach((i, k) => setTimeout(() => openChest(i), 100 + k * 150));
-    await sleep(Math.max(bush.length * 70, out.length * 150) + 650);
+    bush.forEach((i, k) => setTimeout(() => { const t = S.tile[i]; crustBreak(i, t); S.tile[i] = T_NONE; renderCell(i, 'pop'); }, k * 70));
+    const w = bush.length ? bush.length * 70 + 120 : 0;
+    rw.forEach((i, k) => setTimeout(() => cashRw(i), w + k * 150));
+    await sleep(w + rw.length * 150 + 650);
   }
   async function boardComplete() {
     if (S.done || busy) return;
@@ -1867,7 +1883,7 @@
     daily('spawn');
     snd('spawn');
     if (q) p = S.queue.shift();                                      /* prima gli oggetti in coda, gratis */
-    else { if (!freeE) { if (S.energy >= MAX_E) S.eAt = now(); S.energy--; } p = SEED + spawnGrade() - 1; }   /* poi un oggetto a caso, per 1 carica */
+    else { if (!freeE) { if (S.energy >= MAX_E) S.eAt = now(); S.energy--; } p = rwRoll(); if (p < 0) p = SEED + spawnGrade() - 1; }   /* poi un oggetto a caso (o un premio), per 1 carica */
     S.grid[i] = p; discover(p, true); saveSoon();
     if (tWant(p) >= 0) setTimeout(afterMove, SPAWN_MS + 40);         /* serve a una missione (succede solo col giardino rimasto indietro): vola appena arrivato */
     const a = center($('genImg')), b = center(cells[i]);           /* letture prima delle scritture: niente ricalcoli inutili */
@@ -1887,9 +1903,12 @@
      stessa probabilità; dal 29/11 notte il Seme più spesso, 8 : 4 : 2 : 1, perché il cespuglio più ricco non accorci il mondo. */
   const SPAWN_W = [8, 4, 2, 1];                                      /* il Seme più spesso; uguale al simulatore (tools/livelli.py) */
   const spawnTop = L => Math.min(4, Math.ceil(L / 2));
-  const spawnGrade = () => { const w = SPAWN_W.slice(0, spawnTop(S.level || 1)); let x = Math.random() * w.reduce((a, b) => a + b, 0);
+  let spawnRnd = null; const rnd = () => (spawnRnd || Math.random)();   /* numeri a caso del pulsante (le prove ci mettono quelli del simulatore) */
+  const spawnGrade = () => { const w = SPAWN_W.slice(0, spawnTop(S.level || 1)); let x = rnd() * w.reduce((a, b) => a + b, 0);
     for (let g = 0; g < w.length; g++) { x -= w[g]; if (x < 0) return g + 1; } return w.length; };
   const SPAWN_MS = 500;                                              /* volo del seme dalla cesta alla casella */
+  /* premio 1× dal pulsante (4%): 70% carica, 30% moneta; mai durante la guida del primo minuto (lì il pulsante deve dare i semi da fondere) */
+  const rwRoll = () => S.tut >= 0 ? -1 : rnd() < RW_P ? rwCode(rnd() < RW_E ? 0 : 1, 1) : -1;
   function fly(p, im, a, b, kind) {
     const f = baseImg[p] ? baseImg[p].cloneNode() : new Image(); if (!baseImg[p]) f.src = urlOf(p); f.className = 'flyer'; f.dataset.fx = kind === 'hop' ? 'salto' : 'volo';
     f.style.width = f.style.height = b.w + 'px'; f.style.left = (a.x - b.w / 2) + 'px'; f.style.top = (a.y - b.w / 2) + 'px';
@@ -1903,7 +1922,7 @@
     f.animate([{ transform: `translate(0,0) scale(${s0})` }, { transform: `translate(${dx * .5}px,${dy * .5 - up}px) scale(1.12)`, offset: .5 }, { transform: `translate(${dx}px,${dy}px) scale(1)` }],
       { duration: kind === 'spawn' ? SPAWN_MS : kind === 'hop' ? 260 : 200, easing: 'cubic-bezier(.3,.6,.5,1)' }).onfinish = () => {
       f.remove();
-      if (im && im.isConnected) { im.style.opacity = ''; im.animate([{ transform: 'scale(1.15,.87)' }, { transform: 'none' }], { duration: 110 }); }
+      if (im && im.isConnected) { im.style.opacity = ''; const n = im.parentNode.querySelector('.rwn'); if (n) n.style.opacity = ''; im.animate([{ transform: 'scale(1.15,.87)' }, { transform: 'none' }], { duration: 110 }); }
     };
   }
   /* la cesta funziona anche mentre una fusione si anima: scrive solo in caselle vuote, la fusione solo nelle sue */
@@ -1960,8 +1979,9 @@
   }
   const compostOf = p => p === EMPTY ? 0 : Math.min(COMPOST_MAX, Math.floor(VAL(gradeOf(p)) / 2));
   function toTrash(src, si) {                                        /* compostiera: sempre aperta */
-    snd('compost');
     const p = src === 'board' ? S.grid[si] : S.bag[si]; if (p === EMPTY || p === undefined) return false;
+    if (isRw(p)) { toast(`I premi non vanno nel cestino: tocca ${nameOf(p)} per incassarlo`); return false; }
+    snd('compost');
     if (src === 'board') { S.grid[si] = EMPTY; renderCell(si); } else S.bag[si] = EMPTY;
     const n = compostOf(p), t = center(cells[BIN]), bi = cells[BIN].querySelector('img.binImg');
     if (n) addGain('energy', n, t);
@@ -1973,42 +1993,28 @@
     const t = S.tile[i], p = S.grid[i];
     if (t === T_BIN) return toast(`Cestino: se resti senza posto, trascina qui un oggetto che non ti serve. Sparisce e ti rende metà delle cariche che è costato (al massimo ${COMPOST_MAX}; gli oggetti base niente)`, 3200);
     if (t === T_COVER) return toast('Cespuglio fitto: libera la casella accanto e diventa rado');
-    if (t === T_CHEST || (t === T_GLASS && S.chest && S.chest[i])) return openChest(i);
     if (t === T_GLASS) return toast(`${nameOf(p)} ${OB.nel}: lasciaci sopra un altro ${nameOf(p)} per liberarlo`);
     if (p === EMPTY) return;
+    if (isRw(p)) return cashRw(i);
     toast(`${nameOf(p)} · ${CH[chainOf(p)].name} · ${gradeOf(p)}º di 12`);
   }
 
-  /* Forziere aperto (nel cespuglio rado, o a fine tabellone con at = false): il cespuglio si apre come per un pezzo liberato e il premio
-     vola ai contatori */
-  /* dopo un pezzo liberato: il cespuglio accanto diventa rado e i forzieri raggiunti escono dal cespuglio (con le foglie che volano,
+  /* dopo un pezzo liberato: il cespuglio accanto diventa rado e i premi raggiunti escono dal cespuglio (con le foglie che volano,
      contano come caselle liberate) */
   function settleFx(all = true) {
     const r = settle(S, all);
     r.glass.forEach(k => renderCell(k, 'pop'));
     r.out.forEach((k, q) => { tick(); const old = rateOf(S); S.unlocked++; daily('bush'); crustBreak(k, T_GLASS); renderCell(k, 'pop'); sleep(200 + q * 160).then(() => unlockFx(k, old, rateOf(S))); });
-    if (r.out.length) toast(r.out.length > 1 ? 'Forzieri! Toccali per aprirli' : 'Un forziere! Toccalo per aprirlo', 2200);
+    if (r.out.length) toast(r.out.length > 1 ? 'Premi! Toccali per incassarli, o fondi quelli uguali' : `${cap1(nameOf(S.grid[r.out[0]]))}! Toccalo per incassarlo, o fondilo con uno uguale`, 2400);
     return r;
   }
-  function openChest(i, at = true) {
-    if (!S.chest || !S.chest[i]) return false;
-    delete S.chest[i];
-    const pr = chestPrize(S.level), c = at ? center(cells[i]) : null;
-    if (S.tile[i] === T_CHEST) { S.tile[i] = T_NONE; if (at) renderCell(i, 'pop'); }        /* già fuori dal cespuglio (contato quando è uscito) */
-    else if (S.tile[i] === T_GLASS || S.tile[i] === T_COVER) {
-      tick(); const old = rateOf(S), t = S.tile[i]; S.tile[i] = T_NONE; S.unlocked++; daily('bush');
-      if (at) { crustBreak(i, t); renderCell(i, 'pop'); settleFx(); unlockFx(i, old, rateOf(S)); }
-    }
-    if (c) {
-      snd('forziere');
-      const im = new Image(); im.className = 'chestPop'; im.src = UI('forziere_aperto'); im.alt = ''; im.style.left = c.x + 'px'; im.style.top = c.y + 'px'; im.style.width = im.style.height = c.w * 1.3 + 'px';
-      document.body.appendChild(im);
-      im.animate([{ transform: 'translate(-50%,-50%) scale(.5)', opacity: 0 }, { transform: 'translate(-50%,-60%) scale(1.25)', opacity: 1, offset: .25 },
-        { transform: 'translate(-50%,-60%) scale(1.1)', opacity: 1, offset: .75 }, { transform: 'translate(-50%,-70%) scale(1)', opacity: 0 }], { duration: 1300, easing: 'ease-out' }).onfinish = () => im.remove();
-      sparks(c.x, c.y, 14, c.w);
-      setTimeout(() => { addGain('coins', pr.coins, c); addGain('energy', pr.energy, c); }, 250);
-      toast(`Forziere: +${pr.coins} monete e +${pr.energy} ${pr.energy === 1 ? 'carica' : 'cariche'}`, 2200);
-    } else { addGain('coins', pr.coins, null); addGain('energy', pr.energy, null); }
+  /* premio incassato: toccato, o rimasto a fine tabellone (at = false se il tabellone non è a schermo); vola al contatore */
+  function cashRw(i, at = true) {
+    const p = S.grid[i]; if (!isRw(p)) return false;
+    const R = rwOf(p), v = rwVal(p), c = at ? center(cells[i]) : null;
+    S.grid[i] = EMPTY;
+    if (c) { renderCell(i, 'pop'); sparks(c.x, c.y, 10, c.w * .8); snd('monete'); addGain(R.k, v, c, true); }
+    else addGain(R.k, v, null);
     save(); renderTop(); return true;
   }
 
@@ -2065,7 +2071,6 @@
       if (S.tile[i] === T_COVER) { toast('Qui è ancora tutto coperto: il Martello libera solo gli oggetti che si intravedono'); return false; }
       /* 30/11, l'utente: "sul cespuglio la pala non funziona, ma nemmeno sullo scrigno o gli altri oggetti. la pala funziona solo sulla
          casella diradata con sotto un oggetto" */
-      if (S.tile[i] === T_CHEST) { toast('Il forziere è già scoperto: toccalo per aprirlo'); return false; }
       if (S.tile[i] !== T_GLASS || S.grid[i] === EMPTY) { toast('Il Martello funziona solo sugli oggetti coperti che si intravedono'); return false; }
       tick(); const old = rateOf(S); S.tile[i] = T_NONE; S.unlocked++; daily('bush');
       crustBreak(i, T_GLASS); renderCell(i, 'pop');
@@ -2073,6 +2078,7 @@
       unlockFx(i, old, rateOf(S));
     } else if (id === 'magnet') {                                    /* Calamita: gli uguali volano al pezzo toccato e si fondono a 2 a 2 */
       if (p === EMPTY || S.tile[i] !== T_NONE) { toast('Tocca un pezzo libero'); return false; }
+      if (isRw(p)) { toast('La Calamita non attira i premi: fondili tu, o toccali per incassarli'); return false; }
       const same = freeOf(p);
       if (same.length < 2) { toast(`Non ci sono altri ${nameOf(p)} sul tabellone`); return false; }
       if (gradeOf(p) >= 12) { toast(`${nameOf(p)} è l'ultimo della catena: non si fonde`); return false; }
@@ -2096,6 +2102,7 @@
       return true;
     } else if (id === 'shears') {
       if (p === EMPTY || S.tile[i] !== T_NONE) { toast('Tocca un pezzo libero'); return false; }
+      if (isRw(p)) { toast('I premi non si dividono: toccalo per incassarlo'); return false; }
       if (gradeOf(p) < 2) { toast('Gli oggetti base non si dividono'); return false; }
       const j = nearestEmptyFrom(i); if (j < 0) { toast('Serve una casella libera per la metà nuova'); return false; }
       S.grid[i] = p - 1; S.grid[j] = p - 1; renderCell(i, 'pop'); renderCell(j, null, true);
@@ -3145,7 +3152,7 @@
   if (params.has('debug')) window.__v2 = {
     S: () => S, busy: () => busy, party: () => partyOn,
     logic: { mergeOnto, whyNot, bfs, nb, plan, codeOf, keyOf },
-    chest: { open: i => openChest(i), slots: chestSlots, prize: chestPrize },
+    rw: { code: rwCode, val: rwVal, is: isRw, slots: chestSlots, p: RW_P, e: RW_E, cash: i => cashRw(i), fromChest: st => { rwFromChest(st); return st; }, rnd: f => { spawnRnd = f || null; } },
     online: { state: () => ({ uid: authUser && authUser.uid, anon: !!(authUser && authUser.isAnonymous), cloudOk, netErr, auth: !!AUTH, failed: authFailed }), pull: () => pullCloud(), push: () => pushCloud(), tick: () => onlineTick(), gift: () => v1Gift(), row: () => ({ err: rowErr, last: lastPl }), check: () => { epochAt = 0; }, rank: () => renderRank(true), nameKey },
     sett: { open: s => openSet(s), close: () => closeSet(), sec: s => setSec(s) },
     world: { go: (w, f) => goWorld(w, f), reset: () => resetWorld(), now: WORLD_NOW, n: Object.keys(window.ART).length, name: worldName },
@@ -3166,7 +3173,7 @@
       state: () => mg && { n: mg.n, cut: mg.cut, hits: mg.hits, obj: mg.obj.length, over: mg.over }, prize: () => mgPrize, K: { MG_TIME, MG_WAIT, MG_GEMS, MG_FRUIT, MG_WASP, MG_SHEARS } },
     tut: { step: () => S.tut, n: TUT.length, tick: () => tutTick(), drag: () => { const st = TUT[S.tut]; return st && st.drag ? st.drag() : null; } }, snd: { log: () => sndLog.slice(), clear: () => { sndLog.length = 0; }, choice: SND, music: MUSIC },
     daily: { state: () => dailyState(), bump: (id, k) => daily(id, k), force: ids => { const D = dailyState(); D.tasks = ids.map(id => ({ id, n: DAILY.find(d => d.id === id).ns[0], j: 0, have: 0, got: false })); D.bonus = false; dailyBadge(); }, render: () => renderQuest() },
-    spawnTop, K: { SPAWN_MS, N, ROWS, SIZE, EMPTY, T_NONE, T_GLASS, T_COVER, T_BIN, T_CHEST, BIN, COVER, MAX_E, START_E, BASE_RATE, MIN_RATE, KEY, COMPOST_MAX, NLEV, SEED, NSPOT }
+    spawnTop, K: { SPAWN_MS, N, ROWS, SIZE, EMPTY, T_NONE, T_GLASS, T_COVER, T_BIN, T_CHEST, RW, BIN, COVER, MAX_E, START_E, BASE_RATE, MIN_RATE, KEY, COMPOST_MAX, NLEV, SEED, NSPOT }
   };
 })();
 </script>

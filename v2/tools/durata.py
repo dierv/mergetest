@@ -5,11 +5,12 @@ all'ultima volta?"). Obiettivo dell'utente (29/11): "1 settimana giocando spesso
 Prende i tocchi sul pulsante dal simulatore (livelli.py: giocatore tipo, tutti i tabelloni e le 24 missioni) e li mette nel tempo:
 ogni tocco costa 1 carica; le cariche arrivano da
   - ricarica: una ogni 4:00 a inizio tabellone → 2:30 a cespuglio aperto, fino a 200 (BASE_RATE, MIN_RATE, MAX_E in index.html);
-  - dentro il tabellone: forzieri (3 + 2 × tabellone cariche) e pezzi nuovi (gradini dispari: cariche = gradino);
+  - dentro il tabellone: premi a catena (dal 2/12 sera: 1 carica o 1 moneta nei posti dei forzieri e nel 4% degli oggetti dal pulsante)
+    e pezzi nuovi (gradini dispari: cariche = gradino);
   - minigioco: un giro gratis ogni 2 ore (MG_WAIT); cariche per giro secondo la bravura (prove del 29/11: principiante ~12, medio ~46, bravo ~86);
   - compiti del giorno: in media 18 cariche e 17 monete dai 3 compiti, più il forziere del giorno (30 cariche, 10 monete);
     (dall'1/12 sera tutte le monete regalate sono un decimo di prima: i prezzi dello shop no)
-  - shop a prezzi veri: +20 cariche per 60 monete, al massimo 3 al giorno (le monete arrivano da missioni, tabelloni, forzieri, compiti).
+  - shop a prezzi veri: +20 cariche per 60 monete, al massimo 3 al giorno (le monete arrivano da missioni, tabelloni, premi, compiti).
 Non contati: gemme (a pagamento), compostiera, poteri (non creano pezzi).
 
 Uso, dalla cartella del repo:  python3 v2/tools/durata.py
@@ -30,7 +31,7 @@ def partita(seed=1):
     LV.world(verbose=False, seed=seed); w = LV.world.last; premi = {}
     for k, cosa, v in w.ev:
         e = c = 0
-        if cosa == 'forziere': e, c = LV.FORZIERE_E[v - 1], 2 + v
+        if cosa == 'premio': e, c = (1, 0) if v == 'E' else (0, 1)
         elif cosa == 'nuovo': e, c = (v, 0) if v % 2 else (0, v)
         elif cosa == 'missione': c = v
         elif cosa == 'tabellone': c = 4 + v
