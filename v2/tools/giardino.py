@@ -12,10 +12,12 @@ missione (AREE: un poligono; serve per le foglie sparse di "Pulire la piazza" e 
 TOCCHI = posti da toccare in più (i pozzi: nel disegno cambia solo il secchio, ma si tocca anche il pozzo).
 
 Uso, dalla cartella del repo:
-    /home/claude/bvenv/bin/python v2/tools/giardino.py [1|2] [--anteprima]
+    python3 v2/tools/giardino.py [1|2|3] [--anteprima] [--scrivi]
 Mondo 1 (Giardino delle stelle): legge v2/art/mondo1/griglie/stelle_prima.png e stelle_dopo.png, scrive in v2/art/mondo1/giardino/
 stelle_prima.webp, stelle_dopo.webp e m01.png … m24.png (bianco con trasparenza, 512×768).
 Mondo 2 (Borgo delle fontane): legge v2/art/mondo2/griglie/borgo_prima.png e borgo_dopo.png, scrive in v2/art/mondo2/borgo/.
+Mondo 3 (Villaggio di mattoni): legge v2/art/mondo3/griglie/villaggio_prima.png e villaggio_dopo.png (1025×1535), scrive in
+v2/art/mondo3/villaggio/. Qui le parti si dividono con i poligoni di POLI3 (vedi sotto).
 Stampa spots, need, boxes e hits da mettere in art/mondoN.js (con --scrivi li mette da solo nel file).
 Con --anteprima scrive anche /tmp/giardino_anteprima.png (le 24 maschere colorate e numerate).
 
@@ -116,9 +118,55 @@ TOCCHI2 = {
     19: [(345, 275, 36, 50), (435, 235, 36, 50)],                                 # i 2 pozzi del sentiero
 }
 
+# Mondo 3, mappa del 2/12 (1025×1535): il "prima" è il paesaggio vuoto, il "dopo" il villaggio costruito, quindi cambia tutto ciò che è
+# costruito e molte cose si toccano (casetta: pareti, tetto e portico; mura, casa e torre). Qui ogni missione ha i suoi POLIGONI: i punti
+# che cambiano dentro il poligono vanno a quella missione, nell'ordine della lista (chi viene prima si prende i punti contesi).
+# I SEMI servono solo a dire qual è l'oggetto principale (dove va il fumetto).
+R = lambda x0, y0, x1, y1: [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+POLI3 = [
+    # 1 La fornace
+    (1, [(478, 1298), (632, 1298), (632, 1375), (692, 1375), (692, 1450), (610, 1450), (610, 1412), (478, 1412)]),    # Il bancale dei mattoni (e il vaso accanto)
+    (2, R(690, 1232, 942, 1432)),                                                                                    # La tettoia del deposito
+    (0, [(30, 1095), (200, 1095), (200, 1198), (335, 1184), (462, 1258), (462, 1390), (420, 1392), (420, 1448), (180, 1448), (30, 1432)]),   # La fornace (col fumo e i due vasi)
+    # 2 L'orto
+    (5, [(518, 1136), (558, 1136), (558, 1148), (625, 1148), (625, 1136), (660, 1136), (660, 1222), (518, 1222)]),   # L'ingresso dell'orto: i due pilastri e il cancelletto (prima delle aiuole: i pilastri stanno davanti a quella di mezzo)
+    (3, [(342, 1074), (494, 1074), (494, 1152), (292, 1152), (292, 1125)]), (3, R(498, 1074, 668, 1150)),
+    (3, [(688, 1074), (852, 1074), (876, 1120), (876, 1152), (688, 1152)]),                                          # I bordi delle aiuole: le 3 aiuole (senza i pali del recinto accanto)
+    (4, [(245, 1085), (350, 1032), (600, 1028), (830, 1032), (925, 1085), (930, 1160), (890, 1215), (660, 1226), (520, 1226), (300, 1215), (250, 1160)]),   # Il recinto dell'orto
+    # 3 Il ruscello
+    (8, [(170, 875), (270, 845), (315, 850), (440, 885), (440, 958), (425, 960), (425, 975), (420, 1000), (385, 1015), (335, 1012), (330, 985), (200, 985), (190, 955), (172, 950)]),   # Il ponticello
+    (6, [(425, 960), (440, 958), (440, 880), (1025, 825), (1025, 930), (960, 935), (900, 975), (600, 1005), (455, 1002), (425, 997)]),   # Gli argini del ruscello: il tratto lungo, a destra del ponte
+    (7, [(0, 930), (170, 935), (172, 952), (190, 957), (200, 987), (330, 987), (335, 1014), (345, 1030), (100, 1100), (0, 1060)]),      # Gli argini della curva: a sinistra del ponte
+    # 4 La casetta: prima il tetto, poi il portico, il resto sono le pareti
+    (10, [(8, 704), (92, 621), (149, 625), (149, 594), (188, 594), (188, 629), (234, 629), (294, 674), (290, 687), (229, 647), (152, 718), (8, 706)]),   # Il tetto (col camino)
+    (11, [(262, 668), (300, 668), (380, 706), (380, 822), (262, 838), (250, 838), (250, 745), (262, 745)]),                      # Il portico con le lanterne
+    (9, R(0, 640, 262, 875)),                                                                                        # Le pareti
+    # 5 Il forno del pane
+    (12, R(275, 552, 392, 656)), (12, R(405, 555, 530, 656)), (12, R(540, 548, 660, 656)),                           # Le aiuole rotonde
+    (13, R(640, 670, 888, 845)),                                                                                     # Il pergolato
+    (14, R(655, 462, 1012, 670)),                                                                                    # Il forno a legna
+    # 6 Il mercato
+    (15, R(322, 330, 502, 490)), (15, R(502, 326, 648, 448)), (15, R(648, 328, 792, 458)),                           # Le botteghe: le 3 bancarelle (e i vasi vicini)
+    (17, R(792, 312, 1005, 476)),                                                                                    # Il portone del mercato
+    (16, R(55, 300, 322, 490)),                                                                                      # I portici
+    # 8 La porta delle stelle
+    (21, R(385, 126, 502, 190)), (21, R(512, 118, 690, 190)), (21, R(696, 126, 814, 190)),                           # Le aiuole delle stelle
+    (23, R(476, 0, 757, 118)),                                                                                       # Il Cancello delle stelle, con le colonne e i muretti ai lati (prima delle case: le colonne stanno davanti)
+    (22, [(360, 26), (476, 26), (476, 122), (400, 122), (385, 100), (360, 95)]), (22, [(757, 26), (850, 26), (850, 95), (820, 100), (805, 122), (757, 122)]),   # Le case nuove
+    # 7 Le mura
+    (19, [(210, 208), (270, 160), (282, 136), (384, 138), (478, 204), (478, 336), (250, 336), (228, 320), (222, 215)]),   # La casa del sindaco
+    (20, [(852, 84), (1005, 84), (1005, 320), (866, 320), (866, 160), (852, 150)]),                                  # La torre
+    (18, R(60, 80, 880, 322)),                                                                                       # Le mura del villaggio: tutto il resto
+]
+SEMI3 = {0: [(250, 1340)], 1: [(555, 1355)], 2: [(815, 1335)], 3: [(395, 1110), (582, 1110), (780, 1110)], 4: [(600, 1045)], 5: [(590, 1180)],
+         6: [(700, 885)], 7: [(90, 990)], 8: [(280, 915)], 9: [(120, 790)], 10: [(110, 670)], 11: [(320, 715)],
+         12: [(333, 625), (468, 625), (600, 625)], 13: [(760, 740)], 14: [(840, 580)], 15: [(430, 400), (575, 390), (720, 395)], 16: [(180, 385)], 17: [(890, 395)],
+         18: [(570, 255)], 19: [(350, 240)], 20: [(925, 200)], 21: [(600, 155), (440, 158), (755, 158)], 22: [(430, 85), (795, 85)], 23: [(612, 60)]}
+
 MONDI = {
     1: dict(cart='mondo1', prima='stelle_prima.png', dopo='stelle_dopo.png', out='giardino', nome='stelle', semi=SEMI1, aree={}, tocchi={}),
     2: dict(cart='mondo2', prima='borgo_prima.png', dopo='borgo_dopo.png', out='borgo', nome='borgo', semi=SEMI2, aree=AREE2, tocchi=TOCCHI2),
+    3: dict(cart='mondo3', prima='villaggio_prima.png', dopo='villaggio_dopo.png', out='villaggio', nome='villaggio', semi=SEMI3, aree={}, tocchi={}, poli=POLI3, soglia=110),
 }
 RMIN = 30          # un posto da toccare non è mai più piccolo di così (raggio, in pixel del disegno)
 
@@ -128,7 +176,7 @@ def confronto(M):
     prima = Image.open(os.path.join(src, M['prima'])).convert('RGB'); dopo = Image.open(os.path.join(src, M['dopo'])).convert('RGB')
     a, b = np.asarray(prima).astype(float), np.asarray(dopo).astype(float)
     d = nd.gaussian_filter(np.abs(a - b).sum(2), 3)
-    m = d > 70
+    m = d > M.get('soglia', 70)
     m = nd.binary_opening(m, iterations=2); m = nd.binary_closing(m, iterations=6); m = nd.binary_fill_holes(m)
     lab, n = nd.label(m)
     sizes = nd.sum(m, lab, range(1, n + 1))
@@ -146,9 +194,15 @@ def confronto(M):
         im = Image.new('L', (m.shape[1], m.shape[0]), 0); ImageDraw.Draw(im).polygon(poly, fill=255); area[np.asarray(im) > 0] = k
     owner = np.full(m.shape, -1, int)
     core = np.zeros((24,) + m.shape, bool)                       # parti con dentro un punto: il posto da toccare
+    for k, poly in M.get('poli', []):                              # poligoni delle missioni, in ordine: i punti che cambiano dentro il poligono
+        im = Image.new('L', (m.shape[1], m.shape[0]), 0); ImageDraw.Draw(im).polygon(poly, fill=255)
+        dentro = np.asarray(im) > 0; sel = dentro & m & (owner < 0)
+        sel = nd.binary_fill_holes(nd.binary_closing(sel, iterations=5)) & dentro & (owner < 0)      # un oggetto resta intero anche dove somiglia al prato (fiori, foglie)
+        owner[sel] = k; core[k] |= sel
     lost = []
     for c in range(1, n + 1):
-        reg = lab == c
+        reg = (lab == c) & (owner < 0)
+        if not reg.any(): continue
         inside = [(k, x, y) for k, x, y in seeds if reg[y, x]]
         ks = sorted({k for k, _, _ in inside})
         if len(ks) == 1:
@@ -163,7 +217,7 @@ def confronto(M):
         else:                                                      # senza punti: solo se sta nell'area di una missione
             cy, cx = nd.center_of_mass(reg); k = area[int(cy), int(cx)]
             if k >= 0: owner[reg] = k
-            elif sizes[c - 1] >= 300: lost.append((int(cx), int(cy), int(sizes[c - 1])))
+            elif reg.sum() >= 300: lost.append((int(cx), int(cy), int(reg.sum())))
     if lost:
         print('parti che cambiano senza missione (restano del "prima" fino a mondo finito):', lost)
     os.makedirs(out, exist_ok=True)
@@ -212,7 +266,7 @@ def scrivi(M, dati):
 
 
 def main():
-    w = 2 if '2' in sys.argv[1:] else 1; M = MONDI[w]
+    w = next((int(x) for x in sys.argv[1:] if x in ('1', '2', '3')), 1); M = MONDI[w]
     dopo, owner, spots, need, boxes, hits = confronto(M)
     dati = dict(spots=spots, need=need, boxes=boxes, hits=hits)
     for nome, v in dati.items(): print(nome + ':', json.dumps(v).replace(' ', ''))

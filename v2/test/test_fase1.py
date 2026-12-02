@@ -1205,10 +1205,12 @@ with sync_playwright() as pw:
     # muro del Villaggio (2/12, seconda versione dei disegni dell'utente: mattoni grigio-azzurri a file sfalsate): trama ripetuta a quadrati
     # di 2 caselle, così ogni casella è larga 2 mattoni e alta 4 file e i bordi cadono sulla malta; casella crepata = muro con un buco al
     # centro, da cui si vede il pezzo (più piccolo); si rompe in polvere e cocci (niente foglie né gocce)
-    A3 = pw.evaluate("""(async () => { const A = window.ART[3], C = A.crust, K = n => [...Array(n).keys()].map(k => k + 1);
-      const urls = [C.slab, ...K(8).map(C.crack), ...K(12).map(C.frag), A.background.url];
+    A3 = pw.evaluate("""(async () => { const A = window.ART[3], C = A.crust, sc = A.garden.scene, K = n => [...Array(n).keys()].map(k => k + 1);
+      const urls = [C.slab, ...K(8).map(C.crack), ...K(12).map(C.frag), A.background.url, sc.prima, sc.dopo, ...sc.masks];
       const ok = await Promise.all(urls.map(u => fetch(u).then(r => r.ok, () => false)));
       return { n: urls.length, bad: urls.filter((u, i) => !ok[i]), mondo3: urls.every(u => u.includes('/mondo3/')), size: C.slabSize, clump: 'clump' in C, use: C.fragUse.concat(C.dust).sort((a, b) => a - b).join(','),
+        all: [sc.hits, sc.spots, sc.need, sc.boxes].map(x => x.length), z1: sc.hits.slice(0, 3).flat().length, vuote: sc.hits.filter(h => !h.length).length, wh: [sc.w, sc.h],
+        dentro: sc.need.every(([x, y]) => x > 0 && x < sc.w && y > 0 && y < sc.h) && sc.hits.flat().every(([x, y]) => x > 0 && x < sc.w && y > 0 && y < sc.h),
         nomi: [A.levels[0].tasks.map(t => t.t).join(' | '), A.levels[3].tasks.map(t => t.t).join(' | '), A.levels[7].tasks.map(t => t.t).join(' | ')] }; })()""")
     tl3 = [0] * SIZE; tl3[BIN] = 3
     for i in (3, 4, 8, 9, 13, 14): tl3[i] = 2
@@ -1242,13 +1244,23 @@ with sync_playwright() as pw:
                max(dr3[2], pw.locator('.frag[data-fx="foglia"], .frag[data-fx="fogliolina"], .frag[data-fx="goccia"], .frag[data-fx="gocciolina"]').count())]
         pw.wait_for_timeout(60)
     wait_idle(pw); s3c = pw.evaluate("__v2.S()")
-    check(A3['n'] == 22 and not A3['bad'] and A3['mondo3'] and A3['size'] == 200 and not A3['clump'] and A3['use'] == '1,2,3,4,5,6,7,8,9,10,11,12' and 'mondo3/sfondo_gioco' in bg3[0] and bg3[1]
+    check(A3['n'] == 48 and not A3['bad'] and A3['mondo3'] and A3['size'] == 200 and not A3['clump'] and A3['use'] == '1,2,3,4,5,6,7,8,9,10,11,12' and 'mondo3/sfondo_gioco' in bg3[0] and bg3[1]
           and mu['fitte'] == 6 and mu['intere'] == 6 and mu['crepate'] == 3 and mu['crepOk'] == 3 and mu['sporche'] == 0 and mu['nelBuco'] == [.7] and mu['liberi'] in ([1], []) and 'nel muro' in tg3 and 'cespuglio' not in tg3,
           f"Villaggio: muro dell'utente ({A3['n']} immagini presenti, sfondo del tabellone): ogni casella fitta è larga 2 mattoni e alta 4 file sfalsate con la malta sui bordi, la crepata è un muro col buco al centro e il pezzo dentro più piccolo, niente sulle libere ({mu}, {A3['bad']}, {tg3!r})")
     check(s3c['grid'][15] == code('B2') and s3c['tile'][15] == 0 and dr3[0] >= 4 and dr3[1] >= 1 and dr3[2] == 0,
           f'Villaggio: il muro si rompe in una nuvola di polvere e cocci che volano (niente foglie né gocce) ({dr3})')
     check(A3['nomi'] == ['La fornace | Il bancale dei mattoni | La tettoia del deposito', 'Le pareti | Il tetto | Il portico con le lanterne', 'Le aiuole delle stelle | Le case nuove | Il Cancello delle stelle'],
           f"Villaggio: missioni con i nomi adattati alla mappa (zona 1, 4 e 8: {A3['nomi']})")
+    # mappa del Villaggio (2/12): "prima" = paesaggio vuoto, "dopo" = villaggio costruito, 24 maschere; la casetta si costruisce a pezzi
+    pw.evaluate("__v2.tab('garden')"); pw.wait_for_timeout(900)
+    home3 = pw.evaluate("[[...document.querySelectorAll('#garden .scene img.sc')].map(i => i.src.split('/').pop().split('?')[0]), document.querySelectorAll('#garden .hit').length, document.querySelectorAll('#garden .need').length]")
+    pw.screenshot(path=f'{SHOTS}/mondo3_home.png')
+    pw.evaluate("__v2.set(S => { S.level = 4; S.garden = {}; for (let L = 1; L <= 3; L++) for (let c = 0; c < 3; c++) S.garden[L + '-' + c] = 1; S.garden['4-0'] = 1; S.tprog = {}; })"); pw.evaluate("__v2.tab('game'); __v2.tab('garden')"); pw.wait_for_timeout(900)
+    home3b = pw.evaluate("[[...document.querySelectorAll('#garden .scene img.sc')].map(i => i.src.split('/').pop().split('?')[0]), document.querySelectorAll('#garden .need').length, document.getElementById('garden').innerText.includes('La casetta')]")
+    pw.screenshot(path=f'{SHOTS}/mondo3_home_zona4.png')
+    check(A3['all'] == [24, 24, 24, 24] and A3['vuote'] == 0 and A3['wh'] == [1025, 1535] and A3['dentro'] and home3 == [['villaggio_prima.webp'], A3['z1'], 3] and A3['z1'] == 4
+          and 'villaggio_dopo.webp' in home3b[0] and home3b[1] == 2 and home3b[2],
+          f"Villaggio: Home col paesaggio vuoto e i 3 fumetti della fornace, 24 maschere con i loro posti da toccare; con la zona 4 a metà restano i fumetti di tetto e portico ({home3}, {home3b}, {A3['all']})")
     cw.close()
     # ---------- più oggetti di quelli che servono (1/12 sera, l'utente: "verifica che quando ho sul tabellone più oggetti di quelli che
     # servono per le missioni… prenda solo il numero che serve… una volta mi è sembrato che mi ha preso 4 piante fiorite") ----------

@@ -2,7 +2,7 @@
    scelto il minigioco «Acchiappa i mattoni»). Catena dei mattoni (B, icone già in art/mondo1/), al posto del cespuglio un muro di
    mattoni; Home = il villaggio da costruire (idee dell'utente: "posso costruire un ponte usando due muretti, oppure una casetta usando
    due portoni"). Ricette uguali al mondo 1; missioni 3 × G−2, 2 × G−1, 1 × G. Disegni dell'utente arrivati il 2/12: muro e sfondo del
-   tabellone (vedi crust). Mancano ancora: Home (finché manca, segnaposto), icona tonda, minigioco. */
+   tabellone (vedi crust), mappa della Home prima/dopo con le 24 maschere (vedi scene). Mancano ancora: icona tonda, minigioco. */
 (function (root) {
   'use strict';
   const W1 = root.ART[1];
@@ -42,9 +42,16 @@
     glassOp: 0, rimOp: 0, glassRim: true, crackOp: 1, rim: '#2a3848', jag: 0, glassScale: .7,   /* il pezzo nella casella crepata è più piccolo, così si vede tutto dal buco (largo il 57–70% della casella) */
     words: { nel: 'nel muro', dal: 'dal muro', rado: 'nel muro crepato', fitto: 'il muro intero', nonRompe: 'non si rompe', trasp: 'quello crepato' }
   };
+  /* Il villaggio (1025×1535; disegni dell'utente, 2/12; originali in mondo3/griglie/villaggio_prima.png e villaggio_dopo.png). Regola
+     dell'utente: prima la mappa FINALE, poi il "prima" fatto TOGLIENDO: qui il "prima" è il paesaggio vuoto (sentieri, ruscello, alberi,
+     rocce) e ogni missione fa comparire la sua costruzione. Maschere, posti da toccare e fumetti: tools/giardino.py 3 (POLI3: un
+     poligono per ogni cosa; la casetta è divisa in pareti, tetto e portico; gli argini in due tratti). */
+  const scene = { prima: q(`${BASE}villaggio/villaggio_prima.webp`), dopo: q(`${BASE}villaggio/villaggio_dopo.webp`), w: 1025, h: 1535,
+    masks: [...Array(24).keys()].map(k => q(`${BASE}villaggio/m${String(k + 1).padStart(2, '0')}.png`)),
+    spots: [[244,1274,210,172],[584,1379,101,68],[817,1334,121,90],[584,1113,292,39],[588,1129,340,97],[589,1179,71,43],[721,918,296,74],[170,1013,164,73],[306,931,134,82],[133,758,127,110],[152,656,138,62],[311,752,61,83],[469,612,191,41],[764,740,113,70],[835,565,174,103],[557,406,235,76],[192,389,129,89],[885,386,92,74],[462,203,402,114],[344,233,134,96],[924,197,72,113],[599,154,214,36],[601,77,241,45],[616,62,140,56]], need: [[244,1205],[554,1338],[818,1298],[393,1097],[588,1085],[589,1161],[695,865],[118,974],[306,898],[134,712],[153,631],[311,719],[335,596],[764,714],[835,524],[482,375],[193,353],[886,357],[569,224],[344,194],[925,152],[601,141],[418,67],[617,39]], boxes: [[28,1096,460,1453],[477,1305,691,1453],[690,1238,945,1430],[292,1074,876,1152],[242,1026,934,1232],[512,1136,666,1228],[420,838,1024,998],[0,934,340,1092],[166,843,446,1019],[0,648,261,875],[8,588,297,718],[247,669,378,842],[272,565,666,660],[645,668,883,816],[655,457,1016,675],[316,328,798,488],[57,298,327,484],[789,310,984,463],[54,83,865,323],[210,131,484,335],[848,78,1003,317],[385,116,820,196],[354,26,849,128],[470,0,762,124]], hits: [[[244,1275,210,173]],[[554,1357,71,46],[652,1416,33,32]],[[818,1334,122,90]],[[583,1112,85,38],[393,1113,101,39],[782,1113,94,39]],[[588,1121,340,89]],[[589,1179,71,43]],[[695,880,254,36],[690,947,265,45]],[[118,998,112,58],[211,1037,124,50]],[[306,931,134,82]],[[134,755,128,107]],[[153,656,139,62]],[[311,753,61,84]],[[600,610,60,39],[335,612,57,38],[468,613,63,41]],[[764,742,113,68]],[[835,566,172,104]],[[725,392,67,58],[482,406,160,76]],[[193,389,130,89],[305,452,30,30]],[[886,387,93,75]],[[405,113,106,30],[780,204,86,107],[169,216,109,83],[569,251,90,66]],[[344,233,134,96]],[[925,198,73,114]],[[601,153,84,30],[442,158,57,32],[757,163,57,30]],[[418,83,58,39],[800,87,43,36]],[[617,62,141,56]]] };
   root.ART[3] = Object.assign({}, W1, {
     world: 3, short: 'Villaggio', badge: null, badgeEm: '🧱', worldChain: 'B', levels,
-    garden: { name: 'Il villaggio di mattoni', scene: null },
+    garden: { name: 'Il villaggio di mattoni', scene },
     crust, background: { url: q(`${BASE}sfondo_gioco.webp`) },
     minigame: { kind: 'mattoni', title: 'Acchiappa i mattoni' }
   });
