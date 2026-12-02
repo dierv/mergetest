@@ -118,7 +118,8 @@ TOCCHI2 = {
     19: [(345, 275, 36, 50), (435, 235, 36, 50)],                                 # i 2 pozzi del sentiero
 }
 
-# Mondo 3, mappa del 2/12 (1025×1535): il "prima" è il paesaggio vuoto, il "dopo" il villaggio costruito, quindi cambia tutto ciò che è
+# Mondo 3, mappa del 2/12 (1025×1535): il "prima" è il paesaggio coi cantieri (fondamenta, paletti e corda al posto di ogni costruzione;
+# la prima prova, col paesaggio vuoto, è griglie/villaggio_prima_vuota.png: all'utente non piaceva), il "dopo" il villaggio costruito, quindi cambia tutto ciò che è
 # costruito e molte cose si toccano (casetta: pareti, tetto e portico; mura, casa e torre). Qui ogni missione ha i suoi POLIGONI: i punti
 # che cambiano dentro il poligono vanno a quella missione, nell'ordine della lista (chi viene prima si prende i punti contesi).
 # I SEMI servono solo a dire qual è l'oggetto principale (dove va il fumetto).
@@ -138,7 +139,7 @@ POLI3 = [
     (6, [(425, 960), (440, 958), (440, 880), (1025, 825), (1025, 930), (960, 935), (900, 975), (600, 1005), (455, 1002), (425, 997)]),   # Gli argini del ruscello: il tratto lungo, a destra del ponte
     (7, [(0, 930), (170, 935), (172, 952), (190, 957), (200, 987), (330, 987), (335, 1014), (345, 1030), (100, 1100), (0, 1060)]),      # Gli argini della curva: a sinistra del ponte
     # 4 La casetta: prima il tetto, poi il portico, il resto sono le pareti
-    (10, [(8, 704), (92, 621), (149, 625), (149, 594), (188, 594), (188, 629), (234, 629), (294, 674), (290, 687), (229, 647), (152, 718), (8, 706)]),   # Il tetto (col camino)
+    (10, [(8, 704), (92, 621), (146, 625), (146, 576), (200, 576), (200, 629), (234, 629), (294, 674), (290, 687), (229, 647), (152, 718), (8, 706)]),   # Il tetto (col camino)
     (11, [(262, 668), (300, 668), (380, 706), (380, 822), (262, 838), (250, 838), (250, 745), (262, 745)]),                      # Il portico con le lanterne
     (9, R(0, 640, 262, 875)),                                                                                        # Le pareti
     # 5 Il forno del pane

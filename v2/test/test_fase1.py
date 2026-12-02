@@ -1251,7 +1251,7 @@ with sync_playwright() as pw:
           f'Villaggio: il muro si rompe in una nuvola di polvere e cocci che volano (niente foglie né gocce) ({dr3})')
     check(A3['nomi'] == ['La fornace | Il bancale dei mattoni | La tettoia del deposito', 'Le pareti | Il tetto | Il portico con le lanterne', 'Le aiuole delle stelle | Le case nuove | Il Cancello delle stelle'],
           f"Villaggio: missioni con i nomi adattati alla mappa (zona 1, 4 e 8: {A3['nomi']})")
-    # mappa del Villaggio (2/12): "prima" = paesaggio vuoto, "dopo" = villaggio costruito, 24 maschere; la casetta si costruisce a pezzi
+    # mappa del Villaggio (2/12): "prima" = paesaggio coi cantieri, "dopo" = villaggio costruito, 24 maschere; la casetta si costruisce a pezzi
     pw.evaluate("__v2.tab('garden')"); pw.wait_for_timeout(900)
     home3 = pw.evaluate("[[...document.querySelectorAll('#garden .scene img.sc')].map(i => i.src.split('/').pop().split('?')[0]), document.querySelectorAll('#garden .hit').length, document.querySelectorAll('#garden .need').length]")
     pw.screenshot(path=f'{SHOTS}/mondo3_home.png')
@@ -1260,7 +1260,7 @@ with sync_playwright() as pw:
     pw.screenshot(path=f'{SHOTS}/mondo3_home_zona4.png')
     check(A3['all'] == [24, 24, 24, 24] and A3['vuote'] == 0 and A3['wh'] == [1025, 1535] and A3['dentro'] and home3 == [['villaggio_prima.webp'], A3['z1'], 3] and A3['z1'] == 4
           and 'villaggio_dopo.webp' in home3b[0] and home3b[1] == 2 and home3b[2],
-          f"Villaggio: Home col paesaggio vuoto e i 3 fumetti della fornace, 24 maschere con i loro posti da toccare; con la zona 4 a metà restano i fumetti di tetto e portico ({home3}, {home3b}, {A3['all']})")
+          f"Villaggio: Home col paesaggio dei cantieri e i 3 fumetti della fornace, 24 maschere con i loro posti da toccare; con la zona 4 a metà restano i fumetti di tetto e portico ({home3}, {home3b}, {A3['all']})")
     cw.close()
     # ---------- più oggetti di quelli che servono (1/12 sera, l'utente: "verifica che quando ho sul tabellone più oggetti di quelli che
     # servono per le missioni… prenda solo il numero che serve… una volta mi è sembrato che mi ha preso 4 piante fiorite") ----------
