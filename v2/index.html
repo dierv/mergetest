@@ -10,7 +10,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="icon" href="../icon-192.png">
-<meta name="app-version" content="20261202-2205">
+<meta name="app-version" content="20261202-2227">
 <title>Dal seme alle stelle</title>
 <script>
 /* Il gioco a misura di ogni schermo (1/12 sera, l'utente con due foto dall'iPhone: "sul telefono è un po' tagliato il tabellone in basso e
@@ -205,8 +205,11 @@
   .cell img.pc.inb { transform: scale(var(--inb, .84)); }   /* Borgo: l'oggetto sta tutto dentro la sua bolla; Villaggio: dentro il buco del muro (--inb = crust.glassScale) */
   .cell img.tile { inset: 0; width: 100%; height: 100%; }
   .cell img.pc.rw { inset: 12%; width: 76%; height: 76%; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }   /* premi a catena: l'icona di adesso, un po' più piccola, col numero */
-  .cell b.rwn { position: absolute; right: 5%; bottom: 3%; pointer-events: none; font: 900 15px/1 system-ui, -apple-system, sans-serif; color: #fff;
+  b.rwn { position: absolute; right: 5%; bottom: 3%; pointer-events: none; font: 900 15px/1 system-ui, -apple-system, sans-serif; color: #fff;
     text-shadow: 0 0 2px #4a3410, 1px 1px 0 #4a3410, -1px 1px 0 #4a3410, 1px -1px 0 #4a3410, -1px -1px 0 #4a3410; }
+  .coll .it .rwi { position: relative; display: block; }
+  .coll .it .rwi img { width: 76%; margin: 12%; }
+  .coll .it .rwi b.rwn { font-size: 17px; }
   #crust { position: absolute; left: 6px; top: 6px; width: calc(100% - 12px); height: calc(100% - 12px); z-index: 2; pointer-events: none; will-change: transform; border-radius: 10px; }
   .shatter { position: fixed; z-index: 44; pointer-events: none; }
   .shatter .shard { position: absolute; inset: 0; will-change: transform, opacity; }
@@ -526,7 +529,7 @@
     <p><b>Come si gioca</b>: tocca il pulsante col fulmine e sul tabellone arriva un oggetto: nei primi 2 tabelloni un seme, poi a caso anche germogli (dal 3º), piantine (dal 5º) e fiori (dal 7º), ma più spesso il seme. Trascina un pezzo <b>sopra</b> uno uguale: si fondono in 1 del gradino dopo (due semi fanno un germoglio, due germogli una piantina, e così via fino all'Albero delle stelle). Lasciato su una casella vuota si sposta; su un pezzo diverso prende il suo posto e quello che c'era va nella casella libera più vicina.</p>
     <p><b>Schermate</b>: in basso Missioni, Collezione, Home (il giardino, col pulsante verde «Gioca» che porta al tabellone), Classifica e Shop. In alto monete, cariche e gemme; l'ingranaggio apre profilo, suoni e questa guida.</p>
     <p><b>Profilo e classifica</b>: nel profilo scegli un nome (unico) e un'icona ed entri nella classifica generale, in ordine di mondo e poi di punti. Il gioco si salva anche online: collega Google per ritrovarlo su un altro telefono.</p>
-    <p><b>Tabelloni</b>: in alto la barra con l'obiettivo del tabellone (il riquadro rosso): si parte dalla Pianta fiorita, poi il Cespuglietto fiorito… fino all'Albero delle stelle. Il tabellone è in parte coperto dal cespuglio: nel cespuglio rado si vedono i pezzi nascosti, e si liberano lasciandoci sopra un pezzo uguale; allora il cespuglio fitto accanto diventa rado. Tutto quello che sta sotto il cespuglio è una spinta: vale circa metà del penultimo oggetto, il resto si fa con le cariche. Nel cespuglio ci sono anche 2 o 3 premi (3 dal 5º tabellone): 1 carica o 1 moneta. Quando il cespuglio sopra diventa rado escono da soli; ogni tanto ne esce uno anche dal pulsante. Toccali per incassarli, oppure fondi due premi uguali per averne uno più grande: cariche 1, 2, 5, 12; monete 1, 3, 8, 20. Quelli rimasti si incassano da soli al cambio di tabellone. Quando crei l'obiettivo, lui vola nell'ultima missione della zona; poi gli altri pezzi volano nella cesta, arriva il tabellone nuovo e i pezzi escono dalla cesta e ci entrano (prima si toglie il cespuglio rimasto, così passano anche i suoi pezzi; quelli che non ci stanno aspettano in coda sul pulsante); in premio tante monete quanto il gradino dell'obiettivo (5 … 12).</p>
+    <p><b>Tabelloni</b>: in alto la barra con l'obiettivo del tabellone (il riquadro rosso): si parte dalla Pianta fiorita, poi il Cespuglietto fiorito… fino all'Albero delle stelle. Il tabellone è in parte coperto dal cespuglio: nel cespuglio rado si vedono i pezzi nascosti, e si liberano lasciandoci sopra un pezzo uguale; allora il cespuglio fitto accanto diventa rado. Tutto quello che sta sotto il cespuglio è una spinta: vale circa metà del penultimo oggetto, il resto si fa con le cariche. Nel cespuglio ci sono anche 2 o 3 premi (3 dal 5º tabellone): 1 carica o 1 moneta. Quando il cespuglio sopra diventa rado escono da soli; ogni tanto ne esce uno anche dal pulsante. Toccali due volte per incassarli (con un tocco solo non succede niente: si possono spostare), oppure fondi due premi uguali per averne uno più grande: cariche 1, 2, 5, 12; monete 1, 3, 8, 20 (le due catene sono anche nella Collezione). Quelli rimasti si incassano da soli al cambio di tabellone. Quando crei l'obiettivo, lui vola nell'ultima missione della zona; poi gli altri pezzi volano nella cesta, arriva il tabellone nuovo e i pezzi escono dalla cesta e ci entrano (prima si toglie il cespuglio rimasto, così passano anche i suoi pezzi; quelli che non ci stanno aspettano in coda sul pulsante); in premio tante monete quanto il gradino dell'obiettivo (5 … 12).</p>
     <p><b>Il giardino delle stelle</b>: 8 zone, una dopo l'altra, con 3 missioni ciascuna, sotto la barra in alto. Per esempio all'ingresso «Le piantine nelle cassette» chiede 3 Piantine, «Fiori al cancelletto» 2 Fiori e «L'aiuola dell'ingresso» 1 Pianta fiorita. Gli oggetti che servono alle missioni ci volano da soli appena li crei (1/3, 2/3, 3/3). A missione piena compare «Vai!»: toccala quando vuoi e guarda il giardino cambiare. L'ultima missione della zona chiede l'obiettivo del tabellone: quando lo crei la zona è finita e si passa al tabellone dopo. Ogni missione vale 100 punti per gradino dei suoi pezzi e tante monete quanto il gradino; ogni fusione 10 punti per gradino del pezzo nuovo. Fatte tutte le missioni, il mondo 1 è completato.</p>
     <p><b>Cariche</b>: si parte con 100 ⚡ e con il tempo si ricaricano fino a 200. A ogni tabellone nuovo 1 ogni 4 minuti; più apri il cespuglio, più la ricarica si accorcia, fino a 1 ogni 2 minuti e mezzo. Le cariche si comprano solo quando ne hai meno di 200 e arrivano intere.</p>
     <p><b>Taglia la frutta</b> (il bottone con la pesca accanto alla cesta): 30 secondi per tagliare i frutti che saltano: si tagliano strisciandoci sopra il dito. Ogni frutto vale 1 ⚡; più frutti tagliati insieme, nello stesso istante, valgono di più (2 frutti 3 ⚡, 3 frutti 5 ⚡, 4 frutti 7 ⚡…); la vespa toglie 5 ⚡ e le cesoie 2. Più passano i secondi, più diventa difficile. Un giro gratis ogni 2 ore, giri in più con le gemme.</p>
@@ -569,10 +572,10 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="suoni.js?v=20261202-2205"></script>
-<script src="art/mondo1.js?v=20261202-2205"></script>
-<script src="art/mondo2.js?v=20261202-2205"></script>
-<script src="art/mondo3.js?v=20261202-2205"></script>
+<script src="suoni.js?v=20261202-2227"></script>
+<script src="art/mondo1.js?v=20261202-2227"></script>
+<script src="art/mondo2.js?v=20261202-2227"></script>
+<script src="art/mondo3.js?v=20261202-2227"></script>
 <script>
 (function () {
   'use strict';
@@ -619,9 +622,10 @@
   /* Premi a catena al posto dei forzieri (2/12 sera, l'utente: "farei le catene anche per il forziere, eliminando il forziere, sotto i
      cespugli (e similari). catena1: 1x fulmine, 2x fulmine, 5x fulmine, 12x fulmine. catena2: 1x moneta, 3x moneta, 8x moneta, 20x moneta";
      poi, sulla proposta di Claude: "sotto farei trovare solo 1x", "ceste va bene 4%", icone di adesso col numero sopra, "i poteri non
-     mettiamoli"). Sono pezzi del tabellone: si toccano per incassarli, due uguali si fondono nel gradino dopo (fino al 4º). Non vanno nel
-     cestino, non servono a missioni né obiettivi, i poteri non li toccano, non entrano nella collezione; a fine tabellone quelli rimasti
-     si incassano da soli. Dal pulsante: il 4% delle volte un premio 1× (70% carica, 30% moneta; proposta di Claude).
+     mettiamoli"). Sono pezzi del tabellone: si incassano col doppio tocco (poi l'utente: "soldi e fulmini si prendono solo con doppio
+     click, 1 solo click non succede nulla e si possono spostare"), due uguali si fondono nel gradino dopo (fino al 4º). Non vanno nel
+     cestino, non servono a missioni né obiettivi, i poteri non li toccano; a fine tabellone quelli rimasti si incassano da soli. Le due
+     catene sono nella Collezione ("metti le 2 catene in collezione"), sotto il mondo di adesso. Dal pulsante: il 4% delle volte un premio 1× (70% carica, 30% moneta; proposta di Claude).
      Codice = 120 + 12 × tipo + (gradino − 1): 120–123 cariche, 132–135 monete (le catene degli oggetti arrivano a 35). */
   const RW = 120, RW_P = .04, RW_E = .7, RWK = [
     { id: 'E', k: 'energy', name: 'Cariche', img: 'fulmine', v: [1, 2, 5, 12], items: ['1 carica', '2 cariche', '5 cariche', '12 cariche'] },
@@ -709,7 +713,7 @@
   function whyNot(state, src, si, ti) {
     const p = src === 'board' ? state.grid[si] : state.bag[si], q = state.grid[ti];
     if (state.tile[ti] === T_COVER) return 'Sulle tessere coperte non si appoggia';
-    if (q === p && gradeOf(p) >= topOf(p)) return isRw(p) ? `${nameOf(p)}: è già il premio più grande, toccalo per incassarlo` : 'È già l\'ultimo gradino: non si fonde';
+    if (q === p && gradeOf(p) >= topOf(p)) return isRw(p) ? `${nameOf(p)}: è già il premio più grande, toccalo due volte per incassarlo` : 'È già l\'ultimo gradino: non si fonde';
     if (state.tile[ti] === T_GLASS) return `${cap1(OB.nel)}: lasciaci sopra un pezzo uguale per liberarlo`;
     return '';
   }
@@ -1329,13 +1333,21 @@
   function renderColl() {
     const top = Math.max(S.maxWorld || 1, S.world || 1), ws = [WORLD_NOW];
     for (let w = top; w >= 1; w--) if (w !== WORLD_NOW && window.ART[w]) ws.push(w);
+    ws.splice(1, 0, 'premi');                                         /* le due catene dei premi, sotto il mondo di adesso (aperte) */
     $('coll').innerHTML = '<h2>Collezione</h2>' + ws.map(w => {
+      const hid = (k, g) => `<div class="it" data-hidden="${k}"><div class="q">?</div><small>${g}º</small></div>`;
+      if (w === 'premi') {
+        const open = collOpen.premi === undefined ? true : collOpen.premi;
+        return `<button class="cw" data-w="premi" aria-expanded="${open}"><span class="cwn">Premi</span><img class="wb" src="${UI('fulmine')}" alt=""><img class="wb" src="${UI('moneta')}" alt=""><i class="ar"></i></button><div class="coll rwc" data-w="premi"${open ? '' : ' hidden'}>` +
+          RWK.map((R, t) => R.items.map((n, g) => { const k = R.id + (g + 1);
+            return S.found[k] ? `<div class="it" data-found="${k}"><span class="rwi"><img src="${UI(R.img)}" alt="${n}"><b class="rwn">${R.v[g]}</b></span>${n}<br><small>${g + 1}º</small></div>` : hid(k, g + 1); }).join('')).join('') + '</div>';
+      }
       const ch = CH.find(c => c.id === window.ART[w].worldChain), open = collOpen[w] === undefined ? w === WORLD_NOW : collOpen[w];
       return `<button class="cw" data-w="${w}" aria-expanded="${open}"><span class="cwn">${worldName(w)}</span>${worldBadge(w)}<i class="ar"></i></button><div class="coll" data-w="${w}"${open ? '' : ' hidden'}>` +
-        ch.items.map((n, g) => { const k = ch.id + (g + 1); return S.found[k] ? `<div class="it" data-found="${k}"><img src="${ART.url(ch.id, g + 1)}" alt="${n}">${n}<br><small>${g + 1}º</small></div>` : `<div class="it" data-hidden="${k}"><div class="q">?</div><small>${g + 1}º</small></div>`; }).join('') + '</div>';
+        ch.items.map((n, g) => { const k = ch.id + (g + 1); return S.found[k] ? `<div class="it" data-found="${k}"><img src="${ART.url(ch.id, g + 1)}" alt="${n}">${n}<br><small>${g + 1}º</small></div>` : hid(k, g + 1); }).join('') + '</div>';
     }).join('');
   }
-  $('coll').addEventListener('click', ev => { const b = ev.target.closest('.cw'); if (!b) return; collOpen[+b.dataset.w] = b.getAttribute('aria-expanded') !== 'true'; renderColl(); });
+  $('coll').addEventListener('click', ev => { const b = ev.target.closest('.cw'); if (!b) return; const w = b.dataset.w; collOpen[w === 'premi' ? w : +w] = b.getAttribute('aria-expanded') !== 'true'; renderColl(); });
   /* Barra degli oggetti in alto (29/11 sera, come Merge Smith): la catena dal seme in su, con la linea verde fino al pezzo più grande
      che hai sul tabellone; l'obiettivo del tabellone in un riquadro rosso con "Obiettivo!"; dopo, quelli ancora da fare, spenti. */
   function bestGrade() { let b = 0; for (let i = 0; i < SIZE; i++) { const p = S.grid[i]; if (p !== EMPTY && S.tile[i] === T_NONE && chainOf(p) === CHAIN) b = Math.max(b, gradeOf(p)); } return b; }
@@ -1601,7 +1613,6 @@
   const partyQ = []; let partyOn = false;
   function rewardOf(grade) { return grade % 2 ? { e: grade } : { c: grade }; }        /* dispari ⚡ = gradino, pari monete = gradino (fino all'1/12: 10 × gradino) */
   function discover(p, quiet) {
-    if (isRw(p)) return;                                             /* i premi non sono oggetti da collezione */
     const k = keyOf(p); if (S.found[k]) return;
     S.found[k] = now();
     if (quiet || gradeOf(p) < 2) return;
@@ -1643,7 +1654,7 @@
       $('pGift').innerHTML = ''; $('party').classList.add('on'); return;
     }
     $('pImg').src = urlOf(x.p); $('pName').textContent = nameOf(x.p);
-    $('pSub').textContent = `Nuovo! ${CH[chainOf(x.p)].name} · ${gradeOf(x.p)}º di 12`;
+    $('pSub').textContent = `Nuovo! ${chDef(x.p).name} · ${gradeOf(x.p)}º di ${topOf(x.p)}`;
     $('pGift').innerHTML = `+${x.r.e || x.r.c} <img class="gic" src="${UI(x.r.e ? 'fulmine' : 'moneta')}" alt="${x.r.e ? '⚡' : '🪙'}">`;
     $('party').classList.add('on'); renderTop();
   }
@@ -1980,7 +1991,7 @@
   const compostOf = p => p === EMPTY ? 0 : Math.min(COMPOST_MAX, Math.floor(VAL(gradeOf(p)) / 2));
   function toTrash(src, si) {                                        /* compostiera: sempre aperta */
     const p = src === 'board' ? S.grid[si] : S.bag[si]; if (p === EMPTY || p === undefined) return false;
-    if (isRw(p)) { toast(`I premi non vanno nel cestino: tocca ${nameOf(p)} per incassarlo`); return false; }
+    if (isRw(p)) { toast(`I premi non vanno nel cestino: tocca due volte ${nameOf(p)} per incassarlo`); return false; }
     snd('compost');
     if (src === 'board') { S.grid[si] = EMPTY; renderCell(si); } else S.bag[si] = EMPTY;
     const n = compostOf(p), t = center(cells[BIN]), bi = cells[BIN].querySelector('img.binImg');
@@ -1989,13 +2000,18 @@
     toast(n ? `${nameOf(p)} nel cestino: +${n} ⚡` : `${nameOf(p)} nel cestino (gli oggetti base non rendono cariche)`);
     renderGoal(); save(); renderTop(); return true;
   }
+  let rwTap = { i: -1, at: 0 };                                       /* primo tocco su un premio: casella e quando */
   function tapCell(i) {
     const t = S.tile[i], p = S.grid[i];
     if (t === T_BIN) return toast(`Cestino: se resti senza posto, trascina qui un oggetto che non ti serve. Sparisce e ti rende metà delle cariche che è costato (al massimo ${COMPOST_MAX}; gli oggetti base niente)`, 3200);
     if (t === T_COVER) return toast('Cespuglio fitto: libera la casella accanto e diventa rado');
     if (t === T_GLASS) return toast(`${nameOf(p)} ${OB.nel}: lasciaci sopra un altro ${nameOf(p)} per liberarlo`);
     if (p === EMPTY) return;
-    if (isRw(p)) return cashRw(i);
+    if (isRw(p)) {                                                   /* premio: si incassa col doppio tocco; un tocco solo non fa niente (si può spostare) */
+      const t0 = performance.now(), two = rwTap.i === i && t0 - rwTap.at < 450;
+      rwTap = two ? { i: -1, at: 0 } : { i, at: t0 };
+      return two ? cashRw(i) : false;
+    }
     toast(`${nameOf(p)} · ${CH[chainOf(p)].name} · ${gradeOf(p)}º di 12`);
   }
 
@@ -2005,14 +2021,15 @@
     const r = settle(S, all);
     r.glass.forEach(k => renderCell(k, 'pop'));
     r.out.forEach((k, q) => { tick(); const old = rateOf(S); S.unlocked++; daily('bush'); crustBreak(k, T_GLASS); renderCell(k, 'pop'); sleep(200 + q * 160).then(() => unlockFx(k, old, rateOf(S))); });
-    if (r.out.length) toast(r.out.length > 1 ? 'Premi! Toccali per incassarli, o fondi quelli uguali' : `${cap1(nameOf(S.grid[r.out[0]]))}! Toccalo per incassarlo, o fondilo con uno uguale`, 2400);
+    r.out.forEach(k => discover(S.grid[k], true));
+    if (r.out.length) toast(r.out.length > 1 ? 'Premi! Toccali due volte per incassarli, o fondi quelli uguali' : `${cap1(nameOf(S.grid[r.out[0]]))}! Toccalo due volte per incassarlo, o fondilo con uno uguale`, 2400);
     return r;
   }
   /* premio incassato: toccato, o rimasto a fine tabellone (at = false se il tabellone non è a schermo); vola al contatore */
   function cashRw(i, at = true) {
     const p = S.grid[i]; if (!isRw(p)) return false;
     const R = rwOf(p), v = rwVal(p), c = at ? center(cells[i]) : null;
-    S.grid[i] = EMPTY;
+    discover(p, true); S.grid[i] = EMPTY;
     if (c) { renderCell(i, 'pop'); sparks(c.x, c.y, 10, c.w * .8); snd('monete'); addGain(R.k, v, c, true); }
     else addGain(R.k, v, null);
     save(); renderTop(); return true;
@@ -2078,7 +2095,7 @@
       unlockFx(i, old, rateOf(S));
     } else if (id === 'magnet') {                                    /* Calamita: gli uguali volano al pezzo toccato e si fondono a 2 a 2 */
       if (p === EMPTY || S.tile[i] !== T_NONE) { toast('Tocca un pezzo libero'); return false; }
-      if (isRw(p)) { toast('La Calamita non attira i premi: fondili tu, o toccali per incassarli'); return false; }
+      if (isRw(p)) { toast('La Calamita non attira i premi: fondili tu, o toccali due volte per incassarli'); return false; }
       const same = freeOf(p);
       if (same.length < 2) { toast(`Non ci sono altri ${nameOf(p)} sul tabellone`); return false; }
       if (gradeOf(p) >= 12) { toast(`${nameOf(p)} è l'ultimo della catena: non si fonde`); return false; }
@@ -2102,7 +2119,7 @@
       return true;
     } else if (id === 'shears') {
       if (p === EMPTY || S.tile[i] !== T_NONE) { toast('Tocca un pezzo libero'); return false; }
-      if (isRw(p)) { toast('I premi non si dividono: toccalo per incassarlo'); return false; }
+      if (isRw(p)) { toast('I premi non si dividono: toccalo due volte per incassarlo'); return false; }
       if (gradeOf(p) < 2) { toast('Gli oggetti base non si dividono'); return false; }
       const j = nearestEmptyFrom(i); if (j < 0) { toast('Serve una casella libera per la metà nuova'); return false; }
       S.grid[i] = p - 1; S.grid[j] = p - 1; renderCell(i, 'pop'); renderCell(j, null, true);

@@ -110,6 +110,9 @@ def setup(pg, grid=None, tile=None, extra=''):
     pg.evaluate("([g, t, x]) => __v2.set(S => { S.grid = g; S.tile = t; S.chest = {}; eval(x); })", [grid or [EMPTY] * SIZE, tile or [0] * SIZE, extra])
 def code(k): return 'ABC'.index(k[0]) * 12 + int(k[1:]) - 1
 RW = 120                                                       # premi a catena (2/12 sera): 120–123 cariche 1·2·5·12, 132–135 monete 1·3·8·20 (__v2.K.RW)
+COLL_PREMI = """(() => { const b = document.querySelector('#coll .cw[data-w="premi"]'), c = document.querySelector('#coll .coll[data-w="premi"]'), ws = [...document.querySelectorAll('#coll .cw')].map(x => x.dataset.w);
+  return { ws, title: b ? b.innerText.trim() : '', open: !!c && !c.hidden, found: c ? [...c.querySelectorAll('[data-found]')].map(x => [x.dataset.found, x.querySelector('b.rwn').textContent, x.querySelector('img').getAttribute('src').split('/').pop().split('?')[0]]) : [],
+    hidden: c ? [...c.querySelectorAll('[data-hidden]')].map(x => x.dataset.hidden) : [] }; })()"""
 def board(**kw):
     g = [EMPTY] * SIZE
     for k, cells in kw.items():
@@ -122,7 +125,7 @@ def reload_game(pg):                 # il gioco si apre sul giardino: per le pro
     pg.reload(); pg.wait_for_load_state('networkidle'); pg.evaluate("__v2.tab('game')"); pg.wait_for_timeout(60)
 LAYERS = "[...document.querySelectorAll('#garden .scene img.sc')].map(i => [i.getAttribute('src').split('/').pop().split('?')[0], (i.style.webkitMaskImage || i.style.maskImage || '').replace(/url\\(\"?([^\")]*)\"?\\)/g, (m, u) => u.split('/').pop().split('?')[0]), i.dataset.fresh || ''])"
 PLAYER = """() => { const S = __v2.S(), K = __v2.K, A = __v2.task.area(), T = A ? __v2.task.list(A) : [];
-  for (let i = 0; i < K.SIZE; i++) if (S.tile[i] === K.T_NONE && S.grid[i] >= K.RW) return ['c', i];   // premio fuori dal cespuglio (o dal pulsante): si incassa (gratis, come nel simulatore)
+  for (let i = 0; i < K.SIZE; i++) if (S.tile[i] === K.T_NONE && S.grid[i] >= K.RW) return ['c', i];   // premio fuori dal cespuglio (o dal pulsante): si incassa col doppio tocco (gratis, come nel simulatore)
   const todo = A ? [0, 1, 2].filter(c => !__v2.task.done(A, c)) : [];
   for (const c of todo) if (__v2.task.ready(c)) return ['t', c];
   const top = Math.max(S.done ? 0 : S.level + 4, ...todo.filter(c => __v2.task.prog(A, c) < T[c].n).map(c => T[c].g));
@@ -638,7 +641,7 @@ with sync_playwright() as pw:
         elif a_[0] == 'm':
             snap = S(pg); last = a_
             pg.evaluate(f"__v2.act.dropOn('board', {a_[1]}, {{kind: 'cell', i: {a_[2]}}})"); pg.wait_for_timeout(100)
-        elif a_[0] == 'c': pg.evaluate(f"__v2.act.tap({a_[1]})"); chests_opened += 1; pg.wait_for_timeout(60)
+        elif a_[0] == 'c': pg.evaluate(f"__v2.act.tap({a_[1]}); __v2.act.tap({a_[1]})"); chests_opened += 1; pg.wait_for_timeout(60)   # doppio tocco: si incassa
         else: pg.evaluate(f"__v2.task.do({a_[1]})"); pg.wait_for_timeout(200)          # «Vai!» appena la missione è piena
     pg.evaluate("__v2.rw.rnd(null)")
     cum = [sum(o['taps'] for o in wout[:k]) for k in (1, 2)]
@@ -863,9 +866,9 @@ with sync_playwright() as pw:
     check(len(sp) >= 10 and all(abs(x - bc[0]) < 3 and abs(y - bc[1]) < 3 for x, y in sp), f'comprando un potere lo sbuffo di scintille parte dal suo bottone, come con le cariche gratis ({len(sp)} scintille da {sp[:1]}, bottone {[round(v) for v in bc]})')
     pg.evaluate("__v2.tab('game')")
     setup(pg, board(A1=[25]), TB, extra=f'S.grid[7] = {RW + 12}; S.energy = 100;')
-    h_chest = heard(lambda: pg.mouse.click(*cell_xy(pg, 7)), 250); pg.wait_for_timeout(900); h_after = pg.evaluate("__v2.snd.log()")
+    h_chest = heard(lambda: pg.mouse.dblclick(*cell_xy(pg, 7)), 250); pg.wait_for_timeout(900); h_after = pg.evaluate("__v2.snd.log()")
     check(h_tab == ['tasto'] and 'acquisto' in h_buy and 'tasto' not in h_buy and h_chest == ['monete'] and h_after.count('monete') == 1,
-          f'suoni scelti: «toc» sulle schede, «ca-cin» comprando (senza toc), le monete quando tocchi un premio (una volta sola, non di nuovo quando arrivano) ({h_tab}, {h_buy}, {h_chest}, {h_after})')
+          f'suoni scelti: «toc» sulle schede, «ca-cin» comprando (senza toc), le monete quando incassi un premio col doppio tocco (una volta sola, non di nuovo quando arrivano) ({h_tab}, {h_buy}, {h_chest}, {h_after})')
     def mg_round():
         pg.evaluate("__v2.mg.open(); __v2.mg.start(true)"); pg.wait_for_timeout(300); a = pg.evaluate("SUONI.music.info()")
         pg.evaluate("__v2.mg.end()"); pg.locator('[data-mg="take"]').wait_for(state='visible', timeout=6000); b = pg.evaluate("SUONI.music.playing()")
@@ -940,11 +943,12 @@ with sync_playwright() as pw:
     check(hid0 == 0 and s1['tile'][12] == 0 and s1['tile'][7] == 0 and s1['grid'][7] == E1 and [s1['tile'][k] for k in (2, 6, 8)] == [1, 1, 1] and 'rw' in cell7[0] and cell7[1:] == ['fulmine.webp', '1']
           and s1['unlocked'] == s0['unlocked'] + 2 and '1 carica' in tt and 'incass' in tt,
           f'premio raggiunto: esce da solo dal cespuglio (niente parte trasparente sopra), il cespuglio accanto diventa rado; si vede l\'icona della carica col numero ({cell7}, {tt})')
-    pg.mouse.click(*cell_xy(pg, 7)); pg.wait_for_timeout(900); s2 = S(pg)
-    check(s2['grid'][7] == EMPTY and s2['tile'][7] == 0 and s2['unlocked'] == s1['unlocked'] and s2['energy'] == s1['energy'] + 1 and s2['coins'] == s1['coins'] and 'E1' not in s2['found'],
-          f'toccato si incassa: +1 carica, la casella si vuota; i premi non entrano nella collezione')
+    pg.mouse.click(*cell_xy(pg, 7)); pg.wait_for_timeout(700); s1b = S(pg)
+    pg.mouse.dblclick(*cell_xy(pg, 7)); pg.wait_for_timeout(900); s2 = S(pg)
+    check(s1b['grid'][7] == E1 and s1b['energy'] == s1['energy'] and s2['grid'][7] == EMPTY and s2['tile'][7] == 0 and s2['unlocked'] == s1['unlocked'] and s2['energy'] == s1['energy'] + 1 and s2['coins'] == s1['coins'] and 'E1' in s2['found'],
+          f'un tocco solo non fa niente; col doppio tocco si incassa: +1 carica, la casella si vuota; la carica 1× è nella collezione')
     # fusione, ultimo gradino, cestino, poteri
-    setup(pg, None, TB, extra=f'S.grid[20] = {E1}; S.grid[21] = {E1}; S.grid[15] = {E4}; S.grid[16] = {E4}; S.grid[22] = {M1}; S.level = 5; S.done = false; S.energy = 300; S.powers.magnet = 1; S.powers.shears = 1; S.powers.shovel = 1;')
+    setup(pg, None, TB, extra=f'S.grid[20] = {E1}; S.grid[21] = {E1}; S.grid[15] = {E4}; S.grid[16] = {E4}; S.grid[22] = {M1}; S.level = 5; S.done = false; S.energy = 300; S.powers.magnet = 1; S.powers.shears = 1; S.powers.shovel = 1; ["E1", "E2", "E3", "E4", "M1"].forEach(k => {{ S.found[k] = 1; }});')
     mouse_drag(pg, cell_xy(pg, 20), cell_xy(pg, 21)); wait_idle(pg); s1 = S(pg)
     mouse_drag(pg, cell_xy(pg, 15), cell_xy(pg, 16)); wait_idle(pg); t_top = pg.locator('#toast').inner_text(); s2 = S(pg)
     mouse_drag(pg, cell_xy(pg, 22), cell_xy(pg, BIN)); wait_idle(pg); t_bin = pg.locator('#toast').inner_text(); s3 = S(pg)
@@ -965,8 +969,17 @@ with sync_playwright() as pw:
       try { one([.01, .2]); one([.01, .9]); one([.039, .69]); one([.05]); __v2.S().tut = 0; one([.01, .2]); } finally { Math.random = R; __v2.S().tut = -1; } return out; })()""")
     pg.evaluate(f"__v2.set(S => {{ S.tut = {tut0}; }})")
     SEED_ = pg.evaluate("__v2.K.SEED")
-    check([x[0] for x in sp_] == [E1, M1, E1, SEED_, SEED_] and all(x[1] == 1 for x in sp_) and not any(k[0] in 'EM' for k in S(pg)['found']),
+    check([x[0] for x in sp_] == [E1, M1, E1, SEED_, SEED_] and all(x[1] == 1 for x in sp_),
           f'dal pulsante (sempre 1 carica): sotto il 4% un premio 1× (sotto il 70% una carica, sopra una moneta), altrimenti un oggetto; durante la guida del primo minuto mai premi ({sp_})')
+    # le 2 catene dei premi nella Collezione (2/12 sera, l'utente: "metti le 2 catene in collezione"); un premio nuovo fa la festa come gli oggetti
+    setup(pg, None, TB, extra=f'S.grid[20] = {M1}; S.grid[21] = {M1}; ["E2", "E3", "E4", "M2", "M3", "M4"].forEach(k => {{ delete S.found[k]; }}); S.found.E1 = 1; S.found.M1 = 1;')
+    mouse_drag(pg, cell_xy(pg, 20), cell_xy(pg, 21)); pg.wait_for_function("__v2.party()", timeout=4000); pty = pg.locator('#party').inner_text(); pg.locator('#party').click(); wait_idle(pg)
+    pg.evaluate("__v2.tab('coll')"); pg.wait_for_timeout(200)
+    col_ = pg.evaluate(COLL_PREMI)
+    pg.screenshot(path=f'{SHOTS}/collezione_premi.png'); pg.evaluate("__v2.tab('game')")
+    check('3 monete' in pty and 'Monete' in pty and '2º di 4' in pty and col_['ws'][:2] == [str(pg.evaluate('__v2.world.now')), 'premi'] and col_['title'] == 'Premi' and col_['open']
+          and col_['found'] == [['E1', '1', 'fulmine.webp'], ['M1', '1', 'moneta.webp'], ['M2', '3', 'moneta.webp']] and col_['hidden'] == ['E2', 'E3', 'E4', 'M3', 'M4'],
+          f'le 2 catene dei premi nella Collezione, sotto il mondo di adesso: icona col numero, «?» per quelli da scoprire; fondendo un premio nuovo arriva la festa «Nuovo!» ({pty!r}, {col_})')
     # fine tabellone: i premi rimasti (fuori o dentro il cespuglio) si incassano da soli; nel tabellone nuovo 3 premi 1× nei posti dei forzieri
     ch = rw_board(5)
     pg.evaluate(f"""__v2.set(S => {{ S.grid[25] = __v2.K.SEED + 8; S.tile[{ch[0]}] = 0; const f = S.grid.findIndex((x, i) => x < 0 && S.tile[i] === 0 && i !== {BIN}); S.grid[f] = {E2}; }})"""); s0 = S(pg)   # Albero in fiore (9º): obiettivo del 5º tabellone; un premio già fuori, uno dal pulsante
@@ -998,10 +1011,10 @@ with sync_playwright() as pw:
     pg.locator('[data-cell="20"]').click(); pg.wait_for_timeout(100)
     check('Piantina' in pg.locator('#toast').inner_text(), 'tocco su un pezzo: nome, catena e gradino')
     pg.locator('.tabs [data-tab="coll"]').click(); pg.wait_for_timeout(150)
-    nf = pg.locator('[data-found]').count(); nh = pg.locator('[data-hidden]').count()
+    nf = pg.locator('#coll .coll[data-w="1"] [data-found]').count(); nh = pg.locator('#coll .coll[data-w="1"] [data-hidden]').count(); nr = pg.locator('#coll .coll[data-w="premi"] .it').count()
     cw1 = pg.evaluate("[...document.querySelectorAll('#coll .cw')].map(b => [b.querySelector('.cwn').textContent, !!b.querySelector('img.wb'), b.getAttribute('aria-expanded')])")
-    check(nf + nh == 12 and nf == len([k for k in S(pg)['found'] if k[0] == 'A']) and pg.locator('[data-hidden] .q').first.inner_text() == '?' and cw1 == [['Giardino', True, 'true']],
-          f'Collezione: un solo mondo aperto, titolo «Giardino» con la sua icona e la freccetta, sotto la catena delle piante, {nf} scoperti e {nh} col "?" ({cw1})')
+    check(nf + nh == 12 and nf == len([k for k in S(pg)['found'] if k[0] == 'A']) and pg.locator('[data-hidden] .q').first.inner_text() == '?' and cw1 == [['Giardino', True, 'true'], ['Premi', True, 'true']] and nr == 8,
+          f'Collezione: un solo mondo aperto, titolo «Giardino» con la sua icona e la freccetta, sotto la catena delle piante, {nf} scoperti e {nh} col "?"; poi i Premi (2 catene da 4) ({cw1})')
     pg.screenshot(path=os.path.join(SHOTS, 'fase1_collezione.png'), full_page=True)
     pg.evaluate("__v2.tab('game')")
 
@@ -1146,8 +1159,8 @@ with sync_playwright() as pw:
     pw.locator('#coll .cw[data-w="1"]').click(); pw.wait_for_timeout(150); c2b = pw.evaluate(CJ); nfA = pw.locator('#coll .coll[data-w="1"] [data-found]').count()
     pw.screenshot(path=f'{SHOTS}/collezione_mondi.png', full_page=True)
     pw.locator('#coll .cw[data-w="1"]').click(); pw.wait_for_timeout(150); c2c = pw.evaluate(CJ)
-    check(c2a == [['Borgo', True, True, True, 'C' * 12, True], ['Giardino', True, True, False, 'A' * 12, False]] and c2b[1][3] and c2b[1][5] and c2b[0][3] and nfA == len([k for k in pw.evaluate('__v2.S()')['found'] if k[0] == 'A']) and nfA >= 3
-          and c2c == c2a, f'Collezione nel Borgo: in alto «Borgo» aperto con la catena dell\'acqua, sotto «Giardino» chiuso; toccando il titolo si apre (piante: {nfA} scoperte) e si richiude ({c2a})')
+    check(c2a == [['Borgo', True, True, True, 'C' * 12, True], ['Premi', True, True, True, 'E' * 4 + 'M' * 4, True], ['Giardino', True, True, False, 'A' * 12, False]] and c2b[2][3] and c2b[2][5] and c2b[0][3] and nfA == len([k for k in pw.evaluate('__v2.S()')['found'] if k[0] == 'A']) and nfA >= 3
+          and c2c == c2a, f'Collezione nel Borgo: in alto «Borgo» aperto con la catena dell\'acqua, poi i Premi, sotto «Giardino» chiuso; toccando il titolo si apre (piante: {nfA} scoperte) e si richiude ({c2a})')
     pw.evaluate("__v2.tab('garden')"); pw.wait_for_timeout(300)
     gws = pw.evaluate("[...document.querySelectorAll('#garden .gw')].map(b => [b.textContent.trim().replace(/^[^A-Za-z]+/, ''), b.classList.contains('on'), !!b.querySelector('.wb')])")
     pos2 = pw.evaluate("(() => { const g = document.getElementById('gscroll'), s = document.querySelector('#garden .scene').getBoundingClientRect(), p = document.getElementById('gpanel').getBoundingClientRect(); return [Math.round(s.top + g.scrollTop), Math.round(p.height)]; })()")
@@ -1158,8 +1171,8 @@ with sync_playwright() as pw:
     check(gws == [['Giardino', False, True], ['Borgo', True, True]] and s1['world'] == 1 and s1['level'] == 8 and len(s1['garden']) == 24 and '2' in s1['wsave'] and 'giardino' in t1,
           f'dalla Home si torna nel Giardino (tutto com\'era, tabellone infinito) e il Borgo resta salvato ({gws}, {t1!r})')
     pw.evaluate("__v2.tab('coll')"); pw.wait_for_timeout(200); c1 = pw.evaluate(CJ); pw.evaluate("__v2.tab('garden')"); pw.wait_for_timeout(200)
-    check([x[0] for x in c1] == ['Giardino', 'Borgo'] and [x[3] for x in c1] == [True, False] and c1[0][4] == 'A' * 12 and c1[1][4] == 'C' * 12,
-          f'Collezione tornati nel Giardino: in alto «Giardino» aperto, sotto «Borgo» chiuso ({[x[:4] for x in c1]})')
+    check([x[0] for x in c1] == ['Giardino', 'Premi', 'Borgo'] and [x[3] for x in c1] == [True, True, False] and c1[0][4] == 'A' * 12 and c1[1][4] == 'E' * 4 + 'M' * 4 and c1[2][4] == 'C' * 12,
+          f'Collezione tornati nel Giardino: in alto «Giardino» aperto, poi i Premi, sotto «Borgo» chiuso ({[x[:4] for x in c1]})')
     pw.locator('#garden .gw[data-world="2"]').click(); pw.wait_for_timeout(2500); pw.wait_for_load_state('networkidle'); pw.wait_for_function("!!window.__v2", timeout=8000)
     # minigioco del Borgo: bolle che salgono, si scoppiano strisciando
     pw.evaluate("__v2.shop.free(true); __v2.mg.open(); __v2.mg.start(true)"); pw.wait_for_timeout(200); pw.evaluate("__v2.mg.freeze(true); __v2.mg.clear()")     # il giro in più costa gemme: per la prova gratis
