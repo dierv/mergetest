@@ -628,7 +628,7 @@ with sync_playwright() as pw:
             changes.append((lv, taps))
             if lv == 2:                                    # tabellone 2 = ricetta + i pezzi liberi dopo la fusione che ha fatto l'obiettivo, tolto l'obiettivo (è volato nella sua missione)
                 g2, t2 = ref_plan(snap['grid'], snap['tile'], last[1], last[2])
-                carry2 = [x % 12 + 1 for i, x in enumerate(g2) if x >= 0]          # anche i pezzi del cespuglio rimasto passano
+                carry2 = [x % 12 + 1 for i, x in enumerate(g2) if 0 <= x < RW]     # anche i pezzi del cespuglio rimasto passano (i premi passano anche loro, ma il simulatore li ha già incassati)
                 carry2.remove(5)
             if lv == 3: break
         if st['tab'] == 'garden': tabs_seen.add(lv)
@@ -652,7 +652,7 @@ with sync_playwright() as pw:
     left = {g_: n_ for g_, n_ in LV.missioni(2)}                 # all'arrivo, i pezzi che servono alla zona 2 volano subito nelle missioni
     for i in LV.ORDER:
         if et[i] == 0 and eg[i] and left.get(eg[i], 0) > 0: left[eg[i]] -= 1; eg[i] = 0
-    check(board2 is not None and grades(board2['grid']) == eg and [4 if t_ == 0 and board2['grid'][i] >= RW else t_ for i, t_ in enumerate(board2['tile'])] == et and 5 not in carry2 + [0] * 0 and 1 in tabs_seen,
+    check(board2 is not None and grades(board2['grid']) == eg and [4 if t_ == 0 and et[i] == 4 and board2['grid'][i] >= RW else t_ for i, t_ in enumerate(board2['tile'])] == et and 5 not in carry2 + [0] * 0 and 1 in tabs_seen,
           f"tabellone 2 uguale al simulatore con i pezzi portati: l'obiettivo non passa (è nella sua missione); a zona finita si è aperto il giardino ({sorted(carry2, reverse=True)})")
     pg.evaluate("__v2.task.auto(false)")
 
@@ -980,14 +980,16 @@ with sync_playwright() as pw:
     check('3 monete' in pty and 'Monete' in pty and '2º di 4' in pty and col_['ws'][:2] == [str(pg.evaluate('__v2.world.now')), 'premi'] and col_['title'] == 'Premi' and col_['open']
           and col_['found'] == [['E1', '1', 'fulmine.webp'], ['M1', '1', 'moneta.webp'], ['M2', '3', 'moneta.webp']] and col_['hidden'] == ['E2', 'E3', 'E4', 'M3', 'M4'],
           f'le 2 catene dei premi nella Collezione, sotto il mondo di adesso: icona col numero, «?» per quelli da scoprire; fondendo un premio nuovo arriva la festa «Nuovo!» ({pty!r}, {col_})')
-    # fine tabellone: i premi rimasti (fuori o dentro il cespuglio) si incassano da soli; nel tabellone nuovo 3 premi 1× nei posti dei forzieri
+    # fine tabellone (2/12, l'utente: "a fine tabellone non si incassano, passano all'altra mappa come gli oggetti"): i premi rimasti, fuori o dentro
+    # il cespuglio, passano al tabellone dopo (dopo gli oggetti; quelli che non ci stanno in coda); nel tabellone nuovo anche i suoi 3 premi 1×
     ch = rw_board(5)
     pg.evaluate(f"""__v2.set(S => {{ S.grid[25] = __v2.K.SEED + 8; S.tile[{ch[0]}] = 0; const f = S.grid.findIndex((x, i) => x < 0 && S.tile[i] === 0 && i !== {BIN}); S.grid[f] = {E2}; }})"""); s0 = S(pg)   # Albero in fiore (9º): obiettivo del 5º tabellone; un premio già fuori, uno dal pulsante
     pg.evaluate("__v2.level.check()"); drain(pg, 12000); s1 = S(pg)
     _, _, _, ech6 = LV.build(LV.hidden_of(LV.RICETTE[5]), [], 6)
-    check(len(ch) == 3 and [s0['grid'][i] for i in sorted(ch, key=LV.ORDER.index)] == [E1, M1, E1] and s1['level'] == 6 and s1['coins'] == s0['coins'] + 9 + 1 and s1['energy'] == s0['energy'] + 1 + 1 + 2
-          and [s1['grid'][i] for i in ech6] == [E1, M1, E1] and sum(1 for x in s1['grid'] if x >= RW) == 3,
-          f'a fine tabellone i premi rimasti (fuori o dentro il cespuglio) si incassano da soli (+1 moneta, +4 cariche); nel tabellone nuovo 3 premi 1× (carica, moneta, carica)')
+    rw6 = sorted(x for x in s1['grid'] + s1['queue'] if x >= RW)
+    check(len(ch) == 3 and [s0['grid'][i] for i in sorted(ch, key=LV.ORDER.index)] == [E1, M1, E1] and s1['level'] == 6 and s1['coins'] == s0['coins'] + 9 and s1['energy'] == s0['energy']
+          and [s1['grid'][i] for i in ech6] == [E1, M1, E1] and rw6 == sorted([E1, M1, E1] + [E1, E1, M1, E2]),
+          f'a fine tabellone i premi rimasti (fuori o dentro il cespuglio) non si incassano: passano al tabellone nuovo come gli oggetti; lì ci sono anche i suoi 3 premi 1× (carica, moneta, carica) ({rw6}, coda {[x for x in s1["queue"] if x >= RW]})')
     # salvataggi di prima: i forzieri diventano premi 1× negli stessi posti (uno fuori dal cespuglio, uno ancora dentro)
     t_ = list(TB)
     for i in (0, 1, 2, 3, 4, 8, 9): t_[i] = 2                 # intorno al 3 tutto coperto: resta nel cespuglio fitto anche dopo il caricamento

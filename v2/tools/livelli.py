@@ -177,7 +177,7 @@ class World:
         if self.t:
             for i in range(SIZE):
                 if self.t[i] in (COVER, GLASS, CHEST): self.t[i] = NONE
-        for i, kind in self.chests.items(): self.ev.append((self.taps, 'premio', kind))   # i premi rimasti si incassano da soli
+        for i, kind in self.chests.items(): self.ev.append((self.taps, 'premio', kind))   # i premi rimasti passano al tabellone dopo e il giocatore li incassa subito
         self.chests = {}
 
     def start(self, hidden):
