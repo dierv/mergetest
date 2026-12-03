@@ -1,0 +1,10 @@
+{
+  "appId": "com.diervsoft.semestelle",
+  "appName": "Seme e stelle",
+  "webDir": "app/www",
+  "backgroundColor": "#8fcf6a",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false
+  }
+}

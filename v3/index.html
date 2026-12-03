@@ -460,7 +460,7 @@
       <div><img src="../v2/art/mondo1/minigioco/frutto1.webp" alt="">gratis ogni 2 ore · 10 punti = 1 <img src="../v2/art/ui/fulmine.webp" alt=""></div>
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
-    <p class="ver" id="ver">versione 20261203-2100</p>
+    <p class="ver" id="ver">versione 20261203-2102</p>
   </div>
 </div></div>
 <div id="fx"></div>
@@ -481,11 +481,11 @@
   }
 </script>
 <script src="../v2/suoni.js"></script>
-<script src="logica.js?v=20261203-2100"></script>
-<script src="livelli.js?v=20261203-2100"></script>
-<script src="serra.js?v=20261203-2100"></script>
-<script src="mondo.js?v=20261203-2100"></script>
-<script src="minigioco.js?v=20261203-2100"></script>
+<script src="logica.js?v=20261203-2102"></script>
+<script src="livelli.js?v=20261203-2102"></script>
+<script src="serra.js?v=20261203-2102"></script>
+<script src="mondo.js?v=20261203-2102"></script>
+<script src="minigioco.js?v=20261203-2102"></script>
 <script>
 (function () {
   'use strict';
@@ -1369,6 +1369,7 @@
   const DB = 'https://mergetest-65a4e-default-rtdb.europe-west1.firebasedatabase.app';
   const ICONS = ['🦊', '🐼', '🐸', '🐯', '🦁', '🐨', '🐙', '🦄', '🐲', '🐢', '🦉', '🐧', '🐝', '🦋', '🐬', '🐳', '🦖', '🐞', '🐱', '🐶'];
   const RANK_N = 100, RANK_BASE = 1e13;
+  const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());   /* dentro l'app di TestFlight */
   var AUTH = null, authUser = null, authFailed = false, cloudOk = false, cloudUid = '', netErr = '', pushT = 0, lastSent = '', lastPl = '', pulling = null, rowErr = '';
   var rankRows = null, rankErr = '', rankAt = 0, claiming = false, nameBusy = false;
   const nameKey = n => n.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
@@ -1502,7 +1503,7 @@
       `<label class="pfLbl" for="pfName">Il tuo nome (unico, da 3 a 16 lettere)</label><div class="pfRow"><input id="pfName" maxlength="16" autocomplete="nickname" placeholder="Es. Marco" value="${esc(typed != null ? typed : P.name || P.nameAgain || '')}"><button class="sbtn" id="pfSave">${claiming ? '…' : 'Salva'}</button></div>` +
       `<div class="pfIcons">${ICONS.map(i => `<button data-ic="${i}" class="${i === pick ? 'on' : ''}">${i}</button>`).join('')}</div>` +
       `<p class="pfAcc">${linked ? `Progressi salvati con Google (${esc(authUser.email || authUser.displayName || 'account')}).` : 'Progressi salvati solo su questo telefono. Collega Google per ritrovarli se cambi telefono.'}</p>` +
-      (linked ? '' : `<p><button class="sbtn lite" id="pfGoogle">Collega Google</button></p>`) + `<p class="pfLine" id="profLine"></p>`;
+      (linked || NATIVE ? '' : `<p><button class="sbtn lite" id="pfGoogle">Collega Google</button></p>`) + `<p class="pfLine" id="profLine"></p>`;   /* nell'app (iPhone/iPad) la finestra di Google non si apre: per ora niente collegamento */
     renderProfLine();
   }
   $('profBox').addEventListener('click', async ev => {

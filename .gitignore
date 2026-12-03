@@ -1,0 +1,14 @@
+# app (Capacitor): si rifanno a ogni compilazione
+node_modules/
+app/www/
+ios/App/build/
+ios/DerivedData/
+ios/App/App/public/
+ios/App/App/capacitor.config.json
+ios/App/App/config.xml
+
+# chiavi e certificati: mai nel repository (vanno nei segreti di GitHub)
+*.p8
+*.p12
+*.mobileprovision
+*.cer

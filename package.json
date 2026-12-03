@@ -1,0 +1,17 @@
+{
+  "name": "dal-seme-alle-stelle",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Dal seme alle stelle: il gioco (cartella v3) anche come app per iPhone e iPad con Capacitor",
+  "scripts": {
+    "www": "python3 tools/app_www.py",
+    "ios:sync": "python3 tools/app_www.py && cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.6.2",
+    "@capacitor/ios": "^8.6.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.2"
+  }
+}

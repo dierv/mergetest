@@ -1,0 +1,94 @@
+# App per iPhone e iPad (Capacitor) compilata su un Mac di GitHub e inviata a TestFlight, come Save the UFO.
+# Si avvia a mano: Actions > iOS > Run workflow (il repository è pubblico: i minuti dei Mac sono gratuiti).
+#
+# Il gioco è la cartella v3 del sito (con i disegni e i suoni della v2 che usa): tools/app_www.py la copia in app/www.
+# Senza il segreto ASC_KEY_P8_BASE64: compila senza firma, solo per controllare che il progetto sia a posto.
+# Con ASC_KEY_P8_BASE64 (file AuthKey_PP6J7N73PU.p8 in base64: la stessa chiave API "GitHub SopraLux" di Save the UFO):
+# firma l'app con i certificati gestiti da Apple e la invia a TestFlight (serve l'app «Seme e stelle», bundle
+# com.diervsoft.semestelle, creata in App Store Connect). ID chiave, Issuer ID e Team ID non sono segreti.
+name: iOS
+
+on:
+  workflow_dispatch:
+
+jobs:
+  ios:
+    runs-on: macos-latest
+    env:
+      HAS_KEY: ${{ secrets.ASC_KEY_P8_BASE64 != '' }}
+      ASC_KEY_ID: PP6J7N73PU
+      ASC_ISSUER_ID: 3c661954-d245-4369-9440-1d52d3096d13
+      APPLE_TEAM_ID: 4T9977N43U
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Xcode 26 (richiesto dall'App Store)
+        run: |
+          XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$XC" ]; then sudo xcode-select -s "$XC"; fi
+          xcodebuild -version
+
+      - name: Gioco (cartella v3) e progetto Capacitor
+        run: |
+          npm ci
+          python3 tools/app_www.py
+          npx cap sync ios
+
+      - name: Compilazione senza firma (controllo)
+        if: env.HAS_KEY != 'true'
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build | tail -40
+
+      - name: Chiave di App Store Connect
+        if: env.HAS_KEY == 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          printf '%s' "${{ secrets.ASC_KEY_P8_BASE64 }}" | base64 --decode > "$RUNNER_TEMP/keys/AuthKey.p8"
+
+      - name: Archivio firmato
+        if: env.HAS_KEY == 'true'
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            archive | tail -40
+
+      - name: Invio a TestFlight
+        if: env.HAS_KEY == 'true'
+        run: |
+          cat > "$RUNNER_TEMP/export.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>teamID</key><string>$APPLE_TEAM_ID</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict>
+          </plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+
+      - name: Pulizia della chiave
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/keys"
