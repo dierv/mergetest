@@ -1,6 +1,6 @@
 {
-  "appId": "com.diervsoft.mergekingdom",
-  "appName": "Merge Kingdom",
+  "appId": "com.diervsoft.mergeheim",
+  "appName": "Mergeheim",
   "webDir": "app/www",
   "backgroundColor": "#8fcf6a",
   "ios": {

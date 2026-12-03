@@ -4,8 +4,8 @@
 # Il gioco è la cartella v3 del sito (con i disegni e i suoni della v2 che usa): tools/app_www.py la copia in app/www.
 # Senza il segreto ASC_KEY_P8_BASE64: compila senza firma, solo per controllare che il progetto sia a posto.
 # Con ASC_KEY_P8_BASE64 (file AuthKey_PP6J7N73PU.p8 in base64: la stessa chiave API "GitHub SopraLux" di Save the UFO):
-# firma l'app con i certificati gestiti da Apple e la invia a TestFlight (serve l'app «Merge Kingdom», bundle
-# com.diervsoft.mergekingdom, creata in App Store Connect). ID chiave, Issuer ID e Team ID non sono segreti.
+# firma l'app con i certificati gestiti da Apple e la invia a TestFlight (serve l'app «Mergeheim», bundle
+# com.diervsoft.mergeheim, creata in App Store Connect). ID chiave, Issuer ID e Team ID non sono segreti.
 name: iOS
 
 on:
