@@ -402,6 +402,26 @@
   .mhint.on { opacity: 1; animation: mhint 1.1s ease-in-out infinite; }
   .mhint.up.on { animation-name: mhintUp; }
   @keyframes mhint { 50% { transform: translateY(5px); } } @keyframes mhintUp { 50% { transform: translateY(-5px); } }
+  /* iPad (e schermi larghi) in orizzontale: la barra in alto diventa una colonna a sinistra e le schede in basso una colonna a destra
+     (3/12, l'utente: "su ipad accettiamo landscape, ma il menu basso si sposta a destra in verticale e la barra alta si sposta a sinistra
+     in verticale"); sull'iPhone l'app resta solo verticale */
+  @media (orientation: landscape) and (min-height: 600px) {
+    :root { --sideL: 184px; --sideR: 112px; --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px); }
+    #bar { left: 0; right: auto; top: 0; bottom: 0; width: calc(var(--sal) + var(--sideL)); flex-direction: column; justify-content: center; align-items: stretch;
+      gap: 10px; padding: calc(var(--sat) + 10px) 10px calc(var(--sab) + 10px) calc(var(--sal) + 10px); }
+    .cnt { height: 52px; padding: 3px 12px 3px 4px; gap: 6px; } .cnt img { width: 40px; height: 40px; } .cnt b { font-size: 24px; } .cnt small { font-size: 12px; }
+    #cCoins { padding-right: 40px; } #cCoins .plus { width: 26px; height: 26px; font-size: 20px; line-height: 21px; right: 6px; }
+    #gear { align-self: center; width: 48px; height: 48px; font-size: 22px; margin-top: 6px; }
+    #home.scr, #serraScr.scr, .scr.tabbed, #game.scr { padding-top: calc(var(--sat) + 10px); padding-left: calc(var(--sal) + var(--sideL) + 10px); }
+    .scr.tabbed { padding-bottom: calc(var(--sab) + 10px); padding-right: calc(var(--sar) + var(--sideR) + 10px); }
+    #tabs { left: auto; right: 0; top: 0; bottom: 0; width: calc(var(--sar) + var(--sideR)); flex-direction: column; justify-content: center; gap: 10px;
+      padding: calc(var(--sat) + 10px) calc(var(--sar) + 8px) calc(var(--sab) + 10px) 8px; border-radius: 18px 0 0 18px; border-top: 0; border-left: 3px solid #1f5bb0;
+      background: linear-gradient(90deg, #5aa6f2, #2f6fd6); box-shadow: -3px 0 10px rgba(0,0,0,.14); }
+    #tabs button { flex: 0 0 auto; width: 100%; max-width: none; padding: 8px 2px 6px; font-size: 14px; }
+    #tabs button img { width: 40px; height: 40px; } #tabs button.home img { width: 48px; height: 48px; margin-top: 0; }
+    #tabs button.on { transform: translateX(-6px); }
+    #toast { top: calc(var(--sat) + 20px); }
+  }
 </style>
 </head>
 <body>
@@ -488,7 +508,7 @@
       <div><img src="../v2/art/mondo1/minigioco/frutto1.webp" alt="">gratis ogni 2 ore · 10 punti = 1 <img src="../v2/art/ui/fulmine.webp" alt=""></div>
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
-    <p class="ver" id="ver">versione 20261203-2241</p>
+    <p class="ver" id="ver">versione 20261203-2243</p>
   </div>
 </div></div>
 <div id="fx"></div>
@@ -509,11 +529,11 @@
   }
 </script>
 <script src="../v2/suoni.js"></script>
-<script src="logica.js?v=20261203-2241"></script>
-<script src="livelli.js?v=20261203-2241"></script>
-<script src="serra.js?v=20261203-2241"></script>
-<script src="mondo.js?v=20261203-2241"></script>
-<script src="minigioco.js?v=20261203-2241"></script>
+<script src="logica.js?v=20261203-2243"></script>
+<script src="livelli.js?v=20261203-2243"></script>
+<script src="serra.js?v=20261203-2243"></script>
+<script src="mondo.js?v=20261203-2243"></script>
+<script src="minigioco.js?v=20261203-2243"></script>
 <script>
 (function () {
   'use strict';

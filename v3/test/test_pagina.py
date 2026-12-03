@@ -368,6 +368,27 @@ with sync_playwright() as pw:
     ctx.close()
 
     # ---------- misure di altri schermi ----------
+    # iPad in orizzontale: barra in colonna a sinistra, schede in colonna a destra, niente sopra alla mappa né al livello
+    for (w, h, name) in [(1180, 820, 'ipad_oriz'), (1024, 768, 'ipad_oriz_piccolo')]:
+        ctx = br.new_context(viewport={'width': w, 'height': h}, device_scale_factor=1, is_mobile=True, has_touch=True)
+        pg = ctx.new_page()
+        pg.goto(BASE + '?fast=1&seed=3')
+        pg.wait_for_selector('#home.on')
+        pg.wait_for_timeout(500)
+        r = pg.evaluate("""(() => { const R = id => document.getElementById(id).getBoundingClientRect(), b = R('bar'), t = R('tabs'), m = R('mapWrap'), p = R('panel'),
+            c = document.getElementById('coinsN').getBoundingClientRect(), pl = document.querySelector('#cCoins .plus').getBoundingClientRect();
+            return [b.right <= 200 && b.height >= innerHeight - 1, t.left >= innerWidth - 130 && t.height >= innerHeight - 1, m.left >= b.right && m.right <= t.left && p.left >= b.right && p.right <= t.left,
+              p.bottom <= innerHeight + 1, c.right <= pl.left + 1]; })()""")
+        ok(r == [True] * 5, f'{name}: barra a sinistra, schede a destra, mappa e pannello in mezzo, monete leggibili {r}')
+        pg.screenshot(path=f'{SHOTS}/{name}_mappa.png')
+        pg.locator('#playBtn').click()
+        close_ov(pg)
+        pg.wait_for_timeout(500)
+        r = pg.evaluate("""(() => { const b = document.getElementById('bar').getBoundingClientRect(), g = document.getElementById('stage').getBoundingClientRect(), f = document.getElementById('foot').getBoundingClientRect();
+            return [g.left >= b.right, g.right <= innerWidth, f.bottom <= innerHeight + 1, !document.getElementById('tabs').offsetWidth]; })()""")
+        ok(r == [True] * 4, f'{name}: livello tutto dentro, accanto alla barra, senza schede {r}')
+        pg.screenshot(path=f'{SHOTS}/{name}_livello.png')
+        ctx.close()
     for (w, h, name) in [(320, 568, 'se1'), (375, 667, 'iphone8'), (430, 932, 'promax'), (768, 1024, 'ipad')]:
         mobile = w < 1000
         ctx = br.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2, is_mobile=mobile, has_touch=mobile)

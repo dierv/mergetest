@@ -62,7 +62,7 @@
       <p class="sub"><b>10 punti = 1 <img class="inl" src="../v2/art/ui/fulmine.webp" alt=""></b></p>` +
       (O.free ? '<button class="btn go" data-mg="play">GRATIS</button>' : `<p class="sub"><b>⏱ ${O.wait || ''}</b></p>` +
         (O.price ? `<button class="btn pay" data-mg="pay">Gioca · ${O.price} <img class="inl" src="../v2/art/ui/moneta.webp" alt=""></button>` : '')) +
-      '<button class="btn" data-mg="close">✕</button>');
+      '<button class="btn" data-mg="close">Esci</button>');   /* 3/12, l'utente: "qui metti Esci invece della X" */
   }
   function close() { mg = null; if (O.music) O.music(false); card(''); $('mg').classList.remove('on'); if (O.onClose) O.onClose(); }
   function start(paid) {
