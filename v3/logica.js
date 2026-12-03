@@ -111,42 +111,46 @@
       });
       if (!pick) break;
       const { p, me, nb } = pick;
+      /* la fusione avviene nella casella più bassa del gruppo (il pezzo "cade dentro" quello sotto); a pari altezza dove è arrivato il pezzo.
+         3/12, l'utente: il cespuglio si rompe "vicino a dove avviene la fusione, non anche da dove proviene il pezzo" */
+      let L = p;
+      nb.forEach(q => { if (q[0] > L[0]) L = q; });
       const from = nb.map(([r, c]) => { const x = at(s, r, c); s.grid[r * s.C + c] = null; act.delete(x.id); return { id: x.id, r, c, g: x.g }; });
+      s.grid[p[0] * s.C + p[1]] = null; s.grid[L[0] * s.C + L[1]] = me;   /* il pezzo che resta va nella casella della fusione */
       combo++;
-      const touched = [p].concat(from.map(f => [f.r, f.c]));
       if (me.g >= 12) {                                               /* due Alberi delle stelle: esplodono */
-        s.grid[p[0] * s.C + p[1]] = null; act.delete(me.id);
-        steps.push({ t: 'stars', id: me.id, r: p[0], c: p[1], from, combo });
+        s.grid[L[0] * s.C + L[1]] = null; act.delete(me.id);
+        steps.push({ t: 'stars', id: me.id, r: L[0], c: L[1], fr: p[0], fc: p[1], from, combo });
       } else {
         const g0 = me.g; me.g = Math.min(12, me.g + from.length);
         if (me.g > s.best) s.best = me.g;
-        steps.push({ t: 'merge', id: me.id, r: p[0], c: p[1], g0, g: me.g, k: from.length + 1, from, combo });
+        steps.push({ t: 'merge', id: me.id, r: L[0], c: L[1], fr: p[0], fc: p[1], g0, g: me.g, k: from.length + 1, from, combo });
       }
-      /* il cespuglio accanto prende un colpo */
-      const hit = new Set(), hits = [];
-      touched.forEach(([r, c]) => NB.forEach(([dr, dc]) => {
-        const rr = r + dr, cc = c + dc, x = at(s, rr, cc);
-        if (x && x.bush && !hit.has(x.id)) { hit.add(x.id); hits.push([rr, cc, x]); }
-      }));
-      if (hits.length) {
-        const st = { t: 'bush', hits: [] };
-        hits.forEach(([r, c, x]) => {
-          x.bush--;
-          const h = { id: x.id, r, c, hp: x.bush, hide: x.hide };
-          if (x.bush <= 0) {
-            const bg = s.goals.find(g => g.type === 'bush'); if (bg) bg.got++;
-            if (x.hide) { const np = { id: s.nid++, g: x.hide }; s.grid[r * s.C + c] = np; h.free = np.id; act.add(np.id); if (np.g > s.best) s.best = np.g; }
-            else s.grid[r * s.C + c] = null;
-          }
-          st.hits.push(h);
-        });
-        steps.push(st);
-      }
+      hitBush(s, L[0], L[1], steps, act);
       collect(s, steps, act);
       const mv = gravity(s);
       if (mv.length) { steps.push({ t: 'fall', moves: mv }); mv.forEach(m => act.add(m.id)); }
     }
     return combo;
+  }
+
+  /* il cespuglio accanto alla casella della fusione (sopra, sotto, ai lati) prende un colpo */
+  function hitBush(s, r0, c0, steps, act) {
+    const hits = [];
+    NB.forEach(([dr, dc]) => { const r = r0 + dr, c = c0 + dc, x = at(s, r, c); if (x && x.bush) hits.push([r, c, x]); });
+    if (!hits.length) return;
+    const st = { t: 'bush', hits: [] };
+    hits.forEach(([r, c, x]) => {
+      x.bush--;
+      const h = { id: x.id, r, c, hp: x.bush, hide: x.hide };
+      if (x.bush <= 0) {
+        const bg = s.goals.find(g => g.type === 'bush'); if (bg) bg.got++;
+        if (x.hide) { const np = { id: s.nid++, g: x.hide }; s.grid[r * s.C + c] = np; h.free = np.id; if (act) act.add(np.id); if (np.g > s.best) s.best = np.g; }
+        else s.grid[r * s.C + c] = null;
+      }
+      st.hits.push(h);
+    });
+    steps.push(st);
   }
 
   /* i pezzi che fanno un obiettivo volano via */
@@ -175,10 +179,12 @@
       steps.push({ t: 'drop', id, r: -1, c, g });
       top.g = Math.min(12, top.g + 1); combo = 1;
       if (top.g > s.best) s.best = top.g;
-      steps.push({ t: 'merge', id: top.id, r: 0, c, g0: g, g: top.g, k: 2, from: [{ id, r: -1, c, g }], combo: 1 });
-      collect(s, steps, null);
+      steps.push({ t: 'merge', id: top.id, r: 0, c, fr: 0, fc: c, g0: g, g: top.g, k: 2, from: [{ id, r: -1, c, g }], combo: 1 });
+      const act = new Set([top.id]);
+      hitBush(s, 0, c, steps, act);
+      collect(s, steps, act);
       const mv = gravity(s); if (mv.length) steps.push({ t: 'fall', moves: mv });
-      combo = resolve(s, [top.id].concat(mv.map(m => m.id)), steps, 1);
+      combo = resolve(s, [...act].concat(mv.map(m => m.id)), steps, 1);
     }
     return { steps, combo };
   }

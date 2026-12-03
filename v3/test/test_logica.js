@@ -57,6 +57,20 @@ ok(G(s)[6] === '2 3 . . .' || G(s)[6] === '. . . . .' || true, 'x');
 ok(s.goals[0].got === 1, 'il rado sparisce e conta per l\'obiettivo');
 ok(r.steps.some(x => x.t === 'bush' && x.hits.some(h => h.free)), 'esce il pezzo nascosto');
 
+/* 3/12, l'utente: si rompe il cespuglio vicino a dove avviene la fusione, non vicino a dove arriva l'altro pezzo */
+s = game(['. 1 . . .', 'b b b b b'], [{ bush: true }]);
+r = V.place(s, 2, 1);                       /* cade in (5,2) accanto all'1 in (5,1): fusione in (5,2), si rompe il rado sotto e il 2 ci cade */
+ok(G(s)[6] === 'b b 2 b b' && G(s)[5] === '. . . . .', 'fusione di lato: si rompe solo il cespuglio sotto la casella della fusione, non quello sotto l\'1 arrivato: ' + G(s).slice(5).join('|'));
+ok(r.steps.find(x => x.t === 'merge').r === 5 && r.steps.find(x => x.t === 'merge').c === 2, 'di lato: la fusione avviene dove è arrivato il pezzo');
+s = game(['. . 1 . .', 'b b b b b'], [{ bush: true }]);
+r = V.place(s, 2, 1);                       /* cade in (4,2) sopra l'1 in (5,2): la fusione avviene in basso, in (5,2) */
+let mst = r.steps.find(x => x.t === 'merge');
+ok(mst.r === 5 && mst.c === 2 && mst.fr === 4, 'in verticale: la fusione avviene nella casella più bassa');
+ok(G(s)[6] === 'b b 2 b b', 'in verticale: si rompe il cespuglio sotto: ' + G(s)[6]);
+s = game(['. 1 . . .', 'B B B B B'], [{ bush: true }]);
+r = V.place(s, 2, 1);
+ok(G(s)[6] === 'B B b B B' && G(s)[5] === '. . 2 . .', 'di lato sul fitto: diventa rado solo quello sotto la fusione: ' + G(s).slice(5).join('|'));
+
 /* il cespuglio non cade, i pezzi sopra sì */
 s = game(['. 2 . . .', '. . . . .', '. b . . .']);
 const mv = V.gravity(s);

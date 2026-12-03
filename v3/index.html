@@ -357,7 +357,9 @@
         else await moveTo(el, 0, st.c, 90, 'ease-in');
       } else if (st.t === 'merge') {
         const tg = pcs.get(st.id);
-        await Promise.all(st.from.map(f => { const e = pcs.get(f.id); return e ? moveTo(e, st.r, st.c, 120, 'cubic-bezier(.6,0,1,1)') : null; }));
+        /* tutti i pezzi del gruppo vanno nella casella della fusione (la più bassa) */
+        const go = st.from.map(f => pcs.get(f.id)).concat(st.fr !== st.r || st.fc !== st.c ? [tg] : []);
+        await Promise.all(go.map(e => e ? moveTo(e, st.r, st.c, 120, 'cubic-bezier(.6,0,1,1)') : null));
         st.from.forEach(f => { const e = pcs.get(f.id); if (e) { e.remove(); pcs.delete(f.id); } });
         if (tg) { setG(tg, st.g); pop(tg.firstChild, st.k >= 3 ? 1.6 : 1.4); }
         const [x, y] = cellXY(st.r, st.c);
