@@ -1,5 +1,6 @@
 # App per iPhone e iPad (Capacitor) compilata su un Mac di GitHub e inviata a TestFlight, come Save the UFO.
-# Si avvia a mano: Actions > iOS > Run workflow (il repository è pubblico: i minuti dei Mac sono gratuiti).
+# Si avvia a mano (Actions > iOS > Run workflow) oppure mandando un tag ios-N (così lo avvia anche Claude da qui:
+# git tag ios-N && git push origin ios-N). Il repository è pubblico: i minuti dei Mac sono gratuiti.
 #
 # Il gioco è la cartella v3 del sito (con i disegni e i suoni della v2 che usa): tools/app_www.py la copia in app/www.
 # Senza il segreto ASC_KEY_P8_BASE64: compila senza firma, solo per controllare che il progetto sia a posto.
@@ -10,6 +11,8 @@ name: iOS
 
 on:
   workflow_dispatch:
+  push:
+    tags: ['ios-*']
 
 jobs:
   ios:
