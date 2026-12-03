@@ -37,7 +37,7 @@
     #bar { gap: 4px; padding-left: 4px; padding-right: 4px; }
     .cnt { padding: 2px 6px 2px 2px; height: 34px; gap: 2px; } .cnt img { width: 26px; height: 26px; } .cnt b { font-size: 15px; } .cnt small { font-size: 9.5px; }
     #sndBtn { width: 32px; height: 32px; font-size: 14px; }
-    #serraBtn { width: 44%; } #serraBtn .sb { width: 42px; height: 42px; } #serraBtn .sb img.in { inset: 7px; width: 28px; height: 28px; } #serraBtn .st { font-size: 15px; } #serraBtn .st small { font-size: 10px; }
+    #serraBtn { width: 47%; } #serraBtn .sb { width: 40px; height: 40px; } #serraBtn .sb img.in { inset: 6px; width: 28px; height: 28px; } #serraBtn .st { font-size: 13.5px; } #serraBtn .st small { font-size: 10px; }
     #playBtn { font-size: 21px; }
   }
 
@@ -65,11 +65,11 @@
   .mc.wait { opacity: .55; }
   .mc.ready { background: #4caf3a; color: #fff; animation: pulse 1s ease-in-out infinite; } .mc.ready .ms { color: #fff; }
   .btns { display: flex; gap: 8px; margin-top: 8px; }
-  #serraBtn { position: relative; width: 38%; display: flex; align-items: center; gap: 4px; background: #fff4d0; border-radius: 18px; padding: 4px 8px 4px 4px; box-shadow: 0 4px 0 #d6b45a; }
+  #serraBtn { position: relative; width: 44%; display: flex; align-items: center; gap: 4px; background: #fff4d0; border-radius: 18px; padding: 4px 8px 4px 4px; box-shadow: 0 4px 0 #d6b45a; }
   #serraBtn .sb { position: relative; width: 52px; height: 52px; flex: none; }
   #serraBtn .sb img { position: absolute; inset: 0; width: 100%; height: 100%; }
   #serraBtn .sb img.in { inset: 9px; width: 34px; height: 34px; }
-  #serraBtn .st { text-align: left; font-weight: 900; font-size: 17px; line-height: 1.05; }
+  #serraBtn .st { text-align: left; font-weight: 900; font-size: 15.5px; line-height: 1.05; min-width: 0; }   /* «Scacchiera» (3/12) deve starci */
   #serraBtn .st small { display: block; font-size: 11px; font-weight: 700; color: #7a6a5c; }
   /* pallino rosso piccolo, solo quando il minigioco è gratis (3/12, l'utente: "farei solo il pallino del minigioco in miniatura quando è pronto";
      prima c'era il numero dei premi da incassare, che sembrava "2 cose da fare") */
@@ -92,7 +92,7 @@
   .gl { position: relative; display: flex; align-items: center; gap: 4px; }
   .gl .ic { width: 46px; height: 46px; display: grid; place-items: center; }
   .gl .ic img { width: 100%; height: 100%; object-fit: contain; }
-  .bushic { width: 38px; height: 38px; border-radius: 9px; background: url(../v2/art/mondo1/cespuglio/fitto.webp) center / 140px; box-shadow: inset 0 0 0 2px #0d4a0c; display: inline-block; }
+  .bushic { width: 38px; height: 38px; background: url(art/cesp_spesso1.webp) center / contain no-repeat; display: inline-block; }
   .gl .n { font-size: 24px; font-weight: 900; min-width: 22px; }
   .gl.ok .n { color: #2e8b2e; }
   .gl.bump, .bump { animation: bump .35s ease-out; }
@@ -113,11 +113,13 @@
   #rowhl { position: absolute; left: 0; width: 100%; height: var(--cs); background: rgba(255,214,60,.45); border-radius: 8px; display: none; pointer-events: none; }
   .lay { position: absolute; inset: 0; pointer-events: none; }
   .bush { position: absolute; left: 0; top: 0; width: var(--cs); height: var(--cs); }
-  .bush .bk { position: absolute; inset: 1px; border-radius: 10px; background: url(../v2/art/mondo1/cespuglio/fitto.webp) var(--bp, 0 0) / calc(var(--cs) * 3.2); box-shadow: inset 0 0 0 2px #0d4a0c, inset 0 -6px 8px rgba(0,0,0,.25); }
-  .bush .hid { position: absolute; left: 14%; top: 14%; width: 72%; height: 72%; display: none; opacity: .9; }
-  .bush .rm { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
-  .bush.rado .bk { background: rgba(120,190,90,.35); box-shadow: inset 0 0 0 2px rgba(13,74,12,.6); }
-  .bush.rado .hid, .bush.rado .rm { display: block; }
+  /* cespugli dei livelli (3/12, disegni dell'utente art/cesp_*.webp): 2 colpi = spesso (sotto non si vede niente), 1 colpo = rado
+     (l'oggetto nascosto si intravede fra i rametti); 3 varianti, vicine sempre diverse */
+  .bush .bs { position: absolute; left: -2%; top: -2%; width: 104%; height: 104%; }
+  .bush .hid { position: absolute; left: 14%; top: 14%; width: 72%; height: 72%; display: none; }
+  .bush .gh { position: absolute; left: 14%; top: 14%; width: 72%; height: 72%; display: none; opacity: .42; }   /* l'oggetto che si intravede, sopra i rametti */
+  .bush .bs.th, .bush.rado .bs.tk { display: none; }
+  .bush.rado .bs.th, .bush.rado .hid, .bush.rado .gh { display: block; }
   .piece { position: absolute; left: 0; top: 0; width: var(--cs); height: var(--cs); will-change: transform; }
   .piece img { position: absolute; left: 3%; top: 3%; width: 94%; height: 94%; transform-origin: 50% 85%; }
   .piece.aim { transition: transform .07s ease-out; }
@@ -152,12 +154,11 @@
   .scl { position: relative; margin: 1px; border-radius: 7px; background: var(--field); }
   .scl img.p { position: absolute; left: 4%; top: 4%; width: 92%; height: 92%; pointer-events: none; }
   .scl img.p.rw { left: 12%; top: 12%; width: 76%; height: 76%; }
-  .scl .bk { position: absolute; inset: 0; border-radius: 8px; background: url(../v2/art/mondo1/cespuglio/fitto.webp) var(--bp, 0 0) / calc(var(--sc) * 3.2); box-shadow: inset 0 0 0 2px #0d4a0c, inset 0 -6px 8px rgba(0,0,0,.25); }
-  .scl.rado .bk { background: rgba(120,190,90,.35); box-shadow: inset 0 0 0 2px rgba(13,74,12,.6); }
-  .scl .hid { position: absolute; left: 15%; top: 15%; width: 70%; height: 70%; opacity: .9; pointer-events: none; }
-  .scl .rm { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  /* cespugli della Serra (3/12): chiuso = spesso, rado = aperto (si vede bene cosa c'è sotto) */
+  .scl .bs { position: absolute; left: -3%; top: -3%; width: 106%; height: 106%; pointer-events: none; }
+  .scl .hid { position: absolute; left: 15%; top: 15%; width: 70%; height: 70%; pointer-events: none; }
   .scl.drag img.p { opacity: .3; }
-  .scl.tgt { box-shadow: inset 0 0 0 3px #f4b400; }
+  .scl.tgt::after { content: ''; position: absolute; inset: 0; border-radius: 7px; box-shadow: inset 0 0 0 3px #f4b400; pointer-events: none; }
   .sfoot { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 12px; width: 100%; max-width: 480px; }
   .srow { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; width: 100%; }
   #genN { position: absolute; right: -6px; bottom: -4px; min-width: 30px; height: 30px; border-radius: 15px; padding: 0 6px; background: #fffdf7; color: var(--ink); font-size: 17px; font-weight: 900;
@@ -196,6 +197,7 @@
   .card p { margin: 6px 0 12px; font-size: 17px; line-height: 1.35; }
   .card .bigstar { width: 110px; height: 110px; animation: starin .6s cubic-bezier(.2,1.6,.4,1); }
   @keyframes starin { from { transform: scale(0) rotate(-120deg); } }
+  .pwnew { position: relative; display: inline-block; } .pwnew .lko { position: absolute; right: -14px; top: -8px; width: 56px; height: 56px; animation: starin .6s .25s cubic-bezier(.2,1.6,.4,1) both; }
   .card .bigpic { width: 130px; height: 130px; animation: starin .6s cubic-bezier(.2,1.6,.4,1); }
   .card .miss, .card .gifts { display: flex; justify-content: center; gap: 14px; margin: 4px 0 12px; }
   .card .gifts span { display: flex; align-items: center; gap: 4px; font-weight: 900; font-size: 20px; }
@@ -227,10 +229,10 @@
     <div class="mis" id="mis"></div>
     <div class="btns">
       <button id="serraBtn"><span class="sb"><img src="art/tappa_oro.webp" alt=""><img class="in" id="serraIc" src="art/uovo.webp" alt=""></span>
-        <span class="st">Serra<small id="serraSub">crea il pezzo nuovo</small></span><span class="dot" id="serraDot"></span></button>
+        <span class="st">Scacchiera<small id="serraSub">crea il pezzo nuovo</small></span><span class="dot" id="serraDot"></span></button>
       <button id="playBtn">Livello 1</button>
     </div>
-    <div class="links"><span id="ver">versione 20261203-1952</span><button id="resetBtn">Ricomincia la prova da capo</button></div>
+    <div class="links"><span id="ver">versione 20261203-2009</span><button id="resetBtn">Ricomincia la prova da capo</button></div>
   </div>
 </section>
 
@@ -275,11 +277,11 @@
 <div id="ov"></div>
 
 <script src="../v2/suoni.js"></script>
-<script src="logica.js?v=20261203-1952"></script>
-<script src="livelli.js?v=20261203-1952"></script>
-<script src="serra.js?v=20261203-1952"></script>
-<script src="mondo.js?v=20261203-1952"></script>
-<script src="minigioco.js?v=20261203-1952"></script>
+<script src="logica.js?v=20261203-2009"></script>
+<script src="livelli.js?v=20261203-2009"></script>
+<script src="serra.js?v=20261203-2009"></script>
+<script src="mondo.js?v=20261203-2009"></script>
+<script src="minigioco.js?v=20261203-2009"></script>
 <script>
 (function () {
   'use strict';
@@ -422,7 +424,7 @@
     const cur = curMission();
     $('mis').innerHTML = s0.missions.map(m => {
       const done = misDone(m), isCur = cur && m.k === cur.k, ready = isCur && misReady(m);
-      const st = done ? '✓ fatta' : ready ? 'Vai!' : isCur ? (m.serra ? 'nella Serra' : 'servono ' + m.cost + ' ★') : 'dopo';
+      const st = done ? '✓ fatta' : ready ? 'Vai!' : isCur ? (m.serra ? 'nella Scacchiera' : 'servono ' + m.cost + ' ★') : 'dopo';
       return `<button class="mc${done ? ' done' : ready ? ' ready' : isCur ? '' : ' wait'}" data-k="${m.k}"><span class="mi">${misIcon(m)}</span><span class="mn">${m.name}</span><span class="ms">${st}</span></button>`;
     }).join('');
     $('mis').querySelectorAll('.mc').forEach(b => b.onclick = () => tapMission(+b.dataset.k));
@@ -461,13 +463,13 @@
     const st = levelState();
     if (st === 'play') { snd('tasto'); start(P.lvl); return; }
     snd('errore');
-    if (st === 'locked') toast('Per andare avanti finisci le 3 missioni della sezione: le stelle e il pezzo della Serra.');
+    if (st === 'locked') toast('Per andare avanti finisci le 3 missioni della sezione: le stelle e il pezzo della Scacchiera.');
     else if (st === 'nolives') noLives();
     else toast('Hai finito i 24 livelli della prova!');
   };
   function noLives() {
-    const c = ov(`<h2>Vite finite</h2><img class="bigpic" src="${MY}vita.webp" alt=""><p>La prossima vita arriva tra <b>${mmss(LIFE_MS - (now() - P.livesAt))}</b>.<br>Nella Serra, sotto il cespuglio, ci sono dei cuori.</p>
-      <button class="bt" id="goSerra">Vai nella Serra</button><button class="bt lite" id="okBtn">Aspetto</button>`);
+    const c = ov(`<h2>Vite finite</h2><img class="bigpic" src="${MY}vita.webp" alt=""><p>La prossima vita arriva tra <b>${mmss(LIFE_MS - (now() - P.livesAt))}</b>.<br>Nella Scacchiera, sotto il cespuglio, ci sono dei cuori.</p>
+      <button class="bt" id="goSerra">Vai nella Scacchiera</button><button class="bt lite" id="okBtn">Aspetto</button>`);
     c.querySelector('#goSerra').onclick = () => { snd('tasto'); openSerra(); };
     c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); };
   }
@@ -477,7 +479,7 @@
     if (cur.k !== k) { snd('errore'); toast('Prima fai «' + cur.name + '».'); return; }
     if (!misReady(m)) {
       snd('errore');
-      toast(m.serra ? 'Crea ' + ART_F[sec().piece - 1] + ' ' + NAMES[sec().piece - 1] + ' nella Serra.' : 'Ti servono ' + m.cost + ' stelle: le vinci nei livelli (ne hai ' + P.stars + ').');
+      toast(m.serra ? 'Crea ' + ART_F[sec().piece - 1] + ' ' + NAMES[sec().piece - 1] + ' nella Scacchiera.' : 'Ti servono ' + m.cost + ' stelle: le vinci nei livelli (ne hai ' + P.stars + ').');
       return;
     }
     if (!m.serra) P.stars -= m.cost;
@@ -527,7 +529,7 @@
     c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); renderHome(true); };
   }
   $('resetBtn').onclick = () => {
-    const c = ov('<h2>Ricominciare da capo?</h2><p>Livelli, stelle, missioni e Serra tornano all\'inizio.</p><button class="bt alt" id="yBtn">Sì, ricomincia</button><button class="bt lite" id="nBtn">No</button>');
+    const c = ov('<h2>Ricominciare da capo?</h2><p>Livelli, stelle, missioni e Scacchiera tornano all\'inizio.</p><button class="bt alt" id="yBtn">Sì, ricomincia</button><button class="bt lite" id="nBtn">No</button>');
     c.querySelector('#yBtn').onclick = () => { const m = P.mute; P = fresh(); P.mute = m; SB = null; save(); closeOv(); renderHome(true); };
     c.querySelector('#nBtn').onclick = () => closeOv();
   };
@@ -558,7 +560,7 @@
   function maybeHint(i) { if (L[i].hint && !P.hints[i]) { P.hints[i] = 1; save(); showHint(L[i].hint); } }
   function newPower(p, then) {
     snd('potere');
-    const c = ov(`<h2>Nuovo potere: ${p.name}!</h2><img class="bigpic" src="${p.img}" alt=""><p>${p.desc}<br>Te ne regalo ${PW_GIFT}. Lo trovi sotto il tabellone.</p><button class="bt" id="okBtn">Bello!</button>`);
+    const c = ov(`<h2>Nuovo potere: ${p.name}!</h2><div class="pwnew"><img class="bigpic" src="${p.img}" alt=""><img class="lko" src="${MY}lucchetto_aperto.webp" alt=""></div><p>${p.desc}<br>Te ne regalo ${PW_GIFT}. Lo trovi sotto il tabellone.</p><button class="bt" id="okBtn">Bello!</button>`);
     c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); if (then) then(); };
   }
 
@@ -580,11 +582,12 @@
   }
   const setG = (el, g) => { el.dataset.g = g; el.firstChild.src = pic(g); };
   const curSrc = () => s.jolly ? JOLLY : pic(s.cur);
+  const bushV = (r, c) => 1 + (c + 2 * r) % 3;                        /* variante del cespuglio: le vicine sono diverse */
   function makeBush(x, r, c) {
     const el = document.createElement('div'); el.className = 'bush' + (x.bush === 1 ? ' rado' : '');
     el.style.transform = tf(r, c);
-    el.style.setProperty('--bp', `${(r * 37 + c * 61) % 100}% ${(r * 53 + c * 29) % 100}%`);
-    el.innerHTML = `<div class="bk"></div>${x.hide ? `<img class="hid" src="${pic(x.hide)}" alt="">` : ''}<img class="rm" src="${ART}mondo1/cespuglio/rametti${1 + (r * 3 + c) % 8}.webp" alt="">`;
+    const v = bushV(r, c);
+    el.innerHTML = `${x.hide ? `<img class="hid" src="${pic(x.hide)}" alt="">` : ''}<img class="bs tk" src="${MY}cesp_spesso${v}.webp" alt=""><img class="bs th" src="${MY}cesp_rado${v}.webp" alt="">${x.hide ? `<img class="gh" src="${pic(x.hide)}" alt="">` : ''}`;
     $('bushLay').appendChild(el); bushes.set(x.id, el); return el;
   }
   function drawAll() {
@@ -611,7 +614,7 @@
   /* ---------- poteri ---------- */
   function renderPowers() {
     $('pws').innerHTML = POWERS.map(p => {
-      if (!P.pwOn[p.id]) return `<button class="pw lock" data-p="${p.id}"><img class="i" src="${p.img}" alt=""><img class="lk" src="${ART}ui/lucchetto.webp" alt=""><b>liv. ${p.at + 1}</b></button>`;
+      if (!P.pwOn[p.id]) return `<button class="pw lock" data-p="${p.id}"><img class="i" src="${p.img}" alt=""><img class="lk" src="${MY}lucchetto.webp" alt=""><b>liv. ${p.at + 1}</b></button>`;
       const n = P.pw[p.id];
       return `<button class="pw${pwMode === p.id || (p.id === 'jolly' && s && s.jolly) ? ' on' : ''}" data-p="${p.id}"><img class="i" src="${p.img}" alt="">${n > 0 ? `<b>${n}</b>` : '<b class="buy">+</b>'}</button>`;
     }).join('');
@@ -878,7 +881,7 @@
     SB.grid.forEach((x, i) => { if (x && x.g === SB.goal) SB.grid[i] = { id: SB.nid++, rw: Math.random() < 0.5 ? 'C' : 'M', t: 1 }; });   /* salvataggi di prima: il pezzo nuovo rimasto diventa un premio */
     return SB;
   }
-  function openSerra() { getSerra(); show('serraScr'); fitSerra(); renderSerra(); renderBar(); }
+  function openSerra() { getSerra(); show('serraScr'); renderSerra(); fitSerra(); renderBar(); }   /* prima il testo in alto, poi le misure */
   function fitSerra() {
     const head = document.querySelector('.shead').getBoundingClientRect(), foot = document.querySelector('.sfoot').getBoundingClientRect();
     const H = window.innerHeight, Wd = window.innerWidth;
@@ -889,13 +892,13 @@
   function renderSerra() {
     const g = getSerra(), s0 = sec();
     const gl = $('sGoal'); gl.classList.toggle('ok', g.done);
-    gl.innerHTML = `<img src="${g.done ? pic(g.goal) : MY + 'uovo.webp'}" alt=""><span class="tx">${g.done ? 'Hai scoperto ' + ART_F[g.goal - 1] + ' ' + NAMES[g.goal - 1] + ' ✓' : 'Obiettivo: un pezzo nuovo!'}<small>${g.done ? 'Puoi continuare a giocare per i premi.' : 'Unisci i pezzi finché non nasce. Serra · ' + s0.area}</small></span>`;
+    gl.innerHTML = `<img src="${g.done ? pic(g.goal) : MY + 'uovo.webp'}" alt=""><span class="tx">${g.done ? 'Hai scoperto ' + ART_F[g.goal - 1] + ' ' + NAMES[g.goal - 1] + ' ✓' : 'Obiettivo: un pezzo nuovo!'}<small>${g.done ? 'Puoi continuare a giocare per i premi.' : 'Unisci i pezzi finché non nasce. Scacchiera · ' + s0.area}</small></span>`;
     $('sboard').innerHTML = g.grid.map((x, i) => {
       const r = Math.floor(i / S.C), c = i % S.C;
       let inner = '', cls = 'scl';
       if (x && x.bush) {
         const rd = S.rado(g, i); cls += rd ? ' rado' : ' fitto';
-        inner = `<div class="bk" style="--bp:${(r * 37 + c * 61) % 100}% ${(r * 53 + c * 29) % 100}%"></div>` + (rd ? `<img class="hid" src="${x.hide.g ? pic(x.hide.g) : prizeImg(x.hide.rw, 1)}" alt=""><img class="rm" src="${ART}mondo1/cespuglio/rametti${1 + (r * 3 + c) % 8}.webp" alt="">` : '');
+        inner = (rd ? `<img class="hid" src="${x.hide.g ? pic(x.hide.g) : prizeImg(x.hide.rw, 1)}" alt="">` : '') + `<img class="bs" src="${MY}cesp_${rd ? 'aperto' : 'spesso'}${bushV(r, c)}.webp" alt="">`;
       } else if (x && x.g) inner = `<img class="p" src="${pic(x.g)}" alt="">`;
       else if (x && x.rw) inner = `<img class="p rw" src="${prizeImg(x.rw, x.t)}" alt="">`;
       return `<div class="${cls}" data-i="${i}">${inner}</div>`;
@@ -979,9 +982,9 @@
     const m3 = s0.missions[2], ready = s0.missions.slice(0, 2).every(misDone);
     P.hints.bonus = 1; save();
     const c = ov(`<h2>Hai scoperto ${ART_F[g.goal - 1]} ${NAMES[g.goal - 1]}!</h2><img class="bigpic" src="${pic(g.goal)}" alt="">
-      <p>Nella Serra è diventat${ART_F[g.goal - 1] === 'la' ? 'a' : 'o'} un premio: ogni volta che ${ART_F[g.goal - 1] === "l'" ? 'lo' : ART_F[g.goal - 1] === 'la' ? 'la' : 'lo'} rifai, 1 cuore o 1 moneta.</p>
+      <p>Nella Scacchiera è diventat${ART_F[g.goal - 1] === 'la' ? 'a' : 'o'} un premio: ogni volta che ${ART_F[g.goal - 1] === "l'" ? 'lo' : ART_F[g.goal - 1] === 'la' ? 'la' : 'lo'} rifai, 1 cuore o 1 moneta.</p>
       <p>${ready ? 'Ora sulla mappa puoi fare «' + m3.name + '».' : 'Quando avrai fatto le prime due missioni con le stelle, sulla mappa potrai fare «' + m3.name + '».'}</p>
-      <button class="bt" id="okBtn">Alla mappa</button><button class="bt lite" id="stayBtn">Resto nella Serra</button>`);
+      <button class="bt" id="okBtn">Alla mappa</button><button class="bt lite" id="stayBtn">Resto nella Scacchiera</button>`);
     const b = $('ov').getBoundingClientRect(); sparks(b.width / 2, b.height / 2 - 60, 30, 160);
     c.querySelector('#okBtn').onclick = () => { snd('tasto'); goHome(); };
     c.querySelector('#stayBtn').onclick = () => { snd('tasto'); closeOv(); renderSerra(); };

@@ -146,7 +146,7 @@ with sync_playwright() as pw:
     pg.wait_for_timeout(300)
     ok(P(pg, 'P.mis[1]') and P(pg, 'P.stars') == 0, 'missione 2 fatta, 7 stelle spese')
     pg.locator('.mc[data-k="2"]').click()
-    ok('Serra' in pg.locator('#toast').inner_text(), 'missione 3: dice di andare nella Serra')
+    ok('Scacchiera' in pg.locator('#toast').inner_text(), 'missione 3: dice di andare nella Scacchiera')
     pg.screenshot(path=f'{SHOTS}/a4_missioni.png')
 
     # la Serra
@@ -324,6 +324,8 @@ with sync_playwright() as pw:
         pg.wait_for_timeout(500)
         r = pg.evaluate("(() => { const p = document.getElementById('panel').getBoundingClientRect(), m = document.getElementById('mapWrap').getBoundingClientRect(), b = document.getElementById('bar').getBoundingClientRect(); return [p.bottom, m.height, b.bottom, m.top, innerHeight]; })()")
         ok(r[0] <= r[4] + 1 and r[1] > 120 and r[2] <= r[3] + 2, f'{name}: mappa, barra e pannello dentro lo schermo {r}')
+        r = pg.evaluate("(() => { const b = document.getElementById('serraBtn').getBoundingClientRect(), t = document.querySelector('#serraBtn .st').getBoundingClientRect(), p = document.getElementById('playBtn').getBoundingClientRect(); return [t.right, b.right, p.left]; })()")
+        ok(r[0] <= r[1] and r[1] <= r[2], f'{name}: «Scacchiera» dentro il suo pulsante {r}')
         pg.screenshot(path=f'{SHOTS}/{name}_mappa.png')
         pg.locator('#playBtn').click()
         close_ov(pg)

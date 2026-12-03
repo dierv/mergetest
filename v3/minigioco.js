@@ -58,7 +58,7 @@
     $('mg').classList.add('on'); size(); ctx.clearRect(0, 0, W, H);
     $('mgTime').textContent = mmss(dur); $('mgCount').textContent = '0 punti';
     card(`<img class="bigImg" src="${D}frutto1.webp" alt=""><h3>Taglia la frutta</h3><p class="sub" style="font-size:16px">Striscia il dito sui frutti per tagliarli: ognuno vale 1 punto. Più frutti tagliati insieme valgono di più: 2 frutti 3 punti, 3 frutti 5…<br>
-      Non toccare la vespa <img class="inl" src="${D}vespa.webp" alt=""> (−${WASP}) e le cesoie <img class="inl" src="${CESOIE}" alt=""> (−${SHEARS}).<br><b>Ogni 10 punti = 1 carica</b> per la Serra.</p>` +
+      Non toccare la vespa <img class="inl" src="${D}vespa.webp" alt=""> (−${WASP}) e le cesoie <img class="inl" src="${CESOIE}" alt=""> (−${SHEARS}).<br><b>Ogni 10 punti = 1 carica</b> per la Scacchiera.</p>` +
       (O.free ? '<button class="btn go" data-mg="play">Gioca (gratis)</button>' : `<p class="sub">Prossimo giro gratis tra <b>${O.wait || ''}</b></p>`) +
       '<button class="btn" data-mg="close">Chiudi</button>');
   }
