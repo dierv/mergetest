@@ -1,4 +1,10 @@
 """Immagini dei minigiochi (disegni dell'utente con ChatGPT).
+Mondo 4, "Pesca i pesci" (3/12): python v2/tools/minigioco.py 4
+  mondo4/griglie/minigioco_elementi.png (4×3 su fondo trasparente: 6 pesci rivolti a destra (pagliaccio arancione, giallo, palla azzurro,
+  verde, rosa con le pinne a velo, viola con la lucina), granchio, scarpone con l'alga, secchio pieno di pesci, spruzzo a corona, schizzo
+  di gocce, cerchio d'onda) e minigioco_sfondo.png (1024×1536: il mare dal pontile)
+→ art/mondo4/minigioco/pesce1–6.webp, granchio, scarpone, secchio, spruzzo, schizzo, onda (256×256, al centro) e sfondo.webp.
+  Come il mondo 3: il velo quasi invisibile del fondo (alfa 1–11) si azzera prima del ritaglio.
 Mondo 3, "Acchiappa i mattoni" (3/12): python v2/tools/minigioco.py 3
   mondo3/griglie/minigioco_elementi.png (4×3 su fondo trasparente: 6 mattoni, mattone rovente senza fiamme (le anima il gioco), vaso di
   ceramica, carriola vuota, carriola piena, nuvola di polvere, cocci del vaso) e minigioco_sfondo.png (1024×1536)
@@ -91,8 +97,22 @@ def mondo3():
     print('fatto:', sorted(os.listdir(O3)))
 
 
+def mondo4():
+    A4 = os.path.join(HERE, '..', 'art', 'mondo4'); G4 = os.path.join(A4, 'griglie'); O4 = os.path.join(A4, 'minigioco')
+    os.makedirs(O4, exist_ok=True)
+    src = os.path.join(G4, 'minigioco_elementi.png'); A = np.asarray(Image.open(src).convert('RGBA')).copy()
+    A[..., 3] = np.where(A[..., 3] < 12, 0, A[..., 3]); tmp = os.path.join(O4, '_pulito.png'); Image.fromarray(A).save(tmp)
+    el = box(tmp, 4, 3); os.remove(tmp)
+    nomi = [f'pesce{k + 1}' for k in range(6)] + ['granchio', 'scarpone', 'secchio', 'spruzzo', 'schizzo', 'onda']
+    for im, n in zip(el, nomi): im.save(os.path.join(O4, n + '.webp'), quality=90)
+    Image.open(os.path.join(G4, 'minigioco_sfondo.png')).convert('RGB').save(os.path.join(O4, 'sfondo.webp'), quality=86)
+    print('fatto:', sorted(os.listdir(O4)))
+
+
 def main():
     import sys
+    if '4' in sys.argv[1:]:
+        return mondo4()
     if '3' in sys.argv[1:]:
         return mondo3()
     if '2' in sys.argv[1:]:
