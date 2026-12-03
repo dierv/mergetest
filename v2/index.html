@@ -10,7 +10,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="icon" href="../icon-192.png">
-<meta name="app-version" content="20261202-2303">
+<meta name="app-version" content="20261203-0627">
 <title>Dal seme alle stelle</title>
 <script>
 /* Il gioco a misura di ogni schermo (1/12 sera, l'utente con due foto dall'iPhone: "sul telefono è un po' tagliato il tabellone in basso e
@@ -440,6 +440,7 @@
   @keyframes needGoDn { 50% { transform: translate(-50%, calc(7px + 12%)) scale(1.12); } }
   .puff { position: fixed; z-index: 70; pointer-events: none; border-radius: 50%; opacity: 0;
     background: radial-gradient(circle, rgba(255,255,255,.98) 0, rgba(255,253,240,.9) 38%, rgba(255,255,255,.55) 56%, rgba(255,255,255,0) 72%); }
+  .puff.dust { z-index: 69; background: radial-gradient(circle, rgba(241,224,196,.95) 0, rgba(222,198,160,.82) 40%, rgba(222,198,160,.4) 58%, rgba(222,198,160,0) 72%); }
   .scene .hit { position: absolute; z-index: 1; border: 0; padding: 0; background: none; border-radius: 50%; transform: translate(-50%, -50%); cursor: pointer; }
   /* iPhone con iOS vecchio (senza aspect-ratio): l'altezza la dà un riempitivo */
   @supports not (aspect-ratio: 1 / 1) { .scene::before, .fog::before { content: ''; display: block; padding-top: var(--ar); } .fog { --ar: 62.5%; } }
@@ -572,10 +573,10 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="suoni.js?v=20261202-2303"></script>
-<script src="art/mondo1.js?v=20261202-2303"></script>
-<script src="art/mondo2.js?v=20261202-2303"></script>
-<script src="art/mondo3.js?v=20261202-2303"></script>
+<script src="suoni.js?v=20261203-0627"></script>
+<script src="art/mondo1.js?v=20261203-0627"></script>
+<script src="art/mondo2.js?v=20261203-0627"></script>
+<script src="art/mondo3.js?v=20261203-0627"></script>
 <script>
 (function () {
   'use strict';
@@ -1481,6 +1482,36 @@
         { duration: 950, delay: Math.random() * 50, easing: 'ease-out', fill: 'both' }).onfinish = () => f.remove();
     });
   }
+  /* Villaggio (2/12 sera, l'utente: "come fa royal match, gardenscape… non possiamo usare lo stesso metodo/animazione?"): la costruzione
+     appena fatta non compare sotto le nuvolette ma scende dall'alto e atterra al suo posto, con un rimbalzo (si schiaccia un attimo sulla
+     base), la polvere che si alza dalla base e le scintille. La costruzione è il "dopo" con la sua maschera: è sempre intera, perché nella
+     mappa finale nessuna costruzione copre un'altra. Vale per i mondi con scene.land (il Villaggio). */
+  const LAND_MS = 820, LAND_HIT = .5;                                /* durata e momento in cui tocca terra (frazione) */
+  function land(scEl, sc, c, nw) {
+    snd('nuvola');                                                    /* «polvere e martellate» */
+    const b = sc.boxes[c], hgt = b[3] - b[1], dy = Math.max(70, hgt * .7) / sc.h * 100;   /* cade da un po' più su di metà della sua altezza */
+    nw.style.transformOrigin = `${pc((b[0] + b[2]) / 2, sc.w)} ${pc(b[3] - 8, sc.h)}`;
+    nw.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 140, easing: 'ease-out', fill: 'both' });
+    nw.animate([
+      { transform: `translateY(-${dy}%)`, easing: 'cubic-bezier(.45,0,1,1)' },
+      { transform: 'translateY(0) scale(1.05,.9)', offset: LAND_HIT, easing: 'ease-out' },
+      { transform: `translateY(-${dy * .1}%) scale(.98,1.04)`, offset: .7, easing: 'ease-in' },
+      { transform: 'translateY(0) scale(1.01,.98)', offset: .86 },
+      { transform: 'none' }], { duration: LAND_MS, fill: 'both' });
+    setTimeout(() => {
+      const r = scEl.getBoundingClientRect(), kx = r.width / sc.w, ky = r.height / sc.h;
+      const L = r.left + b[0] * kx, R = r.left + b[2] * kx, Y = r.top + (b[3] - 10) * ky, Wd = R - L;
+      const n = Math.max(5, Math.min(12, Math.round(Wd / 22))), d = Math.max(26, Math.min(70, Wd * .22));
+      for (let i = 0; i < n; i++) {
+        const x = L + Wd * (i + .5) / n, dir = x < (L + R) / 2 ? -1 : 1, f = document.createElement('div'), sz = d * (.8 + Math.random() * .4);
+        f.className = 'puff dust'; f.dataset.fx = 'polvere'; Object.assign(f.style, { left: x + 'px', top: Y + 'px', width: sz + 'px', height: sz + 'px' }); document.body.appendChild(f);
+        const dx = dir * d * (.4 + Math.random() * .7), up = d * (.15 + Math.random() * .35);
+        f.animate([{ opacity: .95, transform: 'translate(-50%,-50%) scale(.3)' }, { opacity: .8, transform: `translate(calc(-50% + ${dx * .6}px),calc(-50% - ${up * .6}px)) scale(1)`, offset: .4 },
+          { opacity: 0, transform: `translate(calc(-50% + ${dx}px),calc(-50% - ${up}px)) scale(1.25)` }], { duration: 700, easing: 'ease-out', fill: 'both' }).onfinish = () => f.remove();
+      }
+      sparks((L + R) / 2, r.top + (b[1] + hgt * .45) * ky, 18, Wd * .5);
+    }, LAND_MS * LAND_HIT);
+  }
   /* porta in vista il posto k (1–24) a metà dello spazio tra intestazione e pannello */
   function focusGarden(k, smooth) {
     const gs = $('gscroll'), el = gs && gs.querySelector('.scene'); if (!el || !k) return;
@@ -1747,11 +1778,16 @@
     if (scEl) {
       await sleep(gardenOn ? 450 : 300);
       const r = scEl.getBoundingClientRect(), [fx, fy] = spotXY(k - 1), at = { x: r.left + fx * r.width, y: r.top + fy * r.height, w: r.width * .3 };
-      puff(scEl, sc, k - 1);
-      if (nw) nw.animate(sc ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translate(-50%,-50%) scale(.4)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1.15)', offset: .6 }, { opacity: 1, transform: 'translate(-50%,-50%)' }],
-        { duration: sc ? 180 : 420, delay: 340, easing: 'ease-out', fill: 'both' });
+      const landing = !!(sc && sc.land && sc.boxes && nw);
+      if (landing) land(scEl, sc, k - 1, nw);
+      else {
+        puff(scEl, sc, k - 1);
+        if (nw) nw.animate(sc ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translate(-50%,-50%) scale(.4)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1.15)', offset: .6 }, { opacity: 1, transform: 'translate(-50%,-50%)' }],
+          { duration: sc ? 180 : 420, delay: 340, easing: 'ease-out', fill: 'both' });
+      }
       scEl.querySelectorAll(`[data-task="${c}"]`).forEach(b => b.remove());
-      sparks(at.x, at.y, 18, at.w * .9); floatPts(100 * T.g, at); addGain('coins', T.g, at);
+      if (!landing) sparks(at.x, at.y, 18, at.w * .9);
+      floatPts(100 * T.g, at); addGain('coins', T.g, at);
       await sleep(1000);
     } else addGain('coins', T.g, null);
     const zone = lvDone(L), all = !gArea();

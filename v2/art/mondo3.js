@@ -2,7 +2,7 @@
    scelto il minigioco «Acchiappa i mattoni»). Catena dei mattoni (B, icone già in art/mondo1/), al posto del cespuglio un muro di
    mattoni; Home = il villaggio da costruire (idee dell'utente: "posso costruire un ponte usando due muretti, oppure una casetta usando
    due portoni"). Ricette uguali al mondo 1; missioni 3 × G−2, 2 × G−1, 1 × G. Disegni dell'utente arrivati il 2/12: muro e sfondo del
-   tabellone (vedi crust), mappa della Home prima/dopo con le 24 maschere (vedi scene). Mancano ancora: icona tonda, minigioco. */
+   tabellone (vedi crust), mappa della Home prima/dopo con le 24 maschere (vedi scene; rifatta il 2/12 sera). Mancano ancora: icona tonda, minigioco. */
 (function (root) {
   'use strict';
   const W1 = root.ART[1];
@@ -11,19 +11,18 @@
   const BASE = me ? new URL('mondo3/', me.src).href : 'art/mondo3/';
   const q = u => u + (V ? '?v=' + V : '');
   const T = (g, n, t, ok) => ({ g, n, t, ok });
-  /* Nomi adattati alla mappa finale del Villaggio (2/12, tabella di Claude, l'utente: "ok ai nuovi nomi"): una cosa del disegno per
-     missione. Regola dell'utente (2/12, viste le prove con la casetta costruita a pezzi: pareti, tetto, portico): "non puoi dividermi
-     le case, ogni costruzione deve essere fine a se stessa". Quindi la casetta è una missione sola (l'ultima della sua zona) e le 3
-     aiuole rotonde, che stanno fra la casetta e il forno, vanno una per missione: la lavanda con la casetta, le altre due col forno. */
+  /* Missioni della mappa nuova (2/12 sera; tabella di Claude, l'utente: "VA BENE"): una costruzione di mattoni per missione, sempre
+     intera ("ogni costruzione deve essere fine a se stessa"); in ogni sezione la terza è la principale e la più grande. Niente orto,
+     steccati o cose non di mattoni ("non fai il campo o lo steccato di legno con i mattoni!"); niente pozzi né fontane (mondo dell'acqua). */
   const tasks = [
-    ['La fornace', [['La fornace', 'Fornace costruita!'], ['Il bancale dei mattoni', 'Mattoni pronti!'], ['La tettoia del deposito', 'Deposito coperto!']]],
-    ["L'orto", [['I bordi delle aiuole', 'Aiuole bordate!'], ["Il recinto dell'orto", 'Recinto costruito!'], ["L'ingresso dell'orto", 'Ingresso pronto!']]],
-    ['Il ruscello', [['Gli argini del ruscello', 'Argini costruiti!'], ['Gli argini della curva', 'Curva sistemata!'], ['Il ponticello', 'Ponticello costruito!']]],
-    ['La casetta', [["L'aiuola di lavanda", 'Lavanda in fiore!'], ['Il pergolato', 'Pergolato pronto!'], ['La casetta', 'Casetta costruita!']]],
-    ['Il forno del pane', [["L'aiuola delle ortensie", 'Ortensie in fiore!'], ["L'aiuola dei girasoli", 'Girasoli in fiore!'], ['Il forno a legna', 'Forno acceso!']]],
-    ['Il mercato', [['Le botteghe', 'Botteghe aperte!'], ['I portici', 'Portici costruiti!'], ['Il portone del mercato', 'Mercato aperto!']]],
-    ['Le mura', [['Le mura del villaggio', 'Mura costruite!'], ['La casa del sindaco', 'Casa del sindaco pronta!'], ['La torre', 'Torre finita!']]],
-    ['La porta delle stelle', [['Le aiuole delle stelle', 'Aiuole delle stelle fiorite!'], ['Le case nuove', 'Case costruite!'], ['Il Cancello delle stelle', 'Il Cancello delle stelle brilla!']]]
+    ['La fornace', [['Il bancale dei mattoni', 'Mattoni pronti!'], ['Il deposito', 'Deposito coperto!'], ['La fornace', 'Fornace accesa!']]],
+    ['La fattoria', [['Il pollaio', 'Pollaio pronto!'], ['La colombaia', 'Colombaia costruita!'], ['Il fienile', 'Fienile costruito!']]],
+    ['Il ruscello', [['La panchina', 'Panchina pronta!'], ['Il ponticello', 'Ponticello costruito!'], ['Il mulino ad acqua', 'Il mulino gira!']]],
+    ['La casetta', [['Il barbecue', 'Barbecue acceso!'], ['Il capanno degli attrezzi', 'Capanno pronto!'], ['La casetta', 'Casetta costruita!']]],
+    ['Il forno del pane', [['Il banco del pane', 'Banco pronto!'], ['Il granaio', 'Granaio pieno!'], ['Il forno a legna', 'Forno acceso!']]],
+    ['Il mercato', [['La bottega', 'Bottega aperta!'], ['I portici', 'Portici costruiti!'], ['La loggia del mercato', 'Mercato aperto!']]],
+    ['Le mura', [['La garitta', 'Garitta pronta!'], ['La casa del sindaco', 'Casa del sindaco pronta!'], ['La torre', 'Torre finita!']]],
+    ['La porta delle stelle', [['La lanterna delle stelle', 'Lanterna accesa!'], ["L'osservatorio", 'Osservatorio pronto!'], ['Il Cancello delle stelle', 'Il Cancello delle stelle brilla!']]]
   ];
   const levels = W1.levels.map((r, k) => ({ cover: r.cover, hidden: r.hidden, area: tasks[k][0],
     tasks: tasks[k][1].map(([t, ok], c) => T(k + 3 + c, 3 - c, t, ok)) }));
@@ -43,14 +42,15 @@
     glassOp: 0, rimOp: 0, glassRim: true, crackOp: 1, rim: '#2a3848', jag: 0, glassScale: .7,   /* il pezzo nella casella crepata è più piccolo, così si vede tutto dal buco (largo il 57–70% della casella) */
     words: { nel: 'nel muro', dal: 'dal muro', rado: 'nel muro crepato', fitto: 'il muro intero', nonRompe: 'non si rompe', trasp: 'quello crepato' }
   };
-  /* Il villaggio (1025×1535; disegni dell'utente, 2/12; originali in mondo3/griglie/villaggio_prima.png e villaggio_dopo.png). Regola
-     dell'utente: prima la mappa FINALE, poi il "prima" fatto TOGLIENDO: qui è il paesaggio vuoto (sentieri, ruscello, alberi, rocce;
-     scelta finale dell'utente dopo la prova coi cantieri: "parti dalla mappa vuota, senza fondamenta") e ogni missione fa comparire la
-     sua costruzione, sempre tutta intera. Maschere, posti da toccare e fumetti: tools/giardino.py 3 (POLI3: un
-     poligono per ogni cosa; nessuna costruzione è divisa; gli argini sono due tratti di muretto). */
-  const scene = { prima: q(`${BASE}villaggio/villaggio_prima.webp`), dopo: q(`${BASE}villaggio/villaggio_dopo.webp`), w: 1025, h: 1535,
+  /* Il villaggio (1024×1536; disegni dell'utente, 2/12 sera; originali in mondo3/griglie/villaggio_prima.png e villaggio_dopo.png).
+     Rifatto da capo col metodo del Giardino (regola dell'utente: prima la mappa FINALE, poi il "prima" fatto TOGLIENDO): la mappa
+     finale ha le 24 costruzioni staccate, il "prima" è lo stesso disegno col prato al loro posto (niente fondamenta). Maschere, posti
+     da toccare e fumetti: tools/giardino.py 3 (POLI3: un poligono per costruzione). La mappa di prima (orto, mura, case divise) è in
+     griglie/villaggio_*_v2.png. */
+  /* land: la costruzione appena fatta scende dall'alto e atterra (index.html, land()) al posto delle nuvolette */
+  const scene = { land: true, prima: q(`${BASE}villaggio/villaggio_prima.webp`), dopo: q(`${BASE}villaggio/villaggio_dopo.webp`), w: 1024, h: 1536,
     masks: [...Array(24).keys()].map(k => q(`${BASE}villaggio/m${String(k + 1).padStart(2, '0')}.png`)),
-    spots: [[244,1274,210,172],[584,1379,101,68],[817,1334,121,90],[584,1113,292,39],[588,1129,340,97],[589,1179,71,43],[721,918,296,74],[170,1013,164,73],[306,931,134,82],[335,611,57,37],[764,740,113,70],[189,730,183,139],[467,613,62,41],[600,609,60,38],[835,565,174,103],[557,406,235,76],[192,389,129,89],[885,386,92,74],[462,203,402,114],[344,233,134,96],[924,197,72,113],[599,154,214,36],[601,77,241,45],[616,62,140,56]], need: [[244,1205],[554,1338],[818,1298],[393,1097],[588,1085],[589,1161],[695,865],[118,974],[306,898],[335,596],[764,714],[189,672],[468,596],[600,594],[835,524],[482,375],[193,353],[886,357],[569,224],[344,194],[925,152],[601,141],[418,67],[617,39]], boxes: [[28,1096,460,1453],[477,1305,691,1453],[690,1238,945,1430],[292,1074,876,1152],[242,1026,934,1232],[512,1136,666,1228],[420,838,1024,998],[0,934,340,1092],[166,843,446,1019],[272,568,398,655],[645,668,883,816],[0,585,378,875],[399,566,536,660],[534,565,666,654],[655,457,1016,675],[316,328,798,488],[57,298,327,484],[789,310,984,463],[54,83,865,323],[210,131,484,335],[848,78,1003,317],[385,116,820,196],[354,26,849,128],[470,0,762,124]], hits: [[[244,1275,210,173]],[[554,1357,71,46],[652,1416,33,32]],[[818,1334,122,90]],[[583,1112,85,38],[393,1113,101,39],[782,1113,94,39]],[[588,1121,340,89]],[[589,1179,71,43]],[[695,880,254,36],[690,947,265,45]],[[118,998,112,58],[211,1037,124,50]],[[306,931,134,82]],[[335,612,57,38]],[[764,742,113,68]],[[189,727,183,136]],[[468,613,63,41]],[[600,610,60,39]],[[835,566,172,104]],[[725,392,67,58],[482,406,160,76]],[[193,389,130,89],[305,452,30,30]],[[886,387,93,75]],[[405,113,106,30],[780,204,86,107],[169,216,109,83],[569,251,90,66]],[[344,233,134,96]],[[925,198,73,114]],[[601,153,84,30],[442,158,57,32],[757,163,57,30]],[[418,83,58,39],[800,87,43,36]],[[617,62,141,56]]] };
+    spots: [[161,1421,82,49],[397,1382,168,100],[751,1365,153,138],[236,1176,84,68],[427,1145,54,101],[679,1177,175,88],[151,1014,79,50],[422,989,140,87],[797,1011,115,84],[191,829,67,79],[424,835,118,69],[771,825,157,106],[232,659,90,70],[455,653,100,84],[749,637,169,85],[195,495,118,69],[449,491,160,63],[782,476,158,110],[240,329,47,68],[424,307,130,90],[674,324,66,87],[211,148,42,75],[364,130,88,88],[686,105,181,105]], need: [[161,1401],[397,1342],[752,1309],[236,1149],[427,1105],[680,1142],[152,994],[422,954],[797,969],[192,797],[425,807],[771,782],[232,631],[456,618],[750,603],[191,468],[449,466],[782,432],[241,302],[425,271],[675,289],[211,118],[365,95],[686,63]], boxes: [[79,1372,243,1470],[229,1282,565,1482],[598,1227,905,1503],[152,1108,320,1245],[373,1044,481,1247],[504,1089,855,1266],[72,964,231,1064],[282,902,562,1076],[682,927,912,1095],[124,750,259,908],[306,766,543,904],[614,719,928,931],[142,589,322,730],[355,569,556,738],[580,552,919,722],[77,426,314,565],[289,428,609,555],[624,366,940,586],[193,261,288,398],[294,217,555,398],[608,237,741,411],[169,73,253,224],[276,42,453,219],[505,0,867,210]], hits: [[[161,1421,82,49]],[[397,1382,168,100]],[[752,1365,154,138]],[[236,1177,84,69]],[[427,1146,54,102]],[[680,1178,176,89]],[[152,1014,80,50]],[[422,989,140,87]],[[797,997,115,70]],[[192,829,68,79]],[[425,835,119,69]],[[771,825,157,106]],[[232,660,90,71]],[[456,651,101,82]],[[750,637,170,85]],[[191,496,114,70]],[[449,492,160,64]],[[782,476,158,110]],[[241,330,48,69]],[[425,308,131,91]],[[675,324,67,87]],[[211,149,42,76]],[[365,131,89,89]],[[686,105,181,105]]] };
   root.ART[3] = Object.assign({}, W1, {
     world: 3, short: 'Villaggio', badge: null, badgeEm: '🧱', worldChain: 'B', levels,
     garden: { name: 'Il villaggio di mattoni', scene },

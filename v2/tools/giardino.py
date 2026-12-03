@@ -16,8 +16,9 @@ Uso, dalla cartella del repo:
 Mondo 1 (Giardino delle stelle): legge v2/art/mondo1/griglie/stelle_prima.png e stelle_dopo.png, scrive in v2/art/mondo1/giardino/
 stelle_prima.webp, stelle_dopo.webp e m01.png … m24.png (bianco con trasparenza, 512×768).
 Mondo 2 (Borgo delle fontane): legge v2/art/mondo2/griglie/borgo_prima.png e borgo_dopo.png, scrive in v2/art/mondo2/borgo/.
-Mondo 3 (Villaggio di mattoni): legge v2/art/mondo3/griglie/villaggio_prima.png e villaggio_dopo.png (1025×1535), scrive in
-v2/art/mondo3/villaggio/. Qui le parti si dividono con i poligoni di POLI3 (vedi sotto).
+Mondo 3 (Villaggio di mattoni): legge v2/art/mondo3/griglie/villaggio_prima.png e villaggio_dopo.png (1024×1536), scrive in
+v2/art/mondo3/villaggio/. Qui le parti si
+dividono con i poligoni di POLI3 (vedi sotto).
 Stampa spots, need, boxes e hits da mettere in art/mondoN.js (con --scrivi li mette da solo nel file).
 Con --anteprima scrive anche /tmp/giardino_anteprima.png (le 24 maschere colorate e numerate).
 
@@ -118,64 +119,194 @@ TOCCHI2 = {
     19: [(345, 275, 36, 50), (435, 235, 36, 50)],                                 # i 2 pozzi del sentiero
 }
 
-# Mondo 3, mappa del 2/12 (1025×1535): il "prima" è il paesaggio vuoto (sentieri, ruscello, alberi, rocce), scelta finale dell'utente
-# ("parti dalla mappa vuota, senza fondamenta"; la prova coi cantieri è griglie/villaggio_prima_cantieri.png), il "dopo" il villaggio costruito, quindi cambia tutto ciò che è
-# costruito e alcune cose si toccano (mura, casa e torre; colonne e casette in cima). Qui ogni missione ha i suoi POLIGONI: i punti
-# che cambiano dentro il poligono vanno a quella missione, nell'ordine della lista (chi viene prima si prende i punti contesi).
-# I SEMI servono solo a dire qual è l'oggetto principale (dove va il fumetto).
+# Mondo 3, mappa del 2/12 sera (1024×1536), rifatta da capo col metodo del Giardino: prima la mappa FINALE (24 costruzioni di mattoni,
+# 3 per sezione, staccate: nessuna copre un pezzo di un'altra), poi il "prima" fatto TOGLIENDO le costruzioni (prato al loro posto,
+# niente fondamenta). La mappa di prima (orto, mura, case divise) è in griglie/villaggio_prima_v2.png e villaggio_dopo_v2.png.
+# Ogni missione è UNA costruzione intera ("ogni costruzione deve essere fine a se stessa"): un poligono per costruzione. I punti che
+# cambiano dentro il poligono vanno a quella missione, nell'ordine della lista: dove due costruzioni si toccano viene prima quella
+# davanti (più in basso nel disegno), che compare anche prima nel gioco, così chi sta dietro non resta mai con un buco.
+# Con le prime maschere (rettangoli) i pezzi delle costruzioni vicine finivano nella missione sbagliata (l'utente, viste le tappe: "si
+# vede un pezzo di una costruzione dietro", "mi hai tagliato il camino"): ora i poligoni servono solo a dire dov'è il cuore di ogni
+# costruzione e la sagoma esatta la trova sagome() (vedi sotto). I SEMI non servono più per il mondo 3.
 R = lambda x0, y0, x1, y1: [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 POLI3 = [
     # 1 La fornace
-    (1, [(478, 1298), (632, 1298), (632, 1375), (692, 1375), (692, 1450), (610, 1450), (610, 1412), (478, 1412)]),    # Il bancale dei mattoni (e il vaso accanto)
-    (2, R(690, 1232, 942, 1432)),                                                                                    # La tettoia del deposito
-    (0, [(30, 1095), (200, 1095), (200, 1198), (335, 1184), (462, 1258), (462, 1390), (420, 1392), (420, 1448), (180, 1448), (30, 1432)]),   # La fornace (col fumo e i due vasi)
-    # 2 L'orto
-    (5, [(518, 1136), (558, 1136), (558, 1148), (625, 1148), (625, 1136), (660, 1136), (660, 1222), (518, 1222)]),   # L'ingresso dell'orto: i due pilastri e il cancelletto (prima delle aiuole: i pilastri stanno davanti a quella di mezzo)
-    (3, [(342, 1074), (494, 1074), (494, 1152), (292, 1152), (292, 1125)]), (3, R(498, 1074, 668, 1150)),
-    (3, [(688, 1074), (852, 1074), (876, 1120), (876, 1152), (688, 1152)]),                                          # I bordi delle aiuole: le 3 aiuole (senza i pali del recinto accanto)
-    (4, [(245, 1085), (350, 1032), (600, 1028), (830, 1032), (925, 1085), (930, 1160), (890, 1215), (660, 1226), (520, 1226), (300, 1215), (250, 1160)]),   # Il recinto dell'orto
+    (2, [(592, 1312), (792, 1312), (792, 1229), (872, 1229), (872, 1338), (908, 1378), (908, 1508), (592, 1508)]),   # La fornace (col camino, davanti al fienile)
+    (0, R(75, 1362, 250, 1482)),                                                                                     # Il bancale dei mattoni
+    (1, R(226, 1295, 572, 1508)),                                                                                    # Il deposito
+    # 2 La fattoria
+    (3, R(143, 1118, 332, 1272)),                                                                                    # Il pollaio
+    (4, R(366, 1048, 484, 1274)),                                                                                    # La colombaia (davanti al ponticello)
+    (5, R(496, 1094, 864, 1276)),                                                                                    # Il fienile
     # 3 Il ruscello
-    (8, [(170, 875), (270, 845), (315, 850), (440, 885), (440, 958), (425, 960), (425, 975), (420, 1000), (385, 1015), (335, 1012), (330, 985), (200, 985), (190, 955), (172, 950)]),   # Il ponticello
-    (6, [(425, 960), (440, 958), (440, 880), (1025, 825), (1025, 930), (960, 935), (900, 975), (600, 1005), (455, 1002), (425, 997)]),   # Gli argini del ruscello: il tratto lungo, a destra del ponte
-    (7, [(0, 930), (170, 935), (172, 952), (190, 957), (200, 987), (330, 987), (335, 1014), (345, 1030), (100, 1100), (0, 1060)]),      # Gli argini della curva: a sinistra del ponte
-    # 4 La casetta e 5 Il forno del pane. Regola dell'utente (2/12): "non puoi dividermi le case, ogni costruzione deve essere fine a se stessa":
-    # la casetta è una missione sola, col tetto e col portico (prima era divisa in pareti, tetto e portico); le 3 aiuole rotonde vanno una per missione
-    (9, R(275, 552, 392, 656)),                                                                                      # L'aiuola di lavanda
-    (10, R(640, 670, 888, 845)),                                                                                     # Il pergolato
-    (11, [(8, 704), (92, 621), (146, 625), (146, 576), (200, 576), (200, 629), (234, 629), (294, 674), (300, 668), (380, 706), (380, 822), (262, 838), (262, 875), (0, 875), (0, 704)]),   # La casetta, intera: tetto, pareti e portico
-    (12, R(405, 555, 530, 656)),                                                                                     # L'aiuola delle ortensie
-    (13, R(540, 548, 660, 656)),                                                                                     # L'aiuola dei girasoli
-    (14, R(655, 462, 1012, 670)),                                                                                    # Il forno a legna
+    (8, R(686, 922, 914, 1092)),                                                                                     # Il mulino ad acqua (davanti alla casetta)
+    (6, R(62, 960, 214, 1074)),                                                                                      # La panchina
+    (7, R(276, 898, 550, 1102)),                                                                                     # Il ponticello
+    # 4 La casetta
+    (9, R(118, 745, 252, 918)),                                                                                      # Il barbecue
+    (10, R(303, 758, 550, 912)),                                                                                     # Il capanno degli attrezzi
+    (11, R(610, 718, 934, 936)),                                                                                     # La casetta
+    # 5 Il forno del pane
+    (14, R(573, 546, 924, 744)),                                                                                     # Il forno a legna (davanti alla loggia)
+    (12, R(136, 582, 324, 750)),                                                                                     # Il banco del pane
+    (13, R(353, 562, 564, 750)),                                                                                     # Il granaio
     # 6 Il mercato
-    (15, R(322, 330, 502, 490)), (15, R(502, 326, 648, 448)), (15, R(648, 328, 792, 458)),                           # Le botteghe: le 3 bancarelle (e i vasi vicini)
-    (17, R(792, 312, 1005, 476)),                                                                                    # Il portone del mercato
-    (16, R(55, 300, 322, 490)),                                                                                      # I portici
-    # 8 La porta delle stelle
-    (21, R(385, 126, 502, 190)), (21, R(512, 118, 690, 190)), (21, R(696, 126, 814, 190)),                           # Le aiuole delle stelle
-    (23, R(476, 0, 757, 118)),                                                                                       # Il Cancello delle stelle, con le colonne e i muretti ai lati (prima delle case: le colonne stanno davanti)
-    (22, [(360, 26), (476, 26), (476, 122), (400, 122), (385, 100), (360, 95)]), (22, [(757, 26), (850, 26), (850, 95), (820, 100), (805, 122), (757, 122)]),   # Le case nuove
+    (15, R(76, 418, 304, 570)),                                                                                      # La bottega (col vaso accanto)
+    (16, R(286, 424, 594, 562)),                                                                                     # I portici
+    (17, R(620, 360, 944, 574)),                                                                                     # La loggia del mercato (davanti alla torre)
     # 7 Le mura
-    (19, [(210, 208), (270, 160), (282, 136), (384, 138), (478, 204), (478, 336), (250, 336), (228, 320), (222, 215)]),   # La casa del sindaco
-    (20, [(852, 84), (1005, 84), (1005, 320), (866, 320), (866, 160), (852, 150)]),                                  # La torre
-    (18, R(60, 80, 880, 322)),                                                                                       # Le mura del villaggio: tutto il resto
+    (18, R(183, 252, 300, 400)),                                                                                     # La garitta
+    (19, R(298, 208, 564, 404)),                                                                                     # La casa del sindaco
+    (20, R(610, 228, 750, 404)),                                                                                     # La torre
+    # 8 La porta delle stelle
+    (21, R(158, 75, 262, 230)),                                                                                      # La lanterna delle stelle
+    (22, R(262, 38, 452, 214)),                                                                                      # L'osservatorio
+    (23, R(500, 0, 870, 210)),                                                                                       # Il Cancello delle stelle
 ]
-SEMI3 = {0: [(250, 1340)], 1: [(555, 1355)], 2: [(815, 1335)], 3: [(395, 1110), (582, 1110), (780, 1110)], 4: [(600, 1045)], 5: [(590, 1180)],
-         6: [(700, 885)], 7: [(90, 990)], 8: [(280, 915)], 9: [(333, 625)], 10: [(760, 740)], 11: [(120, 790)],
-         12: [(468, 625)], 13: [(600, 625)], 14: [(840, 580)], 15: [(430, 400), (575, 390), (720, 395)], 16: [(180, 385)], 17: [(890, 395)],
-         18: [(570, 255)], 19: [(350, 240)], 20: [(925, 200)], 21: [(600, 155), (440, 158), (755, 158)], 22: [(430, 85), (795, 85)], 23: [(612, 60)]}
+# Pezzi che sono sicuramente di una costruzione (misurati a mano sul disegno finale, zoom con griglia di 10 px), dove da sola la sagoma
+# sbagliava: colori uguali alla costruzione accanto (il cappello di pietra del camino della fornace tocca la base di pietra del fienile:
+# "mi hai tagliato il camino"), sfere dorate in cima ai tetti (sembrano fiori gialli), porte e cupole che toccano il prato, il vaso con la
+# pianta della bottega, l'interno illuminato e i cesti della loggia. Si prendono solo i punti che cambiano fra prima e dopo.
+TUTTO = lambda poly: ('tutto', poly)                                   # anche i punti che non cambiano (colore uguale al sentiero dietro)
+FORZA3 = {
+    2: [R(795, 1230, 868, 1250)],                                                    # il cappello del camino della fornace
+    4: [R(413, 1050, 439, 1080)],                                                    # la sfera in cima alla colombaia
+    5: [R(768, 1236, 793, 1262)],                                                    # la base del fienile e la sua ombra, accanto al camino ("la base del fienile ha un buco")
+    7: [R(525, 935, 550, 962),                                                       # il ponticello: dove scende sul sentiero a destra
+        [(398, 1046), (402, 1028), (415, 1010), (440, 1000), (470, 998), (495, 1008), (506, 1024), (510, 1038), (470, 1042), (430, 1044)]],   # e l'ombra sull'acqua sotto l'arco
+    9: [TUTTO(R(158, 750, 220, 766))],                                               # il cappello del camino del barbecue, rosa come il sentiero ("tagliato lungo la strada")
+    10: [R(356, 818, 424, 900)],                                                     # la porta del capanno
+    11: [R(810, 780, 872, 914), R(840, 724, 866, 740)],                              # l'edera sull'angolo della casetta e l'angolo del colmo
+    13: [R(495, 690, 530, 746)],                                                     # la scala di legno del granaio (gialla come i fiori)
+    15: [R(255, 500, 300, 558), R(300, 514, 304, 546)],                                                     # il vaso con la pianta accanto alla bottega
+    17: [[(726, 404), (748, 383), (753, 383), (753, 440), (733, 440), (733, 410), (726, 409)],   # il lato sinistro del campanile ("manca un pezzo di muro della campana")
+         R(648, 475, 712, 552), R(730, 475, 788, 552), R(808, 475, 868, 552),        # dentro gli archi della loggia (luce e cesti)
+         R(640, 540, 700, 570), R(700, 540, 729, 557), R(733, 540, 790, 546), R(788, 540, 830, 557), R(830, 540, 930, 572)],   # la base della loggia, attorno alla cupola e al camino del forno
+    14: [R(734, 552, 788, 568)],                                                     # il camino in cima alla cupola del forno (dopo la loggia: vince lui)
+    18: [R(232, 250, 252, 272)],                                                     # la sfera in cima alla garitta
+    19: [TUTTO([(418, 233), (419, 225), (424, 220), (431, 219), (436, 222), (439, 228), (439, 233)])],   # la punta del tetto della casa del sindaco
+    20: [[(612, 393), (737, 393), (728, 402), (612, 402)]],                          # la base di pietra della torre (accanto ai fiori bianchi), fino al campanile della loggia che le sta davanti
+    21: [R(199, 80, 226, 104)],                                                      # la sfera in cima alla lanterna
+    22: [[(285, 117), (288, 88), (303, 62), (330, 48), (360, 44), (392, 50), (412, 68), (424, 95), (427, 117)],   # la cupola dell'osservatorio
+         R(395, 44, 447, 100), R(368, 150, 418, 207), [(276, 190), (283, 186), (300, 184), (300, 208), (290, 206), (280, 202), (276, 199)]],   # il cannocchiale, la porta e l'angolo sinistro della base (solo la pietra)
+    23: [R(548, 0, 575, 26), R(793, 0, 820, 26)],                                    # le sfere in cima alle torri del Cancello
+}
+# Pezzi che non sono di nessuna costruzione anche se le stanno vicino (misurati a mano): i fiori rosa fra la bottega e i portici
+# ("sulla destra ci sono alcune chiazze di fiori fantasma")
+ESCLUDI3 = [R(282, 468, 304, 499),                                     # i fiori rosa fra la bottega e i portici
+            R(262, 118, 279, 188)]                                      # il cespuglio scuro a sinistra dell'osservatorio
+SEMI3 = {0: [(160, 1435)], 1: [(400, 1420)], 2: [(750, 1430)], 3: [(240, 1200)], 4: [(425, 1170)], 5: [(680, 1200)],
+         6: [(140, 1020)], 7: [(400, 1000)], 8: [(780, 1020)], 9: [(185, 850)], 10: [(425, 845)], 11: [(770, 840)],
+         12: [(230, 680)], 13: [(460, 660)], 14: [(750, 660)], 15: [(180, 500)], 16: [(440, 500)], 17: [(780, 480)],
+         18: [(240, 340)], 19: [(430, 320)], 20: [(680, 330)], 21: [(210, 165)], 22: [(360, 140)], 23: [(685, 120)]}
 
 MONDI = {
     1: dict(cart='mondo1', prima='stelle_prima.png', dopo='stelle_dopo.png', out='giardino', nome='stelle', semi=SEMI1, aree={}, tocchi={}),
     2: dict(cart='mondo2', prima='borgo_prima.png', dopo='borgo_dopo.png', out='borgo', nome='borgo', semi=SEMI2, aree=AREE2, tocchi=TOCCHI2),
-    3: dict(cart='mondo3', prima='villaggio_prima.png', dopo='villaggio_dopo.png', out='villaggio', nome='villaggio', semi=SEMI3, aree={}, tocchi={}, poli=POLI3, soglia=110),
+    3: dict(cart='mondo3', prima='villaggio_prima.png', dopo='villaggio_dopo.png', out='villaggio', nome='villaggio', semi=SEMI3, aree={}, tocchi={}, poli=POLI3, forza=FORZA3, escludi=ESCLUDI3, sagome=True),
 }
 RMIN = 30          # un posto da toccare non è mai più piccolo di così (raggio, in pixel del disegno)
+
+
+def sagome(M, a, b):
+    """Metodo "sagome" (mondo 3, 2/12 sera; l'utente, viste le tappe: "le sovrapposizioni devono essere precise perfette al millimetro,
+    non fare un ovale, segui proprio tutta la maschera dell'oggetto"): ogni costruzione è la sua sagoma esatta nel disegno finale.
+    Si parte dal cuore di ogni costruzione (mattoni e tegole che nel "prima" non c'erano, dentro il suo poligono di POLI3 e fuori dai
+    poligoni delle altre), dal prato che non cambia e dalle piante che cambiano fuori dalle costruzioni (il disegno ritoccato ha
+    ridisegnato qualche cespuglio: quelli non sono di nessuna missione, cambiano solo a mondo finito); da lì si allarga (watershed)
+    fermandosi sui bordi del disegno finale: il confine fra due costruzioni che si toccano cade sul loro contorno vero, e così quello con
+    il prato e con le piante. Niente allargamenti né sfumature larghe."""
+    from skimage.segmentation import watershed
+    from skimage.filters import sobel
+    from skimage.color import rgb2hsv
+    from skimage.morphology import convex_hull_image
+    h, w = a.shape[:2]
+    d = nd.gaussian_filter(np.abs(a - b).sum(2), 1.2)
+    hsv = rgb2hsv(b / 255.); H, S, V = hsv[..., 0] * 360, hsv[..., 1], hsv[..., 2]
+    brick = (((H <= 42) | (H >= 352)) & (S > .3) & (V > .28)) | ((H <= 45) & (S > .15) & (V > .5))   # mattoni, tegole, legno, pietra chiara
+    polys = {}
+    for k, poly in M['poli']:
+        im = Image.new('L', (w, h), 0); ImageDraw.Draw(im).polygon(poly, fill=255); polys[k] = polys.get(k, np.zeros((h, w), bool)) | (np.asarray(im) > 0)
+    cnt = sum(p.astype(int) for p in polys.values())
+    mark = np.zeros((h, w), int); hulls = np.zeros((h, w), bool)
+    PRATO, PIANTE = 25, 26
+    for k, pm in polys.items():
+        core = nd.binary_erosion((d > 110) & pm & (cnt == 1) & brick, iterations=2)
+        lab, n = nd.label(core); sz = nd.sum(core, lab, range(1, n + 1))
+        core &= np.isin(lab, [i + 1 for i, v in enumerate(sz) if v >= 40])   # niente briciole
+        mark[core] = k + 1
+    forzati = np.full((h, w), -1, int)
+    for k, lst in M.get('forza', {}).items():                          # i pezzi misurati a mano vincono sui cuori delle costruzioni vicine
+        for poly in lst:
+            tutto = isinstance(poly, tuple) and poly[0] == 'tutto'; poly = poly[1] if tutto else poly
+            im = Image.new('L', (w, h), 0); ImageDraw.Draw(im).polygon(poly, fill=255); sel = (np.asarray(im) > 0) & ((d > 50) | tutto)
+            mark[sel] = k + 1; forzati[sel] = k
+    for k in polys: hulls |= convex_hull_image(mark == k + 1)          # dentro la costruzione (porte, persiane, edera) le piante non si segnano
+    for poly in M.get('escludi', []):                                   # pezzi di prato o di piante misurati a mano: non sono di nessuno
+        im = Image.new('L', (w, h), 0); ImageDraw.Draw(im).polygon(poly, fill=255); mark[np.asarray(im) > 0] = PIANTE
+    mark[nd.binary_erosion(d < 28, iterations=2) & (mark == 0)] = PRATO        # prato (o sfondo) che non cambia
+    def piccoli(m, mx):                                                 # solo le macchie piccole (fiori), non la cupola bianca o i vetri accesi
+        lab, n = nd.label(m); sz = nd.sum(m, lab, range(1, n + 1)); return np.isin(lab, [i + 1 for i, v in enumerate(sz) if v < mx])
+    verde = (H >= 65) & (H <= 170) & (S > .25); rosa = (H >= 270) & (H <= 350) & (S > .2)
+    bianco = piccoli((S < .18) & (V > .8), 1500); giallo = piccoli((H > 42) & (H < 65) & (S > .4) & (V > .7), 600)
+    veg = (d > 45) & (verde | rosa | bianco | giallo) & ~nd.binary_dilation(hulls, iterations=5)   # foglie e fiori: un cespuglio va tutto intero da una parte (non i colmi chiari dei tetti, appena fuori dal guscio)
+    mark[nd.binary_erosion(veg, iterations=1) & (mark == 0)] = PIANTE        # piante ridisegnate fuori dalle costruzioni
+    g = np.max([sobel(b[..., c] / 255.) for c in range(3)], axis=0)
+    lab = watershed(nd.gaussian_filter(g, .8), mark)
+    owner = np.full((h, w), -1, int)
+    for k in polys:
+        mk = lab == k + 1
+        cl, n = nd.label(mk)                                            # solo i pezzi attaccati al cuore della costruzione
+        keep = np.unique(cl[(mark == k + 1) & mk]); mk = np.isin(cl, keep[keep > 0])
+        holes = nd.binary_fill_holes(mk) & ~mk; hl, hn = nd.label(holes)  # buchi: porte, persiane… sì; archi aperti sul prato no
+        if hn:
+            sz = nd.sum(holes, hl, range(1, hn + 1)); dm = nd.mean(d, hl, range(1, hn + 1))
+            mk |= np.isin(hl, [i + 1 for i in range(hn) if sz[i] < 300 or dm[i] > 60])
+        owner[mk & (owner < 0)] = k
+    ombre = np.zeros((h, w), bool)
+    # Ombra sotto le costruzioni alzate (pollaio, granaio sulle gambe): scura, nella metà bassa della costruzione, dentro il suo guscio
+    for k in polys:
+        mk = owner == k; ys = np.nonzero(mk)[0]
+        if not len(ys): continue
+        sotto = np.zeros_like(mk); sotto[int(ys.min() + (ys.max() - ys.min()) * .6):] = True
+        col = (mk & sotto).any(axis=0)[None, :]                       # colonne dove la costruzione arriva nella metà bassa (non sotto un tetto che sporge)
+        fra = np.maximum.accumulate(mk, axis=1) & np.maximum.accumulate(mk[:, ::-1], axis=1)[:, ::-1]   # fra due pezzi della costruzione nella stessa riga (fra le gambe)
+        add = convex_hull_image(mk) & sotto & col & fra & (owner < 0) & (d > 50) & (V < .55)
+        owner[add] = k; ombre[add] = True
+    # Bordi chiari (colmi dei tetti, basi di pietra) del colore del sentiero o del prato dietro: il watershed a volte li dà al prato
+    # ("si vede tagliato il colmo"). Si attaccano alla costruzione accanto i punti color mattone/pietra che cambiano, dentro il suo
+    # poligono, un giro di pixel alla volta (mai le piante).
+    cand = (owner < 0) & (d > 60) & (((((H <= 45) | (H >= 352)) & (S > .2) & (V > .3)) | (((H <= 45) | (H >= 340)) & (S > .06) & (V > .6))) & (lab != PIANTE)
+                                     | (((H <= 35) | (H >= 355)) & (S > .4) & (V > .4)))    # rosso mattone e tegola: mai una pianta
+    zona = {k: nd.binary_dilation(pm, iterations=20) for k, pm in polys.items()}   # il poligono, largo: i colmi possono sporgere
+    for _ in range(8):
+        for k in polys:
+            g = nd.binary_dilation(owner == k) & cand & zona[k]
+            owner[g] = k; cand &= ~g
+    # Foglie verdi sul bordo della sagoma, attaccate al prato: sono il cespuglio dietro, non la costruzione (l'utente: "hanno dietro un
+    # pezzo vecchio di cespuglio, rimuovilo"). Restano le cose verdi dentro la costruzione (persiane, porte) e i pezzi misurati a mano.
+    verde = (H >= 65) & (H <= 170) & (S > .2)
+    for k in polys:
+        g = (owner == k) & verde & (forzati != k) & ~ombre
+        gl, gn = nd.label(g)
+        if not gn: continue
+        fuori = nd.binary_dilation(owner != k)
+        tocca = np.unique(gl[fuori & g]); owner[np.isin(gl, tocca[tocca > 0])] = -1
+    # Briciole staccate dal corpo della costruzione (puntini di ombra o d'acqua rimasti soli): via, tranne i pezzi misurati a mano
+    for k in polys:
+        cl, n = nd.label(owner == k, structure=np.ones((3, 3)))
+        if n < 2: continue
+        sz = nd.sum(np.ones_like(cl), cl, range(1, n + 1))
+        for i in range(n):
+            if sz[i] < 150 and not (forzati[cl == i + 1] == k).any(): owner[cl == i + 1] = -1
+    return owner
 
 
 def confronto(M):
     src = os.path.join(ART, M['cart'], 'griglie'); out = os.path.join(ART, M['cart'], M['out']); semi, aree, tocchi = M['semi'], M['aree'], M['tocchi']
     prima = Image.open(os.path.join(src, M['prima'])).convert('RGB'); dopo = Image.open(os.path.join(src, M['dopo'])).convert('RGB')
     a, b = np.asarray(prima).astype(float), np.asarray(dopo).astype(float)
+    if M.get('sagome'): return confronto_sagome(M, prima, dopo, a, b, out, semi, tocchi)
     d = nd.gaussian_filter(np.abs(a - b).sum(2), 3)
     m = d > M.get('soglia', 70)
     m = nd.binary_opening(m, iterations=2); m = nd.binary_closing(m, iterations=6); m = nd.binary_fill_holes(m)
@@ -254,6 +385,30 @@ def confronto(M):
         need.append([int(bx), int(by - bry * .4)])
     if miss:
         print('ATTENZIONE: missioni senza parti che cambiano:', [k + 1 for k in miss])
+    return dopo, owner, spots, need, boxes, hits
+
+
+def confronto_sagome(M, prima, dopo, a, b, out, semi, tocchi):
+    owner = sagome(M, a, b); h, w = owner.shape
+    os.makedirs(out, exist_ok=True)
+    prima.save(os.path.join(out, M['nome'] + '_prima.webp'), quality=90, method=6)
+    dopo.save(os.path.join(out, M['nome'] + '_dopo.webp'), quality=90, method=6)
+    spots, need, boxes, hits = [], [], [], []
+    for k in range(24):
+        mk = owner == k
+        if not mk.any(): sys.exit(f'missione {k + 1}: nessuna sagoma')
+        alpha = np.clip(nd.gaussian_filter(mk.astype(float), .6), 0, 1)                   # solo l'antialias del contorno
+        rgba = Image.new('RGBA', (w, h), (255, 255, 255, 0)); rgba.putalpha(Image.fromarray((alpha * 255).astype(np.uint8)))
+        rgba.save(os.path.join(out, f'm{k + 1:02d}.png'), optimize=True)
+        ys, xs = np.nonzero(mk); x0, x1, y0, y1 = int(xs.min()), int(xs.max()), int(ys.min()), int(ys.max())
+        boxes.append([x0, y0, x1, y1]); spots.append([(x0 + x1) // 2, (y0 + y1) // 2, (x1 - x0) // 2, (y1 - y0) // 2])
+        ol, on = nd.label(mk); hk = []                                                     # un posto da toccare per pezzo grande
+        for j, sl in enumerate(nd.find_objects(ol), 1):
+            if (ol[sl] == j).sum() < 600: continue
+            hk.append([(sl[1].start + sl[1].stop) // 2, (sl[0].start + sl[0].stop) // 2, max(RMIN, (sl[1].stop - sl[1].start) // 2), max(RMIN, (sl[0].stop - sl[0].start) // 2)])
+        hk += [list(t) for t in tocchi.get(k, [])]
+        hk.sort(key=lambda t: -t[2] * t[3]); hits.append(hk)
+        bx, by, brx, bry = hk[0]; need.append([int(bx), int(by - bry * .4)])
     return dopo, owner, spots, need, boxes, hits
 
 
