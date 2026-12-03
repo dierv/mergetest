@@ -71,8 +71,10 @@
   #serraBtn .sb img.in { inset: 9px; width: 34px; height: 34px; }
   #serraBtn .st { text-align: left; font-weight: 900; font-size: 17px; line-height: 1.05; }
   #serraBtn .st small { display: block; font-size: 11px; font-weight: 700; color: #7a6a5c; }
-  #serraBtn .dot { position: absolute; top: -5px; left: -5px; min-width: 22px; height: 22px; border-radius: 11px; background: #e33; color: #fff; font-size: 12px; font-weight: 900; display: none; align-items: center; justify-content: center; padding: 0 5px; }
-  #serraBtn .dot.on { display: flex; }
+  /* pallino rosso piccolo, solo quando il minigioco è gratis (3/12, l'utente: "farei solo il pallino del minigioco in miniatura quando è pronto";
+     prima c'era il numero dei premi da incassare, che sembrava "2 cose da fare") */
+  #serraBtn .dot { position: absolute; top: -3px; left: -3px; width: 14px; height: 14px; border-radius: 50%; background: #e33; box-shadow: 0 0 0 2px #fffdf7; display: none; }
+  #serraBtn .dot.on { display: block; }
   #playBtn { flex: 1; border-radius: 18px; background: #3f9b2c; color: #fff; font-weight: 900; font-size: 24px; box-shadow: 0 5px 0 #2a6b1d; padding: 8px 6px; line-height: 1.05; }
   #playBtn small { display: block; font-size: 12px; font-weight: 800; opacity: .92; }
   #playBtn.off { background: #a9a39a; box-shadow: 0 5px 0 #7d776e; }
@@ -228,7 +230,7 @@
         <span class="st">Serra<small id="serraSub">crea il pezzo nuovo</small></span><span class="dot" id="serraDot"></span></button>
       <button id="playBtn">Livello 1</button>
     </div>
-    <div class="links"><span id="ver">versione 20261203-1947</span><button id="resetBtn">Ricomincia la prova da capo</button></div>
+    <div class="links"><span id="ver">versione 20261203-1952</span><button id="resetBtn">Ricomincia la prova da capo</button></div>
   </div>
 </section>
 
@@ -273,11 +275,11 @@
 <div id="ov"></div>
 
 <script src="../v2/suoni.js"></script>
-<script src="logica.js?v=20261203-1947"></script>
-<script src="livelli.js?v=20261203-1947"></script>
-<script src="serra.js?v=20261203-1947"></script>
-<script src="mondo.js?v=20261203-1947"></script>
-<script src="minigioco.js?v=20261203-1947"></script>
+<script src="logica.js?v=20261203-1952"></script>
+<script src="livelli.js?v=20261203-1952"></script>
+<script src="serra.js?v=20261203-1952"></script>
+<script src="mondo.js?v=20261203-1952"></script>
+<script src="minigioco.js?v=20261203-1952"></script>
 <script>
 (function () {
   'use strict';
@@ -349,7 +351,7 @@
     $('coinsN').textContent = P.coins; $('starsN').textContent = P.stars;
     $('chN').textContent = P.ch; $('chT').textContent = P.ch >= CH_MAX ? 'piene' : '+1 · ' + mmss(CH_MS - (now() - P.chAt));
     $('genN').textContent = P.ch; $('genBtn').classList.toggle('empty', P.ch <= 0);
-    const mr = mgFree(); $('mgBtn').classList.toggle('ready', mr); $('mgSt').textContent = mr ? 'gratis!' : hmmss(P.mgAt - now());
+    const mr = mgFree(); $('mgBtn').classList.toggle('ready', mr); $('serraDot').classList.toggle('on', mr); $('mgSt').textContent = mr ? 'gratis!' : hmmss(P.mgAt - now());
   }
   const hmmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 3600) + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
   const mgFree = () => now() >= (P.mgAt || 0);
@@ -439,8 +441,6 @@
     const sd = serraDoneFor(s0);
     $('serraIc').src = sd ? pic(s0.piece) : MY + 'uovo.webp';
     $('serraSub').textContent = finished() ? 'per i premi' : sd ? NAMES[s0.piece - 1] + ' ✓' : 'crea il pezzo nuovo';
-    const dot = $('serraDot'); const nPrize = (SB || getSerra()).grid.filter(x => x && x.rw).length;
-    dot.textContent = nPrize; dot.classList.toggle('on', nPrize > 0);
     renderPlay();
   }
   function levelState() {

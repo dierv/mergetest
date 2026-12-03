@@ -192,11 +192,13 @@ with sync_playwright() as pw:
     pg.locator('[data-mg="take"]').click()
     ok(not pg.locator('#mg').is_visible() and P(pg, 'P.ch') == ch0 + 5, 'cariche prese, minigioco chiuso')
     ok(':' in txt('mgSt') and txt('mgSt') != 'gratis!', 'minigioco: tempo di attesa ' + txt('mgSt'))
+    ok(not pg.evaluate("document.getElementById('serraDot').classList.contains('on')"), 'niente pallino sulla Serra mentre il minigioco aspetta')
     pg.locator('#mgBtn').click(force=True)
     ok('Prossimo giro gratis tra' in pg.locator('#mgCard').inner_text() and pg.locator('[data-mg="play"]').count() == 0, 'prima delle 2 ore non si gioca')
     pg.locator('[data-mg="close"]').click()
     pg.evaluate('__v3.time(2 * 3600e3)')
     ok(txt('mgSt') == 'gratis!', 'dopo 2 ore il minigioco è di nuovo gratis')
+    ok(pg.evaluate("document.getElementById('serraDot').classList.contains('on') && document.getElementById('serraDot').textContent === ''"), 'pallino rosso (senza numero) sulla Serra quando il minigioco è gratis')
     pg.evaluate('(() => { const P = __v3.P(); P.ch = 99; __v3.time(0); })()')
     steps = 0
     while not pg.locator('#ov.on').count() and steps < 300:
