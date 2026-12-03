@@ -117,9 +117,8 @@
      (l'oggetto nascosto si intravede fra i rametti); 3 varianti, vicine sempre diverse */
   .bush .bs { position: absolute; left: -2%; top: -2%; width: 104%; height: 104%; }
   .bush .hid { position: absolute; left: 14%; top: 14%; width: 72%; height: 72%; display: none; }
-  .bush .gh { position: absolute; left: 14%; top: 14%; width: 72%; height: 72%; display: none; opacity: .42; }   /* l'oggetto che si intravede, sopra i rametti */
   .bush .bs.th, .bush.rado .bs.tk { display: none; }
-  .bush.rado .bs.th, .bush.rado .hid, .bush.rado .gh { display: block; }
+  .bush.rado .bs.th, .bush.rado .hid { display: block; }   /* l'oggetto sta sotto i rametti: si vede che c'è qualcosa, non cosa (3/12, l'utente) */
   .piece { position: absolute; left: 0; top: 0; width: var(--cs); height: var(--cs); will-change: transform; }
   .piece img { position: absolute; left: 3%; top: 3%; width: 94%; height: 94%; transform-origin: 50% 85%; }
   .piece.aim { transition: transform .07s ease-out; }
@@ -232,7 +231,7 @@
         <span class="st">Scacchiera<small id="serraSub">crea il pezzo nuovo</small></span><span class="dot" id="serraDot"></span></button>
       <button id="playBtn">Livello 1</button>
     </div>
-    <div class="links"><span id="ver">versione 20261203-2011</span><button id="resetBtn">Ricomincia la prova da capo</button></div>
+    <div class="links"><span id="ver">versione 20261203-2019</span><button id="resetBtn">Ricomincia la prova da capo</button></div>
   </div>
 </section>
 
@@ -277,11 +276,11 @@
 <div id="ov"></div>
 
 <script src="../v2/suoni.js"></script>
-<script src="logica.js?v=20261203-2011"></script>
-<script src="livelli.js?v=20261203-2011"></script>
-<script src="serra.js?v=20261203-2011"></script>
-<script src="mondo.js?v=20261203-2011"></script>
-<script src="minigioco.js?v=20261203-2011"></script>
+<script src="logica.js?v=20261203-2019"></script>
+<script src="livelli.js?v=20261203-2019"></script>
+<script src="serra.js?v=20261203-2019"></script>
+<script src="mondo.js?v=20261203-2019"></script>
+<script src="minigioco.js?v=20261203-2019"></script>
 <script>
 (function () {
   'use strict';
@@ -587,7 +586,7 @@
     const el = document.createElement('div'); el.className = 'bush' + (x.bush === 1 ? ' rado' : '');
     el.style.transform = tf(r, c);
     const v = bushV(r, c);
-    el.innerHTML = `${x.hide ? `<img class="hid" src="${pic(x.hide)}" alt="">` : ''}<img class="bs tk" src="${MY}cesp_spesso${v}.webp" alt=""><img class="bs th" src="${MY}cesp_rado${v}.webp" alt="">${x.hide ? `<img class="gh" src="${pic(x.hide)}" alt="">` : ''}`;
+    el.innerHTML = `${x.hide ? `<img class="hid" src="${pic(x.hide)}" alt="">` : ''}<img class="bs tk" src="${MY}cesp_spesso${v}.webp" alt=""><img class="bs th" src="${MY}cesp_rado${v}.webp" alt="">`;
     $('bushLay').appendChild(el); bushes.set(x.id, el); return el;
   }
   function drawAll() {
