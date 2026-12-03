@@ -23,7 +23,7 @@
   img { -webkit-user-drag: none; }
   .scr { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; padding: calc(var(--sat) + 8px) 10px calc(var(--sab) + 8px); }
   .scr.on { display: flex; }
-  #home.scr, #serraScr.scr, .scr.tabbed { padding-top: calc(var(--sat) + var(--barH) + 8px); }
+  #home.scr, #serraScr.scr, .scr.tabbed, #game.scr { padding-top: calc(var(--sat) + var(--barH) + 8px); }   /* la barra in alto c'è sempre, anche nei livelli */
 
   /* ---------- barra in alto (mappa e Serra) ---------- */
   #bar { position: fixed; left: 0; right: 0; top: 0; z-index: 30; display: none; justify-content: center; gap: 6px; padding: calc(var(--sat) + 6px) 8px 6px; }
@@ -34,7 +34,7 @@
   .cnt small { display: block; font-size: 10.5px; font-weight: 700; opacity: .85; line-height: 1.1; white-space: nowrap; }
   .cnt .tx { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
   .cnt.bump { animation: bump .35s ease-out; }
-  body[data-scr=home] #cCh, body[data-scr=serraScr] #cStars { display: none; }   /* le cariche servono solo nella Serra, le stelle solo sulla mappa */
+  /* barra in alto in OGNI schermata: vite, monete, cariche (3/12, l'utente: "la barra sopra con cuori monete e energie deve vedersi sempre in OGNI schermata"); le stelle sono nel pannello della mappa */
   @media (max-width: 380px) {
     #bar { gap: 4px; padding-left: 4px; padding-right: 4px; }
     .cnt { padding: 2px 6px 2px 2px; height: 34px; gap: 2px; } .cnt img { width: 26px; height: 26px; } .cnt b { font-size: 15px; } .cnt small { font-size: 9.5px; }
@@ -216,7 +216,6 @@
      diamanti, shop"; poi "rimuovi i diamanti e usa la modalità di royal match"): schede in basso come la v2 e Royal Match ================= */
   #gear { width: 38px; height: 38px; border-radius: 50%; background: rgba(43,29,20,.72); color: #fff; font-size: 18px; flex: none; }
   @media (max-width: 380px) { #gear { width: 32px; height: 32px; font-size: 15px; } }
-  body:not([data-scr=serraScr]) #cCh { display: none; }
   .scr.tabbed { padding-bottom: calc(var(--sab) + 76px); }
   #tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: none; justify-content: center; gap: 2px; padding: 6px 6px calc(var(--sab) + 6px);
     background: rgba(255,253,247,.97); box-shadow: 0 -3px 10px rgba(0,0,0,.14); border-radius: 18px 18px 0 0; }
@@ -373,6 +372,9 @@
     .sh > span { font-size: 17px; } .mc .mn { font-size: 11.5px; } }
   /* scheda scelta in basso: azzurro chiaro con la scritta bianca (l'utente: "le scritte nere dei menu quando selezionate sono inguardabili") */
   #tabs button.on { background: linear-gradient(#bfe6ff, #6fb3f5); --o: #1f4f9a; transform: translateY(-6px); box-shadow: 0 4px 0 #1f5bb0, inset 0 2px 0 rgba(255,255,255,.6); }
+  .sh { align-items: center; gap: 8px; } .sh #secLv { margin-left: auto; white-space: nowrap; }
+  .stc { display: flex; align-items: center; gap: 2px; background: linear-gradient(#3170c9, #1d4a96); border: 2px solid #0f356f; border-radius: 16px; padding: 1px 9px 1px 3px; }
+  .stc img { width: 24px; height: 24px; } .stc b { font-family: var(--fd); font-weight: 900; font-size: 18px; color: #fff; --o: #0f356f; text-shadow: 0 1.5px 0 var(--o), 1.5px 0 0 var(--o), -1.5px 0 0 var(--o), 0 -1.5px 0 var(--o); }
 </style>
 </head>
 <body>
@@ -380,7 +382,6 @@
 <div id="bar">
   <div class="cnt" id="cLives"><img id="livesImg" src="art/vita.webp" alt=""><span class="tx"><b id="livesN">5</b><small id="livesT">piene</small></span></div>
   <div class="cnt" id="cCoins"><img src="../v2/art/ui/moneta.webp" alt=""><span class="tx"><b id="coinsN">0</b></span><span class="plus">+</span></div>
-  <div class="cnt" id="cStars"><img src="../v2/art/ui/stella.webp" alt=""><span class="tx"><b id="starsN">0</b></span></div>
   <div class="cnt" id="cCh"><img src="../v2/art/ui/fulmine.webp" alt=""><span class="tx"><b id="chN">10</b><small id="chT">piene</small></span></div>
   <button id="gear" aria-label="Impostazioni">⚙️</button>
 </div>
@@ -388,7 +389,7 @@
 <section id="home" class="scr tabbed">
   <div id="mapWrap"><div id="mapBox"><canvas id="mapCv"></canvas></div></div>
   <div id="panel">
-    <div class="sh"><span id="secName">Sezione 1 · L'ingresso</span><small id="secLv"></small></div>
+    <div class="sh"><span id="secName">Sezione 1 · L'ingresso</span><small id="secLv"></small><span class="stc" id="cStars"><img src="../v2/art/ui/stella.webp" alt=""><b id="starsN">0</b></span></div>
     <div class="mis" id="mis"></div>
     <div class="btns">
       <button id="serraBtn"><span class="sb"><img src="art/tappa_oro.webp" alt=""><img class="in" id="serraIc" src="art/uovo.webp" alt=""></span>
@@ -459,7 +460,7 @@
       <div><img src="../v2/art/mondo1/minigioco/frutto1.webp" alt="">gratis ogni 2 ore · 10 punti = 1 <img src="../v2/art/ui/fulmine.webp" alt=""></div>
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
-    <p class="ver" id="ver">versione 20261203-2059</p>
+    <p class="ver" id="ver">versione 20261203-2100</p>
   </div>
 </div></div>
 <div id="fx"></div>
@@ -480,11 +481,11 @@
   }
 </script>
 <script src="../v2/suoni.js"></script>
-<script src="logica.js?v=20261203-2059"></script>
-<script src="livelli.js?v=20261203-2059"></script>
-<script src="serra.js?v=20261203-2059"></script>
-<script src="mondo.js?v=20261203-2059"></script>
-<script src="minigioco.js?v=20261203-2059"></script>
+<script src="logica.js?v=20261203-2100"></script>
+<script src="livelli.js?v=20261203-2100"></script>
+<script src="serra.js?v=20261203-2100"></script>
+<script src="mondo.js?v=20261203-2100"></script>
+<script src="minigioco.js?v=20261203-2100"></script>
 <script>
 (function () {
   'use strict';
@@ -572,7 +573,7 @@
   /* ---------- schermate ---------- */
   function show(id) {
     ['home', 'game', 'serraScr', 'questScr', 'collScr', 'rankScr', 'shopScr'].forEach(x => $(x).classList.toggle('on', x === id)); document.body.dataset.scr = id;
-    document.body.classList.toggle('top', id !== 'game');
+    document.body.classList.add('top');
     document.body.classList.toggle('tabsOn', ['home', 'questScr', 'collScr', 'rankScr', 'shopScr'].includes(id));   /* schede in basso: mappa e schede, non nei livelli né nella Scacchiera */
     document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === id));
     const bh = $('bar').getBoundingClientRect().height; if (bh) document.documentElement.style.setProperty('--barH', Math.round(bh - (parseFloat(getComputedStyle($('bar')).paddingTop) - 6)) + 'px');
