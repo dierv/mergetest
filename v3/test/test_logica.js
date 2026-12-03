@@ -94,6 +94,46 @@ V.drop(s, 0); V.drop(s, 1);
 ok(s.done === 'moves' || s.done === 'win', 'finite le mosse: ' + s.done);
 if (s.done === 'moves') { ok(V.addMoves(s, 5) && s.moves === 5 && !s.done, '+5 mosse'); ok(!V.addMoves(s, 5), '+5 solo dopo aver perso'); }
 
+/* poteri dei livelli */
+s = game(['. . 2 . .', '. b3 1 B .'], [{ bush: true }]);
+r = V.hammer(s, 6, 2);                       /* il Martello sull'1: sparisce, il 2 sopra cade */
+ok(G(s)[6] === '. b3 2 B .' && r.steps.some(x => x.t === 'zap'), 'Martello su un pezzo: ' + G(s)[6]);
+r = V.hammer(s, 6, 3);                       /* sul fitto: sparisce tutto intero */
+ok(G(s)[6] === '. b3 2 . .' && s.goals[0].got === 1, 'Martello sul cespuglio fitto: sparisce tutto: ' + G(s)[6]);
+r = V.hammer(s, 6, 1);                       /* sul rado col 3 nascosto: esce il 3 */
+ok(G(s)[6] === '. 3 2 . .' && s.goals[0].got === 2 && V.won(s) && s.done === 'win', 'Martello sul rado: esce il pezzo, obiettivo fatto: ' + G(s)[6]);
+ok(V.hammer(s, 0, 0) === null, 'Martello su una casella vuota: niente');
+s = game(['. . . . .', '1 2 3 4 5', 'B b 1 2 3'], [{ bush: true }]);
+r = V.broom(s, 6);                           /* la Scopa sulla riga in basso: i pezzi spariscono, il cespuglio prende un colpo */
+ok(G(s)[6].split(' ')[0] === 'b' && G(s)[6].split(' ')[1] !== 'b', 'Scopa: fitto → rado, rado → via, pezzi via: ' + G(s).slice(5).join('|'));
+s = game(['. . 3 . .'], [{ make: 12, n: 1 }]);
+s.cur = 1; ok(V.useJolly(s) && s.jolly, 'Jolly pronto');
+r = V.drop(s, 2);                            /* cade sopra il 3: diventa un 3 e si unisce → 4 */
+ok(G(s)[6] === '. . 4 . .' && !s.jolly && r.steps[0].jolly, 'Jolly sopra un 3: si unisce → 4: ' + G(s)[6]);
+s = game(['2 . 5 . .'], [{ make: 12, n: 1 }]);
+V.useJolly(s); V.drop(s, 1);                 /* in mezzo fra un 2 e un 5: copia il più alto (5) → 6 */
+ok(G(s)[6].indexOf('6') >= 0, 'Jolly fra 2 e 5: copia il 5: ' + G(s)[6]);
+s = game([], [{ make: 12, n: 1 }]); V.useJolly(s); V.drop(s, 0);
+ok(G(s)[6] === '1 . . . .', 'Jolly da solo: diventa un Seme');
+
+/* la Serra */
+const SE = require('../serra.js');
+[0, 1].forEach(k => {
+  const b = SE.newBoard(k, 5);
+  ok(b.grid.filter(x => x && x.bush).length + b.grid.filter(x => x && x.rw).length === SE.BOARDS[k].cover, 'Serra ' + (k + 1) + ': cespuglio delle misure giuste');
+  let tot = 0, wins = 0; for (let i = 0; i < 200; i++) { const x = SE.simulate(k, i + 1); tot += x.taps; if (x.done) wins++; }
+  ok(wins === 200, 'Serra ' + (k + 1) + ': l\'obiettivo si fa sempre (' + wins + '/200)');
+  ok(tot / 200 > 5 && tot / 200 < 40, 'Serra ' + (k + 1) + ': tocchi medi ' + (tot / 200).toFixed(1));
+});
+let sb = SE.newBoard(0, 3);
+const free0 = sb.grid.findIndex(x => !x);
+ok(SE.tap(sb, () => .9) === free0 && sb.grid[free0].g === 1, 'il pulsante mette un Seme nella prima casella libera dall\'alto');
+const free1 = sb.grid.findIndex(x => !x); SE.tap(sb, () => .9);
+ok(SE.plan(sb, free0, free1) === 'merge' && SE.move(sb, free0, free1).x.g === 2, 'due Semi si uniscono in un Germoglio');
+sb.grid[29] = { id: 900, rw: 'C', t: 1 }; sb.grid[28] = { id: 901, rw: 'C', t: 1 };
+ok(SE.move(sb, 29, 28).x.t === 2 && SE.cash(sb, 28).val === 2, 'due cuori da 1 fanno 2 cuori; due tocchi = incasso');
+ok(SE.RW.C.join() === '1,2,4,8' && SE.RW.M.join() === '1,3,8,20', 'valori dei premi: cuori 1·2·4·8, monete 1·3·8·20');
+
 /* tutti i livelli si caricano, senza coppie uguali già vicine all'inizio */
 LEVELS.forEach((L, i) => {
   const t = V.newGame(L, 3);

@@ -6,46 +6,80 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#4f9a3a">
 <title>Dal seme alle stelle · prova V3</title>
-<!-- Prova V3 (3/12/2026): tabellone "a caduta" con livelli a mosse. Pagina a parte: il gioco vero (v2/) non cambia.
-     Logica in logica.js, livelli in livelli.js (mosse tarate con tools/taratura.js), disegni e suoni presi dal gioco vero (../v2/). -->
+<!-- V3 (3/12/2026): livelli a caduta + Serra + mappa del Giardino (sezioni 1 e 2: 24 livelli e 2 tabelloni della Serra).
+     Pagina a parte: il gioco vero (v2/) non cambia. Logica dei livelli in logica.js, livelli in livelli.js (mosse tarate con
+     tools/taratura.js), Serra in serra.js, sezioni e missioni in mondo.js; disegni e suoni del gioco vero (../v2/) e nuovi in art/. -->
 <style>
-  :root { --ink: #2b1d14; --card: #fffdf7; --field: #e3e5e4; --gold: #f4b400; --cs: 64px; --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); }
+  :root { --ink: #2b1d14; --card: #fffdf7; --field: #e3e5e4; --gold: #f4b400; --cs: 64px; --sc: 64px; --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); --barH: 50px; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
   body { font-family: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink);
     -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation;
     background: #8fcf6a url(../v2/art/mondo1/sfondo_gioco.webp) center / cover no-repeat fixed; }
-  button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+  button { font: inherit; color: inherit; border: 0; cursor: pointer; background: none; padding: 0; }
+  img { -webkit-user-drag: none; }
   .scr { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; padding: calc(var(--sat) + 8px) 10px calc(var(--sab) + 8px); }
   .scr.on { display: flex; }
+  #home.scr, #serraScr.scr { padding-top: calc(var(--sat) + var(--barH) + 8px); }
 
-  /* ---------- livelli ---------- */
-  #map { overflow-y: auto; -webkit-overflow-scrolling: touch; justify-content: flex-start; }
-  .mhead { width: 100%; max-width: 460px; display: flex; align-items: center; gap: 8px; background: rgba(255,253,247,.94); border-radius: 18px; padding: 10px 14px; box-shadow: 0 3px 0 rgba(0,0,0,.12); }
-  .mhead h1 { margin: 0; font-size: 19px; line-height: 1.1; flex: 1; }
-  .mhead h1 small { display: block; font-size: 12.5px; font-weight: 600; color: #6b5a4c; margin-top: 2px; }
-  .mstars { display: flex; align-items: center; gap: 4px; font-weight: 800; font-size: 18px; }
-  .mstars img { width: 26px; height: 26px; }
-  .ibtn { width: 38px; height: 38px; border-radius: 12px; background: #fff; box-shadow: 0 2px 0 rgba(0,0,0,.15); font-size: 19px; display: grid; place-items: center; }
-  .path { width: 100%; max-width: 460px; display: flex; flex-direction: column-reverse; gap: 6px; padding: 16px 0 10px; }
-  .lv { position: relative; display: flex; align-items: center; gap: 10px; width: 74%; background: rgba(255,253,247,.92); border-radius: 40px; padding: 6px 14px 6px 6px; box-shadow: 0 3px 0 rgba(0,0,0,.12); }
-  .lv:nth-child(even) { align-self: flex-end; } .lv:nth-child(odd) { align-self: flex-start; }
-  .lv .bub { position: relative; width: 58px; height: 58px; flex: none; display: grid; place-items: center; }
-  .lv .bub img.b { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .lv .bub b { position: relative; font-size: 22px; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.35); }
-  .lv .bub img.lk { position: relative; width: 30px; height: 30px; }
-  .lv .nm { flex: 1; text-align: left; font-weight: 800; font-size: 15px; line-height: 1.15; }
-  .lv .nm small { display: block; font-weight: 600; font-size: 12px; color: #7a6a5c; }
-  .lv .st { width: 30px; height: 30px; }
-  .lv.lock { opacity: .7; }
-  .lv.now { animation: pulse 1.2s ease-in-out infinite; }
-  .lv .hard { position: absolute; top: -7px; right: 10px; background: #d33; color: #fff; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 9px; }
-  @keyframes pulse { 50% { transform: scale(1.04); } }
-  .mfoot { width: 100%; max-width: 460px; background: rgba(255,253,247,.9); border-radius: 14px; padding: 10px 14px; font-size: 13.5px; line-height: 1.35; }
-  .mfoot b { font-weight: 800; }
-  .mfoot button { margin-top: 8px; background: none; color: #a33; text-decoration: underline; padding: 0; font-size: 13px; }
+  /* ---------- barra in alto (mappa e Serra) ---------- */
+  #bar { position: fixed; left: 0; right: 0; top: 0; z-index: 30; display: none; justify-content: center; gap: 6px; padding: calc(var(--sat) + 6px) 8px 6px; }
+  body.top #bar { display: flex; }
+  .cnt { display: flex; align-items: center; gap: 3px; background: rgba(43,29,20,.72); color: #fff; border-radius: 20px; padding: 2px 9px 2px 3px; height: 38px; min-width: 0; }
+  .cnt img { width: 32px; height: 32px; flex: none; }
+  .cnt b { font-size: 18px; font-weight: 900; line-height: 1; }
+  .cnt small { display: block; font-size: 10.5px; font-weight: 700; opacity: .85; line-height: 1.1; white-space: nowrap; }
+  .cnt .tx { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+  .cnt.bump { animation: bump .35s ease-out; }
+  #sndBtn { width: 38px; height: 38px; border-radius: 50%; background: rgba(43,29,20,.72); color: #fff; font-size: 17px; flex: none; }
+  @media (max-width: 380px) {
+    #bar { gap: 4px; padding-left: 4px; padding-right: 4px; }
+    .cnt { padding: 2px 6px 2px 2px; height: 34px; gap: 2px; } .cnt img { width: 26px; height: 26px; } .cnt b { font-size: 15px; } .cnt small { font-size: 9.5px; }
+    #sndBtn { width: 32px; height: 32px; font-size: 14px; }
+    #serraBtn { width: 44%; } #serraBtn .sb { width: 42px; height: 42px; } #serraBtn .sb img.in { inset: 7px; width: 28px; height: 28px; } #serraBtn .st { font-size: 15px; } #serraBtn .st small { font-size: 10px; }
+    #playBtn { font-size: 21px; }
+  }
 
-  /* ---------- gioco ---------- */
+  /* ---------- mappa (Home) ---------- */
+  #mapWrap { position: relative; flex: 1; width: 100%; max-width: 540px; overflow-y: auto; -webkit-overflow-scrolling: touch; border-radius: 18px; box-shadow: 0 3px 0 rgba(0,0,0,.15); min-height: 0; }
+  #mapBox { position: relative; margin: 0 auto; }
+  #mapCv { display: block; width: 100%; height: 100%; }
+  .need { position: absolute; transform: translate(-50%, -100%); display: flex; align-items: center; gap: 3px; background: #fffdf7; border-radius: 16px; padding: 3px 9px 3px 4px;
+    font-weight: 900; font-size: 17px; box-shadow: 0 3px 0 rgba(0,0,0,.2); white-space: nowrap; }
+  .need::after { content: ''; position: absolute; left: 50%; bottom: -7px; margin-left: -7px; border: 7px solid transparent; border-bottom: 0; border-top-color: #fffdf7; }
+  .need img { width: 30px; height: 30px; }
+  .need.ready { background: #4caf3a; color: #fff; animation: pulse 1s ease-in-out infinite; }
+  .need.ready::after { border-top-color: #4caf3a; }
+  .cloud { position: absolute; border-radius: 50%; background: #fff; box-shadow: inset -6px -8px 0 rgba(180,190,200,.45); pointer-events: none; }
+  #panel { width: 100%; max-width: 540px; margin-top: 8px; background: rgba(255,253,247,.95); border-radius: 18px; padding: 8px 10px 10px; box-shadow: 0 3px 0 rgba(0,0,0,.12); }
+  .sh { display: flex; justify-content: space-between; align-items: baseline; font-weight: 900; font-size: 16px; }
+  .sh small { font-size: 12.5px; font-weight: 700; color: #7a6a5c; }
+  .mis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
+  .mc { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; background: #efe9dd; border-radius: 12px; padding: 5px 4px 6px; text-align: center; min-width: 0; }
+  .mc .mi { display: flex; align-items: center; gap: 1px; font-weight: 900; font-size: 15px; height: 34px; }
+  .mc .mi img { width: 34px; height: 34px; }
+  .mc .mn { font-size: 11.5px; font-weight: 700; line-height: 1.15; min-height: 26px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .mc .ms { font-size: 11.5px; font-weight: 800; color: #7a6a5c; }
+  .mc.done { background: #d7efcc; } .mc.done .ms { color: #2e8b2e; }
+  .mc.wait { opacity: .55; }
+  .mc.ready { background: #4caf3a; color: #fff; animation: pulse 1s ease-in-out infinite; } .mc.ready .ms { color: #fff; }
+  .btns { display: flex; gap: 8px; margin-top: 8px; }
+  #serraBtn { position: relative; width: 38%; display: flex; align-items: center; gap: 4px; background: #fff4d0; border-radius: 18px; padding: 4px 8px 4px 4px; box-shadow: 0 4px 0 #d6b45a; }
+  #serraBtn .sb { position: relative; width: 52px; height: 52px; flex: none; }
+  #serraBtn .sb img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #serraBtn .sb img.in { inset: 9px; width: 34px; height: 34px; }
+  #serraBtn .st { text-align: left; font-weight: 900; font-size: 17px; line-height: 1.05; }
+  #serraBtn .st small { display: block; font-size: 11px; font-weight: 700; color: #7a6a5c; }
+  #serraBtn .dot { position: absolute; top: -5px; left: -5px; min-width: 22px; height: 22px; border-radius: 11px; background: #e33; color: #fff; font-size: 12px; font-weight: 900; display: none; align-items: center; justify-content: center; padding: 0 5px; }
+  #serraBtn .dot.on { display: flex; }
+  #playBtn { flex: 1; border-radius: 18px; background: #3f9b2c; color: #fff; font-weight: 900; font-size: 24px; box-shadow: 0 5px 0 #2a6b1d; padding: 8px 6px; line-height: 1.05; }
+  #playBtn small { display: block; font-size: 12px; font-weight: 800; opacity: .92; }
+  #playBtn.off { background: #a9a39a; box-shadow: 0 5px 0 #7d776e; }
+  .links { display: flex; justify-content: space-between; gap: 8px; margin-top: 7px; font-size: 12px; color: #8a7a6c; white-space: nowrap; }
+  .links span { overflow: hidden; text-overflow: ellipsis; }
+  .links button { color: #a33; text-decoration: underline; font-size: 12px; }
+
+  /* ---------- livello ---------- */
   #game { justify-content: flex-start; }
   #hud { width: 100%; max-width: 480px; display: flex; align-items: stretch; gap: 8px; }
   #hud .back { width: 44px; border-radius: 14px; background: rgba(255,253,247,.94); box-shadow: 0 3px 0 rgba(0,0,0,.12); font-size: 26px; font-weight: 800; }
@@ -55,17 +89,17 @@
   .gl { position: relative; display: flex; align-items: center; gap: 4px; }
   .gl .ic { width: 46px; height: 46px; display: grid; place-items: center; }
   .gl .ic img { width: 100%; height: 100%; object-fit: contain; }
-  .gl .ic .bushic { width: 38px; height: 38px; border-radius: 9px; background: url(../v2/art/mondo1/cespuglio/fitto.webp) center / 140px; box-shadow: inset 0 0 0 2px #0d4a0c; }
+  .bushic { width: 38px; height: 38px; border-radius: 9px; background: url(../v2/art/mondo1/cespuglio/fitto.webp) center / 140px; box-shadow: inset 0 0 0 2px #0d4a0c; display: inline-block; }
   .gl .n { font-size: 24px; font-weight: 900; min-width: 22px; }
   .gl.ok .n { color: #2e8b2e; }
-  .gl.bump { animation: bump .35s ease-out; }
+  .gl.bump, .bump { animation: bump .35s ease-out; }
   @keyframes bump { 40% { transform: scale(1.3); } }
   .movesbox { width: 76px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #3d7f2a; color: #fff; border-radius: 16px; box-shadow: 0 3px 0 rgba(0,0,0,.2), inset 0 0 0 3px rgba(255,255,255,.25); }
   .movesbox small { font-size: 12px; font-weight: 800; opacity: .9; }
   .movesbox b { font-size: 34px; line-height: 1; font-weight: 900; }
   .movesbox.low { background: #c8372d; animation: pulse .8s ease-in-out infinite; }
   .movesbox.tick b { animation: bump .25s ease-out; }
-
+  @keyframes pulse { 50% { transform: scale(1.05); } }
   #wrap { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; }
   #stage { position: relative; width: calc(var(--cs) * 5); height: calc(var(--cs) * 8); touch-action: none; }
   #frame { position: absolute; left: -7px; right: -7px; top: calc(var(--cs) - 7px); bottom: -7px; border-radius: 16px; background: #b9bfc1; box-shadow: inset 0 0 0 3px #8f989c, 0 4px 0 rgba(0,0,0,.15); }
@@ -73,6 +107,7 @@
   #cells div { background: var(--field); border-radius: 6px; margin: 1px; }
   #colhl { position: absolute; top: var(--cs); width: var(--cs); height: calc(100% - var(--cs)); background: rgba(255,255,255,.45); border-radius: 8px; display: none; pointer-events: none; }
   #colhl.bad { background: rgba(220,60,40,.25); }
+  #rowhl { position: absolute; left: 0; width: 100%; height: var(--cs); background: rgba(255,214,60,.45); border-radius: 8px; display: none; pointer-events: none; }
   .lay { position: absolute; inset: 0; pointer-events: none; }
   .bush { position: absolute; left: 0; top: 0; width: var(--cs); height: var(--cs); }
   .bush .bk { position: absolute; inset: 1px; border-radius: 10px; background: url(../v2/art/mondo1/cespuglio/fitto.webp) var(--bp, 0 0) / calc(var(--cs) * 3.2); box-shadow: inset 0 0 0 2px #0d4a0c, inset 0 -6px 8px rgba(0,0,0,.25); }
@@ -86,10 +121,47 @@
   .piece.aim img { filter: drop-shadow(0 6px 6px rgba(0,0,0,.25)); }
   .piece.ghost { opacity: .38; }
   .piece.ghost.top img { filter: drop-shadow(0 0 8px #fff) drop-shadow(0 0 4px #ffe36b); }
+  #pwHint { position: absolute; left: 50%; top: 4px; transform: translateX(-50%); background: #ffd84a; color: #5a3a00; font-weight: 900; font-size: 14px; border-radius: 14px; padding: 6px 12px; white-space: nowrap; display: none; z-index: 5; box-shadow: 0 3px 0 rgba(0,0,0,.2); }
+  #foot { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .nxbox { display: flex; align-items: center; gap: 6px; background: rgba(255,253,247,.94); border-radius: 30px; padding: 4px 12px 4px 5px; box-shadow: 0 3px 0 rgba(0,0,0,.12); font-weight: 800; font-size: 13px; }
+  .nxbox .nx { width: 44px; height: 44px; border-radius: 50%; background: #e9efe4; display: grid; place-items: center; }
+  .nxbox .nx img { width: 40px; height: 40px; }
+  .pw { position: relative; width: 54px; height: 54px; border-radius: 16px; background: rgba(255,253,247,.94); box-shadow: 0 3px 0 rgba(0,0,0,.15); display: grid; place-items: center; }
+  .pw img.i { width: 42px; height: 42px; }
+  .pw b { position: absolute; right: -4px; bottom: -4px; min-width: 22px; height: 22px; border-radius: 11px; background: #3f9b2c; color: #fff; font-size: 13px; font-weight: 900; display: flex; align-items: center; justify-content: center; padding: 0 5px; }
+  .pw b.buy { background: #f0a020; }
+  .pw.lock img.i { opacity: .25; filter: grayscale(1); }
+  .pw.lock .lk { position: absolute; width: 26px; height: 26px; }
+  .pw.lock b { background: #8a8277; font-size: 10.5px; }
+  .pw.on { background: #ffd84a; box-shadow: 0 0 0 3px #f0a020, 0 3px 0 rgba(0,0,0,.15); }
 
-  #foot { display: flex; align-items: center; gap: 10px; margin-top: 10px; background: rgba(255,253,247,.94); border-radius: 30px; padding: 4px 14px 4px 6px; box-shadow: 0 3px 0 rgba(0,0,0,.12); font-weight: 800; font-size: 14px; }
-  #foot .nx { width: 44px; height: 44px; border-radius: 50%; background: #e9efe4; display: grid; place-items: center; }
-  #foot .nx img { width: 40px; height: 40px; }
+  /* ---------- Serra ---------- */
+  #serraScr { justify-content: flex-start; }
+  .shead { width: 100%; max-width: 480px; display: flex; gap: 8px; align-items: stretch; }
+  .shead .back { width: 44px; border-radius: 14px; background: rgba(255,253,247,.94); box-shadow: 0 3px 0 rgba(0,0,0,.12); font-size: 26px; font-weight: 800; }
+  .sgoal { flex: 1; display: flex; align-items: center; gap: 8px; background: rgba(255,253,247,.94); border-radius: 16px; padding: 5px 10px; box-shadow: 0 3px 0 rgba(0,0,0,.12); min-width: 0; }
+  .sgoal img { width: 50px; height: 50px; flex: none; }
+  .sgoal .tx { font-weight: 900; font-size: 16px; line-height: 1.15; min-width: 0; }
+  .sgoal .tx small { display: block; font-size: 12px; font-weight: 700; color: #6b5a4c; }
+  .sgoal.ok { background: #d7efcc; }
+  #swrap { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; }
+  #sboard { position: relative; display: grid; grid-template-columns: repeat(5, var(--sc)); grid-auto-rows: var(--sc); padding: 6px; border-radius: 16px; background: #b9bfc1; box-shadow: inset 0 0 0 3px #8f989c, 0 4px 0 rgba(0,0,0,.15); touch-action: none; }
+  .scl { position: relative; margin: 1px; border-radius: 7px; background: var(--field); }
+  .scl img.p { position: absolute; left: 4%; top: 4%; width: 92%; height: 92%; pointer-events: none; }
+  .scl img.p.rw { left: 12%; top: 12%; width: 76%; height: 76%; }
+  .scl .bk { position: absolute; inset: 0; border-radius: 8px; background: url(../v2/art/mondo1/cespuglio/fitto.webp) var(--bp, 0 0) / calc(var(--sc) * 3.2); box-shadow: inset 0 0 0 2px #0d4a0c, inset 0 -6px 8px rgba(0,0,0,.25); }
+  .scl.rado .bk { background: rgba(120,190,90,.35); box-shadow: inset 0 0 0 2px rgba(13,74,12,.6); }
+  .scl .hid { position: absolute; left: 15%; top: 15%; width: 70%; height: 70%; opacity: .9; pointer-events: none; }
+  .scl .rm { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .scl.drag img.p { opacity: .3; }
+  .scl.tgt { box-shadow: inset 0 0 0 3px #f4b400; }
+  .sfoot { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 12px; }
+  #genBtn { position: relative; width: 84px; height: 84px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #8be070, #3f9b2c 60%, #2a6b1d); box-shadow: 0 0 0 4px #f4c542, 0 6px 0 #1f5a14; display: grid; place-items: center; }
+  #genBtn img { width: 52px; height: 52px; }
+  #genBtn b { position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); background: #2b1d14; color: #fff; border-radius: 12px; padding: 1px 9px; font-size: 15px; font-weight: 900; }
+  #genBtn.off { filter: grayscale(.9); }
+  @media (max-height: 640px) { #genBtn { width: 64px; height: 64px; } #genBtn img { width: 40px; height: 40px; } .sfoot { margin-top: 8px; } .sfoot small { font-size: 11.5px; } }
+  .sfoot small { margin-top: 10px; background: rgba(255,253,247,.9); border-radius: 12px; padding: 3px 10px; font-size: 12.5px; font-weight: 700; }
 
   /* ---------- effetti ---------- */
   #fx { position: fixed; inset: 0; pointer-events: none; z-index: 50; overflow: hidden; }
@@ -99,47 +171,59 @@
     text-shadow: 0 2px 0 #7a3300, 0 -2px 0 #7a3300, 2px 0 0 #7a3300, -2px 0 0 #7a3300, 2px 2px 0 #7a3300, -2px 2px 0 #7a3300, 0 5px 8px rgba(0,0,0,.4); }
   .ftxt.big { font-size: 38px; }
   .fly { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; }
+  #toast { position: fixed; left: 50%; top: calc(var(--sat) + 70px); transform: translateX(-50%); z-index: 70; background: rgba(43,29,20,.92); color: #fff; font-weight: 800; font-size: 15px; border-radius: 14px; padding: 9px 14px; max-width: 90vw; text-align: center; display: none; }
+  #toast.on { display: block; animation: cardin .25s ease-out; }
 
   /* ---------- finestre ---------- */
   #ov { position: fixed; inset: 0; z-index: 80; display: none; align-items: center; justify-content: center; background: rgba(20,30,15,.55); padding: 20px; }
   #ov.on { display: flex; }
-  .card { width: 100%; max-width: 360px; background: var(--card); border-radius: 22px; padding: 20px 18px 16px; text-align: center; box-shadow: 0 8px 0 rgba(0,0,0,.18); animation: cardin .28s cubic-bezier(.2,1.4,.4,1); }
+  .card { width: 100%; max-width: 360px; background: var(--card); border-radius: 22px; padding: 20px 18px 16px; text-align: center; box-shadow: 0 8px 0 rgba(0,0,0,.18); animation: cardin .28s cubic-bezier(.2,1.4,.4,1); max-height: 92vh; overflow-y: auto; }
   @keyframes cardin { from { transform: scale(.7); opacity: 0; } }
-  .card h2 { margin: 0 0 8px; font-size: 26px; }
+  .card h2 { margin: 0 0 8px; font-size: 25px; }
   .card p { margin: 6px 0 12px; font-size: 17px; line-height: 1.35; }
   .card .bigstar { width: 110px; height: 110px; animation: starin .6s cubic-bezier(.2,1.6,.4,1); }
   @keyframes starin { from { transform: scale(0) rotate(-120deg); } }
-  .card .miss { display: flex; justify-content: center; gap: 14px; margin: 4px 0 12px; }
+  .card .bigpic { width: 130px; height: 130px; animation: starin .6s cubic-bezier(.2,1.6,.4,1); }
+  .card .miss, .card .gifts { display: flex; justify-content: center; gap: 14px; margin: 4px 0 12px; }
+  .card .gifts span { display: flex; align-items: center; gap: 4px; font-weight: 900; font-size: 20px; }
+  .card .gifts img { width: 40px; height: 40px; }
   .card .miss .gl .n { font-size: 22px; }
-  .card .bt { display: block; width: 100%; margin-top: 8px; padding: 13px; border-radius: 16px; font-size: 19px; font-weight: 900; color: #fff; background: #3f9b2c; box-shadow: 0 4px 0 #2a6b1d; }
+  .card .bt { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 8px; padding: 13px; border-radius: 16px; font-size: 19px; font-weight: 900; color: #fff; background: #3f9b2c; box-shadow: 0 4px 0 #2a6b1d; }
+  .card .bt img { width: 26px; height: 26px; }
   .card .bt.alt { background: #f0a020; box-shadow: 0 4px 0 #b06e08; }
   .card .bt.lite { background: #e9e3d8; color: var(--ink); box-shadow: 0 4px 0 #c8bfae; }
-  .card .hintpic { display: flex; justify-content: center; align-items: center; gap: 4px; margin: 4px 0 6px; font-size: 26px; font-weight: 900; }
-  .card .hintpic img { width: 54px; height: 54px; }
+  .card .bt[disabled] { opacity: .5; }
   .shake { animation: shake .3s; }
   @keyframes shake { 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
 </style>
 </head>
 <body>
 
-<section id="map" class="scr on">
-  <div class="mhead">
-    <h1>Dal seme alle stelle<small>Prova V3 · tabellone a caduta</small></h1>
-    <div class="mstars"><img src="../v2/art/ui/stella.webp" alt=""><span id="mStars">0</span></div>
-    <button class="ibtn" id="sndBtn" aria-label="Suoni">🔊</button>
-  </div>
-  <div class="path" id="path"></div>
-  <div class="mfoot">
-    <b>Come si gioca:</b> tocca una colonna e il pezzo cade. Due uguali che si toccano diventano uno più grande, e può partire una catena.
-    Fai gli obiettivi prima che finiscano le mosse.<br>
-    È solo una prova: il gioco vero non cambia. Niente vite, e il «+5 mosse» qui è gratis.
-    <br><button id="resetBtn">Ricomincia la prova da capo</button> <small id="ver" style="float:right;margin-top:10px;color:#9a8a7c">versione 20261203-1730</small>
+<div id="bar">
+  <div class="cnt" id="cLives"><img id="livesImg" src="art/vita.webp" alt=""><span class="tx"><b id="livesN">5</b><small id="livesT">piene</small></span></div>
+  <div class="cnt" id="cCoins"><img src="../v2/art/ui/moneta.webp" alt=""><span class="tx"><b id="coinsN">0</b></span></div>
+  <div class="cnt" id="cStars"><img src="../v2/art/ui/stella.webp" alt=""><span class="tx"><b id="starsN">0</b></span></div>
+  <div class="cnt" id="cCar"><img src="../v2/art/ui/fulmine.webp" alt=""><span class="tx"><b id="carN">0</b><small id="carT"></small></span></div>
+  <button id="sndBtn" aria-label="Suoni">🔊</button>
+</div>
+
+<section id="home" class="scr">
+  <div id="mapWrap"><div id="mapBox"><canvas id="mapCv"></canvas></div></div>
+  <div id="panel">
+    <div class="sh"><span id="secName">Sezione 1 · L'ingresso</span><small id="secLv"></small></div>
+    <div class="mis" id="mis"></div>
+    <div class="btns">
+      <button id="serraBtn"><span class="sb"><img src="art/tappa_oro.webp" alt=""><img class="in" id="serraIc" src="art/uovo.webp" alt=""></span>
+        <span class="st">Serra<small id="serraSub">crea il pezzo nuovo</small></span><span class="dot" id="serraDot"></span></button>
+      <button id="playBtn">Livello 1</button>
+    </div>
+    <div class="links"><span id="ver">versione 20261203-1820</span><button id="resetBtn">Ricomincia la prova da capo</button></div>
   </div>
 </section>
 
 <section id="game" class="scr">
   <div id="hud">
-    <button class="back" id="backBtn" aria-label="Livelli">‹</button>
+    <button class="back" id="backBtn" aria-label="Esci">‹</button>
     <div class="goals"><div class="t" id="lvName"></div><div class="row" id="goals"></div></div>
     <div class="movesbox" id="movesBox"><small>Mosse</small><b id="moves">0</b></div>
   </div>
@@ -148,104 +232,333 @@
       <div id="frame"></div>
       <div id="cells"></div>
       <div id="colhl"></div>
+      <div id="rowhl"></div>
       <div class="lay" id="bushLay"></div>
       <div class="lay" id="pcLay"></div>
+      <div id="pwHint"></div>
     </div>
-    <div id="foot"><span class="nx"><img id="nextImg" alt=""></span>Prossimo</div>
+    <div id="foot">
+      <div class="nxbox"><span class="nx"><img id="nextImg" alt=""></span>Prossimo</div>
+      <div id="pws" style="display:flex;gap:8px"></div>
+    </div>
+  </div>
+</section>
+
+<section id="serraScr" class="scr">
+  <div class="shead">
+    <button class="back" id="sBack" aria-label="Mappa">‹</button>
+    <div class="sgoal" id="sGoal"></div>
+  </div>
+  <div id="swrap">
+    <div id="sboard"></div>
+    <div class="sfoot"><button id="genBtn" aria-label="Fai uscire un seme"><img src="../v2/art/ui/fulmine.webp" alt=""><b id="genN">0</b></button>
+      <small id="genHint">Tocca il pulsante: esce un seme (1 carica)</small></div>
   </div>
 </section>
 
 <div id="fx"></div>
+<div id="toast"></div>
 <div id="ov"></div>
 
 <script src="../v2/suoni.js"></script>
-<script src="logica.js?v=20261203-1730"></script>
-<script src="livelli.js?v=20261203-1730"></script>
+<script src="logica.js?v=20261203-1820"></script>
+<script src="livelli.js?v=20261203-1820"></script>
+<script src="serra.js?v=20261203-1820"></script>
+<script src="mondo.js?v=20261203-1820"></script>
 <script>
 (function () {
   'use strict';
   const Q = new URLSearchParams(location.search);
   const SPD = Q.has('fast') ? 0.05 : 1;                               /* prove automatiche: animazioni quasi istantanee */
-  const ART = '../v2/art/';
+  const ART = '../v2/art/', MY = 'art/';
   const pic = g => ART + 'mondo1/A' + g + '.webp';
+  const JOLLY = MY + 'jolly.webp';
   const NAMES = ['Seme', 'Germoglio', 'Piantina', 'Fiore', 'Pianta fiorita', 'Cespuglietto fiorito', 'Cespuglio fiorito', 'Alberello in fiore', 'Albero in fiore', 'Grande albero in fiore', 'Casetta sull\'albero', 'Albero delle stelle'];
-  const L = window.V3_LEVELS, V = window.V3;
+  const ART_F = ['la', 'il', 'la', 'il', 'la', 'il', 'il', "l'", "l'", 'il', 'la', "l'"];   /* articoli: "Hai scoperto la Pianta fiorita" */
+  const L = window.V3_LEVELS, V = window.V3, S = window.SERRA, W = window.V3_WORLD;
   const $ = id => document.getElementById(id);
   const wait = ms => new Promise(r => setTimeout(r, ms * SPD));
 
+  /* ---------- numeri del gioco (proposte, da tarare) ---------- */
+  const LIVES_MAX = 5, LIFE_MS = 30 * 60e3;                            /* vite: 5, una ogni 30 minuti */
+  const CAR_MAX = 200, CAR_START = 100, CAR_MS = 3 * 60e3;              /* cariche della Serra: 100 all'inizio, una ogni 3 minuti fino a 200 */
+  const COINS_START = 100, WIN_COINS = 10, PLUS5 = 40, PW_PRICE = 50, PW_GIFT = 2;
+  const SEC_GIFT = { coins: 50, infMin: 30 };                           /* sezione finita: 50 monete e 30 minuti di vite infinite */
+  const POWERS = [
+    { id: 'hammer', name: 'Martello', img: ART + 'ui/martello.webp', at: 3, desc: 'Rompe una casella: un pezzo, o il cespuglio tutto intero.', hint: 'Tocca la casella da rompere' },
+    { id: 'broom', name: 'Scopa', img: MY + 'scopa.webp', at: 7, desc: 'Pulisce una riga intera: i pezzi spariscono e il cespuglio prende un colpo.', hint: 'Tocca la riga da pulire' },
+    { id: 'jolly', name: 'Jolly', img: JOLLY, at: 13, desc: 'Il prossimo pezzo diventa un jolly: si unisce a qualunque pezzo tocchi.', hint: '' }];
+  const prizeImg = (rw, t) => rw === 'C' ? MY + 'cuori' + S.RW.C[t - 1] + '.webp' : ART + 'ui/premio_m' + t + '.webp';
+
+  /* ---------- tempo (le prove lo possono spostare avanti) ---------- */
+  let TOFF = 0;
+  const now = () => Date.now() + TOFF;
+
   /* ---------- salvataggio (solo su questo telefono) ---------- */
-  const KEY = 'semeV3.prova';
-  let P = { won: {}, hints: {}, mute: false };
-  try { Object.assign(P, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* salvataggio rovinato: si riparte */ }
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { /* niente spazio: pazienza */ } };
-  const unlocked = () => { let k = 0; while (k < L.length && P.won[k]) k++; return k; };
+  const KEY = 'semeV3.gioco';
+  const fresh = () => ({ v: 1, lvl: 0, stars: 0, coins: COINS_START, lives: LIVES_MAX, livesAt: now(), inf: 0, car: CAR_START, carAt: now(),
+    sec: 0, mis: {}, serra: null, pw: { hammer: 0, broom: 0, jolly: 0 }, pwOn: {}, hints: {}, mute: false });
+  let P = fresh();
+  try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o && o.v === 1) P = Object.assign(fresh(), o); } catch (e) { /* salvataggio rovinato: si riparte */ }
+  const save = () => { if (SB) P.serra = { k: SB.k, grid: SB.grid, nid: SB.nid, done: SB.done, taps: SB.taps }; try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { /* niente spazio */ } };
 
   /* ---------- suoni (quelli scelti per il gioco vero) ---------- */
-  const SND = { spawn: 'A', merge: 'A', nuovo: 'C', cespuglio: 'C', missione: 'C', errore: 'B', combo: 'C', fine: 'C', stelle: 'C', tasto: 'C', tabellone: 'A' };
-  const SPD_SILENT = SPD < 1;
-  const snd = (ev, p) => { if (!P.mute && window.SUONI && !SPD_SILENT) SUONI.play(ev, SND[ev] || 'A', p); };
+  const SND = { spawn: 'A', merge: 'A', nuovo: 'C', cespuglio: 'C', missione: 'C', errore: 'B', combo: 'C', fine: 'C', stelle: 'C', tasto: 'C', tabellone: 'A', monete: 'B', potere: 'C', nuvola: 'A', acquisto: 'A' };
+  const SILENT = SPD < 1;
+  const snd = (ev, p) => { if (!P.mute && window.SUONI && !SILENT) SUONI.play(ev, SND[ev] || 'A', p); };
   document.addEventListener('pointerdown', () => { if (window.SUONI && !P.mute) SUONI.unlock(); }, { capture: true });
   $('sndBtn').onclick = () => { P.mute = !P.mute; save(); $('sndBtn').textContent = P.mute ? '🔇' : '🔊'; };
   $('sndBtn').textContent = P.mute ? '🔇' : '🔊';
 
-  /* ---------- schermata dei livelli ---------- */
-  function showMap() {
-    $('game').classList.remove('on'); $('map').classList.add('on'); closeOv();
-    const u = unlocked();
-    $('mStars').textContent = Object.keys(P.won).length + '/' + L.length;
-    $('path').innerHTML = L.map((lv, i) => {
-      const lock = i > u, now = i === u;
-      return `<button class="lv${lock ? ' lock' : ''}${now ? ' now' : ''}" data-i="${i}">
-        <span class="bub"><img class="b" src="${ART}ui/${lock ? 'tappa_grigia' : 'tappa'}.webp" alt="">${lock ? `<img class="lk" src="${ART}ui/lucchetto.webp" alt="">` : `<b>${i + 1}</b>`}</span>
-        <span class="nm">${lv.name}<small>${goalText(lv)}</small></span>
-        <img class="st" src="${ART}ui/${P.won[i] ? 'stella' : 'stella_vuota'}.webp" alt="">
-        ${lv.hard ? '<span class="hard">Difficile</span>' : ''}</button>`;
-    }).join('');
-    $('path').querySelectorAll('.lv').forEach(b => b.onclick = () => {
-      const i = +b.dataset.i;
-      if (i > unlocked()) { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); snd('errore'); return; }
-      snd('tasto'); start(i);
-    });
-    const nowEl = $('path').querySelector('.now');
-    if (nowEl) setTimeout(() => nowEl.scrollIntoView({ block: 'center' }), 30);
+  /* ---------- vite e cariche che tornano col tempo ---------- */
+  const infinite = () => P.inf > now();
+  const canPlay = () => infinite() || P.lives > 0;
+  function regen() {
+    const t = now();
+    if (P.lives >= LIVES_MAX) P.livesAt = t;
+    else { while (P.lives < LIVES_MAX && t - P.livesAt >= LIFE_MS) { P.lives++; P.livesAt += LIFE_MS; } if (P.lives >= LIVES_MAX) P.livesAt = t; }
+    if (P.car >= CAR_MAX) P.carAt = t;
+    else { while (P.car < CAR_MAX && t - P.carAt >= CAR_MS) { P.car++; P.carAt += CAR_MS; } if (P.car >= CAR_MAX) P.carAt = t; }
   }
-  function goalText(lv) {
-    return lv.goals.map(g => g.make ? `Crea ${g.n > 1 ? g.n + ' × ' : ''}${NAMES[g.make - 1]}` : 'Libera il cespuglio').join(' · ');
+  function loseLife() { if (infinite()) return; if (P.lives >= LIVES_MAX) P.livesAt = now(); P.lives = Math.max(0, P.lives - 1); save(); }
+  const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  function renderBar() {
+    regen();
+    const inf = infinite();
+    $('livesImg').src = MY + (inf ? 'vite_infinite' : 'vita') + '.webp';
+    $('livesN').textContent = inf ? '∞' : P.lives;
+    $('livesT').textContent = inf ? mmss(P.inf - now()) : P.lives >= LIVES_MAX ? 'piene' : '+1 · ' + mmss(LIFE_MS - (now() - P.livesAt));
+    $('coinsN').textContent = P.coins; $('starsN').textContent = P.stars;
+    $('carN').textContent = P.car; $('carT').textContent = P.car >= CAR_MAX ? 'piene' : '+1 · ' + mmss(CAR_MS - (now() - P.carAt));
+    $('genN').textContent = P.car; $('genBtn').classList.toggle('off', P.car <= 0);
   }
-  $('resetBtn').onclick = () => { if (confirm('Ricominciare la prova da capo?')) { P.won = {}; P.hints = {}; save(); showMap(); } };
+  const bumpBar = id => { const e = $(id); e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); };
+  setInterval(() => { renderBar(); if ($('home').classList.contains('on')) renderPlay(); }, 1000);
 
-  /* ---------- partita ---------- */
-  let s = null, lvI = 0, tries = 0, busy = false, aimCol = 2, pressing = false, cs = 64;
+  /* ---------- schermate ---------- */
+  function show(id) {
+    ['home', 'game', 'serraScr'].forEach(x => $(x).classList.toggle('on', x === id));
+    document.body.classList.toggle('top', id !== 'game');
+    const bh = $('bar').getBoundingClientRect().height; if (bh) document.documentElement.style.setProperty('--barH', Math.round(bh - (parseFloat(getComputedStyle($('bar')).paddingTop) - 6)) + 'px');
+    closeOv();
+  }
+  let toastT = 0;
+  function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2600 * Math.max(SPD, .3)); }
+
+  /* ---------- la mappa (Home) ---------- */
+  const sec = () => W.sections[Math.min(P.sec, W.sections.length - 1)];
+  const finished = () => P.sec >= W.sections.length;
+  const misDone = m => !!P.mis[m.k];
+  function curMission() { if (finished()) return null; return sec().missions.find(m => !misDone(m)) || null; }
+  const serraDoneFor = s0 => !!(P.serra && P.serra.k === s0.serra && P.serra.done) || !!P['found' + s0.serra];
+  function misReady(m) { if (!m) return false; return m.serra ? serraDoneFor(sec()) : P.stars >= m.cost; }
+
+  const IMG = {};
+  function img(src) { if (!IMG[src]) { IMG[src] = new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }); } return IMG[src]; }
+  let mapScale = 1, mapDrawn = '';
+  async function drawMap(force) {
+    const wrap = $('mapWrap'), box = $('mapBox'), cv = $('mapCv');
+    const w = Math.min(wrap.clientWidth, 540), h = Math.round(w * W.map.h / W.map.w);
+    mapScale = w / W.map.w;
+    box.style.width = w + 'px'; box.style.height = h + 'px';
+    const done = W.sections.flatMap(s0 => s0.missions).filter(misDone).map(m => m.k);
+    const sig = w + ':' + done.join(',');
+    if (!force && sig === mapDrawn) return;
+    mapDrawn = sig;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    const ctx = cv.getContext('2d');
+    const prima = await img(W.map.prima); if (!prima) return;
+    ctx.drawImage(prima, 0, 0, cv.width, cv.height);
+    if (!done.length) return;
+    const dopo = await img(W.map.dopo); if (!dopo) return;
+    const tmp = document.createElement('canvas'); tmp.width = cv.width; tmp.height = cv.height; const t = tmp.getContext('2d');
+    for (const k of done) {
+      const mk = await img(W.map.mask(k)); if (!mk) continue;
+      t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, tmp.width, tmp.height);
+      t.drawImage(dopo, 0, 0, tmp.width, tmp.height);
+      t.globalCompositeOperation = 'destination-in'; t.drawImage(mk, 0, 0, tmp.width, tmp.height);
+      ctx.drawImage(tmp, 0, 0);
+    }
+  }
+  function scrollMapTo(m, smooth) {
+    const wrap = $('mapWrap'); if (!m) { wrap.scrollTop = wrap.scrollHeight; return; }
+    const y = (m.box[1] + m.box[3]) / 2 * mapScale - wrap.clientHeight / 2;
+    try { wrap.scrollTo({ top: Math.max(0, y), behavior: smooth && SPD === 1 ? 'smooth' : 'auto' }); } catch (e) { wrap.scrollTop = Math.max(0, y); }
+  }
+  function misIcon(m) {
+    if (m.serra) return `<img src="${serraDoneFor(sec()) ? pic(sec().piece) : MY + 'uovo.webp'}" alt="">`;
+    return `<img src="${ART}ui/stella.webp" alt="">${m.cost}`;
+  }
+  function renderHome(scroll) {
+    renderBar();
+    const s0 = sec();
+    $('secName').textContent = finished() ? 'Prova finita!' : 'Sezione ' + (P.sec + 1) + ' · ' + s0.area;
+    const won = Math.max(0, Math.min(P.lvl, s0.levels[1] + 1) - s0.levels[0]);
+    $('secLv').textContent = finished() ? '' : 'Livelli ' + won + '/12';
+    const cur = curMission();
+    $('mis').innerHTML = s0.missions.map(m => {
+      const done = misDone(m), isCur = cur && m.k === cur.k, ready = isCur && misReady(m);
+      const st = done ? '✓ fatta' : ready ? 'Vai!' : isCur ? (m.serra ? 'nella Serra' : 'servono ' + m.cost + ' ★') : 'dopo';
+      return `<button class="mc${done ? ' done' : ready ? ' ready' : isCur ? '' : ' wait'}" data-k="${m.k}"><span class="mi">${misIcon(m)}</span><span class="mn">${m.name}</span><span class="ms">${st}</span></button>`;
+    }).join('');
+    $('mis').querySelectorAll('.mc').forEach(b => b.onclick = () => tapMission(+b.dataset.k));
+    /* il fumetto sulla mappa: la missione di adesso */
+    document.querySelectorAll('#mapBox .need').forEach(e => e.remove());
+    drawMap().then(() => {
+      document.querySelectorAll('#mapBox .need').forEach(e => e.remove());
+      if (cur) {
+        const n = document.createElement('button'); n.className = 'need' + (misReady(cur) ? ' ready' : '');
+        n.style.left = cur.need[0] * mapScale + 'px'; n.style.top = cur.need[1] * mapScale + 'px';
+        n.innerHTML = misIcon(cur); n.onclick = () => tapMission(cur.k); $('mapBox').appendChild(n);
+      }
+      if (scroll) scrollMapTo(cur || s0.missions[2]);
+    });
+    /* la Serra */
+    const sd = serraDoneFor(s0);
+    $('serraIc').src = sd ? pic(s0.piece) : MY + 'uovo.webp';
+    $('serraSub').textContent = finished() ? 'per i premi' : sd ? NAMES[s0.piece - 1] + ' ✓' : 'crea il pezzo nuovo';
+    const dot = $('serraDot'); const nPrize = (SB || getSerra()).grid.filter(x => x && x.rw).length;
+    dot.textContent = nPrize; dot.classList.toggle('on', nPrize > 0);
+    renderPlay();
+  }
+  function levelState() {
+    if (P.lvl >= L.length) return 'end';
+    if (L[P.lvl].sec - 1 > P.sec) return 'locked';
+    if (!canPlay()) return 'nolives';
+    return 'play';
+  }
+  function renderPlay() {
+    const b = $('playBtn'), st = levelState();
+    b.classList.toggle('off', st !== 'play');
+    b.innerHTML = st === 'play' ? 'Livello ' + (P.lvl + 1) + (L[P.lvl].hard ? '<small>difficile</small>' : '')
+      : st === 'end' ? 'Fine<small>24 livelli fatti!</small>'
+      : st === 'locked' ? 'Livello ' + (P.lvl + 1) + '<small>prima finisci le missioni</small>'
+      : 'Vite finite<small>+1 tra ' + mmss(LIFE_MS - (now() - P.livesAt)) + '</small>';
+  }
+  $('playBtn').onclick = () => {
+    const st = levelState();
+    if (st === 'play') { snd('tasto'); start(P.lvl); return; }
+    snd('errore');
+    if (st === 'locked') toast('Per andare avanti finisci le 3 missioni della sezione: le stelle e il pezzo della Serra.');
+    else if (st === 'nolives') noLives();
+    else toast('Hai finito i 24 livelli della prova!');
+  };
+  function noLives() {
+    const c = ov(`<h2>Vite finite</h2><img class="bigpic" src="${MY}vita.webp" alt=""><p>La prossima vita arriva tra <b>${mmss(LIFE_MS - (now() - P.livesAt))}</b>.<br>Nella Serra puoi trovare dei cuori.</p>
+      <button class="bt" id="goSerra">Vai nella Serra</button><button class="bt lite" id="okBtn">Aspetto</button>`);
+    c.querySelector('#goSerra').onclick = () => { snd('tasto'); openSerra(); };
+    c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); };
+  }
+  function tapMission(k) {
+    const cur = curMission(); const m = W.sections.flatMap(s0 => s0.missions).find(x => x.k === k);
+    if (!m || misDone(m) || !cur || busy) return;
+    if (cur.k !== k) { snd('errore'); toast('Prima fai «' + cur.name + '».'); return; }
+    if (!misReady(m)) {
+      snd('errore');
+      toast(m.serra ? 'Crea ' + ART_F[sec().piece - 1] + ' ' + NAMES[sec().piece - 1] + ' nella Serra.' : 'Ti servono ' + m.cost + ' stelle: le vinci nei livelli (ne hai ' + P.stars + ').');
+      return;
+    }
+    if (!m.serra) P.stars -= m.cost;
+    P.mis[k] = true; save(); renderBar();
+    reveal(m);
+  }
+  async function reveal(m) {
+    busy = true;
+    scrollMapTo(m, true); await wait(SPD === 1 ? 450 : 10);
+    snd('nuvola');
+    const box = $('mapBox'), [x1, y1, x2, y2] = m.box.map(v => v * mapScale), clouds = [];
+    const n = 9;
+    for (let i = 0; i < n; i++) {
+      const d = document.createElement('div'); d.className = 'cloud';
+      const r = Math.max(26, Math.min(x2 - x1, y2 - y1) * (.35 + Math.random() * .25));
+      d.style.width = d.style.height = r * 2 + 'px';
+      d.style.left = (x1 + (x2 - x1) * ((i + .5) / n) - r + (Math.random() - .5) * 20) + 'px';
+      d.style.top = ((y1 + y2) / 2 - r + (Math.random() - .5) * (y2 - y1) * .6) + 'px';
+      box.appendChild(d); clouds.push(d);
+      anim(d, [{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1.1)', opacity: 1 }], 380, 'cubic-bezier(.2,1.4,.4,1)');
+    }
+    await wait(420);
+    await drawMap();
+    await wait(250);
+    clouds.forEach(d => anim(d, [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.4)', opacity: 0 }], 420, 'ease-out').then(() => d.remove()));
+    snd('missione');
+    const b = box.getBoundingClientRect(); ftxt(b.left + (x1 + x2) / 2, b.top + y1, m.ok, true);
+    sparks(b.left + (x1 + x2) / 2, b.top + (y1 + y2) / 2, 20, 120);
+    await wait(500);
+    busy = false;
+    if (sec().missions.every(misDone)) sectionDone(); else renderHome();
+  }
+  function sectionDone() {
+    const s0 = sec();
+    P.coins += SEC_GIFT.coins; P.inf = Math.max(P.inf, now()) + SEC_GIFT.infMin * 60e3;
+    /* i premi rimasti nella Serra si incassano */
+    const g = getSerra(); g.grid.forEach((x, i) => { if (x && x.rw) { const c = S.cash(g, i); if (c.rw === 'C') P.lives += c.val; else P.coins += c.val; } });
+    P['found' + s0.serra] = true;
+    P.sec++; SB = null; P.serra = null;
+    save(); snd('stelle');
+    const last = finished();
+    const c = ov(`<h2>${s0.area}: sezione completata!</h2>
+      <div class="gifts"><span><img src="${MY}vite_infinite.webp" alt="">${SEC_GIFT.infMin} min</span><span><img src="${ART}ui/moneta.webp" alt="">+${SEC_GIFT.coins}</span></div>
+      <p>${last ? '<b>Hai finito la prova!</b> 24 livelli e 2 Serre del Giardino.' : 'Si apre la sezione 2: <b>' + W.sections[P.sec].area + '</b>. Nei livelli arriva ' + ART_F[s0.piece - 1] + ' <b>' + NAMES[s0.piece - 1] + '</b>.'}</p>
+      <button class="bt" id="okBtn">Avanti</button>`);
+    const b = $('ov').getBoundingClientRect(); sparks(b.width / 2, b.height / 2 - 60, 30, 160);
+    c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); renderHome(true); };
+  }
+  $('resetBtn').onclick = () => {
+    const c = ov('<h2>Ricominciare da capo?</h2><p>Livelli, stelle, missioni e Serra tornano all\'inizio.</p><button class="bt alt" id="yBtn">Sì, ricomincia</button><button class="bt lite" id="nBtn">No</button>');
+    c.querySelector('#yBtn').onclick = () => { const m = P.mute; P = fresh(); P.mute = m; SB = null; save(); closeOv(); renderHome(true); };
+    c.querySelector('#nBtn').onclick = () => closeOv();
+  };
+  $('serraBtn').onclick = () => { snd('tasto'); openSerra(); };
+  window.addEventListener('resize', () => {
+    if ($('home').classList.contains('on')) { mapDrawn = ''; renderHome(); }
+    if ($('serraScr').classList.contains('on')) { fitSerra(); renderSerra(); }
+    if (s && $('game').classList.contains('on') && !busy) { fit(); drawAll(); }
+  });
+
+  /* ================= livello a caduta ================= */
+  let s = null, lvI = 0, tries = 0, busy = false, aimCol = 2, pressing = false, cs = 64, pwMode = null;
   const pcs = new Map(), bushes = new Map();
   let aimEl = null, ghostEl = null;
 
   function start(i) {
+    if (!canPlay()) { noLives(); return; }
     lvI = i; tries++; s = V.newGame(L[i], Q.has('seed') ? +Q.get('seed') + tries * 101 : undefined);
-    $('map').classList.remove('on'); $('game').classList.add('on'); closeOv();
+    show('game');
     $('lvName').textContent = 'Livello ' + (i + 1) + ' · ' + L[i].name;
-    busy = false; aimCol = Math.floor(s.C / 2);
-    fit(); drawAll(); drawGoals(); drawMoves(); drawNext();
-    if (L[i].hint && !P.hints[i]) { P.hints[i] = 1; save(); showHint(L[i].hint); }
+    busy = false; aimCol = Math.floor(s.C / 2); pwMode = null;
+    renderPowers(); fit(); drawAll(); drawGoals(); drawMoves(); drawNext(); showAim();
+    /* poteri nuovi, poi la scritta della prima volta */
+    const nu = POWERS.find(p => i >= p.at && !P.pwOn[p.id]);
+    if (nu) { P.pwOn[nu.id] = true; P.pw[nu.id] += PW_GIFT; save(); renderPowers(); newPower(nu, () => maybeHint(i)); }
+    else maybeHint(i);
+  }
+  function maybeHint(i) { if (L[i].hint && !P.hints[i]) { P.hints[i] = 1; save(); showHint(L[i].hint); } }
+  function newPower(p, then) {
+    snd('potere');
+    const c = ov(`<h2>Nuovo potere: ${p.name}!</h2><img class="bigpic" src="${p.img}" alt=""><p>${p.desc}<br>Te ne regalo ${PW_GIFT}. Lo trovi sotto il tabellone.</p><button class="bt" id="okBtn">Bello!</button>`);
+    c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); if (then) then(); };
   }
 
   function fit() {
     const hud = $('hud').getBoundingClientRect(), foot = $('foot').getBoundingClientRect();
-    const H = window.innerHeight, W = window.innerWidth;
+    const H = window.innerHeight, Wd = window.innerWidth;
     const topPad = parseFloat(getComputedStyle($('game')).paddingTop) || 0, botPad = parseFloat(getComputedStyle($('game')).paddingBottom) || 0;
     const availH = H - topPad - botPad - hud.height - foot.height - 10 - 22;
-    cs = Math.max(36, Math.floor(Math.min((Math.min(W, 520) - 34) / s.C, availH / (s.R + 1), 92)));
+    cs = Math.max(36, Math.floor(Math.min((Math.min(Wd, 520) - 34) / s.C, availH / (s.R + 1), 92)));
     document.documentElement.style.setProperty('--cs', cs + 'px');
     $('cells').innerHTML = '<div></div>'.repeat(s.R * s.C);
   }
-  window.addEventListener('resize', () => { if (s && $('game').classList.contains('on') && !busy) { fit(); drawAll(); } });
 
   const tf = (r, c) => `translate(${c * cs}px, ${(r + 1) * cs}px)`;
-  function makePiece(id, g, r, c, cls) {
+  function makePiece(id, g, r, c, cls, src) {
     const el = document.createElement('div'); el.className = 'piece' + (cls ? ' ' + cls : '');
-    el.innerHTML = `<img src="${pic(g)}" alt="" draggable="false">`; el.style.transform = tf(r, c); el.dataset.g = g;
+    el.innerHTML = `<img src="${src || pic(g)}" alt="" draggable="false">`; el.style.transform = tf(r, c); el.dataset.g = g;
     $('pcLay').appendChild(el); if (id != null) pcs.set(id, el); return el;
   }
   const setG = (el, g) => { el.dataset.g = g; el.firstChild.src = pic(g); };
+  const curSrc = () => s.jolly ? JOLLY : pic(s.cur);
   function makeBush(x, r, c) {
     const el = document.createElement('div'); el.className = 'bush' + (x.bush === 1 ? ' rado' : '');
     el.style.transform = tf(r, c);
@@ -256,7 +569,7 @@
   function drawAll() {
     pcs.clear(); bushes.clear(); $('pcLay').innerHTML = ''; $('bushLay').innerHTML = '';
     s.grid.forEach((x, i) => { if (!x) return; const r = Math.floor(i / s.C), c = i % s.C; if (x.bush) makeBush(x, r, c); else makePiece(x.id, x.g, r, c); });
-    aimEl = makePiece(null, s.cur, -1, aimCol, 'aim');
+    aimEl = makePiece(null, s.cur, -1, aimCol, 'aim', curSrc());
     ghostEl = makePiece(null, s.cur, 0, 0, 'ghost'); ghostEl.style.display = 'none';
   }
   function drawGoals() {
@@ -266,7 +579,7 @@
       return `<div class="gl${left ? '' : ' ok'}" data-k="${k}"><span class="ic">${ic}</span><span class="n">${left ? left : '✓'}</span></div>`;
     }).join('');
   }
-  function bumpGoal(k) { drawGoals(); const el = $('goals').querySelector(`[data-k="${k}"]`); if (el) { el.classList.add('bump'); } }
+  function bumpGoal(k) { drawGoals(); const el = $('goals').querySelector(`[data-k="${k}"]`); if (el) el.classList.add('bump'); }
   function drawMoves(tick) {
     $('moves').textContent = s.moves;
     const b = $('movesBox'); b.classList.toggle('low', s.moves <= 5 && !s.done);
@@ -274,20 +587,73 @@
   }
   function drawNext() { $('nextImg').src = pic(s.next); }
 
+  /* ---------- poteri ---------- */
+  function renderPowers() {
+    $('pws').innerHTML = POWERS.map(p => {
+      if (!P.pwOn[p.id]) return `<button class="pw lock" data-p="${p.id}"><img class="i" src="${p.img}" alt=""><img class="lk" src="${ART}ui/lucchetto.webp" alt=""><b>liv. ${p.at + 1}</b></button>`;
+      const n = P.pw[p.id];
+      return `<button class="pw${pwMode === p.id || (p.id === 'jolly' && s && s.jolly) ? ' on' : ''}" data-p="${p.id}"><img class="i" src="${p.img}" alt="">${n > 0 ? `<b>${n}</b>` : '<b class="buy">+</b>'}</button>`;
+    }).join('');
+    $('pws').querySelectorAll('.pw').forEach(b => b.onclick = () => tapPower(b.dataset.p));
+    const h = $('pwHint'), pm = POWERS.find(p => p.id === pwMode);
+    h.style.display = pm && pm.hint ? 'block' : 'none'; if (pm) h.textContent = pm.hint;
+    $('rowhl').style.display = 'none';
+  }
+  function tapPower(id) {
+    const p = POWERS.find(x => x.id === id);
+    if (busy || !s || (s.done && s.done !== 'full')) return;
+    if (!P.pwOn[id]) { snd('errore'); toast(p.name + ': si sblocca al livello ' + (p.at + 1) + '.'); return; }
+    if (id === 'jolly' && s.jolly) { s.jolly = false; P.pw.jolly++; save(); aimEl.firstChild.src = curSrc(); renderPowers(); return; }
+    if (pwMode === id) { pwMode = null; renderPowers(); return; }
+    if (P.pw[id] <= 0) { buyPower(p); return; }
+    snd('tasto');
+    if (id === 'jolly') {
+      if (s.done) { toast('Il jolly serve quando c\'è posto per lasciarlo.'); return; }
+      if (V.useJolly(s)) { P.pw.jolly--; save(); aimEl.firstChild.src = curSrc(); pop(aimEl.firstChild, 1.5); snd('potere'); }
+      renderPowers(); return;
+    }
+    pwMode = id; renderPowers();
+  }
+  function buyPower(p) {
+    const ok = P.coins >= PW_PRICE;
+    const c = ov(`<h2>${p.name}</h2><img class="bigpic" src="${p.img}" alt=""><p>${p.desc}</p>
+      <button class="bt alt" id="buyBtn"${ok ? '' : ' disabled'}>Compralo per ${PW_PRICE} <img src="${ART}ui/moneta.webp" alt=""></button>
+      ${ok ? '' : '<p><small>Hai ' + P.coins + ' monete.</small></p>'}<button class="bt lite" id="nBtn">No, grazie</button>`);
+    c.querySelector('#buyBtn').onclick = () => { if (P.coins < PW_PRICE) return; P.coins -= PW_PRICE; P.pw[p.id]++; save(); snd('acquisto'); closeOv(); renderPowers(); };
+    c.querySelector('#nBtn').onclick = () => closeOv();
+  }
+  async function usePower(r, c) {
+    const id = pwMode; if (!id) return;
+    const res = id === 'hammer' ? V.hammer(s, r, c) : V.broom(s, r);
+    if (!res) { snd('errore'); toast(id === 'hammer' ? 'Tocca un pezzo o un cespuglio.' : 'In questa riga non c\'è niente.'); return; }
+    busy = true; P.pw[id]--; pwMode = null; save(); renderPowers(); snd('potere');
+    await play(res.steps);
+    drawGoals(); busy = false; drawMoves(); showAim();
+    if (s.done) finish();
+  }
+
   /* ---------- mira: premi, scorri, lascia ---------- */
   const colAt = x => { const r = $('stage').getBoundingClientRect(); return Math.max(0, Math.min(s.C - 1, Math.floor((x - r.left) / cs))); };
+  const rowAt = y => { const r = $('stage').getBoundingClientRect(); return Math.floor((y - r.top) / cs) - 1; };
   function showAim() {
     if (!aimEl) return;
-    aimEl.style.transform = tf(-1, aimCol);
+    aimEl.style.transform = tf(-1, aimCol); aimEl.firstChild.src = curSrc();
     const hl = $('colhl'); hl.style.left = aimCol * cs + 'px';
     if (!pressing) { hl.style.display = 'none'; ghostEl.style.display = 'none'; return; }
     const ok = V.canDrop(s, aimCol); hl.style.display = 'block'; hl.classList.toggle('bad', !ok);
     const r = V.landRow(s, aimCol);
-    if (ok) { ghostEl.style.display = 'block'; setG(ghostEl, s.cur); ghostEl.style.transform = tf(Math.max(0, r), aimCol); ghostEl.classList.toggle('top', r < 0); }
+    if (ok) { ghostEl.style.display = 'block'; ghostEl.firstChild.src = curSrc(); ghostEl.style.transform = tf(Math.max(0, r), aimCol); ghostEl.classList.toggle('top', r < 0); }
     else ghostEl.style.display = 'none';
   }
   $('stage').addEventListener('pointerdown', e => {
-    if (busy || !s || s.done) return;
+    if (busy || !s) return;
+    if (pwMode) {
+      const r = rowAt(e.clientY), c = colAt(e.clientX);
+      if (r < 0 || r >= s.R) return;
+      if (pwMode === 'broom') { const h = $('rowhl'); h.style.top = (r + 1) * cs + 'px'; h.style.display = 'block'; }
+      usePower(r, c); return;
+    }
+    if (s.done) return;
     pressing = true; aimCol = colAt(e.clientX); showAim();
     try { $('stage').setPointerCapture(e.pointerId); } catch (err) { /* vecchi browser */ }
   });
@@ -302,9 +668,9 @@
     busy = true;
     aimEl.style.visibility = 'hidden';
     const res = V.drop(s, c);
-    drawMoves(true);
+    drawMoves(true); renderPowers();
     await play(res.steps);
-    setG(aimEl, s.cur); aimEl.style.transform = tf(-1, aimCol); aimEl.style.visibility = '';
+    aimEl.firstChild.src = curSrc(); aimEl.style.transform = tf(-1, aimCol); aimEl.style.visibility = '';
     pop(aimEl.firstChild, 1.25); drawNext();
     busy = false;
     drawMoves();
@@ -321,10 +687,9 @@
     });
   }
   function moveTo(el, r, c, ms, easing) { const from = el.style.transform, to = tf(r, c); if (from === to) return Promise.resolve(); el.style.transform = to; return anim(el, [{ transform: from }, { transform: to }], ms, easing); }
-  const pop = (img, k) => anim(img, [{ transform: `scale(${k || 1.35})` }, { transform: 'scale(.92)', offset: .7 }, { transform: 'scale(1)' }], 260, 'ease-out');
-  const squash = img => anim(img, [{ transform: 'scale(1.12,.82)' }, { transform: 'scale(.95,1.06)', offset: .6 }, { transform: 'scale(1)' }], 170, 'ease-out');
+  const pop = (im, k) => anim(im, [{ transform: `scale(${k || 1.35})` }, { transform: 'scale(.92)', offset: .7 }, { transform: 'scale(1)' }], 260, 'ease-out');
+  const squash = im => anim(im, [{ transform: 'scale(1.12,.82)' }, { transform: 'scale(.95,1.06)', offset: .6 }, { transform: 'scale(1)' }], 170, 'ease-out');
   function cellXY(r, c) { const b = $('stage').getBoundingClientRect(); return [b.left + (c + .5) * cs, b.top + (r + 1.5) * cs]; }
-
   function sparks(x, y, n, spread) {
     for (let k = 0; k < n; k++) {
       const d = document.createElement('div'); d.className = 'spark'; d.style.left = x + 'px'; d.style.top = y + 'px'; $('fx').appendChild(d);
@@ -332,14 +697,15 @@
       anim(d, [{ transform: `translate(0,0) scale(${sz})`, opacity: 1 }, { transform: `translate(${Math.cos(a) * R}px, ${Math.sin(a) * R}px) scale(0)`, opacity: .2 }], 420 + Math.random() * 200, 'cubic-bezier(.2,.8,.4,1)').then(() => d.remove());
     }
   }
-  function leaves(x, y, n) {
+  function leaves(x, y, n, size) {
+    const k0 = size || cs;
     for (let k = 0; k < n; k++) {
       const d = document.createElement('img'); d.className = 'leaf'; d.src = `${ART}mondo1/cespuglio/foglia${1 + Math.floor(Math.random() * 12)}.webp`;
       d.style.left = x + 'px'; d.style.top = y + 'px'; $('fx').appendChild(d);
-      const dx = (Math.random() - .5) * cs * 2.2, up = cs * (.4 + Math.random() * .6), rot = (Math.random() - .5) * 540;
+      const dx = (Math.random() - .5) * k0 * 2.2, up = k0 * (.4 + Math.random() * .6), rot = (Math.random() - .5) * 540;
       anim(d, [{ transform: 'translate(0,0) rotate(0)', opacity: 1 },
         { transform: `translate(${dx * .6}px, ${-up}px) rotate(${rot * .5}deg)`, opacity: 1, offset: .35 },
-        { transform: `translate(${dx}px, ${cs * 1.2}px) rotate(${rot}deg)`, opacity: 0 }], 900 + Math.random() * 400, 'ease-out').then(() => d.remove());
+        { transform: `translate(${dx}px, ${k0 * 1.2}px) rotate(${rot}deg)`, opacity: 0 }], 900 + Math.random() * 400, 'ease-out').then(() => d.remove());
     }
   }
   function ftxt(x, y, text, big) {
@@ -348,20 +714,27 @@
       { transform: 'translate(-50%,-110%) scale(1)', opacity: 1, offset: .7 }, { transform: 'translate(-50%,-150%) scale(1)', opacity: 0 }], 1000, 'ease-out').then(() => d.remove());
   }
   function shakeStage(px) { anim($('stage'), [{ transform: 'translate(0,0)' }, { transform: `translate(${-px}px,${px * .5}px)` }, { transform: `translate(${px}px,${-px * .5}px)` }, { transform: `translate(${-px * .5}px,0)` }, { transform: 'translate(0,0)' }], 260); }
+  /* un'icona che vola da un punto dello schermo a un elemento (premi verso la barra, pezzi verso gli obiettivi) */
+  function flyTo(src, x, y, size, toEl, then) {
+    const to = toEl.getBoundingClientRect();
+    const f = document.createElement('img'); f.className = 'fly'; f.src = src; f.style.width = f.style.height = size + 'px'; document.body.appendChild(f);
+    const x0 = x - size / 2, y0 = y - size / 2, dx = to.left + to.width / 2 - x, dy = to.top + to.height / 2 - y;
+    return anim(f, [{ transform: `translate(${x0}px, ${y0}px) scale(1.2)` }, { transform: `translate(${x0 + dx * .35}px, ${y0 + dy * .35 - 60}px) scale(1.05)`, offset: .4 },
+      { transform: `translate(${x0 + dx}px, ${y0 + dy}px) scale(.45)` }], 620, 'ease-in-out').then(() => { f.remove(); if (then) then(); });
+  }
 
   async function play(steps) {
     for (let i = 0; i < steps.length; i++) {
       const st = steps[i];
       if (st.t === 'drop') {
-        const el = makePiece(st.id, st.g, -1, st.c);
-        /* se cade sopra un uguale, continua a cadere dentro di lui: la fusione si vede in basso (3/12, l'utente) */
+        const el = makePiece(st.id, st.g, -1, st.c, '', st.jolly ? JOLLY : null);
         const nx = steps[i + 1], into = nx && nx.t === 'merge' && nx.id === st.id && nx.r > st.r && nx.c === st.c;
         if (into) { await moveTo(el, nx.r, nx.c, 70 + 38 * (nx.r + 1), 'cubic-bezier(.5,0,.9,.6)'); snd('spawn'); }
         else if (st.r >= 0) { await moveTo(el, st.r, st.c, 70 + 38 * (st.r + 1), 'cubic-bezier(.5,0,.9,.6)'); snd('spawn'); squash(el.firstChild); await wait(40); }
         else await moveTo(el, 0, st.c, 90, 'ease-in');
+        if (st.jolly) { setG(el, st.g); pop(el.firstChild, 1.5); const [x, y] = st.r >= 0 ? cellXY(st.r, st.c) : cellXY(0, st.c); sparks(x, y, 12); }
       } else if (st.t === 'merge') {
         const tg = pcs.get(st.id);
-        /* tutti i pezzi del gruppo vanno nella casella della fusione (la più bassa) */
         const go = st.from.map(f => pcs.get(f.id)).concat(st.fr !== st.r || st.fc !== st.c ? [tg] : []);
         await Promise.all(go.map(e => e ? moveTo(e, st.r, st.c, 120, 'cubic-bezier(.6,0,1,1)') : null));
         st.from.forEach(f => { const e = pcs.get(f.id); if (e) { e.remove(); pcs.delete(f.id); } });
@@ -372,6 +745,9 @@
         if (st.k >= 3) { ftxt(x, y - cs * .3, st.k === 3 ? 'Doppio!' : 'Triplo!', true); snd('nuovo'); }
         if (st.combo >= 2) { const b = $('stage').getBoundingClientRect(); ftxt(b.left + b.width / 2, b.top + cs * 2.2, 'Combo ×' + st.combo + '!', st.combo >= 3); snd('combo', { k: st.combo }); if (st.combo >= 3) shakeStage(3 + st.combo); }
         await wait(st.combo >= 2 ? 190 : 150);
+      } else if (st.t === 'zap') {
+        st.items.forEach(it => { const e = pcs.get(it.id); pcs.delete(it.id); if (e) anim(e, [{ transform: e.style.transform, opacity: 1 }, { transform: e.style.transform + ' scale(1.4)', opacity: 0 }], 260, 'ease-out').then(() => e.remove()); const [x, y] = cellXY(it.r, it.c); sparks(x, y, 8); });
+        shakeStage(4); await wait(260);
       } else if (st.t === 'bush') {
         snd('cespuglio');
         st.hits.forEach(h => {
@@ -391,15 +767,10 @@
         const el = pcs.get(st.id); pcs.delete(st.id);
         const gEl = $('goals').querySelector(`[data-k="${st.goal}"] .ic`);
         if (el) {
-          const from = el.getBoundingClientRect(), to = gEl ? gEl.getBoundingClientRect() : from;
-          const f = document.createElement('img'); f.className = 'fly'; f.src = pic(st.g); f.style.width = from.width + 'px'; f.style.height = from.height + 'px';
-          document.body.appendChild(f); el.remove();
-          const dx = to.left + to.width / 2 - (from.left + from.width / 2), dy = to.top + to.height / 2 - (from.top + from.height / 2);
-          const x0 = from.left, y0 = from.top;
+          const from = el.getBoundingClientRect(); el.remove();
           sparks(from.left + from.width / 2, from.top + from.height / 2, 12);
           ftxt(from.left + from.width / 2, from.top, NAMES[st.g - 1] + '!');
-          anim(f, [{ transform: `translate(${x0}px, ${y0}px) scale(1.25)` }, { transform: `translate(${x0 + dx * .35}px, ${y0 + dy * .35 - cs}px) scale(1.1)`, offset: .4 },
-            { transform: `translate(${x0 + dx}px, ${y0 + dy}px) scale(.45)` }], 620, 'ease-in-out').then(() => { f.remove(); bumpGoal(st.goal); snd('missione'); });
+          flyTo(pic(st.g), from.left + from.width / 2, from.top + from.height / 2, from.width, gEl || $('goals'), () => { bumpGoal(st.goal); snd('missione'); });
         }
         await wait(260);
       } else if (st.t === 'fall') {
@@ -434,34 +805,185 @@
   async function finish() {
     await wait(350);
     if (s.done === 'win') {
-      const first = !P.won[lvI]; P.won[lvI] = 1; save(); snd('fine');
-      const next = lvI + 1 < L.length;
+      const coins = WIN_COINS + s.moves;
+      P.stars++; P.coins += coins; P.lvl = Math.max(P.lvl, lvI + 1); save(); snd('fine');
       const c = ov(`<h2>Livello superato!</h2><img class="bigstar" src="${ART}ui/stella.webp" alt="">
-        <p>${s.moves > 0 ? `Mosse avanzate: <b>${s.moves}</b>` : 'All\'ultima mossa!'}${first ? '' : '<br><small>(già superato prima)</small>'}</p>
-        ${next ? '<button class="bt" id="nxBtn">Avanti</button>' : '<p><b>Hai finito tutti i livelli della prova!</b></p>'}
-        <button class="bt lite" id="mapBtn">Livelli</button>`);
+        <div class="gifts"><span><img src="${ART}ui/stella.webp" alt="">+1</span><span><img src="${ART}ui/moneta.webp" alt="">+${coins}</span></div>
+        <p>${s.moves > 0 ? `Mosse avanzate: <b>${s.moves}</b>` : 'All\'ultima mossa!'}</p>
+        <button class="bt" id="okBtn">Continua</button>`);
       const b = $('ov').getBoundingClientRect(); sparks(b.width / 2, b.height / 2 - 60, 30, 160);
-      if (next) c.querySelector('#nxBtn').onclick = () => { snd('tasto'); start(lvI + 1); };
-      c.querySelector('#mapBtn').onclick = () => { snd('tasto'); showMap(); };
-    } else {
-      snd('errore');
-      const full = s.done === 'full';
-      const tot = s.goals.reduce((a, g) => a + Math.max(0, g.n - g.got), 0);
-      const c = ov(`<h2>${full ? 'Non c\'è più posto!' : 'Mosse finite!'}</h2>
-        <p>${tot === 1 ? 'Ti mancava <b>pochissimo</b>:' : 'Ti mancava:'}</p>${missHtml()}
-        ${!full && !s.extra ? '<button class="bt alt" id="moreBtn">+5 mosse <small>(gratis nella prova)</small></button>' : ''}
-        <button class="bt" id="againBtn">Riprova</button><button class="bt lite" id="mapBtn">Livelli</button>`);
-      const m = c.querySelector('#moreBtn');
-      if (m) m.onclick = () => { snd('tasto'); if (V.addMoves(s, 5)) { closeOv(); drawMoves(true); if (s.done) finish(); } };
-      c.querySelector('#againBtn').onclick = () => { snd('tasto'); start(lvI); };
-      c.querySelector('#mapBtn').onclick = () => { snd('tasto'); showMap(); };
+      c.querySelector('#okBtn').onclick = () => { snd('tasto'); goHome(); };
+      return;
+    }
+    snd('errore');
+    const full = s.done === 'full';
+    const tot = s.goals.reduce((a, g) => a + Math.max(0, g.n - g.got), 0);
+    const canPw = full && ['hammer', 'broom'].some(id => P.pwOn[id] && P.pw[id] > 0);
+    const c = ov(`<h2>${full ? 'Non c\'è più posto!' : 'Mosse finite!'}</h2>
+      <p>${tot === 1 ? 'Ti mancava <b>pochissimo</b>:' : 'Ti mancava:'}</p>${missHtml()}
+      ${!full && !s.extra ? `<button class="bt alt" id="moreBtn"${P.coins >= PLUS5 ? '' : ' disabled'}>+5 mosse · ${PLUS5} <img src="${ART}ui/moneta.webp" alt=""></button>${P.coins >= PLUS5 ? '' : '<p><small>Hai ' + P.coins + ' monete.</small></p>'}` : ''}
+      ${canPw ? '<button class="bt alt" id="pwBtn">Usa un potere</button>' : ''}
+      <button class="bt lite" id="giveBtn">Rinuncia</button>`);
+    const m = c.querySelector('#moreBtn');
+    if (m) m.onclick = () => { if (P.coins < PLUS5) return; P.coins -= PLUS5; save(); snd('acquisto'); if (V.addMoves(s, 5)) { closeOv(); drawMoves(true); if (s.done) finish(); } };
+    const pb = c.querySelector('#pwBtn'); if (pb) pb.onclick = () => { closeOv(); toast('Tocca il Martello o la Scopa sotto il tabellone.'); };
+    c.querySelector('#giveBtn').onclick = () => { snd('tasto'); lost(); };
+  }
+  function lost() {
+    loseLife(); snd('errore');
+    const inf = infinite();
+    const c = ov(`<h2>Livello non superato</h2><img class="bigpic" src="${MY}${inf ? 'vite_infinite' : 'vita'}.webp" alt="">
+      <p>${inf ? 'Hai le vite infinite: non perdi niente.' : 'Hai perso una vita. Te ne restano <b>' + P.lives + '</b>.'}</p>
+      ${canPlay() ? '<button class="bt" id="againBtn">Riprova</button>' : ''}<button class="bt lite" id="homeBtn">Alla mappa</button>`);
+    const a = c.querySelector('#againBtn'); if (a) a.onclick = () => { snd('tasto'); start(lvI); };
+    c.querySelector('#homeBtn').onclick = () => { snd('tasto'); goHome(); };
+  }
+  $('backBtn').onclick = () => {
+    if (busy) return; snd('tasto');
+    if (s && s.done === 'win') { goHome(); return; }
+    const c = ov(`<h2>Uscire dal livello?</h2><p>${infinite() ? 'Hai le vite infinite: non perdi niente.' : 'Perdi una vita.'}</p><button class="bt alt" id="yBtn">Esci</button><button class="bt lite" id="nBtn">Resto</button>`);
+    c.querySelector('#yBtn').onclick = () => { loseLife(); goHome(); };
+    c.querySelector('#nBtn').onclick = () => closeOv();
+  };
+  function goHome() { show('home'); renderHome(true); }
+
+  /* ================= la Serra ================= */
+  let SB = null, sc = 60, drag = null, lastTap = { i: -1, t: 0 };
+  function getSerra() {
+    const k = sec().serra;
+    if (SB && SB.k === k) return SB;
+    SB = S.newBoard(k, Q.has('seed') ? +Q.get('seed') : undefined);
+    if (P.serra && P.serra.k === k) { SB.grid = P.serra.grid; SB.nid = P.serra.nid; SB.done = P.serra.done; SB.taps = P.serra.taps; }
+    return SB;
+  }
+  function openSerra() { getSerra(); show('serraScr'); fitSerra(); renderSerra(); renderBar(); }
+  function fitSerra() {
+    const head = document.querySelector('.shead').getBoundingClientRect(), foot = document.querySelector('.sfoot').getBoundingClientRect();
+    const H = window.innerHeight, Wd = window.innerWidth;
+    const pad = parseFloat(getComputedStyle($('serraScr')).paddingTop) + parseFloat(getComputedStyle($('serraScr')).paddingBottom);
+    sc = Math.max(40, Math.floor(Math.min((Math.min(Wd, 500) - 34) / S.C, (H - pad - head.height - foot.height - 48) / S.R, 88)));
+    document.documentElement.style.setProperty('--sc', sc + 'px');
+  }
+  function renderSerra() {
+    const g = getSerra(), s0 = sec();
+    const gl = $('sGoal'); gl.classList.toggle('ok', g.done);
+    gl.innerHTML = `<img src="${g.done ? pic(g.goal) : MY + 'uovo.webp'}" alt=""><span class="tx">${g.done ? 'Hai scoperto ' + ART_F[g.goal - 1] + ' ' + NAMES[g.goal - 1] + ' ✓' : 'Obiettivo: un pezzo nuovo!'}<small>${g.done ? 'Puoi continuare a giocare per i premi.' : 'Unisci i pezzi finché non nasce. Serra · ' + s0.area}</small></span>`;
+    $('sboard').innerHTML = g.grid.map((x, i) => {
+      const r = Math.floor(i / S.C), c = i % S.C;
+      let inner = '', cls = 'scl';
+      if (x && x.bush) {
+        const rd = S.rado(g, i); cls += rd ? ' rado' : ' fitto';
+        inner = `<div class="bk" style="--bp:${(r * 37 + c * 61) % 100}% ${(r * 53 + c * 29) % 100}%"></div>` + (rd ? `<img class="hid" src="${x.hide.g ? pic(x.hide.g) : prizeImg(x.hide.rw, 1)}" alt=""><img class="rm" src="${ART}mondo1/cespuglio/rametti${1 + (r * 3 + c) % 8}.webp" alt="">` : '');
+      } else if (x && x.g) inner = `<img class="p" src="${pic(x.g)}" alt="">`;
+      else if (x && x.rw) inner = `<img class="p rw" src="${prizeImg(x.rw, x.t)}" alt="">`;
+      return `<div class="${cls}" data-i="${i}">${inner}</div>`;
+    }).join('');
+    $('genHint').textContent = P.car > 0 ? 'Tocca il pulsante: esce un seme (1 carica)' : 'Cariche finite: tornano col tempo, 1 ogni 3 minuti';
+    renderBar();
+  }
+  const cellEl = i => $('sboard').querySelector(`[data-i="${i}"]`);
+  function cellAt(x, y) {
+    const b = $('sboard').getBoundingClientRect(), pad = 6;
+    const c = Math.floor((x - b.left - pad) / sc), r = Math.floor((y - b.top - pad) / sc);
+    if (c < 0 || c >= S.C || r < 0 || r >= S.R) return -1; return r * S.C + c;
+  }
+  $('sboard').addEventListener('pointerdown', e => {
+    if (busy) return;
+    const i = cellAt(e.clientX, e.clientY); if (i < 0) return;
+    const x = getSerra().grid[i]; if (!x || x.bush) return;
+    drag = { i, x0: e.clientX, y0: e.clientY, on: false, el: null };
+    try { $('sboard').setPointerCapture(e.pointerId); } catch (err) { /* vecchi browser */ }
+  });
+  $('sboard').addEventListener('pointermove', e => {
+    if (!drag) return;
+    if (!drag.on && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 7) {
+      drag.on = true; const x = getSerra().grid[drag.i];
+      const f = document.createElement('img'); f.className = 'fly'; f.src = x.g ? pic(x.g) : prizeImg(x.rw, x.t); f.style.width = f.style.height = sc * 1.1 + 'px';
+      document.body.appendChild(f); drag.el = f; const ce = cellEl(drag.i); if (ce) ce.classList.add('drag');
+    }
+    if (drag.on) {
+      drag.el.style.transform = `translate(${e.clientX - sc * .55}px, ${e.clientY - sc * .75}px)`;
+      document.querySelectorAll('.scl.tgt').forEach(z => z.classList.remove('tgt'));
+      const j = cellAt(e.clientX, e.clientY); if (j >= 0 && j !== drag.i && S.plan(getSerra(), drag.i, j)) { const ce = cellEl(j); if (ce) ce.classList.add('tgt'); }
+    }
+  });
+  $('sboard').addEventListener('pointerup', e => {
+    if (!drag) return;
+    const d = drag; drag = null;
+    document.querySelectorAll('.scl.tgt').forEach(z => z.classList.remove('tgt'));
+    if (!d.on) { tapCell(d.i); return; }
+    const j = cellAt(e.clientX, e.clientY);
+    if (d.el) d.el.remove();
+    if (j >= 0 && j !== d.i) serraMove(d.i, j); else renderSerra();
+  });
+  $('sboard').addEventListener('pointercancel', () => { if (drag && drag.el) drag.el.remove(); drag = null; renderSerra(); });
+  function tapCell(i) {
+    const g = getSerra(), x = g.grid[i];
+    if (x && x.rw) {
+      const t = now();
+      if (lastTap.i === i && t - lastTap.t < 450) { lastTap = { i: -1, t: 0 }; cashPrize(i); return; }
+      lastTap = { i, t }; toast('Tocca due volte per incassarlo, o uniscilo con uno uguale.');
     }
   }
-  $('backBtn').onclick = () => { if (busy) return; snd('tasto'); showMap(); };
+  function cashPrize(i) {
+    const g = getSerra(), ce = cellEl(i), b = ce ? ce.getBoundingClientRect() : null, x = g.grid[i];
+    const src = prizeImg(x.rw, x.t);
+    const c = S.cash(g, i); if (!c) return;
+    if (c.rw === 'C') P.lives += c.val; else P.coins += c.val;
+    save(); renderSerra(); snd('monete');
+    if (b) { flyTo(src, b.left + b.width / 2, b.top + b.height / 2, sc, $(c.rw === 'C' ? 'cLives' : 'cCoins'), () => { renderBar(); bumpBar(c.rw === 'C' ? 'cLives' : 'cCoins'); }); ftxt(b.left + b.width / 2, b.top, '+' + c.val + (c.rw === 'C' ? (c.val === 1 ? ' vita' : ' vite') : ' monete')); }
+  }
+  function serraMove(a, b) {
+    const g = getSerra(), res = S.move(g, a, b);
+    if (!res) { snd('errore'); renderSerra(); return; }
+    save(); renderSerra();
+    const ce = cellEl(res.i), im = ce && ce.querySelector('img.p');
+    if (res.kind !== 'move' && ce) {
+      const r = ce.getBoundingClientRect(); sparks(r.left + r.width / 2, r.top + r.height / 2, res.kind === 'free' ? 14 : 9, sc);
+      if (res.kind === 'free') { leaves(r.left + r.width / 2, r.top + r.height / 2, 6, sc); snd('cespuglio'); }
+      if (im) pop(im, 1.4);
+      snd('merge', { g: res.x.g || 3 });
+    }
+    if (res.popped && res.popped.length) res.popped.forEach(i => { const e2 = cellEl(i); if (e2) { const r = e2.getBoundingClientRect(); sparks(r.left + r.width / 2, r.top + r.height / 2, 12, sc); leaves(r.left + r.width / 2, r.top + r.height / 2, 5, sc); const p = e2.querySelector('img.p'); if (p) pop(p, 1.5); } });
+    if (res.popped && res.popped.length) { snd('cespuglio'); toast('Un premio! Tocca due volte per incassarlo, o uniscilo con uno uguale.'); }
+    if (res.goal) setTimeout(serraGoal, 450 * Math.max(SPD, .05));
+  }
+  function serraGoal() {
+    const s0 = sec(), g = getSerra(); snd('tabellone');
+    const m3 = s0.missions[2], ready = s0.missions.slice(0, 2).every(misDone);
+    const c = ov(`<h2>Hai scoperto ${ART_F[g.goal - 1]} ${NAMES[g.goal - 1]}!</h2><img class="bigpic" src="${pic(g.goal)}" alt="">
+      <p>${ready ? 'Ora sulla mappa puoi fare «' + m3.name + '».' : 'Quando avrai fatto le prime due missioni con le stelle, sulla mappa potrai fare «' + m3.name + '».'}</p>
+      <button class="bt" id="okBtn">Alla mappa</button><button class="bt lite" id="stayBtn">Resto nella Serra</button>`);
+    const b = $('ov').getBoundingClientRect(); sparks(b.width / 2, b.height / 2 - 60, 30, 160);
+    c.querySelector('#okBtn').onclick = () => { snd('tasto'); goHome(); };
+    c.querySelector('#stayBtn').onclick = () => { snd('tasto'); closeOv(); renderSerra(); };
+  }
+  $('genBtn').onclick = () => {
+    if (busy) return;
+    regen();
+    if (P.car <= 0) { snd('errore'); toast('Cariche finite: tornano col tempo, 1 ogni 3 minuti.'); return; }
+    const g = getSerra(), i = S.tap(g);
+    if (i < 0) { snd('errore'); toast('Non c\'è posto: unisci qualcosa.'); return; }
+    if (P.car >= CAR_MAX) P.carAt = now();
+    P.car--; save(); renderSerra(); snd('spawn');
+    const ce = cellEl(i), im = ce && ce.querySelector('img.p');
+    if (ce && im) {
+      const bb = $('genBtn').getBoundingClientRect(), r = ce.getBoundingClientRect();
+      im.style.visibility = 'hidden';
+      const f = document.createElement('img'); f.className = 'fly'; f.src = im.src; f.style.width = f.style.height = r.width + 'px'; document.body.appendChild(f);
+      anim(f, [{ transform: `translate(${bb.left + bb.width / 2 - r.width / 2}px, ${bb.top}px) scale(.5)` }, { transform: `translate(${r.left}px, ${r.top}px) scale(1)` }], 260, 'cubic-bezier(.3,.6,.4,1)').then(() => { f.remove(); im.style.visibility = ''; });
+    }
+  };
+  $('sBack').onclick = () => { snd('tasto'); goHome(); };
 
-  /* per le prove automatiche */
-  window.__v3 = { state: () => s, busy: () => busy, start, drop: doDrop, map: showMap, ov: () => $('ov').classList.contains('on') ? $('ov').textContent.replace(/\s+/g, ' ').trim() : '', P: () => P,
-    check: () => {                                                   /* il disegno combacia con lo stato? */
+  /* ---------- per le prove automatiche ---------- */
+  window.__v3 = { state: () => s, busy: () => busy, start, drop: doDrop, P: () => P, home: goHome, save,
+    ov: () => $('ov').classList.contains('on') ? $('ov').textContent.replace(/\s+/g, ' ').trim() : '',
+    scr: () => ['home', 'game', 'serraScr'].find(x => $(x).classList.contains('on')),
+    time: ms => { TOFF += ms; renderBar(); }, now, mission: tapMission, playBtn: () => $('playBtn').textContent,
+    power: { pick: tapPower, at: (r, c) => usePower(r, c) },
+    serra: { get: getSerra, open: openSerra, tap: () => $('genBtn').click(), move: serraMove, cash: cashPrize },
+    check: () => {
       const bad = [];
       s.grid.forEach((x, i) => {
         if (!x) return; const r = Math.floor(i / s.C), c = i % s.C, el = x.bush ? bushes.get(x.id) : pcs.get(x.id);
@@ -474,7 +996,7 @@
       if (document.querySelectorAll('#pcLay .piece:not(.aim):not(.ghost)').length !== pcs.size) bad.push('elementi in più');
       return bad;
     } };
-  showMap();
+  regen(); goHome();
 })();
 </script>
 </body>

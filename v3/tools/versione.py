@@ -1,11 +1,11 @@
-"""Mette l'ora (UTC) come versione della prova V3: nei ?v= di logica.js e livelli.js e nella scritta in fondo alla pagina dei livelli.
+"""Mette l'ora (UTC) come versione della prova V3: nei ?v= di logica.js, livelli.js, serra.js e mondo.js e nella scritta in fondo alla pagina dei livelli.
 Così il telefono non mescola file vecchi e nuovi (le pagine di GitHub restano in cache fino a 10 minuti).
 Uso: python3 v3/tools/versione.py"""
 import datetime, os, re
 f = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'index.html')
 v = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d-%H%M')
 s = open(f, encoding='utf-8').read()
-s = re.sub(r'(logica|livelli)\.js\?v=[\d-]+', lambda m: f'{m.group(1)}.js?v={v}', s)
+s = re.sub(r'(logica|livelli|serra|mondo)\.js\?v=[\d-]+', lambda m: f'{m.group(1)}.js?v={v}', s)
 s = re.sub(r'versione \d{8}-\d{4}', 'versione ' + v, s)
 open(f, 'w', encoding='utf-8').write(s)
 print('versione', v)

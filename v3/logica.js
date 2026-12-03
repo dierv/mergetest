@@ -70,12 +70,19 @@
 
   /* dove si ferma un pezzo lasciato nella colonna c: la riga, -1 se la colonna è piena */
   function landRow(s, c) { let r = -1; while (r + 1 < s.R && !at(s, r + 1, c)) r++; return r; }
-  function canDrop(s, c, g) {
-    g = g || s.cur;
+  function canDrop(s, c, g, jolly) {
+    g = g || s.cur; if (jolly === undefined) jolly = s.jolly;
     if (landRow(s, c) >= 0) return true;
-    const top = at(s, 0, c); return isPiece(top) && top.g === g;
+    const top = at(s, 0, c); return isPiece(top) && (jolly || top.g === g);
   }
-  const anyDrop = (s, g) => { for (let c = 0; c < s.C; c++) if (canDrop(s, c, g)) return true; return false; };
+  const anyDrop = (s, g, jolly) => { for (let c = 0; c < s.C; c++) if (canDrop(s, c, g, jolly)) return true; return false; };
+
+  /* il jolly prende il gradino del pezzo più alto che tocca dove si ferma (sotto o ai lati); se non tocca niente è un Seme */
+  function jollyG(s, r, c) {
+    let g = 0;
+    [[1, 0], [0, -1], [0, 1]].forEach(([dr, dc]) => { const x = at(s, r + dr, c + dc); if (isPiece(x) && x.g > g) g = x.g; });
+    return g || 1;
+  }
 
   /* gravità: i pezzi cadono nei buchi, il cespuglio no */
   function gravity(s) {
@@ -166,17 +173,19 @@
   }
 
   /* mette il pezzo g nella colonna c e risolve tutto (senza consumare mosse né pescare il pezzo dopo) */
-  function place(s, c, g) {
+  function place(s, c, g, jolly) {
     const steps = []; let combo = 0;
     const r = landRow(s, c);
     if (r >= 0) {
+      if (jolly) g = jollyG(s, r, c);
       const x = { id: s.nid++, g }; s.grid[r * s.C + c] = x;
-      steps.push({ t: 'drop', id: x.id, r, c, g });
+      steps.push({ t: 'drop', id: x.id, r, c, g, jolly: !!jolly });
       combo = resolve(s, [x.id], steps, 0);
     } else {
-      const top = at(s, 0, c);                                        /* colonna piena: entra solo sull'uguale */
+      const top = at(s, 0, c);                                        /* colonna piena: entra solo sull'uguale (il jolly su qualunque pezzo) */
+      if (jolly) g = top.g;
       const id = s.nid++;
-      steps.push({ t: 'drop', id, r: -1, c, g });
+      steps.push({ t: 'drop', id, r: -1, c, g, jolly: !!jolly });
       top.g = Math.min(12, top.g + 1); combo = 1;
       if (top.g > s.best) s.best = top.g;
       steps.push({ t: 'merge', id: top.id, r: 0, c, fr: 0, fc: c, g0: g, g: top.g, k: 2, from: [{ id, r: -1, c, g }], combo: 1 });
@@ -194,18 +203,59 @@
   /* una mossa vera: pezzo in colonna, fusioni, mossa contata, pezzo dopo, vinto o perso */
   function drop(s, c) {
     if (s.done || !canDrop(s, c)) return null;
-    const res = place(s, c, s.cur);
+    const res = place(s, c, s.cur, s.jolly);
+    s.jolly = false;
     s.used++; s.moves--;
     s.cur = s.next; s.next = spawn(s);
-    if (won(s)) s.done = 'win';
-    else if (s.moves <= 0) s.done = 'moves';
-    else if (!anyDrop(s, s.cur)) s.done = 'full';
+    endCheck(s);
     res.done = s.done;
     return res;
   }
+  function endCheck(s) {
+    if (won(s)) s.done = 'win';
+    else if (s.moves <= 0) s.done = 'moves';
+    else if (!anyDrop(s, s.cur)) s.done = 'full';
+  }
+
+  /* ---- poteri dei livelli (non consumano mosse) ---- */
+  /* toglie dal tabellone le caselle date: i pezzi spariscono, il cespuglio prende `hit` colpi (Infinity = sparisce del tutto) */
+  function blast(s, cells, hit) {
+    const steps = [], zap = [], act = [];
+    const st = { t: 'bush', hits: [] };
+    cells.forEach(([r, c]) => {
+      const x = at(s, r, c); if (!x) return;
+      if (x.g) { s.grid[r * s.C + c] = null; zap.push({ id: x.id, r, c, g: x.g }); return; }
+      x.bush = Math.max(0, x.bush - hit);
+      const h = { id: x.id, r, c, hp: x.bush, hide: x.hide };
+      if (x.bush <= 0) {
+        const bg = s.goals.find(g => g.type === 'bush'); if (bg) bg.got++;
+        if (x.hide) { const np = { id: s.nid++, g: x.hide }; s.grid[r * s.C + c] = np; h.free = np.id; act.push(np.id); if (np.g > s.best) s.best = np.g; }
+        else s.grid[r * s.C + c] = null;
+      }
+      st.hits.push(h);
+    });
+    if (zap.length) steps.push({ t: 'zap', items: zap });
+    if (st.hits.length) steps.push(st);
+    collect(s, steps, null);
+    const mv = gravity(s); if (mv.length) steps.push({ t: 'fall', moves: mv });
+    resolve(s, act.concat(mv.map(m => m.id)), steps, 0);
+    if (!s.done && won(s)) s.done = 'win';
+    else if (s.done === 'full' && anyDrop(s, s.cur)) s.done = null;
+    return { steps, done: s.done };
+  }
+  /* Martello: una casella (un pezzo, o il cespuglio tutto intero) */
+  function hammer(s, r, c) { if (!at(s, r, c)) return null; return blast(s, [[r, c]], Infinity); }
+  /* Scopa: una riga intera (i pezzi spariscono, il cespuglio prende un colpo) */
+  function broom(s, r) {
+    const cells = []; for (let c = 0; c < s.C; c++) if (at(s, r, c)) cells.push([r, c]);
+    if (!cells.length) return null; return blast(s, cells, 1);
+  }
+  /* Jolly: il prossimo pezzo che lasci è un jolly */
+  function useJolly(s) { if (s.done || s.jolly) return false; s.jolly = true; return true; }
 
   /* +5 mosse dopo aver perso per le mosse (una volta per partita) */
   function addMoves(s, n) { if (s.done !== 'moves') return false; s.moves += n; s.extra++; s.done = null; if (!anyDrop(s, s.cur)) s.done = 'full'; return true; }
+  /* tabellone pieno: un potere può liberarlo (la partita riprende) */
 
   function clone(s) {
     const t = Object.assign({}, s);
@@ -214,7 +264,7 @@
     return t;
   }
 
-  const api = { rngOf, parseMap, newGame, spawn, at, landRow, canDrop, anyDrop, gravity, place, drop, addMoves, clone, won, posOf };
+  const api = { rngOf, parseMap, newGame, spawn, at, landRow, canDrop, anyDrop, gravity, place, drop, addMoves, clone, won, posOf, hammer, broom, useJolly, jollyG, endCheck };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.V3 = api;
 })(typeof window !== 'undefined' ? window : globalThis);
