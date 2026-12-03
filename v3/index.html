@@ -133,7 +133,7 @@
     <b>Come si gioca:</b> tocca una colonna e il pezzo cade. Due uguali che si toccano diventano uno più grande, e può partire una catena.
     Fai gli obiettivi prima che finiscano le mosse.<br>
     È solo una prova: il gioco vero non cambia. Niente vite, e il «+5 mosse» qui è gratis.
-    <br><button id="resetBtn">Ricomincia la prova da capo</button>
+    <br><button id="resetBtn">Ricomincia la prova da capo</button> <small id="ver" style="float:right;margin-top:10px;color:#9a8a7c">versione 20261203-1730</small>
   </div>
 </section>
 
@@ -159,8 +159,8 @@
 <div id="ov"></div>
 
 <script src="../v2/suoni.js"></script>
-<script src="logica.js"></script>
-<script src="livelli.js"></script>
+<script src="logica.js?v=20261203-1730"></script>
+<script src="livelli.js?v=20261203-1730"></script>
 <script>
 (function () {
   'use strict';
@@ -320,7 +320,7 @@
       setTimeout(end, ms * SPD + 60);
     });
   }
-  function moveTo(el, r, c, ms, easing) { const from = el.style.transform, to = tf(r, c); el.style.transform = to; return anim(el, [{ transform: from }, { transform: to }], ms, easing); }
+  function moveTo(el, r, c, ms, easing) { const from = el.style.transform, to = tf(r, c); if (from === to) return Promise.resolve(); el.style.transform = to; return anim(el, [{ transform: from }, { transform: to }], ms, easing); }
   const pop = (img, k) => anim(img, [{ transform: `scale(${k || 1.35})` }, { transform: 'scale(.92)', offset: .7 }, { transform: 'scale(1)' }], 260, 'ease-out');
   const squash = img => anim(img, [{ transform: 'scale(1.12,.82)' }, { transform: 'scale(.95,1.06)', offset: .6 }, { transform: 'scale(1)' }], 170, 'ease-out');
   function cellXY(r, c) { const b = $('stage').getBoundingClientRect(); return [b.left + (c + .5) * cs, b.top + (r + 1.5) * cs]; }
@@ -350,10 +350,14 @@
   function shakeStage(px) { anim($('stage'), [{ transform: 'translate(0,0)' }, { transform: `translate(${-px}px,${px * .5}px)` }, { transform: `translate(${px}px,${-px * .5}px)` }, { transform: `translate(${-px * .5}px,0)` }, { transform: 'translate(0,0)' }], 260); }
 
   async function play(steps) {
-    for (const st of steps) {
+    for (let i = 0; i < steps.length; i++) {
+      const st = steps[i];
       if (st.t === 'drop') {
         const el = makePiece(st.id, st.g, -1, st.c);
-        if (st.r >= 0) { await moveTo(el, st.r, st.c, 70 + 38 * (st.r + 1), 'cubic-bezier(.5,0,.9,.6)'); snd('spawn'); squash(el.firstChild); await wait(40); }
+        /* se cade sopra un uguale, continua a cadere dentro di lui: la fusione si vede in basso (3/12, l'utente) */
+        const nx = steps[i + 1], into = nx && nx.t === 'merge' && nx.id === st.id && nx.r > st.r && nx.c === st.c;
+        if (into) { await moveTo(el, nx.r, nx.c, 70 + 38 * (nx.r + 1), 'cubic-bezier(.5,0,.9,.6)'); snd('spawn'); }
+        else if (st.r >= 0) { await moveTo(el, st.r, st.c, 70 + 38 * (st.r + 1), 'cubic-bezier(.5,0,.9,.6)'); snd('spawn'); squash(el.firstChild); await wait(40); }
         else await moveTo(el, 0, st.c, 90, 'ease-in');
       } else if (st.t === 'merge') {
         const tg = pcs.get(st.id);
