@@ -132,7 +132,34 @@ const free1 = sb.grid.findIndex(x => !x); SE.tap(sb, () => .9);
 ok(SE.plan(sb, free0, free1) === 'merge' && SE.move(sb, free0, free1).x.g === 2, 'due Semi si uniscono in un Germoglio');
 sb.grid[29] = { id: 900, rw: 'C', t: 1 }; sb.grid[28] = { id: 901, rw: 'C', t: 1 };
 ok(SE.move(sb, 29, 28).x.t === 2 && SE.cash(sb, 28).val === 2, 'due cuori da 1 fanno 2 cuori; due tocchi = incasso');
-ok(SE.RW.C.join() === '1,2,4,8' && SE.RW.M.join() === '1,3,8,20', 'valori dei premi: cuori 1·2·4·8, monete 1·3·8·20');
+ok(SE.RW.C.join() === '1,2,4,8' && SE.RW.M.join() === '1,3,8,20' && SE.RW.E.join() === '1,2,5,12', 'valori dei premi: cariche 1·2·5·12, cuori 1·2·4·8, monete 1·3·8·20');
+/* dal pulsante: pezzi e premi che salgono di sezione in sezione, sempre a caso */
+[0, 1].forEach(k => {
+  const cnt = { g: {}, rw: {}, t: {} }; const rnd = SE.rngOf(77 + k);
+  for (let n = 0; n < 3000; n++) { const b = SE.newBoard(k, 9); b.grid.fill(null); const i = SE.tap(b, rnd); const x = b.grid[i];
+    if (x.g) cnt.g[x.g] = (cnt.g[x.g] || 0) + 1; else { cnt.rw[x.rw] = (cnt.rw[x.rw] || 0) + 1; cnt.t[x.t] = (cnt.t[x.t] || 0) + 1; } }
+  const nPr = Object.values(cnt.rw).reduce((a, b) => a + b, 0);
+  ok(nPr > 230 && nPr < 370, 'Serra ' + (k + 1) + ': dal pulsante circa il 10% premi (' + nPr + '/3000)');
+  ok(['E', 'C', 'M'].every(t => cnt.rw[t] > 60), 'Serra ' + (k + 1) + ': escono cariche, cuori e monete ' + JSON.stringify(cnt.rw));
+  if (k === 0) ok(Object.keys(cnt.g).join() === '1' && Object.keys(cnt.t).join() === '1', 'Serra 1: dal pulsante solo Semi e premi 1× ' + JSON.stringify(cnt));
+  else ok(Object.keys(cnt.g).join() === '1,2' && cnt.g[2] > 700 && cnt.g[2] < 1100 && Object.keys(cnt.t).join() === '1,2' && cnt.t[2] > 60,
+    'Serra 2: anche Germogli (1 su 3) e premi 2× ' + JSON.stringify(cnt));
+});
+/* l'obiettivo rifatto diventa 1 cuore o 1 moneta (50/50) */
+{
+  const seen = { C: 0, M: 0 };
+  for (let n = 0; n < 200; n++) {
+    const b = SE.newBoard(0, n + 1); b.grid.fill(null);
+    b.grid[29] = { id: 990, g: 4 }; b.grid[28] = { id: 991, g: 4 };
+    const r1 = SE.move(b, 29, 28);
+    if (n === 0) ok(r1.goal && b.done && b.grid[28].g === 5, 'la prima Pianta fiorita resta sul tabellone (obiettivo fatto)');
+    b.grid[27] = { id: 992, g: 4 }; b.grid[26] = { id: 993, g: 4 };
+    const r2 = SE.move(b, 27, 26);
+    if (n === 0) ok(!r2.goal && r2.bonus && b.grid[26].rw === r2.bonus && b.grid[26].t === 1 && b.grid[28].g === 5, 'rifatta, diventa un premio da 1: ' + r2.bonus);
+    seen[r2.bonus]++;
+  }
+  ok(seen.C > 70 && seen.M > 70 && seen.C + seen.M === 200, 'premio dell\'obiettivo rifatto: metà cuori, metà monete ' + JSON.stringify(seen));
+}
 
 /* tutti i livelli si caricano, senza coppie uguali già vicine all'inizio */
 LEVELS.forEach((L, i) => {

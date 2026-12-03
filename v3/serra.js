@@ -2,27 +2,35 @@
    L'utente: "basterebbe 1 solo obiettivo ogni tabellone"; "i cuori devi fare minimo il doppio per fusione, farei 1,2,4,8"; via poteri e
    cestino (proposta di Claude, "l'idea comunque è PERFETTA").
    - Tabellone 5 × 6. In alto il cespuglio: le caselle che toccano una casella libera sono "rade" (si vede cosa c'è sotto), le altre fitte.
-   - Il pulsante fa uscire un Seme nella prima casella libera dall'alto. Senza cariche (3/12, l'utente: "le 100 energie sono esagerate
-     e non servono più"): il pulsante è gratis, quindi non dà più premi a caso (sarebbero cuori senza fine); i premi sono solo quelli
-     nascosti nel cespuglio.
+   - Il pulsante costa 1 carica (3/12, l'utente: "massimo 10 cariche"; tornano col tempo e col minigioco, vedi index.html) e fa uscire
+     un oggetto nella prima casella libera dall'alto. Di sezione in sezione (3/12, l'utente: "i livelli degli oggetti che escono dagli
+     spawn devono salire di livello, ma sempre casuali, comprensivi di energie, cuori e monete"; numeri di Claude, da tarare):
+     · pezzi fino a 4 gradini sotto il pezzo nuovo (sezione 1 solo Semi, sezione 2 anche Germogli…), i più alti più rari (pesi che si dimezzano);
+     · il 10% delle volte un premio (cariche, cuori o monete, un terzo ciascuno), gradino massimo = numero della sezione (fino al 4º).
    - Trascini un pezzo: su una casella vuota si sposta; sopra uno uguale si uniscono (gradino dopo); sopra il cespuglio rado con sotto
      lo stesso pezzo lo libera e si uniscono. Un premio nascosto esce da solo appena il cespuglio sopra diventa rado.
-   - Premi a catena: cuori 1 · 2 · 4 · 8 (vite) e monete 1 · 3 · 8 · 20; due uguali si uniscono; due tocchi = incassi.
-   - Un solo obiettivo: il pezzo nuovo della sezione (Pianta fiorita, Cespuglietto fiorito…). Fatto quello, il tabellone resta aperto.
+   - Premi a catena: cariche 1 · 2 · 5 · 12 (come la v2), cuori 1 · 2 · 4 · 8 (vite), monete 1 · 3 · 8 · 20; due uguali si uniscono;
+     due tocchi = incassi.
+   - Un solo obiettivo: il pezzo nuovo della sezione (Pianta fiorita, Cespuglietto fiorito…). Il primo resta sul tabellone; dopo, ogni
+     volta che lo rifai diventa un premio (3/12, l'utente: "ogni obiettivo fa sempre 50% 1 cuore o 50% 1 moneta").
    Funziona nel browser (window.SERRA) e in node (simulatore). */
 (function (root) {
   'use strict';
   const C = 5, R = 6;
-  const RW = { C: [1, 2, 4, 8], M: [1, 3, 8, 20] };                    /* valore dei premi per gradino: cuori (vite) e monete */
-  const PRIZE_P = 0, PRIZE_HEART = 0.6;                                /* dal pulsante niente premi (prima il 4%, con le cariche) */
+  const RW = { E: [1, 2, 5, 12], C: [1, 2, 4, 8], M: [1, 3, 8, 20] };  /* valore dei premi per gradino: cariche, cuori (vite), monete */
+  const PRIZE_P = 0.1, PRIZE_KINDS = ['E', 'C', 'M'];                  /* dal pulsante: il 10% un premio, un terzo per tipo */
+  const halving = n => Array.from({ length: n }, (_, j) => 2 ** (n - 1 - j));   /* n gradini: pesi 2^(n-1) … 2, 1 */
 
   /* i tabelloni della Serra, uno per sezione: obiettivo = gradino del pezzo nuovo; cover = caselle del cespuglio (dall'alto);
-     hidden = [gradino, quanti] dei pezzi nascosti; prizes = premi 1× nascosti ('C' cuore, 'M' moneta); spawn = pesi del pulsante.
-     I primi tabelloni sono corti per natura (la Pianta fiorita vale 16 Semi, il Cespuglietto 32): ~10 e ~18 tocchi (simulatore). */
+     hidden = [gradino, quanti] dei pezzi nascosti; prizes = premi 1× nascosti ('C' cuore, 'M' moneta).
+     Dal pulsante (k = sezione − 1): pezzi fino al gradino obiettivo − 4, premi fino al gradino k + 1 (massimo 4), pesi che si dimezzano.
+     I primi tabelloni sono corti per natura (la Pianta fiorita vale 16 Semi, il Cespuglietto 32): ~8 e ~12 tocchi (simulatore). */
   const BOARDS = [
-    { goal: 5, cover: 10, hidden: [[1, 5], [2, 1]], prizes: ['C', 'M', 'C'], spawn: [1] },
-    { goal: 6, cover: 15, hidden: [[1, 7], [2, 2], [3, 1]], prizes: ['C', 'M', 'C'], spawn: [1] }
+    { goal: 5, cover: 10, hidden: [[1, 5], [2, 1]], prizes: ['C', 'M', 'C'] },
+    { goal: 6, cover: 15, hidden: [[1, 7], [2, 2], [3, 1]], prizes: ['C', 'M', 'C'] }
   ];
+  BOARDS.forEach((B, k) => { B.spawn = halving(Math.max(1, B.goal - 4)); B.prizeT = halving(Math.min(4, k + 1)); });
+  const pick = (w, u) => { let tot = 0; w.forEach(x => tot += x); u *= tot; for (let k = 0; k < w.length; k++) { u -= w[k]; if (u < 0) return k + 1; } return w.length; };
 
   function rngOf(seed) {
     let a = seed >>> 0;
@@ -62,16 +70,12 @@
   }
   const freeCells = s => s.grid.map((x, i) => x ? -1 : i).filter(i => i >= 0);
 
-  /* il pulsante: un pezzo nella prima casella libera dall'alto. Restituisce la casella, o -1 se non c'è posto */
+  /* il pulsante: un oggetto nella prima casella libera dall'alto. Restituisce la casella, o -1 se non c'è posto */
   function tap(s, rnd) {
     const f = freeCells(s); if (!f.length) return -1;
-    const i = f[0], r = rnd || s.rng;
-    if (PRIZE_P > 0 && r() < PRIZE_P) s.grid[i] = { id: s.nid++, rw: r() < PRIZE_HEART ? 'C' : 'M', t: 1 };
-    else {
-      const w = BOARDS[s.k].spawn; let tot = 0; w.forEach(x => tot += x); let u = r() * tot, g = 1;
-      for (let k = 0; k < w.length; k++) { u -= w[k]; if (u < 0) { g = k + 1; break; } }
-      s.grid[i] = { id: s.nid++, g };
-    }
+    const i = f[0], r = rnd || s.rng, B = BOARDS[s.k];
+    if (r() < PRIZE_P) s.grid[i] = { id: s.nid++, rw: PRIZE_KINDS[Math.min(2, Math.floor(r() * 3))], t: pick(B.prizeT, r()) };
+    else s.grid[i] = { id: s.nid++, g: pick(B.spawn, r()) };
     s.taps++;
     return i;
   }
@@ -86,7 +90,8 @@
     if (x.rw && y.rw === x.rw && y.t === x.t && x.t < 4) return 'merge';
     return null;
   }
-  /* esegue la mossa; restituisce { kind, i, x (il pezzo risultante), popped (premi usciti), goal (obiettivo appena fatto) } */
+  /* esegue la mossa; restituisce { kind, i, x (il pezzo risultante), popped (premi usciti), goal (obiettivo appena fatto),
+     bonus (l'obiettivo rifatto, diventato un premio: 'C' o 'M') } */
   function move(s, a, b) {
     const k = plan(s, a, b); if (!k) return null;
     const x = at(s, a);
@@ -95,7 +100,10 @@
     else if (x.g) { const y = { id: s.nid++, g: x.g + 1 }; s.grid[b] = y; s.grid[a] = null; res = { kind: k, i: b, x: y }; }
     else { const y = { id: s.nid++, rw: x.rw, t: x.t + 1 }; s.grid[b] = y; s.grid[a] = null; res = { kind: k, i: b, x: y }; }
     res.popped = settle(s);
-    if (res.x.g === s.goal && !s.done) { s.done = true; res.goal = true; }
+    if (res.x.g === s.goal) {
+      if (!s.done) { s.done = true; res.goal = true; }
+      else { const y = { id: s.nid++, rw: s.rng() < 0.5 ? 'C' : 'M', t: 1 }; s.grid[res.i] = y; res.x = y; res.bonus = y.rw; }
+    }
     return res;
   }
   /* incassa un premio: restituisce { rw, val } */
@@ -109,7 +117,7 @@
   /* ---- giocatore simulato (per tarare): unisce appena può, incassa i premi, altrimenti tocca il pulsante ---- */
   function simulate(k, seed, maxTaps) {
     const s = newBoard(k, seed); const rnd = rngOf(seed * 13 + 5);
-    let prizes = { C: 0, M: 0 };
+    let prizes = { E: 0, C: 0, M: 0 };
     for (let guard = 0; guard < 5000 && !s.done; guard++) {
       /* incassa i premi da 1 (nel gioco li fondi; qui conta solo quanto vale) */
       for (let i = 0; i < s.grid.length; i++) { const x = at(s, i); if (x && x.rw) { const c = cash(s, i); prizes[c.rw] += c.val; } }

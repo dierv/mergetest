@@ -31,6 +31,7 @@
   .cnt small { display: block; font-size: 10.5px; font-weight: 700; opacity: .85; line-height: 1.1; white-space: nowrap; }
   .cnt .tx { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
   .cnt.bump { animation: bump .35s ease-out; }
+  body[data-scr=home] #cCh, body[data-scr=serraScr] #cStars { display: none; }   /* le cariche servono solo nella Serra, le stelle solo sulla mappa */
   #sndBtn { width: 38px; height: 38px; border-radius: 50%; background: rgba(43,29,20,.72); color: #fff; font-size: 17px; flex: none; }
   @media (max-width: 380px) {
     #bar { gap: 4px; padding-left: 4px; padding-right: 4px; }
@@ -155,10 +156,22 @@
   .scl .rm { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .scl.drag img.p { opacity: .3; }
   .scl.tgt { box-shadow: inset 0 0 0 3px #f4b400; }
-  .sfoot { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 12px; }
+  .sfoot { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 12px; width: 100%; max-width: 480px; }
+  .srow { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; width: 100%; }
+  #genN { position: absolute; right: -6px; bottom: -4px; min-width: 30px; height: 30px; border-radius: 15px; padding: 0 6px; background: #fffdf7; color: var(--ink); font-size: 17px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  #genBtn.empty { filter: grayscale(.85); }
+  #genBtn.empty #genN { background: #e33; color: #fff; }
+  #mgBtn { justify-self: center; position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; background: rgba(255,253,247,.94); border-radius: 16px; padding: 4px 8px 5px;
+    box-shadow: 0 3px 0 rgba(0,0,0,.15); font-size: 11.5px; font-weight: 800; line-height: 1.1; }
+  #mgBtn img { width: 40px; height: 40px; }
+  #mgBtn b { font-size: 12.5px; }
+  #mgBtn .dot { position: absolute; top: -5px; right: -5px; width: 14px; height: 14px; border-radius: 50%; background: #e33; display: none; }
+  #mgBtn.ready .dot { display: block; }
+  #mgBtn.ready { animation: pulse 1.2s ease-in-out infinite; }
   #genBtn { position: relative; width: 84px; height: 84px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #8be070, #3f9b2c 60%, #2a6b1d); box-shadow: 0 0 0 4px #f4c542, 0 6px 0 #1f5a14; display: grid; place-items: center; }
   #genBtn img { width: 60px; height: 60px; filter: drop-shadow(0 3px 2px rgba(0,0,0,.3)); }
-  @media (max-height: 640px) { #genBtn { width: 64px; height: 64px; } #genBtn img { width: 46px; height: 46px; } .sfoot { margin-top: 8px; } .sfoot small { font-size: 11.5px; } }
+  @media (max-height: 640px) { #genBtn { width: 64px; height: 64px; } #genBtn img { width: 46px; height: 46px; } #genN { min-width: 26px; height: 26px; font-size: 15px; } #mgBtn img { width: 32px; height: 32px; } .sfoot { margin-top: 8px; } .sfoot small { font-size: 11.5px; } }
   .sfoot small { margin-top: 10px; background: rgba(255,253,247,.9); border-radius: 12px; padding: 3px 10px; font-size: 12.5px; font-weight: 700; }
 
   /* ---------- effetti ---------- */
@@ -201,6 +214,7 @@
   <div class="cnt" id="cLives"><img id="livesImg" src="art/vita.webp" alt=""><span class="tx"><b id="livesN">5</b><small id="livesT">piene</small></span></div>
   <div class="cnt" id="cCoins"><img src="../v2/art/ui/moneta.webp" alt=""><span class="tx"><b id="coinsN">0</b></span></div>
   <div class="cnt" id="cStars"><img src="../v2/art/ui/stella.webp" alt=""><span class="tx"><b id="starsN">0</b></span></div>
+  <div class="cnt" id="cCh"><img src="../v2/art/ui/fulmine.webp" alt=""><span class="tx"><b id="chN">10</b><small id="chT">piene</small></span></div>
   <button id="sndBtn" aria-label="Suoni">🔊</button>
 </div>
 
@@ -214,7 +228,7 @@
         <span class="st">Serra<small id="serraSub">crea il pezzo nuovo</small></span><span class="dot" id="serraDot"></span></button>
       <button id="playBtn">Livello 1</button>
     </div>
-    <div class="links"><span id="ver">versione 20261203-1834</span><button id="resetBtn">Ricomincia la prova da capo</button></div>
+    <div class="links"><span id="ver">versione 20261203-1919</span><button id="resetBtn">Ricomincia la prova da capo</button></div>
   </div>
 </section>
 
@@ -248,8 +262,9 @@
   </div>
   <div id="swrap">
     <div id="sboard"></div>
-    <div class="sfoot"><button id="genBtn" aria-label="Fai uscire un seme"><img src="../v2/art/mondo1/A1.webp" alt=""></button>
-      <small id="genHint">Tocca il pulsante: esce un seme</small></div>
+    <div class="sfoot"><div class="srow"><button id="mgBtn"><img src="../v2/art/mondo1/minigioco/frutto1.webp" alt="">Taglia la frutta<b id="mgSt">gratis!</b><span class="dot"></span></button>
+      <button id="genBtn" aria-label="Fai uscire un oggetto (1 carica)"><img src="../v2/art/ui/fulmine.webp" alt=""><span id="genN">10</span></button><span></span></div>
+      <small id="genHint">Tocca il fulmine: 1 carica = 1 oggetto</small></div>
   </div>
 </section>
 
@@ -258,10 +273,11 @@
 <div id="ov"></div>
 
 <script src="../v2/suoni.js"></script>
-<script src="logica.js?v=20261203-1834"></script>
-<script src="livelli.js?v=20261203-1834"></script>
-<script src="serra.js?v=20261203-1834"></script>
-<script src="mondo.js?v=20261203-1834"></script>
+<script src="logica.js?v=20261203-1919"></script>
+<script src="livelli.js?v=20261203-1919"></script>
+<script src="serra.js?v=20261203-1919"></script>
+<script src="mondo.js?v=20261203-1919"></script>
+<script src="minigioco.js?v=20261203-1919"></script>
 <script>
 (function () {
   'use strict';
@@ -280,11 +296,17 @@
   const LIVES_MAX = 5, LIFE_MS = 30 * 60e3;                            /* vite: 5, una ogni 30 minuti */
   const COINS_START = 100, WIN_COINS = 10, PLUS5 = 40, PW_PRICE = 50, PW_GIFT = 2;
   const SEC_GIFT = { coins: 50, infMin: 30 };                           /* sezione finita: 50 monete e 30 minuti di vite infinite */
+  /* cariche della Serra (3/12, l'utente: "massimo 10 cariche"): 1 per oggetto; ne torna 1 ogni 12 minuti fino a 10 (tempo scelto da Claude).
+     Premi e minigioco le danno tutte, anche oltre 10 ("il punteggio del minigioco si divide per dieci (52 frutte diventano 5 energie)").
+     Minigioco «Taglia la frutta» (dalla v2): un giro gratis ogni 2 ore. */
+  const CH_MAX = 10, CH_MS = 12 * 60e3, MG_WAIT = 2 * 3600e3;
   const POWERS = [
     { id: 'hammer', name: 'Martello', img: ART + 'ui/martello.webp', at: 3, desc: 'Rompe una casella: un pezzo, o il cespuglio tutto intero.', hint: 'Tocca la casella da rompere' },
     { id: 'broom', name: 'Scopa', img: MY + 'scopa.webp', at: 7, desc: 'Pulisce una riga intera: i pezzi spariscono e il cespuglio prende un colpo.', hint: 'Tocca la riga da pulire' },
     { id: 'jolly', name: 'Jolly', img: JOLLY, at: 13, desc: 'Il prossimo pezzo diventa un jolly: si unisce a qualunque pezzo tocchi.', hint: '' }];
-  const prizeImg = (rw, t) => rw === 'C' ? MY + 'cuori' + S.RW.C[t - 1] + '.webp' : ART + 'ui/premio_m' + t + '.webp';
+  const prizeImg = (rw, t) => rw === 'C' ? MY + 'cuori' + S.RW.C[t - 1] + '.webp' : ART + 'ui/premio_' + (rw === 'E' ? 'e' : 'm') + t + '.webp';
+  const RWN = { E: ['carica', 'cariche'], C: ['vita', 'vite'], M: ['moneta', 'monete'] }, RWBAR = { E: 'cCh', C: 'cLives', M: 'cCoins' };
+  const rwTxt = (rw, n) => n + ' ' + RWN[rw][n === 1 ? 0 : 1];
 
   /* ---------- tempo (le prove lo possono spostare avanti) ---------- */
   let TOFF = 0;
@@ -292,27 +314,29 @@
 
   /* ---------- salvataggio (solo su questo telefono) ---------- */
   const KEY = 'semeV3.gioco';
-  const fresh = () => ({ v: 1, lvl: 0, stars: 0, coins: COINS_START, lives: LIVES_MAX, livesAt: now(), inf: 0,
+  const fresh = () => ({ v: 1, lvl: 0, stars: 0, coins: COINS_START, lives: LIVES_MAX, livesAt: now(), inf: 0, ch: CH_MAX, chAt: now(), mgAt: 0,
     sec: 0, mis: {}, serra: null, pw: { hammer: 0, broom: 0, jolly: 0 }, pwOn: {}, hints: {}, mute: false });
   let P = fresh();
   try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o && o.v === 1) P = Object.assign(fresh(), o); } catch (e) { /* salvataggio rovinato: si riparte */ }
   const save = () => { if (SB) P.serra = { k: SB.k, grid: SB.grid, nid: SB.nid, done: SB.done, taps: SB.taps }; try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { /* niente spazio */ } };
 
   /* ---------- suoni (quelli scelti per il gioco vero) ---------- */
-  const SND = { spawn: 'A', merge: 'A', nuovo: 'C', cespuglio: 'C', missione: 'C', errore: 'B', combo: 'C', fine: 'C', stelle: 'C', tasto: 'C', tabellone: 'A', monete: 'B', potere: 'C', nuvola: 'A', acquisto: 'A' };
+  const SND = { spawn: 'A', merge: 'A', nuovo: 'C', cespuglio: 'C', missione: 'C', errore: 'B', combo: 'C', fine: 'C', stelle: 'C', tasto: 'C', tabellone: 'A', monete: 'B', potere: 'C', nuvola: 'A', acquisto: 'A', taglio: 'C', vespa: 'B', cesoie: 'B' };
   const SILENT = SPD < 1;
   const snd = (ev, p) => { if (!P.mute && window.SUONI && !SILENT) SUONI.play(ev, SND[ev] || 'A', p); };
   document.addEventListener('pointerdown', () => { if (window.SUONI && !P.mute) SUONI.unlock(); }, { capture: true });
   $('sndBtn').onclick = () => { P.mute = !P.mute; save(); $('sndBtn').textContent = P.mute ? '🔇' : '🔊'; };
   $('sndBtn').textContent = P.mute ? '🔇' : '🔊';
 
-  /* ---------- vite che tornano col tempo (la Serra non ha più cariche: 3/12, l'utente "le 100 energie sono esagerate e non servono più") ---------- */
+  /* ---------- vite e cariche che tornano col tempo ---------- */
   const infinite = () => P.inf > now();
   const canPlay = () => infinite() || P.lives > 0;
   function regen() {
     const t = now();
     if (P.lives >= LIVES_MAX) P.livesAt = t;
     else { while (P.lives < LIVES_MAX && t - P.livesAt >= LIFE_MS) { P.lives++; P.livesAt += LIFE_MS; } if (P.lives >= LIVES_MAX) P.livesAt = t; }
+    if (P.ch >= CH_MAX) P.chAt = t;
+    else { while (P.ch < CH_MAX && t - P.chAt >= CH_MS) { P.ch++; P.chAt += CH_MS; } if (P.ch >= CH_MAX) P.chAt = t; }
   }
   function loseLife() { if (infinite()) return; if (P.lives >= LIVES_MAX) P.livesAt = now(); P.lives = Math.max(0, P.lives - 1); save(); }
   const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -323,13 +347,18 @@
     $('livesN').textContent = inf ? '∞' : P.lives;
     $('livesT').textContent = inf ? mmss(P.inf - now()) : P.lives >= LIVES_MAX ? 'piene' : '+1 · ' + mmss(LIFE_MS - (now() - P.livesAt));
     $('coinsN').textContent = P.coins; $('starsN').textContent = P.stars;
+    $('chN').textContent = P.ch; $('chT').textContent = P.ch >= CH_MAX ? 'piene' : '+1 · ' + mmss(CH_MS - (now() - P.chAt));
+    $('genN').textContent = P.ch; $('genBtn').classList.toggle('empty', P.ch <= 0);
+    const mr = mgFree(); $('mgBtn').classList.toggle('ready', mr); $('mgSt').textContent = mr ? 'gratis!' : hmmss(P.mgAt - now());
   }
+  const hmmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 3600) + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+  const mgFree = () => now() >= (P.mgAt || 0);
   const bumpBar = id => { const e = $(id); e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); };
   setInterval(() => { renderBar(); if ($('home').classList.contains('on')) renderPlay(); }, 1000);
 
   /* ---------- schermate ---------- */
   function show(id) {
-    ['home', 'game', 'serraScr'].forEach(x => $(x).classList.toggle('on', x === id));
+    ['home', 'game', 'serraScr'].forEach(x => $(x).classList.toggle('on', x === id)); document.body.dataset.scr = id;
     document.body.classList.toggle('top', id !== 'game');
     const bh = $('bar').getBoundingClientRect().height; if (bh) document.documentElement.style.setProperty('--barH', Math.round(bh - (parseFloat(getComputedStyle($('bar')).paddingTop) - 6)) + 'px');
     closeOv();
@@ -920,9 +949,9 @@
     const g = getSerra(), ce = cellEl(i), b = ce ? ce.getBoundingClientRect() : null, x = g.grid[i];
     const src = prizeImg(x.rw, x.t);
     const c = S.cash(g, i); if (!c) return;
-    if (c.rw === 'C') P.lives += c.val; else P.coins += c.val;
+    if (c.rw === 'C') P.lives += c.val; else if (c.rw === 'E') P.ch += c.val; else P.coins += c.val;
     save(); renderSerra(); snd('monete');
-    if (b) { flyTo(src, b.left + b.width / 2, b.top + b.height / 2, sc, $(c.rw === 'C' ? 'cLives' : 'cCoins'), () => { renderBar(); bumpBar(c.rw === 'C' ? 'cLives' : 'cCoins'); }); ftxt(b.left + b.width / 2, b.top, '+' + c.val + (c.rw === 'C' ? (c.val === 1 ? ' vita' : ' vite') : ' monete')); }
+    if (b) { flyTo(src, b.left + b.width / 2, b.top + b.height / 2, sc, $(RWBAR[c.rw]), () => { renderBar(); bumpBar(RWBAR[c.rw]); }); ftxt(b.left + b.width / 2, b.top, '+' + rwTxt(c.rw, c.val)); }
   }
   function serraMove(a, b) {
     const g = getSerra(), res = S.move(g, a, b);
@@ -938,6 +967,11 @@
     if (res.popped && res.popped.length) res.popped.forEach(i => { const e2 = cellEl(i); if (e2) { const r = e2.getBoundingClientRect(); sparks(r.left + r.width / 2, r.top + r.height / 2, 12, sc); leaves(r.left + r.width / 2, r.top + r.height / 2, 5, sc); const p = e2.querySelector('img.p'); if (p) pop(p, 1.5); } });
     if (res.popped && res.popped.length) { snd('cespuglio'); toast('Un premio! Tocca due volte per incassarlo, o uniscilo con uno uguale.'); }
     if (res.goal) setTimeout(serraGoal, 450 * Math.max(SPD, .05));
+    if (res.bonus && ce) {
+      const r = ce.getBoundingClientRect(); sparks(r.left + r.width / 2, r.top + r.height / 2, 18, sc); snd('monete');
+      ftxt(r.left + r.width / 2, r.top, NAMES[g.goal - 1] + ' → ' + rwTxt(res.bonus, 1));
+      if (!P.hints.bonus) { P.hints.bonus = 1; save(); toast('Ogni volta che rifai ' + ART_F[g.goal - 1] + ' ' + NAMES[g.goal - 1] + ' diventa un premio: 1 cuore o 1 moneta.'); }
+    }
   }
   function serraGoal() {
     const s0 = sec(), g = getSerra(); snd('tabellone');
@@ -951,9 +985,12 @@
   }
   $('genBtn').onclick = () => {
     if (busy) return;
+    regen(); if (P.ch <= 0) { snd('errore'); noCharges(); return; }
     const g = getSerra(), i = S.tap(g);
     if (i < 0) { snd('errore'); toast('Non c\'è posto: unisci qualcosa.'); return; }
-    save(); renderSerra(); snd('spawn');
+    if (P.ch >= CH_MAX) P.chAt = now();
+    P.ch--; save(); renderSerra(); snd('spawn');
+    if (g.grid[i].rw && !P.hints.spawnRw) { P.hints.spawnRw = 1; save(); toast('Dal fulmine a volte esce un premio: tocca due volte per incassarlo, o uniscilo con uno uguale.'); }
     const ce = cellEl(i), im = ce && ce.querySelector('img.p');
     if (ce && im) {
       const bb = $('genBtn').getBoundingClientRect(), r = ce.getBoundingClientRect();
@@ -963,6 +1000,26 @@
     }
   };
   $('sBack').onclick = () => { snd('tasto'); goHome(); };
+  function noCharges() {
+    const free = mgFree();
+    const c = ov(`<h2>Cariche finite</h2><img class="bigpic" src="${ART}ui/fulmine.webp" alt=""><p>La prossima carica arriva tra <b>${mmss(CH_MS - (now() - P.chAt))}</b> (una ogni 12 minuti, fino a ${CH_MAX}).` +
+      (free ? '<br>Oppure gioca a «Taglia la frutta»: ogni 10 punti 1 carica.' : '') + `</p>` +
+      (free ? '<button class="bt" id="mgGo">Taglia la frutta</button>' : '') + '<button class="bt lite" id="okBtn">Aspetto</button>');
+    const g2 = c.querySelector('#mgGo'); if (g2) g2.onclick = () => { snd('tasto'); closeOv(); openMg(); };
+    c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); };
+  }
+  /* il minigioco «Taglia la frutta»: le cariche arrivano tutte, anche oltre il massimo */
+  function openMg() {
+    MINIGIOCO.open({ free: mgFree(), wait: hmmss(P.mgAt - now()), dur: Q.has('fast') ? 2 : 30,
+      onPlay: () => { P.mgAt = now() + MG_WAIT; save(); renderBar(); },
+      onTake: n => {
+        if (n > 0) { P.ch += n; save(); renderBar(); bumpBar('cCh'); snd('monete'); const b = $('cCh').getBoundingClientRect(); ftxt(b.left + b.width / 2, b.bottom + 24, '+' + rwTxt('E', n)); }
+      },
+      onClose: () => renderSerra(),
+      snd: (e, p) => snd(e, p),
+      music: (on, dur) => { if (!window.SUONI || !SUONI.music) return; if (on && !P.mute && !SILENT) SUONI.music.start('B', { dur, hold: true }); else SUONI.music.stop(); } });
+  }
+  $('mgBtn').onclick = () => { snd('tasto'); openMg(); };
 
   /* ---------- per le prove automatiche ---------- */
   window.__v3 = { state: () => s, busy: () => busy, start, drop: doDrop, P: () => P, home: goHome, save,
@@ -971,6 +1028,7 @@
     time: ms => { TOFF += ms; renderBar(); }, now, mission: tapMission, playBtn: () => $('playBtn').textContent,
     power: { pick: tapPower, at: (r, c) => usePower(r, c) },
     serra: { get: getSerra, open: openSerra, tap: () => $('genBtn').click(), move: serraMove, cash: cashPrize },
+    mg: { open: openMg, score: n => MINIGIOCO.test.score(n), playing: () => MINIGIOCO.test.playing() },
     check: () => {
       const bad = [];
       s.grid.forEach((x, i) => {
