@@ -37,9 +37,9 @@
   <p class="note">Tocca A, B o C per sentire: l'ultimo che tocchi diventa la tua scelta e si vede in fondo. Se il telefono è in silenzioso, gli iPhone non suonano.</p>
   <div class="vol">Volume <input type="range" id="vol" min="0" max="1" step="0.05" value="0.7"></div>
   <h3>Villaggio: suoni nuovi da scegliere (3/12)</h3>
-  <p class="note">Nel gioco, finché non scegli, c'è la A.</p>
+  <p class="note">Muro e vaso rifatti. Nel gioco, finché non scegli, c'è la A.</p>
   <div id="nuovi"></div>
-  <details><summary>Suoni scelti l'1/12 (per riascoltarli)</summary><div id="scelti1"></div>
+  <details><summary>Suoni scelti l'1/12 e il 3/12 (per riascoltarli)</summary><div id="scelti1"></div>
   <div class="ev" id="musica">
     <h2>Musica del minigioco (30 secondi)</h2>
     <small>Parte calma e diventa sempre più agitata. A: allegra · B: inseguimento · C: carillon con l'orologio.</small>
@@ -51,10 +51,10 @@
   <details><summary>Suoni già scelti il 30/11 (per riascoltarli)</summary><div id="list"></div></details>
   <div id="scelta">Le tue scelte: <b id="sc">nessuna</b></div>
 </main>
-<script src="suoni.js?v=20261203-1203"></script>
+<script src="suoni.js?v=20261203-1219"></script>
 <script>
-  const SCELTI = { forziere: 'A', tasto: 'C', acquisto: 'A', nuvola: 'A', spawn: 'A', merge: 'A', nuovo: 'C', cespuglio: 'C', missione: 'C', tabellone: 'A', monete: 'B', potere: 'C', errore: 'B', compost: 'C', taglio: 'C', combo: 'C', vespa: 'B', cesoie: 'B', fine: 'C', stelle: 'C' };
-  const CORTO = { muro: 'muro', mattone: 'mattone', vaso: 'vaso', rovente: 'mattone infuocato' };   /* quelli da scegliere adesso */
+  const SCELTI = { forziere: 'A', tasto: 'C', acquisto: 'A', nuvola: 'A', spawn: 'A', merge: 'A', nuovo: 'C', cespuglio: 'C', missione: 'C', tabellone: 'A', monete: 'B', potere: 'C', errore: 'B', compost: 'C', taglio: 'C', combo: 'C', vespa: 'B', cesoie: 'B', fine: 'C', stelle: 'C', mattone: 'B', rovente: 'A' };
+  const CORTO = { muro: 'muro', vaso: 'vaso' };   /* quelli da scegliere adesso */
   const pick = {}, box = { 2: document.getElementById('nuovi'), 1: document.getElementById('scelti1') }, list = document.getElementById('list');
   SUONI.list.forEach(([id, name, nw]) => {
     const d = document.createElement('div'); d.className = 'ev';

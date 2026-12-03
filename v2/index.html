@@ -10,7 +10,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="icon" href="../icon-192.png">
-<meta name="app-version" content="20261203-1203">
+<meta name="app-version" content="20261203-1219">
 <title>Dal seme alle stelle</title>
 <script>
 /* Il gioco a misura di ogni schermo (1/12 sera, l'utente con due foto dall'iPhone: "sul telefono è un po' tagliato il tabellone in basso e
@@ -569,10 +569,10 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="suoni.js?v=20261203-1203"></script>
-<script src="art/mondo1.js?v=20261203-1203"></script>
-<script src="art/mondo2.js?v=20261203-1203"></script>
-<script src="art/mondo3.js?v=20261203-1203"></script>
+<script src="suoni.js?v=20261203-1219"></script>
+<script src="art/mondo1.js?v=20261203-1219"></script>
+<script src="art/mondo2.js?v=20261203-1219"></script>
+<script src="art/mondo3.js?v=20261203-1219"></script>
 <script>
 (function () {
   'use strict';
@@ -1562,7 +1562,7 @@
   const SND = { spawn: 'A', merge: 'A', nuovo: 'C', cespuglio: 'C', missione: 'C', tabellone: 'A', monete: 'B', potere: 'C', errore: 'B',
     compost: 'C', taglio: 'C', combo: 'C', vespa: 'B', cesoie: 'B', fine: 'C', stelle: 'C',
     forziere: 'A', tasto: 'C', acquisto: 'A', nuvola: 'A',             /* 1/12: "scrigno A · tasto C · acquisto A · nuvolone A · musica B" */
-    muro: 'A', mattone: 'A', vaso: 'A', rovente: 'A' };                 /* Villaggio (3/12): per ora la A, finché l'utente non sceglie in suoni.html */
+    muro: 'A', mattone: 'B', vaso: 'A', rovente: 'A' };                 /* Villaggio (3/12): "mattone B · mattone infuocato A"; muro e vaso rifatti, per ora la A */
   const MUSIC = 'B';                                                  /* la musica dei minigiochi (inseguimento) */
   const sndAt = {}, sndLog = []; let sndN = 0;
   function snd(ev, p) {
