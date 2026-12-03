@@ -232,7 +232,7 @@
         <span class="st">Scacchiera<small id="serraSub">crea il pezzo nuovo</small></span><span class="dot" id="serraDot"></span></button>
       <button id="playBtn">Livello 1</button>
     </div>
-    <div class="links"><span id="ver">versione 20261203-2009</span><button id="resetBtn">Ricomincia la prova da capo</button></div>
+    <div class="links"><span id="ver">versione 20261203-2011</span><button id="resetBtn">Ricomincia la prova da capo</button></div>
   </div>
 </section>
 
@@ -277,11 +277,11 @@
 <div id="ov"></div>
 
 <script src="../v2/suoni.js"></script>
-<script src="logica.js?v=20261203-2009"></script>
-<script src="livelli.js?v=20261203-2009"></script>
-<script src="serra.js?v=20261203-2009"></script>
-<script src="mondo.js?v=20261203-2009"></script>
-<script src="minigioco.js?v=20261203-2009"></script>
+<script src="logica.js?v=20261203-2011"></script>
+<script src="livelli.js?v=20261203-2011"></script>
+<script src="serra.js?v=20261203-2011"></script>
+<script src="mondo.js?v=20261203-2011"></script>
+<script src="minigioco.js?v=20261203-2011"></script>
 <script>
 (function () {
   'use strict';
@@ -892,7 +892,7 @@
   function renderSerra() {
     const g = getSerra(), s0 = sec();
     const gl = $('sGoal'); gl.classList.toggle('ok', g.done);
-    gl.innerHTML = `<img src="${g.done ? pic(g.goal) : MY + 'uovo.webp'}" alt=""><span class="tx">${g.done ? 'Hai scoperto ' + ART_F[g.goal - 1] + ' ' + NAMES[g.goal - 1] + ' ✓' : 'Obiettivo: un pezzo nuovo!'}<small>${g.done ? 'Puoi continuare a giocare per i premi.' : 'Unisci i pezzi finché non nasce. Scacchiera · ' + s0.area}</small></span>`;
+    gl.innerHTML = `<img src="${g.done ? pic(g.goal) : MY + 'uovo.webp'}" alt=""><span class="tx">${g.done ? 'Hai scoperto ' + ART_F[g.goal - 1] + ' ' + NAMES[g.goal - 1] + ' ✓' : 'Obiettivo: unisci i pezzi per trovare il nuovo oggetto!'}<small>${g.done ? 'Puoi continuare a giocare per i premi.' : 'Scacchiera · ' + s0.area}</small></span>`;
     $('sboard').innerHTML = g.grid.map((x, i) => {
       const r = Math.floor(i / S.C), c = i % S.C;
       let inner = '', cls = 'scl';
