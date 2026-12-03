@@ -1,0 +1,214 @@
+/* Dal seme alle stelle — prova V3 (3/12/2026): tabellone "a caduta".
+   L'utente: "manca quel «che» che hanno i giochi tipo Gardenscapes e Royal Match"; "il nostro è matematico, sappiamo già quante mosse
+   servono". Prova proposta da Claude e accettata ("SI PREPARALO SU UNA PAGINA A PARTE V3"): i pezzi cadono in colonna, si uniscono con
+   gli uguali che toccano, partono le catene di fusioni; mosse contate, prossimo pezzo a caso, si può perdere.
+
+   Regole:
+   - Tocchi una colonna: il pezzo cade fino al primo pezzo (o cespuglio) sotto. Colonna piena: entra solo se il pezzo in cima è uguale.
+   - Un pezzo che arriva (o si muove) si unisce con TUTTI gli uguali che tocca (sopra, sotto, ai lati): 2 uguali → gradino dopo,
+     3 uguali → due gradini dopo (premio per averli messi bene). Poi cade tutto quello che sta sopra un buco e può partire un'altra fusione.
+   - Il cespuglio non cade. Ogni fusione accanto a lui lo colpisce una volta: fitto (2 colpi) → rado (1 colpo, si vede il pezzo nascosto)
+     → sparito (il pezzo nascosto resta lì e cade).
+   - Obiettivi: "crea N pezzi di quel gradino" (appena ne nasce uno, o uno più alto, vola all'obiettivo e lascia il posto) e/o "libera
+     il cespuglio". Vinci quando li hai fatti tutti; perdi se finiscono le mosse o se il pezzo non entra in nessuna colonna.
+   La stessa logica serve alla pagina (window.V3) e al simulatore (node). */
+(function (root) {
+  'use strict';
+
+  function rngOf(seed) {                                              /* mulberry32: numeri a caso ripetibili */
+    let a = seed >>> 0;
+    return function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+
+  /* map: righe dall'alto, gettoni separati da spazi: "." vuoto, "3" pezzo del 3º gradino, "b" cespuglio rado, "B" fitto,
+     "b2"/"B4" cespuglio con un pezzo nascosto. Le righe che mancano in alto sono vuote. */
+  function parseMap(map, R, C) {
+    const cells = Array(R * C).fill(null);
+    const rows = (map || []).slice();
+    const off = R - rows.length;
+    rows.forEach((row, k) => {
+      const t = row.trim().split(/\s+/);
+      if (t.length !== C) throw new Error('riga ' + k + ': servono ' + C + ' caselle');
+      t.forEach((tok, c) => {
+        const i = (off + k) * C + c;
+        if (tok === '.') return;
+        const m = /^([bB]?)(\d*)$/.exec(tok);
+        if (!m) throw new Error('gettone sconosciuto: ' + tok);
+        if (m[1]) cells[i] = { bush: m[1] === 'B' ? 2 : 1, hide: m[2] ? +m[2] : 0 };
+        else cells[i] = { g: +m[2] };
+      });
+    });
+    return cells;
+  }
+
+  function newGame(L, seed) {
+    const R = L.rows || 7, C = L.cols || 5;
+    const s = { L, R, C, rng: rngOf(seed == null ? (Math.random() * 2 ** 31) | 0 : seed), nid: 1, grid: null,
+      moves: L.moves, used: 0, extra: 0, goals: [], done: null, cur: 0, next: 0, best: 0 };
+    s.grid = parseMap(L.map, R, C).map(x => x ? Object.assign({ id: s.nid++ }, x) : null);
+    let bushN = 0; s.grid.forEach(x => { if (x && x.bush) bushN++; });
+    (L.goals || []).forEach(g => {
+      if (g.make) s.goals.push({ type: 'make', g: g.make, n: g.n || 1, got: 0 });
+      if (g.bush) s.goals.push({ type: 'bush', n: bushN, got: 0 });
+    });
+    s.grid.forEach(x => { if (x && x.g) s.best = Math.max(s.best, x.g); });
+    s.cur = spawn(s); s.next = spawn(s);
+    return s;
+  }
+
+  function spawn(s) {
+    const w = s.L.spawn || [1]; let tot = 0; w.forEach(x => tot += x);
+    let r = s.rng() * tot;
+    for (let k = 0; k < w.length; k++) { r -= w[k]; if (r < 0) return k + 1; }
+    return w.length;
+  }
+
+  const at = (s, r, c) => (r < 0 || c < 0 || r >= s.R || c >= s.C) ? undefined : s.grid[r * s.C + c];
+  const isPiece = x => !!(x && x.g);
+  function posOf(s, id) { const i = s.grid.findIndex(x => x && x.id === id); return i < 0 ? null : [Math.floor(i / s.C), i % s.C]; }
+  const NB = [[1, 0], [0, -1], [0, 1], [-1, 0]];
+
+  /* dove si ferma un pezzo lasciato nella colonna c: la riga, -1 se la colonna è piena */
+  function landRow(s, c) { let r = -1; while (r + 1 < s.R && !at(s, r + 1, c)) r++; return r; }
+  function canDrop(s, c, g) {
+    g = g || s.cur;
+    if (landRow(s, c) >= 0) return true;
+    const top = at(s, 0, c); return isPiece(top) && top.g === g;
+  }
+  const anyDrop = (s, g) => { for (let c = 0; c < s.C; c++) if (canDrop(s, c, g)) return true; return false; };
+
+  /* gravità: i pezzi cadono nei buchi, il cespuglio no */
+  function gravity(s) {
+    const moves = [];
+    for (let c = 0; c < s.C; c++) {
+      let target = s.R - 1;
+      for (let r = s.R - 1; r >= 0; r--) {
+        const x = at(s, r, c);
+        if (!x) continue;
+        if (x.bush) { target = r - 1; continue; }
+        if (r !== target) { s.grid[target * s.C + c] = x; s.grid[r * s.C + c] = null; moves.push({ id: x.id, g: x.g, fr: r, tr: target, c }); }
+        target--;
+      }
+    }
+    return moves;
+  }
+
+  function makeGoal(s) { return s.goals.find(g => g.type === 'make' && g.got < g.n); }
+
+  /* fusioni a catena a partire dai pezzi "attivi" (appena arrivati o mossi). Restituisce i passi da animare. */
+  function resolve(s, active, steps, combo0) {
+    let combo = combo0 || 0;
+    const act = new Set(active);
+    for (let guard = 0; guard < 500; guard++) {
+      /* il pezzo attivo più in basso (poi più a sinistra) che tocca un uguale */
+      let pick = null;
+      act.forEach(id => {
+        const p = posOf(s, id); if (!p) { act.delete(id); return; }
+        const me = at(s, p[0], p[1]);
+        const nb = NB.map(([dr, dc]) => [p[0] + dr, p[1] + dc]).filter(([r, c]) => { const x = at(s, r, c); return isPiece(x) && x.g === me.g; });
+        if (!nb.length) return;
+        if (!pick || p[0] > pick.p[0] || (p[0] === pick.p[0] && p[1] < pick.p[1])) pick = { id, p, me, nb };
+      });
+      if (!pick) break;
+      const { p, me, nb } = pick;
+      const from = nb.map(([r, c]) => { const x = at(s, r, c); s.grid[r * s.C + c] = null; act.delete(x.id); return { id: x.id, r, c, g: x.g }; });
+      combo++;
+      const touched = [p].concat(from.map(f => [f.r, f.c]));
+      if (me.g >= 12) {                                               /* due Alberi delle stelle: esplodono */
+        s.grid[p[0] * s.C + p[1]] = null; act.delete(me.id);
+        steps.push({ t: 'stars', id: me.id, r: p[0], c: p[1], from, combo });
+      } else {
+        const g0 = me.g; me.g = Math.min(12, me.g + from.length);
+        if (me.g > s.best) s.best = me.g;
+        steps.push({ t: 'merge', id: me.id, r: p[0], c: p[1], g0, g: me.g, k: from.length + 1, from, combo });
+      }
+      /* il cespuglio accanto prende un colpo */
+      const hit = new Set(), hits = [];
+      touched.forEach(([r, c]) => NB.forEach(([dr, dc]) => {
+        const rr = r + dr, cc = c + dc, x = at(s, rr, cc);
+        if (x && x.bush && !hit.has(x.id)) { hit.add(x.id); hits.push([rr, cc, x]); }
+      }));
+      if (hits.length) {
+        const st = { t: 'bush', hits: [] };
+        hits.forEach(([r, c, x]) => {
+          x.bush--;
+          const h = { id: x.id, r, c, hp: x.bush, hide: x.hide };
+          if (x.bush <= 0) {
+            const bg = s.goals.find(g => g.type === 'bush'); if (bg) bg.got++;
+            if (x.hide) { const np = { id: s.nid++, g: x.hide }; s.grid[r * s.C + c] = np; h.free = np.id; act.add(np.id); if (np.g > s.best) s.best = np.g; }
+            else s.grid[r * s.C + c] = null;
+          }
+          st.hits.push(h);
+        });
+        steps.push(st);
+      }
+      collect(s, steps, act);
+      const mv = gravity(s);
+      if (mv.length) { steps.push({ t: 'fall', moves: mv }); mv.forEach(m => act.add(m.id)); }
+    }
+    return combo;
+  }
+
+  /* i pezzi che fanno un obiettivo volano via */
+  function collect(s, steps, act) {
+    for (let i = 0; i < s.grid.length; i++) {
+      const x = s.grid[i], mg = makeGoal(s);
+      if (!mg) return;
+      if (isPiece(x) && x.g >= mg.g) {
+        mg.got++; s.grid[i] = null; if (act) act.delete(x.id);
+        steps.push({ t: 'collect', id: x.id, r: Math.floor(i / s.C), c: i % s.C, g: x.g, goal: s.goals.indexOf(mg) });
+      }
+    }
+  }
+
+  /* mette il pezzo g nella colonna c e risolve tutto (senza consumare mosse né pescare il pezzo dopo) */
+  function place(s, c, g) {
+    const steps = []; let combo = 0;
+    const r = landRow(s, c);
+    if (r >= 0) {
+      const x = { id: s.nid++, g }; s.grid[r * s.C + c] = x;
+      steps.push({ t: 'drop', id: x.id, r, c, g });
+      combo = resolve(s, [x.id], steps, 0);
+    } else {
+      const top = at(s, 0, c);                                        /* colonna piena: entra solo sull'uguale */
+      const id = s.nid++;
+      steps.push({ t: 'drop', id, r: -1, c, g });
+      top.g = Math.min(12, top.g + 1); combo = 1;
+      if (top.g > s.best) s.best = top.g;
+      steps.push({ t: 'merge', id: top.id, r: 0, c, g0: g, g: top.g, k: 2, from: [{ id, r: -1, c, g }], combo: 1 });
+      collect(s, steps, null);
+      const mv = gravity(s); if (mv.length) steps.push({ t: 'fall', moves: mv });
+      combo = resolve(s, [top.id].concat(mv.map(m => m.id)), steps, 1);
+    }
+    return { steps, combo };
+  }
+
+  const won = s => s.goals.length > 0 && s.goals.every(g => g.got >= g.n);
+
+  /* una mossa vera: pezzo in colonna, fusioni, mossa contata, pezzo dopo, vinto o perso */
+  function drop(s, c) {
+    if (s.done || !canDrop(s, c)) return null;
+    const res = place(s, c, s.cur);
+    s.used++; s.moves--;
+    s.cur = s.next; s.next = spawn(s);
+    if (won(s)) s.done = 'win';
+    else if (s.moves <= 0) s.done = 'moves';
+    else if (!anyDrop(s, s.cur)) s.done = 'full';
+    res.done = s.done;
+    return res;
+  }
+
+  /* +5 mosse dopo aver perso per le mosse (una volta per partita) */
+  function addMoves(s, n) { if (s.done !== 'moves') return false; s.moves += n; s.extra++; s.done = null; if (!anyDrop(s, s.cur)) s.done = 'full'; return true; }
+
+  function clone(s) {
+    const t = Object.assign({}, s);
+    t.grid = s.grid.map(x => x ? Object.assign({}, x) : null);
+    t.goals = s.goals.map(g => Object.assign({}, g));
+    return t;
+  }
+
+  const api = { rngOf, parseMap, newGame, spawn, at, landRow, canDrop, anyDrop, gravity, place, drop, addMoves, clone, won, posOf };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.V3 = api;
+})(typeof window !== 'undefined' ? window : globalThis);
