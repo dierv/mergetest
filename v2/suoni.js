@@ -284,7 +284,7 @@
     };
     m.timer = setInterval(tick, 40); tick();
   }
-  const LIST = [                                                      /* il terzo numero: 3 = Porto (da scegliere), 2 = Villaggio (scelti il 3/12), 1 = scelti l'1/12 */
+  const LIST = [                                                      /* il terzo numero: 3 = Porto, 2 = Villaggio (scelti il 3/12), 1 = scelti l'1/12 */
     ['rete', 'Porto: una casella di rete si strappa', 3], ['pesce', 'Minigioco del Porto: prendi un pesce (tre di fila)', 3],
     ['granchio', 'Minigioco del Porto: tocchi il granchio', 3], ['scarpone', 'Minigioco del Porto: tocchi lo scarpone', 3],
     ['muro', 'Villaggio: una casella di muro si rompe', 2], ['mattone', 'Minigioco del Villaggio: un mattone cade nella carriola (tre di fila)', 2],

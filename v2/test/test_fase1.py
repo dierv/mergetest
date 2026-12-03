@@ -277,10 +277,10 @@ with sync_playwright() as pw:
     check(pg.locator('#eVal').inner_text() == '93' and n == 7 and all(s['grid'][i] == 0 for i in range(SIZE) if s['tile'][i] == 0 and s['grid'][i] != EMPTY), '6 tocchi rapidi = 6 Semi subito, il numerone scende (93)')
     txt = pg.locator('#eNext').inner_text()
     check(txt.startswith('+1 tra 3:') or txt.startswith('+1 tra 4:00'), f'timer della prossima carica ({txt})')
-    setup(pg, board(A1=[15, 16, 25]))
+    setup(pg, board(A1=[15, 16, 25])); pg.evaluate("__v2.rw.rnd(() => .5)")   # niente premio del 4% dal pulsante: qui si contano i semi
     mid = pg.evaluate("""async () => { const p = __v2.act.dropOn('board', 25, {kind: 'cell', i: 16}); for (let k = 0; k < 3; k++) __v2.act.spawn();
       const m = [__v2.busy(), __v2.S().grid.filter(x => x === 0).length]; await p; return m; }""")
-    wait_idle(pg); s = S(pg)
+    wait_idle(pg); s = S(pg); pg.evaluate("__v2.rw.rnd(null)")
     check(mid[0] and mid[1] == 5 and s['grid'][16] == code('A2') and s['grid'].count(code('A1')) == 4, f'la cesta funziona anche mentre una fusione si anima: semi subito e fusione giusta ({mid})')
 
     # ---------- 3b2) 10 tocchi al secondo col dito, con il volo dalla cesta ----------
@@ -856,7 +856,7 @@ with sync_playwright() as pw:
       return { inList, thrown, vars: SUONI.music.variants, on, steps: i && i.steps, level: i && i.level, bpm: i && i.bpm, off: !SUONI.music.playing() }; })()""")
     check(prop['inList'] and prop['thrown'] == 0 and prop['vars'] == ['A', 'B', 'C'] and prop['on'] and prop['steps'] >= 1 and prop['level'] == 4 and prop['bpm'] > 190 and prop['off'],
           f'suoni proposti: scrigno, tasto, acquisto, nuvolone in 3 versioni; musica del minigioco A/B/C che parte, a fine giro è al massimo (grado 4, oltre 190 battiti) e si ferma ({prop})')
-    check('spawn' in log_ and 'merge' in log_ and pg.evaluate("typeof SUONI.play") == 'function' and ch_ == {'spawn': 'A', 'merge': 'A', 'nuovo': 'C', 'cespuglio': 'C', 'missione': 'C', 'tabellone': 'A', 'monete': 'B', 'potere': 'C', 'errore': 'B', 'compost': 'C', 'taglio': 'C', 'combo': 'C', 'vespa': 'B', 'cesoie': 'B', 'fine': 'C', 'stelle': 'C', 'forziere': 'A', 'tasto': 'C', 'acquisto': 'A', 'nuvola': 'A', 'muro': 'A', 'mattone': 'B', 'vaso': 'C', 'rovente': 'A', 'rete': 'A', 'pesce': 'A', 'granchio': 'A', 'scarpone': 'A'} and pg.evaluate("__v2.snd.music") == 'B' and 'tasto' not in log_
+    check('spawn' in log_ and 'merge' in log_ and pg.evaluate("typeof SUONI.play") == 'function' and ch_ == {'spawn': 'A', 'merge': 'A', 'nuovo': 'C', 'cespuglio': 'C', 'missione': 'C', 'tabellone': 'A', 'monete': 'B', 'potere': 'C', 'errore': 'B', 'compost': 'C', 'taglio': 'C', 'combo': 'C', 'vespa': 'B', 'cesoie': 'B', 'fine': 'C', 'stelle': 'C', 'forziere': 'A', 'tasto': 'C', 'acquisto': 'A', 'nuvola': 'A', 'muro': 'A', 'mattone': 'B', 'vaso': 'C', 'rovente': 'A', 'rete': 'C', 'pesce': 'C', 'granchio': 'B', 'scarpone': 'A'} and pg.evaluate("__v2.snd.music") == 'B' and 'tasto' not in log_
           and pg.evaluate("['cespuglio', 'taglio', 'cesoie', 'vespa'].map(e => __v2.snd.of(e)).join()") == 'cespuglio,taglio,cesoie,vespa',
           f'suoni: le scelte dell\'utente (anche scrigno A, tasto C, acquisto A, nuvolone A, musica B); il pulsante col fulmine e la fusione suonano, senza «toc» ({log_})')
     # suoni scelti l'1/12 nel gioco: «toc» a ogni pulsante (non se il pulsante ha già il suo suono), acquisto, scrigno, musica del minigioco
@@ -1354,8 +1354,8 @@ with sync_playwright() as pw:
     # suoni del Porto (3/12, l'utente: "si prepara i suoni"): suoi al posto di cespuglio, taglio, vespa e cesoie, 3 versioni da scegliere
     snd4 = pw.evaluate("""[['cespuglio', 'taglio', 'vespa', 'cesoie'].map(e => __v2.snd.of(e)).join(), ['rete', 'pesce', 'granchio', 'scarpone'].map(e => (SUONI.list.find(l => l[0] === e) || [])[2]).join(''),
       ['rete', 'pesce', 'granchio', 'scarpone'].map(e => __v2.snd.choice[e]).join('')]""")
-    check(snd4 == ['rete,pesce,granchio,scarpone', '3333', 'AAAA'],
-          f'Porto: suoni suoi al posto di cespuglio, taglio, vespa e cesoie (rete che si strappa, pesce preso, granchio, scarpone), 3 versioni da scegliere in suoni.html, per ora la A ({snd4})')
+    check(snd4 == ['rete,pesce,granchio,scarpone', '3333', 'CCBA'],
+          f'Porto: suoni suoi al posto di cespuglio, taglio, vespa e cesoie (rete che si strappa, pesce preso, granchio, scarpone), scelti dall’utente rete C, pesce C, granchio B, scarpone A ({snd4})')
     # minigioco «Pesca i pesci» (l'utente: "con il tocco si prendono"): strisciando non si pesca, il tocco sì; granchio −5, scarpone −2
     pw.evaluate("__v2.shop.free(true); __v2.mg.open(); __v2.mg.start(true)"); pw.wait_for_timeout(200); pw.evaluate("__v2.mg.freeze(true); __v2.mg.clear()")
     k4 = pw.evaluate("[__v2.mg.kind, __v2.mg.title]")
