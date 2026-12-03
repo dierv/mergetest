@@ -200,11 +200,55 @@ SEMI3 = {0: [(160, 1435)], 1: [(400, 1420)], 2: [(750, 1430)], 3: [(240, 1200)],
          12: [(230, 680)], 13: [(460, 660)], 14: [(750, 660)], 15: [(180, 500)], 16: [(440, 500)], 17: [(780, 480)],
          18: [(240, 340)], 19: [(430, 320)], 20: [(680, 330)], 21: [(210, 165)], 22: [(360, 140)], 23: [(685, 120)]}
 
+# Mondo 4, il Porto di legno (3/12; disegni dell'utente: griglie/porto_dopo.png la mappa finale, porto_prima.png fatta togliendo le 24
+# costruzioni con lo strumento di modifica, allineata al pixel). Stesso metodo «sagome» del Villaggio, con due differenze: le costruzioni
+# sono di legno ma anche colorate (cabine, faro a strisce, vele, tendine), quindi il cuore è tutto quello che cambia tranne acqua e
+# verde; e c'è il mare, che il disegno ritoccato ha ridisegnato con onde un po' diverse: l'acqua che resta acqua è sfondo, come il prato.
+# Missioni (in ordine): 1 cassette del pesce, 2 piattaforma di assi, 3 pontile · 4 catasta di assi, 5 banco del falegname, 6 cantiere ·
+# 7 barchetta, 8 stendino delle reti, 9 casetta dei pescatori · 10 botti, 11 banchi del pesce, 12 tettoia del mercato · 13 cabine,
+# 14 chiosco, 15 palafitta · 16 panche, 17 pergolato, 18 locanda · 19 scaletta, 20 torretta, 21 faro · 22 campana, 23 casa del capitano,
+# 24 veliero. Davanti prima (più in basso nel disegno), come nel Villaggio: la prua della barchetta copre il palo dello stendino, quindi
+# la barchetta viene prima (scambiate rispetto alla lista approvata, dove lo stendino era primo).
+# Pontile, palafitta e veliero stanno nell'acqua: si portano dietro gli anelli d'onda e i riflessi lì attorno (in_acqua), col bordo morbido.
+POLI4 = [
+    (2, R(415, 1285, 795, 1536)),                                                    # Il pontile (con la fine della passerella che ci arriva)
+    (1, R(200, 1320, 406, 1450)),                                                    # La piattaforma di assi sulla sabbia
+    (0, R(35, 1255, 250, 1410)),                                                     # Le cassette del pesce
+    (4, R(570, 1083, 745, 1234)),                                                    # Il banco del falegname
+    (3, R(403, 1118, 576, 1232)),                                                    # La catasta di assi
+    (5, R(735, 998, 1018, 1232)),                                                    # Il cantiere delle barche
+    (6, R(158, 992, 304, 1112)),                                                     # La barchetta a riva (davanti al palo dello stendino)
+    (7, R(33, 920, 202, 1100)),                                                      # Lo stendino delle reti
+    (8, R(286, 915, 497, 1104)),                                                     # La casetta dei pescatori
+    (10, R(590, 843, 796, 955)),                                                     # I banchi del pesce
+    (9, R(468, 820, 596, 938)),                                                      # Le botti
+    (11, R(786, 810, 1006, 978)),                                                    # La tettoia del mercato
+    (14, R(16, 615, 236, 828)),                                                      # La palafitta
+    (12, R(282, 638, 527, 792)),                                                     # Le cabine
+    (13, R(528, 615, 670, 790)),                                                     # Il chiosco dei gelati
+    (15, R(476, 488, 612, 610)),                                                     # Le panche
+    (16, R(576, 443, 746, 602)),                                                     # Il pergolato
+    (17, [(770, 350), (1008, 350), (1008, 624), (770, 624), (770, 500), (740, 500), (740, 428), (770, 428)]),   # La locanda (con l'insegna)
+    (18, R(96, 320, 273, 508)),                                                      # La scaletta
+    (19, R(262, 290, 389, 500)),                                                     # La torretta di guardia
+    (20, R(388, 238, 521, 494)),                                                     # Il faro
+    (21, R(490, 76, 644, 268)),                                                      # La campana (con la fine della passerella sotto)
+    (22, R(643, 12, 996, 292)),                                                      # La casa del capitano
+    (23, R(16, 0, 400, 272)),                                                        # Il Veliero delle stelle (il molo davanti resta)
+]
+FORZA4 = {
+    6: [R(186, 1050, 200, 1062)],                                                    # la prua della barchetta davanti al palo dello stendino (seme: il confine lo trova la sagoma)
+    16: [R(593, 476, 612, 545), R(583, 478, 593, 512)],                              # le foglie del rampicante a sinistra del pergolato
+}
+
 MONDI = {
     1: dict(cart='mondo1', prima='stelle_prima.png', dopo='stelle_dopo.png', out='giardino', nome='stelle', semi=SEMI1, aree={}, tocchi={}),
     2: dict(cart='mondo2', prima='borgo_prima.png', dopo='borgo_dopo.png', out='borgo', nome='borgo', semi=SEMI2, aree=AREE2, tocchi=TOCCHI2),
     3: dict(cart='mondo3', prima='villaggio_prima.png', dopo='villaggio_dopo.png', out='villaggio', nome='villaggio', semi=SEMI3, aree={}, tocchi={}, poli=POLI3, forza=FORZA3, escludi=ESCLUDI3, sagome=True),
+    4: dict(cart='mondo4', prima='porto_prima.png', dopo='porto_dopo.png', out='porto', nome='porto', semi={}, aree={}, tocchi={}, poli=POLI4, forza=FORZA4, escludi=[], sagome=True,
+            colori=True, acqua=True, verdi_ok={12, 16}, in_acqua={2, 14, 23}),   # verdi_ok: la cabina verde acqua, il rampicante del pergolato
 }
+EXTRA = {}         # mondo 4: per missione, l'acqua mossa attorno (maschera morbida, vedi sagome())
 RMIN = 30          # un posto da toccare non è mai più piccolo di così (raggio, in pixel del disegno)
 
 
@@ -230,6 +274,8 @@ def sagome(M, a, b):
     cnt = sum(p.astype(int) for p in polys.values())
     mark = np.zeros((h, w), int); hulls = np.zeros((h, w), bool)
     PRATO, PIANTE = 25, 26
+    hsv_a = rgb2hsv(a / 255.); acqua = lambda h, s_, v: (h * 360 >= 165) & (h * 360 <= 215) & (s_ > .25) & (v > .35)
+    if M.get('colori'): brick = ~acqua(H / 360, S, V) & ~((H >= 65) & (H <= 165) & (S > .25))   # legno e colori (cabine, faro, vele): tutto tranne acqua e verde
     for k, pm in polys.items():
         core = nd.binary_erosion((d > 110) & pm & (cnt == 1) & brick, iterations=2)
         lab, n = nd.label(core); sz = nd.sum(core, lab, range(1, n + 1))
@@ -245,6 +291,9 @@ def sagome(M, a, b):
     for poly in M.get('escludi', []):                                   # pezzi di prato o di piante misurati a mano: non sono di nessuno
         im = Image.new('L', (w, h), 0); ImageDraw.Draw(im).polygon(poly, fill=255); mark[np.asarray(im) > 0] = PIANTE
     mark[nd.binary_erosion(d < 28, iterations=2) & (mark == 0)] = PRATO        # prato (o sfondo) che non cambia
+    if M.get('acqua'):                                                  # acqua prima e dopo (onde ridisegnate): sfondo anche se cambia
+        aq = acqua(hsv_a[..., 0], hsv_a[..., 1], hsv_a[..., 2]) & acqua(H / 360, S, V)
+        mark[nd.binary_erosion(aq, iterations=2) & (mark == 0)] = PRATO
     def piccoli(m, mx):                                                 # solo le macchie piccole (fiori), non la cupola bianca o i vetri accesi
         lab, n = nd.label(m); sz = nd.sum(m, lab, range(1, n + 1)); return np.isin(lab, [i + 1 for i, v in enumerate(sz) if v < mx])
     verde = (H >= 65) & (H <= 170) & (S > .25); rosa = (H >= 270) & (H <= 350) & (S > .2)
@@ -287,11 +336,18 @@ def sagome(M, a, b):
     # pezzo vecchio di cespuglio, rimuovilo"). Restano le cose verdi dentro la costruzione (persiane, porte) e i pezzi misurati a mano.
     verde = (H >= 65) & (H <= 170) & (S > .2)
     for k in polys:
+        if k in M.get('verdi_ok', ()): continue
         g = (owner == k) & verde & (forzati != k) & ~ombre
         gl, gn = nd.label(g)
         if not gn: continue
         fuori = nd.binary_dilation(owner != k)
         tocca = np.unique(gl[fuori & g]); owner[np.isin(gl, tocca[tocca > 0])] = -1
+    # Costruzioni nell'acqua (mondo 4): anelli d'onda, schiuma e riflessi attorno ai pali, dove nel "prima" c'era acqua. Non entrano in
+    # owner (le sagome restano esatte): vanno nella maschera col bordo morbido (EXTRA, usato da confronto_sagome).
+    EXTRA.clear()
+    for k in M.get('in_acqua', ()):
+        if k not in polys: continue
+        EXTRA[k] = nd.binary_dilation(owner == k, iterations=14) & polys[k] & (owner < 0) & acqua(hsv_a[..., 0], hsv_a[..., 1], hsv_a[..., 2]) & (d > 35)
     # Briciole staccate dal corpo della costruzione (puntini di ombra o d'acqua rimasti soli): via, tranne i pezzi misurati a mano
     for k in polys:
         cl, n = nd.label(owner == k, structure=np.ones((3, 3)))
@@ -398,6 +454,8 @@ def confronto_sagome(M, prima, dopo, a, b, out, semi, tocchi):
         mk = owner == k
         if not mk.any(): sys.exit(f'missione {k + 1}: nessuna sagoma')
         alpha = np.clip(nd.gaussian_filter(mk.astype(float), .6), 0, 1)                   # solo l'antialias del contorno
+        if k in EXTRA:                                                                     # l'acqua mossa attorno: bordo morbido, mai sulle altre missioni
+            alpha = np.maximum(alpha, np.clip(nd.gaussian_filter(EXTRA[k].astype(float), 2.5) * 1.4, 0, 1) * ((owner < 0) | (owner == k)))
         rgba = Image.new('RGBA', (w, h), (255, 255, 255, 0)); rgba.putalpha(Image.fromarray((alpha * 255).astype(np.uint8)))
         rgba.save(os.path.join(out, f'm{k + 1:02d}.png'), optimize=True)
         ys, xs = np.nonzero(mk); x0, x1, y0, y1 = int(xs.min()), int(xs.max()), int(ys.min()), int(ys.max())
@@ -422,7 +480,7 @@ def scrivi(M, dati):
 
 
 def main():
-    w = next((int(x) for x in sys.argv[1:] if x in ('1', '2', '3')), 1); M = MONDI[w]
+    w = next((int(x) for x in sys.argv[1:] if x in ('1', '2', '3', '4')), 1); M = MONDI[w]
     dopo, owner, spots, need, boxes, hits = confronto(M)
     dati = dict(spots=spots, need=need, boxes=boxes, hits=hits)
     for nome, v in dati.items(): print(nome + ':', json.dumps(v).replace(' ', ''))
