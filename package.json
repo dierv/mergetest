@@ -1,8 +1,8 @@
 {
-  "name": "dal-seme-alle-stelle",
+  "name": "merge-kingdom",
   "private": true,
   "version": "1.0.0",
-  "description": "Dal seme alle stelle: il gioco (cartella v3) anche come app per iPhone e iPad con Capacitor",
+  "description": "Merge Kingdom: il gioco (cartella v3) anche come app per iPhone e iPad con Capacitor",
   "scripts": {
     "www": "python3 tools/app_www.py",
     "ios:sync": "python3 tools/app_www.py && cap sync ios"
