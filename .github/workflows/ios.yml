@@ -1,6 +1,6 @@
 # App per iPhone e iPad (Capacitor) compilata su un Mac di GitHub e inviata a TestFlight, come Save the UFO.
-# Si avvia a mano (Actions > iOS > Run workflow) oppure mandando un tag ios-N (così lo avvia anche Claude da qui:
-# git tag ios-N && git push origin ios-N). Il repository è pubblico: i minuti dei Mac sono gratuiti.
+# Si avvia a mano (Actions > iOS > Run workflow) oppure mandando il ramo testflight (così lo avvia anche Claude da qui:
+# git push -f origin HEAD:testflight). Il repository è pubblico: i minuti dei Mac sono gratuiti.
 #
 # Il gioco è la cartella v3 del sito (con i disegni e i suoni della v2 che usa): tools/app_www.py la copia in app/www.
 # Senza il segreto ASC_KEY_P8_BASE64: compila senza firma, solo per controllare che il progetto sia a posto.
@@ -12,7 +12,7 @@ name: iOS
 on:
   workflow_dispatch:
   push:
-    tags: ['ios-*']
+    branches: [testflight]
 
 jobs:
   ios:
@@ -51,9 +51,17 @@ jobs:
 
       - name: Chiave di App Store Connect
         if: env.HAS_KEY == 'true'
+        env:
+          KEY: ${{ secrets.ASC_KEY_P8_BASE64 }}
         run: |
+          # va bene sia il file .p8 in base64 sia il testo del file così com'è (-----BEGIN PRIVATE KEY----- …)
           mkdir -p "$RUNNER_TEMP/keys"
-          printf '%s' "${{ secrets.ASC_KEY_P8_BASE64 }}" | base64 --decode > "$RUNNER_TEMP/keys/AuthKey.p8"
+          F="$RUNNER_TEMP/keys/AuthKey.p8"
+          if printf '%s' "$KEY" | grep -q 'BEGIN PRIVATE KEY'; then printf '%s\n' "$KEY" | tr -d '\r' > "$F"
+          else printf '%s' "$KEY" | tr -d ' \r\n\t' | base64 --decode > "$F"; fi
+          if ! head -1 "$F" | grep -q 'BEGIN PRIVATE KEY'; then
+            echo "::error::Il segreto ASC_KEY_P8_BASE64 non contiene una chiave .p8 valida ($(wc -c < "$F") byte dopo la decodifica)"; exit 1; fi   # niente contenuto nei log: il repository è pubblico
+          echo "Chiave a posto: $(wc -l < "$F") righe"
 
       - name: Archivio firmato
         if: env.HAS_KEY == 'true'
