@@ -11,8 +11,9 @@
      lo stesso pezzo lo libera e si uniscono. Un premio nascosto esce da solo appena il cespuglio sopra diventa rado.
    - Premi a catena: cariche 1 · 2 · 5 · 12 (come la v2), cuori 1 · 2 · 4 · 8 (vite), monete 1 · 3 · 8 · 20; due uguali si uniscono;
      due tocchi = incassi.
-   - Un solo obiettivo: il pezzo nuovo della sezione (Pianta fiorita, Cespuglietto fiorito…). Il primo resta sul tabellone; dopo, ogni
-     volta che lo rifai diventa un premio (3/12, l'utente: "ogni obiettivo fa sempre 50% 1 cuore o 50% 1 moneta").
+   - Un solo obiettivo: il pezzo nuovo della sezione (Pianta fiorita, Cespuglietto fiorito…). Appena nasce diventa un premio, anche
+     il primo (3/12, l'utente: "ogni obiettivo fa sempre 50% 1 cuore o 50% 1 moneta"; "il primo oggetto che creiamo della missione deve
+     trasformarsi subito, non rimanere").
    Funziona nel browser (window.SERRA) e in node (simulatore). */
 (function (root) {
   'use strict';
@@ -100,9 +101,10 @@
     else if (x.g) { const y = { id: s.nid++, g: x.g + 1 }; s.grid[b] = y; s.grid[a] = null; res = { kind: k, i: b, x: y }; }
     else { const y = { id: s.nid++, rw: x.rw, t: x.t + 1 }; s.grid[b] = y; s.grid[a] = null; res = { kind: k, i: b, x: y }; }
     res.popped = settle(s);
-    if (res.x.g === s.goal) {
+    /* il pezzo nuovo appena nato (unendo o liberando, non spostandolo) diventa subito un premio, anche il primo */
+    if (k !== 'move' && res.x.g === s.goal) {
       if (!s.done) { s.done = true; res.goal = true; }
-      else { const y = { id: s.nid++, rw: s.rng() < 0.5 ? 'C' : 'M', t: 1 }; s.grid[res.i] = y; res.x = y; res.bonus = y.rw; }
+      const y = { id: s.nid++, rw: s.rng() < 0.5 ? 'C' : 'M', t: 1 }; s.grid[res.i] = y; res.x = y; res.bonus = y.rw;
     }
     return res;
   }

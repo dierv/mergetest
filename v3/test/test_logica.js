@@ -152,13 +152,14 @@ ok(SE.RW.C.join() === '1,2,4,8' && SE.RW.M.join() === '1,3,8,20' && SE.RW.E.join
     const b = SE.newBoard(0, n + 1); b.grid.fill(null);
     b.grid[29] = { id: 990, g: 4 }; b.grid[28] = { id: 991, g: 4 };
     const r1 = SE.move(b, 29, 28);
-    if (n === 0) ok(r1.goal && b.done && b.grid[28].g === 5, 'la prima Pianta fiorita resta sul tabellone (obiettivo fatto)');
+    if (n === 0) ok(r1.goal && b.done && r1.bonus && b.grid[28].rw === r1.bonus && b.grid[28].t === 1, 'la prima Pianta fiorita: obiettivo fatto e subito premio da 1: ' + r1.bonus);
     b.grid[27] = { id: 992, g: 4 }; b.grid[26] = { id: 993, g: 4 };
     const r2 = SE.move(b, 27, 26);
-    if (n === 0) ok(!r2.goal && r2.bonus && b.grid[26].rw === r2.bonus && b.grid[26].t === 1 && b.grid[28].g === 5, 'rifatta, diventa un premio da 1: ' + r2.bonus);
-    seen[r2.bonus]++;
+    if (n === 0) ok(!r2.goal && r2.bonus && b.grid[26].rw === r2.bonus && b.grid[26].t === 1, 'rifatta, di nuovo premio da 1: ' + r2.bonus);
+    seen[r1.bonus]++; seen[r2.bonus]++;
+    if (n === 0) { b.grid[20] = { id: 994, g: 5 }; const r3 = SE.move(b, 20, 15); ok(r3.kind === 'move' && !r3.bonus && b.grid[15].g === 5, 'spostare un pezzo non lo trasforma'); }
   }
-  ok(seen.C > 70 && seen.M > 70 && seen.C + seen.M === 200, 'premio dell\'obiettivo rifatto: metà cuori, metà monete ' + JSON.stringify(seen));
+  ok(seen.C > 150 && seen.M > 150 && seen.C + seen.M === 400, 'premio dell\'obiettivo rifatto: metà cuori, metà monete ' + JSON.stringify(seen));
 }
 
 /* tutti i livelli si caricano, senza coppie uguali già vicine all'inizio */

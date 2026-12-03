@@ -228,7 +228,7 @@
         <span class="st">Serra<small id="serraSub">crea il pezzo nuovo</small></span><span class="dot" id="serraDot"></span></button>
       <button id="playBtn">Livello 1</button>
     </div>
-    <div class="links"><span id="ver">versione 20261203-1919</span><button id="resetBtn">Ricomincia la prova da capo</button></div>
+    <div class="links"><span id="ver">versione 20261203-1947</span><button id="resetBtn">Ricomincia la prova da capo</button></div>
   </div>
 </section>
 
@@ -273,11 +273,11 @@
 <div id="ov"></div>
 
 <script src="../v2/suoni.js"></script>
-<script src="logica.js?v=20261203-1919"></script>
-<script src="livelli.js?v=20261203-1919"></script>
-<script src="serra.js?v=20261203-1919"></script>
-<script src="mondo.js?v=20261203-1919"></script>
-<script src="minigioco.js?v=20261203-1919"></script>
+<script src="logica.js?v=20261203-1947"></script>
+<script src="livelli.js?v=20261203-1947"></script>
+<script src="serra.js?v=20261203-1947"></script>
+<script src="mondo.js?v=20261203-1947"></script>
+<script src="minigioco.js?v=20261203-1947"></script>
 <script>
 (function () {
   'use strict';
@@ -875,6 +875,7 @@
     if (SB && SB.k === k) return SB;
     SB = S.newBoard(k, Q.has('seed') ? +Q.get('seed') : undefined);
     if (P.serra && P.serra.k === k) { SB.grid = P.serra.grid; SB.nid = P.serra.nid; SB.done = P.serra.done; SB.taps = P.serra.taps; }
+    SB.grid.forEach((x, i) => { if (x && x.g === SB.goal) SB.grid[i] = { id: SB.nid++, rw: Math.random() < 0.5 ? 'C' : 'M', t: 1 }; });   /* salvataggi di prima: il pezzo nuovo rimasto diventa un premio */
     return SB;
   }
   function openSerra() { getSerra(); show('serraScr'); fitSerra(); renderSerra(); renderBar(); }
@@ -970,13 +971,15 @@
     if (res.bonus && ce) {
       const r = ce.getBoundingClientRect(); sparks(r.left + r.width / 2, r.top + r.height / 2, 18, sc); snd('monete');
       ftxt(r.left + r.width / 2, r.top, NAMES[g.goal - 1] + ' → ' + rwTxt(res.bonus, 1));
-      if (!P.hints.bonus) { P.hints.bonus = 1; save(); toast('Ogni volta che rifai ' + ART_F[g.goal - 1] + ' ' + NAMES[g.goal - 1] + ' diventa un premio: 1 cuore o 1 moneta.'); }
+      if (!res.goal && !P.hints.bonus) { P.hints.bonus = 1; save(); toast('Ogni volta che rifai ' + ART_F[g.goal - 1] + ' ' + NAMES[g.goal - 1] + ' diventa un premio: 1 cuore o 1 moneta.'); }
     }
   }
   function serraGoal() {
     const s0 = sec(), g = getSerra(); snd('tabellone');
     const m3 = s0.missions[2], ready = s0.missions.slice(0, 2).every(misDone);
+    P.hints.bonus = 1; save();
     const c = ov(`<h2>Hai scoperto ${ART_F[g.goal - 1]} ${NAMES[g.goal - 1]}!</h2><img class="bigpic" src="${pic(g.goal)}" alt="">
+      <p>Nella Serra è diventat${ART_F[g.goal - 1] === 'la' ? 'a' : 'o'} un premio: ogni volta che ${ART_F[g.goal - 1] === "l'" ? 'lo' : ART_F[g.goal - 1] === 'la' ? 'la' : 'lo'} rifai, 1 cuore o 1 moneta.</p>
       <p>${ready ? 'Ora sulla mappa puoi fare «' + m3.name + '».' : 'Quando avrai fatto le prime due missioni con le stelle, sulla mappa potrai fare «' + m3.name + '».'}</p>
       <button class="bt" id="okBtn">Alla mappa</button><button class="bt lite" id="stayBtn">Resto nella Serra</button>`);
     const b = $('ov').getBoundingClientRect(); sparks(b.width / 2, b.height / 2 - 60, 30, 160);

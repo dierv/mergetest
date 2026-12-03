@@ -204,14 +204,14 @@ with sync_playwright() as pw:
         steps += 1
     pg.wait_for_selector('#ov.on')
     pg.wait_for_timeout(300)
-    ok('Hai scoperto la Pianta fiorita' in pg.evaluate('__v3.ov()'), 'Serra: obiettivo fatto: ' + pg.evaluate('__v3.ov()'))
+    ok('Hai scoperto la Pianta fiorita' in pg.evaluate('__v3.ov()') and 'diventata un premio' in pg.evaluate('__v3.ov()'), 'Serra: obiettivo fatto: ' + pg.evaluate('__v3.ov()'))
+    ok(pg.evaluate('__v3.serra.get().grid.filter(x => x && x.g === 5).length') == 0, 'la prima Pianta fiorita non resta sul tabellone')
     pg.screenshot(path=f'{SHOTS}/a6_serra_fatta.png')
     pg.locator('#stayBtn').click()
     # rifatta la Pianta fiorita: diventa 1 cuore o 1 moneta
     pg.evaluate("(() => { const g = __v3.serra.get(); g.grid.forEach((x, i) => { if (x && !x.bush && x.g !== 5) g.grid[i] = null; }); g.grid[29] = { id: 980, g: 4 }; g.grid[28] = { id: 981, g: 4 }; __v3.serra.move(29, 28); })()")
     bonus = pg.evaluate('(() => { const x = __v3.serra.get().grid[28]; return x && x.rw ? x.rw + x.t : String(x && x.g); })()')
-    ok(bonus in ('C1', 'M1') and pg.evaluate('__v3.serra.get().grid.filter(x => x && x.g === 5).length') == 1, 'Pianta fiorita rifatta: diventa ' + bonus)
-    ok('diventa un premio' in pg.locator('#toast').inner_text(), 'spiegazione del premio: ' + pg.locator('#toast').inner_text())
+    ok(bonus in ('C1', 'M1') and pg.evaluate('__v3.serra.get().grid.filter(x => x && x.g === 5).length') == 0, 'Pianta fiorita rifatta: diventa ' + bonus)
     pg.wait_for_timeout(300)
     pg.screenshot(path=f'{SHOTS}/a6b_serra_premio.png')
     pg.locator('#sBack').click()
