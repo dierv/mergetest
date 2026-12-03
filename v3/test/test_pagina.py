@@ -375,7 +375,7 @@ with sync_playwright() as pw:
         pg.wait_for_timeout(500)
         r = pg.evaluate("(() => { const p = document.getElementById('panel').getBoundingClientRect(), m = document.getElementById('mapWrap').getBoundingClientRect(), b = document.getElementById('bar').getBoundingClientRect(); return [p.bottom, m.height, b.bottom, m.top, innerHeight]; })()")
         ok(r[0] <= r[4] + 1 and r[1] > 120 and r[2] <= r[3] + 2, f'{name}: mappa, barra e pannello dentro lo schermo {r}')
-        r = pg.evaluate("(() => { const b = document.getElementById('serraBtn').getBoundingClientRect(), t = document.querySelector('#serraBtn .st').getBoundingClientRect(), p = document.getElementById('playBtn').getBoundingClientRect(); return [t.right, b.right, p.left]; })()")
+        r = pg.evaluate("(() => { const b = document.getElementById('serraBtn').getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(document.querySelector('#serraBtn .st').firstChild); const t = g.getBoundingClientRect(), p = document.getElementById('playBtn').getBoundingClientRect(); return [t.right, b.right, p.left]; })()")
         ok(r[0] <= r[1] and r[1] <= r[2], f'{name}: «Scacchiera» dentro il suo pulsante {r}')
         pg.screenshot(path=f'{SHOTS}/{name}_mappa.png')
         pg.locator('#playBtn').click()

@@ -375,6 +375,12 @@
   .sh { align-items: center; gap: 8px; } .sh #secLv { margin-left: auto; white-space: nowrap; }
   .stc { display: flex; align-items: center; gap: 2px; background: linear-gradient(#3170c9, #1d4a96); border: 2px solid #0f356f; border-radius: 16px; padding: 1px 9px 1px 3px; }
   .stc img { width: 24px; height: 24px; } .stc b { font-family: var(--fd); font-weight: 900; font-size: 18px; color: #fff; --o: #0f356f; text-shadow: 0 1.5px 0 var(--o), 1.5px 0 0 var(--o), -1.5px 0 0 var(--o), 0 -1.5px 0 var(--o); }
+
+  /* scritte su fondo chiaro: blu scuro col bordo bianco (3/12, l'utente: "le scritte che diventano nere mettigli il bordo bianco, se no sono
+     orribili"); su fondo scuro (pulsanti, barra, schede non scelte, mosse) restano bianche col bordo scuro */
+  .card h2, .pane h3, .card .gifts span, .card .big, .tm, .goals .n, #mgCard h3, #mgCard .gift, #tabs button.on {
+    color: var(--navy); text-shadow: 0 2px 0 #fff, 2px 0 0 #fff, -2px 0 0 #fff, 0 -2px 0 #fff, 1.4px 1.4px 0 #fff, -1.4px 1.4px 0 #fff, 1.4px -1.4px 0 #fff, -1.4px -1.4px 0 #fff, 0 4px 0 rgba(23,63,122,.3); }
+  #serraBtn .st { font-size: 16px; } @media (min-width: 500px) { #serraBtn .st { font-size: 19px; } } @media (max-width: 380px) { #serraBtn { width: 50%; padding-right: 4px; } #serraBtn .sb { width: 34px; height: 34px; } #serraBtn .sb img.in { inset: 5px; width: 24px; height: 24px; } #serraBtn .st { font-size: 13px; } }
 </style>
 </head>
 <body>
@@ -460,7 +466,7 @@
       <div><img src="../v2/art/mondo1/minigioco/frutto1.webp" alt="">gratis ogni 2 ore · 10 punti = 1 <img src="../v2/art/ui/fulmine.webp" alt=""></div>
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
-    <p class="ver" id="ver">versione 20261203-2102</p>
+    <p class="ver" id="ver">versione 20261203-2109</p>
   </div>
 </div></div>
 <div id="fx"></div>
@@ -481,11 +487,11 @@
   }
 </script>
 <script src="../v2/suoni.js"></script>
-<script src="logica.js?v=20261203-2102"></script>
-<script src="livelli.js?v=20261203-2102"></script>
-<script src="serra.js?v=20261203-2102"></script>
-<script src="mondo.js?v=20261203-2102"></script>
-<script src="minigioco.js?v=20261203-2102"></script>
+<script src="logica.js?v=20261203-2109"></script>
+<script src="livelli.js?v=20261203-2109"></script>
+<script src="serra.js?v=20261203-2109"></script>
+<script src="mondo.js?v=20261203-2109"></script>
+<script src="minigioco.js?v=20261203-2109"></script>
 <script>
 (function () {
   'use strict';
