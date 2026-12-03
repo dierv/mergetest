@@ -393,8 +393,9 @@
     #cCoins { padding-right: 20px; } #cCoins .plus { width: 16px; height: 16px; font-size: 13px; line-height: 12px; right: 2px; } #gear { width: 29px; height: 29px; font-size: 13px; }
   }
   /* la mappa si scorre: frecce che saltellano dove c'è altro da vedere (3/12, l'utente: "devi far capire che scorre") */
-  #mapArea { position: relative; flex: 1; width: 100%; max-width: 540px; min-height: 0; display: flex; }
-  #mapArea #mapWrap { flex: 1; }
+  #mapArea { position: relative; flex: 0 1 auto; width: 100%; max-width: 540px; min-height: 0; display: flex; }   /* alta quanto la mappa, se c'è posto */
+  #mapArea #mapWrap { flex: 1; overflow-x: hidden; overflow-y: auto; }
+  #home.scr { justify-content: center; }
   .mhint { position: absolute; left: 50%; width: 46px; height: 30px; margin-left: -23px; border-radius: 15px; background: rgba(255,255,255,.9); border: 2px solid #1f5bb0;
     color: #1f5bb0; font: 900 16px/26px var(--fd); text-align: center; pointer-events: none; opacity: 0; transition: opacity .25s; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
   .mhint.up { top: 8px; } .mhint.down { bottom: 8px; }
@@ -417,6 +418,7 @@
   <div id="mapArea"><div id="mapWrap"><div id="mapBox"><canvas id="mapCv"></canvas></div></div><div class="mhint up" id="mUp">▲</div><div class="mhint down" id="mDown">▼</div></div>
   <div id="panel">
     <div class="sh"><span id="secName">Sezione 1 · L'ingresso</span><small id="secLv"></small></div>
+    <div class="mis" id="mis"></div>
     <div class="btns">
       <button id="serraBtn"><span class="sb"><img src="art/tappa_oro.webp" alt=""><img class="in" id="serraIc" src="art/uovo.webp" alt=""></span>
         <span class="st">Scacchiera<small id="serraSub"></small></span><span class="dot" id="serraDot"></span></button>
@@ -486,7 +488,7 @@
       <div><img src="../v2/art/mondo1/minigioco/frutto1.webp" alt="">gratis ogni 2 ore · 10 punti = 1 <img src="../v2/art/ui/fulmine.webp" alt=""></div>
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
-    <p class="ver" id="ver">versione 20261203-2229</p>
+    <p class="ver" id="ver">versione 20261203-2241</p>
   </div>
 </div></div>
 <div id="fx"></div>
@@ -507,11 +509,11 @@
   }
 </script>
 <script src="../v2/suoni.js"></script>
-<script src="logica.js?v=20261203-2229"></script>
-<script src="livelli.js?v=20261203-2229"></script>
-<script src="serra.js?v=20261203-2229"></script>
-<script src="mondo.js?v=20261203-2229"></script>
-<script src="minigioco.js?v=20261203-2229"></script>
+<script src="logica.js?v=20261203-2241"></script>
+<script src="livelli.js?v=20261203-2241"></script>
+<script src="serra.js?v=20261203-2241"></script>
+<script src="mondo.js?v=20261203-2241"></script>
+<script src="minigioco.js?v=20261203-2241"></script>
 <script>
 (function () {
   'use strict';
@@ -621,9 +623,9 @@
   let mapScale = 1, mapDrawn = '';
   async function drawMap(force) {
     const wrap = $('mapWrap'), box = $('mapBox'), cv = $('mapCv');
-    /* la mappa riempie tutto lo spazio (3/12: tolte le missioni dal pannello, restava un vuoto sotto la mappa); se lo spazio è più alto
-       del disegno a tutta larghezza, la mappa si ingrandisce e i lati escono un po' (si scorre anche di lato) */
-    const ww = Math.min(wrap.clientWidth, 540), w = Math.max(ww, Math.ceil(wrap.clientHeight * W.map.w / W.map.h)), h = Math.round(w * W.map.h / W.map.w);
+    /* è la larghezza che fa la grandezza della mappa; si scorre solo in verticale (3/12, l'utente: "scorrimento solo verticale,
+       la larghezza deve essere fissa", "é la larghezza che definisce la grandezza della mappa") */
+    const w = Math.min(wrap.clientWidth, 540), h = Math.round(w * W.map.h / W.map.w);
     mapScale = w / W.map.w;
     box.style.width = w + 'px'; box.style.height = h + 'px';
     const done = W.sections.flatMap(s0 => s0.missions).filter(misDone).map(m => m.k);
@@ -654,8 +656,8 @@
   $('mapWrap').addEventListener('scroll', mapHints, { passive: true });
   function scrollMapTo(m, smooth) {
     const wrap = $('mapWrap'); if (!m) { wrap.scrollTop = wrap.scrollHeight; return; }
-    const y = (m.box[1] + m.box[3]) / 2 * mapScale - wrap.clientHeight / 2, x = (m.box[0] + m.box[2]) / 2 * mapScale - wrap.clientWidth / 2;
-    try { wrap.scrollTo({ top: Math.max(0, y), left: Math.max(0, x), behavior: smooth && SPD === 1 ? 'smooth' : 'auto' }); } catch (e) { wrap.scrollTop = Math.max(0, y); wrap.scrollLeft = Math.max(0, x); }
+    const y = (m.box[1] + m.box[3]) / 2 * mapScale - wrap.clientHeight / 2;
+    try { wrap.scrollTo({ top: Math.max(0, y), behavior: smooth && SPD === 1 ? 'smooth' : 'auto' }); } catch (e) { wrap.scrollTop = Math.max(0, y); }
   }
   function misIcon(m) {
     if (m.serra) return `<img src="${serraDoneFor(sec()) ? pic(sec().piece) : MY + 'uovo.webp'}" alt="">`;
@@ -668,8 +670,14 @@
     const won = Math.max(0, Math.min(P.lvl, s0.levels[1] + 1) - s0.levels[0]);
     $('secLv').textContent = finished() ? '' : 'Livelli ' + won + '/12';
     const cur = curMission();
-    /* le 3 missioni della sezione non sono più nel pannello (3/12, l'utente: "toglierei le tre fasi delle sezioni per accorciare la
-       schermata"): resta il fumetto sulla mappa, che porta la missione di adesso */
+    /* le 3 missioni della sezione sotto la mappa (3/12: tolte per accorciare la schermata, poi rimesse — "rimetti le fasi con le stelle
+       sotto visto che abbiamo messo lo scorrimento"); la mappa si scorre, con le frecce */
+    $('mis').innerHTML = s0.missions.map(m => {
+      const done = misDone(m), isCur = cur && m.k === cur.k, ready = isCur && misReady(m);
+      const st = done ? '✓' : ready ? 'Vai!' : isCur ? '' : `<img src="${MY}lucchetto.webp" alt="">`;
+      return `<button class="mc${done ? ' done' : ready ? ' ready' : isCur ? '' : ' wait'}" data-k="${m.k}"><span class="mi">${misIcon(m)}</span><span class="mn">${m.name}</span><span class="ms">${st}</span></button>`;
+    }).join('');
+    $('mis').querySelectorAll('.mc').forEach(b => b.onclick = () => tapMission(+b.dataset.k));
     /* il fumetto sulla mappa: la missione di adesso */
     document.querySelectorAll('#mapBox .need').forEach(e => e.remove());
     drawMap().then(() => {
