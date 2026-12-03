@@ -240,6 +240,10 @@
   .qt .rw { display: flex; align-items: center; gap: 2px; font-weight: 900; white-space: nowrap; } .qt .rw img, .qt .go img { width: 24px; height: 24px; }
   .qt .go { display: flex; align-items: center; gap: 2px; padding: 8px 10px; border-radius: 12px; background: #3f9b2c; color: #fff; font-weight: 900; box-shadow: 0 3px 0 #2a6b1d; white-space: nowrap; animation: pulse 1.1s ease-in-out infinite; }
   .qt.got { opacity: .55; } .qt.bonus { background: #fff1c7; }
+  .qt .chest { width: 58px; height: 58px; flex: none; margin: -4px 0; } .qt.bonus .tx .rw { margin-top: 4px; gap: 6px; }
+  .qt.bonus.ready .chest { animation: chestJig 1.2s ease-in-out infinite; }
+  @keyframes chestJig { 0%, 60%, 100% { transform: rotate(0) scale(1); } 70% { transform: rotate(-8deg) scale(1.08); } 80% { transform: rotate(8deg) scale(1.08); } 90% { transform: rotate(-4deg) scale(1.04); } }
+  .qt .go.off { background: #b9b9b9; box-shadow: 0 3px 0 #8a8a8a; animation: none; }
   /* collezione */
   .cg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 4px; }
   .cg div { background: #efe9dd; border-radius: 12px; padding: 6px 3px 5px; text-align: center; font-size: 11px; font-weight: 800; line-height: 1.15; }
@@ -402,6 +406,14 @@
   .mhint.on { opacity: 1; animation: mhint 1.1s ease-in-out infinite; }
   .mhint.up.on { animation-name: mhintUp; }
   @keyframes mhint { 50% { transform: translateY(5px); } } @keyframes mhintUp { 50% { transform: translateY(-5px); } }
+  #bar > .cnt, #bar .cnt .tx { flex: none; }
+  body.bt1 #bar { gap: 3px; padding-left: 3px; padding-right: 3px; }
+  body.bt1 .cnt { padding: 2px 6px 2px 2px; height: 34px; gap: 2px; } body.bt1 .cnt img { width: 25px; height: 25px; } body.bt1 .cnt b { font-size: 16px; } body.bt1 .cnt small { font-size: 9px; }
+  body.bt1 #cCoins { padding-right: 22px; } body.bt1 #cCoins .plus { width: 17px; height: 17px; font-size: 14px; line-height: 13px; right: 2px; } body.bt1 #gear { width: 31px; height: 31px; font-size: 14px; }
+  body.bt2 #bar { gap: 2px; padding-left: 2px; padding-right: 2px; }
+  body.bt2 .cnt { padding: 2px 4px 2px 1px; height: 31px; gap: 1px; } body.bt2 .cnt img { width: 21px; height: 21px; } body.bt2 .cnt b { font-size: 14px; } body.bt2 .cnt small { font-size: 8.5px; }
+  body.bt2 #cCoins { padding-right: 19px; } body.bt2 #cCoins .plus { width: 15px; height: 15px; font-size: 12px; line-height: 11px; } body.bt2 #gear { width: 27px; height: 27px; font-size: 12px; }
+  body.bt3 .cnt b { font-size: 12.5px; } body.bt3 .cnt img { width: 18px; height: 18px; } body.bt3 .cnt small { font-size: 7.5px; } body.bt3 #gear { width: 24px; height: 24px; font-size: 11px; }
   /* iPad (e schermi larghi) in orizzontale: la barra in alto diventa una colonna a sinistra e le schede in basso una colonna a destra
      (3/12, l'utente: "su ipad accettiamo landscape, ma il menu basso si sposta a destra in verticale e la barra alta si sposta a sinistra
      in verticale"); sull'iPhone l'app resta solo verticale */
@@ -422,6 +434,7 @@
     #tabs button.on { transform: translateX(-6px); }
     #toast { top: calc(var(--sat) + 20px); }
   }
+  .qt .go.off { background: linear-gradient(#dcdcdc, #a9a9a9); border-color: #8a8a8a; box-shadow: 0 3px 0 #7d7d7d; animation: none; --o: #6d6d6d; }
 </style>
 </head>
 <body>
@@ -508,7 +521,7 @@
       <div><img src="../v2/art/mondo1/minigioco/frutto1.webp" alt="">gratis ogni 2 ore · 10 punti = 1 <img src="../v2/art/ui/fulmine.webp" alt=""></div>
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
-    <p class="ver" id="ver">versione 20261203-2257</p>
+    <p class="ver" id="ver">versione 20261203-2301</p>
   </div>
 </div></div>
 <div id="fx"></div>
@@ -529,11 +542,11 @@
   }
 </script>
 <script src="../v2/suoni.js"></script>
-<script src="logica.js?v=20261203-2257"></script>
-<script src="livelli.js?v=20261203-2257"></script>
-<script src="serra.js?v=20261203-2257"></script>
-<script src="mondo.js?v=20261203-2257"></script>
-<script src="minigioco.js?v=20261203-2257"></script>
+<script src="logica.js?v=20261203-2301"></script>
+<script src="livelli.js?v=20261203-2301"></script>
+<script src="serra.js?v=20261203-2301"></script>
+<script src="mondo.js?v=20261203-2301"></script>
+<script src="minigioco.js?v=20261203-2301"></script>
 <script>
 (function () {
   'use strict';
@@ -612,6 +625,17 @@
     $('chN').textContent = P.ch; $('chT').textContent = P.ch >= CH_MAX ? 'piene' : '+1 · ' + mmss(CH_MS - (now() - P.chAt));
     $('genN').textContent = P.ch; $('genBtn').classList.toggle('empty', P.ch <= 0);
     const mr = mgFree(); $('mgBtn').classList.toggle('ready', mr); $('serraDot').classList.toggle('on', mr); $('mgSt').textContent = mr ? 'GRATIS' : hmmss(P.mgAt - now());
+    fitBar();
+  }
+  /* i contatori in alto non si stringono più del loro testo: se non ci stanno (monete a 5–6 cifre, due timer insieme, telefono stretto)
+     scritte e icone scendono di misura a gradini (3/12: «4.100» finiva sotto il + verde) */
+  let barKey = '';
+  function fitBar() {
+    const b = $('bar'), key = innerWidth + '|' + [...b.querySelectorAll('.cnt .tx')].map(e => e.textContent.length).join(',');
+    if (key === barKey || !b.offsetWidth) return; barKey = key;
+    const cl = document.body.classList; cl.remove('bt1', 'bt2', 'bt3');
+    if (window.matchMedia('(orientation: landscape) and (min-height: 600px)').matches) return;
+    for (let k = 1; k <= 3 && b.scrollWidth > b.clientWidth; k++) cl.add('bt' + k);
   }
   const hmmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 3600) + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
   const mgFree = () => now() >= (P.mgAt || 0);
@@ -631,6 +655,7 @@
      girando in verticale restava uno spazio enorme sopra e la mappa diventava una striscia) */
   const SIDE = window.matchMedia('(orientation: landscape) and (min-height: 600px)');
   function setBarH() {
+    barKey = ''; fitBar();
     if (SIDE.matches) return;
     const bh = $('bar').getBoundingClientRect().height; if (bh) document.documentElement.style.setProperty('--barH', Math.round(bh - (parseFloat(getComputedStyle($('bar')).paddingTop) - 6)) + 'px');
   }
@@ -1270,12 +1295,11 @@
   function serraGoal() {
     const s0 = sec(), g = getSerra(); snd('tabellone');
     P.hints.bonus = 1; save();
+    /* solo «OK», che porta alla mappa (4/12, l'utente: "rimuovi «=cuore/moneta», sotto metti solo il pulsante OK e vai in automatico sulla mappa") */
     const c = ov(`<h2>Hai scoperto ${ART_F[g.goal - 1]} ${NAMES[g.goal - 1]}!</h2><img class="bigpic" src="${pic(g.goal)}" alt="">
-      <div class="gifts"><span>=</span><span><img src="${MY}cuori1.webp" alt=""></span><span>/</span><span><img src="${ART}ui/premio_m1.webp" alt=""></span></div>
-      <button class="bt" id="okBtn">Mappa</button><button class="bt lite" id="stayBtn">Resta</button>`);
+      <button class="bt" id="okBtn">OK</button>`);
     const b = $('ov').getBoundingClientRect(); sparks(b.width / 2, b.height / 2 - 60, 30, 160);
     c.querySelector('#okBtn').onclick = () => { snd('tasto'); goHome(); };
-    c.querySelector('#stayBtn').onclick = () => { snd('tasto'); closeOv(); renderSerra(); };
   }
   $('genBtn').onclick = () => {
     if (busy) return;
@@ -1366,15 +1390,16 @@
       D.tasks.map((t, i) => { const d = dDef(t), r = d.r[t.j], ok = t.have >= t.n;
         return `<div class="qt${t.got ? ' got' : ''}"><div class="tx">${d.t(t.n)}<div class="bar"><i style="width:${Math.round(100 * t.have / t.n)}%"></i></div><small>${t.have} / ${t.n}</small></div>` +
           (t.got ? '<span class="rw">✓</span>' : ok ? `<button class="go" data-q="${i}">Prendi ${rwHtml(r)}</button>` : `<span class="rw">${rwHtml(r)}</span>`) + '</div>'; }).join('') +
-      `<div class="qt bonus${D.bonus ? ' got' : ''}"><div class="tx">Tutte e 3</div>` +
-      (D.bonus ? '<span class="rw">✓</span>' : D.tasks.every(t => t.got) ? `<button class="go" data-q="b">Prendi ${rwHtml(['coins', DAILY_BONUS.coins])}</button>`
-        : `<span class="rw">${rwHtml(['coins', DAILY_BONUS.coins])} ${rwHtml(['ch', DAILY_BONUS.ch])}</span>`) + '</div></div>';
+      /* il forziere del giorno come nella v2 (3/12, l'utente: "non mi piace tutte e 3, preferivo la vecchia versione con lo scrigno") */
+      `<div class="qt bonus${D.bonus ? ' got' : ''}${!D.bonus && D.tasks.every(t => t.got) ? ' ready' : ''}"><img class="chest" src="${ART}ui/${D.bonus ? 'forziere_aperto' : 'forziere'}.webp" alt="">` +
+      `<div class="tx">Il forziere del giorno<span class="rw">${rwHtml(['coins', DAILY_BONUS.coins])} ${rwHtml(['ch', DAILY_BONUS.ch])}</span></div>` +
+      (D.bonus ? '<span class="rw">✓</span>' : D.tasks.every(t => t.got) ? '<button class="go" data-q="b">Apri</button>' : '<button class="go off" disabled>Apri</button>') + '</div></div>';
     $('questBody').querySelectorAll('[data-q]').forEach(b => b.onclick = () => takeQuest(b.dataset.q, b));
     dailyBadge();
   }
   function takeQuest(q, btn) {
     const D = dailyState();
-    if (q === 'b') { if (D.bonus || !D.tasks.every(t => t.got)) return; D.bonus = true; give('coins', DAILY_BONUS.coins); give('ch', DAILY_BONUS.ch); }
+    if (q === 'b') { if (D.bonus || !D.tasks.every(t => t.got)) return; D.bonus = true; give('coins', DAILY_BONUS.coins); give('ch', DAILY_BONUS.ch); snd('forziere'); bumpBar('cCh'); }
     else { const t = D.tasks[+q]; if (!t || t.got || t.have < t.n) return; t.got = true; const r = dDef(t).r[t.j]; give(r[0], r[1]); }
     save(); snd('monete'); const b = btn.getBoundingClientRect(); sparks(b.left + b.width / 2, b.top + b.height / 2, 14, 50); bumpBar('cCoins'); renderBar(); renderQuest();
   }
