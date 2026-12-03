@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#4f9a3a">
-<title>Dal seme alle stelle · prova V3</title>
+<title>Dal seme alle stelle</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="icon" href="../icon-192.png">
 <!-- V3 (3/12/2026): livelli a caduta + Serra + mappa del Giardino (sezioni 1 e 2: 24 livelli e 2 tabelloni della Serra).
      Pagina a parte: il gioco vero (v2/) non cambia. Logica dei livelli in logica.js, livelli in livelli.js (mosse tarate con
      tools/taratura.js), Serra in serra.js, sezioni e missioni in mondo.js; disegni e suoni del gioco vero (../v2/) e nuovi in art/. -->
@@ -20,7 +23,7 @@
   img { -webkit-user-drag: none; }
   .scr { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; padding: calc(var(--sat) + 8px) 10px calc(var(--sab) + 8px); }
   .scr.on { display: flex; }
-  #home.scr, #serraScr.scr { padding-top: calc(var(--sat) + var(--barH) + 8px); }
+  #home.scr, #serraScr.scr, .scr.tabbed { padding-top: calc(var(--sat) + var(--barH) + 8px); }
 
   /* ---------- barra in alto (mappa e Serra) ---------- */
   #bar { position: fixed; left: 0; right: 0; top: 0; z-index: 30; display: none; justify-content: center; gap: 6px; padding: calc(var(--sat) + 6px) 8px 6px; }
@@ -32,11 +35,9 @@
   .cnt .tx { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
   .cnt.bump { animation: bump .35s ease-out; }
   body[data-scr=home] #cCh, body[data-scr=serraScr] #cStars { display: none; }   /* le cariche servono solo nella Serra, le stelle solo sulla mappa */
-  #sndBtn { width: 38px; height: 38px; border-radius: 50%; background: rgba(43,29,20,.72); color: #fff; font-size: 17px; flex: none; }
   @media (max-width: 380px) {
     #bar { gap: 4px; padding-left: 4px; padding-right: 4px; }
     .cnt { padding: 2px 6px 2px 2px; height: 34px; gap: 2px; } .cnt img { width: 26px; height: 26px; } .cnt b { font-size: 15px; } .cnt small { font-size: 9.5px; }
-    #sndBtn { width: 32px; height: 32px; font-size: 14px; }
     #serraBtn { width: 47%; } #serraBtn .sb { width: 40px; height: 40px; } #serraBtn .sb img.in { inset: 6px; width: 28px; height: 28px; } #serraBtn .st { font-size: 13.5px; } #serraBtn .st small { font-size: 10px; }
     #playBtn { font-size: 21px; }
   }
@@ -209,6 +210,79 @@
   .card .bt[disabled] { opacity: .5; }
   .shake { animation: shake .3s; }
   @keyframes shake { 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+
+  /* ================= gioco completo (3/12, l'utente: "unisci tutto adesso nel gioco completo, con le missioni, classifiche, collezioni,
+     diamanti, shop"; poi "rimuovi i diamanti e usa la modalità di royal match"): schede in basso come la v2 e Royal Match ================= */
+  #gear { width: 38px; height: 38px; border-radius: 50%; background: rgba(43,29,20,.72); color: #fff; font-size: 18px; flex: none; }
+  @media (max-width: 380px) { #gear { width: 32px; height: 32px; font-size: 15px; } }
+  body:not([data-scr=serraScr]) #cCh { display: none; }
+  .scr.tabbed { padding-bottom: calc(var(--sab) + 76px); }
+  #tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: none; justify-content: center; gap: 2px; padding: 6px 6px calc(var(--sab) + 6px);
+    background: rgba(255,253,247,.97); box-shadow: 0 -3px 10px rgba(0,0,0,.14); border-radius: 18px 18px 0 0; }
+  body.tabsOn #tabs { display: flex; }
+  #tabs button { position: relative; flex: 1; max-width: 110px; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 2px 3px; border-radius: 14px; font-size: 11.5px; font-weight: 800; color: #7a6a5c; }
+  #tabs button img { width: 30px; height: 30px; }
+  #tabs button.home img { width: 40px; height: 40px; margin-top: -12px; }
+  #tabs button.on { background: #e1f1d2; color: var(--ink); }
+  #tabs button.badge::after { content: ''; position: absolute; top: 2px; right: calc(50% - 24px); width: 12px; height: 12px; border-radius: 50%; background: #e33; box-shadow: 0 0 0 2px #fffdf7; }
+  .tb { flex: 1; width: 100%; max-width: 540px; overflow-y: auto; -webkit-overflow-scrolling: touch; min-height: 0; padding-bottom: 6px; }
+  .pane { background: rgba(255,253,247,.96); border-radius: 18px; padding: 10px 12px 12px; box-shadow: 0 3px 0 rgba(0,0,0,.12); margin-bottom: 10px; }
+  .pane h3 { margin: 2px 2px 0; font-size: 21px; }
+  .pane .sub { color: #7a6a5c; font-size: 13px; font-weight: 700; margin: 2px 2px 6px; }
+  .note { margin: 0 4px 8px; background: rgba(43,29,20,.72); color: #fff; border-radius: 12px; padding: 6px 10px; font-size: 12.5px; font-weight: 700; text-align: center; }
+  /* missioni del giorno */
+  .qt { display: flex; align-items: center; gap: 10px; background: #efe9dd; border-radius: 14px; padding: 8px 10px; margin-top: 8px; }
+  .qt .tx { flex: 1; min-width: 0; font-weight: 800; font-size: 15px; line-height: 1.2; }
+  .qt .tx small { display: block; font-size: 12px; color: #7a6a5c; font-weight: 700; margin-top: 2px; }
+  .qt .bar { height: 10px; background: #d9cfbd; border-radius: 5px; overflow: hidden; margin-top: 5px; } .qt .bar i { display: block; height: 100%; background: #4caf3a; border-radius: 5px; }
+  .qt .rw { display: flex; align-items: center; gap: 2px; font-weight: 900; white-space: nowrap; } .qt .rw img, .qt .go img { width: 24px; height: 24px; }
+  .qt .go { display: flex; align-items: center; gap: 2px; padding: 8px 10px; border-radius: 12px; background: #3f9b2c; color: #fff; font-weight: 900; box-shadow: 0 3px 0 #2a6b1d; white-space: nowrap; animation: pulse 1.1s ease-in-out infinite; }
+  .qt.got { opacity: .55; } .qt.bonus { background: #fff1c7; }
+  /* collezione */
+  .cg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 4px; }
+  .cg div { background: #efe9dd; border-radius: 12px; padding: 6px 3px 5px; text-align: center; font-size: 11px; font-weight: 800; line-height: 1.15; }
+  .cg img { width: 100%; max-width: 62px; aspect-ratio: 1; display: block; margin: 0 auto 2px; }
+  .cg .no img { filter: brightness(0) opacity(.2); } .cg .no { color: #a99a8a; }
+  /* shop (solo monete, come Royal Match) */
+  .si { display: flex; align-items: center; gap: 10px; background: #efe9dd; border-radius: 14px; padding: 8px 10px; margin-top: 8px; }
+  .si img.p { width: 56px; height: 56px; flex: none; }
+  .si .tx { flex: 1; min-width: 0; } .si .tx b { display: block; font-size: 16px; } .si .tx small { display: block; font-size: 12px; color: #7a6a5c; font-weight: 700; line-height: 1.2; }
+  .si .buy { flex: none; min-width: 84px; padding: 8px 8px 7px; border-radius: 12px; background: #3f9b2c; color: #fff; font-weight: 900; font-size: 16px; box-shadow: 0 3px 0 #2a6b1d;
+    display: flex; flex-direction: column; align-items: center; line-height: 1.05; }
+  .si .buy small { color: #e6f5dc; font-size: 10px; font-weight: 700; }
+  .si .buy.c { flex-direction: row; justify-content: center; gap: 3px; background: #f0a020; box-shadow: 0 3px 0 #b06e08; } .si .buy.c img { width: 20px; height: 20px; }
+  .si .buy[disabled] { opacity: .45; }
+  /* classifica */
+  .rk { display: flex; align-items: center; gap: 8px; background: #efe9dd; border-radius: 14px; padding: 8px 10px; margin-top: 6px; font-weight: 800; }
+  .rk.me { background: #e1f1d2; box-shadow: 0 0 0 2px #3fae45; }
+  .rk .pos { width: 26px; text-align: center; color: #7a6a5c; } .rk .ic { font-size: 24px; } .rk .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rk .lv { font-size: 13px; color: #7a6a5c; white-space: nowrap; } .rk .st { display: flex; align-items: center; gap: 2px; min-width: 46px; justify-content: flex-end; } .rk .st img { width: 20px; height: 20px; }
+  .rkName { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fff4cf; border-radius: 14px; padding: 10px 12px; margin-top: 6px; font-weight: 800; }
+  .rkMsg { color: #7a6a5c; font-weight: 700; text-align: center; margin: 16px 0 8px; }
+  .sbtn { padding: 9px 14px; border-radius: 12px; background: #3f9b2c; color: #fff; font-weight: 900; box-shadow: 0 3px 0 #2a6b1d; }
+  .sbtn.lite { background: #e9e3d8; color: var(--ink); box-shadow: 0 3px 0 #c8bfae; } .sbtn.alt { background: #f0a020; box-shadow: 0 3px 0 #b06e08; }
+  /* impostazioni: profilo, suoni, info */
+  #set { position: fixed; inset: 0; z-index: 60; display: none; background: rgba(30,20,10,.45); }
+  #set.on { display: block; }
+  .setBox { position: absolute; left: 50%; transform: translateX(-50%); top: calc(var(--sat) + 10px); bottom: calc(var(--sab) + 10px); width: min(94%, 460px);
+    background: #fffdf7; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,.35); display: flex; flex-direction: column; overflow: hidden; }
+  .setHead { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 6px; } .setHead b { font-size: 20px; }
+  #setX { width: 36px; height: 36px; border-radius: 50%; background: #efe6d6; font-size: 18px; font-weight: 900; }
+  .setTabs { display: flex; gap: 6px; padding: 4px 12px 8px; } .setTabs button { flex: 1; border-radius: 12px; padding: 9px 4px; font-weight: 800; font-size: 14px; background: #efe6d6; color: #7a6a5c; }
+  .setTabs button.on { background: #3fae45; color: #fff; }
+  .setSec { display: none; flex: 1; overflow-y: auto; padding: 4px 14px 16px; -webkit-overflow-scrolling: touch; } .setSec.on { display: block; }
+  .setSec p { font-size: 15px; line-height: 1.4; margin: 6px 2px 10px; }
+  .setRow { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 800; font-size: 16px; padding: 8px 2px; }
+  #sndBtn { width: 52px; height: 40px; border-radius: 12px; background: #efe6d6; font-size: 20px; }
+  .setSec .danger { margin-top: 26px; text-align: center; }
+  .ver { color: #8a7a6c; font-size: 12.5px !important; }
+  .pfTop { display: flex; align-items: center; gap: 12px; margin: 4px 0 12px; } .pfIc { font-size: 46px; line-height: 1; }
+  .pfTop b { display: block; font-size: 20px; } .pfTop small { color: #7a6a5c; font-weight: 700; }
+  .pfLbl { display: block; font-size: 13px; font-weight: 800; color: #7a6a5c; margin: 4px 2px; }
+  .pfRow { display: flex; gap: 8px; } .pfRow input { flex: 1; min-width: 0; font: inherit; font-size: 17px; font-weight: 700; padding: 9px 12px; border: 2px solid #e3d6bf; border-radius: 12px; background: #fff; user-select: text; -webkit-user-select: text; }
+  .pfIcons { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin: 12px 0; } .pfIcons button { background: #f3ead9; border-radius: 10px; font-size: 22px; padding: 4px 0; }
+  .pfIcons button.on { background: #ffe08a; box-shadow: 0 0 0 2px #f2a900; }
+  .pfAcc { font-size: 14px !important; font-weight: 700; } .pfLine { font-size: 12.5px !important; color: #7a6a5c; }
 </style>
 </head>
 <body>
@@ -218,10 +292,10 @@
   <div class="cnt" id="cCoins"><img src="../v2/art/ui/moneta.webp" alt=""><span class="tx"><b id="coinsN">0</b></span></div>
   <div class="cnt" id="cStars"><img src="../v2/art/ui/stella.webp" alt=""><span class="tx"><b id="starsN">0</b></span></div>
   <div class="cnt" id="cCh"><img src="../v2/art/ui/fulmine.webp" alt=""><span class="tx"><b id="chN">10</b><small id="chT">piene</small></span></div>
-  <button id="sndBtn" aria-label="Suoni">🔊</button>
+  <button id="gear" aria-label="Impostazioni">⚙️</button>
 </div>
 
-<section id="home" class="scr">
+<section id="home" class="scr tabbed">
   <div id="mapWrap"><div id="mapBox"><canvas id="mapCv"></canvas></div></div>
   <div id="panel">
     <div class="sh"><span id="secName">Sezione 1 · L'ingresso</span><small id="secLv"></small></div>
@@ -231,7 +305,6 @@
         <span class="st">Scacchiera<small id="serraSub">crea il pezzo nuovo</small></span><span class="dot" id="serraDot"></span></button>
       <button id="playBtn">Livello 1</button>
     </div>
-    <div class="links"><span id="ver">versione 20261203-2019</span><button id="resetBtn">Ricomincia la prova da capo</button></div>
   </div>
 </section>
 
@@ -271,16 +344,54 @@
   </div>
 </section>
 
+<section id="questScr" class="scr tabbed"><div class="tb" id="questBody"></div></section>
+<section id="collScr" class="scr tabbed"><div class="tb" id="collBody"></div></section>
+<section id="rankScr" class="scr tabbed"><div class="tb" id="rankBody"></div></section>
+<section id="shopScr" class="scr tabbed"><div class="tb" id="shopBody"></div></section>
+<nav id="tabs">
+  <button data-tab="questScr"><img src="../v2/art/ui/compiti.webp" alt="">Missioni</button>
+  <button data-tab="collScr"><img src="../v2/art/ui/libro.webp" alt="">Collezione</button>
+  <button class="home" data-tab="home"><img src="../v2/art/ui/cartello.webp" alt="">Home</button>
+  <button data-tab="rankScr"><img src="../v2/art/ui/coppa.webp" alt="">Classifica</button>
+  <button data-tab="shopScr"><img src="../v2/art/ui/borsa.webp" alt="">Shop</button>
+</nav>
+<div id="set"><div class="setBox">
+  <div class="setHead"><b>Impostazioni</b><button id="setX" aria-label="Chiudi">✕</button></div>
+  <div class="setTabs"><button data-st="prof" class="on">Profilo</button><button data-st="snd">Suoni</button><button data-st="info">Info</button></div>
+  <div class="setSec on" data-sec="prof"><div id="profBox"></div><p class="danger"><button class="sbtn alt" id="resetBtn">Ricomincia da capo</button></p></div>
+  <div class="setSec" data-sec="snd"><div class="setRow"><span>Suoni e musica</span><button id="sndBtn" aria-label="Suoni">🔊</button></div></div>
+  <div class="setSec" data-sec="info">
+    <p><b>Livelli</b>: tocca una colonna per far cadere il pezzo; due o più pezzi uguali che si toccano si uniscono nel gradino dopo. Fai gli obiettivi prima che finiscano le mosse: vinci 1 stella e delle monete. Se perdi, perdi una vita (5, ne torna una ogni 30 minuti).</p>
+    <p><b>Mappa</b>: con le stelle fai le prime 2 missioni di ogni sezione; la terza vuole il pezzo nuovo della Scacchiera.</p>
+    <p><b>Scacchiera</b>: tocca il fulmine (1 carica = 1 oggetto) e trascina un pezzo sopra uno uguale per unirli. Unisci i pezzi per trovare il nuovo oggetto. Le cariche sono 10 e ne torna una ogni 12 minuti; «Taglia la frutta» ne regala ogni 2 ore.</p>
+    <p><b>Monete</b>: servono per +5 mosse, i poteri, le vite e le cariche. Si vincono nei livelli e con le missioni del giorno, e si trovano nello shop.</p>
+    <p><b>Profilo e classifica</b>: scegli un nome (unico) ed entri in classifica, in ordine di livello e poi di stelle. Collega Google per ritrovare il gioco su un altro telefono.</p>
+    <p class="ver" id="ver">versione 20261203-2039</p>
+  </div>
+</div></div>
 <div id="fx"></div>
 <div id="toast"></div>
 <div id="ov"></div>
 
+<script type="module">
+  /* Firebase Authentication come la v2 (stesso progetto mergetest-65a4e): accesso anonimo automatico e collegamento a Google. */
+  if (!window.semeAuth) {
+    const V = '10.12.2';
+    const config = { apiKey: 'AIzaSyBiGuAiOFYgyUo_jYwwMqDd9wtxobIZSmQ', authDomain: 'mergetest-65a4e.firebaseapp.com',
+      databaseURL: 'https://mergetest-65a4e-default-rtdb.europe-west1.firebasedatabase.app', projectId: 'mergetest-65a4e', appId: '1:337657993290:web:cd8e94fd163b0dff2a2eb3' };
+    try {
+      const [{ initializeApp }, A] = await Promise.all([import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`), import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`)]);
+      window.semeAuth = { auth: A.getAuth(initializeApp(config)), A };
+      window.dispatchEvent(new Event('seme-auth-ready'));
+    } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
+  }
+</script>
 <script src="../v2/suoni.js"></script>
-<script src="logica.js?v=20261203-2019"></script>
-<script src="livelli.js?v=20261203-2019"></script>
-<script src="serra.js?v=20261203-2019"></script>
-<script src="mondo.js?v=20261203-2019"></script>
-<script src="minigioco.js?v=20261203-2019"></script>
+<script src="logica.js?v=20261203-2039"></script>
+<script src="livelli.js?v=20261203-2039"></script>
+<script src="serra.js?v=20261203-2039"></script>
+<script src="mondo.js?v=20261203-2039"></script>
+<script src="minigioco.js?v=20261203-2039"></script>
 <script>
 (function () {
   'use strict';
@@ -297,12 +408,17 @@
 
   /* ---------- numeri del gioco (proposte, da tarare) ---------- */
   const LIVES_MAX = 5, LIFE_MS = 30 * 60e3;                            /* vite: 5, una ogni 30 minuti */
-  const COINS_START = 100, WIN_COINS = 10, PLUS5 = 40, PW_PRICE = 50, PW_GIFT = 2;
-  const SEC_GIFT = { coins: 50, infMin: 30 };                           /* sezione finita: 50 monete e 30 minuti di vite infinite */
+  /* economia tarata su Royal Match (3/12, l'utente: "studia l'economia di royal match e basati su quella per tarare l'intero gioco").
+     Da Royal Match: vite 5, una ogni 30 minuti; +5 mosse 900 monete (lì poi 1.900, 2.900; qui raddoppia, regola dell'utente); una
+     vittoria rende in media ~50 monete; le monete si comprano con i soldi (circa 1.000 monete a euro nei pacchetti grandi).
+     Scelte di Claude sulla stessa scala (900 = un "salvataggio"): poteri 3 per 900, livello difficile 100, partenza 1.000 monete. */
+  const COINS_START = 1000, WIN_COINS = 50, WIN_HARD = 100, PLUS5 = 900, PW_PRICE = 900, PW_PACK = 3, PW_GIFT = 2;
+  const SEC_GIFT = { coins: 500, infMin: 30 };                          /* sezione finita: 500 monete e 30 minuti di vite infinite */
+  const fmt = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');   /* 1.000, 1.800 (l'italiano del telefono non mette il punto sotto 10.000) */
   /* cariche della Serra (3/12, l'utente: "massimo 10 cariche"): 1 per oggetto; ne torna 1 ogni 12 minuti fino a 10 (tempo scelto da Claude).
      Premi e minigioco le danno tutte, anche oltre 10 ("il punteggio del minigioco si divide per dieci (52 frutte diventano 5 energie)").
      Minigioco «Taglia la frutta» (dalla v2): un giro gratis ogni 2 ore. */
-  const CH_MAX = 10, CH_MS = 12 * 60e3, MG_WAIT = 2 * 3600e3;
+  const CH_MAX = 10, CH_MS = 12 * 60e3, MG_WAIT = 2 * 3600e3, MG_PRICE = 150;   /* MG_PRICE: rigiocare subito al minigioco (3/12, l'utente: "monete per rigiocare al minigioco subito") */
   const POWERS = [
     { id: 'hammer', name: 'Martello', img: ART + 'ui/martello.webp', at: 3, desc: 'Rompe una casella: un pezzo, o il cespuglio tutto intero.', hint: 'Tocca la casella da rompere' },
     { id: 'broom', name: 'Scopa', img: MY + 'scopa.webp', at: 7, desc: 'Pulisce una riga intera: i pezzi spariscono e il cespuglio prende un colpo.', hint: 'Tocca la riga da pulire' },
@@ -318,10 +434,11 @@
   /* ---------- salvataggio (solo su questo telefono) ---------- */
   const KEY = 'semeV3.gioco';
   const fresh = () => ({ v: 1, lvl: 0, stars: 0, coins: COINS_START, lives: LIVES_MAX, livesAt: now(), inf: 0, ch: CH_MAX, chAt: now(), mgAt: 0,
-    sec: 0, mis: {}, serra: null, pw: { hammer: 0, broom: 0, jolly: 0 }, pwOn: {}, hints: {}, mute: false });
+    sec: 0, mis: {}, serra: null, pw: { hammer: 0, broom: 0, jolly: 0 }, pwOn: {}, hints: {}, mute: false,
+    g: 'V3', st: 0, top: 1, rws: {}, daily: null, name: '', nameKey: '', icon: '', epoch: 0, updated: 0 });   /* st = stelle vinte in tutto, top = pezzo più alto fatto (collezione) */
   let P = fresh();
   try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o && o.v === 1) P = Object.assign(fresh(), o); } catch (e) { /* salvataggio rovinato: si riparte */ }
-  const save = () => { if (SB) P.serra = { k: SB.k, grid: SB.grid, nid: SB.nid, done: SB.done, taps: SB.taps }; try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { /* niente spazio */ } };
+  const save = () => { if (SB) P.serra = { k: SB.k, grid: SB.grid, nid: SB.nid, done: SB.done, taps: SB.taps }; P.updated = now(); try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { /* niente spazio */ } pushSoon(); };
 
   /* ---------- suoni (quelli scelti per il gioco vero) ---------- */
   const SND = { spawn: 'A', merge: 'A', nuovo: 'C', cespuglio: 'C', missione: 'C', errore: 'B', combo: 'C', fine: 'C', stelle: 'C', tasto: 'C', tabellone: 'A', monete: 'B', potere: 'C', nuvola: 'A', acquisto: 'A', taglio: 'C', vespa: 'B', cesoie: 'B' };
@@ -349,7 +466,7 @@
     $('livesImg').src = MY + (inf ? 'vite_infinite' : 'vita') + '.webp';
     $('livesN').textContent = inf ? '∞' : P.lives;
     $('livesT').textContent = inf ? mmss(P.inf - now()) : P.lives >= LIVES_MAX ? 'piene' : '+1 · ' + mmss(LIFE_MS - (now() - P.livesAt));
-    $('coinsN').textContent = P.coins; $('starsN').textContent = P.stars;
+    $('coinsN').textContent = fmt(P.coins); $('starsN').textContent = P.stars;
     $('chN').textContent = P.ch; $('chT').textContent = P.ch >= CH_MAX ? 'piene' : '+1 · ' + mmss(CH_MS - (now() - P.chAt));
     $('genN').textContent = P.ch; $('genBtn').classList.toggle('empty', P.ch <= 0);
     const mr = mgFree(); $('mgBtn').classList.toggle('ready', mr); $('serraDot').classList.toggle('on', mr); $('mgSt').textContent = mr ? 'gratis!' : hmmss(P.mgAt - now());
@@ -361,8 +478,10 @@
 
   /* ---------- schermate ---------- */
   function show(id) {
-    ['home', 'game', 'serraScr'].forEach(x => $(x).classList.toggle('on', x === id)); document.body.dataset.scr = id;
+    ['home', 'game', 'serraScr', 'questScr', 'collScr', 'rankScr', 'shopScr'].forEach(x => $(x).classList.toggle('on', x === id)); document.body.dataset.scr = id;
     document.body.classList.toggle('top', id !== 'game');
+    document.body.classList.toggle('tabsOn', ['home', 'questScr', 'collScr', 'rankScr', 'shopScr'].includes(id));   /* schede in basso: mappa e schede, non nei livelli né nella Scacchiera */
+    document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === id));
     const bh = $('bar').getBoundingClientRect().height; if (bh) document.documentElement.style.setProperty('--barH', Math.round(bh - (parseFloat(getComputedStyle($('bar')).paddingTop) - 6)) + 'px');
     closeOv();
   }
@@ -464,7 +583,7 @@
     snd('errore');
     if (st === 'locked') toast('Per andare avanti finisci le 3 missioni della sezione: le stelle e il pezzo della Scacchiera.');
     else if (st === 'nolives') noLives();
-    else toast('Hai finito i 24 livelli della prova!');
+    else toast('Hai finito tutti i livelli di adesso: presto ne arrivano altri!');
   };
   function noLives() {
     const c = ov(`<h2>Vite finite</h2><img class="bigpic" src="${MY}vita.webp" alt=""><p>La prossima vita arriva tra <b>${mmss(LIFE_MS - (now() - P.livesAt))}</b>.<br>Nella Scacchiera, sotto il cespuglio, ci sono dei cuori.</p>
@@ -521,15 +640,15 @@
     save(); snd('stelle');
     const last = finished();
     const c = ov(`<h2>${s0.area}: sezione completata!</h2>
-      <div class="gifts"><span><img src="${MY}vite_infinite.webp" alt="">${SEC_GIFT.infMin} min</span><span><img src="${ART}ui/moneta.webp" alt="">+${SEC_GIFT.coins}</span></div>
-      <p>${last ? '<b>Hai finito la prova!</b> 24 livelli e 2 Serre del Giardino.' : 'Si apre la sezione 2: <b>' + W.sections[P.sec].area + '</b>. Nei livelli arriva ' + ART_F[s0.piece - 1] + ' <b>' + NAMES[s0.piece - 1] + '</b>.'}</p>
+      <div class="gifts"><span><img src="${MY}vite_infinite.webp" alt="">${SEC_GIFT.infMin} min</span><span><img src="${ART}ui/moneta.webp" alt="">+${fmt(SEC_GIFT.coins)}</span></div>
+      <p>${last ? '<b>Hai finito tutti i livelli di adesso!</b> Presto ne arrivano altri.' : 'Si apre la sezione 2: <b>' + W.sections[P.sec].area + '</b>. Nei livelli arriva ' + ART_F[s0.piece - 1] + ' <b>' + NAMES[s0.piece - 1] + '</b>.'}</p>
       <button class="bt" id="okBtn">Avanti</button>`);
     const b = $('ov').getBoundingClientRect(); sparks(b.width / 2, b.height / 2 - 60, 30, 160);
     c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); renderHome(true); };
   }
   $('resetBtn').onclick = () => {
-    const c = ov('<h2>Ricominciare da capo?</h2><p>Livelli, stelle, missioni e Scacchiera tornano all\'inizio.</p><button class="bt alt" id="yBtn">Sì, ricomincia</button><button class="bt lite" id="nBtn">No</button>');
-    c.querySelector('#yBtn').onclick = () => { const m = P.mute; P = fresh(); P.mute = m; SB = null; save(); closeOv(); renderHome(true); };
+    const c = ov('<h2>Ricominciare da capo?</h2><p>Livelli, stelle, missioni, monete e Scacchiera tornano all\'inizio (anche online). Nome e icona restano.</p><button class="bt alt" id="yBtn">Sì, ricomincia</button><button class="bt lite" id="nBtn">No</button>');
+    c.querySelector('#yBtn').onclick = () => { const k = { mute: P.mute, name: P.name, nameKey: P.nameKey, icon: P.icon }; P = Object.assign(fresh(), k, { epoch: now() }); SB = null; save(); pushCloud(); closeOv(); closeSet(); renderHome(true); };
     c.querySelector('#nBtn').onclick = () => closeOv();
   };
   $('serraBtn').onclick = () => { snd('tasto'); openSerra(); };
@@ -632,7 +751,7 @@
     snd('tasto');
     if (id === 'jolly') {
       if (s.done) { toast('Il jolly serve quando c\'è posto per lasciarlo.'); return; }
-      if (V.useJolly(s)) { P.pw.jolly--; save(); aimEl.firstChild.src = curSrc(); pop(aimEl.firstChild, 1.5); snd('potere'); }
+      if (V.useJolly(s)) { P.pw.jolly--; daily('power'); save(); aimEl.firstChild.src = curSrc(); pop(aimEl.firstChild, 1.5); snd('potere'); }
       renderPowers(); return;
     }
     pwMode = id; renderPowers();
@@ -640,16 +759,16 @@
   function buyPower(p) {
     const ok = P.coins >= PW_PRICE;
     const c = ov(`<h2>${p.name}</h2><img class="bigpic" src="${p.img}" alt=""><p>${p.desc}</p>
-      <button class="bt alt" id="buyBtn"${ok ? '' : ' disabled'}>Compralo per ${PW_PRICE} <img src="${ART}ui/moneta.webp" alt=""></button>
-      ${ok ? '' : '<p><small>Hai ' + P.coins + ' monete.</small></p>'}<button class="bt lite" id="nBtn">No, grazie</button>`);
-    c.querySelector('#buyBtn').onclick = () => { if (P.coins < PW_PRICE) return; P.coins -= PW_PRICE; P.pw[p.id]++; save(); snd('acquisto'); closeOv(); renderPowers(); };
+      <button class="bt alt" id="buyBtn"${ok ? '' : ' disabled'}>${PW_PACK} per ${fmt(PW_PRICE)} <img src="${ART}ui/moneta.webp" alt=""></button>
+      ${ok ? '' : '<p><small>Hai ' + fmt(P.coins) + ' monete.</small></p>'}<button class="bt lite" id="nBtn">No, grazie</button>`);
+    c.querySelector('#buyBtn').onclick = () => { if (P.coins < PW_PRICE) return; P.coins -= PW_PRICE; P.pw[p.id] += PW_PACK; save(); snd('acquisto'); closeOv(); renderPowers(); };
     c.querySelector('#nBtn').onclick = () => closeOv();
   }
   async function usePower(r, c) {
     const id = pwMode; if (!id) return;
     const res = id === 'hammer' ? V.hammer(s, r, c) : V.broom(s, r);
     if (!res) { snd('errore'); toast(id === 'hammer' ? 'Tocca un pezzo o un cespuglio.' : 'In questa riga non c\'è niente.'); return; }
-    busy = true; P.pw[id]--; pwMode = null; save(); renderPowers(); snd('potere');
+    busy = true; P.pw[id]--; pwMode = null; daily('power'); save(); renderPowers(); snd('potere');
     await play(res.steps);
     drawGoals(); busy = false; drawMoves(); showAim();
     if (s.done) finish();
@@ -762,6 +881,7 @@
         await Promise.all(go.map(e => e ? moveTo(e, st.r, st.c, 120, 'cubic-bezier(.6,0,1,1)') : null));
         st.from.forEach(f => { const e = pcs.get(f.id); if (e) { e.remove(); pcs.delete(f.id); } });
         if (tg) { setG(tg, st.g); pop(tg.firstChild, st.k >= 3 ? 1.6 : 1.4); }
+        daily('merge'); seeTop(st.g);
         const [x, y] = cellXY(st.r, st.c);
         sparks(x, y, st.k >= 3 ? 16 : 9);
         snd('merge', { g: st.g });
@@ -779,7 +899,7 @@
           if (!el) return;
           if (h.hp === 1) { el.classList.add('rado'); anim(el, [{ transform: el.style.transform + ' scale(1.12)' }, { transform: el.style.transform }], 220, 'ease-out'); }
           else if (h.hp <= 0) {
-            bushes.delete(h.id);
+            bushes.delete(h.id); daily('bush');
             anim(el, [{ transform: el.style.transform, opacity: 1 }, { transform: el.style.transform + ' scale(1.35)', opacity: 0 }], 300, 'ease-out').then(() => el.remove());
             const bg = s.goals.findIndex(g => g.type === 'bush'); if (bg >= 0) bumpGoal(bg);
             if (h.free) { const p = makePiece(h.free, h.hide, h.r, h.c); pop(p.firstChild, 1.4); sparks(x, y, 8); }
@@ -828,10 +948,10 @@
   async function finish() {
     await wait(350);
     if (s.done === 'win') {
-      const coins = WIN_COINS + s.moves;
-      P.stars++; P.coins += coins; P.lvl = Math.max(P.lvl, lvI + 1); save(); snd('fine');
+      const coins = L[lvI].hard ? WIN_HARD : WIN_COINS;
+      P.stars++; P.st = (P.st || 0) + 1; P.coins += coins; P.lvl = Math.max(P.lvl, lvI + 1); daily('win'); save(); snd('fine');
       const c = ov(`<h2>Livello superato!</h2><img class="bigstar" src="${ART}ui/stella.webp" alt="">
-        <div class="gifts"><span><img src="${ART}ui/stella.webp" alt="">+1</span><span><img src="${ART}ui/moneta.webp" alt="">+${coins}</span></div>
+        <div class="gifts"><span><img src="${ART}ui/stella.webp" alt="">+1</span><span><img src="${ART}ui/moneta.webp" alt="">+${fmt(coins)}</span></div>
         <p>${s.moves > 0 ? `Mosse avanzate: <b>${s.moves}</b>` : 'All\'ultima mossa!'}</p>
         <button class="bt" id="okBtn">Continua</button>`);
       const b = $('ov').getBoundingClientRect(); sparks(b.width / 2, b.height / 2 - 60, 30, 160);
@@ -842,13 +962,14 @@
     const full = s.done === 'full';
     const tot = s.goals.reduce((a, g) => a + Math.max(0, g.n - g.got), 0);
     const canPw = full && ['hammer', 'broom'].some(id => P.pwOn[id] && P.pw[id] > 0);
+    const more = PLUS5 * 2 ** (s.extra || 0);                          /* +5 mosse: ogni volta che perdi la stessa partita il costo raddoppia (3/12, l'utente) */
     const c = ov(`<h2>${full ? 'Non c\'è più posto!' : 'Mosse finite!'}</h2>
       <p>${tot === 1 ? 'Ti mancava <b>pochissimo</b>:' : 'Ti mancava:'}</p>${missHtml()}
-      ${!full && !s.extra ? `<button class="bt alt" id="moreBtn"${P.coins >= PLUS5 ? '' : ' disabled'}>+5 mosse · ${PLUS5} <img src="${ART}ui/moneta.webp" alt=""></button>${P.coins >= PLUS5 ? '' : '<p><small>Hai ' + P.coins + ' monete.</small></p>'}` : ''}
+      ${!full ? `<button class="bt alt" id="moreBtn"${P.coins >= more ? '' : ' disabled'}>+5 mosse · ${fmt(more)} <img src="${ART}ui/moneta.webp" alt=""></button>${P.coins >= more ? '' : '<p><small>Hai ' + fmt(P.coins) + ' monete.</small></p>'}` : ''}
       ${canPw ? '<button class="bt alt" id="pwBtn">Usa un potere</button>' : ''}
       <button class="bt lite" id="giveBtn">Rinuncia</button>`);
     const m = c.querySelector('#moreBtn');
-    if (m) m.onclick = () => { if (P.coins < PLUS5) return; P.coins -= PLUS5; save(); snd('acquisto'); if (V.addMoves(s, 5)) { closeOv(); drawMoves(true); if (s.done) finish(); } };
+    if (m) m.onclick = () => { if (P.coins < more) return; P.coins -= more; save(); snd('acquisto'); if (V.addMoves(s, 5)) { closeOv(); drawMoves(true); if (s.done) finish(); } };
     const pb = c.querySelector('#pwBtn'); if (pb) pb.onclick = () => { closeOv(); toast('Tocca il Martello o la Scopa sotto il tabellone.'); };
     c.querySelector('#giveBtn').onclick = () => { snd('tasto'); lost(); };
   }
@@ -899,7 +1020,7 @@
         const rd = S.rado(g, i); cls += rd ? ' rado' : ' fitto';
         inner = (rd ? `<img class="hid" src="${x.hide.g ? pic(x.hide.g) : prizeImg(x.hide.rw, 1)}" alt="">` : '') + `<img class="bs" src="${MY}cesp_${rd ? 'aperto' : 'spesso'}${bushV(r, c)}.webp" alt="">`;
       } else if (x && x.g) inner = `<img class="p" src="${pic(x.g)}" alt="">`;
-      else if (x && x.rw) inner = `<img class="p rw" src="${prizeImg(x.rw, x.t)}" alt="">`;
+      else if (x && x.rw) { inner = `<img class="p rw" src="${prizeImg(x.rw, x.t)}" alt="">`; if (P.rws) P.rws[x.rw + x.t] = 1; }   /* collezione: premi visti */
       return `<div class="${cls}" data-i="${i}">${inner}</div>`;
     }).join('');
     renderBar();
@@ -953,12 +1074,13 @@
     const src = prizeImg(x.rw, x.t);
     const c = S.cash(g, i); if (!c) return;
     if (c.rw === 'C') P.lives += c.val; else if (c.rw === 'E') P.ch += c.val; else P.coins += c.val;
-    save(); renderSerra(); snd('monete');
+    daily('cash'); save(); renderSerra(); snd('monete');
     if (b) { flyTo(src, b.left + b.width / 2, b.top + b.height / 2, sc, $(RWBAR[c.rw]), () => { renderBar(); bumpBar(RWBAR[c.rw]); }); ftxt(b.left + b.width / 2, b.top, '+' + rwTxt(c.rw, c.val)); }
   }
   function serraMove(a, b) {
     const g = getSerra(), res = S.move(g, a, b);
     if (!res) { snd('errore'); renderSerra(); return; }
+    if (res.x.g) seeTop(res.x.g); if (res.goal) seeTop(g.goal);
     save(); renderSerra();
     const ce = cellEl(res.i), im = ce && ce.querySelector('img.p');
     if (res.kind !== 'move' && ce) {
@@ -994,7 +1116,7 @@
     const g = getSerra(), i = S.tap(g);
     if (i < 0) { snd('errore'); toast('Non c\'è posto: unisci qualcosa.'); return; }
     if (P.ch >= CH_MAX) P.chAt = now();
-    P.ch--; save(); renderSerra(); snd('spawn');
+    P.ch--; daily('spawn'); save(); renderSerra(); snd('spawn');
     if (g.grid[i].rw && !P.hints.spawnRw) { P.hints.spawnRw = 1; save(); toast('Dal fulmine a volte esce un premio: tocca due volte per incassarlo, o uniscilo con uno uguale.'); }
     const ce = cellEl(i), im = ce && ce.querySelector('img.p');
     if (ce && im) {
@@ -1009,14 +1131,17 @@
     const free = mgFree();
     const c = ov(`<h2>Cariche finite</h2><img class="bigpic" src="${ART}ui/fulmine.webp" alt=""><p>La prossima carica arriva tra <b>${mmss(CH_MS - (now() - P.chAt))}</b> (una ogni 12 minuti, fino a ${CH_MAX}).` +
       (free ? '<br>Oppure gioca a «Taglia la frutta»: ogni 10 punti 1 carica.' : '') + `</p>` +
-      (free ? '<button class="bt" id="mgGo">Taglia la frutta</button>' : '') + '<button class="bt lite" id="okBtn">Aspetto</button>');
+      (free ? '<button class="bt" id="mgGo">Taglia la frutta</button>' : '') +
+      `<button class="bt alt" id="kitBtn"${P.coins >= KIT().coins ? '' : ' disabled'}>+10 cariche · ${fmt(KIT().coins)} <img src="${ART}ui/moneta.webp" alt=""></button>` + '<button class="bt lite" id="okBtn">Aspetto</button>');
+    c.querySelector('#kitBtn').onclick = () => { if (P.coins < KIT().coins) return; closeOv(); buy('e1', $('genBtn')); renderSerra(); };
     const g2 = c.querySelector('#mgGo'); if (g2) g2.onclick = () => { snd('tasto'); closeOv(); openMg(); };
     c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); };
   }
   /* il minigioco «Taglia la frutta»: le cariche arrivano tutte, anche oltre il massimo */
   function openMg() {
     MINIGIOCO.open({ free: mgFree(), wait: hmmss(P.mgAt - now()), dur: Q.has('fast') ? 2 : 30,
-      onPlay: () => { P.mgAt = now() + MG_WAIT; save(); renderBar(); },
+      onPlay: paid => { if (!paid) P.mgAt = now() + MG_WAIT; daily('mg'); save(); renderBar(); },
+      price: MG_PRICE, onPay: () => { if (P.coins < MG_PRICE) { toast('Ti servono ' + MG_PRICE + ' monete.'); return false; } P.coins -= MG_PRICE; save(); renderBar(); return true; },
       onTake: n => {
         if (n > 0) { P.ch += n; save(); renderBar(); bumpBar('cCh'); snd('monete'); const b = $('cCh').getBoundingClientRect(); ftxt(b.left + b.width / 2, b.bottom + 24, '+' + rwTxt('E', n)); }
       },
@@ -1026,6 +1151,320 @@
   }
   $('mgBtn').onclick = () => { snd('tasto'); openMg(); };
 
+  /* ================= gioco completo (3/12): schede in basso, missioni del giorno, collezione, shop, profilo e classifica =================
+     L'utente: "unisci tutto adesso nel gioco completo, con le missioni, classifiche, collezioni, diamanti, shop"; "rimuovi i diamanti e usa
+     la modalità di royal match"; "monete per avere mosse aggiuntive quando hai perso, ogni volta che perdi la stessa partita raddoppia il
+     costo. monete per i poteri se finiti. monete per rigiocare al minigioco subito. monete per i kit energia. soldi veri per i pacchetti
+     monete o per i bundle". Classifica (sua scelta): prima il livello raggiunto, poi le stelle. */
+  document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { snd('tasto'); showTab(b.dataset.tab); });
+  function showTab(id) { if (id === 'home') { goHome(); return; } show(id); renderTab(id); }
+  function renderTab(id) { if (id === 'questScr') renderQuest(); else if (id === 'collScr') renderColl(); else if (id === 'rankScr') renderRank(); else if (id === 'shopScr') renderShop(); }
+  const coinIc = `<img src="${ART}ui/moneta.webp" alt="">`, chIc = `<img src="${ART}ui/fulmine.webp" alt="">`;
+
+  /* ---------- missioni del giorno (come la v2: 3 a caso ogni giorno, premio a parte se le fai tutte) ---------- */
+  const DAILY = [
+    { id: 'win', t: n => n === 1 ? 'Vinci 1 livello' : `Vinci ${n} livelli`, ns: [1, 2, 3], r: [['coins', 50], ['coins', 75], ['coins', 100]] },
+    { id: 'merge', t: n => `Fai ${n} fusioni nei livelli`, ns: [15, 30, 45], r: [['coins', 40], ['coins', 60], ['coins', 80]] },
+    { id: 'bush', t: n => `Rompi ${n} cespugli nei livelli`, ns: [4, 8, 12], r: [['coins', 40], ['coins', 60], ['coins', 80]] },
+    { id: 'spawn', t: n => `Tocca ${n} volte il fulmine nella Scacchiera`, ns: [10, 20], r: [['coins', 30], ['coins', 50]] },
+    { id: 'cash', t: n => n === 1 ? 'Incassa 1 premio nella Scacchiera' : `Incassa ${n} premi nella Scacchiera`, ns: [1, 3], r: [['ch', 3], ['ch', 6]] },
+    { id: 'mg', t: () => 'Gioca 1 volta a «Taglia la frutta»', ns: [1], r: [['ch', 5]] },
+    { id: 'power', t: () => 'Usa un potere', ns: [1], r: [['coins', 40]], ok: () => POWERS.some(p => P.pwOn[p.id]) }];
+  const DAILY_BONUS = { coins: 100, ch: 5 };
+  const dayKey = () => { const d = new Date(now()); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  function dailyState() {
+    const k = dayKey();
+    if (!P.daily || P.daily.day !== k) {
+      const rnd = S.rngOf(+k.replace(/-/g, '')), pool = DAILY.filter(d => !d.ok || d.ok()), pick = [];
+      while (pick.length < 3 && pool.length) pick.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
+      P.daily = { day: k, tasks: pick.map(d => { const j = Math.floor(rnd() * d.ns.length); return { id: d.id, n: d.ns[j], j, have: 0, got: false }; }), bonus: false };
+    }
+    return P.daily;
+  }
+  const dDef = t => DAILY.find(d => d.id === t.id);
+  function daily(id, k = 1) {
+    const D = dailyState(); let done = false;
+    D.tasks.forEach(t => { if (t.id === id && t.have < t.n) { t.have = Math.min(t.n, t.have + k); if (t.have >= t.n) done = true; } });
+    if (done) toast('Missione del giorno fatta! Ritira il premio in «Missioni».');
+    dailyBadge();
+  }
+  function dailyBadge() {
+    const D = dailyState(), b = document.querySelector('#tabs [data-tab="questScr"]');
+    if (b) b.classList.toggle('badge', D.tasks.some(t => t.have >= t.n && !t.got) || (D.tasks.every(t => t.got) && !D.bonus));
+  }
+  const rwHtml = ([k, n]) => `+${fmt(n)} ${k === 'coins' ? coinIc : chIc}`;
+  const give = (k, n) => { if (k === 'coins') P.coins += n; else if (k === 'ch') P.ch += n; };
+  function renderQuest() {
+    const D = dailyState(), d0 = new Date(now()), left = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 1) - d0;
+    $('questBody').innerHTML = `<div class="pane"><h3>Missioni del giorno</h3><p class="sub">Nuove tra ${hmmss(left)}</p>` +
+      D.tasks.map((t, i) => { const d = dDef(t), r = d.r[t.j], ok = t.have >= t.n;
+        return `<div class="qt${t.got ? ' got' : ''}"><div class="tx">${d.t(t.n)}<div class="bar"><i style="width:${Math.round(100 * t.have / t.n)}%"></i></div><small>${t.have}/${t.n}</small></div>` +
+          (t.got ? '<span class="rw">✓</span>' : ok ? `<button class="go" data-q="${i}">Prendi ${rwHtml(r)}</button>` : `<span class="rw">${rwHtml(r)}</span>`) + '</div>'; }).join('') +
+      `<div class="qt bonus${D.bonus ? ' got' : ''}"><div class="tx">Fatte tutte e 3<small>premio in più</small></div>` +
+      (D.bonus ? '<span class="rw">✓</span>' : D.tasks.every(t => t.got) ? `<button class="go" data-q="b">Prendi ${rwHtml(['coins', DAILY_BONUS.coins])}</button>`
+        : `<span class="rw">${rwHtml(['coins', DAILY_BONUS.coins])} ${rwHtml(['ch', DAILY_BONUS.ch])}</span>`) + '</div></div>';
+    $('questBody').querySelectorAll('[data-q]').forEach(b => b.onclick = () => takeQuest(b.dataset.q, b));
+    dailyBadge();
+  }
+  function takeQuest(q, btn) {
+    const D = dailyState();
+    if (q === 'b') { if (D.bonus || !D.tasks.every(t => t.got)) return; D.bonus = true; give('coins', DAILY_BONUS.coins); give('ch', DAILY_BONUS.ch); }
+    else { const t = D.tasks[+q]; if (!t || t.got || t.have < t.n) return; t.got = true; const r = dDef(t).r[t.j]; give(r[0], r[1]); }
+    save(); snd('monete'); const b = btn.getBoundingClientRect(); sparks(b.left + b.width / 2, b.top + b.height / 2, 14, 50); bumpBar('cCoins'); renderBar(); renderQuest();
+  }
+
+  /* ---------- collezione: i pezzi del Giardino scoperti e i premi visti ---------- */
+  function renderColl() {
+    const top = Math.max(1, P.top || 1);
+    const pieces = NAMES.map((n, k) => { const ok = k + 1 <= top; return `<div class="${ok ? '' : 'no'}"><img src="${pic(k + 1)}" alt="">${ok ? n : '?'}</div>`; }).join('');
+    const prs = [['E', 'Cariche'], ['C', 'Cuori'], ['M', 'Monete']].map(([k, nm]) => `<p class="sub">${nm}</p><div class="cg">` +
+      S.RW[k].map((v, j) => { const ok = P.rws && P.rws[k + (j + 1)]; return `<div class="${ok ? '' : 'no'}"><img src="${prizeImg(k, j + 1)}" alt="">${ok ? rwTxt(k, v) : '?'}</div>`; }).join('') + '</div>').join('');
+    $('collBody').innerHTML = `<div class="pane"><h3>Il Giardino</h3><p class="sub">Pezzi scoperti: ${top} su ${NAMES.length}</p><div class="cg">${pieces}</div></div>` +
+      `<div class="pane"><h3>Premi della Scacchiera</h3>${prs}</div>`;
+  }
+  const seeTop = g => { if (g > (P.top || 1)) P.top = g; };
+
+  /* ---------- shop: soldi veri per monete e pacchetti (nella prova finti e gratis), monete per le cariche ---------- */
+  const SHOP = [
+    { sec: 'Pacchetti', id: 'b1', name: 'Pacchetto piccolo', img: ART + 'ui/kit1.webp', eur: '2,99 €', sub: '1.500 monete · 1 Martello, 1 Scopa, 1 Jolly · 1 ora di vite infinite · 10 cariche', gain: { coins: 1500, pw: 1, infMin: 60, ch: 10 } },
+    { sec: 'Pacchetti', id: 'b2', name: 'Pacchetto grande', img: ART + 'ui/kit2.webp', eur: '9,99 €', sub: '6.000 monete · 3 Martelli, 3 Scope, 3 Jolly · 3 ore di vite infinite · 30 cariche', gain: { coins: 6000, pw: 3, infMin: 180, ch: 30 } },
+    { sec: 'Monete', id: 'm1', name: '1.000 monete', img: ART + 'ui/monete1.webp', eur: '1,99 €', sub: 'Un sacchetto', gain: { coins: 1000 } },
+    { sec: 'Monete', id: 'm2', name: '2.750 monete', img: ART + 'ui/monete2.webp', eur: '4,99 €', sub: 'Un mucchio', gain: { coins: 2750 } },
+    { sec: 'Monete', id: 'm3', name: '6.000 monete', img: ART + 'ui/monete3.webp', eur: '9,99 €', sub: 'Un forziere', gain: { coins: 6000 } },
+    { sec: 'Kit energia', id: 'e1', name: '+10 cariche', img: ART + 'ui/fulmine.webp', coins: 300, sub: 'Per la Scacchiera (anche oltre 10)', gain: { ch: 10 } },
+    { sec: 'Kit energia', id: 'e2', name: '+30 cariche', img: ART + 'ui/cassetta_fulmini.webp', coins: 750, sub: 'Per la Scacchiera (anche oltre 10)', gain: { ch: 30 } }];
+  const KIT = () => SHOP.find(x => x.id === 'e1');
+  function renderShop() {
+    let sec0 = '';
+    $('shopBody').innerHTML = '<p class="note">Prova: gli acquisti con i soldi veri sono finti e gratis.</p>' + SHOP.map(it => {
+      const h = it.sec !== sec0 ? `${sec0 ? '</div>' : ''}<div class="pane"><h3>${it.sec}</h3>` : ''; sec0 = it.sec;
+      const btn = it.coins ? `<button class="buy c" data-s="${it.id}"${P.coins >= it.coins ? '' : ' disabled'}>${fmt(it.coins)} ${coinIc}</button>` : `<button class="buy" data-s="${it.id}">${it.eur}<small>prova: gratis</small></button>`;
+      return h + `<div class="si"><img class="p" src="${it.img}" alt=""><span class="tx"><b>${it.name}</b><small>${it.sub}</small></span>${btn}</div>`;
+    }).join('') + '</div>';
+    $('shopBody').querySelectorAll('[data-s]').forEach(b => b.onclick = () => buy(b.dataset.s, b));
+  }
+  function buy(id, btn) {
+    const it = SHOP.find(x => x.id === id); if (!it) return;
+    if (it.coins) { if (P.coins < it.coins) { snd('errore'); toast('Non hai abbastanza monete.'); return; } P.coins -= it.coins; }
+    const g = it.gain;
+    if (g.coins) P.coins += g.coins; if (g.ch) P.ch += g.ch; if (g.pw) POWERS.forEach(p => P.pw[p.id] = (P.pw[p.id] || 0) + g.pw);
+    if (g.infMin) P.inf = Math.max(P.inf, now()) + g.infMin * 60e3;
+    save(); snd('acquisto'); renderBar(); if (g.coins) bumpBar('cCoins'); if (g.infMin) bumpBar('cLives');
+    if (btn) { const b = btn.getBoundingClientRect(); sparks(b.left + b.width / 2, b.top + b.height / 2, 14, 50); }
+    toast('Fatto: ' + it.name + (g.pw ? '. I poteri li usi quando si sbloccano.' : '')); renderShop();
+  }
+
+  /* ---------- impostazioni ---------- */
+  function openSet(sec) {
+    $('set').classList.add('on'); document.querySelectorAll('.setTabs button').forEach(b => b.classList.toggle('on', b.dataset.st === sec));
+    document.querySelectorAll('.setSec').forEach(x => x.classList.toggle('on', x.dataset.sec === sec)); if (sec === 'prof') renderProf();
+  }
+  const closeSet = () => $('set').classList.remove('on');
+  $('gear').onclick = () => { snd('tasto'); openSet('prof'); };
+  $('setX').onclick = () => { snd('tasto'); closeSet(); };
+  $('set').addEventListener('click', ev => { if (ev.target === $('set')) closeSet(); });
+  document.querySelectorAll('.setTabs button').forEach(b => b.onclick = () => { snd('tasto'); openSet(b.dataset.st); });
+
+  /* ================= online (come la v2: stesso Firebase e stessi posti sotto v2/, regole invariate) =================
+     names/{nome} = uid (nome unico), players/{uid} = riga della classifica, saves/{uid} = salvataggio. Le righe del gioco nuovo hanno
+     rank ≥ 10¹³ (le vecchie della v2 restano sotto e non si mostrano); il salvataggio nuovo ha g: 'V3' (quello della v2 non si riprende).
+     Il nome della v2 sullo stesso telefono si riprende da solo (stesso account). */
+  const DB = 'https://mergetest-65a4e-default-rtdb.europe-west1.firebasedatabase.app';
+  const ICONS = ['🦊', '🐼', '🐸', '🐯', '🦁', '🐨', '🐙', '🦄', '🐲', '🐢', '🦉', '🐧', '🐝', '🦋', '🐬', '🐳', '🦖', '🐞', '🐱', '🐶'];
+  const RANK_N = 100, RANK_BASE = 1e13;
+  var AUTH = null, authUser = null, authFailed = false, cloudOk = false, cloudUid = '', netErr = '', pushT = 0, lastSent = '', lastPl = '', pulling = null, rowErr = '';
+  var rankRows = null, rankErr = '', rankAt = 0, claiming = false, nameBusy = false;
+  const nameKey = n => n.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
+  const nameOk = n => /^[\p{L}\p{N} _-]{3,16}$/u.test(n);
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const errText = e => !e ? 'errore' : e.status === 401 || e.status === 403 ? 'il database ha rifiutato (regole)' : e.status ? `errore ${e.status}` : e.message === 'noauth' ? 'accesso in corso' : 'nessun collegamento';
+  const lvReached = p => Math.min(L.length, (p.lvl || 0) + 1);
+  const progress = p => (p.lvl || 0) * 1000 + (p.st || 0) * 10 + Object.keys(p.mis || {}).length;
+  async function token() { try { return authUser ? await authUser.getIdToken() : ''; } catch (e) { return ''; } }
+  async function db(path, method = 'GET', body, opt = {}) {
+    const t = opt.pub ? '' : await token();
+    if (!opt.pub && !t) throw new Error('noauth');
+    const q = [t ? 'auth=' + encodeURIComponent(t) : '', opt.q || ''].filter(Boolean).join('&');
+    const r = await fetch(`${DB}/v2/${path}.json${q ? '?' + q : ''}`, { method, cache: 'no-store', keepalive: !!opt.keep, body: body === undefined ? undefined : JSON.stringify(body) });
+    if (!r.ok) { const e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
+    return r.json();
+  }
+  function initAuth() {
+    if (AUTH || !window.semeAuth) return;
+    AUTH = window.semeAuth;
+    AUTH.A.onAuthStateChanged(AUTH.auth, u => {
+      authUser = u || null;
+      if (!u) { cloudOk = false; signInAnon(); renderProf(); return; }
+      if (u.uid !== cloudUid) { cloudOk = false; cloudUid = u.uid; lastSent = ''; lastPl = ''; }
+      afterAuth();
+    });
+  }
+  function signInAnon() { if (AUTH && !authUser) AUTH.A.signInAnonymously(AUTH.auth).catch(e => { netErr = (e && e.code || 'errore').replace(/^auth\//, ''); renderProf(); }); }
+  addEventListener('seme-auth-ready', initAuth);
+  addEventListener('seme-auth-failed', () => { authFailed = true; renderProf(); });
+  async function afterAuth() { renderProf(); await pullCloud(); await nameRetry(); pushCloud(); if ($('rankScr').classList.contains('on')) renderRank(true); }
+  async function nameRetry() {
+    if (nameBusy || !authUser || !cloudOk || P.name || !P.nameAgain) return false;
+    nameBusy = true;
+    try { const n = P.nameAgain; if (await claimName(n) === 'ok' && !P.name && P.nameAgain === n) { P.name = n; P.nameKey = nameKey(n); delete P.nameAgain; save(); renderProf(); pushRow(); rankAt = 0; return true; } }
+    finally { nameBusy = false; }
+    return false;
+  }
+  /* vince il cloud? prima chi ha ricominciato da capo più di recente, poi chi è più avanti, a pari il più nuovo */
+  const cloudWins = (c, l) => (c.epoch || 0) !== (l.epoch || 0) ? (c.epoch || 0) > (l.epoch || 0)
+    : progress(c) > progress(l) || (progress(c) === progress(l) && (c.updated || 0) > (l.updated || 0) + 1000);
+  function pullCloud() {
+    if (!authUser) return Promise.resolve();
+    if (pulling) return pulling;
+    const uid = authUser.uid;
+    pulling = (async () => {
+      try {
+        const c = await db(`saves/${uid}`);
+        if (!authUser || authUser.uid !== uid) return;
+        if (c && typeof c.data === 'string') {
+          let cs = null; try { cs = JSON.parse(c.data); } catch (e) { /* rovinato */ }
+          if (cs && cs.g === 'V3') { if (cloudWins(cs, P)) { restoreCloud(cs); return; } lastSent = c.data; }
+        }
+        cloudOk = true; netErr = '';
+      } catch (e) { netErr = errText(e); }
+      finally { pulling = null; renderProf(); }
+    })();
+    return pulling;
+  }
+  function restoreCloud(o) {
+    if (!o.name && P.name) { o.name = P.name; o.nameKey = P.nameKey; o.icon = o.icon || P.icon; }
+    try { localStorage.setItem(KEY, JSON.stringify(o)); sessionStorage.setItem('semeV3.restored', '1'); } catch (e) { /* niente spazio */ }
+    location.reload();
+  }
+  const plRow = () => ({ name: P.name, icon: P.icon || ICONS[0], world: 1, score: P.lvl || 0, rank: RANK_BASE + (P.lvl || 0) * 1e6 + (P.st || 0), top: P.st || 0, updated: P.updated || now() });
+  function pushSoon() { if (!pushT) pushT = setTimeout(() => { pushT = 0; pushCloud(); }, 4000); }
+  async function pushRow(keep, force) {
+    if (!authUser || !P.name) return false;
+    const uid = authUser.uid, pl = plRow(), ps = JSON.stringify(pl);
+    if (!force && ps === lastPl) return true;
+    lastPl = ps;
+    try { await db(`players/${uid}`, 'PUT', pl, { keep }); rowErr = ''; return true; }
+    catch (e) { if (lastPl === ps) lastPl = ''; rowErr = errText(e); return false; }
+  }
+  async function pushCloud(keep) {
+    if (!authUser) return;
+    const row = pushRow(keep);
+    if (!cloudOk) { await row; return; }
+    const uid = authUser.uid, data = JSON.stringify(P);
+    try {
+      if (data !== lastSent) { await db(`saves/${uid}`, 'PUT', { data, score: progress(P), updated: P.updated || now(), epoch: P.epoch || 0 }, { keep }); lastSent = data; try { localStorage.setItem(KEY + '.cloud', String(now())); } catch (e) { /* niente */ } }
+      netErr = '';
+    } catch (e) { netErr = errText(e); }
+    await row;
+    if ($('set').classList.contains('on')) renderProfLine();
+  }
+  async function claimName(name) {
+    if (!authUser) return 'offline';
+    const key = nameKey(name), path = 'names/' + encodeURIComponent(key);
+    try {
+      let owner = await db(path, 'GET', undefined, { pub: true });
+      if (owner && owner !== authUser.uid) return 'taken';
+      if (!owner) { try { await db(path, 'PUT', authUser.uid); } catch (e) { owner = await db(path, 'GET', undefined, { pub: true }); if (owner && owner !== authUser.uid) return 'taken'; throw e; } }
+      if (P.nameKey && P.nameKey !== key) await db('names/' + encodeURIComponent(P.nameKey), 'DELETE').catch(() => {});
+      return 'ok';
+    } catch (e) { netErr = errText(e); return 'offline'; }
+  }
+  /* Google: dall'account anonimo si collega (stesso uid); se l'account Google esiste già si entra in quello e si riprende la sua partita se è più avanti */
+  async function googleLogin() {
+    if (!AUTH) { toast('Serve internet per collegare Google'); return; }
+    const { auth, A } = AUTH, provider = new A.GoogleAuthProvider();
+    try {
+      if (auth.currentUser && auth.currentUser.isAnonymous) {
+        try { await A.linkWithPopup(auth.currentUser, provider); authUser = auth.currentUser; toast('Account Google collegato: progressi al sicuro'); renderProf(); pushCloud(); }
+        catch (e) {
+          if (e.code !== 'auth/credential-already-in-use' && e.code !== 'auth/email-already-in-use') throw e;
+          const cred = A.GoogleAuthProvider.credentialFromError(e); if (!cred) throw e;
+          if (P.nameKey) await db('names/' + encodeURIComponent(P.nameKey), 'DELETE').catch(() => {});
+          await db('players/' + auth.currentUser.uid, 'DELETE').catch(() => {});
+          if (P.name) P.nameAgain = P.name; P.name = ''; P.nameKey = ''; save();
+          await A.signInWithCredential(auth, cred);
+          toast('Bentornato! Cerco il tuo salvataggio…');
+        }
+      } else await A.signInWithPopup(auth, provider);
+    } catch (e) {
+      if (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request') return;
+      toast(e.code === 'auth/popup-blocked' ? 'La finestra di accesso è stata bloccata: riprova' : e.code === 'auth/network-request-failed' ? 'Serve internet per accedere' : 'Accesso non riuscito (' + (e.code || 'errore') + ')');
+      nameRetry();
+    }
+  }
+  function renderProfLine() {
+    const el = $('profLine'); if (!el) return;
+    const at = +(localStorage.getItem(KEY + '.cloud') || 0), when = at ? new Date(at).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'mai';
+    el.textContent = !AUTH ? (authFailed ? 'Online non disponibile: apri il gioco con internet.' : 'Collegamento in corso…') : `Salvataggio online: ${when}.` + (netErr ? ` Ultimo tentativo non riuscito: ${netErr}.` : '') + (rowErr ? ` Classifica non aggiornata: ${rowErr}.` : '');
+  }
+  function renderProf() {
+    const box = $('profBox'); if (!box) return;
+    const linked = !!(authUser && !authUser.isAnonymous), pick = box.dataset.icon || P.icon || ICONS[0], typed = $('pfName') ? $('pfName').value : null;
+    box.dataset.icon = pick;
+    box.innerHTML = `<div class="pfTop"><span class="pfIc">${pick}</span><span><b>${P.name ? esc(P.name) : 'Senza nome'}</b><small>Livello ${lvReached(P)} · ${P.st || 0} ★</small></span></div>` +
+      `<label class="pfLbl" for="pfName">Il tuo nome (unico, da 3 a 16 lettere)</label><div class="pfRow"><input id="pfName" maxlength="16" autocomplete="nickname" placeholder="Es. Marco" value="${esc(typed != null ? typed : P.name || P.nameAgain || '')}"><button class="sbtn" id="pfSave">${claiming ? '…' : 'Salva'}</button></div>` +
+      `<div class="pfIcons">${ICONS.map(i => `<button data-ic="${i}" class="${i === pick ? 'on' : ''}">${i}</button>`).join('')}</div>` +
+      `<p class="pfAcc">${linked ? `Progressi salvati con Google (${esc(authUser.email || authUser.displayName || 'account')}).` : 'Progressi salvati solo su questo telefono. Collega Google per ritrovarli se cambi telefono.'}</p>` +
+      (linked ? '' : `<p><button class="sbtn lite" id="pfGoogle">Collega Google</button></p>`) + `<p class="pfLine" id="profLine"></p>`;
+    renderProfLine();
+  }
+  $('profBox').addEventListener('click', async ev => {
+    const ic = ev.target.closest('[data-ic]');
+    if (ic) { $('profBox').dataset.icon = ic.dataset.ic; if (P.name) { P.icon = ic.dataset.ic; save(); pushRow(); } renderProf(); return; }
+    if (ev.target.closest('#pfGoogle')) { googleLogin(); return; }
+    if (!ev.target.closest('#pfSave') || claiming) return;
+    const name = $('pfName').value.normalize('NFC').trim().replace(/\s+/g, ' '), icon = $('profBox').dataset.icon || ICONS[0];
+    if (!nameOk(name)) { toast('Il nome va da 3 a 16 lettere o numeri (anche spazi, _ e -)'); return; }
+    if (name === P.name && icon === P.icon) { toast('Nome già salvato'); return; }
+    if (!authUser) { toast(authFailed ? 'Serve internet per scegliere il nome' : 'Collegamento in corso, riprova tra un attimo'); return; }
+    claiming = true; renderProf();
+    const res = nameKey(name) === P.nameKey ? 'ok' : await claimName(name);
+    claiming = false;
+    if (res === 'taken') { renderProf(); toast(`«${name}» è già usato da un altro giocatore: scegline un altro`); return; }
+    if (res !== 'ok') { renderProf(); toast('Nome non salvato: ' + (netErr || 'nessun collegamento')); return; }
+    P.name = name; P.nameKey = nameKey(name); P.icon = icon; delete P.nameAgain; save(); rankAt = 0;
+    $('pfName').value = name; renderProf(); toast(`Ciao ${name}! Sei in classifica`); pushRow(); pushCloud();
+  });
+  /* classifica: prima il livello raggiunto, poi le stelle */
+  const rkSort = (a, b) => b.lvl - a.lvl || b.st - a.st || a.name.localeCompare(b.name);
+  async function loadRank() {
+    try {
+      const d = (await db('players', 'GET', undefined, { pub: true, q: `orderBy=%22rank%22&limitToLast=${RANK_N}` })) || {};
+      rankRows = Object.entries(d).filter(([, v]) => v && typeof v.name === 'string' && +v.rank >= RANK_BASE).map(([uid, v]) => ({ uid, name: String(v.name).slice(0, 16),
+        icon: ICONS.includes(v.icon) ? v.icon : '❔', lvl: Math.max(0, Math.floor(+v.score || 0)), st: Math.max(0, Math.floor(+v.top || 0)) })).sort(rkSort);
+      rankErr = ''; rankAt = now();
+    } catch (e) { rankErr = errText(e); }
+  }
+  async function renderRank(force) {
+    const el = $('rankBody'), me = authUser && authUser.uid;
+    const head = `<h3>Classifica</h3><p class="sub">Prima il livello raggiunto, poi le stelle</p>` +
+      (P.name ? '' : `<div class="rkName"><span>Scegli un nome per entrare in classifica</span><button class="sbtn" data-rk="name">Scegli</button></div>`);
+    const rows = () => {
+      if (!rankRows) return `<p class="rkMsg">${rankErr ? 'Classifica non disponibile: ' + rankErr : authFailed ? 'Classifica non disponibile: apri il gioco con internet.' : 'Carico la classifica…'}</p>`;
+      const list = rankRows.slice(); let mine = list.findIndex(r => r.uid === me);
+      if (P.name && me) { const r = { uid: me, name: P.name, icon: P.icon || ICONS[0], lvl: P.lvl || 0, st: P.st || 0 };
+        if (mine >= 0) list[mine] = r; else list.push(r); list.sort(rkSort); mine = list.findIndex(x => x.uid === me); }
+      if (!list.length) return '<p class="rkMsg">Ancora nessuno in classifica: sii il primo!</p>';
+      return list.map((r, k) => `<div class="rk${k === mine ? ' me' : ''}"><b class="pos">${k + 1}</b><span class="ic">${r.icon}</span><span class="nm">${esc(r.name)}</span>` +
+        `<span class="lv">Livello ${Math.min(L.length, r.lvl + 1)}</span><span class="st">${r.st}<img src="${ART}ui/stella.webp" alt=""></span></div>`).join('') + (rankErr ? `<p class="rkMsg">Ultimo aggiornamento non riuscito: ${rankErr}</p>` : '');
+    };
+    el.innerHTML = '<div class="pane">' + head + rows() + '</div>';
+    nameRetry();
+    if (AUTH && (force || !rankAt || now() - rankAt > 30e3)) {
+      await loadRank();
+      if (P.name && me && rankRows && !rankErr) { const r = rankRows.find(x => x.uid === me); if ((!r || r.name !== P.name) && await pushRow(false, true)) await loadRank(); }
+      if ($('rankScr').classList.contains('on')) el.innerHTML = '<div class="pane">' + head + rows() + '</div>';
+    }
+  }
+  $('rankBody').addEventListener('click', ev => { if (ev.target.closest('[data-rk="name"]')) openSet('prof'); });
+  document.addEventListener('visibilitychange', () => { if (!authUser) return; if (document.hidden) pushCloud(true); else pullCloud().then(() => pushCloud()); });
+  setInterval(() => { if (!document.hidden && authUser) { if (!cloudOk) { pushRow(); pullCloud(); } else { nameRetry(); pushCloud(); } } if (AUTH && !authUser && !document.hidden) signInAnon(); }, 30e3);
+  /* il nome della v2 su questo telefono (stesso account): si riprende da solo appena c'è l'accesso */
+  if (!P.name && !P.nameAgain) try { const o = JSON.parse(localStorage.getItem('semeV2.save') || 'null'); if (o && o.name) { P.nameAgain = o.name; if (ICONS.includes(o.icon)) P.icon = o.icon; } } catch (e) { /* niente */ }
+  try { if (sessionStorage.getItem('semeV3.restored')) { sessionStorage.removeItem('semeV3.restored'); setTimeout(() => toast('Ripreso il salvataggio dal cloud'), 600); } } catch (e) { /* niente */ }
+  if (window.semeAuth) initAuth();
+  dailyBadge();
+
   /* ---------- per le prove automatiche ---------- */
   window.__v3 = { state: () => s, busy: () => busy, start, drop: doDrop, P: () => P, home: goHome, save,
     ov: () => $('ov').classList.contains('on') ? $('ov').textContent.replace(/\s+/g, ' ').trim() : '',
@@ -1033,6 +1472,7 @@
     time: ms => { TOFF += ms; renderBar(); }, now, mission: tapMission, playBtn: () => $('playBtn').textContent,
     power: { pick: tapPower, at: (r, c) => usePower(r, c) },
     serra: { get: getSerra, open: openSerra, tap: () => $('genBtn').click(), move: serraMove, cash: cashPrize },
+    tab: showTab, buy: id => buy(id, null), daily: (id, k) => daily(id, k), dailyState, set: openSet,
     mg: { open: openMg, score: n => MINIGIOCO.test.score(n), playing: () => MINIGIOCO.test.playing() },
     check: () => {
       const bad = [];

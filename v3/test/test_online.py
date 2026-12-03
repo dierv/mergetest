@@ -1,0 +1,90 @@
+"""Prove dell'online della V3 con un Firebase finto (accesso finto e database in memoria): nome ripreso dalla v2, riga della classifica,
+salvataggio nel cloud, classifica (solo le righe nuove), nome già preso, partita ripresa dal cloud.
+Uso: python3 v3/test/test_online.py"""
+import functools, http.server, json, os, sys, threading, urllib.parse
+from playwright.sync_api import sync_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=ROOT))
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+BASE = f'http://127.0.0.1:{srv.server_port}/v3/?fast=1'
+HOST = 'https://mergetest-65a4e-default-rtdb.europe-west1.firebasedatabase.app'
+N = BAD = 0
+def ok(c, msg):
+    global N, BAD
+    N += 1
+    if not c: BAD += 1; print('NO  ', msg)
+
+DBS = {'v2': {'names': {'giulia': 'u1', 'marco': 'u2'},
+              'players': {'u2': {'name': 'Marco', 'icon': '🐼', 'world': 1, 'score': 5, 'rank': 1e13 + 5e6 + 5, 'top': 5, 'updated': 1},
+                          'u9': {'name': 'Vecchio', 'icon': '🐸', 'world': 4, 'score': 900, 'rank': 4e10 + 900, 'top': 9, 'updated': 1},
+                          'u1': {'name': 'Giulia', 'icon': '🐱', 'world': 2, 'score': 300, 'rank': 2e10 + 300, 'top': 7, 'updated': 1}},
+              'saves': {'u1': {'data': json.dumps({'v': 6, 'grid': []}), 'score': 300, 'updated': 1}}}}
+
+def get(path):
+    d = DBS
+    for k in path:
+        if not isinstance(d, dict) or k not in d: return None
+        d = d[k]
+    return d
+def put(path, val):
+    d = DBS
+    for k in path[:-1]: d = d.setdefault(k, {})
+    if val is None: d.pop(path[-1], None)
+    else: d[path[-1]] = val
+
+def route(r):
+    u = urllib.parse.urlparse(r.request.url)
+    path = [urllib.parse.unquote(x) for x in u.path[:-5].strip('/').split('/')]   # senza .json
+    m = r.request.method
+    if m == 'GET': body = get(path)
+    elif m == 'PUT': body = json.loads(r.request.post_data); put(path, body)
+    elif m == 'DELETE': put(path, None); body = None
+    else: body = None
+    r.fulfill(status=200, content_type='application/json', body=json.dumps(body), headers={'Access-Control-Allow-Origin': '*'})
+
+AUTH = """window.semeAuth = { auth: {}, A: {
+  onAuthStateChanged: (a, cb) => setTimeout(() => cb({ uid: 'u1', isAnonymous: true, getIdToken: async () => 'tok' }), 50),
+  signInAnonymously: async () => {}, GoogleAuthProvider: function () {} } };
+localStorage.setItem('semeV2.save', JSON.stringify({ v: 6, name: 'Giulia', icon: '🐱' }));"""
+
+with sync_playwright() as p:
+    br = p.chromium.launch()
+    ctx = br.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
+    ctx.add_init_script(AUTH)
+    ctx.route(HOST + '/**', route)
+    pg = ctx.new_page(); errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto(BASE); pg.wait_for_selector('#home.on')
+    pg.wait_for_function("__v3.P().name === 'Giulia'", timeout=8000)
+    ok(pg.evaluate('__v3.P().icon') == '🐱', 'nome e icona della v2 ripresi (stesso account)')
+    pg.wait_for_timeout(500)
+    row = get(['v2', 'players', 'u1'])
+    ok(row and row['rank'] >= 1e13 and row['score'] == 0, f'riga nuova in classifica: {row}')
+    pg.evaluate('(() => { const P = __v3.P(); P.lvl = 3; P.st = 3; __v3.save(); })()')
+    pg.wait_for_timeout(4800)
+    sv = get(['v2', 'saves', 'u1']); d = json.loads(sv['data'])
+    ok(d.get('g') == 'V3' and d['lvl'] == 3, 'salvataggio nel cloud (il vecchio della v2 non è stato ripreso)')
+    ok(get(['v2', 'players', 'u1'])['score'] == 3, 'classifica aggiornata: 3 livelli')
+    pg.evaluate("__v3.tab('rankScr')")
+    pg.wait_for_function("document.querySelectorAll('#rankBody .rk').length >= 2", timeout=8000)
+    names = pg.evaluate("[...document.querySelectorAll('#rankBody .rk .nm')].map(e => e.textContent)")
+    ok(names == ['Marco', 'Giulia'], f'classifica: prima il livello (Marco liv. 6, Giulia liv. 4), niente righe vecchie: {names}')
+    pg.screenshot(path='/tmp/v3shots/c1_classifica_online.png')
+    # nome già preso
+    pg.evaluate("__v3.set('prof')")
+    pg.fill('#pfName', 'Marco'); pg.locator('#pfSave').click(); pg.wait_for_timeout(600)
+    ok('già usato' in pg.locator('#toast').inner_text() and pg.evaluate('__v3.P().name') == 'Giulia', 'nome già preso da un altro: rifiutato')
+    # partita più avanti nel cloud (altro telefono): si riprende
+    cloud = dict(d); cloud.update({'lvl': 10, 'st': 10, 'updated': d['updated'] + 5000})
+    put(['v2', 'saves', 'u1'], {'data': json.dumps(cloud), 'score': 10000, 'updated': cloud['updated'], 'epoch': 0})
+    pg.reload(); pg.wait_for_selector('#home.on')
+    pg.wait_for_function('__v3.P().lvl === 10', timeout=10000)
+    ok(True, 'partita più avanti del cloud ripresa')
+    ok(not errs, f'nessun errore: {errs}')
+    br.close()
+srv.shutdown()
+print(f'{BAD} su {N} NON vanno' if BAD else f'tutte {N} le prove vanno')
+sys.exit(1 if BAD else 0)

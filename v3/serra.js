@@ -18,7 +18,8 @@
 (function (root) {
   'use strict';
   const C = 5, R = 6;
-  const RW = { E: [1, 2, 5, 12], C: [1, 2, 4, 8], M: [1, 3, 8, 20] };  /* valore dei premi per gradino: cariche, cuori (vite), monete */
+  const RW = { E: [1, 2, 5, 12], C: [1, 2, 4, 8], M: [10, 30, 80, 200] };   /* valore dei premi per gradino: cariche, cuori (vite), monete
+     (monete ×10 il 3/12, con l'economia di Royal Match: +5 mosse = 900) */
   const PRIZE_P = 0.1, PRIZE_KINDS = ['E', 'C', 'M'];                  /* dal pulsante: il 10% un premio, un terzo per tipo */
   const halving = n => Array.from({ length: n }, (_, j) => 2 ** (n - 1 - j));   /* n gradini: pesi 2^(n-1) … 2, 1 */
 

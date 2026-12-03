@@ -2,7 +2,7 @@
    L'utente: il minigioco dà "cariche per la Serra"; "il punteggio del minigioco si divide per dieci (52 frutte diventano 5 energie)".
    Regole (dalla v2): 30 secondi; si taglia strisciando (il solo tocco non taglia); +1 per frutto; k frutti di fila, a meno di 0,3 s
    l'uno dall'altro, valgono 2k − 1; la vespa (passa di traverso) toglie 5, le cesoie (lanciate come i frutti) tolgono 2; sempre più difficile.
-   Uso: MINIGIOCO.open({ free, wait, onPlay, onTake(cariche, punti), snd(ev, p), music(on, dur), fast }) */
+   Uso: MINIGIOCO.open({ free, wait, price, onPay() → true se pagato, onPlay(pagato), onTake(cariche, punti), snd(ev, p), music(on, dur) }) */
 (function (root) {
   'use strict';
   const D = '../v2/art/mondo1/minigioco/', CESOIE = '../v2/art/ui/cesoie.webp';
@@ -38,7 +38,7 @@
     ['pointerup', 'pointercancel'].forEach(e => cv.addEventListener(e, () => { comboEnd(); if (mg) mg.down = false; }));
     $('mgX').addEventListener('click', () => { if (mg) { mg.over = true; mg.endAt = -1e9; mg.obj = []; } else if (!prize) close(); });
     $('mgCard').addEventListener('click', ev => { const b = ev.target.closest('[data-mg]'); if (!b) return; const a = b.dataset.mg;
-      if (a === 'play') start(); else if (a === 'close') close(); else if (a === 'take') take(); });
+      if (a === 'play') start(false); else if (a === 'pay') { if (O.onPay && O.onPay()) start(true); } else if (a === 'close') close(); else if (a === 'take') take(); });
     addEventListener('resize', () => { if ($('mg').classList.contains('on')) size(); });
   }
   const $ = id => document.getElementById(id);
@@ -59,12 +59,13 @@
     $('mgTime').textContent = mmss(dur); $('mgCount').textContent = '0 punti';
     card(`<img class="bigImg" src="${D}frutto1.webp" alt=""><h3>Taglia la frutta</h3><p class="sub" style="font-size:16px">Striscia il dito sui frutti per tagliarli: ognuno vale 1 punto. Più frutti tagliati insieme valgono di più: 2 frutti 3 punti, 3 frutti 5…<br>
       Non toccare la vespa <img class="inl" src="${D}vespa.webp" alt=""> (−${WASP}) e le cesoie <img class="inl" src="${CESOIE}" alt=""> (−${SHEARS}).<br><b>Ogni 10 punti = 1 carica</b> per la Scacchiera.</p>` +
-      (O.free ? '<button class="btn go" data-mg="play">Gioca (gratis)</button>' : `<p class="sub">Prossimo giro gratis tra <b>${O.wait || ''}</b></p>`) +
+      (O.free ? '<button class="btn go" data-mg="play">Gioca (gratis)</button>' : `<p class="sub">Prossimo giro gratis tra <b>${O.wait || ''}</b></p>` +
+        (O.price ? `<button class="btn go" data-mg="pay">Gioca subito · ${O.price} <img class="inl" src="../v2/art/ui/moneta.webp" alt=""></button>` : '')) +
       '<button class="btn" data-mg="close">Chiudi</button>');
   }
   function close() { mg = null; if (O.music) O.music(false); card(''); $('mg').classList.remove('on'); if (O.onClose) O.onClose(); }
-  function start() {
-    if (mg) return; if (O.onPlay) O.onPlay(); card('');
+  function start(paid) {
+    if (mg) return; if (O.onPlay) O.onPlay(!!paid); card('');   /* paid: rigiocato subito con le monete (il giro gratis resta dov'era) */
     const t = performance.now();
     mg = { t0: t, last: t, obj: [], bits: [], trail: [], n: 0, cut: 0, stroke: 0, lastCut: 0, spawnAt: .3, over: false, endAt: 0, down: false };
     if (O.music) O.music(true, dur);
