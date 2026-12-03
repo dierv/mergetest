@@ -187,7 +187,9 @@ with sync_playwright() as pw:
         if name in TOCCHI:
             n0 = pg.evaluate("__v2.S().grid.filter(x => x >= 0).length")
             gx, gy = pg.evaluate(CEN + "('#gen')")
+            pg.evaluate("__v2.rw.rnd(() => .5)")                      # niente premio del 4% in questi 2 tocchi (a caso faceva fallire la prova)
             touch(cdp, gx, gy); pg.wait_for_timeout(250); touch(cdp, gx, gy); pg.wait_for_timeout(900)
+            pg.evaluate("__v2.rw.rnd(null)")
             fr = pg.evaluate(FREE); n1 = pg.evaluate("__v2.S().grid.filter(x => x >= 0).length")
             pair = next(((a, c) for a, ca in fr for c, cc in fr if a != c and ca == cc), None)
             ok = n1 == n0 + 2 and pair is not None

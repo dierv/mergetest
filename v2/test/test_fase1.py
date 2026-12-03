@@ -270,7 +270,9 @@ with sync_playwright() as pw:
           and '+1 tra' in pg.locator('#energy').inner_text() and pg.locator('#phase').inner_text().replace('\n', ' ') == 'Fase: 1/12',
           f"in basso come Merge Smith: a sinistra cariche e ricarica, in mezzo la cesta, a destra la fase ({pg.locator('#phase').inner_text()!r})")
     check(pg.locator('#goal .li.got').count() == 1 and pg.locator('#goal .li[data-g="1"]').get_attribute('class') == 'li got', 'nella barra il Seme si accende')
+    pg.evaluate("__v2.rw.rnd(() => .5)")                              # niente premio del 4% in questi 6 tocchi (a caso faceva fallire la prova)
     for _ in range(6): pg.locator('#gen').click(delay=0)
+    pg.evaluate("__v2.rw.rnd(null)")
     s = S(pg); n = sum(1 for i in range(SIZE) if s['tile'][i] == 0 and s['grid'][i] != EMPTY)
     check(pg.locator('#eVal').inner_text() == '93' and n == 7 and all(s['grid'][i] == 0 for i in range(SIZE) if s['tile'][i] == 0 and s['grid'][i] != EMPTY), '6 tocchi rapidi = 6 Semi subito, il numerone scende (93)')
     txt = pg.locator('#eNext').inner_text()
@@ -977,9 +979,9 @@ with sync_playwright() as pw:
     pg.evaluate("__v2.tab('coll')"); pg.wait_for_timeout(200)
     col_ = pg.evaluate(COLL_PREMI)
     pg.screenshot(path=f'{SHOTS}/collezione_premi.png'); pg.evaluate("__v2.tab('game')")
-    check('3 monete' in pty and 'Monete' in pty and '2º di 4' in pty and col_['ws'][:2] == [str(pg.evaluate('__v2.world.now')), 'premi'] and col_['title'] == 'Premi' and col_['open']
+    check('3 monete' in pty and 'Monete' in pty and '2º di 4' in pty and col_['ws'][:2] == ['premi', str(pg.evaluate('__v2.world.now'))] and col_['title'] == 'Premi' and col_['open']
           and col_['found'] == [['E1', '1', 'fulmine.webp'], ['M1', '1', 'moneta.webp'], ['M2', '3', 'moneta.webp']] and col_['hidden'] == ['E2', 'E3', 'E4', 'M3', 'M4'],
-          f'le 2 catene dei premi nella Collezione, sotto il mondo di adesso: icona col numero, «?» per quelli da scoprire; fondendo un premio nuovo arriva la festa «Nuovo!» ({pty!r}, {col_})')
+          f'le 2 catene dei premi nella Collezione, prima di tutti i mondi: icona col numero, «?» per quelli da scoprire; fondendo un premio nuovo arriva la festa «Nuovo!» ({pty!r}, {col_})')
     # fine tabellone (2/12, l'utente: "a fine tabellone non si incassano, passano all'altra mappa come gli oggetti"): i premi rimasti, fuori o dentro
     # il cespuglio, passano al tabellone dopo (dopo gli oggetti; quelli che non ci stanno in coda); nel tabellone nuovo anche i suoi 3 premi 1×
     ch = rw_board(5)
@@ -1015,8 +1017,8 @@ with sync_playwright() as pw:
     pg.locator('.tabs [data-tab="coll"]').click(); pg.wait_for_timeout(150)
     nf = pg.locator('#coll .coll[data-w="1"] [data-found]').count(); nh = pg.locator('#coll .coll[data-w="1"] [data-hidden]').count(); nr = pg.locator('#coll .coll[data-w="premi"] .it').count()
     cw1 = pg.evaluate("[...document.querySelectorAll('#coll .cw')].map(b => [b.querySelector('.cwn').textContent, !!b.querySelector('img.wb'), b.getAttribute('aria-expanded')])")
-    check(nf + nh == 12 and nf == len([k for k in S(pg)['found'] if k[0] == 'A']) and pg.locator('[data-hidden] .q').first.inner_text() == '?' and cw1 == [['Giardino', True, 'true'], ['Premi', True, 'true']] and nr == 8,
-          f'Collezione: un solo mondo aperto, titolo «Giardino» con la sua icona e la freccetta, sotto la catena delle piante, {nf} scoperti e {nh} col "?"; poi i Premi (2 catene da 4) ({cw1})')
+    check(nf + nh == 12 and nf == len([k for k in S(pg)['found'] if k[0] == 'A']) and pg.locator('[data-hidden] .q').first.inner_text() == '?' and cw1 == [['Premi', True, 'true'], ['Giardino', True, 'true']] and nr == 8,
+          f'Collezione: un solo mondo aperto, titolo «Giardino» con la sua icona e la freccetta, sotto la catena delle piante, {nf} scoperti e {nh} col "?"; sopra i Premi (2 catene da 4) ({cw1})')
     pg.screenshot(path=os.path.join(SHOTS, 'fase1_collezione.png'), full_page=True)
     pg.evaluate("__v2.tab('game')")
 
@@ -1161,8 +1163,8 @@ with sync_playwright() as pw:
     pw.locator('#coll .cw[data-w="1"]').click(); pw.wait_for_timeout(150); c2b = pw.evaluate(CJ); nfA = pw.locator('#coll .coll[data-w="1"] [data-found]').count()
     pw.screenshot(path=f'{SHOTS}/collezione_mondi.png', full_page=True)
     pw.locator('#coll .cw[data-w="1"]').click(); pw.wait_for_timeout(150); c2c = pw.evaluate(CJ)
-    check(c2a == [['Borgo', True, True, True, 'C' * 12, True], ['Premi', True, True, True, 'E' * 4 + 'M' * 4, True], ['Giardino', True, True, False, 'A' * 12, False]] and c2b[2][3] and c2b[2][5] and c2b[0][3] and nfA == len([k for k in pw.evaluate('__v2.S()')['found'] if k[0] == 'A']) and nfA >= 3
-          and c2c == c2a, f'Collezione nel Borgo: in alto «Borgo» aperto con la catena dell\'acqua, poi i Premi, sotto «Giardino» chiuso; toccando il titolo si apre (piante: {nfA} scoperte) e si richiude ({c2a})')
+    check(c2a == [['Premi', True, True, True, 'E' * 4 + 'M' * 4, True], ['Borgo', True, True, True, 'C' * 12, True], ['Giardino', True, True, False, 'A' * 12, False]] and c2b[2][3] and c2b[2][5] and c2b[1][3] and nfA == len([k for k in pw.evaluate('__v2.S()')['found'] if k[0] == 'A']) and nfA >= 3
+          and c2c == c2a, f'Collezione nel Borgo: in alto i Premi, poi «Borgo» aperto con la catena dell\'acqua, sotto «Giardino» chiuso; toccando il titolo si apre (piante: {nfA} scoperte) e si richiude ({c2a})')
     pw.evaluate("__v2.tab('garden')"); pw.wait_for_timeout(300)
     gws = pw.evaluate("[...document.querySelectorAll('#garden .gw')].map(b => [b.textContent.trim().replace(/^[^A-Za-z]+/, ''), b.classList.contains('on'), !!b.querySelector('.wb')])")
     pos2 = pw.evaluate("(() => { const g = document.getElementById('gscroll'), s = document.querySelector('#garden .scene').getBoundingClientRect(), p = document.getElementById('gpanel').getBoundingClientRect(); return [Math.round(s.top + g.scrollTop), Math.round(p.height)]; })()")
@@ -1173,8 +1175,8 @@ with sync_playwright() as pw:
     check(gws == [['Giardino', False, True], ['Borgo', True, True]] and s1['world'] == 1 and s1['level'] == 8 and len(s1['garden']) == 24 and '2' in s1['wsave'] and 'giardino' in t1,
           f'dalla Home si torna nel Giardino (tutto com\'era, tabellone infinito) e il Borgo resta salvato ({gws}, {t1!r})')
     pw.evaluate("__v2.tab('coll')"); pw.wait_for_timeout(200); c1 = pw.evaluate(CJ); pw.evaluate("__v2.tab('garden')"); pw.wait_for_timeout(200)
-    check([x[0] for x in c1] == ['Giardino', 'Premi', 'Borgo'] and [x[3] for x in c1] == [True, True, False] and c1[0][4] == 'A' * 12 and c1[1][4] == 'E' * 4 + 'M' * 4 and c1[2][4] == 'C' * 12,
-          f'Collezione tornati nel Giardino: in alto «Giardino» aperto, poi i Premi, sotto «Borgo» chiuso ({[x[:4] for x in c1]})')
+    check([x[0] for x in c1] == ['Premi', 'Giardino', 'Borgo'] and [x[3] for x in c1] == [True, True, False] and c1[1][4] == 'A' * 12 and c1[0][4] == 'E' * 4 + 'M' * 4 and c1[2][4] == 'C' * 12,
+          f'Collezione tornati nel Giardino: in alto i Premi, poi «Giardino» aperto, sotto «Borgo» chiuso ({[x[:4] for x in c1]})')
     pw.locator('#garden .gw[data-world="2"]').click(); pw.wait_for_timeout(2500); pw.wait_for_load_state('networkidle'); pw.wait_for_function("!!window.__v2", timeout=8000)
     # minigioco del Borgo: bolle che salgono, si scoppiano strisciando
     pw.evaluate("__v2.shop.free(true); __v2.mg.open(); __v2.mg.start(true)"); pw.wait_for_timeout(200); pw.evaluate("__v2.mg.freeze(true); __v2.mg.clear()")     # il giro in più costa gemme: per la prova gratis
@@ -1259,7 +1261,7 @@ with sync_playwright() as pw:
         staccate: sc.hits.every(h => h.length >= 1 && h.length <= 2) && [...Array(8).keys()].every(z => [[0, 1], [0, 2], [1, 2]].every(([i, j]) => {
           const a = sc.boxes[z * 3 + i], b = sc.boxes[z * 3 + j], w = Math.min(a[2], b[2]) - Math.max(a[0], b[0]), h = Math.min(a[3], b[3]) - Math.max(a[1], b[1]);
           return Math.max(0, w) * Math.max(0, h) < .25 * Math.min((a[2] - a[0]) * (a[3] - a[1]), (b[2] - b[0]) * (b[3] - b[1])); })),
-        land: sc.land === true,
+        land: sc.land === undefined,
         all: [sc.hits, sc.spots, sc.need, sc.boxes].map(x => x.length), z1: sc.hits.slice(0, 3).flat().length, vuote: sc.hits.filter(h => !h.length).length, wh: [sc.w, sc.h],
         dentro: sc.need.every(([x, y]) => x > 0 && x < sc.w && y > 0 && y < sc.h) && sc.hits.flat().every(([x, y]) => x > 0 && x < sc.w && y > 0 && y < sc.h),
         nomi: [A.levels[0].tasks.map(t => t.t).join(' | '), A.levels[3].tasks.map(t => t.t).join(' | '), A.levels[7].tasks.map(t => t.t).join(' | ')] }; })()""")
@@ -1313,17 +1315,18 @@ with sync_playwright() as pw:
     check(A3['all'] == [24, 24, 24, 24] and A3['vuote'] == 0 and A3['wh'] == [1024, 1536] and A3['dentro'] and home3 == [['villaggio_prima.webp'], A3['z1'], 3] and A3['z1'] == 3
           and 'villaggio_dopo.webp' in home3b[0] and home3b[1] == 2 and home3b[2] and A3['staccate'],
           f"Villaggio: Home col villaggio vuoto e i 3 fumetti della fornace, 24 maschere con i loro posti da toccare; con la zona 4 a metà restano i fumetti di capanno e casetta ({home3}, {home3b}, {A3['all']})")
-    # la costruzione appena fatta scende dall'alto e atterra (2/12 sera, l'utente: "come fa royal match, gardenscape… non possiamo usare
-    # lo stesso metodo/animazione?"): niente nuvolette, polvere dalla base, scintille
+    # missione fatta nel Villaggio: il nuvolone come negli altri mondi (3/12, l'utente: "non mi piace la caduta dall'alto degli edifici…
+    # torna alla stessa animazione degli altri mondi con il nuvolone che copre l'immagine")
     pw.evaluate("__v2.set(S => { S.tprog['4-1'] = 2; })"); pw.evaluate("__v2.tab('game'); __v2.tab('garden')"); pw.wait_for_timeout(700)
-    pw.evaluate("() => { __v2.task.do(1); }"); pw.wait_for_timeout(600)   # senza aspettare la fine della missione; la discesa parte dopo 0,45 s
+    pw.evaluate("() => { __v2.task.do(1); }")                          # senza aspettare la fine della missione
+    try: pw.wait_for_function("document.querySelectorAll('[data-fx=\"nuvola\"]').length > 0", timeout=3000); nuv3 = pw.locator('[data-fx="nuvola"]').count()
+    except Exception: nuv3 = 0
     an3 = pw.evaluate("""(() => { const im = document.querySelector('#garden .scene img.sc.new'); if (!im) return null;
       const tf = im.getAnimations().map(a => a.effect.getKeyframes().map(k => k.transform || '').join(' ')).join(' | ');
-      return { fresh: im.dataset.fresh, mask: (im.style.maskImage || im.style.webkitMaskImage || '').includes('m11.png'), cade: /translateY\\(-/.test(tf), schiaccia: tf.includes('scale(1.05, 0.9)') || tf.includes('scale(1.05,.9)') }; })()""")
-    pw.wait_for_timeout(350); pol3 = pw.locator('.puff[data-fx="polvere"]').count(); nuv3 = pw.locator('[data-fx="nuvola"]').count()
-    pw.screenshot(path=f'{SHOTS}/mondo3_atterra.png'); wait_idle(pw); s3g = pw.evaluate("__v2.S().garden")
-    check(an3 and an3['fresh'] == '11' and an3['mask'] and an3['cade'] and an3['schiaccia'] and pol3 >= 5 and nuv3 == 0 and '4-1' in s3g,
-          f"Villaggio: «Vai!» sul capanno: il capanno scende dall'alto e atterra schiacciandosi un attimo, con la polvere dalla base e senza nuvolette ({an3}, {pol3} sbuffi di polvere, {nuv3} nuvole)")
+      return { fresh: im.dataset.fresh, mask: (im.style.maskImage || im.style.webkitMaskImage || '').includes('m11.png'), cade: tf.includes('translateY') }; })()""")
+    pw.screenshot(path=f'{SHOTS}/mondo3_nuvola.png'); wait_idle(pw); s3g = pw.evaluate("__v2.S().garden")
+    check(an3 and an3['fresh'] == '11' and an3['mask'] and not an3['cade'] and nuv3 >= 3 and '4-1' in s3g,
+          f"Villaggio: «Vai!» sul capanno: il nuvolone copre il punto e il capanno compare, come negli altri mondi (niente caduta dall'alto) ({an3}, {nuv3} nuvole)")
     cw.close()
     # ---------- più oggetti di quelli che servono (1/12 sera, l'utente: "verifica che quando ho sul tabellone più oggetti di quelli che
     # servono per le missioni… prenda solo il numero che serve… una volta mi è sembrato che mi ha preso 4 piante fiorite") ----------
