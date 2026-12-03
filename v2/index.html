@@ -10,7 +10,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="icon" href="../icon-192.png">
-<meta name="app-version" content="20261203-0813">
+<meta name="app-version" content="20261203-1018">
 <title>Dal seme alle stelle</title>
 <script>
 /* Il gioco a misura di ogni schermo (1/12 sera, l'utente con due foto dall'iPhone: "sul telefono è un po' tagliato il tabellone in basso e
@@ -204,11 +204,11 @@
   .cell img.pc { inset: 2%; width: 96%; height: 96%; }
   .cell img.pc.inb { transform: scale(var(--inb, .84)); }   /* Borgo: l'oggetto sta tutto dentro la sua bolla; Villaggio: dentro il buco del muro (--inb = crust.glassScale) */
   .cell img.tile { inset: 0; width: 100%; height: 100%; }
-  .cell img.pc.rw { inset: 12%; width: 76%; height: 76%; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }   /* premi a catena: l'icona di adesso, un po' più piccola, col numero */
+  .cell img.pc.rw { inset: 4%; width: 92%; height: 92%; }   /* premi a catena: un disegno per gradino (con la sua ombra), col numero */
   b.rwn { position: absolute; right: 5%; bottom: 3%; pointer-events: none; font: 900 15px/1 system-ui, -apple-system, sans-serif; color: #fff;
     text-shadow: 0 0 2px #4a3410, 1px 1px 0 #4a3410, -1px 1px 0 #4a3410, 1px -1px 0 #4a3410, -1px -1px 0 #4a3410; }
   .coll .it .rwi { position: relative; display: block; }
-  .coll .it .rwi img { width: 76%; margin: 12%; }
+  .coll .it .rwi img { width: 92%; margin: 4%; }
   .coll .it .rwi b.rwn { font-size: 17px; }
   #crust { position: absolute; left: 6px; top: 6px; width: calc(100% - 12px); height: calc(100% - 12px); z-index: 2; pointer-events: none; will-change: transform; border-radius: 10px; }
   .shatter { position: fixed; z-index: 44; pointer-events: none; }
@@ -572,10 +572,10 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="suoni.js?v=20261203-0813"></script>
-<script src="art/mondo1.js?v=20261203-0813"></script>
-<script src="art/mondo2.js?v=20261203-0813"></script>
-<script src="art/mondo3.js?v=20261203-0813"></script>
+<script src="suoni.js?v=20261203-1018"></script>
+<script src="art/mondo1.js?v=20261203-1018"></script>
+<script src="art/mondo2.js?v=20261203-1018"></script>
+<script src="art/mondo3.js?v=20261203-1018"></script>
 <script>
 (function () {
   'use strict';
@@ -627,10 +627,12 @@
      cestino, non servono a missioni né obiettivi, i poteri non li toccano; a fine tabellone quelli rimasti passano al tabellone dopo come
      gli oggetti (l'utente: "a fine tabellone non si incassano, passano all'altra mappa come gli oggetti"), dopo gli oggetti. Le due
      catene sono nella Collezione ("metti le 2 catene in collezione"), prima di tutti i mondi (3/12). Dal pulsante: il 4% delle volte un premio 1× (70% carica, 30% moneta; proposta di Claude).
-     Codice = 120 + 12 × tipo + (gradino − 1): 120–123 cariche, 132–135 monete (le catene degli oggetti arrivano a 35). */
+     Codice = 120 + 12 × tipo + (gradino − 1): 120–123 cariche, 132–135 monete (le catene degli oggetti arrivano a 35).
+     Disegni dell'utente (3/12), uno per gradino: art/ui/premio_e1–4 (1 fulmine, 2 fulmini, barattolo piccolo, barattolo grande) e
+     premio_m1–4 (1 moneta, pila di 3, mucchietto di 8, cestino), ritagliati con tools/premi.py; il numero lo mette il gioco. */
   const RW = 120, RW_P = .04, RW_E = .7, RWK = [
-    { id: 'E', k: 'energy', name: 'Cariche', img: 'fulmine', v: [1, 2, 5, 12], items: ['1 carica', '2 cariche', '5 cariche', '12 cariche'] },
-    { id: 'M', k: 'coins', name: 'Monete', img: 'moneta', v: [1, 3, 8, 20], items: ['1 moneta', '3 monete', '8 monete', '20 monete'] }];
+    { id: 'E', k: 'energy', name: 'Cariche', img: 'fulmine', imgs: ['premio_e1', 'premio_e2', 'premio_e3', 'premio_e4'], v: [1, 2, 5, 12], items: ['1 carica', '2 cariche', '5 cariche', '12 cariche'] },
+    { id: 'M', k: 'coins', name: 'Monete', img: 'moneta', imgs: ['premio_m1', 'premio_m2', 'premio_m3', 'premio_m4'], v: [1, 3, 8, 20], items: ['1 moneta', '3 monete', '8 monete', '20 monete'] }];
   const isRw = p => p >= RW, rwOf = p => RWK[Math.floor((p - RW) / 12)], rwCode = (kind, g) => RW + 12 * kind + g - 1;
   const chainOf = p => Math.floor(p / 12), gradeOf = p => (p % 12) + 1;
   const topOf = p => isRw(p) ? 4 : 12;                                 /* ultimo gradino: 4 per i premi, 12 per gli oggetti */
@@ -638,7 +640,7 @@
   const chDef = p => isRw(p) ? rwOf(p) : CH[chainOf(p)];
   const keyOf = p => chDef(p).id + gradeOf(p);
   const nameOf = p => chDef(p).items[gradeOf(p) - 1];
-  const urlOf = p => isRw(p) ? UI(rwOf(p).img) : ART.url(CH[chainOf(p)].id, gradeOf(p));
+  const urlOf = p => isRw(p) ? UI(rwOf(p).imgs[gradeOf(p) - 1]) : ART.url(CH[chainOf(p)].id, gradeOf(p));   /* premi: un disegno per gradino (3/12) */
   const codeOf = k => CH.findIndex(c => c.id === k[0]) * 12 + (+k.slice(1) - 1);
   const CHAIN = CH.findIndex(c => c.id === ART.worldChain), SEED = CHAIN * 12;   /* la catena del mondo (piante) */
   const goalPiece = L => SEED + goalOf(L) - 1;
@@ -961,7 +963,7 @@
     c.innerHTML = ''; c.classList.toggle('bin', t === T_BIN);
     if (t === T_BIN) { const im = new Image(); im.className = 'binImg'; im.src = UI('cestino'); im.alt = 'Cestino'; c.appendChild(im); }
     if (p !== EMPTY && t !== T_COVER) { const im = new Image(); im.className = 'pc' + (isRw(p) ? ' rw' : '') + (fx ? ' ' + fx : '') + (t === T_GLASS && ART.crust && (ART.crust.piles || ART.crust.glassScale) ? ' inb' : '');   /* inb: dentro la bolla grande (o il buco del muro), un po' più piccolo */ im.src = urlOf(p); im.alt = nameOf(p); im.dataset.piece = keyOf(p); if (hidden) im.style.opacity = 0; c.appendChild(im); }
-    if (p !== EMPTY && t !== T_COVER && isRw(p)) { const b = document.createElement('b'); b.className = 'rwn'; b.textContent = rwVal(p); if (hidden) b.style.opacity = 0; c.appendChild(b); }   /* il numero del premio */
+    /* premi: sul tabellone niente numero (3/12, l'utente: "rimuovi i numeri in parte agli oggetti sul tabellone"); resta nella Collezione */
     scheduleCrust();
   }
   function renderBoard() { for (let i = 0; i < SIZE; i++) renderCell(i); }
@@ -1342,7 +1344,7 @@
         const open = collOpen.premi === undefined ? true : collOpen.premi;
         return `<button class="cw" data-w="premi" aria-expanded="${open}"><span class="cwn">Premi</span><img class="wb" src="${UI('fulmine')}" alt=""><img class="wb" src="${UI('moneta')}" alt=""><i class="ar"></i></button><div class="coll rwc" data-w="premi"${open ? '' : ' hidden'}>` +
           RWK.map((R, t) => R.items.map((n, g) => { const k = R.id + (g + 1);
-            return S.found[k] ? `<div class="it" data-found="${k}"><span class="rwi"><img src="${UI(R.img)}" alt="${n}"><b class="rwn">${R.v[g]}</b></span>${n}<br><small>${g + 1}º</small></div>` : hid(k, g + 1); }).join('')).join('') + '</div>';
+            return S.found[k] ? `<div class="it" data-found="${k}"><span class="rwi"><img src="${UI(R.imgs[g])}" alt="${n}"><b class="rwn">${R.v[g]}</b></span>${n}<br><small>${g + 1}º</small></div>` : hid(k, g + 1); }).join('')).join('') + '</div>';
       }
       const ch = CH.find(c => c.id === window.ART[w].worldChain), open = collOpen[w] === undefined ? w === WORLD_NOW : collOpen[w];
       return `<button class="cw" data-w="${w}" aria-expanded="${open}"><span class="cwn">${worldName(w)}</span>${worldBadge(w)}<i class="ar"></i></button><div class="coll" data-w="${w}"${open ? '' : ' hidden'}>` +
@@ -1932,7 +1934,7 @@
     f.animate([{ transform: `translate(0,0) scale(${s0})` }, { transform: `translate(${dx * .5}px,${dy * .5 - up}px) scale(1.12)`, offset: .5 }, { transform: `translate(${dx}px,${dy}px) scale(1)` }],
       { duration: kind === 'spawn' ? SPAWN_MS : kind === 'hop' ? 260 : 200, easing: 'cubic-bezier(.3,.6,.5,1)' }).onfinish = () => {
       f.remove();
-      if (im && im.isConnected) { im.style.opacity = ''; const n = im.parentNode.querySelector('.rwn'); if (n) n.style.opacity = ''; im.animate([{ transform: 'scale(1.15,.87)' }, { transform: 'none' }], { duration: 110 }); }
+      if (im && im.isConnected) { im.style.opacity = ''; im.animate([{ transform: 'scale(1.15,.87)' }, { transform: 'none' }], { duration: 110 }); }
     };
   }
   /* la cesta funziona anche mentre una fusione si anima: scrive solo in caselle vuote, la fusione solo nelle sue */
@@ -2793,7 +2795,20 @@
   /* disegni dell'utente (ART.minigame), con emoji o forme disegnate di riserva finché non ci sono */
   const mgImg = u => { if (!u) return null; const im = new Image(); im.src = u; if (im.decode) im.decode().catch(() => {}); return im; };
   const MGL = MGA.fruits || MGA.items || [];
-  const MGI = { whole: MGL.map(f => mgImg(f.whole)), half: MGL.map(f => mgImg(f.half || f.pop)), wasp: mgImg(MGA.wasp || MGA.bad1), cart: mgImg(MGA.cart) };
+  const MGI = { whole: MGL.map(f => mgImg(f.whole)), half: MGL.map(f => mgImg(f.half || f.pop)), wasp: mgImg(MGA.wasp || MGA.bad1), cart: mgImg(MGA.cart),
+    dust: mgImg(MGA.dust), shards: mgImg(MGA.shards) };
+  /* fuoco animato del mattone rovente (3/12, l'utente: "il mattone rovente lo farei animato… il fuoco fermo fa schifo"): il disegno è
+     senza fiamme; il gioco gli fa salire fiammelle e scintille e gli fa pulsare il bagliore. Le fiammelle sono due macchie sfumate
+     (calda gialla, fredda rossa) disegnate una volta sola e sommate in luce ('lighter'): leggere anche sui telefoni vecchi. */
+  const mgFlameSpr = (c0, c1) => { const k = document.createElement('canvas'); k.width = k.height = 64; const x = k.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, c0); g.addColorStop(.45, c1); g.addColorStop(1, 'rgba(255,60,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return k; };
+  const MG_FIRE = MGA.fire ? [mgFlameSpr('rgba(255,250,200,1)', 'rgba(255,190,40,.75)'), mgFlameSpr('rgba(255,170,60,.9)', 'rgba(230,60,10,.55)')] : null;
+  function mgFireEmit(o, dt) {                                         /* fiammelle che salgono dal mattone (restano indietro mentre cade) e scintille */
+    o.fe = (o.fe || 0) + dt * 42;
+    for (; o.fe >= 1; o.fe--) { const u = Math.random() - .5;
+      mg.bits.push({ flame: true, x: o.x + u * o.r * 1.7, y: o.y - o.r * (.15 + .3 * Math.random()), vx: u * 30, vy: -(50 + 70 * Math.random()), s: o.r * (.45 + .35 * Math.random()), life: .55 + .25 * Math.random(), l0: .8 }); }
+    if (Math.random() < dt * 9) mg.bits.push({ spark: true, x: o.x + (Math.random() - .5) * o.r * 1.6, y: o.y - o.r * .3, vx: (Math.random() - .5) * 160, vy: -(90 + 120 * Math.random()), s: 1.6 + Math.random() * 1.6, life: .5 + .3 * Math.random() });
+  }
   const MGS = MGK === 'frutta' ? mgImg(UI('cesoie')) : mgImg(MGA.bad2);   /* frutta: le cesoie lanciate sono l'icona del potere */
   const mgOk = im => im && im.complete && im.naturalWidth > 0;
   const mgPic = (k, cls, alt) => { const u = k === 'shears' ? (MGK === 'frutta' ? UI('cesoie') : MGA.bad2) : k === 'peach' ? MGL[0] && MGL[0].whole : k === 'wasp' ? MGA.wasp || MGA.bad1 : MGA.basket || MGA.prize;
@@ -2923,8 +2938,9 @@
     const cw = mgCartW(), top = mgCartY() - cw * .18, now_ = performance.now();
     mg.obj.slice().forEach(o => { if (!o.fall || o.y + o.r * .6 < top || o.y > top + cw * .35 || Math.abs(o.x - mg.cx) > cw * .5) return;
       mg.obj.splice(mg.obj.indexOf(o), 1);
-      if (o.wasp) { mgOuch(o, MG_WASP); snd('vespa'); }
-      else if (o.shears) { mgOuch(o, MG_SHEARS); snd('cesoie'); }
+      if (o.wasp) { mgOuch(o, MG_WASP); snd('vespa');
+        if (MG_FIRE) for (let q = 0; q < 14; q++) { const a = -Math.PI * Math.random(), v = 120 + 200 * Math.random(); mg.bits.push({ spark: true, x: o.x, y: top, vx: Math.cos(a) * v, vy: Math.sin(a) * v, s: 2 + Math.random() * 2, life: .5 + .3 * Math.random() }); } }
+      else if (o.shears) { mgOuch(o, MG_SHEARS); snd('cesoie'); if (MGI.shards) mg.bits.push({ pop: true, shards: true, r: o.r, x: o.x, y: top - o.r * .3, life: .6 }); }
       else { if (mg.stroke && now_ - mg.lastCut > MG_COMBO_MS) mgComboEnd();
         mg.lastCut = now_; mg.n += MG_FRUIT; mg.cut++; daily('fruit'); snd('taglio'); mg.stroke++; mg.bits.push({ txt: `+${MG_FRUIT}`, col: '#2e7d1f', x: o.x, y: top - 20, vy: -70, life: .8 });
         mg.bits.push({ pop: true, dust: true, r: o.r, x: o.x, y: top, life: .4 }); }
@@ -2951,7 +2967,9 @@
   function mgDraw(c, o, r) {                                            /* disegno dell'utente, o la forma/emoji di riserva se non c'è ancora */
     const im = o.shears ? MGS : o.wasp ? MGI.wasp : MGI.whole[o.f];
     if (o.wasp && o.vx * (MGA.bad1Dir || -1) < 0) c.scale(-1, 1);     /* guarda dove va (vespa: il disegno guarda a sinistra; medusa a destra, bad1Dir 1) */
-    if (mgOk(im)) { const z = r * 2.3; c.drawImage(im, -z / 2, -z / 2, z, z); return; }
+    if (o.wasp && MG_FIRE) { const p = .55 + .3 * Math.sin(performance.now() / 70 + o.x), g = c.createRadialGradient(0, 0, r * .3, 0, 0, r * 1.7);   /* il bagliore pulsa */
+      g.addColorStop(0, `rgba(255,140,30,${.55 * p})`); g.addColorStop(1, 'rgba(255,80,0,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, r * 1.7, 0, Math.PI * 2); c.fill(); }
+    if (mgOk(im)) { const z = r * 2.3 * (o.wasp && MG_FIRE ? 1.22 : 1); c.drawImage(im, -z / 2, -z / 2, z, z); return; }   /* rovente: il ritaglio comprende il bagliore, il mattone è più piccolo */
     if (!o.wasp && !o.shears && MGK === 'bolle') return mgBubble(c, r, FRUITS[o.f][1]);
     if (MGK === 'mattoni' && (!o.shears)) return mgBrick(c, r, o.wasp ? '#ff3b1f' : FRUITS[o.f][1], o.wasp);
     mgEmoji(c, o.shears ? SHEARS : o.wasp ? WASP : FRUITS[o.f][0], r);
@@ -2990,20 +3008,24 @@
       const G = mgG();
       if (MGK === 'mattoni') { const cw = mgCartW(); mg.cx += (Math.max(cw / 2, Math.min(mgW - cw / 2, mg.tx)) - mg.cx) * Math.min(1, dt * 18); }   /* la carriola segue il dito */
       mg.obj.forEach(o => {
-        if (o.fall) { o.y += o.vy * dt; o.rot += o.vr * dt; return; }
+        if (o.fall) { o.y += o.vy * dt; o.rot += o.vr * dt; if (o.wasp && MG_FIRE) mgFireEmit(o, dt); return; }
         if (o.rise) { o.t += dt; o.y += o.vy * dt; o.x = o.x0 + o.amp * Math.sin(o.t * o.w); o.rot = .12 * Math.sin(o.t * o.w); return; }   /* sale ondeggiando */
         if (o.wasp) { o.t += dt; o.x += o.vx * dt; o.y = o.y0 + o.amp * Math.sin(o.t * o.w); o.rot = .14 * Math.sin(o.t * o.w * 1.3); return; }   /* vola, niente gravità */
         o.vy += (o.g || G) * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.rot += o.vr * dt; });
       if (MGK === 'mattoni') mgCatch();
       mg.obj = mg.obj.filter(o => o.rise ? o.y > -o.r * 2 : o.fall ? o.y < mgH + o.r * 2 : o.wasp ? !((o.vx < 0 && o.x < -o.r * 2) || (o.vx > 0 && o.x > mgW + o.r * 2)) : !(o.vy > 0 && o.y > mgH + o.r * 1.5));
-      mg.bits.forEach(b => { b.life -= dt; if (b.pop) return; if (b.txt) b.y += b.vy * dt; else { b.vy += G * (b.drop ? .6 : 1) * dt; b.x += b.vx * dt; b.y += b.vy * dt; if (b.vr) b.rot += b.vr * dt; } });
+      mg.bits.forEach(b => { b.life -= dt; if (b.pop) return; if (b.flame) { b.x += b.vx * dt; b.y += b.vy * dt; return; } if (b.spark) { b.vy += G * .35 * dt; b.x += b.vx * dt; b.y += b.vy * dt; return; } if (b.txt) b.y += b.vy * dt; else { b.vy += G * (b.drop ? .6 : 1) * dt; b.x += b.vx * dt; b.y += b.vy * dt; if (b.vr) b.rot += b.vr * dt; } });
       mg.bits = mg.bits.filter(b => b.life > 0 && b.y < mgH + 80);
     }
     const c = mgCtx; c.clearRect(0, 0, mgW, mgH);
     mg.bits.forEach(b => { if (!b.drop) return; c.globalAlpha = Math.min(1, b.life * 2); c.fillStyle = b.drop; c.beginPath(); c.arc(b.x, b.y, b.s, 0, Math.PI * 2); c.fill(); }); c.globalAlpha = 1;
     mg.obj.forEach(o => { c.save(); c.translate(o.x, o.y); c.rotate(o.rot); mgDraw(c, o, o.r * (o.wasp && MGK !== 'mattoni' ? .85 : 1)); c.restore(); });
+    if (MG_FIRE) { c.save(); c.globalCompositeOperation = 'lighter';
+      mg.bits.forEach(b => { if (b.flame) { const k = Math.max(0, b.life / b.l0), z = b.s * (.45 + .75 * k); c.globalAlpha = Math.min(1, k * 1.4); c.drawImage(MG_FIRE[k > .5 ? 0 : 1], b.x - z, b.y - z, z * 2, z * 2); }
+        else if (b.spark) { c.globalAlpha = Math.min(1, b.life * 2.5); c.fillStyle = '#ffe28a'; c.beginPath(); c.arc(b.x, b.y, b.s, 0, Math.PI * 2); c.fill(); } });
+      c.restore(); }
     if (MGK === 'mattoni') mgCartDraw(c);
-    mg.bits.forEach(b => { if (!b.pop) return; const k = 1 - b.life / (b.dust ? .4 : .45), hi = !b.dust && MGI.half[b.f]; c.save(); c.globalAlpha = Math.max(0, 1 - k); c.translate(b.x, b.y);
+    mg.bits.forEach(b => { if (!b.pop) return; const k = 1 - b.life / (b.shards ? .6 : b.dust ? .4 : .45), hi = b.shards ? MGI.shards : b.dust ? MGI.dust : MGI.half[b.f]; c.save(); c.globalAlpha = Math.max(0, 1 - k); c.translate(b.x, b.y);
       if (mgOk(hi)) { const z = b.r * 2.4 * (1 + .4 * k); c.drawImage(hi, -z / 2, -z / 2, z, z); }
       else { c.strokeStyle = b.dust ? 'rgba(210,140,80,.8)' : 'rgba(255,255,255,.95)'; c.lineWidth = b.dust ? 8 : 4; c.beginPath(); c.arc(0, 0, b.r * (.8 + .9 * k), 0, Math.PI * 2); c.stroke(); }
       c.restore(); });
@@ -3023,7 +3045,7 @@
   function mgFinish() {
     if (!mg) return; mgComboEnd(); mgMusic(false); snd('fine'); const n = mg.n, cut = mg.cut; mg = null; mgPrize = n;
     S.mg.best = Math.max(S.mg.best || 0, n); save();
-    mgCard(`<div class="big">${n ? mgPic('basket', 'bigImg', MGT.prize) : '🍃'}</div><h3>${cut ? MGT.did(cut) : MGT.none}</h3><div class="gift">+${n} ⚡</div><p class="sub">Record: ${S.mg.best} ⚡</p>` +
+    mgCard(`<div class="big">${n ? mgPic('basket', 'bigImg', MGT.prize) : MGK === 'mattoni' ? mgPic('peach', 'bigImg', MGT.icon) : '🍃'}</div><h3>${cut ? MGT.did(cut) : MGT.none}</h3><div class="gift">+${n} ⚡</div><p class="sub">Record: ${S.mg.best} ⚡</p>` +
       `<button class="btn go" data-mg="take">${n ? MGT.take : 'Chiudi'}</button>`);
   }
   function mgTake() { const n = mgPrize; mgPrize = 0; mgClose(); if (n) addGain('energy', n, center($('mgBtn'))); save(); renderTop(); mgBtnRender(); }

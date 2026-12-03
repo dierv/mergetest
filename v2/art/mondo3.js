@@ -10,6 +10,7 @@
   const V = me ? (new URL(me.src).searchParams.get('v') || '') : '';
   const BASE = me ? new URL('mondo3/', me.src).href : 'art/mondo3/';
   const q = u => u + (V ? '?v=' + V : '');
+  const MGD = `${BASE}minigioco/`;
   const T = (g, n, t, ok) => ({ g, n, t, ok });
   /* Missioni della mappa nuova (2/12 sera; tabella di Claude, l'utente: "VA BENE"): una costruzione di mattoni per missione, sempre
      intera ("ogni costruzione deve essere fine a se stessa"); in ogni sezione la terza è la principale e la più grande. Niente orto,
@@ -56,6 +57,11 @@
     world: 3, short: 'Villaggio', badge: null, badgeEm: '🧱', worldChain: 'B', levels,
     garden: { name: 'Il villaggio di mattoni', scene },
     crust, background: { url: q(`${BASE}sfondo_gioco.webp`) },
-    minigame: { kind: 'mattoni', title: 'Acchiappa i mattoni' }
+    /* minigioco (3/12, disegni dell'utente ritagliati con tools/minigioco.py 3): 6 mattoni, il mattone rovente (senza fiamme: le anima il
+       gioco, fire; l'utente: "il fuoco fermo fa schifo"), il vaso, la carriola vuota (si muove) e piena (premio), la polvere quando un
+       mattone cade nella carriola, i cocci quando ci cade il vaso */
+    minigame: { kind: 'mattoni', title: 'Acchiappa i mattoni', items: [...Array(6).keys()].map(k => ({ whole: q(`${MGD}mattone${k + 1}.webp`) })),
+      bad1: q(`${MGD}rovente.webp`), bad2: q(`${MGD}vaso.webp`), cart: q(`${MGD}carriola.webp`), prize: q(`${MGD}carriola_piena.webp`),
+      dust: q(`${MGD}polvere.webp`), shards: q(`${MGD}cocci.webp`), bg: q(`${MGD}sfondo.webp`), fire: true }
   });
 })(typeof window !== 'undefined' ? window : globalThis);

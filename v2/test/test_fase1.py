@@ -942,9 +942,9 @@ with sync_playwright() as pw:
     s0 = S(pg); hid0 = pg.locator('[data-cell="7"] img.pc').count()
     mouse_drag(pg, cell_xy(pg, 20), cell_xy(pg, 12)); wait_idle(pg); tt = pg.locator('#toast').inner_text(); s1 = S(pg)
     cell7 = pg.evaluate("(() => { const c = document.querySelector('[data-cell=\"7\"]'), im = c.querySelector('img.pc'); return [im ? im.className : '', im ? im.getAttribute('src').split('/').pop().split('?')[0] : '', (c.querySelector('b.rwn') || {}).textContent || '']; })()")
-    check(hid0 == 0 and s1['tile'][12] == 0 and s1['tile'][7] == 0 and s1['grid'][7] == E1 and [s1['tile'][k] for k in (2, 6, 8)] == [1, 1, 1] and 'rw' in cell7[0] and cell7[1:] == ['fulmine.webp', '1']
+    check(hid0 == 0 and s1['tile'][12] == 0 and s1['tile'][7] == 0 and s1['grid'][7] == E1 and [s1['tile'][k] for k in (2, 6, 8)] == [1, 1, 1] and 'rw' in cell7[0] and cell7[1:] == ['premio_e1.webp', '']
           and s1['unlocked'] == s0['unlocked'] + 2 and '1 carica' in tt and 'incass' in tt,
-          f'premio raggiunto: esce da solo dal cespuglio (niente parte trasparente sopra), il cespuglio accanto diventa rado; si vede l\'icona della carica col numero ({cell7}, {tt})')
+          f'premio raggiunto: esce da solo dal cespuglio (niente parte trasparente sopra), il cespuglio accanto diventa rado; si vede il disegno della carica, senza numero ({cell7}, {tt})')
     pg.mouse.click(*cell_xy(pg, 7)); pg.wait_for_timeout(700); s1b = S(pg)
     pg.mouse.dblclick(*cell_xy(pg, 7)); pg.wait_for_timeout(900); s2 = S(pg)
     check(s1b['grid'][7] == E1 and s1b['energy'] == s1['energy'] and s2['grid'][7] == EMPTY and s2['tile'][7] == 0 and s2['unlocked'] == s1['unlocked'] and s2['energy'] == s1['energy'] + 1 and s2['coins'] == s1['coins'] and 'E1' in s2['found'],
@@ -980,7 +980,7 @@ with sync_playwright() as pw:
     col_ = pg.evaluate(COLL_PREMI)
     pg.screenshot(path=f'{SHOTS}/collezione_premi.png'); pg.evaluate("__v2.tab('game')")
     check('3 monete' in pty and 'Monete' in pty and '2º di 4' in pty and col_['ws'][:2] == ['premi', str(pg.evaluate('__v2.world.now'))] and col_['title'] == 'Premi' and col_['open']
-          and col_['found'] == [['E1', '1', 'fulmine.webp'], ['M1', '1', 'moneta.webp'], ['M2', '3', 'moneta.webp']] and col_['hidden'] == ['E2', 'E3', 'E4', 'M3', 'M4'],
+          and col_['found'] == [['E1', '1', 'premio_e1.webp'], ['M1', '1', 'premio_m1.webp'], ['M2', '3', 'premio_m2.webp']] and col_['hidden'] == ['E2', 'E3', 'E4', 'M3', 'M4'],
           f'le 2 catene dei premi nella Collezione, prima di tutti i mondi: icona col numero, «?» per quelli da scoprire; fondendo un premio nuovo arriva la festa «Nuovo!» ({pty!r}, {col_})')
     # fine tabellone (2/12, l'utente: "a fine tabellone non si incassano, passano all'altra mappa come gli oggetti"): i premi rimasti, fuori o dentro
     # il cespuglio, passano al tabellone dopo (dopo gli oggetti; quelli che non ci stanno in coda); nel tabellone nuovo anche i suoi 3 premi 1×
@@ -998,7 +998,7 @@ with sync_playwright() as pw:
     o7 = min((7, 3), key=LV.ORDER.index)
     setup(pg, board(A1=[20]), t_, extra='S.chest = {7: 1, 3: 1}; S.tile[7] = 4;')
     reload_game(pg); s1 = S(pg)
-    check(s1['chest'] == {} and s1['tile'][7] == 0 and s1['tile'][3] == 2 and s1['grid'][o7] == E1 and s1['grid'][10 - o7] == M1 and s1['grid'][20] == code('A1') and pg.locator('[data-cell="7"] b.rwn').count() == 1,
+    check(s1['chest'] == {} and s1['tile'][7] == 0 and s1['tile'][3] == 2 and s1['grid'][o7] == E1 and s1['grid'][10 - o7] == M1 and s1['grid'][20] == code('A1') and pg.locator('[data-cell="7"] b.rwn').count() == 0,
           f'salvataggio di prima con 2 forzieri: diventano premi 1× negli stessi posti (fuori dal cespuglio si vede, dentro resta coperto) ({[s1["grid"][7], s1["tile"][7], s1["grid"][3], s1["tile"][3]]})')
     pg.evaluate("__v2.tab('game')")
 

@@ -1,4 +1,9 @@
 """Immagini dei minigiochi (disegni dell'utente con ChatGPT).
+Mondo 3, "Acchiappa i mattoni" (3/12): python v2/tools/minigioco.py 3
+  mondo3/griglie/minigioco_elementi.png (4×3 su fondo trasparente: 6 mattoni, mattone rovente senza fiamme (le anima il gioco), vaso di
+  ceramica, carriola vuota, carriola piena, nuvola di polvere, cocci del vaso) e minigioco_sfondo.png (1024×1536)
+→ art/mondo3/minigioco/mattone1–6.webp, rovente, vaso, carriola, carriola_piena, polvere, cocci (256×256, al centro) e sfondo.webp.
+  Il foglio ha un velo quasi invisibile su tutto il fondo (alfa 1–11): si azzera prima del ritaglio; il bagliore del mattone rovente resta.
 Mondo 2, "Scoppia le bolle" (30/11): python v2/tools/minigioco.py 2
   mondo2/griglie/minigioco_elementi.png (3×3: bolle azzurra, verde acqua, rosa, gialla, viola, arancione, medusa, riccio, secchio)
   mondo2/griglie/minigioco_scoppi.png   (3×2: le stesse bolle che scoppiano)
@@ -74,8 +79,22 @@ def mondo2():
     print('fatto:', sorted(os.listdir(O2)))
 
 
+def mondo3():
+    A3 = os.path.join(HERE, '..', 'art', 'mondo3'); G3 = os.path.join(A3, 'griglie'); O3 = os.path.join(A3, 'minigioco')
+    os.makedirs(O3, exist_ok=True)
+    src = os.path.join(G3, 'minigioco_elementi.png'); A = np.asarray(Image.open(src).convert('RGBA')).copy()
+    A[..., 3] = np.where(A[..., 3] < 12, 0, A[..., 3]); tmp = os.path.join(O3, '_pulito.png'); Image.fromarray(A).save(tmp)
+    el = box(tmp, 4, 3); os.remove(tmp)
+    nomi = [f'mattone{k + 1}' for k in range(6)] + ['rovente', 'vaso', 'carriola', 'carriola_piena', 'polvere', 'cocci']
+    for im, n in zip(el, nomi): im.save(os.path.join(O3, n + '.webp'), quality=90)
+    Image.open(os.path.join(G3, 'minigioco_sfondo.png')).convert('RGB').save(os.path.join(O3, 'sfondo.webp'), quality=86)
+    print('fatto:', sorted(os.listdir(O3)))
+
+
 def main():
     import sys
+    if '3' in sys.argv[1:]:
+        return mondo3()
     if '2' in sys.argv[1:]:
         return mondo2()
     os.makedirs(OUT, exist_ok=True)
