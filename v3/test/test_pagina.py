@@ -101,7 +101,7 @@ with sync_playwright() as pw:
     pg.wait_for_selector('#home.on')
     pg.wait_for_timeout(600)
     txt = lambda i: pg.locator('#' + i).inner_text()
-    ok(txt('livesN') == '5' and txt('coinsN') == '100' and txt('starsN') == '0' and txt('carN') == '100', 'barra: 5 vite, 100 monete, 0 stelle, 100 cariche')
+    ok(txt('livesN') == '5' and txt('coinsN') == '100' and txt('starsN') == '0' and pg.locator('#carN').count() == 0, 'barra: 5 vite, 100 monete, 0 stelle, niente cariche')
     ok(pg.evaluate('__v3.playBtn()').startswith('Livello 1'), 'pulsante «Livello 1»')
     ok(pg.locator('.mc').count() == 3, '3 missioni della sezione')
     ok(map_pixels(pg, [0, 1100, 1024, 1536]) > 30, 'la mappa è disegnata')
@@ -155,8 +155,13 @@ with sync_playwright() as pw:
     pg.screenshot(path=f'{SHOTS}/a5_serra.png')
     ok(pg.locator('#sboard .scl').count() == 30, 'Serra: 30 caselle')
     ok(pg.locator('#sboard .scl.fitto').count() + pg.locator('#sboard .scl.rado').count() > 4, 'Serra: c\'è il cespuglio')
+    n0 = pg.evaluate('__v3.serra.get().grid.filter(x => x && x.g === 1).length')
     pg.locator('#genBtn').click()
-    ok(txt('carN') == '99', 'il pulsante usa una carica')
+    ok(pg.evaluate('__v3.serra.get().grid.filter(x => x && x.g === 1).length') == n0 + 1, 'il pulsante (gratis) mette un Seme')
+    for _ in range(40):
+        pg.evaluate('window.SERRA.tap(__v3.serra.get())')
+    ok(pg.evaluate('__v3.serra.get().grid.filter(x => x && x.rw && x.id > 900).length') == 0, 'dal pulsante non escono premi')
+    pg.evaluate("(() => { const g = __v3.serra.get(); g.grid.forEach((x, i) => { if (x && x.g === 1 && i > 14) g.grid[i] = null; }); })()")
     # un premio da incassare (messo a mano): 2 cuori
     lives0 = P(pg, 'P.lives')
     pg.evaluate("(() => { const g = __v3.serra.get(); const i = g.grid.findIndex(x => !x); g.grid[i] = { id: 999, rw: 'C', t: 2 }; __v3.serra.cash(i); })()")

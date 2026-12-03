@@ -157,10 +157,8 @@
   .scl.tgt { box-shadow: inset 0 0 0 3px #f4b400; }
   .sfoot { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 12px; }
   #genBtn { position: relative; width: 84px; height: 84px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #8be070, #3f9b2c 60%, #2a6b1d); box-shadow: 0 0 0 4px #f4c542, 0 6px 0 #1f5a14; display: grid; place-items: center; }
-  #genBtn img { width: 52px; height: 52px; }
-  #genBtn b { position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); background: #2b1d14; color: #fff; border-radius: 12px; padding: 1px 9px; font-size: 15px; font-weight: 900; }
-  #genBtn.off { filter: grayscale(.9); }
-  @media (max-height: 640px) { #genBtn { width: 64px; height: 64px; } #genBtn img { width: 40px; height: 40px; } .sfoot { margin-top: 8px; } .sfoot small { font-size: 11.5px; } }
+  #genBtn img { width: 60px; height: 60px; filter: drop-shadow(0 3px 2px rgba(0,0,0,.3)); }
+  @media (max-height: 640px) { #genBtn { width: 64px; height: 64px; } #genBtn img { width: 46px; height: 46px; } .sfoot { margin-top: 8px; } .sfoot small { font-size: 11.5px; } }
   .sfoot small { margin-top: 10px; background: rgba(255,253,247,.9); border-radius: 12px; padding: 3px 10px; font-size: 12.5px; font-weight: 700; }
 
   /* ---------- effetti ---------- */
@@ -203,7 +201,6 @@
   <div class="cnt" id="cLives"><img id="livesImg" src="art/vita.webp" alt=""><span class="tx"><b id="livesN">5</b><small id="livesT">piene</small></span></div>
   <div class="cnt" id="cCoins"><img src="../v2/art/ui/moneta.webp" alt=""><span class="tx"><b id="coinsN">0</b></span></div>
   <div class="cnt" id="cStars"><img src="../v2/art/ui/stella.webp" alt=""><span class="tx"><b id="starsN">0</b></span></div>
-  <div class="cnt" id="cCar"><img src="../v2/art/ui/fulmine.webp" alt=""><span class="tx"><b id="carN">0</b><small id="carT"></small></span></div>
   <button id="sndBtn" aria-label="Suoni">🔊</button>
 </div>
 
@@ -217,7 +214,7 @@
         <span class="st">Serra<small id="serraSub">crea il pezzo nuovo</small></span><span class="dot" id="serraDot"></span></button>
       <button id="playBtn">Livello 1</button>
     </div>
-    <div class="links"><span id="ver">versione 20261203-1820</span><button id="resetBtn">Ricomincia la prova da capo</button></div>
+    <div class="links"><span id="ver">versione 20261203-1834</span><button id="resetBtn">Ricomincia la prova da capo</button></div>
   </div>
 </section>
 
@@ -251,8 +248,8 @@
   </div>
   <div id="swrap">
     <div id="sboard"></div>
-    <div class="sfoot"><button id="genBtn" aria-label="Fai uscire un seme"><img src="../v2/art/ui/fulmine.webp" alt=""><b id="genN">0</b></button>
-      <small id="genHint">Tocca il pulsante: esce un seme (1 carica)</small></div>
+    <div class="sfoot"><button id="genBtn" aria-label="Fai uscire un seme"><img src="../v2/art/mondo1/A1.webp" alt=""></button>
+      <small id="genHint">Tocca il pulsante: esce un seme</small></div>
   </div>
 </section>
 
@@ -261,10 +258,10 @@
 <div id="ov"></div>
 
 <script src="../v2/suoni.js"></script>
-<script src="logica.js?v=20261203-1820"></script>
-<script src="livelli.js?v=20261203-1820"></script>
-<script src="serra.js?v=20261203-1820"></script>
-<script src="mondo.js?v=20261203-1820"></script>
+<script src="logica.js?v=20261203-1834"></script>
+<script src="livelli.js?v=20261203-1834"></script>
+<script src="serra.js?v=20261203-1834"></script>
+<script src="mondo.js?v=20261203-1834"></script>
 <script>
 (function () {
   'use strict';
@@ -281,7 +278,6 @@
 
   /* ---------- numeri del gioco (proposte, da tarare) ---------- */
   const LIVES_MAX = 5, LIFE_MS = 30 * 60e3;                            /* vite: 5, una ogni 30 minuti */
-  const CAR_MAX = 200, CAR_START = 100, CAR_MS = 3 * 60e3;              /* cariche della Serra: 100 all'inizio, una ogni 3 minuti fino a 200 */
   const COINS_START = 100, WIN_COINS = 10, PLUS5 = 40, PW_PRICE = 50, PW_GIFT = 2;
   const SEC_GIFT = { coins: 50, infMin: 30 };                           /* sezione finita: 50 monete e 30 minuti di vite infinite */
   const POWERS = [
@@ -296,7 +292,7 @@
 
   /* ---------- salvataggio (solo su questo telefono) ---------- */
   const KEY = 'semeV3.gioco';
-  const fresh = () => ({ v: 1, lvl: 0, stars: 0, coins: COINS_START, lives: LIVES_MAX, livesAt: now(), inf: 0, car: CAR_START, carAt: now(),
+  const fresh = () => ({ v: 1, lvl: 0, stars: 0, coins: COINS_START, lives: LIVES_MAX, livesAt: now(), inf: 0,
     sec: 0, mis: {}, serra: null, pw: { hammer: 0, broom: 0, jolly: 0 }, pwOn: {}, hints: {}, mute: false });
   let P = fresh();
   try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o && o.v === 1) P = Object.assign(fresh(), o); } catch (e) { /* salvataggio rovinato: si riparte */ }
@@ -310,15 +306,13 @@
   $('sndBtn').onclick = () => { P.mute = !P.mute; save(); $('sndBtn').textContent = P.mute ? '🔇' : '🔊'; };
   $('sndBtn').textContent = P.mute ? '🔇' : '🔊';
 
-  /* ---------- vite e cariche che tornano col tempo ---------- */
+  /* ---------- vite che tornano col tempo (la Serra non ha più cariche: 3/12, l'utente "le 100 energie sono esagerate e non servono più") ---------- */
   const infinite = () => P.inf > now();
   const canPlay = () => infinite() || P.lives > 0;
   function regen() {
     const t = now();
     if (P.lives >= LIVES_MAX) P.livesAt = t;
     else { while (P.lives < LIVES_MAX && t - P.livesAt >= LIFE_MS) { P.lives++; P.livesAt += LIFE_MS; } if (P.lives >= LIVES_MAX) P.livesAt = t; }
-    if (P.car >= CAR_MAX) P.carAt = t;
-    else { while (P.car < CAR_MAX && t - P.carAt >= CAR_MS) { P.car++; P.carAt += CAR_MS; } if (P.car >= CAR_MAX) P.carAt = t; }
   }
   function loseLife() { if (infinite()) return; if (P.lives >= LIVES_MAX) P.livesAt = now(); P.lives = Math.max(0, P.lives - 1); save(); }
   const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -329,8 +323,6 @@
     $('livesN').textContent = inf ? '∞' : P.lives;
     $('livesT').textContent = inf ? mmss(P.inf - now()) : P.lives >= LIVES_MAX ? 'piene' : '+1 · ' + mmss(LIFE_MS - (now() - P.livesAt));
     $('coinsN').textContent = P.coins; $('starsN').textContent = P.stars;
-    $('carN').textContent = P.car; $('carT').textContent = P.car >= CAR_MAX ? 'piene' : '+1 · ' + mmss(CAR_MS - (now() - P.carAt));
-    $('genN').textContent = P.car; $('genBtn').classList.toggle('off', P.car <= 0);
   }
   const bumpBar = id => { const e = $(id); e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); };
   setInterval(() => { renderBar(); if ($('home').classList.contains('on')) renderPlay(); }, 1000);
@@ -445,7 +437,7 @@
     else toast('Hai finito i 24 livelli della prova!');
   };
   function noLives() {
-    const c = ov(`<h2>Vite finite</h2><img class="bigpic" src="${MY}vita.webp" alt=""><p>La prossima vita arriva tra <b>${mmss(LIFE_MS - (now() - P.livesAt))}</b>.<br>Nella Serra puoi trovare dei cuori.</p>
+    const c = ov(`<h2>Vite finite</h2><img class="bigpic" src="${MY}vita.webp" alt=""><p>La prossima vita arriva tra <b>${mmss(LIFE_MS - (now() - P.livesAt))}</b>.<br>Nella Serra, sotto il cespuglio, ci sono dei cuori.</p>
       <button class="bt" id="goSerra">Vai nella Serra</button><button class="bt lite" id="okBtn">Aspetto</button>`);
     c.querySelector('#goSerra').onclick = () => { snd('tasto'); openSerra(); };
     c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); };
@@ -878,7 +870,6 @@
       else if (x && x.rw) inner = `<img class="p rw" src="${prizeImg(x.rw, x.t)}" alt="">`;
       return `<div class="${cls}" data-i="${i}">${inner}</div>`;
     }).join('');
-    $('genHint').textContent = P.car > 0 ? 'Tocca il pulsante: esce un seme (1 carica)' : 'Cariche finite: tornano col tempo, 1 ogni 3 minuti';
     renderBar();
   }
   const cellEl = i => $('sboard').querySelector(`[data-i="${i}"]`);
@@ -960,12 +951,9 @@
   }
   $('genBtn').onclick = () => {
     if (busy) return;
-    regen();
-    if (P.car <= 0) { snd('errore'); toast('Cariche finite: tornano col tempo, 1 ogni 3 minuti.'); return; }
     const g = getSerra(), i = S.tap(g);
     if (i < 0) { snd('errore'); toast('Non c\'è posto: unisci qualcosa.'); return; }
-    if (P.car >= CAR_MAX) P.carAt = now();
-    P.car--; save(); renderSerra(); snd('spawn');
+    save(); renderSerra(); snd('spawn');
     const ce = cellEl(i), im = ce && ce.querySelector('img.p');
     if (ce && im) {
       const bb = $('genBtn').getBoundingClientRect(), r = ce.getBoundingClientRect();

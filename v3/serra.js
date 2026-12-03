@@ -2,7 +2,9 @@
    L'utente: "basterebbe 1 solo obiettivo ogni tabellone"; "i cuori devi fare minimo il doppio per fusione, farei 1,2,4,8"; via poteri e
    cestino (proposta di Claude, "l'idea comunque è PERFETTA").
    - Tabellone 5 × 6. In alto il cespuglio: le caselle che toccano una casella libera sono "rade" (si vede cosa c'è sotto), le altre fitte.
-   - Il pulsante (1 carica) fa uscire un pezzo nella prima casella libera dall'alto: quasi sempre un Seme, a volte un premio (4%).
+   - Il pulsante fa uscire un Seme nella prima casella libera dall'alto. Senza cariche (3/12, l'utente: "le 100 energie sono esagerate
+     e non servono più"): il pulsante è gratis, quindi non dà più premi a caso (sarebbero cuori senza fine); i premi sono solo quelli
+     nascosti nel cespuglio.
    - Trascini un pezzo: su una casella vuota si sposta; sopra uno uguale si uniscono (gradino dopo); sopra il cespuglio rado con sotto
      lo stesso pezzo lo libera e si uniscono. Un premio nascosto esce da solo appena il cespuglio sopra diventa rado.
    - Premi a catena: cuori 1 · 2 · 4 · 8 (vite) e monete 1 · 3 · 8 · 20; due uguali si uniscono; due tocchi = incassi.
@@ -12,7 +14,7 @@
   'use strict';
   const C = 5, R = 6;
   const RW = { C: [1, 2, 4, 8], M: [1, 3, 8, 20] };                    /* valore dei premi per gradino: cuori (vite) e monete */
-  const PRIZE_P = 0.04, PRIZE_HEART = 0.6;                             /* dal pulsante: un premio il 4% delle volte, 6 su 10 cuori */
+  const PRIZE_P = 0, PRIZE_HEART = 0.6;                                /* dal pulsante niente premi (prima il 4%, con le cariche) */
 
   /* i tabelloni della Serra, uno per sezione: obiettivo = gradino del pezzo nuovo; cover = caselle del cespuglio (dall'alto);
      hidden = [gradino, quanti] dei pezzi nascosti; prizes = premi 1× nascosti ('C' cuore, 'M' moneta); spawn = pesi del pulsante.
@@ -60,11 +62,11 @@
   }
   const freeCells = s => s.grid.map((x, i) => x ? -1 : i).filter(i => i >= 0);
 
-  /* il pulsante: 1 carica, un pezzo nella prima casella libera dall'alto. Restituisce la casella, o -1 se non c'è posto */
+  /* il pulsante: un pezzo nella prima casella libera dall'alto. Restituisce la casella, o -1 se non c'è posto */
   function tap(s, rnd) {
     const f = freeCells(s); if (!f.length) return -1;
     const i = f[0], r = rnd || s.rng;
-    if (r() < PRIZE_P) s.grid[i] = { id: s.nid++, rw: r() < PRIZE_HEART ? 'C' : 'M', t: 1 };
+    if (PRIZE_P > 0 && r() < PRIZE_P) s.grid[i] = { id: s.nid++, rw: r() < PRIZE_HEART ? 'C' : 'M', t: 1 };
     else {
       const w = BOARDS[s.k].spawn; let tot = 0; w.forEach(x => tot += x); let u = r() * tot, g = 1;
       for (let k = 0; k < w.length; k++) { u -= w[k]; if (u < 0) { g = k + 1; break; } }
