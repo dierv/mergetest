@@ -10,7 +10,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="icon" href="../icon-192.png">
-<meta name="app-version" content="20261203-1018">
+<meta name="app-version" content="20261203-1056">
 <title>Dal seme alle stelle</title>
 <script>
 /* Il gioco a misura di ogni schermo (1/12 sera, l'utente con due foto dall'iPhone: "sul telefono è un po' tagliato il tabellone in basso e
@@ -205,11 +205,8 @@
   .cell img.pc.inb { transform: scale(var(--inb, .84)); }   /* Borgo: l'oggetto sta tutto dentro la sua bolla; Villaggio: dentro il buco del muro (--inb = crust.glassScale) */
   .cell img.tile { inset: 0; width: 100%; height: 100%; }
   .cell img.pc.rw { inset: 4%; width: 92%; height: 92%; }   /* premi a catena: un disegno per gradino (con la sua ombra), col numero */
-  b.rwn { position: absolute; right: 5%; bottom: 3%; pointer-events: none; font: 900 15px/1 system-ui, -apple-system, sans-serif; color: #fff;
-    text-shadow: 0 0 2px #4a3410, 1px 1px 0 #4a3410, -1px 1px 0 #4a3410, 1px -1px 0 #4a3410, -1px -1px 0 #4a3410; }
   .coll .it .rwi { position: relative; display: block; }
   .coll .it .rwi img { width: 92%; margin: 4%; }
-  .coll .it .rwi b.rwn { font-size: 17px; }
   #crust { position: absolute; left: 6px; top: 6px; width: calc(100% - 12px); height: calc(100% - 12px); z-index: 2; pointer-events: none; will-change: transform; border-radius: 10px; }
   .shatter { position: fixed; z-index: 44; pointer-events: none; }
   .shatter .shard { position: absolute; inset: 0; will-change: transform, opacity; }
@@ -572,10 +569,10 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="suoni.js?v=20261203-1018"></script>
-<script src="art/mondo1.js?v=20261203-1018"></script>
-<script src="art/mondo2.js?v=20261203-1018"></script>
-<script src="art/mondo3.js?v=20261203-1018"></script>
+<script src="suoni.js?v=20261203-1056"></script>
+<script src="art/mondo1.js?v=20261203-1056"></script>
+<script src="art/mondo2.js?v=20261203-1056"></script>
+<script src="art/mondo3.js?v=20261203-1056"></script>
 <script>
 (function () {
   'use strict';
@@ -963,7 +960,8 @@
     c.innerHTML = ''; c.classList.toggle('bin', t === T_BIN);
     if (t === T_BIN) { const im = new Image(); im.className = 'binImg'; im.src = UI('cestino'); im.alt = 'Cestino'; c.appendChild(im); }
     if (p !== EMPTY && t !== T_COVER) { const im = new Image(); im.className = 'pc' + (isRw(p) ? ' rw' : '') + (fx ? ' ' + fx : '') + (t === T_GLASS && ART.crust && (ART.crust.piles || ART.crust.glassScale) ? ' inb' : '');   /* inb: dentro la bolla grande (o il buco del muro), un po' più piccolo */ im.src = urlOf(p); im.alt = nameOf(p); im.dataset.piece = keyOf(p); if (hidden) im.style.opacity = 0; c.appendChild(im); }
-    /* premi: sul tabellone niente numero (3/12, l'utente: "rimuovi i numeri in parte agli oggetti sul tabellone"); resta nella Collezione */
+    /* premi: niente numero né sul tabellone né nella Collezione (3/12, l'utente: "rimuovi i numeri in parte agli oggetti sul tabellone",
+       "togli il numero sulle icone anche nella collezione, tanto c'è scritto sotto") */
     scheduleCrust();
   }
   function renderBoard() { for (let i = 0; i < SIZE; i++) renderCell(i); }
@@ -1344,7 +1342,7 @@
         const open = collOpen.premi === undefined ? true : collOpen.premi;
         return `<button class="cw" data-w="premi" aria-expanded="${open}"><span class="cwn">Premi</span><img class="wb" src="${UI('fulmine')}" alt=""><img class="wb" src="${UI('moneta')}" alt=""><i class="ar"></i></button><div class="coll rwc" data-w="premi"${open ? '' : ' hidden'}>` +
           RWK.map((R, t) => R.items.map((n, g) => { const k = R.id + (g + 1);
-            return S.found[k] ? `<div class="it" data-found="${k}"><span class="rwi"><img src="${UI(R.imgs[g])}" alt="${n}"><b class="rwn">${R.v[g]}</b></span>${n}<br><small>${g + 1}º</small></div>` : hid(k, g + 1); }).join('')).join('') + '</div>';
+            return S.found[k] ? `<div class="it" data-found="${k}"><span class="rwi"><img src="${UI(R.imgs[g])}" alt="${n}"></span>${n}<br><small>${g + 1}º</small></div>` : hid(k, g + 1); }).join('')).join('') + '</div>';
       }
       const ch = CH.find(c => c.id === window.ART[w].worldChain), open = collOpen[w] === undefined ? w === WORLD_NOW : collOpen[w];
       return `<button class="cw" data-w="${w}" aria-expanded="${open}"><span class="cwn">${worldName(w)}</span>${worldBadge(w)}<i class="ar"></i></button><div class="coll" data-w="${w}"${open ? '' : ' hidden'}>` +

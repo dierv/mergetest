@@ -111,7 +111,7 @@ def setup(pg, grid=None, tile=None, extra=''):
 def code(k): return 'ABC'.index(k[0]) * 12 + int(k[1:]) - 1
 RW = 120                                                       # premi a catena (2/12 sera): 120–123 cariche 1·2·5·12, 132–135 monete 1·3·8·20 (__v2.K.RW)
 COLL_PREMI = """(() => { const b = document.querySelector('#coll .cw[data-w="premi"]'), c = document.querySelector('#coll .coll[data-w="premi"]'), ws = [...document.querySelectorAll('#coll .cw')].map(x => x.dataset.w);
-  return { ws, title: b ? b.innerText.trim() : '', open: !!c && !c.hidden, found: c ? [...c.querySelectorAll('[data-found]')].map(x => [x.dataset.found, x.querySelector('b.rwn').textContent, x.querySelector('img').getAttribute('src').split('/').pop().split('?')[0]]) : [],
+  return { ws, title: b ? b.innerText.trim() : '', open: !!c && !c.hidden, found: c ? [...c.querySelectorAll('[data-found]')].map(x => [x.dataset.found, x.querySelectorAll('b.rwn').length, x.querySelector('img').getAttribute('src').split('/').pop().split('?')[0]]) : [],
     hidden: c ? [...c.querySelectorAll('[data-hidden]')].map(x => x.dataset.hidden) : [] }; })()"""
 def board(**kw):
     g = [EMPTY] * SIZE
@@ -980,8 +980,8 @@ with sync_playwright() as pw:
     col_ = pg.evaluate(COLL_PREMI)
     pg.screenshot(path=f'{SHOTS}/collezione_premi.png'); pg.evaluate("__v2.tab('game')")
     check('3 monete' in pty and 'Monete' in pty and '2º di 4' in pty and col_['ws'][:2] == ['premi', str(pg.evaluate('__v2.world.now'))] and col_['title'] == 'Premi' and col_['open']
-          and col_['found'] == [['E1', '1', 'premio_e1.webp'], ['M1', '1', 'premio_m1.webp'], ['M2', '3', 'premio_m2.webp']] and col_['hidden'] == ['E2', 'E3', 'E4', 'M3', 'M4'],
-          f'le 2 catene dei premi nella Collezione, prima di tutti i mondi: icona col numero, «?» per quelli da scoprire; fondendo un premio nuovo arriva la festa «Nuovo!» ({pty!r}, {col_})')
+          and col_['found'] == [['E1', 0, 'premio_e1.webp'], ['M1', 0, 'premio_m1.webp'], ['M2', 0, 'premio_m2.webp']] and col_['hidden'] == ['E2', 'E3', 'E4', 'M3', 'M4'],
+          f'le 2 catene dei premi nella Collezione, prima di tutti i mondi: disegno senza numero (c’è scritto sotto), «?» per quelli da scoprire; fondendo un premio nuovo arriva la festa «Nuovo!» ({pty!r}, {col_})')
     # fine tabellone (2/12, l'utente: "a fine tabellone non si incassano, passano all'altra mappa come gli oggetti"): i premi rimasti, fuori o dentro
     # il cespuglio, passano al tabellone dopo (dopo gli oggetti; quelli che non ci stanno in coda); nel tabellone nuovo anche i suoi 3 premi 1×
     ch = rw_board(5)
@@ -1253,9 +1253,10 @@ with sync_playwright() as pw:
     # di 2 caselle, così ogni casella è larga 2 mattoni e alta 4 file e i bordi cadono sulla malta; casella crepata = muro con un buco al
     # centro, da cui si vede il pezzo (più piccolo); si rompe in polvere e cocci (niente foglie né gocce)
     A3 = pw.evaluate("""(async () => { const A = window.ART[3], C = A.crust, sc = A.garden.scene, K = n => [...Array(n).keys()].map(k => k + 1);
-      const urls = [C.slab, ...K(8).map(C.crack), ...K(12).map(C.frag), A.background.url, sc.prima, sc.dopo, ...sc.masks];
-      const ok = await Promise.all(urls.map(u => fetch(u).then(r => r.ok, () => false)));
-      return { n: urls.length, bad: urls.filter((u, i) => !ok[i]), mondo3: urls.every(u => u.includes('/mondo3/')), size: C.slabSize, clump: 'clump' in C, use: C.fragUse.concat(C.dust).sort((a, b) => a - b).join(','),
+      const M = A.minigame, urls = [C.slab, ...K(8).map(C.crack), ...K(12).map(C.frag), A.background.url, sc.prima, sc.dopo, ...sc.masks,
+        ...M.items.map(x => x.whole), M.bad1, M.bad2, M.cart, M.prize, M.dust, M.shards, M.bg];     /* anche il minigioco (3/12) */
+      const ok = await Promise.all(urls.concat(['art/ui/mondo3.webp']).map(u => fetch(u).then(r => r.ok, () => false)));
+      return { n: urls.length, bad: urls.filter((u, i) => !ok[i]).concat(ok[urls.length] ? [] : ['art/ui/mondo3.webp']), badge: A.badge, fire: M.fire === true, mondo3: urls.every(u => u.includes('/mondo3/')), size: C.slabSize, clump: 'clump' in C, use: C.fragUse.concat(C.dust).sort((a, b) => a - b).join(','),
         /* ogni costruzione è una missione sola, intera, con un posto da toccare (il mulino due: la casa e la ruota nell'acqua); le 3 di una
            sezione sono staccate (i riquadri si toccano appena, per il bordo morbido delle maschere) */
         staccate: sc.hits.every(h => h.length >= 1 && h.length <= 2) && [...Array(8).keys()].every(z => [[0, 1], [0, 2], [1, 2]].every(([i, j]) => {
@@ -1297,9 +1298,9 @@ with sync_playwright() as pw:
                max(dr3[2], pw.locator('.frag[data-fx="foglia"], .frag[data-fx="fogliolina"], .frag[data-fx="goccia"], .frag[data-fx="gocciolina"]').count())]
         pw.wait_for_timeout(60)
     wait_idle(pw); s3c = pw.evaluate("__v2.S()")
-    check(A3['n'] == 48 and not A3['bad'] and A3['mondo3'] and A3['size'] == 200 and not A3['clump'] and A3['use'] == '1,2,3,4,5,6,7,8,9,10,11,12' and 'mondo3/sfondo_gioco' in bg3[0] and bg3[1]
+    check(A3['n'] == 61 and not A3['bad'] and A3['badge'] == 'mondo3' and A3['fire'] and A3['mondo3'] and A3['size'] == 200 and not A3['clump'] and A3['use'] == '1,2,3,4,5,6,7,8,9,10,11,12' and 'mondo3/sfondo_gioco' in bg3[0] and bg3[1]
           and mu['fitte'] == 6 and mu['intere'] == 6 and mu['crepate'] == 3 and mu['crepOk'] == 3 and mu['sporche'] == 0 and mu['nelBuco'] == [.7] and mu['liberi'] in ([1], []) and 'nel muro' in tg3 and 'cespuglio' not in tg3,
-          f"Villaggio: muro dell'utente ({A3['n']} immagini presenti, sfondo del tabellone): ogni casella fitta è larga 2 mattoni e alta 4 file sfalsate con la malta sui bordi, la crepata è un muro col buco al centro e il pezzo dentro più piccolo, niente sulle libere ({mu}, {A3['bad']}, {tg3!r})")
+          f"Villaggio: muro dell'utente ({A3['n']} immagini presenti, sfondo del tabellone, minigioco col fuoco animato, icona tonda del mondo): ogni casella fitta è larga 2 mattoni e alta 4 file sfalsate con la malta sui bordi, la crepata è un muro col buco al centro e il pezzo dentro più piccolo, niente sulle libere ({mu}, {A3['bad']}, {tg3!r})")
     check(s3c['grid'][15] == code('B2') and s3c['tile'][15] == 0 and dr3[0] >= 4 and dr3[1] >= 1 and dr3[2] == 0,
           f'Villaggio: il muro si rompe in una nuvola di polvere e cocci che volano (niente foglie né gocce) ({dr3})')
     check(A3['nomi'] == ['Il bancale dei mattoni | Il deposito | La fornace', 'Il barbecue | Il capanno degli attrezzi | La casetta', "La lanterna delle stelle | L'osservatorio | Il Cancello delle stelle"],
