@@ -3,7 +3,7 @@
 #
 # Il gioco è la cartella v3 del sito (con i disegni e i suoni della v2 che usa): tools/app_www.py la copia in app/www.
 # Senza il segreto ASC_KEY_P8_BASE64: compila senza firma, solo per controllare che il progetto sia a posto.
-# Con ASC_KEY_P8_BASE64 (file AuthKey_PP6J7N73PU.p8 in base64: la stessa chiave API "GitHub SopraLux" di Save the UFO):
+# Con ASC_KEY_P8_BASE64 (file AuthKey_BL99N42GV4.p8 in base64: chiave API "GitHub Mergeheim" del team, ruolo Admin, creata il 3/12/2026):
 # firma l'app con i certificati gestiti da Apple e la invia a TestFlight (serve l'app «Mergeheim», bundle
 # com.diervsoft.mergeheim, creata in App Store Connect). ID chiave, Issuer ID e Team ID non sono segreti.
 name: iOS
@@ -16,7 +16,7 @@ jobs:
     runs-on: macos-latest
     env:
       HAS_KEY: ${{ secrets.ASC_KEY_P8_BASE64 != '' }}
-      ASC_KEY_ID: PP6J7N73PU
+      ASC_KEY_ID: BL99N42GV4
       ASC_ISSUER_ID: 3c661954-d245-4369-9440-1d52d3096d13
       APPLE_TEAM_ID: 4T9977N43U
     steps:

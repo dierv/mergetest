@@ -16,4 +16,4 @@ Il gioco (cartella `v3`) è anche un'app nativa con Capacitor: progetto Xcode in
 (bundle `com.diervsoft.mergeheim`, nome «Mergeheim», solo in verticale, a tutto schermo su iPad).
 `python3 tools/app_www.py` prepara `app/www` (v3 + disegni e suoni della v2 che usa); `npx cap sync ios` la copia nell'app.
 Su GitHub: Actions → iOS → Run workflow. Senza il segreto `ASC_KEY_P8_BASE64` compila senza firma (controllo); con il segreto
-(la chiave API di App Store Connect in base64, la stessa di Save the UFO) firma e invia a TestFlight.
+(la chiave API «GitHub Mergeheim» di App Store Connect, file `AuthKey_BL99N42GV4.p8`, in base64) firma e invia a TestFlight.
