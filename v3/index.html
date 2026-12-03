@@ -35,7 +35,8 @@
   .cnt small { display: block; font-size: 10.5px; font-weight: 700; opacity: .85; line-height: 1.1; white-space: nowrap; }
   .cnt .tx { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
   .cnt.bump { animation: bump .35s ease-out; }
-  /* barra in alto in OGNI schermata: vite, monete, cariche (3/12, l'utente: "la barra sopra con cuori monete e energie deve vedersi sempre in OGNI schermata"); le stelle sono nel pannello della mappa */
+  /* barra in alto in OGNI schermata: vite, monete, cariche e stelle (3/12, l'utente: "la barra sopra con cuori monete e energie deve vedersi
+     sempre in OGNI schermata"; poi "rimetterei le stelle in alto"); contatori più stretti perché ci stiano tutti e 4 anche sull'iPhone SE */
   @media (max-width: 380px) {
     #bar { gap: 4px; padding-left: 4px; padding-right: 4px; }
     .cnt { padding: 2px 6px 2px 2px; height: 34px; gap: 2px; } .cnt img { width: 26px; height: 26px; } .cnt b { font-size: 15px; } .cnt small { font-size: 9.5px; }
@@ -44,8 +45,8 @@
   }
 
   /* ---------- mappa (Home) ---------- */
-  #mapWrap { position: relative; flex: 1; width: 100%; max-width: 540px; overflow-y: auto; -webkit-overflow-scrolling: touch; border-radius: 18px; box-shadow: 0 3px 0 rgba(0,0,0,.15); min-height: 0; }
-  #mapBox { position: relative; margin: 0 auto; }
+  #mapWrap { position: relative; flex: 1; width: 100%; max-width: 540px; overflow: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; border-radius: 18px; box-shadow: 0 3px 0 rgba(0,0,0,.15); min-height: 0; }
+  #mapBox { position: relative; margin: 0 auto; } #mapWrap::-webkit-scrollbar { display: none; }
   #mapCv { display: block; width: 100%; height: 100%; }
   .need { position: absolute; transform: translate(-50%, -100%); display: flex; align-items: center; gap: 3px; background: #fffdf7; border-radius: 16px; padding: 3px 9px 3px 4px;
     font-weight: 900; font-size: 17px; box-shadow: 0 3px 0 rgba(0,0,0,.2); white-space: nowrap; }
@@ -382,6 +383,15 @@
   .card h2, .pane h3, .card .gifts span, .card .big, .tm, .goals .n, #mgCard h3, #mgCard .gift, #tabs button.on {
     color: var(--navy); text-shadow: 0 2px 0 #fff, 2px 0 0 #fff, -2px 0 0 #fff, 0 -2px 0 #fff, 1.4px 1.4px 0 #fff, -1.4px 1.4px 0 #fff, 1.4px -1.4px 0 #fff, -1.4px -1.4px 0 #fff, 0 4px 0 rgba(23,63,122,.3); }
   #serraBtn .st { font-size: 16px; } @media (min-width: 500px) { #serraBtn .st { font-size: 19px; } } @media (max-width: 380px) { #serraBtn { width: 50%; padding-right: 4px; } #serraBtn .sb { width: 34px; height: 34px; } #serraBtn .sb img.in { inset: 5px; width: 24px; height: 24px; } #serraBtn .st { font-size: 13px; } }
+  /* barra con 4 contatori */
+  #bar { gap: 5px; padding-left: 5px; padding-right: 5px; }
+  .cnt { padding: 2px 8px 2px 2px; height: 38px; gap: 2px; } .cnt img { width: 28px; height: 28px; } .cnt b { font-size: 19px; }
+  #cCoins { padding-right: 25px; } #gear { width: 36px; height: 36px; }
+  @media (max-width: 380px) {
+    #bar { gap: 3px; padding-left: 3px; padding-right: 3px; }
+    .cnt { padding: 2px 5px 2px 1px; height: 32px; gap: 1px; } .cnt img { width: 23px; height: 23px; } .cnt b { font-size: 14.5px; } .cnt small { font-size: 9px; }
+    #cCoins { padding-right: 20px; } #cCoins .plus { width: 16px; height: 16px; font-size: 13px; line-height: 12px; right: 2px; } #gear { width: 29px; height: 29px; font-size: 13px; }
+  }
 </style>
 </head>
 <body>
@@ -390,14 +400,14 @@
   <div class="cnt" id="cLives"><img id="livesImg" src="art/vita.webp" alt=""><span class="tx"><b id="livesN">5</b><small id="livesT">piene</small></span></div>
   <div class="cnt" id="cCoins"><img src="../v2/art/ui/moneta.webp" alt=""><span class="tx"><b id="coinsN">0</b></span><span class="plus">+</span></div>
   <div class="cnt" id="cCh"><img src="../v2/art/ui/fulmine.webp" alt=""><span class="tx"><b id="chN">10</b><small id="chT">piene</small></span></div>
+  <div class="cnt" id="cStars"><img src="../v2/art/ui/stella.webp" alt=""><span class="tx"><b id="starsN">0</b></span></div>
   <button id="gear" aria-label="Impostazioni">⚙️</button>
 </div>
 
 <section id="home" class="scr tabbed">
   <div id="mapWrap"><div id="mapBox"><canvas id="mapCv"></canvas></div></div>
   <div id="panel">
-    <div class="sh"><span id="secName">Sezione 1 · L'ingresso</span><small id="secLv"></small><span class="stc" id="cStars"><img src="../v2/art/ui/stella.webp" alt=""><b id="starsN">0</b></span></div>
-    <div class="mis" id="mis"></div>
+    <div class="sh"><span id="secName">Sezione 1 · L'ingresso</span><small id="secLv"></small></div>
     <div class="btns">
       <button id="serraBtn"><span class="sb"><img src="art/tappa_oro.webp" alt=""><img class="in" id="serraIc" src="art/uovo.webp" alt=""></span>
         <span class="st">Scacchiera<small id="serraSub"></small></span><span class="dot" id="serraDot"></span></button>
@@ -467,7 +477,7 @@
       <div><img src="../v2/art/mondo1/minigioco/frutto1.webp" alt="">gratis ogni 2 ore · 10 punti = 1 <img src="../v2/art/ui/fulmine.webp" alt=""></div>
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
-    <p class="ver" id="ver">versione 20261203-2112</p>
+    <p class="ver" id="ver">versione 20261203-2223</p>
   </div>
 </div></div>
 <div id="fx"></div>
@@ -488,11 +498,11 @@
   }
 </script>
 <script src="../v2/suoni.js"></script>
-<script src="logica.js?v=20261203-2112"></script>
-<script src="livelli.js?v=20261203-2112"></script>
-<script src="serra.js?v=20261203-2112"></script>
-<script src="mondo.js?v=20261203-2112"></script>
-<script src="minigioco.js?v=20261203-2112"></script>
+<script src="logica.js?v=20261203-2223"></script>
+<script src="livelli.js?v=20261203-2223"></script>
+<script src="serra.js?v=20261203-2223"></script>
+<script src="mondo.js?v=20261203-2223"></script>
+<script src="minigioco.js?v=20261203-2223"></script>
 <script>
 (function () {
   'use strict';
@@ -602,7 +612,9 @@
   let mapScale = 1, mapDrawn = '';
   async function drawMap(force) {
     const wrap = $('mapWrap'), box = $('mapBox'), cv = $('mapCv');
-    const w = Math.min(wrap.clientWidth, 540), h = Math.round(w * W.map.h / W.map.w);
+    /* la mappa riempie tutto lo spazio (3/12: tolte le missioni dal pannello, restava un vuoto sotto la mappa); se lo spazio è più alto
+       del disegno a tutta larghezza, la mappa si ingrandisce e i lati escono un po' (si scorre anche di lato) */
+    const ww = Math.min(wrap.clientWidth, 540), w = Math.max(ww, Math.ceil(wrap.clientHeight * W.map.w / W.map.h)), h = Math.round(w * W.map.h / W.map.w);
     mapScale = w / W.map.w;
     box.style.width = w + 'px'; box.style.height = h + 'px';
     const done = W.sections.flatMap(s0 => s0.missions).filter(misDone).map(m => m.k);
@@ -627,8 +639,8 @@
   }
   function scrollMapTo(m, smooth) {
     const wrap = $('mapWrap'); if (!m) { wrap.scrollTop = wrap.scrollHeight; return; }
-    const y = (m.box[1] + m.box[3]) / 2 * mapScale - wrap.clientHeight / 2;
-    try { wrap.scrollTo({ top: Math.max(0, y), behavior: smooth && SPD === 1 ? 'smooth' : 'auto' }); } catch (e) { wrap.scrollTop = Math.max(0, y); }
+    const y = (m.box[1] + m.box[3]) / 2 * mapScale - wrap.clientHeight / 2, x = (m.box[0] + m.box[2]) / 2 * mapScale - wrap.clientWidth / 2;
+    try { wrap.scrollTo({ top: Math.max(0, y), left: Math.max(0, x), behavior: smooth && SPD === 1 ? 'smooth' : 'auto' }); } catch (e) { wrap.scrollTop = Math.max(0, y); wrap.scrollLeft = Math.max(0, x); }
   }
   function misIcon(m) {
     if (m.serra) return `<img src="${serraDoneFor(sec()) ? pic(sec().piece) : MY + 'uovo.webp'}" alt="">`;
@@ -641,12 +653,8 @@
     const won = Math.max(0, Math.min(P.lvl, s0.levels[1] + 1) - s0.levels[0]);
     $('secLv').textContent = finished() ? '' : 'Livelli ' + won + '/12';
     const cur = curMission();
-    $('mis').innerHTML = s0.missions.map(m => {
-      const done = misDone(m), isCur = cur && m.k === cur.k, ready = isCur && misReady(m);
-      const st = done ? '✓' : ready ? 'Vai!' : isCur ? '' : `<img src="${MY}lucchetto.webp" alt="">`;
-      return `<button class="mc${done ? ' done' : ready ? ' ready' : isCur ? '' : ' wait'}" data-k="${m.k}"><span class="mi">${misIcon(m)}</span><span class="mn">${m.name}</span><span class="ms">${st}</span></button>`;
-    }).join('');
-    $('mis').querySelectorAll('.mc').forEach(b => b.onclick = () => tapMission(+b.dataset.k));
+    /* le 3 missioni della sezione non sono più nel pannello (3/12, l'utente: "toglierei le tre fasi delle sezioni per accorciare la
+       schermata"): resta il fumetto sulla mappa, che porta la missione di adesso */
     /* il fumetto sulla mappa: la missione di adesso */
     document.querySelectorAll('#mapBox .need').forEach(e => e.remove());
     drawMap().then(() => {
