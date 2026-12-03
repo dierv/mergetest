@@ -508,7 +508,7 @@
       <div><img src="../v2/art/mondo1/minigioco/frutto1.webp" alt="">gratis ogni 2 ore · 10 punti = 1 <img src="../v2/art/ui/fulmine.webp" alt=""></div>
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
-    <p class="ver" id="ver">versione 20261203-2243</p>
+    <p class="ver" id="ver">versione 20261203-2257</p>
   </div>
 </div></div>
 <div id="fx"></div>
@@ -529,11 +529,11 @@
   }
 </script>
 <script src="../v2/suoni.js"></script>
-<script src="logica.js?v=20261203-2243"></script>
-<script src="livelli.js?v=20261203-2243"></script>
-<script src="serra.js?v=20261203-2243"></script>
-<script src="mondo.js?v=20261203-2243"></script>
-<script src="minigioco.js?v=20261203-2243"></script>
+<script src="logica.js?v=20261203-2257"></script>
+<script src="livelli.js?v=20261203-2257"></script>
+<script src="serra.js?v=20261203-2257"></script>
+<script src="mondo.js?v=20261203-2257"></script>
+<script src="minigioco.js?v=20261203-2257"></script>
 <script>
 (function () {
   'use strict';
@@ -624,8 +624,15 @@
     document.body.classList.add('top');
     document.body.classList.toggle('tabsOn', ['home', 'questScr', 'collScr', 'rankScr', 'shopScr'].includes(id));   /* schede in basso: mappa e schede, non nei livelli né nella Scacchiera */
     document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === id));
-    const bh = $('bar').getBoundingClientRect().height; if (bh) document.documentElement.style.setProperty('--barH', Math.round(bh - (parseFloat(getComputedStyle($('bar')).paddingTop) - 6)) + 'px');
+    setBarH();
     closeOv();
+  }
+  /* spazio per la barra in alto; non in orizzontale su iPad, dove la barra è una colonna alta quanto lo schermo (3/12: aprendo in orizzontale e
+     girando in verticale restava uno spazio enorme sopra e la mappa diventava una striscia) */
+  const SIDE = window.matchMedia('(orientation: landscape) and (min-height: 600px)');
+  function setBarH() {
+    if (SIDE.matches) return;
+    const bh = $('bar').getBoundingClientRect().height; if (bh) document.documentElement.style.setProperty('--barH', Math.round(bh - (parseFloat(getComputedStyle($('bar')).paddingTop) - 6)) + 'px');
   }
   let toastT = 0;
   function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2600 * Math.max(SPD, .3)); }
@@ -807,7 +814,17 @@
     c.querySelector('#nBtn').onclick = () => closeOv();
   };
   $('serraBtn').onclick = () => { snd('tasto'); openSerra(); };
+  /* la pagina non si scorre mai: se la tastiera (nome nel Profilo) la lascia spostata, la barra in alto finisce sotto il notch
+     (3/12, l'utente: "su iphone la barra alta ad un certo punto è andata sotto il notch") → si rimette a posto */
+  const unshift = () => { if (window.scrollY || document.documentElement.scrollTop || document.body.scrollTop) { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; } };
+  document.addEventListener('focusout', () => setTimeout(unshift, 50));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) unshift(); });
+  window.addEventListener('scroll', () => { if (!document.activeElement || !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) unshift(); }, { passive: true });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', () => setTimeout(unshift, 50));
+  /* girando l'iPad Safari dà le misure giuste solo dopo un attimo: si rifà tutto anche poco dopo */
+  window.addEventListener('orientationchange', () => { [250, 700].forEach(t => setTimeout(() => window.dispatchEvent(new Event('resize')), t)); });
   window.addEventListener('resize', () => {
+    setBarH();
     if ($('home').classList.contains('on')) { mapDrawn = ''; renderHome(); }
     if ($('serraScr').classList.contains('on')) { fitSerra(); renderSerra(); }
     if (s && $('game').classList.contains('on') && !busy) { fit(); drawAll(); }

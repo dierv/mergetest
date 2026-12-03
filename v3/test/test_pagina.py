@@ -381,6 +381,14 @@ with sync_playwright() as pw:
               p.bottom <= innerHeight + 1, c.right <= pl.left + 1]; })()""")
         ok(r == [True] * 5, f'{name}: barra a sinistra, schede a destra, mappa e pannello in mezzo, monete leggibili {r}')
         pg.screenshot(path=f'{SHOTS}/{name}_mappa.png')
+        # girato in verticale e di nuovo in orizzontale: la mappa resta grande (3/12: su iPad tornando in verticale restava una striscia)
+        for (vw, vh, tag) in [(h, w, 'verticale'), (w, h, 'orizzontale')]:
+            pg.set_viewport_size({'width': vw, 'height': vh})
+            pg.wait_for_timeout(900)
+            r = pg.evaluate("""(() => { const a = document.getElementById('mapArea').getBoundingClientRect(), p = document.getElementById('panel').getBoundingClientRect(), b = document.getElementById('mapBox').getBoundingClientRect();
+                return [Math.round(a.height), Math.round(b.height), Math.round(p.top - a.bottom), Math.round(p.bottom), innerHeight]; })()""")
+            ok(r[0] >= min(r[1], 400) and 0 <= r[2] <= 12 and r[3] <= r[4] + 1, f'{name} girato in {tag}: mappa alta {r}')
+        pg.screenshot(path=f'{SHOTS}/{name}_girato.png')
         pg.locator('#playBtn').click()
         close_ov(pg)
         pg.wait_for_timeout(500)
