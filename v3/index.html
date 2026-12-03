@@ -175,6 +175,7 @@
   #mgBtn .dot { position: absolute; top: -5px; right: -5px; width: 14px; height: 14px; border-radius: 50%; background: #e33; display: none; }
   #mgBtn.ready .dot { display: block; }
   #mgBtn.ready { animation: pulse 1.2s ease-in-out infinite; }
+  #mgBtn.net img { filter: grayscale(1); opacity: .55; } #mgBtn.net b { opacity: .7; }
   #genBtn { position: relative; width: 84px; height: 84px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #8be070, #3f9b2c 60%, #2a6b1d); box-shadow: 0 0 0 4px #f4c542, 0 6px 0 #1f5a14; display: grid; place-items: center; }
   #genBtn img { width: 60px; height: 60px; filter: drop-shadow(0 3px 2px rgba(0,0,0,.3)); }
   @media (max-height: 640px) { #genBtn { width: 64px; height: 64px; } #genBtn img { width: 46px; height: 46px; } #genN { min-width: 26px; height: 26px; font-size: 15px; } #mgBtn img { width: 32px; height: 32px; } .sfoot { margin-top: 8px; } .sfoot small { font-size: 11.5px; } }
@@ -240,6 +241,8 @@
   .qt .rw { display: flex; align-items: center; gap: 2px; font-weight: 900; white-space: nowrap; } .qt .rw img, .qt .go img { width: 24px; height: 24px; }
   .qt .go { display: flex; align-items: center; gap: 2px; padding: 8px 10px; border-radius: 12px; background: #3f9b2c; color: #fff; font-weight: 900; box-shadow: 0 3px 0 #2a6b1d; white-space: nowrap; animation: pulse 1.1s ease-in-out infinite; }
   .qt.got { opacity: .55; } .qt.bonus { background: #fff1c7; }
+  .qnet { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 0 8px; font-weight: 900; font-size: 19px; color: var(--navy); }
+  .qnet b { font-size: 46px; line-height: 1; } .qnet .go { font-size: 20px; padding: 10px 30px; border-radius: 14px; color: #fff; }
   .qt .chest { width: 58px; height: 58px; flex: none; margin: -4px 0; } .qt.bonus .tx .rw { margin-top: 4px; gap: 6px; }
   .qt.bonus.ready .chest { animation: chestJig 1.2s ease-in-out infinite; }
   @keyframes chestJig { 0%, 60%, 100% { transform: rotate(0) scale(1); } 70% { transform: rotate(-8deg) scale(1.08); } 80% { transform: rotate(8deg) scale(1.08); } 90% { transform: rotate(-4deg) scale(1.04); } }
@@ -301,7 +304,7 @@
   .card h2, .pane h3, .card .gifts span, .card .big, .movesbox b, .cnt b, #tabs button, .goals .n, #mgCard h3, #mgCard .gift, .tm {
     --o: var(--navy); color: #fff; text-shadow: 0 2px 0 var(--o), 2px 0 0 var(--o), -2px 0 0 var(--o), 0 -2px 0 var(--o), 1.4px 1.4px 0 var(--o), -1.4px 1.4px 0 var(--o), 1.4px -1.4px 0 var(--o), -1.4px -1.4px 0 var(--o), 0 3.5px 0 var(--o); }
   /* pulsanti a caramella */
-  .card .bt, .sbtn, .qt .go, .si .buy, #playBtn, #mgCard .btn {
+  .card .bt, .sbtn, .qt .go, .qnet .go, .si .buy, #playBtn, #mgCard .btn {
     font-family: var(--fd); font-weight: 900; color: #fff; border: 3px solid #1c6e0e; border-radius: 16px; background: linear-gradient(#7de04f, #3fb51f 55%, #2e9a15);
     box-shadow: inset 0 3px 0 rgba(255,255,255,.5), inset 0 -3px 0 rgba(0,0,0,.12), 0 4px 0 #1c6e0e; --o: #1c6e0e;
     text-shadow: 0 2px 0 var(--o), 1.5px 0 0 var(--o), -1.5px 0 0 var(--o), 0 -1.5px 0 var(--o), 0 3px 0 var(--o); }
@@ -521,7 +524,7 @@
       <div><img src="../v2/art/mondo1/minigioco/frutto1.webp" alt="">gratis ogni 2 ore · 10 punti = 1 <img src="../v2/art/ui/fulmine.webp" alt=""></div>
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
-    <p class="ver" id="ver">versione 20261203-2301</p>
+    <p class="ver" id="ver">versione 20261203-2322</p>
   </div>
 </div></div>
 <div id="fx"></div>
@@ -542,11 +545,11 @@
   }
 </script>
 <script src="../v2/suoni.js"></script>
-<script src="logica.js?v=20261203-2301"></script>
-<script src="livelli.js?v=20261203-2301"></script>
-<script src="serra.js?v=20261203-2301"></script>
-<script src="mondo.js?v=20261203-2301"></script>
-<script src="minigioco.js?v=20261203-2301"></script>
+<script src="logica.js?v=20261203-2322"></script>
+<script src="livelli.js?v=20261203-2322"></script>
+<script src="serra.js?v=20261203-2322"></script>
+<script src="mondo.js?v=20261203-2322"></script>
+<script src="minigioco.js?v=20261203-2322"></script>
 <script>
 (function () {
   'use strict';
@@ -582,9 +585,16 @@
   const RWN = { E: ['carica', 'cariche'], C: ['vita', 'vite'], M: ['moneta', 'monete'] }, RWBAR = { E: 'cCh', C: 'cLives', M: 'cCoins' };
   const rwTxt = (rw, n) => n + ' ' + RWN[rw][n === 1 ? 0 : 1];
 
-  /* ---------- tempo (le prove lo possono spostare avanti) ---------- */
-  let TOFF = 0;
-  const now = () => Date.now() + TOFF;
+  /* ---------- tempo (le prove lo possono spostare avanti) ----------
+     4/12, l'utente: "le missioni del giorno le metterei disponibili solo se controllato online che tutto ok. idem il minigioco, disponibile
+     solo se online". Con internet l'ora è quella del server (SRV, vedi syncTime: l'ora a cui Firebase firma il gettone d'accesso) e va avanti
+     con l'orologio interno del telefono (performance.now), che non si sposta cambiando l'ora nelle impostazioni. Senza internet si usa l'ora
+     del telefono, ma non torna mai indietro rispetto all'ultima vista (SEEN). Missioni del giorno, forziere e minigioco solo con SRV. */
+  let TOFF = 0, SRV = null, SEEN = 0;
+  const now = () => {
+    if (SRV) { const t = SRV.s + (performance.now() - SRV.m) + TOFF; SEEN = t; return t; }
+    const t = Date.now() + TOFF; if (t > SEEN) SEEN = t; return SEEN;
+  };
 
   /* ---------- salvataggio (solo su questo telefono) ---------- */
   const KEY = 'semeV3.gioco';
@@ -593,7 +603,9 @@
     g: 'V3', st: 0, top: 1, rws: {}, daily: null, name: '', nameKey: '', icon: '', epoch: 0, updated: 0 });   /* st = stelle vinte in tutto, top = pezzo più alto fatto (collezione) */
   let P = fresh();
   try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o && o.v === 1) P = Object.assign(fresh(), o); } catch (e) { /* salvataggio rovinato: si riparte */ }
-  const save = () => { if (SB) P.serra = { k: SB.k, grid: SB.grid, nid: SB.nid, done: SB.done, taps: SB.taps }; P.updated = now(); try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { /* niente spazio */ } pushSoon(); };
+  SEEN = Math.max(SEEN, P.seenT || 0);
+  var RESTORING = false;                                              /* partita ripresa dal cloud, pagina in ricarica: non si salva più la vecchia */
+  const save = () => { if (RESTORING) return; if (SB) P.serra = { k: SB.k, grid: SB.grid, nid: SB.nid, done: SB.done, taps: SB.taps }; P.updated = now(); P.seenT = SEEN; try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { /* niente spazio */ } pushSoon(); };
 
   /* ---------- suoni (quelli scelti per il gioco vero) ---------- */
   const SND = { spawn: 'A', merge: 'A', nuovo: 'C', cespuglio: 'C', missione: 'C', errore: 'B', combo: 'C', fine: 'C', stelle: 'C', tasto: 'C', tabellone: 'A', monete: 'B', potere: 'C', nuvola: 'A', acquisto: 'A', taglio: 'C', vespa: 'B', cesoie: 'B' };
@@ -624,7 +636,8 @@
     $('coinsN').textContent = fmt(P.coins); $('starsN').textContent = P.stars;
     $('chN').textContent = P.ch; $('chT').textContent = P.ch >= CH_MAX ? 'piene' : '+1 · ' + mmss(CH_MS - (now() - P.chAt));
     $('genN').textContent = P.ch; $('genBtn').classList.toggle('empty', P.ch <= 0);
-    const mr = mgFree(); $('mgBtn').classList.toggle('ready', mr); $('serraDot').classList.toggle('on', mr); $('mgSt').textContent = mr ? 'GRATIS' : hmmss(P.mgAt - now());
+    const mr = !!SRV && mgFree(); $('mgBtn').classList.toggle('ready', mr); $('mgBtn').classList.toggle('net', !SRV); $('serraDot').classList.toggle('on', mr);
+    $('mgSt').textContent = !SRV ? (srvFail ? 'offline' : '…') : mr ? 'GRATIS' : hmmss(P.mgAt - now());
     fitBar();
   }
   /* i contatori in alto non si stringono più del loro testo: se non ci stanno (monete a 5–6 cifre, due timer insieme, telefono stretto)
@@ -1329,6 +1342,7 @@
   }
   /* il minigioco «Taglia la frutta»: le cariche arrivano tutte, anche oltre il massimo */
   function openMg() {
+    if (!SRV) { snd('errore'); toast(srvFail ? '📡 Serve internet' : '⏳'); syncTime(); return; }
     MINIGIOCO.open({ free: mgFree(), wait: hmmss(P.mgAt - now()), dur: Q.has('fast') ? 2 : 30,
       onPlay: paid => { if (!paid) P.mgAt = now() + MG_WAIT; daily('mg'); save(); renderBar(); },
       price: MG_PRICE, onPay: () => { if (P.coins < MG_PRICE) { toast('Monete: ' + fmt(P.coins) + ' / ' + MG_PRICE); return false; } P.coins -= MG_PRICE; save(); renderBar(); return true; },
@@ -1373,18 +1387,25 @@
   }
   const dDef = t => DAILY.find(d => d.id === t.id);
   function daily(id, k = 1) {
+    if (!SRV) return;                                                 /* senza l'ora del server le missioni del giorno non vanno avanti */
     const D = dailyState(); let done = false;
     D.tasks.forEach(t => { if (t.id === id && t.have < t.n) { t.have = Math.min(t.n, t.have + k); if (t.have >= t.n) done = true; } });
     if (done) toast('Missione fatta! ✓');
     dailyBadge();
   }
   function dailyBadge() {
+    if (!SRV) { const b0 = document.querySelector('#tabs [data-tab="questScr"]'); if (b0) b0.classList.remove('badge'); return; }
     const D = dailyState(), b = document.querySelector('#tabs [data-tab="questScr"]');
     if (b) b.classList.toggle('badge', D.tasks.some(t => t.have >= t.n && !t.got) || (D.tasks.every(t => t.got) && !D.bonus));
   }
   const rwHtml = ([k, n]) => `+${fmt(n)} ${k === 'coins' ? coinIc : chIc}`;
   const give = (k, n) => { if (k === 'coins') P.coins += n; else if (k === 'ch') P.ch += n; };
   function renderQuest() {
+    if (!SRV) {
+      $('questBody').innerHTML = `<div class="pane"><h3>Missioni del giorno</h3><div class="qnet"><b>${srvFail ? '📡' : '⏳'}</b>${srvFail ? '<span>Serve internet</span><button class="go" id="qRetry">Riprova</button>' : ''}</div></div>`;
+      const rb = $('qRetry'); if (rb) rb.onclick = () => { snd('tasto'); if (!window.semeAuth) location.reload(); else { srvFail = false; renderQuest(); syncTime(); } };
+      dailyBadge(); return;
+    }
     const D = dailyState(), d0 = new Date(now()), left = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 1) - d0;
     $('questBody').innerHTML = `<div class="pane"><h3>Missioni del giorno</h3><p class="sub">⏱ ${hmmss(left)}</p>` +
       D.tasks.map((t, i) => { const d = dDef(t), r = d.r[t.j], ok = t.have >= t.n;
@@ -1398,6 +1419,7 @@
     dailyBadge();
   }
   function takeQuest(q, btn) {
+    if (!SRV) return;
     const D = dailyState();
     if (q === 'b') { if (D.bonus || !D.tasks.every(t => t.got)) return; D.bonus = true; give('coins', DAILY_BONUS.coins); give('ch', DAILY_BONUS.ch); snd('forziere'); bumpBar('cCh'); }
     else { const t = D.tasks[+q]; if (!t || t.got || t.have < t.n) return; t.got = true; const r = dDef(t).r[t.j]; give(r[0], r[1]); }
@@ -1480,6 +1502,28 @@
   const lvReached = p => Math.min(L.length, (p.lvl || 0) + 1);
   const progress = p => (p.lvl || 0) * 1000 + (p.st || 0) * 10 + Object.keys(p.mis || {}).length;
   async function token() { try { return authUser ? await authUser.getIdToken() : ''; } catch (e) { return ''; } }
+  /* ora del server: un gettone d'accesso nuovo porta l'ora (in secondi) a cui Firebase l'ha firmato; da lì si va avanti con l'orologio
+     interno. Si rifà all'apertura, tornando nell'app e, se non riesce, ogni 30 s. */
+  var srvBusy = null, srvFail = false, srvTry = 0;
+  function syncTime() {
+    if (srvBusy) return srvBusy;
+    if (!authUser || !authUser.getIdTokenResult) { if (authFailed || !window.semeAuth) { srvFail = true; srvRender(); } return Promise.resolve(false); }
+    srvTry = Date.now();
+    srvBusy = (async () => {
+      try {
+        const m0 = performance.now(), r = await authUser.getIdTokenResult(true), m1 = performance.now();
+        const iat = +(r && r.claims && r.claims.iat);
+        if (!iat) throw new Error('iat');
+        SRV = { s: iat * 1000 + 500, m: (m0 + m1) / 2 }; srvFail = false; return true;
+      } catch (e) { SRV = null; srvFail = true; return false; }
+      finally { srvBusy = null; srvRender(); }
+    })();
+    return srvBusy;
+  }
+  function srvRender() { renderBar(); dailyBadge(); if ($('questScr').classList.contains('on')) renderQuest(); }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { SRV = null; save(); } else syncTime(); });   /* in pausa l'orologio interno si può fermare */
+  addEventListener('online', () => syncTime());
+  setInterval(() => { if (!SRV && !srvBusy && authUser && Date.now() - srvTry > 30e3) syncTime(); }, 5000);
   async function db(path, method = 'GET', body, opt = {}) {
     const t = opt.pub ? '' : await token();
     if (!opt.pub && !t) throw new Error('noauth');
@@ -1500,8 +1544,8 @@
   }
   function signInAnon() { if (AUTH && !authUser) AUTH.A.signInAnonymously(AUTH.auth).catch(e => { netErr = (e && e.code || 'errore').replace(/^auth\//, ''); renderProf(); }); }
   addEventListener('seme-auth-ready', initAuth);
-  addEventListener('seme-auth-failed', () => { authFailed = true; renderProf(); });
-  async function afterAuth() { renderProf(); await pullCloud(); await nameRetry(); pushCloud(); if ($('rankScr').classList.contains('on')) renderRank(true); }
+  addEventListener('seme-auth-failed', () => { authFailed = true; srvFail = true; srvRender(); renderProf(); });
+  async function afterAuth() { renderProf(); syncTime(); await pullCloud(); await nameRetry(); pushCloud(); if ($('rankScr').classList.contains('on')) renderRank(true); }
   async function nameRetry() {
     if (nameBusy || !authUser || !cloudOk || P.name || !P.nameAgain) return false;
     nameBusy = true;
@@ -1532,6 +1576,8 @@
   }
   function restoreCloud(o) {
     if (!o.name && P.name) { o.name = P.name; o.nameKey = P.nameKey; o.icon = o.icon || P.icon; }
+    o.seenT = Math.max(o.seenT || 0, o.updated || 0);   /* l'ora non torna prima del salvataggio ripreso: senza, se il telefono è indietro, si riprenderebbe all'infinito */
+    RESTORING = true;
     try { localStorage.setItem(KEY, JSON.stringify(o)); sessionStorage.setItem('semeV3.restored', '1'); } catch (e) { /* niente spazio */ }
     location.reload();
   }
@@ -1667,7 +1713,7 @@
   window.__v3 = { state: () => s, busy: () => busy, start, drop: doDrop, P: () => P, home: goHome, save,
     ov: () => $('ov').classList.contains('on') ? $('ov').textContent.replace(/\s+/g, ' ').trim() : '',
     scr: () => ['home', 'game', 'serraScr'].find(x => $(x).classList.contains('on')),
-    time: ms => { TOFF += ms; renderBar(); }, now, mission: tapMission, playBtn: () => $('playBtn').textContent,
+    time: ms => { TOFF += ms; renderBar(); }, now, srv: ms => { SRV = ms == null ? null : { s: Date.now() + ms, m: performance.now() }; srvFail = ms == null; srvRender(); }, mission: tapMission, playBtn: () => $('playBtn').textContent,
     power: { pick: tapPower, at: (r, c) => usePower(r, c) },
     serra: { get: getSerra, open: openSerra, tap: () => $('genBtn').click(), move: serraMove, cash: cashPrize },
     tab: showTab, buy: id => buy(id, null), daily: (id, k) => daily(id, k), dailyState, set: openSet,

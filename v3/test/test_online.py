@@ -46,7 +46,8 @@ def route(r):
     r.fulfill(status=200, content_type='application/json', body=json.dumps(body), headers={'Access-Control-Allow-Origin': '*'})
 
 AUTH = """window.semeAuth = { auth: {}, A: {
-  onAuthStateChanged: (a, cb) => setTimeout(() => cb({ uid: 'u1', isAnonymous: true, getIdToken: async () => 'tok' }), 50),
+  onAuthStateChanged: (a, cb) => setTimeout(() => cb({ uid: 'u1', isAnonymous: true, getIdToken: async () => 'tok',
+    getIdTokenResult: async () => (window.NO_NET ? Promise.reject(new Error('net')) : { claims: { iat: Math.floor(Date.now() / 1000) + 3600 } }) }), 50),   /* server un'ora avanti */
   signInAnonymously: async () => {}, GoogleAuthProvider: function () {} } };
 localStorage.setItem('semeV2.save', JSON.stringify({ v: 6, name: 'Giulia', icon: '🐱' }));"""
 
@@ -60,6 +61,22 @@ with sync_playwright() as p:
     pg.goto(BASE); pg.wait_for_selector('#home.on')
     pg.wait_for_function("__v3.P().name === 'Giulia'", timeout=8000)
     ok(pg.evaluate('__v3.P().icon') == '🐱', 'nome e icona della v2 ripresi (stesso account)')
+    # ora del server: missioni del giorno e minigioco solo dopo il controllo online
+    pg.wait_for_function("Math.abs(__v3.now() - Date.now() - 3600e3) < 3000", timeout=8000)
+    ok(True, 'ora del server presa dal gettone d\'accesso (un\'ora avanti rispetto al telefono)')
+    pg.evaluate("__v3.tab('questScr')")
+    ok(pg.locator('#questBody .qt').count() == 4, 'online: missioni del giorno e forziere disponibili')
+    ok(pg.evaluate("document.getElementById('mgSt').textContent") == 'GRATIS', 'online: minigioco disponibile')
+    pg.evaluate("(() => { window.NO_NET = true; Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); })()")
+    pg.evaluate("(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => false }); document.dispatchEvent(new Event('visibilitychange')); })()")
+    pg.wait_for_function("document.getElementById('mgSt').textContent === 'offline'", timeout=8000)
+    t0 = pg.evaluate('__v3.now()')
+    ok('Serve internet' in pg.locator('#questBody').inner_text() and t0 >= pg.evaluate('Date.now()') + 3590e3, 'senza rete: «Serve internet», minigioco offline, l\'ora non torna indietro')
+    pg.screenshot(path='/tmp/v3shots/c0_offline.png')
+    pg.evaluate("window.NO_NET = false"); pg.locator('#qRetry').click()
+    pg.wait_for_function("document.querySelectorAll('#questBody .qt').length === 4", timeout=8000)
+    ok(True, '«Riprova» con la rete: missioni di nuovo disponibili')
+    pg.evaluate("__v3.home()")
     pg.wait_for_timeout(500)
     row = get(['v2', 'players', 'u1'])
     ok(row and row['rank'] >= 1e13 and row['score'] == 0, f'riga nuova in classifica: {row}')
@@ -83,6 +100,8 @@ with sync_playwright() as p:
     pg.reload(); pg.wait_for_selector('#home.on')
     pg.wait_for_function('__v3.P().lvl === 10', timeout=10000)
     ok(True, 'partita più avanti del cloud ripresa')
+    NAV = []; pg.on('framenavigated', lambda f: NAV.append(1)); pg.wait_for_timeout(2500)
+    ok(len(NAV) == 0, f'dopo la ripresa dal cloud la pagina non si ricarica di continuo ({len(NAV)} ricariche)')
     ok(not errs, f'nessun errore: {errs}')
     br.close()
 srv.shutdown()
