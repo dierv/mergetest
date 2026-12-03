@@ -36,10 +36,10 @@
   <h1>Suoni da scegliere</h1>
   <p class="note">Tocca A, B o C per sentire: l'ultimo che tocchi diventa la tua scelta e si vede in fondo. Se il telefono è in silenzioso, gli iPhone non suonano.</p>
   <div class="vol">Volume <input type="range" id="vol" min="0" max="1" step="0.05" value="0.7"></div>
-  <h3>Villaggio: suoni nuovi da scegliere (3/12)</h3>
-  <p class="note">Muro e vaso rifatti. Nel gioco, finché non scegli, c'è la A.</p>
+  <h3>Suoni del Villaggio (scelti il 3/12: sono nel gioco)</h3>
+  <p class="note">In verde quelli scelti.</p>
   <div id="nuovi"></div>
-  <details><summary>Suoni scelti l'1/12 e il 3/12 (per riascoltarli)</summary><div id="scelti1"></div>
+  <details><summary>Suoni scelti l'1/12 (per riascoltarli)</summary><div id="scelti1"></div>
   <div class="ev" id="musica">
     <h2>Musica del minigioco (30 secondi)</h2>
     <small>Parte calma e diventa sempre più agitata. A: allegra · B: inseguimento · C: carillon con l'orologio.</small>
@@ -51,16 +51,17 @@
   <details><summary>Suoni già scelti il 30/11 (per riascoltarli)</summary><div id="list"></div></details>
   <div id="scelta">Le tue scelte: <b id="sc">nessuna</b></div>
 </main>
-<script src="suoni.js?v=20261203-1219"></script>
+<script src="suoni.js?v=20261203-1252"></script>
 <script>
-  const SCELTI = { forziere: 'A', tasto: 'C', acquisto: 'A', nuvola: 'A', spawn: 'A', merge: 'A', nuovo: 'C', cespuglio: 'C', missione: 'C', tabellone: 'A', monete: 'B', potere: 'C', errore: 'B', compost: 'C', taglio: 'C', combo: 'C', vespa: 'B', cesoie: 'B', fine: 'C', stelle: 'C', mattone: 'B', rovente: 'A' };
-  const CORTO = { muro: 'muro', vaso: 'vaso' };   /* quelli da scegliere adesso */
+  const SCELTI = { forziere: 'A', tasto: 'C', acquisto: 'A', nuvola: 'A', spawn: 'A', merge: 'A', nuovo: 'C', cespuglio: 'C', missione: 'C', tabellone: 'A', monete: 'B', potere: 'C', errore: 'B', compost: 'C', taglio: 'C', combo: 'C', vespa: 'B', cesoie: 'B', fine: 'C', stelle: 'C', muro: 'A', mattone: 'B', vaso: 'C', rovente: 'A' };
+  const CORTO = {};                                                   /* niente da scegliere adesso: la barra in fondo non serve */   /* quelli da scegliere adesso */
   const pick = {}, box = { 2: document.getElementById('nuovi'), 1: document.getElementById('scelti1') }, list = document.getElementById('list');
   SUONI.list.forEach(([id, name, nw]) => {
     const d = document.createElement('div'); d.className = 'ev';
     d.innerHTML = `<h2>${name}</h2><div class="row">` + SUONI.variants.map(v => `<button data-ev="${id}" data-v="${v}"${SCELTI[id] === v ? ' class="sel"' : ''}>${v}</button>`).join('') + `</div>`;
     (box[nw] || list).appendChild(d);
   });
+  if (!Object.keys(CORTO).length) document.getElementById('scelta').hidden = true;
   const scelte = () => { document.getElementById('sc').textContent = Object.keys(CORTO).filter(i => pick[i]).map(i => `${CORTO[i]} ${pick[i]}`).join(' · ') || 'nessuna'; };
   document.querySelector('main').addEventListener('click', ev => {
     const b = ev.target.closest('button[data-ev]'); if (!b) return;

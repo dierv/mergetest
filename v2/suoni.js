@@ -250,9 +250,9 @@
     };
     m.timer = setInterval(tick, 40); tick();
   }
-  const LIST = [                                                      /* il terzo numero: 2 = da scegliere adesso, 1 = scelti l'1/12 o il 3/12 */
-    ['muro', 'Villaggio: una casella di muro si rompe (rifatti: più cupi e spezzati)', 2], ['vaso', 'Minigioco del Villaggio: il vaso si rompe nella carriola (rifatti: solo «crack»)', 2],
-    ['mattone', 'Minigioco del Villaggio: un mattone cade nella carriola (tre di fila)', 1], ['rovente', 'Minigioco del Villaggio: il mattone infuocato nella carriola', 1],
+  const LIST = [                                                      /* il terzo numero: 2 = Villaggio (scelti il 3/12), 1 = scelti l'1/12 */
+    ['muro', 'Villaggio: una casella di muro si rompe', 2], ['mattone', 'Minigioco del Villaggio: un mattone cade nella carriola (tre di fila)', 2],
+    ['vaso', 'Minigioco del Villaggio: il vaso si rompe nella carriola', 2], ['rovente', 'Minigioco del Villaggio: il mattone infuocato nella carriola', 2],
     ['forziere', 'Tocchi uno scrigno e si apre', 1], ['tasto', 'Ogni tasto (Gioca, chiudi, apri, le schede in basso…)', 1], ['acquisto', 'Hai comprato qualcosa nello shop', 1],
     ['nuvola', 'Sulla mappa: il nuvolone mentre la missione sistema il suo pezzo', 1],
     ['spawn', 'Pulsante: esce un oggetto'], ['merge', 'Fusione (più alto il pezzo, più acuto)'], ['nuovo', 'Oggetto nuovo scoperto'],

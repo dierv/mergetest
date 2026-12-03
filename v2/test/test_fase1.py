@@ -856,7 +856,7 @@ with sync_playwright() as pw:
       return { inList, thrown, vars: SUONI.music.variants, on, steps: i && i.steps, level: i && i.level, bpm: i && i.bpm, off: !SUONI.music.playing() }; })()""")
     check(prop['inList'] and prop['thrown'] == 0 and prop['vars'] == ['A', 'B', 'C'] and prop['on'] and prop['steps'] >= 1 and prop['level'] == 4 and prop['bpm'] > 190 and prop['off'],
           f'suoni proposti: scrigno, tasto, acquisto, nuvolone in 3 versioni; musica del minigioco A/B/C che parte, a fine giro è al massimo (grado 4, oltre 190 battiti) e si ferma ({prop})')
-    check('spawn' in log_ and 'merge' in log_ and pg.evaluate("typeof SUONI.play") == 'function' and ch_ == {'spawn': 'A', 'merge': 'A', 'nuovo': 'C', 'cespuglio': 'C', 'missione': 'C', 'tabellone': 'A', 'monete': 'B', 'potere': 'C', 'errore': 'B', 'compost': 'C', 'taglio': 'C', 'combo': 'C', 'vespa': 'B', 'cesoie': 'B', 'fine': 'C', 'stelle': 'C', 'forziere': 'A', 'tasto': 'C', 'acquisto': 'A', 'nuvola': 'A', 'muro': 'A', 'mattone': 'B', 'vaso': 'A', 'rovente': 'A'} and pg.evaluate("__v2.snd.music") == 'B' and 'tasto' not in log_
+    check('spawn' in log_ and 'merge' in log_ and pg.evaluate("typeof SUONI.play") == 'function' and ch_ == {'spawn': 'A', 'merge': 'A', 'nuovo': 'C', 'cespuglio': 'C', 'missione': 'C', 'tabellone': 'A', 'monete': 'B', 'potere': 'C', 'errore': 'B', 'compost': 'C', 'taglio': 'C', 'combo': 'C', 'vespa': 'B', 'cesoie': 'B', 'fine': 'C', 'stelle': 'C', 'forziere': 'A', 'tasto': 'C', 'acquisto': 'A', 'nuvola': 'A', 'muro': 'A', 'mattone': 'B', 'vaso': 'C', 'rovente': 'A'} and pg.evaluate("__v2.snd.music") == 'B' and 'tasto' not in log_
           and pg.evaluate("['cespuglio', 'taglio', 'cesoie', 'vespa'].map(e => __v2.snd.of(e)).join()") == 'cespuglio,taglio,cesoie,vespa',
           f'suoni: le scelte dell\'utente (anche scrigno A, tasto C, acquisto A, nuvolone A, musica B); il pulsante col fulmine e la fusione suonano, senza «toc» ({log_})')
     # suoni scelti l'1/12 nel gioco: «toc» a ogni pulsante (non se il pulsante ha già il suo suono), acquisto, scrigno, musica del minigioco
@@ -1307,8 +1307,8 @@ with sync_playwright() as pw:
     # suoni del Villaggio (3/12, l'utente: "il suono del muro che si rompe… anche i suoni del minigioco: mattone che cade, vaso che si rompe, mattone infuocato")
     snd3 = pw.evaluate("""[['cespuglio', 'taglio', 'cesoie', 'vespa'].map(e => __v2.snd.of(e)).join(), ['muro', 'mattone', 'vaso', 'rovente'].map(e => (SUONI.list.find(l => l[0] === e) || [])[2]).join(''),
       ['muro', 'mattone', 'vaso', 'rovente'].map(e => __v2.snd.choice[e]).join('')]""")
-    check(snd3 == ['muro,mattone,vaso,rovente', '2121', 'ABAA'],
-          f'Villaggio: suoni suoi al posto di cespuglio, taglio, cesoie e vespa (muro, mattone nella carriola, vaso, mattone infuocato), scelti mattone B e infuocato A, muro e vaso rifatti da scegliere in suoni.html (per ora la A) ({snd3})')
+    check(snd3 == ['muro,mattone,vaso,rovente', '2222', 'ABCA'],
+          f'Villaggio: suoni suoi al posto di cespuglio, taglio, cesoie e vespa (muro, mattone nella carriola, vaso, mattone infuocato), scelti dall’utente muro A, mattone B, vaso C, infuocato A ({snd3})')
     check(A3['nomi'] == ['Il bancale dei mattoni | Il deposito | La fornace', 'Il barbecue | Il capanno degli attrezzi | La casetta', "La lanterna delle stelle | L'osservatorio | Il Cancello delle stelle"],
           f"Villaggio: una costruzione di mattoni per missione, la principale per ultima (zona 1, 4 e 8: {A3['nomi']})")
     # mappa del Villaggio (2/12 sera, rifatta col metodo del Giardino): "dopo" = villaggio con 24 costruzioni staccate, "prima" = lo stesso
