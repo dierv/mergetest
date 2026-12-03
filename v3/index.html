@@ -392,6 +392,15 @@
     .cnt { padding: 2px 5px 2px 1px; height: 32px; gap: 1px; } .cnt img { width: 23px; height: 23px; } .cnt b { font-size: 14.5px; } .cnt small { font-size: 9px; }
     #cCoins { padding-right: 20px; } #cCoins .plus { width: 16px; height: 16px; font-size: 13px; line-height: 12px; right: 2px; } #gear { width: 29px; height: 29px; font-size: 13px; }
   }
+  /* la mappa si scorre: frecce che saltellano dove c'è altro da vedere (3/12, l'utente: "devi far capire che scorre") */
+  #mapArea { position: relative; flex: 1; width: 100%; max-width: 540px; min-height: 0; display: flex; }
+  #mapArea #mapWrap { flex: 1; }
+  .mhint { position: absolute; left: 50%; width: 46px; height: 30px; margin-left: -23px; border-radius: 15px; background: rgba(255,255,255,.9); border: 2px solid #1f5bb0;
+    color: #1f5bb0; font: 900 16px/26px var(--fd); text-align: center; pointer-events: none; opacity: 0; transition: opacity .25s; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+  .mhint.up { top: 8px; } .mhint.down { bottom: 8px; }
+  .mhint.on { opacity: 1; animation: mhint 1.1s ease-in-out infinite; }
+  .mhint.up.on { animation-name: mhintUp; }
+  @keyframes mhint { 50% { transform: translateY(5px); } } @keyframes mhintUp { 50% { transform: translateY(-5px); } }
 </style>
 </head>
 <body>
@@ -405,7 +414,7 @@
 </div>
 
 <section id="home" class="scr tabbed">
-  <div id="mapWrap"><div id="mapBox"><canvas id="mapCv"></canvas></div></div>
+  <div id="mapArea"><div id="mapWrap"><div id="mapBox"><canvas id="mapCv"></canvas></div></div><div class="mhint up" id="mUp">▲</div><div class="mhint down" id="mDown">▼</div></div>
   <div id="panel">
     <div class="sh"><span id="secName">Sezione 1 · L'ingresso</span><small id="secLv"></small></div>
     <div class="btns">
@@ -477,7 +486,7 @@
       <div><img src="../v2/art/mondo1/minigioco/frutto1.webp" alt="">gratis ogni 2 ore · 10 punti = 1 <img src="../v2/art/ui/fulmine.webp" alt=""></div>
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
-    <p class="ver" id="ver">versione 20261203-2223</p>
+    <p class="ver" id="ver">versione 20261203-2229</p>
   </div>
 </div></div>
 <div id="fx"></div>
@@ -498,11 +507,11 @@
   }
 </script>
 <script src="../v2/suoni.js"></script>
-<script src="logica.js?v=20261203-2223"></script>
-<script src="livelli.js?v=20261203-2223"></script>
-<script src="serra.js?v=20261203-2223"></script>
-<script src="mondo.js?v=20261203-2223"></script>
-<script src="minigioco.js?v=20261203-2223"></script>
+<script src="logica.js?v=20261203-2229"></script>
+<script src="livelli.js?v=20261203-2229"></script>
+<script src="serra.js?v=20261203-2229"></script>
+<script src="mondo.js?v=20261203-2229"></script>
+<script src="minigioco.js?v=20261203-2229"></script>
 <script>
 (function () {
   'use strict';
@@ -637,6 +646,12 @@
       ctx.drawImage(tmp, 0, 0);
     }
   }
+  function mapHints() {
+    const w = $('mapWrap');
+    $('mUp').classList.toggle('on', w.scrollTop > 10);
+    $('mDown').classList.toggle('on', w.scrollTop + w.clientHeight < w.scrollHeight - 10);
+  }
+  $('mapWrap').addEventListener('scroll', mapHints, { passive: true });
   function scrollMapTo(m, smooth) {
     const wrap = $('mapWrap'); if (!m) { wrap.scrollTop = wrap.scrollHeight; return; }
     const y = (m.box[1] + m.box[3]) / 2 * mapScale - wrap.clientHeight / 2, x = (m.box[0] + m.box[2]) / 2 * mapScale - wrap.clientWidth / 2;
@@ -665,6 +680,7 @@
         n.innerHTML = misIcon(cur); n.onclick = () => tapMission(cur.k); $('mapBox').appendChild(n);
       }
       if (scroll) scrollMapTo(cur || s0.missions[2]);
+      mapHints();
     });
     /* la Serra */
     const sd = serraDoneFor(s0);
@@ -835,7 +851,7 @@
   function bumpGoal(k) { drawGoals(); const el = $('goals').querySelector(`[data-k="${k}"]`); if (el) el.classList.add('bump'); }
   function drawMoves(tick) {
     $('moves').textContent = s.moves;
-    const b = $('movesBox'); b.classList.toggle('low', s.moves <= 5 && !s.done);
+    const b = $('movesBox'); b.classList.toggle('low', s.moves <= 5);   /* rosse da 5 in giù fino alla fine (3/12, l'utente: "perché tornano blu?") */
     if (tick) { b.classList.remove('tick'); void b.offsetWidth; b.classList.add('tick'); }
   }
   function drawNext() { $('nextImg').src = pic(s.next); }

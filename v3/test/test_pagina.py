@@ -381,6 +381,8 @@ with sync_playwright() as pw:
         ok(r[0] == 5 and r[1] >= 0 and r[2] <= r[3], f'{name}: barra con vite, monete, cariche, stelle e ingranaggio dentro lo schermo {r}')
         r = pg.evaluate("(() => { const b = document.getElementById('serraBtn').getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(document.querySelector('#serraBtn .st').firstChild); const t = g.getBoundingClientRect(), p = document.getElementById('playBtn').getBoundingClientRect(); return [t.right, b.right, p.left]; })()")
         ok(r[0] <= r[1] and r[1] <= r[2], f'{name}: «Scacchiera» dentro il suo pulsante {r}')
+        r = pg.evaluate("(() => { const w = document.getElementById('mapWrap'), up = document.getElementById('mUp').classList.contains('on'), dn = document.getElementById('mDown').classList.contains('on'); return [w.scrollTop > 10 === up, w.scrollTop + w.clientHeight < w.scrollHeight - 10 === dn]; })()")
+        ok(r == [True, True], f'{name}: frecce della mappa solo dove si scorre {r}')
         pg.screenshot(path=f'{SHOTS}/{name}_mappa.png')
         pg.locator('#playBtn').click()
         close_ov(pg)
