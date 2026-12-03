@@ -62,6 +62,9 @@
        mattone cade nella carriola, i cocci quando ci cade il vaso */
     minigame: { kind: 'mattoni', title: 'Acchiappa i mattoni', items: [...Array(6).keys()].map(k => ({ whole: q(`${MGD}mattone${k + 1}.webp`) })),
       bad1: q(`${MGD}rovente.webp`), bad2: q(`${MGD}vaso.webp`), cart: q(`${MGD}carriola.webp`), prize: q(`${MGD}carriola_piena.webp`),
-      dust: q(`${MGD}polvere.webp`), shards: q(`${MGD}cocci.webp`), bg: q(`${MGD}sfondo.webp`), fire: true }
+      dust: q(`${MGD}polvere.webp`), shards: q(`${MGD}cocci.webp`), bg: q(`${MGD}sfondo.webp`), fire: true },
+    /* suoni del Villaggio al posto di quelli del Giardino (3/12, l'utente: "il suono del muro che si rompe… anche i suoni del minigioco
+       (mattone che cade, vaso che si rompe, mattone infuocato)"; in suoni.js, 3 versioni da scegliere in suoni.html) */
+    sounds: { cespuglio: 'muro', taglio: 'mattone', cesoie: 'vaso', vespa: 'rovente' }
   });
 })(typeof window !== 'undefined' ? window : globalThis);

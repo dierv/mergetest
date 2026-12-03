@@ -33,6 +33,7 @@
   }
   const N = n => 440 * Math.pow(2, (n - 69) / 12);                     /* nota MIDI → Hz (60 = Do centrale) */
   const arp = (notes, step, o, at0 = 0) => notes.forEach((n, k) => tone(Object.assign({}, o, { f: N(n), at: at0 + k * step })));
+  const rr = (a, b) => a + Math.random() * (b - a);                    /* un numero a caso fra a e b */
 
   const S = {
     spawn: {
@@ -143,6 +144,40 @@
       A: () => { noise({ type: 'lowpass', f: 2500, f2: 300, d: 0.6, v: 0.4 }); for (let k = 0; k < 14; k++) tone({ f: 1500 + Math.random() * 2500, at: 0.15 + k * 0.05, d: 0.12, v: 0.07 }); },
       B: () => { tone({ f: 300, f2: 1500, a: 0.3, d: 0.1, v: 0.12 }); noise({ at: 0.4, type: 'lowpass', f: 3000, f2: 200, d: 0.8, v: 0.45 }); for (let k = 0; k < 10; k++) noise({ at: 0.5 + k * 0.07, type: 'highpass', f: 5000, d: 0.03, v: 0.15 }); },
       C: () => { arp([72, 76, 79, 84, 88, 91], 0.06, { type: 'triangle', d: 0.3, v: 0.12 }); for (let k = 0; k < 12; k++) tone({ f: N(96 + (k % 5)), at: 0.4 + k * 0.06, d: 0.1, v: 0.06, type: 'square', lp: 4000 }); }
+    },
+    /* Villaggio (3/12, l'utente: "il suono del muro che si rompe… anche i suoni del minigioco se mancano (mattone che cade, vaso che si
+       rompe, mattone infuocato)"): nel mondo 3 prendono il posto di cespuglio, taglio, cesoie e vespa (ART[3].sounds) */
+    muro: {                                                           /* una casella di muro si rompe */
+      A: () => { tone({ f: 130, f2: 48, d: 0.2, v: 0.32 }); noise({ type: 'lowpass', f: 1100, f2: 250, a: 0.01, d: 0.32, v: 0.22 });                     /* crollo: il colpo sordo, la polvere */
+        for (let k = 0; k < 5; k++) noise({ at: 0.06 + k * 0.055 + rr(0, 0.03), f: rr(1400, 3200), q: 4, d: 0.035, v: 0.13 - k * 0.015 }); },            /* e i pezzetti che rimbalzano */
+      B: () => { noise({ type: 'highpass', f: 2200, d: 0.035, v: 0.25 }); tone({ f: 240, f2: 95, type: 'triangle', at: 0.01, d: 0.12, v: 0.3 });          /* crac, poi i calcinacci che scivolano */
+        noise({ f: 900, f2: 500, q: 0.7, at: 0.04, a: 0.04, d: 0.38, v: 0.2 }); },
+      C: () => { [0, 0.09, 0.2].forEach((at, k) => { tone({ f: 330 - k * 50, f2: 150 - k * 20, type: 'triangle', at, d: 0.07, v: 0.3 - k * 0.05 });     /* tre mattoni che cadono uno dopo l'altro */
+        noise({ type: 'lowpass', f: 1500, at, d: 0.06, v: 0.2 - k * 0.04 }); }); noise({ type: 'lowpass', f: 700, a: 0.05, d: 0.3, v: 0.12 }); }
+    },
+    mattone: {                                                        /* minigioco: un mattone cade nella carriola (un po' diverso ogni volta) */
+      A: () => { const p = rr(0.94, 1.06); tone({ f: 170 * p, f2: 85 * p, d: 0.1, v: 0.3 }); noise({ type: 'lowpass', f: 900, d: 0.07, v: 0.22 });     /* tonf nella carriola */
+        tone({ f: 410 * p, type: 'triangle', at: 0.01, d: 0.18, v: 0.06 }); },
+      B: () => { const p = rr(0.94, 1.06); noise({ type: 'highpass', f: 3000, d: 0.02, v: 0.12 }); tone({ f: 110 * p, f2: 70 * p, d: 0.08, v: 0.2 });      /* clang: la carriola di ferro */
+        tone({ f: 340 * p, type: 'triangle', d: 0.3, v: 0.14 }); tone({ f: 551 * p, d: 0.25, v: 0.08 }); tone({ f: 893 * p, d: 0.15, v: 0.05 }); },
+      C: () => { const p = rr(0.94, 1.06); tone({ f: 520 * p, f2: 360 * p, type: 'triangle', d: 0.05, v: 0.32 });                                         /* toc e sbuffo di polvere */
+        noise({ type: 'lowpass', f: 1800, f2: 400, at: 0.03, a: 0.02, d: 0.18, v: 0.14 }); }
+    },
+    vaso: {                                                           /* minigioco: il vaso cade nella carriola e si rompe */
+      A: () => { noise({ type: 'highpass', f: 2500, d: 0.12, v: 0.22 }); tone({ f: 160, f2: 80, d: 0.08, v: 0.3 });                                         /* crash di ceramica */
+        for (let k = 0; k < 7; k++) tone({ f: rr(2400, 5200), type: k % 2 ? 'sine' : 'triangle', at: 0.03 + k * 0.045 + rr(0, 0.02), d: rr(0.05, 0.11), v: 0.08 }); },
+      B: () => { noise({ f: 2200, q: 0.8, d: 0.06, v: 0.5 }); tone({ f: 150, f2: 80, d: 0.07, v: 0.22 });                                                                                             /* crac e i cocci che tintinnano */
+        for (let k = 0; k < 12; k++) { const at = 0.05 + Math.pow(k / 11, 1.4) * 0.6; tone({ f: rr(3000, 6500), at, d: 0.05, v: 0.13 * (1 - k / 14) }); noise({ type: 'highpass', f: 6000, at, d: 0.015, v: 0.07 }); } },
+      C: () => { noise({ type: 'highpass', f: 2800, d: 0.1, v: 0.24 }); for (let k = 0; k < 4; k++) tone({ f: rr(2800, 5000), at: 0.03 + k * 0.05, d: 0.06, v: 0.08 });   /* crash e «oh no» */
+        tone({ f: N(64), type: 'triangle', at: 0.28, d: 0.16, v: 0.2 }); tone({ f: N(60), f2: N(57), type: 'triangle', at: 0.46, d: 0.3, v: 0.2 }); }
+    },
+    rovente: {                                                        /* minigioco: il mattone infuocato cade nella carriola */
+      A: () => { tone({ f: 140, f2: 70, d: 0.1, v: 0.3 }); noise({ type: 'highpass', f: 3500, f2: 6000, a: 0.02, d: 0.55, v: 0.22 });                   /* sfrigolio: tsss e scoppiettii */
+        for (let k = 0; k < 12; k++) noise({ type: 'highpass', f: 5000, at: rr(0, 0.55), d: 0.008, v: rr(0.1, 0.22) }); },
+      B: () => { noise({ f: 350, f2: 2600, q: 0.7, a: 0.08, d: 0.3, v: 0.45 }); noise({ type: 'lowpass', f: 600, a: 0.03, d: 0.35, v: 0.32 });             /* fiammata: vampata e coda che soffia */
+        noise({ type: 'highpass', f: 4500, at: 0.15, a: 0.03, d: 0.4, v: 0.12 }); },
+      C: () => { noise({ type: 'highpass', f: 4000, a: 0.01, d: 0.35, v: 0.2 }); for (let k = 0; k < 6; k++) noise({ type: 'highpass', f: 5500, at: rr(0, 0.3), d: 0.008, v: 0.18 });   /* «scotta!»: */
+        tone({ f: N(76), f2: N(74), type: 'square', at: 0.05, d: 0.12, v: 0.07, lp: 2500 }); tone({ f: N(71), f2: N(64), type: 'square', at: 0.2, d: 0.28, v: 0.07, lp: 2000 }); }   /* sfrigola e due note che scendono */
     }
   };
   /* Musichetta dei minigiochi (1/12, l'utente: "una musichetta che duri i 30 secondi dei minigiochi, che da calma diventa super agitata
@@ -212,7 +247,9 @@
     };
     m.timer = setInterval(tick, 40); tick();
   }
-  const LIST = [
+  const LIST = [                                                      /* il terzo numero: 2 = da scegliere adesso, 1 = scelti l'1/12 */
+    ['muro', 'Villaggio: una casella di muro si rompe', 2], ['mattone', 'Minigioco del Villaggio: un mattone cade nella carriola (tre di fila)', 2],
+    ['vaso', 'Minigioco del Villaggio: il vaso si rompe nella carriola', 2], ['rovente', 'Minigioco del Villaggio: il mattone infuocato nella carriola', 2],
     ['forziere', 'Tocchi uno scrigno e si apre', 1], ['tasto', 'Ogni tasto (Gioca, chiudi, apri, le schede in basso…)', 1], ['acquisto', 'Hai comprato qualcosa nello shop', 1],
     ['nuvola', 'Sulla mappa: il nuvolone mentre la missione sistema il suo pezzo', 1],
     ['spawn', 'Pulsante: esce un oggetto'], ['merge', 'Fusione (più alto il pezzo, più acuto)'], ['nuovo', 'Oggetto nuovo scoperto'],

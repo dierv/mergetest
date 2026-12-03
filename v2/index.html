@@ -10,7 +10,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="icon" href="../icon-192.png">
-<meta name="app-version" content="20261203-1118">
+<meta name="app-version" content="20261203-1203">
 <title>Dal seme alle stelle</title>
 <script>
 /* Il gioco a misura di ogni schermo (1/12 sera, l'utente con due foto dall'iPhone: "sul telefono è un po' tagliato il tabellone in basso e
@@ -569,10 +569,10 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="suoni.js?v=20261203-1118"></script>
-<script src="art/mondo1.js?v=20261203-1118"></script>
-<script src="art/mondo2.js?v=20261203-1118"></script>
-<script src="art/mondo3.js?v=20261203-1118"></script>
+<script src="suoni.js?v=20261203-1203"></script>
+<script src="art/mondo1.js?v=20261203-1203"></script>
+<script src="art/mondo2.js?v=20261203-1203"></script>
+<script src="art/mondo3.js?v=20261203-1203"></script>
 <script>
 (function () {
   'use strict';
@@ -1561,14 +1561,16 @@
      (Info → "Suoni"); lo stesso suono non si ripete più di una volta ogni 60 ms (il cespuglio ogni 120 ms). */
   const SND = { spawn: 'A', merge: 'A', nuovo: 'C', cespuglio: 'C', missione: 'C', tabellone: 'A', monete: 'B', potere: 'C', errore: 'B',
     compost: 'C', taglio: 'C', combo: 'C', vespa: 'B', cesoie: 'B', fine: 'C', stelle: 'C',
-    forziere: 'A', tasto: 'C', acquisto: 'A', nuvola: 'A' };           /* 1/12: "scrigno A · tasto C · acquisto A · nuvolone A · musica B" */
+    forziere: 'A', tasto: 'C', acquisto: 'A', nuvola: 'A',             /* 1/12: "scrigno A · tasto C · acquisto A · nuvolone A · musica B" */
+    muro: 'A', mattone: 'A', vaso: 'A', rovente: 'A' };                 /* Villaggio (3/12): per ora la A, finché l'utente non sceglie in suoni.html */
   const MUSIC = 'B';                                                  /* la musica dei minigiochi (inseguimento) */
   const sndAt = {}, sndLog = []; let sndN = 0;
   function snd(ev, p) {
     sndN++;
     const t = performance.now(); if (sndAt[ev] && t - sndAt[ev] < (ev === 'cespuglio' ? 120 : 60)) return; sndAt[ev] = t;
     if (sndLog.length < 400) sndLog.push(ev);
-    if (S && S.mute) return; if (window.SUONI) SUONI.play(ev, SND[ev], p);
+    if (S && S.mute) return; const e = (ART.sounds && ART.sounds[ev]) || ev;   /* il mondo può avere i suoi (Villaggio: muro, mattone, vaso, rovente) */
+    if (window.SUONI) SUONI.play(e, SND[e], p);
   }
   addEventListener('pointerdown', () => { if (window.SUONI && !(S && S.mute)) SUONI.unlock(); }, { passive: true, capture: true });   /* iPhone: l'audio parte solo dopo un tocco */
   /* Tasto (1/12, l'utente: "ad ogni click su un pulsante, tipo chiudi, apri, gioca"): un "toc" a ogni pulsante e chiudendo una festa.
@@ -3207,7 +3209,7 @@
       kind: MGK, title: MGT.title, cart: x => { if (mg && x !== undefined) { mg.tx = x; mg.cx = x; } return mg && { cx: mg.cx, y: mgCartY(), w: mgCartW() }; }, objs: () => mg ? mg.obj.map(o => ({ x: o.x, y: o.y, vy: o.vy, rise: !!o.rise, fall: !!o.fall, wasp: !!o.wasp, shears: !!o.shears })) : [],
       wasp: () => { if (mg) { const o = mg.obj.find(o => o.wasp); return o ? { x: o.x, y: o.y, vx: o.vx, y0: o.y0 } : null; } return null; }, spawnWasp: () => { if (mg) { const k = Math.random; Math.random = () => .01; mgSpawn(5); Math.random = k; } },
       state: () => mg && { n: mg.n, cut: mg.cut, hits: mg.hits, obj: mg.obj.length, over: mg.over }, prize: () => mgPrize, K: { MG_TIME, MG_WAIT, MG_GEMS, MG_FRUIT, MG_WASP, MG_SHEARS } },
-    tut: { step: () => S.tut, n: TUT.length, tick: () => tutTick(), drag: () => { const st = TUT[S.tut]; return st && st.drag ? st.drag() : null; } }, snd: { log: () => sndLog.slice(), clear: () => { sndLog.length = 0; }, choice: SND, music: MUSIC },
+    tut: { step: () => S.tut, n: TUT.length, tick: () => tutTick(), drag: () => { const st = TUT[S.tut]; return st && st.drag ? st.drag() : null; } }, snd: { log: () => sndLog.slice(), clear: () => { sndLog.length = 0; }, choice: SND, music: MUSIC, of: ev => (ART.sounds && ART.sounds[ev]) || ev },
     daily: { state: () => dailyState(), bump: (id, k) => daily(id, k), force: ids => { const D = dailyState(); D.tasks = ids.map(id => ({ id, n: DAILY.find(d => d.id === id).ns[0], j: 0, have: 0, got: false })); D.bonus = false; dailyBadge(); }, render: () => renderQuest() },
     spawnTop, K: { SPAWN_MS, N, ROWS, SIZE, EMPTY, T_NONE, T_GLASS, T_COVER, T_BIN, T_CHEST, RW, BIN, COVER, MAX_E, START_E, BASE_RATE, MIN_RATE, KEY, COMPOST_MAX, NLEV, SEED, NSPOT }
   };

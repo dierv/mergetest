@@ -36,8 +36,10 @@
   <h1>Suoni da scegliere</h1>
   <p class="note">Tocca A, B o C per sentire: l'ultimo che tocchi diventa la tua scelta e si vede in fondo. Se il telefono è in silenzioso, gli iPhone non suonano.</p>
   <div class="vol">Volume <input type="range" id="vol" min="0" max="1" step="0.05" value="0.7"></div>
-  <h3>Suoni nuovi (scelti l'1/12: sono nel gioco)</h3>
+  <h3>Villaggio: suoni nuovi da scegliere (3/12)</h3>
+  <p class="note">Nel gioco, finché non scegli, c'è la A.</p>
   <div id="nuovi"></div>
+  <details><summary>Suoni scelti l'1/12 (per riascoltarli)</summary><div id="scelti1"></div>
   <div class="ev" id="musica">
     <h2>Musica del minigioco (30 secondi)</h2>
     <small>Parte calma e diventa sempre più agitata. A: allegra · B: inseguimento · C: carillon con l'orologio.</small>
@@ -45,19 +47,19 @@
     <div class="bar"><i id="mBar"></i></div>
     <div class="mrow"><span id="mTxt">ferma</span><button class="stop" id="mStop">Ferma</button></div>
     <label class="fin"><input type="checkbox" id="mFin"> Fammi sentire solo gli ultimi 10 secondi</label>
-  </div>
+  </div></details>
   <details><summary>Suoni già scelti il 30/11 (per riascoltarli)</summary><div id="list"></div></details>
   <div id="scelta">Le tue scelte: <b id="sc">nessuna</b></div>
 </main>
-<script src="suoni.js?v=20261203-1118"></script>
+<script src="suoni.js?v=20261203-1203"></script>
 <script>
   const SCELTI = { forziere: 'A', tasto: 'C', acquisto: 'A', nuvola: 'A', spawn: 'A', merge: 'A', nuovo: 'C', cespuglio: 'C', missione: 'C', tabellone: 'A', monete: 'B', potere: 'C', errore: 'B', compost: 'C', taglio: 'C', combo: 'C', vespa: 'B', cesoie: 'B', fine: 'C', stelle: 'C' };
-  const CORTO = { forziere: 'scrigno', tasto: 'tasto', acquisto: 'acquisto', nuvola: 'nuvolone', musica: 'musica' };
-  const pick = {}, nuovi = document.getElementById('nuovi'), list = document.getElementById('list');
+  const CORTO = { muro: 'muro', mattone: 'mattone', vaso: 'vaso', rovente: 'mattone infuocato' };   /* quelli da scegliere adesso */
+  const pick = {}, box = { 2: document.getElementById('nuovi'), 1: document.getElementById('scelti1') }, list = document.getElementById('list');
   SUONI.list.forEach(([id, name, nw]) => {
     const d = document.createElement('div'); d.className = 'ev';
     d.innerHTML = `<h2>${name}</h2><div class="row">` + SUONI.variants.map(v => `<button data-ev="${id}" data-v="${v}"${SCELTI[id] === v ? ' class="sel"' : ''}>${v}</button>`).join('') + `</div>`;
-    (nw ? nuovi : list).appendChild(d);
+    (box[nw] || list).appendChild(d);
   });
   const scelte = () => { document.getElementById('sc').textContent = Object.keys(CORTO).filter(i => pick[i]).map(i => `${CORTO[i]} ${pick[i]}`).join(' · ') || 'nessuna'; };
   document.querySelector('main').addEventListener('click', ev => {
@@ -65,6 +67,7 @@
     const id = b.dataset.ev, v = b.dataset.v; SUONI.unlock();
     if (id === 'merge') [2, 6, 10].forEach((g, k) => setTimeout(() => SUONI.play('merge', v, { g }), k * 380));   /* tre fusioni: il suono sale col pezzo */
     else if (id === 'combo') [2, 3, 5].forEach((k, j) => setTimeout(() => SUONI.play('combo', v, { k }), j * 500));
+    else if (id === 'mattone') [0, 1, 2].forEach(j => setTimeout(() => SUONI.play('mattone', v), j * 330));     /* tre mattoni di fila: ogni volta un po' diverso */
     else SUONI.play(id, v);
     if (CORTO[id]) { pick[id] = v; document.querySelectorAll(`[data-ev="${id}"]`).forEach(x => x.classList.toggle('sel', x === b)); scelte(); }
   });
@@ -74,7 +77,7 @@
   document.getElementById('musica').addEventListener('click', ev => {
     const b = ev.target.closest('button[data-m]'); if (!b) return; SUONI.unlock();
     SUONI.music.start(b.dataset.m, { dur: 30, x0: document.getElementById('mFin').checked ? 2 / 3 : 0 });
-    pick.musica = b.dataset.m; document.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('sel', x === b)); scelte();
+    document.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('sel', x === b));
     clearInterval(mT); mT = setInterval(mShow, 150); mShow();
   });
   document.getElementById('mStop').addEventListener('click', () => { SUONI.music.stop(); mShow(); });
