@@ -10,7 +10,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="icon" href="../icon-192.png">
-<meta name="app-version" content="20261203-1635">
+<meta name="app-version" content="20261203-1720">
 <title>Dal seme alle stelle</title>
 <script>
 /* Il gioco a misura di ogni schermo (1/12 sera, l'utente con due foto dall'iPhone: "sul telefono è un po' tagliato il tabellone in basso e
@@ -569,11 +569,11 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="suoni.js?v=20261203-1635"></script>
-<script src="art/mondo1.js?v=20261203-1635"></script>
-<script src="art/mondo2.js?v=20261203-1635"></script>
-<script src="art/mondo3.js?v=20261203-1635"></script>
-<script src="art/mondo4.js?v=20261203-1635"></script>
+<script src="suoni.js?v=20261203-1720"></script>
+<script src="art/mondo1.js?v=20261203-1720"></script>
+<script src="art/mondo2.js?v=20261203-1720"></script>
+<script src="art/mondo3.js?v=20261203-1720"></script>
+<script src="art/mondo4.js?v=20261203-1720"></script>
 <script>
 (function () {
   'use strict';
@@ -1064,7 +1064,7 @@
     });
     for (let i = 0; i < SIZE; i++) {                                  /* le bolle grandi per ultime: il loro bordo resta tutto in vista */
       if (tileAt(i) !== T_GLASS) continue; const im = crustPic(C.bubble(bubVar(C, i)));
-      if (im.complete && im.naturalWidth) ctx.drawImage(im, (i % N) * 100, Math.floor(i / N) * 100, 100, 100);
+      if (im.complete && im.naturalWidth) { ctx.globalAlpha = C.bubbleOp || 1; ctx.drawImage(im, (i % N) * 100, Math.floor(i / N) * 100, 100, 100); ctx.globalAlpha = 1; }   /* rete leggera del Porto: un po' trasparente */
     }
     return whole;
   }
@@ -1189,8 +1189,8 @@
     if (C.piles) {                                                   /* Borgo: la bolla grande scoppia (il suo disegno dello scoppio); il mucchio si gonfia e svanisce; poi le goccioline */
       const full = 'left:0;top:0;width:100%;height:100%', big = `left:${50 - C.pileSize / 2}%;top:${50 - C.pileSize / 2}%;width:${C.pileSize}%;height:${C.pileSize}%`;
       if (t === T_GLASS) {
-        const v = bubVar(C, i); box.innerHTML = `<img src="${C.bubble(v)}" alt="" style="${full}"><img src="${C.pop(v)}" alt="" style="${full};opacity:0">`;
-        box.children[0].animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(1.1)', opacity: 0 }], { duration: 130, easing: 'ease-out', fill: 'forwards' });
+        const v = bubVar(C, i), op = C.bubbleOp || 1; box.innerHTML = `<img src="${C.bubble(v)}" alt="" style="${full};opacity:${op}"><img src="${C.pop(v)}" alt="" style="${full};opacity:0">`;
+        box.children[0].animate([{ transform: 'none', opacity: op }, { transform: 'scale(1.1)', opacity: 0 }], { duration: 130, easing: 'ease-out', fill: 'forwards' });
         box.children[1].animate([{ transform: 'scale(.85)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: .2 }, { transform: 'scale(1.18)', opacity: 1, offset: .6 }, { transform: 'scale(1.35)', opacity: 0 }],
           { duration: 480, easing: 'ease-out', fill: 'forwards' });
       } else {
@@ -2946,9 +2946,12 @@
       const nx = -Math.sin(ang), ny = Math.cos(ang);
       if (MGK === 'bolle') mg.bits.push({ pop: true, f: o.f, r: o.r, x: o.x, y: o.y, life: .45 });                  /* la bolla scoppia */
       else if (MGK === 'frutta') [1, -1].forEach(sd => mg.bits.push({ half: sd, ang, f: o.f, r: o.r, x: o.x, y: o.y, vx: o.vx * .4 + nx * sd * 90, vy: Math.min(o.vy, 0) * .3 - 80 + ny * sd * 90, rot: o.rot, vr: sd * 3, life: 1.4 }));
-      else mg.bits.push({ pop: true, dust: true, r: o.r, x: o.x, y: o.y, life: .4 });                                   /* mattone nella carriola: uno sbuffo; pesce: lo spruzzo */
-      for (let q = 0; q < 9; q++) { const a = Math.random() * Math.PI * 2, v = 80 + Math.random() * 180;
-        mg.bits.push({ drop: FRUITS[o.f][1], x: o.x, y: o.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, s: 3 + Math.random() * 4, life: .7 }); }
+      else if (MGK === 'pesci') mg.bits.push({ pop: true, shards: true, r: o.r * .85, x: o.x, y: o.y, life: .6 });     /* pesce preso: le goccioline (3/12, l'utente: "fai l'animazione delle
+                                                                                                                         goccioline, non della caduta in acqua": niente spruzzo a corona) */
+      else mg.bits.push({ pop: true, dust: true, r: o.r, x: o.x, y: o.y, life: .4 });                                   /* mattone nella carriola: uno sbuffo */
+      const fish = MGK === 'pesci';
+      for (let q = 0; q < (fish ? 14 : 9); q++) { const a = Math.random() * Math.PI * 2, v = (fish ? 110 : 80) + Math.random() * 180;
+        mg.bits.push({ drop: FRUITS[o.f][1], shine: fish, x: o.x, y: o.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (fish ? 120 : 60), s: (fish ? 4 : 3) + Math.random() * 4, life: fish ? .8 : .7 }); }
     }
     $('mgCount').textContent = `⚡ ${mg.n}`;
   }
@@ -3029,7 +3032,7 @@
       const G = mgG();
       if (MGK === 'mattoni') { const cw = mgCartW(); mg.cx += (Math.max(cw / 2, Math.min(mgW - cw / 2, mg.tx)) - mg.cx) * Math.min(1, dt * 18); }   /* la carriola segue il dito */
       mg.obj.forEach(o => {
-        if (o.fish) { o.born += dt; o.vy += o.g * dt; o.x += o.vx * dt; o.y += o.vy * dt;   /* salta e rientra: il muso segue il salto */
+        if (o.fish) { o.born += dt; o.vy += (o.g || 0) * dt; o.x += o.vx * dt; o.y += o.vy * dt;   /* salta e rientra: il muso segue il salto */
           if (o.shears) o.rot += o.vr * dt; else if (o.wasp) o.rot = .15 * Math.sin(o.born * 9); else { const a = Math.atan2(o.vy, Math.abs(o.vx) + 1) * .7; o.rot = o.vx < 0 ? -a : a; }
           if (o.vy > 0 && o.y > o.ye) { o.gone = true; mg.bits.push({ pop: true, ring: true, r: o.r * 1.1, x: o.x, y: o.ye + o.r * .35, life: .55 }); }
           return; }
@@ -3043,7 +3046,8 @@
       mg.bits = mg.bits.filter(b => b.life > 0 && b.y < mgH + 80);
     }
     const c = mgCtx; c.clearRect(0, 0, mgW, mgH);
-    mg.bits.forEach(b => { if (!b.drop) return; c.globalAlpha = Math.min(1, b.life * 2); c.fillStyle = b.drop; c.beginPath(); c.arc(b.x, b.y, b.s, 0, Math.PI * 2); c.fill(); }); c.globalAlpha = 1;
+    mg.bits.forEach(b => { if (!b.drop) return; c.globalAlpha = Math.min(1, b.life * 2); c.fillStyle = b.drop; c.beginPath(); c.arc(b.x, b.y, b.s, 0, Math.PI * 2); c.fill();
+      if (b.shine) { c.fillStyle = 'rgba(255,255,255,.9)'; c.beginPath(); c.arc(b.x - b.s * .3, b.y - b.s * .35, b.s * .35, 0, Math.PI * 2); c.fill(); } }); c.globalAlpha = 1;   /* gocce d'acqua col riflesso */
     mg.bits.forEach(b => { if (!b.ring) return; const k = 1 - b.life / .55; c.save(); c.globalAlpha = Math.max(0, 1 - k); c.translate(b.x, b.y);   /* cerchi d'onda: sotto i pesci */
       if (mgOk(MGI.ring)) { const z = b.r * 2.2 * (.7 + .7 * k); c.drawImage(MGI.ring, -z / 2, -z / 2, z, z); }
       else { c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 3; c.beginPath(); c.ellipse(0, 0, b.r * (.6 + .8 * k), b.r * (.25 + .3 * k), 0, 0, Math.PI * 2); c.stroke(); }
@@ -3237,7 +3241,7 @@
       freeze: f => { if (mg) mg.frozen = f; }, clear: () => { if (mg) { mg.obj = []; mg.bits = []; } }, put: (x, y, kind, vy) => { if (mg) mg.obj.push({ x, x0: x, y, y0: y, vx: 0, vy: vy || 0, t: 0, amp: 0, w: 0, r: 40, rot: 0, vr: 0, wasp: kind === true || kind === 'wasp', shears: kind === 'shears', f: 0, fall: MGK === 'mattoni' && vy !== undefined, rise: MGK === 'bolle' && vy !== undefined, fish: MGK === 'pesci', ye: 1e9, born: 1 }); }, diff: el => mgDiff(el),
       kind: MGK, title: MGT.title, cart: x => { if (mg && x !== undefined) { mg.tx = x; mg.cx = x; } return mg && { cx: mg.cx, y: mgCartY(), w: mgCartW() }; }, objs: () => mg ? mg.obj.map(o => ({ x: o.x, y: o.y, vy: o.vy, rise: !!o.rise, fall: !!o.fall, fish: !!o.fish, wasp: !!o.wasp, shears: !!o.shears })) : [],
       wasp: () => { if (mg) { const o = mg.obj.find(o => o.wasp); return o ? { x: o.x, y: o.y, vx: o.vx, y0: o.y0 } : null; } return null; }, spawnWasp: () => { if (mg) { const k = Math.random; Math.random = () => .01; mgSpawn(5); Math.random = k; } },
-      state: () => mg && { n: mg.n, cut: mg.cut, hits: mg.hits, obj: mg.obj.length, over: mg.over }, prize: () => mgPrize, K: { MG_TIME, MG_WAIT, MG_GEMS, MG_FRUIT, MG_WASP, MG_SHEARS } },
+      state: () => mg && { n: mg.n, cut: mg.cut, hits: mg.hits, obj: mg.obj.length, over: mg.over }, fx: () => mg ? mg.bits.map(b => b.ring ? 'onda' : b.shards ? 'gocce' : b.dust ? 'spruzzo' : b.drop ? 'goccia' : b.txt ? 'testo' : 'altro') : [], prize: () => mgPrize, K: { MG_TIME, MG_WAIT, MG_GEMS, MG_FRUIT, MG_WASP, MG_SHEARS } },
     tut: { step: () => S.tut, n: TUT.length, tick: () => tutTick(), drag: () => { const st = TUT[S.tut]; return st && st.drag ? st.drag() : null; } }, snd: { log: () => sndLog.slice(), clear: () => { sndLog.length = 0; }, choice: SND, music: MUSIC, of: ev => (ART.sounds && ART.sounds[ev]) || ev },
     daily: { state: () => dailyState(), bump: (id, k) => daily(id, k), force: ids => { const D = dailyState(); D.tasks = ids.map(id => ({ id, n: DAILY.find(d => d.id === id).ns[0], j: 0, have: 0, got: false })); D.bonus = false; dailyBadge(); }, render: () => renderQuest() },
     spawnTop, K: { SPAWN_MS, N, ROWS, SIZE, EMPTY, T_NONE, T_GLASS, T_COVER, T_BIN, T_CHEST, RW, BIN, COVER, MAX_E, START_E, BASE_RATE, MIN_RATE, KEY, COMPOST_MAX, NLEV, SEED, NSPOT }

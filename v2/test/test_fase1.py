@@ -1355,7 +1355,7 @@ with sync_playwright() as pw:
     pw.evaluate("__v2.shop.free(true); __v2.mg.open(); __v2.mg.start(true)"); pw.wait_for_timeout(200); pw.evaluate("__v2.mg.freeze(true); __v2.mg.clear()")
     k4 = pw.evaluate("[__v2.mg.kind, __v2.mg.title]")
     pw.evaluate("__v2.mg.put(120, 400); __v2.mg.put(230, 400)"); mouse_drag(pw, (60, 380), (300, 380)); pw.wait_for_timeout(400); f0 = pw.evaluate("__v2.mg.state()")
-    pw.mouse.click(120, 400); pw.mouse.click(230, 400); pw.wait_for_timeout(500); f1 = pw.evaluate("__v2.mg.state()")
+    pw.mouse.click(120, 400); pw.mouse.click(230, 400); pw.wait_for_timeout(150); fx4 = pw.evaluate("__v2.mg.fx()"); pw.wait_for_timeout(350); f1 = pw.evaluate("__v2.mg.state()")
     pw.evaluate("__v2.mg.put(200, 600, 'wasp')"); pw.mouse.click(200, 600); pw.wait_for_timeout(300); f2 = pw.evaluate("__v2.mg.state()")
     pw.evaluate("__v2.mg.put(200, 600, 'shears')"); pw.mouse.click(200, 600); pw.wait_for_timeout(300); f3 = pw.evaluate("__v2.mg.state()")
     pw.evaluate("__v2.mg.freeze(false); __v2.mg.clear()"); pw.wait_for_timeout(1600); j1 = pw.evaluate("__v2.mg.objs()"); pw.wait_for_timeout(250); j2 = pw.evaluate("__v2.mg.objs()")
@@ -1364,8 +1364,9 @@ with sync_playwright() as pw:
     pw.evaluate("__v2.daily.force(['mg', 'fruit'])"); pw.evaluate("__v2.tab('quest')"); pw.wait_for_timeout(200); qt4 = pw.locator('#quest').inner_text()
     salta = bool(j1) and all(o['fish'] for o in j1) and all(0 < o['y'] < 844 for o in j1) and any(o['vy'] < 0 for o in j1 + j2)
     check(k4 == ['pesci', 'Pesca i pesci'] and f0['n'] == 0 and f0['obj'] == 2 and f1['n'] == 3 and f1['cut'] == 2 and f2['n'] == 0 and f2['hits'] == 1 and f3['hits'] == 2 and salta
+          and fx4.count('gocce') == 2 and fx4.count('goccia') >= 20 and 'spruzzo' not in fx4
           and 'pesci' in card4 and '«Pesca i pesci»' in qt4 and 'Pesca 20 pesci' in qt4,
-          f'Porto: «Pesca i pesci» col tocco (strisciando no), 2 pesci di fila = 3 ⚡, granchio −5, scarpone −2; i pesci saltano fuori dall\'acqua dentro lo schermo; i compiti del giorno parlano dei pesci ({f0}, {f1}, {f2}, {f3}, {j1[:2]})')
+          f'Porto: «Pesca i pesci» col tocco (strisciando no), 2 pesci di fila = 3 ⚡ con le goccioline (niente spruzzo a corona: l\'utente «non della caduta in acqua»), granchio −5, scarpone −2; i pesci saltano fuori dall\'acqua dentro lo schermo; i compiti del giorno parlano dei pesci ({f0}, {f1}, {f2}, {f3}, {sorted(set(fx4))}, {j1[:2]})')
     # reti del Porto: come le bolle del Borgo, solo disegni interi (mucchi sulle fitte, rete leggera sulle rade, niente sulle libere);
     # si rompono in corde, nodi, galleggianti e sughero (niente foglie, gocce o cocci); sul tabellone si parla della rete
     tl4 = [0] * SIZE; tl4[BIN] = 3
@@ -1380,7 +1381,7 @@ with sync_playwright() as pw:
       let cov = 0, covOk = 0, gl = 0, glOk = 0, free = 0, freeInk = 0;
       S.tile.forEach((t, i) => { const c = i % N, r = Math.floor(i / N);
         if (t === 2) { cov++; let n = 0, k = 0; for (let a = .2; a <= .81; a += .1) for (let b = .2; b <= .81; b += .1) { n++; if (al((c + a) * cw, (r + b) * ch) >= 200) k++; } if (k >= .9 * n) covOk++; }
-        else if (t === 1) { gl++; let n = 0, corda = 0, vuoto = 0; for (let a = .2; a <= .81; a += .05) for (let b = .2; b <= .81; b += .05) { n++; const v = al((c + a) * cw, (r + b) * ch); if (v > 200) corda++; if (v < 40) vuoto++; } if (corda > .1 * n && vuoto > .3 * n) glOk++; }
+        else if (t === 1) { gl++; let n = 0, corda = 0, vuoto = 0, pieno = 0; for (let a = .2; a <= .81; a += .05) for (let b = .2; b <= .81; b += .05) { n++; const v = al((c + a) * cw, (r + b) * ch); if (v > 100) corda++; if (v < 40) vuoto++; if (v > 200) pieno++; } if (corda > .1 * n && vuoto > .3 * n && !pieno) glOk++; }
         else if (t === 0) { free++; if (al((c + .5) * cw, (r + .5) * ch) > 20) freeInk++; } });
       return { cov, covOk, gl, glOk, free, freeInk, whole: cv.dataset.whole }; })()""")
     mouse_drag(pw, cell_xy(pw, 16), cell_xy(pw, 15)); dr4 = [0, 0]
@@ -1390,7 +1391,7 @@ with sync_playwright() as pw:
     wait_idle(pw); s4c = pw.evaluate("__v2.S()")
     check(re4['whole'] == '1' and re4['cov'] == re4['covOk'] == 6 and re4['gl'] == 3 and re4['glOk'] == 3 and re4['freeInk'] == 0 and 'mondo4/sfondo_gioco' in bg4[0] and bg4[1]
           and 'nella rete' in tg4 and 'cespuglio' not in tg4 and s4c['grid'][15] == code('D2') and s4c['tile'][15] == 0 and dr4[0] >= 4 and dr4[1] == 0,
-          f"Porto: reti dell'utente sul tabellone (mucchi pieni sulle 6 fitte, rete leggera con le maglie vuote sulle 3 rade, niente sulle libere), sfondo di assi; la rete si rompe in corde e galleggianti ({re4}, {dr4}, {tg4!r})")
+          f"Porto: reti dell'utente sul tabellone (mucchi pieni sulle 6 fitte, rete leggera un po' trasparente con le maglie vuote sulle 3 rade, niente sulle libere), sfondo di assi; la rete si rompe in corde e galleggianti ({re4}, {dr4}, {tg4!r})")
     # Home del Porto (mappa finale e «prima» dell'utente, 24 maschere a sagoma) e Collezione col Porto in cima
     pw.evaluate("__v2.tab('garden')"); pw.wait_for_timeout(900)
     home4 = pw.evaluate("[[...document.querySelectorAll('#garden .scene img.sc')].map(i => i.src.split('/').pop().split('?')[0]), document.querySelectorAll('#garden .hit').length, document.querySelectorAll('#garden .need').length, [...document.querySelectorAll('#garden .gw')].map(b => b.textContent.trim())]")
@@ -1919,7 +1920,7 @@ with sync_playwright() as pw:
     br.close()
 
 # dall'1/12/2026 il gioco pubblicato è la v2: nella radice del sito restano solo i file dell'indirizzo principale (niente più gioco di prima)
-root_files = sorted(f for f in os.listdir(REPO) if not f.startswith('.') and f != 'v2')
+root_files = sorted(f for f in os.listdir(REPO) if not f.startswith('.') and f not in ('v2', 'v3'))   # v3: la prova del tabellone «a caduta» (3/12, pagina a parte, altra sessione)
 check(root_files == sorted(['README.md', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'index.html', 'manifest.webmanifest', 'sw.js', 'version.json'])
       and 'seme-stelle-v2a' in open(os.path.join(REPO, 'sw.js')).read() and "location.replace('v2/'" in open(os.path.join(REPO, 'index.html')).read(),
       f"nella radice del sito solo i file dell'indirizzo principale: la pagina che porta al gioco, il service worker nuovo, manifest, versione e icone ({root_files})")
