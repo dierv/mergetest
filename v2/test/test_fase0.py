@@ -11,6 +11,7 @@ APPROVED = {
     'A': ['Seme', 'Germoglio', 'Piantina', 'Fiore', 'Pianta fiorita', 'Cespuglietto fiorito', 'Cespuglio fiorito', 'Alberello in fiore', 'Albero in fiore', 'Grande albero in fiore', "Casetta sull'albero", 'Albero delle stelle'],
     'B': ['Argilla', 'Mattone', 'Due mattoni', 'Pila di mattoni', 'Muretto', 'Muretto con pilastri', 'Arco di mattoni', 'Arco con lanterne', 'Arco con cancelletto di legno', 'Portale con tettoia di tegole', 'Portale con cancello di ferro', 'Cancello delle stelle'],
     'C': ['Goccia', "Bicchiere d'acqua", 'Bottiglia', 'Brocca', 'Secchio', 'Annaffiatoio', 'Fontanella', 'Laghetto con ninfee', 'Pozzo', 'Vasca per uccelli', 'Fontana', 'Fontana delle stelle'],
+    'D': ['Rametto', 'Asse', 'Due assi', 'Pila di assi', 'Cassetta', 'Barile', 'Barchetta', 'Barca a remi', 'Barca a vela', 'Peschereccio', 'Veliero', 'Veliero delle stelle'],   # mondo 4 (3/12, l'utente: "A mondo 4")
 }
 fails = []
 def check(ok, msg):
@@ -49,7 +50,7 @@ with sync_playwright() as p:
     page.goto(V2); page.wait_for_load_state('networkidle')
     r = inspect(page)
     check(not errs, 'nessun errore nella pagina ' + (str(errs) if errs else ''))
-    check([c['id'] for c in r['chains']] == ['A', 'B', 'C'], 'tre catene: A, B, C')
+    check([c['id'] for c in r['chains']] == ['A', 'B', 'C', 'D'], 'quattro catene: A, B, C, D (il legno del Porto dal 3/12)')
     for c in r['chains']:
         check(c['names'] == APPROVED[c['id']], f"catena {c['id']}: nomi uguali a quelli approvati")
         check([i['k'] for i in c['imgs']] == [f"{c['id']}{g}" for g in range(1, 13)], f"catena {c['id']}: 12 icone in ordine")

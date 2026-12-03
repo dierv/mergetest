@@ -108,7 +108,7 @@ def touch_drag(cdp, a, b):
 
 def setup(pg, grid=None, tile=None, extra=''):
     pg.evaluate("([g, t, x]) => __v2.set(S => { S.grid = g; S.tile = t; S.chest = {}; eval(x); })", [grid or [EMPTY] * SIZE, tile or [0] * SIZE, extra])
-def code(k): return 'ABC'.index(k[0]) * 12 + int(k[1:]) - 1
+def code(k): return 'ABCD'.index(k[0]) * 12 + int(k[1:]) - 1
 RW = 120                                                       # premi a catena (2/12 sera): 120–123 cariche 1·2·5·12, 132–135 monete 1·3·8·20 (__v2.K.RW)
 COLL_PREMI = """(() => { const b = document.querySelector('#coll .cw[data-w="premi"]'), c = document.querySelector('#coll .coll[data-w="premi"]'), ws = [...document.querySelectorAll('#coll .cw')].map(x => x.dataset.w);
   return { ws, title: b ? b.innerText.trim() : '', open: !!c && !c.hidden, found: c ? [...c.querySelectorAll('[data-found]')].map(x => [x.dataset.found, x.querySelectorAll('b.rwn').length, x.querySelector('img').getAttribute('src').split('/').pop().split('?')[0]]) : [],
@@ -1334,6 +1334,72 @@ with sync_playwright() as pw:
     pw.screenshot(path=f'{SHOTS}/mondo3_nuvola.png'); wait_idle(pw); s3g = pw.evaluate("__v2.S().garden")
     check(an3 and an3['fresh'] == '11' and an3['mask'] and not an3['cade'] and nuv3 >= 3 and '4-1' in s3g,
           f"Villaggio: «Vai!» sul capanno: il nuvolone copre il punto e il capanno compare, come negli altri mondi (niente caduta dall'alto) ({an3}, {nuv3} nuvole)")
+    # ---------- mondo 4: il Porto di legno (3/12; l'utente: "A mondo 4"; tutti i disegni dell'utente) ----------
+    pw.evaluate("__v2.set(S => { S.maxWorld = 4; })"); pw.evaluate("__v2.world.go(4, true)"); pw.wait_for_timeout(2500); pw.wait_for_load_state('networkidle'); pw.wait_for_function("!!window.__v2 && __v2.party()", timeout=8000)
+    p4 = pw.locator('#party').inner_text(); pw.locator('#party').click(); s4 = pw.evaluate("__v2.S()")
+    A4 = pw.evaluate("""(async () => { const A = window.ART[4], C = A.crust, sc = A.garden.scene, K = n => [...Array(n).keys()].map(k => k + 1);
+      const M = A.minigame, urls = [...K(8).map(C.pile), ...K(4).map(C.bubble), ...K(4).map(C.pop), ...K(12).map(C.frag), A.background.url, sc.prima, sc.dopo, ...sc.masks,
+        ...M.items.map(x => x.whole), M.bad1, M.bad2, M.prize, M.dust, M.shards, M.ring, M.bg];
+      const extra = ['art/ui/mondo4.webp', A.url('D', 1), A.url('D', 12)], ok = await Promise.all(urls.concat(extra).map(u => fetch(u).then(r => r.ok, () => false)));
+      return { n: urls.length, bad: urls.concat(extra).filter((u, i) => !ok[i]), badge: A.badge, kind: M.kind, mondo4: urls.every(u => u.includes('/mondo4/')), old: ['slab', 'crack', 'clump'].filter(k => k in C),
+        catena: A.chains.find(c => c.id === A.worldChain).items.join(' | '), all: [sc.hits, sc.spots, sc.need, sc.boxes].map(x => x.length), vuote: sc.hits.filter(h => !h.length).length, wh: [sc.w, sc.h],
+        z1: sc.hits.slice(0, 3).flat().length, dentro: sc.need.every(([x, y]) => x > 0 && x < sc.w && y > 0 && y < sc.h) && sc.hits.flat().every(([x, y]) => x > 0 && x < sc.w && y > 0 && y < sc.h),
+        nomi: [0, 2, 7].map(z => A.levels[z].area + ': ' + A.levels[z].tasks.map(t => t.t).join(' | ')) }; })()""")
+    check(s4['world'] == 4 and 'porto di legno' in p4.lower() and all(x < 0 or x >= RW or x // 12 == 3 for x in s4['grid']) and A4['n'] == 68 and not A4['bad'] and A4['mondo4'] and A4['badge'] == 'mondo4'
+          and A4['kind'] == 'pesci' and not A4['old'] and A4['catena'].startswith('Rametto | Asse') and A4['catena'].endswith('Veliero | Veliero delle stelle')
+          and A4['all'] == [24, 24, 24, 24] and A4['vuote'] == 0 and A4['wh'] == [1024, 1536] and A4['dentro']
+          and A4['nomi'] == ['Il pontile: Le cassette del pesce | La piattaforma di assi | Il pontile', 'I pescatori: La barchetta a riva | Lo stendino delle reti | La casetta dei pescatori',
+                             'Il porto delle stelle: La campana del molo | La casa del capitano | Il Veliero delle stelle'],
+          f"Porto di legno: si entra col benvenuto, sul tabellone solo la catena del legno; {A4['n']} disegni dell'utente tutti presenti (reti, sfondo, porto con 24 maschere, minigioco), icona tonda, missioni del porto ({p4[:40]!r}, {A4['bad']}, {A4['nomi']})")
+    # minigioco «Pesca i pesci» (l'utente: "con il tocco si prendono"): strisciando non si pesca, il tocco sì; granchio −5, scarpone −2
+    pw.evaluate("__v2.shop.free(true); __v2.mg.open(); __v2.mg.start(true)"); pw.wait_for_timeout(200); pw.evaluate("__v2.mg.freeze(true); __v2.mg.clear()")
+    k4 = pw.evaluate("[__v2.mg.kind, __v2.mg.title]")
+    pw.evaluate("__v2.mg.put(120, 400); __v2.mg.put(230, 400)"); mouse_drag(pw, (60, 380), (300, 380)); pw.wait_for_timeout(400); f0 = pw.evaluate("__v2.mg.state()")
+    pw.mouse.click(120, 400); pw.mouse.click(230, 400); pw.wait_for_timeout(500); f1 = pw.evaluate("__v2.mg.state()")
+    pw.evaluate("__v2.mg.put(200, 600, 'wasp')"); pw.mouse.click(200, 600); pw.wait_for_timeout(300); f2 = pw.evaluate("__v2.mg.state()")
+    pw.evaluate("__v2.mg.put(200, 600, 'shears')"); pw.mouse.click(200, 600); pw.wait_for_timeout(300); f3 = pw.evaluate("__v2.mg.state()")
+    pw.evaluate("__v2.mg.freeze(false); __v2.mg.clear()"); pw.wait_for_timeout(1600); j1 = pw.evaluate("__v2.mg.objs()"); pw.wait_for_timeout(250); j2 = pw.evaluate("__v2.mg.objs()")
+    pw.screenshot(path=f'{SHOTS}/mondo4_minigioco.png')
+    pw.evaluate("__v2.mg.end()"); pw.locator('[data-mg="take"]').wait_for(state='visible', timeout=6000); card4 = pw.locator('#mgCard').inner_text(); pw.locator('[data-mg="take"]').click()
+    pw.evaluate("__v2.daily.force(['mg', 'fruit'])"); pw.evaluate("__v2.tab('quest')"); pw.wait_for_timeout(200); qt4 = pw.locator('#quest').inner_text()
+    salta = bool(j1) and all(o['fish'] for o in j1) and all(0 < o['y'] < 844 for o in j1) and any(o['vy'] < 0 for o in j1 + j2)
+    check(k4 == ['pesci', 'Pesca i pesci'] and f0['n'] == 0 and f0['obj'] == 2 and f1['n'] == 3 and f1['cut'] == 2 and f2['n'] == 0 and f2['hits'] == 1 and f3['hits'] == 2 and salta
+          and 'pesci' in card4 and '«Pesca i pesci»' in qt4 and 'Pesca 20 pesci' in qt4,
+          f'Porto: «Pesca i pesci» col tocco (strisciando no), 2 pesci di fila = 3 ⚡, granchio −5, scarpone −2; i pesci saltano fuori dall\'acqua dentro lo schermo; i compiti del giorno parlano dei pesci ({f0}, {f1}, {f2}, {f3}, {j1[:2]})')
+    # reti del Porto: come le bolle del Borgo, solo disegni interi (mucchi sulle fitte, rete leggera sulle rade, niente sulle libere);
+    # si rompono in corde, nodi, galleggianti e sughero (niente foglie, gocce o cocci); sul tabellone si parla della rete
+    tl4 = [0] * SIZE; tl4[BIN] = 3
+    for i in (3, 4, 8, 9, 13, 14): tl4[i] = 2
+    for i in (7, 12, 15): tl4[i] = 1
+    pw.evaluate("__v2.tab('game')"); setup(pw, board(D1=[15, 16], D2=[7, 12]), tl4, extra='S.unlocked = 0; S.tiles0 = 1;'); pw.wait_for_timeout(900)
+    bg4 = pw.evaluate("[getComputedStyle(document.getElementById('bgGame')).backgroundImage, document.getElementById('bgGame').classList.contains('on')]")
+    pw.mouse.click(*cell_xy(pw, 7)); pw.wait_for_timeout(250); tg4 = pw.locator('#toast').inner_text()
+    pw.screenshot(path=f'{SHOTS}/mondo4_tabellone.png')
+    re4 = pw.evaluate("""(() => { const cv = document.getElementById('crust'), x = cv.getContext('2d'), W = cv.width, H = cv.height, d = x.getImageData(0, 0, W, H).data;
+      const S = __v2.S(), N = 5, cw = W / N, ch = H / 6, al = (px, py) => d[(Math.round(py) * W + Math.round(px)) * 4 + 3];
+      let cov = 0, covOk = 0, gl = 0, glOk = 0, free = 0, freeInk = 0;
+      S.tile.forEach((t, i) => { const c = i % N, r = Math.floor(i / N);
+        if (t === 2) { cov++; let n = 0, k = 0; for (let a = .2; a <= .81; a += .1) for (let b = .2; b <= .81; b += .1) { n++; if (al((c + a) * cw, (r + b) * ch) >= 200) k++; } if (k >= .9 * n) covOk++; }
+        else if (t === 1) { gl++; let n = 0, corda = 0, vuoto = 0; for (let a = .2; a <= .81; a += .05) for (let b = .2; b <= .81; b += .05) { n++; const v = al((c + a) * cw, (r + b) * ch); if (v > 200) corda++; if (v < 40) vuoto++; } if (corda > .1 * n && vuoto > .3 * n) glOk++; }
+        else if (t === 0) { free++; if (al((c + .5) * cw, (r + .5) * ch) > 20) freeInk++; } });
+      return { cov, covOk, gl, glOk, free, freeInk, whole: cv.dataset.whole }; })()""")
+    mouse_drag(pw, cell_xy(pw, 16), cell_xy(pw, 15)); dr4 = [0, 0]
+    for _ in range(25):
+        dr4 = [max(dr4[0], pw.locator('.frag[data-fx="corda"]').count()), max(dr4[1], pw.locator('.frag[data-fx="foglia"], .frag[data-fx="fogliolina"], .frag[data-fx="goccia"], .frag[data-fx="gocciolina"], .frag[data-fx="coccio"]').count())]
+        pw.wait_for_timeout(60)
+    wait_idle(pw); s4c = pw.evaluate("__v2.S()")
+    check(re4['whole'] == '1' and re4['cov'] == re4['covOk'] == 6 and re4['gl'] == 3 and re4['glOk'] == 3 and re4['freeInk'] == 0 and 'mondo4/sfondo_gioco' in bg4[0] and bg4[1]
+          and 'nella rete' in tg4 and 'cespuglio' not in tg4 and s4c['grid'][15] == code('D2') and s4c['tile'][15] == 0 and dr4[0] >= 4 and dr4[1] == 0,
+          f"Porto: reti dell'utente sul tabellone (mucchi pieni sulle 6 fitte, rete leggera con le maglie vuote sulle 3 rade, niente sulle libere), sfondo di assi; la rete si rompe in corde e galleggianti ({re4}, {dr4}, {tg4!r})")
+    # Home del Porto (mappa finale e «prima» dell'utente, 24 maschere a sagoma) e Collezione col Porto in cima
+    pw.evaluate("__v2.tab('garden')"); pw.wait_for_timeout(900)
+    home4 = pw.evaluate("[[...document.querySelectorAll('#garden .scene img.sc')].map(i => i.src.split('/').pop().split('?')[0]), document.querySelectorAll('#garden .hit').length, document.querySelectorAll('#garden .need').length, [...document.querySelectorAll('#garden .gw')].map(b => b.textContent.trim())]")
+    pw.screenshot(path=f'{SHOTS}/mondo4_home.png')
+    pw.evaluate("__v2.tab('coll')"); pw.wait_for_timeout(300); co4 = pw.evaluate("[...document.querySelectorAll('#coll .cw')].map(b => [b.querySelector('.cwn').textContent, b.getAttribute('aria-expanded')])")
+    pw.evaluate("__v2.tab('garden')"); pw.wait_for_timeout(300)
+    check(home4[0] == ['porto_prima.webp'] and home4[1] == A4['z1'] and home4[2] == 3 and [w.split()[-1] for w in home4[3]] == ['Giardino', 'Borgo', 'Villaggio', 'Porto']
+          and co4 == [['Porto', 'true'], ['Villaggio', 'false'], ['Borgo', 'false'], ['Giardino', 'false'], ['Premi', 'true']],
+          f"Porto: Home col porto vuoto e i 3 fumetti del pontile, i 4 mondi in alto; nella Collezione il Porto è in cima (aperto) e i Premi in fondo ({home4}, {co4})")
     cw.close()
     # ---------- più oggetti di quelli che servono (1/12 sera, l'utente: "verifica che quando ho sul tabellone più oggetti di quelli che
     # servono per le missioni… prenda solo il numero che serve… una volta mi è sembrato che mi ha preso 4 piante fiorite") ----------
@@ -1474,6 +1540,10 @@ with sync_playwright() as pw:
           and all(same(k) for k in ('score', 'coins', 'energy', 'gems', 'powers', 'maxWorld', 'wsave', 'name', 'mg'))
           and wrf == ['1/12', False, True] and 'Borgo' in wrt and 'ricominciato' in wrt,
           f"barra dev, «Resetta mondo corrente»: il Borgo torna al primo tabellone senza missioni fatte e coi suoi pezzi da scoprire; punti, monete, cariche, poteri e il Giardino messo da parte restano ({wr2['level']}, {sorted(wr2['garden'])}, {sorted(wr2['found'])}, {wr2['score']}, {wrf}, {wrt!r})")
+    # «Apri tutti i mondi» (3/12, per provare il Porto senza finire gli altri): si aprono tutti i mondi, si cambiano dalla Home
+    pd.locator('[data-dev="mondi"]').click(); pd.wait_for_timeout(300); dm = [pd.evaluate("__v2.S().maxWorld"), pd.locator('#toast').inner_text()]
+    pd.evaluate("__v2.tab('garden')"); pd.wait_for_timeout(500); dm.append(pd.evaluate("document.querySelectorAll('#garden .gw').length"))
+    check(dm[0] == 4 and 'mondi aperti' in dm[1] and dm[2] == 4, f'barra dev, «Apri tutti i mondi»: si aprono tutti e 4, dalla Home si cambia mondo ({dm})')
     pd.close()
 
     # ---------- gioco pubblicato al posto della v1 (1/12 sera): indirizzo principale, service worker nuovo, aggiornamento da solo ----------

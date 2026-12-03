@@ -5,11 +5,13 @@
 (function (root) {
   'use strict';
 
-  /* Catene del mondo 1 (28/11/2026): A e B nella versione "continua", C nella prima versione, nell'ordine della griglia. */
+  /* Catene (28/11/2026): A e B nella versione "continua", C nella prima versione, nell'ordine della griglia; D dal 3/12. */
   const CHAINS = [
     { id: 'A', name: 'Piante', tint: '#4caf3a', items: ['Seme', 'Germoglio', 'Piantina', 'Fiore', 'Pianta fiorita', 'Cespuglietto fiorito', 'Cespuglio fiorito', 'Alberello in fiore', 'Albero in fiore', 'Grande albero in fiore', 'Casetta sull\'albero', 'Albero delle stelle'] },
     { id: 'B', name: 'Mattoni', tint: '#e2683a', items: ['Argilla', 'Mattone', 'Due mattoni', 'Pila di mattoni', 'Muretto', 'Muretto con pilastri', 'Arco di mattoni', 'Arco con lanterne', 'Arco con cancelletto di legno', 'Portale con tettoia di tegole', 'Portale con cancello di ferro', 'Cancello delle stelle'] },
-    { id: 'C', name: 'Acqua', tint: '#2f8fe0', items: ['Goccia', 'Bicchiere d\'acqua', 'Bottiglia', 'Brocca', 'Secchio', 'Annaffiatoio', 'Fontanella', 'Laghetto con ninfee', 'Pozzo', 'Vasca per uccelli', 'Fontana', 'Fontana delle stelle'] }
+    { id: 'C', name: 'Acqua', tint: '#2f8fe0', items: ['Goccia', 'Bicchiere d\'acqua', 'Bottiglia', 'Brocca', 'Secchio', 'Annaffiatoio', 'Fontanella', 'Laghetto con ninfee', 'Pozzo', 'Vasca per uccelli', 'Fontana', 'Fontana delle stelle'] },
+    /* catena del legno, mondo 4 (3/12: tema e oggetti proposti da Claude, l'utente: "A mondo 4"; icone dell'utente, griglie/D.png) */
+    { id: 'D', name: 'Legno', tint: '#c98a3c', items: ['Rametto', 'Asse', 'Due assi', 'Pila di assi', 'Cassetta', 'Barile', 'Barchetta', 'Barca a remi', 'Barca a vela', 'Peschereccio', 'Veliero', 'Veliero delle stelle'] }
   ];
 
   /* Il numero di versione nell'indirizzo evita che la cache del gioco di oggi tenga immagini vecchie. */

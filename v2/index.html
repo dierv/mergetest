@@ -10,7 +10,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="icon" href="../icon-192.png">
-<meta name="app-version" content="20261203-1252">
+<meta name="app-version" content="20261203-1635">
 <title>Dal seme alle stelle</title>
 <script>
 /* Il gioco a misura di ogni schermo (1/12 sera, l'utente con due foto dall'iPhone: "sul telefono è un po' tagliato il tabellone in basso e
@@ -553,7 +553,7 @@
   <button data-dev="e100">⚡ al massimo</button><button data-dev="c500">+500 🪙</button><button data-dev="t5">+5 min</button>
   <button data-dev="unveil">Scopri tessere</button><button data-dev="clear">Svuota</button><button data-dev="erase">Gomma</button>
   <div class="pal" id="pal"></div><div id="devSel">Tocca un pezzo qui sopra, poi una casella.</div>
-  <button data-dev="level">Pezzi delle missioni</button><button data-dev="wreset">Resetta mondo corrente</button><button data-dev="reset">Resetta tutto</button>
+  <button data-dev="level">Pezzi delle missioni</button><button data-dev="wreset">Resetta mondo corrente</button><button data-dev="mondi">Apri tutti i mondi</button><button data-dev="reset">Resetta tutto</button>
 </div>
 <script type="module">
   /* Firebase Authentication (Fase 5, come la v1): accesso anonimo automatico e collegamento a Google. Stesso progetto della v1
@@ -569,10 +569,11 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="suoni.js?v=20261203-1252"></script>
-<script src="art/mondo1.js?v=20261203-1252"></script>
-<script src="art/mondo2.js?v=20261203-1252"></script>
-<script src="art/mondo3.js?v=20261203-1252"></script>
+<script src="suoni.js?v=20261203-1635"></script>
+<script src="art/mondo1.js?v=20261203-1635"></script>
+<script src="art/mondo2.js?v=20261203-1635"></script>
+<script src="art/mondo3.js?v=20261203-1635"></script>
+<script src="art/mondo4.js?v=20261203-1635"></script>
 <script>
 (function () {
   'use strict';
@@ -2363,6 +2364,8 @@
       if (a === 'erase') { brush = 'erase'; $('devSel').textContent = 'Gomma: tocca una casella'; }
       if (a === 'reset') { resetAll(); return; }
       if (a === 'wreset') { resetWorld(); return; }
+      if (a === 'mondi') {                                             /* per provare i mondi nuovi senza finire quelli prima (3/12): si cambiano dalla Home */
+        S.maxWorld = Math.max(myWorld(), ...Object.keys(window.ART).map(Number).filter(w => w > 0)); save(); renderAll(); toast('Tutti i mondi aperti: si cambiano dalla Home'); return; }
       if (a === 'level') { const A = gArea(); if (!A || busy) return;      /* i pezzi che mancano alle missioni della zona */
         for (let c = 0; c < 3; c++) if (!tDone(A, c)) for (let k = tProg(A, c); k < TASKS(A)[c].n; k++) { const i = topFreeIn(S); if (i < 0) { toast('Tabellone pieno'); break; } S.grid[i] = tPiece(A, c); discover(S.grid[i], true); renderCell(i, 'pop'); }
         save(); renderGoal(); afterMove(); return; }                 /* volano subito nelle missioni: zona finita, tabellone dopo */
@@ -2552,7 +2555,7 @@
     try { localStorage.setItem(KEY + '.keep', JSON.stringify({ name: S.name, nameKey: S.nameKey, icon: S.icon, epoch: ep, cuid: uid, v1: S.v1 })); sessionStorage.setItem('semeV2.restored', '2'); } catch (e) {}
     wipe();
   }
-  const topGrade = () => { let g = 1; Object.keys(S.found || {}).forEach(k => { if (k[0] === 'ABC'[CHAIN]) g = Math.max(g, +k.slice(1)); }); return g; };
+  const topGrade = () => { let g = 1; Object.keys(S.found || {}).forEach(k => { if (k[0] === CH[CHAIN].id && /^\d+$/.test(k.slice(1))) g = Math.max(g, +k.slice(1)); }); return g; };
   const plRow = () => ({ name: S.name, icon: S.icon || ICONS[0], world: myWorld(), score: S.score || 0, rank: myWorld() * 1e10 + (S.score || 0), top: topGrade(), updated: S.updated || now() });
   function pushSoon() { if (!pushT) pushT = setTimeout(() => { pushT = 0; pushCloud(); }, 4000); }
   /* La riga della classifica (v2/players/uid) parte per conto suo: basta avere l'accesso e un nome. Fino all'1/12 partiva dopo il
@@ -2781,13 +2784,17 @@
      modalità di fruizione: 30 secondi, semplice e veloce"; per il mondo 3 ha scelto «Acchiappa i mattoni»). Stesse regole: +1 ⚡ per
      oggetto, k insieme (entro 0,3 s) = 2k − 1, un pericolo da −5 che passa di traverso (vespa, medusa) o cade (mattone rovente) e uno da
      −2 (cesoie, riccio, vaso), sempre più difficile. frutta: si tagliano strisciando; bolle: salgono ondeggiando e si scoppiano
-     strisciando; mattoni: cadono e si prendono con la carriola, che segue il dito. */
+     strisciando; mattoni: cadono e si prendono con la carriola, che segue il dito; pesci (mondo 4, 3/12, l'utente: "con il tocco si
+     prendono"): saltano fuori dall'acqua (cerchio d'onda) e ci rientrano, si prendono toccandoli, come le bolle; granchio e scarpone
+     saltano come loro. */
   const MGA = ART.minigame || {}, MGK = MGA.kind || 'frutta';
   const MGT = {
     frutta: { title: 'Taglia la frutta', icon: '🍑', prize: '🧺', verb: 'Taglia', noun: 'frutti', did: n => `Hai tagliato ${n} frutt${n === 1 ? 'o' : 'i'}!`, none: 'Nessun frutto tagliato',
       how: `Striscia il dito sui frutti per tagliarli: ognuno vale ${MG_FRUIT} ⚡. Più frutti tagliati insieme valgono di più: 2 frutti 3 ⚡, 3 frutti 5 ⚡…`, bad: [['la vespa', '🐝'], ['le cesoie', '✂️']], take: 'Prendi le cariche' },
     bolle: { title: 'Scoppia le bolle', icon: '🫧', prize: '🪣', verb: 'Scoppia', noun: 'bolle', did: n => `Hai scoppiato ${n} boll${n === 1 ? 'a' : 'e'}!`, none: 'Nessuna bolla scoppiata',
       how: `Tocca le bolle per scoppiarle: ognuna vale ${MG_FRUIT} ⚡. Più bolle scoppiate di fila, veloci, valgono di più: 2 bolle 3 ⚡, 3 bolle 5 ⚡…`, bad: [['la medusa', '🪼'], ['il riccio di mare', '🦔']], take: 'Prendi le cariche' },
+    pesci: { title: 'Pesca i pesci', icon: '🐟', prize: '🪣', verb: 'Pesca', noun: 'pesci', did: n => `Hai pescato ${n} pesc${n === 1 ? 'e' : 'i'}!`, none: 'Nessun pesce pescato',
+      how: `Tocca i pesci mentre saltano fuori dall'acqua: ognuno vale ${MG_FRUIT} ⚡. Più pesci presi di fila, veloci, valgono di più: 2 pesci 3 ⚡, 3 pesci 5 ⚡…`, bad: [['il granchio', '🦀'], ['lo scarpone', '🥾']], take: 'Prendi le cariche' },
     mattoni: { title: 'Acchiappa i mattoni', icon: '🧱', prize: '🛒', verb: 'Prendi', noun: 'mattoni', did: n => `Hai preso ${n} matton${n === 1 ? 'e' : 'i'}!`, none: 'Nessun mattone preso',
       how: `Trascina la carriola col dito e prendi i mattoni che cadono: ognuno vale ${MG_FRUIT} ⚡. Più mattoni presi insieme valgono di più: 2 mattoni 3 ⚡, 3 mattoni 5 ⚡…`, bad: [['il mattone rovente', '🔥'], ['il vaso', '🏺']], take: 'Prendi le cariche' }
   }[MGK];
@@ -2796,7 +2803,7 @@
   const mgImg = u => { if (!u) return null; const im = new Image(); im.src = u; if (im.decode) im.decode().catch(() => {}); return im; };
   const MGL = MGA.fruits || MGA.items || [];
   const MGI = { whole: MGL.map(f => mgImg(f.whole)), half: MGL.map(f => mgImg(f.half || f.pop)), wasp: mgImg(MGA.wasp || MGA.bad1), cart: mgImg(MGA.cart),
-    dust: mgImg(MGA.dust), shards: mgImg(MGA.shards) };
+    dust: mgImg(MGA.dust), shards: mgImg(MGA.shards), ring: mgImg(MGA.ring) };
   /* fuoco animato del mattone rovente (3/12, l'utente: "il mattone rovente lo farei animato… il fuoco fermo fa schifo"): il disegno è
      senza fiamme; il gioco gli fa salire fiammelle e scintille e gli fa pulsare il bagliore. Le fiammelle sono due macchie sfumate
      (calda gialla, fredda rossa) disegnate una volta sola e sommate in luce ('lighter'): leggere anche sui telefoni vecchi. */
@@ -2820,6 +2827,7 @@
   /* colori: frutta (emoji di riserva e gocce), bolle e mattoni (forme disegnate di riserva) */
   const FRUITS = MGK === 'bolle' ? [['', '#4fc3f7'], ['', '#4dd0c8'], ['', '#f48fb1'], ['', '#ffd54f'], ['', '#b39ddb'], ['', '#ffb74d']]
     : MGK === 'mattoni' ? [['', '#d9573b'], ['', '#e8873a'], ['', '#f1c27d'], ['', '#c8502f'], ['', '#b94a2e'], ['', '#d46a3a']]
+    : MGK === 'pesci' ? [['🐠', '#9be0ff'], ['🐟', '#bfeaff'], ['🐡', '#9be0ff'], ['🐟', '#bfeaff'], ['🐠', '#9be0ff'], ['🐡', '#bfeaff']]   /* le gocce sono d'acqua */
     : [['🍑', '#ffb07c'], ['🍎', '#ff5a4e'], ['🍐', '#c8e66a'], ['🍊', '#ffa53a'], ['🍋', '#ffe55a'], ['🍒', '#d8203a'], ['🥝', '#8bc34a'], ['🍓', '#ff4d6d']];
   let mg = null, mgDur = MG_TIME, mgPrize = 0, mgW = 0, mgH = 0, mgCtx = null;
   const mgReady = () => now() >= ((S.mg || {}).next || 0);
@@ -2895,6 +2903,17 @@
       if (Math.random() < D.shears) mgFall({ shears: true }, D, base * .95);
       return;
     }
+    if (MGK === 'pesci') {                                             /* pesci: escono dall'acqua in un punto della metà bassa, saltano e ci rientrano */
+      const jump = o => { const G = mgG() * D.g, x0 = mgW * (.12 + .76 * Math.random()), y0 = mgH * (.6 + .3 * Math.random()), h = Math.min(y0 - mgH * .14, mgH * (.28 + .22 * Math.random()));
+        const vy = -Math.sqrt(2 * G * h), tf = 2 * -vy / G, x1 = Math.max(mgW * .1, Math.min(mgW * .9, x0 + (Math.random() - .5) * mgW * .55));
+        mg.obj.push(Object.assign({ fish: true, x: x0, y: y0, ye: y0, vx: (x1 - x0) / tf, vy, g: G, r: base, rot: 0, vr: 0, born: 0, f: Math.floor(Math.random() * FRUITS.length) }, o));
+        mg.bits.push({ pop: true, ring: true, r: base * 1.1, x: x0, y: y0 + base * .35, life: .55 }); };
+      const k = 1 + Math.floor(Math.random() * D.k);
+      for (let q = 0; q < k; q++) jump({});
+      if (Math.random() < D.shears) jump({ shears: true, r: base * .9, vr: (Math.random() < .5 ? -1 : 1) * (3 + 3 * Math.random()) });   /* lo scarpone gira */
+      if (Math.random() < D.wasp) jump({ wasp: true, r: base * .95 });                                                                     /* il granchio */
+      return;
+    }
     const launch = o => { const G = mgG() * D.g, x0 = mgW * (.15 + .7 * Math.random()), h = mgH * (.45 + .25 * Math.random());
       const vy = -Math.sqrt(2 * G * h), tf = 2 * -vy / G, x1 = mgW * (.2 + .6 * Math.random());
       mg.obj.push(Object.assign({ x: x0, y: mgH + base, vx: (x1 - x0) / tf, vy, g: G, r: base, rot: 0, vr: (Math.random() - .5) * 2, f: Math.floor(Math.random() * FRUITS.length) }, o)); };
@@ -2920,13 +2939,14 @@
     mg.obj.splice(mg.obj.indexOf(o), 1);
     if (o.wasp) { mgOuch(o, MG_WASP); snd('vespa'); }
     else if (o.shears) { mgOuch(o, MG_SHEARS); snd('cesoie'); }
-    else {
+    if ((o.wasp || o.shears) && MGK === 'pesci') mg.bits.push({ pop: true, shards: true, r: o.r, x: o.x, y: o.y, life: .6 });   /* lo schizzo */
+    if (!o.wasp && !o.shears) {
       const tc = at === undefined ? performance.now() : at; if (mg.stroke && tc - mg.lastCut > MG_COMBO_MS) mgComboEnd();
       mg.lastCut = tc; mg.lastP = { x: o.x, y: o.y }; mg.n += MG_FRUIT; mg.cut++; daily('fruit'); snd('taglio'); mg.stroke++; mg.bits.push({ txt: `+${MG_FRUIT}`, col: '#2e7d1f', x: o.x, y: o.y - o.r, vy: -70, life: .8 });
       const nx = -Math.sin(ang), ny = Math.cos(ang);
       if (MGK === 'bolle') mg.bits.push({ pop: true, f: o.f, r: o.r, x: o.x, y: o.y, life: .45 });                  /* la bolla scoppia */
       else if (MGK === 'frutta') [1, -1].forEach(sd => mg.bits.push({ half: sd, ang, f: o.f, r: o.r, x: o.x, y: o.y, vx: o.vx * .4 + nx * sd * 90, vy: Math.min(o.vy, 0) * .3 - 80 + ny * sd * 90, rot: o.rot, vr: sd * 3, life: 1.4 }));
-      else mg.bits.push({ pop: true, dust: true, r: o.r, x: o.x, y: o.y, life: .4 });                                   /* mattone nella carriola: uno sbuffo */
+      else mg.bits.push({ pop: true, dust: true, r: o.r, x: o.x, y: o.y, life: .4 });                                   /* mattone nella carriola: uno sbuffo; pesce: lo spruzzo */
       for (let q = 0; q < 9; q++) { const a = Math.random() * Math.PI * 2, v = 80 + Math.random() * 180;
         mg.bits.push({ drop: FRUITS[o.f][1], x: o.x, y: o.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, s: 3 + Math.random() * 4, life: .7 }); }
     }
@@ -2966,7 +2986,8 @@
     hit.sort((a, b) => a[0] - b[0]).forEach(([u, o]) => mgCut(o, ang, t0 + u * (te - t0))); }
   function mgDraw(c, o, r) {                                            /* disegno dell'utente, o la forma/emoji di riserva se non c'è ancora */
     const im = o.shears ? MGS : o.wasp ? MGI.wasp : MGI.whole[o.f];
-    if (o.wasp && o.vx * (MGA.bad1Dir || -1) < 0) c.scale(-1, 1);     /* guarda dove va (vespa: il disegno guarda a sinistra; medusa a destra, bad1Dir 1) */
+    if (o.fish) { r *= Math.min(1, .35 + o.born * 6); if (!o.wasp && !o.shears && o.vx < 0) c.scale(-1, 1); }   /* spunta dall'acqua; il disegno guarda a destra */
+    if (o.wasp && !o.fish && o.vx * (MGA.bad1Dir || -1) < 0) c.scale(-1, 1);     /* guarda dove va (vespa: il disegno guarda a sinistra; medusa a destra, bad1Dir 1) */
     if (o.wasp && MG_FIRE) { const p = .55 + .3 * Math.sin(performance.now() / 70 + o.x), g = c.createRadialGradient(0, 0, r * .3, 0, 0, r * 1.7);   /* il bagliore pulsa */
       g.addColorStop(0, `rgba(255,140,30,${.55 * p})`); g.addColorStop(1, 'rgba(255,80,0,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, r * 1.7, 0, Math.PI * 2); c.fill(); }
     if (mgOk(im)) { const z = r * 2.3 * (o.wasp && MG_FIRE ? 1.22 : 1); c.drawImage(im, -z / 2, -z / 2, z, z); return; }   /* rovente: il ritaglio comprende il bagliore, il mattone è più piccolo */
@@ -3008,24 +3029,32 @@
       const G = mgG();
       if (MGK === 'mattoni') { const cw = mgCartW(); mg.cx += (Math.max(cw / 2, Math.min(mgW - cw / 2, mg.tx)) - mg.cx) * Math.min(1, dt * 18); }   /* la carriola segue il dito */
       mg.obj.forEach(o => {
+        if (o.fish) { o.born += dt; o.vy += o.g * dt; o.x += o.vx * dt; o.y += o.vy * dt;   /* salta e rientra: il muso segue il salto */
+          if (o.shears) o.rot += o.vr * dt; else if (o.wasp) o.rot = .15 * Math.sin(o.born * 9); else { const a = Math.atan2(o.vy, Math.abs(o.vx) + 1) * .7; o.rot = o.vx < 0 ? -a : a; }
+          if (o.vy > 0 && o.y > o.ye) { o.gone = true; mg.bits.push({ pop: true, ring: true, r: o.r * 1.1, x: o.x, y: o.ye + o.r * .35, life: .55 }); }
+          return; }
         if (o.fall) { o.y += o.vy * dt; o.rot += o.vr * dt; if (o.wasp && MG_FIRE) mgFireEmit(o, dt); return; }
         if (o.rise) { o.t += dt; o.y += o.vy * dt; o.x = o.x0 + o.amp * Math.sin(o.t * o.w); o.rot = .12 * Math.sin(o.t * o.w); return; }   /* sale ondeggiando */
         if (o.wasp) { o.t += dt; o.x += o.vx * dt; o.y = o.y0 + o.amp * Math.sin(o.t * o.w); o.rot = .14 * Math.sin(o.t * o.w * 1.3); return; }   /* vola, niente gravità */
         o.vy += (o.g || G) * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.rot += o.vr * dt; });
       if (MGK === 'mattoni') mgCatch();
-      mg.obj = mg.obj.filter(o => o.rise ? o.y > -o.r * 2 : o.fall ? o.y < mgH + o.r * 2 : o.wasp ? !((o.vx < 0 && o.x < -o.r * 2) || (o.vx > 0 && o.x > mgW + o.r * 2)) : !(o.vy > 0 && o.y > mgH + o.r * 1.5));
+      mg.obj = mg.obj.filter(o => o.fish ? !o.gone : o.rise ? o.y > -o.r * 2 : o.fall ? o.y < mgH + o.r * 2 : o.wasp ? !((o.vx < 0 && o.x < -o.r * 2) || (o.vx > 0 && o.x > mgW + o.r * 2)) : !(o.vy > 0 && o.y > mgH + o.r * 1.5));
       mg.bits.forEach(b => { b.life -= dt; if (b.pop) return; if (b.flame) { b.x += b.vx * dt; b.y += b.vy * dt; return; } if (b.spark) { b.vy += G * .35 * dt; b.x += b.vx * dt; b.y += b.vy * dt; return; } if (b.txt) b.y += b.vy * dt; else { b.vy += G * (b.drop ? .6 : 1) * dt; b.x += b.vx * dt; b.y += b.vy * dt; if (b.vr) b.rot += b.vr * dt; } });
       mg.bits = mg.bits.filter(b => b.life > 0 && b.y < mgH + 80);
     }
     const c = mgCtx; c.clearRect(0, 0, mgW, mgH);
     mg.bits.forEach(b => { if (!b.drop) return; c.globalAlpha = Math.min(1, b.life * 2); c.fillStyle = b.drop; c.beginPath(); c.arc(b.x, b.y, b.s, 0, Math.PI * 2); c.fill(); }); c.globalAlpha = 1;
-    mg.obj.forEach(o => { c.save(); c.translate(o.x, o.y); c.rotate(o.rot); mgDraw(c, o, o.r * (o.wasp && MGK !== 'mattoni' ? .85 : 1)); c.restore(); });
+    mg.bits.forEach(b => { if (!b.ring) return; const k = 1 - b.life / .55; c.save(); c.globalAlpha = Math.max(0, 1 - k); c.translate(b.x, b.y);   /* cerchi d'onda: sotto i pesci */
+      if (mgOk(MGI.ring)) { const z = b.r * 2.2 * (.7 + .7 * k); c.drawImage(MGI.ring, -z / 2, -z / 2, z, z); }
+      else { c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 3; c.beginPath(); c.ellipse(0, 0, b.r * (.6 + .8 * k), b.r * (.25 + .3 * k), 0, 0, Math.PI * 2); c.stroke(); }
+      c.restore(); });
+    mg.obj.forEach(o => { c.save(); c.translate(o.x, o.y); c.rotate(o.rot); mgDraw(c, o, o.r * (o.wasp && MGK !== 'mattoni' && MGK !== 'pesci' ? .85 : 1)); c.restore(); });
     if (MG_FIRE) { c.save(); c.globalCompositeOperation = 'lighter';
       mg.bits.forEach(b => { if (b.flame) { const k = Math.max(0, b.life / b.l0), z = b.s * (.45 + .75 * k); c.globalAlpha = Math.min(1, k * 1.4); c.drawImage(MG_FIRE[k > .5 ? 0 : 1], b.x - z, b.y - z, z * 2, z * 2); }
         else if (b.spark) { c.globalAlpha = Math.min(1, b.life * 2.5); c.fillStyle = '#ffe28a'; c.beginPath(); c.arc(b.x, b.y, b.s, 0, Math.PI * 2); c.fill(); } });
       c.restore(); }
     if (MGK === 'mattoni') mgCartDraw(c);
-    mg.bits.forEach(b => { if (!b.pop) return; const k = 1 - b.life / (b.shards ? .6 : b.dust ? .4 : .45), hi = b.shards ? MGI.shards : b.dust ? MGI.dust : MGI.half[b.f]; c.save(); c.globalAlpha = Math.max(0, 1 - k); c.translate(b.x, b.y);
+    mg.bits.forEach(b => { if (!b.pop || b.ring) return; const k = 1 - b.life / (b.shards ? .6 : b.dust ? .4 : .45), hi = b.shards ? MGI.shards : b.dust ? MGI.dust : MGI.half[b.f]; c.save(); c.globalAlpha = Math.max(0, 1 - k); c.translate(b.x, b.y);
       if (mgOk(hi)) { const z = b.r * 2.4 * (1 + .4 * k); c.drawImage(hi, -z / 2, -z / 2, z, z); }
       else { c.strokeStyle = b.dust ? 'rgba(210,140,80,.8)' : 'rgba(255,255,255,.95)'; c.lineWidth = b.dust ? 8 : 4; c.beginPath(); c.arc(0, 0, b.r * (.8 + .9 * k), 0, Math.PI * 2); c.stroke(); }
       c.restore(); });
@@ -3045,7 +3074,7 @@
   function mgFinish() {
     if (!mg) return; mgComboEnd(); mgMusic(false); snd('fine'); const n = mg.n, cut = mg.cut; mg = null; mgPrize = n;
     S.mg.best = Math.max(S.mg.best || 0, n); save();
-    mgCard(`<div class="big">${n ? mgPic('basket', 'bigImg', MGT.prize) : MGK === 'mattoni' ? mgPic('peach', 'bigImg', MGT.icon) : '🍃'}</div><h3>${cut ? MGT.did(cut) : MGT.none}</h3><div class="gift">+${n} ⚡</div><p class="sub">Record: ${S.mg.best} ⚡</p>` +
+    mgCard(`<div class="big">${n ? mgPic('basket', 'bigImg', MGT.prize) : MGK === 'mattoni' || MGK === 'pesci' ? mgPic('peach', 'bigImg', MGT.icon) : '🍃'}</div><h3>${cut ? MGT.did(cut) : MGT.none}</h3><div class="gift">+${n} ⚡</div><p class="sub">Record: ${S.mg.best} ⚡</p>` +
       `<button class="btn go" data-mg="take">${n ? MGT.take : 'Chiudi'}</button>`);
   }
   function mgTake() { const n = mgPrize; mgPrize = 0; mgClose(); if (n) addGain('energy', n, center($('mgBtn'))); save(); renderTop(); mgBtnRender(); }
@@ -3054,7 +3083,7 @@
   $('mgCard').addEventListener('click', ev => { const b = ev.target.closest('[data-mg]'); if (!b) return; const a = b.dataset.mg;
     if (a === 'play') mgStart(false); else if (a === 'pay') mgStart(true); else if (a === 'close') mgClose(); else if (a === 'take') mgTake(); });
   $('mgCv').addEventListener('pointerdown', ev => { if (mg && MGK === 'mattoni') { mg.tx = ev.clientX; mg.down = true; } }, true);
-  $('mgCv').addEventListener('pointerdown', ev => { if (mg && MGK === 'bolle') mgTap(ev); }, true);
+  $('mgCv').addEventListener('pointerdown', ev => { if (mg && (MGK === 'bolle' || MGK === 'pesci')) mgTap(ev); }, true);
   $('mgCv').addEventListener('pointerdown', ev => { if (!mg || MGK !== 'frutta') return; mgComboEnd(); mg.down = true; mg.trail.push({ x: ev.clientX, y: ev.clientY, t: performance.now(), te: ev.timeStamp || performance.now() });   /* il solo tocco non taglia */ try { $('mgCv').setPointerCapture(ev.pointerId); } catch (e) {} });
   $('mgCv').addEventListener('pointermove', ev => { if (mg && mg.down) { if (MGK === 'mattoni') mg.tx = ev.clientX; else if (MGK === 'frutta') mgPoint(ev); } });
   ['pointerup', 'pointercancel'].forEach(e => $('mgCv').addEventListener(e, () => mgStrokeEnd()));
@@ -3205,8 +3234,8 @@
     set: fn => { fn(S); save(); renderAll(); },
     fx: { crustBreak: (i, t) => crustBreak(i, t) },
     mg: { open: mgOpen, start: paid => mgStart(!!paid), ready: mgReady, end: () => { if (mg) { mg.over = true; mg.endAt = -1e9; mg.obj = []; } }, dur: s => { mgDur = s; },
-      freeze: f => { if (mg) mg.frozen = f; }, clear: () => { if (mg) { mg.obj = []; mg.bits = []; } }, put: (x, y, kind, vy) => { if (mg) mg.obj.push({ x, x0: x, y, y0: y, vx: 0, vy: vy || 0, t: 0, amp: 0, w: 0, r: 40, rot: 0, vr: 0, wasp: kind === true || kind === 'wasp', shears: kind === 'shears', f: 0, fall: MGK === 'mattoni' && vy !== undefined, rise: MGK === 'bolle' && vy !== undefined }); }, diff: el => mgDiff(el),
-      kind: MGK, title: MGT.title, cart: x => { if (mg && x !== undefined) { mg.tx = x; mg.cx = x; } return mg && { cx: mg.cx, y: mgCartY(), w: mgCartW() }; }, objs: () => mg ? mg.obj.map(o => ({ x: o.x, y: o.y, vy: o.vy, rise: !!o.rise, fall: !!o.fall, wasp: !!o.wasp, shears: !!o.shears })) : [],
+      freeze: f => { if (mg) mg.frozen = f; }, clear: () => { if (mg) { mg.obj = []; mg.bits = []; } }, put: (x, y, kind, vy) => { if (mg) mg.obj.push({ x, x0: x, y, y0: y, vx: 0, vy: vy || 0, t: 0, amp: 0, w: 0, r: 40, rot: 0, vr: 0, wasp: kind === true || kind === 'wasp', shears: kind === 'shears', f: 0, fall: MGK === 'mattoni' && vy !== undefined, rise: MGK === 'bolle' && vy !== undefined, fish: MGK === 'pesci', ye: 1e9, born: 1 }); }, diff: el => mgDiff(el),
+      kind: MGK, title: MGT.title, cart: x => { if (mg && x !== undefined) { mg.tx = x; mg.cx = x; } return mg && { cx: mg.cx, y: mgCartY(), w: mgCartW() }; }, objs: () => mg ? mg.obj.map(o => ({ x: o.x, y: o.y, vy: o.vy, rise: !!o.rise, fall: !!o.fall, fish: !!o.fish, wasp: !!o.wasp, shears: !!o.shears })) : [],
       wasp: () => { if (mg) { const o = mg.obj.find(o => o.wasp); return o ? { x: o.x, y: o.y, vx: o.vx, y0: o.y0 } : null; } return null; }, spawnWasp: () => { if (mg) { const k = Math.random; Math.random = () => .01; mgSpawn(5); Math.random = k; } },
       state: () => mg && { n: mg.n, cut: mg.cut, hits: mg.hits, obj: mg.obj.length, over: mg.over }, prize: () => mgPrize, K: { MG_TIME, MG_WAIT, MG_GEMS, MG_FRUIT, MG_WASP, MG_SHEARS } },
     tut: { step: () => S.tut, n: TUT.length, tick: () => tutTick(), drag: () => { const st = TUT[S.tut]; return st && st.drag ? st.drag() : null; } }, snd: { log: () => sndLog.slice(), clear: () => { sndLog.length = 0; }, choice: SND, music: MUSIC, of: ev => (ART.sounds && ART.sounds[ev]) || ev },
