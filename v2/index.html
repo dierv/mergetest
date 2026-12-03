@@ -10,7 +10,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="icon" href="../icon-192.png">
-<meta name="app-version" content="20261203-1056">
+<meta name="app-version" content="20261203-1118">
 <title>Dal seme alle stelle</title>
 <script>
 /* Il gioco a misura di ogni schermo (1/12 sera, l'utente con due foto dall'iPhone: "sul telefono è un po' tagliato il tabellone in basso e
@@ -569,10 +569,10 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="suoni.js?v=20261203-1056"></script>
-<script src="art/mondo1.js?v=20261203-1056"></script>
-<script src="art/mondo2.js?v=20261203-1056"></script>
-<script src="art/mondo3.js?v=20261203-1056"></script>
+<script src="suoni.js?v=20261203-1118"></script>
+<script src="art/mondo1.js?v=20261203-1118"></script>
+<script src="art/mondo2.js?v=20261203-1118"></script>
+<script src="art/mondo3.js?v=20261203-1118"></script>
 <script>
 (function () {
   'use strict';
@@ -1329,13 +1329,13 @@
     $('fVal').textContent = `${best}/12`;
   }
   /* Collezione (1/12, l'utente: "devi far vedere tutte le catene di tutti i mondi, non solo il corrente. in basso i mondi vecchi. fai un
-     titolo con nome mondo, icona mondo, freccetta per espandere e sotto la sua catena"): un titolo per ogni mondo aperto, prima quello
-     di adesso (aperto), sotto gli altri dal più recente (chiusi: si aprono toccando il titolo); sotto il titolo i 12 pezzi della catena. */
+     titolo con nome mondo, icona mondo, freccetta per espandere e sotto la sua catena"): un titolo per ogni mondo aperto, dal più
+     recente in giù (aperto quello di adesso, gli altri chiusi: si aprono toccando il titolo); sotto il titolo i 12 pezzi della catena. */
   const collOpen = {};
   function renderColl() {
-    const top = Math.max(S.maxWorld || 1, S.world || 1), ws = [WORLD_NOW];
-    for (let w = top; w >= 1; w--) if (w !== WORLD_NOW && window.ART[w]) ws.push(w);
-    ws.unshift('premi');                                              /* le due catene dei premi, prima di tutti i mondi (aperte; 3/12, l'utente: "la collezione premi deve essere la prima di tutti") */
+    const top = Math.max(S.maxWorld || 1, S.world || 1), ws = [];
+    for (let w = top; w >= 1; w--) if (window.ART[w]) ws.push(w);     /* i mondi sempre in ordine, il più nuovo in alto (3/12, l'utente: "VILLAGGIO BORGO GIARDINO PREMI, I NUOVI MONDI VANNO IN ALTO") */
+    ws.push('premi');                                                 /* le due catene dei premi in fondo, sotto il Giardino (aperte) */
     $('coll').innerHTML = '<h2>Collezione</h2>' + ws.map(w => {
       const hid = (k, g) => `<div class="it" data-hidden="${k}"><div class="q">?</div><small>${g}º</small></div>`;
       if (w === 'premi') {
