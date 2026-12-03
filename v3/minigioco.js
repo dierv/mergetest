@@ -30,7 +30,7 @@
     if (ready) return; ready = true;
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     const d = document.createElement('div'); d.id = 'mg';
-    d.innerHTML = '<div id="mgTitle">Taglia la frutta</div><canvas id="mgCv"></canvas><div id="mgFlash"></div><div class="mgTop"><span id="mgTime">0:30</span><b id="mgCount">0 punti</b><button id="mgX" aria-label="Chiudi">✕</button></div><div class="mgCard" id="mgCard"></div>';
+    d.innerHTML = '<div id="mgTitle">Taglia la frutta</div><canvas id="mgCv"></canvas><div id="mgFlash"></div><div class="mgTop"><span id="mgTime">0:30</span><b id="mgCount">0</b><button id="mgX" aria-label="Chiudi">✕</button></div><div class="mgCard" id="mgCard"></div>';
     document.body.appendChild(d);
     const cv = $('mgCv');
     cv.addEventListener('pointerdown', ev => { if (!mg) return; comboEnd(); mg.down = true; mg.trail.push({ x: ev.clientX, y: ev.clientY, t: performance.now(), te: ev.timeStamp || performance.now() }); try { cv.setPointerCapture(ev.pointerId); } catch (e) { /* vecchi browser */ } });
@@ -56,12 +56,13 @@
     setup(); O = opts || {}; dur = O.dur || TIME;
     if (!IM) IM = { whole: [...Array(8).keys()].map(k => img(`${D}frutto${k + 1}.webp`)), half: [...Array(8).keys()].map(k => img(`${D}meta${k + 1}.webp`)), wasp: img(`${D}vespa.webp`), shears: img(CESOIE) };
     $('mg').classList.add('on'); size(); ctx.clearRect(0, 0, W, H);
-    $('mgTime').textContent = mmss(dur); $('mgCount').textContent = '0 punti';
-    card(`<img class="bigImg" src="${D}frutto1.webp" alt=""><h3>Taglia la frutta</h3><p class="sub" style="font-size:16px">Striscia il dito sui frutti per tagliarli: ognuno vale 1 punto. Più frutti tagliati insieme valgono di più: 2 frutti 3 punti, 3 frutti 5…<br>
-      Non toccare la vespa <img class="inl" src="${D}vespa.webp" alt=""> (−${WASP}) e le cesoie <img class="inl" src="${CESOIE}" alt=""> (−${SHEARS}).<br><b>Ogni 10 punti = 1 carica</b> per la Scacchiera.</p>` +
-      (O.free ? '<button class="btn go" data-mg="play">Gioca (gratis)</button>' : `<p class="sub">Prossimo giro gratis tra <b>${O.wait || ''}</b></p>` +
-        (O.price ? `<button class="btn go" data-mg="pay">Gioca subito · ${O.price} <img class="inl" src="../v2/art/ui/moneta.webp" alt=""></button>` : '')) +
-      '<button class="btn" data-mg="close">Chiudi</button>');
+    $('mgTime').textContent = mmss(dur); $('mgCount').textContent = '0';
+    card(`<img class="bigImg" src="${D}frutto1.webp" alt=""><h3>Taglia la frutta</h3>
+      <div class="rules"><span><img src="${D}frutto2.webp" alt="">+1</span><span><img src="${D}vespa.webp" alt="">−${WASP}</span><span><img src="${CESOIE}" alt="">−${SHEARS}</span></div>
+      <p class="sub"><b>10 punti = 1 <img class="inl" src="../v2/art/ui/fulmine.webp" alt=""></b></p>` +
+      (O.free ? '<button class="btn go" data-mg="play">GRATIS</button>' : `<p class="sub"><b>⏱ ${O.wait || ''}</b></p>` +
+        (O.price ? `<button class="btn pay" data-mg="pay">Gioca · ${O.price} <img class="inl" src="../v2/art/ui/moneta.webp" alt=""></button>` : '')) +
+      '<button class="btn" data-mg="close">✕</button>');
   }
   function close() { mg = null; if (O.music) O.music(false); card(''); $('mg').classList.remove('on'); if (O.onClose) O.onClose(); }
   function start(paid) {
@@ -104,11 +105,11 @@
       [1, -1].forEach(sd => mg.bits.push({ half: sd, ang, f: o.f, r: o.r, x: o.x, y: o.y, vx: o.vx * .4 + nx * sd * 90, vy: Math.min(o.vy, 0) * .3 - 80 + ny * sd * 90, rot: o.rot, vr: sd * 3, life: 1.4 }));
       for (let q = 0; q < 9; q++) { const a = Math.random() * Math.PI * 2, v = 80 + Math.random() * 180; mg.bits.push({ drop: COLS[o.f], x: o.x, y: o.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, s: 3 + Math.random() * 4, life: .7 }); }
     }
-    $('mgCount').textContent = mg.n + ' punti';
+    $('mgCount').textContent = mg.n;
   }
   function comboEnd() {
     if (mg && mg.stroke >= 2) { const k = mg.stroke; snd('combo', { k }); const t = mg.trail[mg.trail.length - 1] || mg.lastP || { x: W / 2, y: H / 2 };
-      mg.n += k - 1; mg.bits.push({ txt: `Combo ×${k}! +${2 * k - 1}`, col: '#2e7d1f', x: Math.min(W - 110, Math.max(110, t.x)), y: t.y, vy: -50, life: 1.3, big: true }); $('mgCount').textContent = mg.n + ' punti'; }
+      mg.n += k - 1; mg.bits.push({ txt: `Combo ×${k}! +${2 * k - 1}`, col: '#2e7d1f', x: Math.min(W - 110, Math.max(110, t.x)), y: t.y, vy: -50, life: 1.3, big: true }); $('mgCount').textContent = mg.n; }
     if (mg) mg.stroke = 0;
   }
   function point(ev) {
@@ -154,9 +155,9 @@
   function finish() {
     if (!mg) return; comboEnd(); if (O.music) O.music(false); snd('fine');
     const n = mg.n, cuts = mg.cut; mg = null; score = n; prize = Math.floor(n / DIV);
-    card(`<img class="bigImg" src="${D}${n ? 'cesto' : 'frutto1'}.webp" alt=""><h3>${cuts ? `Hai tagliato ${cuts} frutt${cuts === 1 ? 'o' : 'i'}!` : 'Nessun frutto tagliato'}</h3>
-      <p class="sub">Punti: <b>${n}</b> · ogni 10 punti 1 carica</p><div class="gift">+${prize} <img src="../v2/art/ui/fulmine.webp" alt=""></div>` +
-      `<button class="btn go" data-mg="take">${prize ? 'Prendi le cariche' : 'Chiudi'}</button>`);
+    card(`<img class="bigImg" src="${D}${n ? 'cesto' : 'frutto1'}.webp" alt=""><h3>${n} punti</h3>
+      <div class="gift">+${prize} <img src="../v2/art/ui/fulmine.webp" alt=""></div>` +
+      `<button class="btn go" data-mg="take">${prize ? 'Prendi' : 'OK'}</button>`);
   }
   function take() { const n = prize, s = score; prize = 0; close(); if (O.onTake) O.onTake(n, s); }
 
