@@ -212,9 +212,10 @@ SEMI3 = {0: [(160, 1435)], 1: [(400, 1420)], 2: [(750, 1430)], 3: [(240, 1200)],
 # Pontile, palafitta e veliero stanno nell'acqua: si portano dietro gli anelli d'onda e i riflessi lì attorno (in_acqua), col bordo morbido.
 POLI4 = [
     (2, R(415, 1285, 795, 1536)),                                                    # Il pontile (con la fine della passerella che ci arriva)
-    (1, [(215, 1318), (406, 1318), (406, 1450), (198, 1450), (198, 1384), (215, 1384)]),   # La piattaforma di assi sulla sabbia (sotto il fianco della cassetta)
-    (0, R(35, 1255, 215, 1410)),                                                     # Le cassette del pesce (3/12, l'utente: "la cassetta del pesce ha la base tagliata": il
-                                                                                     # fianco destro stava nei due riquadri e andava alla piattaforma)
+    (1, [(198, 1382), (252, 1364), (406, 1318), (406, 1450), (198, 1450)]),          # La piattaforma di assi sulla sabbia: comincia sotto il bordo basso delle cassette
+    (0, [(35, 1255), (248, 1255), (248, 1358), (200, 1378), (130, 1410), (35, 1410)]),   # Le cassette del pesce, fino al fianco destro della cassa dietro (x 240).
+    # 3/12, l'utente: "la cassetta del pesce ha la base tagliata" (il fianco destro stava anche nel riquadro della piattaforma e andava a lei),
+    # poi "hai peggiorato la situazione" (il riquadro chiuso a x 215 tagliava via il fianco): ora i due poligoni non hanno zone in comune.
     (4, R(570, 1083, 745, 1234)),                                                    # Il banco del falegname
     (3, R(403, 1118, 576, 1232)),                                                    # La catasta di assi
     (5, R(735, 998, 1018, 1232)),                                                    # Il cantiere delle barche

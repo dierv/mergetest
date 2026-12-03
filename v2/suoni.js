@@ -191,6 +191,40 @@
        ancora un tono più su, rullata continua e allarme acuto.
      3 versioni: A allegra (marimba, Do maggiore) · B inseguimento (La minore, suono da videogioco) · C carillon con l'orologio che
      ticchetta sempre più in fretta (Re maggiore). */
+  /* Porto di legno (3/12, l'utente: "si prepara i suoni"): nel mondo 4 prendono il posto di cespuglio, taglio, vespa e cesoie
+     (ART[4].sounds). 3 versioni ciascuno, da scegliere in suoni.html. */
+  Object.assign(S, {
+    rete: {                                                           /* una casella di rete si strappa */
+      A: () => { for (let k = 0; k < 7; k++) noise({ f: rr(1200, 2600), q: 1.5, at: k * 0.028 - k * k * 0.0012, d: 0.02, v: 0.42 });                 /* strappo: le fibre che cedono, sempre più svelte */
+        tone({ f: 230, f2: 120, type: 'triangle', at: 0.16, d: 0.09, v: 0.26 }); },                                                                 /* e lo strappo finale */
+      B: () => { noise({ type: 'highpass', f: 2500, d: 0.03, v: 0.25 }); tone({ f: 320, f2: 120, type: 'triangle', d: 0.13, v: 0.3 });              /* la corda che si spezza (twang) */
+        noise({ f: 900, q: 0.8, at: 0.03, d: 0.16, v: 0.16 }); },
+      C: () => { noise({ f: 600, f2: 1800, q: 1.2, a: 0.03, d: 0.25, v: 0.55 });                                                                    /* fruscio di corde che scivolano */
+        [0.05, 0.11, 0.17].forEach(at => noise({ f: 2500, q: 4, at, d: 0.02, v: 0.32 })); }                                                         /* e i nodi che saltano */
+    },
+    pesce: {                                                          /* minigioco: prendi un pesce (le goccioline) */
+      A: () => { const p = rr(0.9, 1.12); [0, 0.05, 0.11, 0.16].forEach((at, k) => tone({ f: (650 + k * 140) * p, f2: (1300 + k * 200) * p, at: at + rr(0, 0.02), d: 0.045, v: 0.16 }));   /* goccioline: plip plip */
+        noise({ type: 'highpass', f: 3000, d: 0.08, v: 0.1 }); },
+      B: () => { const p = rr(0.9, 1.12); noise({ f: 1800, f2: 800, q: 0.8, a: 0.01, d: 0.14, v: 0.26 });                                           /* splash leggero */
+        tone({ f: 800 * p, f2: 1500 * p, at: 0.06, d: 0.05, v: 0.14 }); tone({ f: 950 * p, f2: 1800 * p, at: 0.12, d: 0.05, v: 0.11 }); },
+      C: () => { const p = rr(0.9, 1.12); tone({ f: 400 * p, f2: 900 * p, d: 0.07, v: 0.26 }); tone({ f: 700 * p, f2: 1600 * p, at: 0.06, d: 0.06, v: 0.16 });   /* plop allegro */
+        noise({ type: 'highpass', f: 4000, d: 0.05, v: 0.08 }); }
+    },
+    granchio: {                                                       /* minigioco: tocchi il granchio (−5) */
+      A: () => { [0, 0.09].forEach(at => { noise({ type: 'highpass', f: 3500, at, d: 0.02, v: 0.32 }); tone({ f: 1200, type: 'triangle', at, d: 0.03, v: 0.12 }); });   /* chela: clac clac */
+        tone({ f: N(70), f2: N(62), type: 'square', at: 0.18, d: 0.2, v: 0.07, lp: 1500 }); },                                                       /* e «ahi» */
+      B: () => [0, 0.07, 0.14].forEach(at => { tone({ f: 900, f2: 700, type: 'triangle', at, d: 0.035, v: 0.22 }); noise({ f: 2500, q: 3, at, d: 0.02, v: 0.2 }); }),   /* clac clac clac */
+      C: () => { noise({ type: 'highpass', f: 3500, d: 0.02, v: 0.32 }); tone({ f: 1100, type: 'triangle', d: 0.03, v: 0.14 });                       /* pizzico e «boing» */
+        tone({ f: 300, f2: 150, at: 0.06, d: 0.3, v: 0.15, vib: 25 }); }
+    },
+    scarpone: {                                                       /* minigioco: tocchi lo scarpone (−2) */
+      A: () => { tone({ f: 150, f2: 60, d: 0.14, v: 0.36 }); tone({ f: 300, f2: 140, d: 0.1, v: 0.14 }); noise({ type: 'lowpass', f: 900, f2: 300, d: 0.18, v: 0.3 });                           /* «ciof»: tonfo bagnato */
+        tone({ f: 300, f2: 500, at: 0.08, d: 0.06, v: 0.1 }); },
+      B: () => { noise({ type: 'lowpass', f: 600, d: 0.12, v: 0.4 }); noise({ f: 500, q: 1, d: 0.1, v: 0.3 }); tone({ f: 110, f2: 55, d: 0.12, v: 0.35 });                                   /* tonfo e gocce che cadono */
+        [0.1, 0.16, 0.21].forEach(at => tone({ f: rr(700, 1000), f2: rr(1300, 1700), at, d: 0.04, v: 0.16 })); },
+      C: () => { tone({ f: 700, f2: 400, type: 'sawtooth', d: 0.18, v: 0.14, lp: 1800, vib: 18 }); tone({ f: 130, f2: 60, at: 0.12, d: 0.1, v: 0.3 }); tone({ f: 260, f2: 120, at: 0.12, d: 0.08, v: 0.12 }); }   /* cigolio di gomma e tonfo */
+    }
+  });
   const MUSICA = {
     A: { bars: [[48, [72, 76, 79, 76, 84, 79, 76, 79]], [43, [71, 74, 79, 74, 83, 79, 74, 79]], [45, [72, 76, 81, 76, 84, 81, 76, 81]], [41, [72, 77, 81, 77, 84, 81, 77, 79]]],
          lead: { type: 'triangle' }, bass: { type: 'sine' } },
@@ -250,7 +284,9 @@
     };
     m.timer = setInterval(tick, 40); tick();
   }
-  const LIST = [                                                      /* il terzo numero: 2 = Villaggio (scelti il 3/12), 1 = scelti l'1/12 */
+  const LIST = [                                                      /* il terzo numero: 3 = Porto (da scegliere), 2 = Villaggio (scelti il 3/12), 1 = scelti l'1/12 */
+    ['rete', 'Porto: una casella di rete si strappa', 3], ['pesce', 'Minigioco del Porto: prendi un pesce (tre di fila)', 3],
+    ['granchio', 'Minigioco del Porto: tocchi il granchio', 3], ['scarpone', 'Minigioco del Porto: tocchi lo scarpone', 3],
     ['muro', 'Villaggio: una casella di muro si rompe', 2], ['mattone', 'Minigioco del Villaggio: un mattone cade nella carriola (tre di fila)', 2],
     ['vaso', 'Minigioco del Villaggio: il vaso si rompe nella carriola', 2], ['rovente', 'Minigioco del Villaggio: il mattone infuocato nella carriola', 2],
     ['forziere', 'Tocchi uno scrigno e si apre', 1], ['tasto', 'Ogni tasto (Gioca, chiudi, apri, le schede in basso…)', 1], ['acquisto', 'Hai comprato qualcosa nello shop', 1],
