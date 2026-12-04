@@ -46,8 +46,8 @@
   @keyframes swing { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
   @keyframes swingBig { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
   @keyframes dropIn { 0% { transform: translateY(-260px) rotate(0); } 70% { transform: translateY(10px) rotate(6deg); } 100% { transform: translateY(0) rotate(-4deg); } }
-  #rope { width: 4px; height: 46px; margin: 0 auto; background: repeating-linear-gradient(#c79a5b 0 6px, #8a6232 6px 9px); border-radius: 2px; }
-  #pack { position: relative; width: 116px; height: 146px; margin: -4px auto 0; transition: transform .1s; }
+  #rope { position: relative; z-index: 2; width: 4px; height: 46px; margin: 0 auto; background: repeating-linear-gradient(#c79a5b 0 6px, #8a6232 6px 9px); border-radius: 2px; }
+  #pack { position: relative; width: 116px; height: 146px; margin: -24px auto 0; transition: transform .1s; }
   #pack svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 6px 4px rgba(0,0,0,.3)); }
   #packWrap.ready #pack svg { animation: glow 1.1s ease-in-out infinite; }
   @keyframes glow { 0%, 100% { filter: drop-shadow(0 6px 4px rgba(0,0,0,.3)) drop-shadow(0 0 6px rgba(255,230,90,.6)); }
@@ -68,11 +68,11 @@
   #packBar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffe066, #ffb300); transition: width .35s cubic-bezier(.3,1.5,.5,1); }
 
   /* ---------- home: cartolina del puzzle + Livello ---------- */
-  #card { margin-top: 238px; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
+  #card { margin-top: 104px; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
   #card .frame { flex: 1; min-height: 0; aspect-ratio: 3 / 4; padding: 7px; border-radius: 16px; background: linear-gradient(#2f6fd6, #1d4fa8); border: 3px solid #10305e;
     box-shadow: 0 5px 0 rgba(0,0,0,.25); transform: rotate(-2deg); transition: transform .15s; }
   #card:active .frame { transform: rotate(-2deg) scale(.96); }
-  #card canvas { width: 100%; height: 100%; border-radius: 10px; display: block; background: #dfeefc; }
+  #card canvas { width: 100%; height: 100%; border-radius: 10px; display: block; background: #fff; }
   #card .lbl { font-size: 20px; }
   #playBtn { margin-top: 10px; width: min(330px, 90%); height: 62px; border-radius: 18px; border: 3px solid #1c6e0e; font: 900 28px var(--fd); color: #fff;
     background: linear-gradient(#7de04f, #3fb51f 55%, #2e9a15); box-shadow: 0 5px 0 #1c6e0e, inset 0 3px 0 rgba(255,255,255,.45); }
@@ -98,7 +98,8 @@
   #pileN { position: absolute; left: 112px; top: 6px; min-width: 38px; height: 30px; padding: 0 8px; border-radius: 15px; background: #e8453c; border: 3px solid #fff;
     font-size: 17px; line-height: 24px; text-align: center; box-shadow: 0 2px 0 rgba(0,0,0,.2); z-index: 50; }
   #pileN.pop { animation: pop .35s; } #pileN[hidden] { display: none; }
-  #trayHint { flex: 1; padding-right: 12px; color: var(--navy); font-size: 17px; line-height: 1.25; text-align: center; }
+  #tray.empty #pile, #tray.empty #pileN { display: none; }
+  #trayHint { flex: 1; padding: 0 12px; color: var(--navy); font-size: 17px; line-height: 1.25; text-align: center; }
   #trayHint b { display: block; font-size: 30px; }
 
   /* ---------- schede in basso ---------- */
@@ -140,7 +141,7 @@
   #demo button { height: 34px; min-width: 34px; padding: 0 8px; border-radius: 17px; border: 2px solid rgba(255,255,255,.85); background: rgba(16,48,94,.6); color: #fff;
     font: 900 14px var(--fd); }
   #demo small { font-size: 11px; opacity: .9; }
-  @media (max-height: 700px) { #packWrap { top: calc(var(--sat) + 34px); } #rope { height: 22px; } #pack { width: 84px; height: 106px; } #card { margin-top: 186px !important; }
+  @media (max-height: 700px) { #packWrap { top: calc(var(--sat) + 34px); } #rope { height: 34px; } #pack { width: 84px; height: 106px; margin-top: -16px; } #card { margin-top: 84px !important; }
     #playBtn { height: 52px; font-size: 24px; } }
 </style>
 </head>
@@ -167,6 +168,8 @@
             <rect class="shine" x="0" y="0" width="34" height="160" fill="#fff" opacity=".45"/>
           </g>
           <use href="#packShape" fill="none" stroke="#7a2416" stroke-width="4" stroke-linejoin="round"/>
+          <!-- occhiello per la corda -->
+          <circle cx="60" cy="27" r="6.5" fill="#fff3d6" stroke="#7a2416" stroke-width="3.5"/>
           <!-- pezzo di puzzle -->
           <path d="M40 64 h12 a8 8 0 1 1 16 0 h12 v12 a8 8 0 1 1 0 16 v12 h-12 a8 8 0 1 0 -16 0 h-12 Z" fill="#fff" stroke="#7a2416" stroke-width="4" stroke-linejoin="round"/>
           <text x="60" y="137" text-anchor="middle" font-size="18" font-weight="900" fill="#fff" stroke="#7a2416" stroke-width="4" paint-order="stroke"
@@ -351,10 +354,12 @@
     x.lineWidth = 1.2; x.strokeStyle = 'rgba(60,40,20,.55)'; x.stroke(p);
     cv._w = w; cv._h = w; cv._id = i; return cv;
   }
-  function drawMini() {
+  function drawMini() {   /* in home: fondo bianco e solo i pezzi messi, senza righe (l'utente) */
     const m = $('mini'), r = m.getBoundingClientRect(); if (!r.width) return;
     m.width = Math.round(r.width * DPR); m.height = Math.round(r.height * DPR);
-    const c = m.getContext('2d'); c.drawImage($('board'), 0, 0, m.width, m.height);
+    const c = m.getContext('2d'), cell = m.width / COLS;
+    c.fillStyle = '#fff'; c.fillRect(0, 0, m.width, m.height);
+    for (const i of S.placed) { c.save(); c.clip(shape(i, cell)); c.drawImage(full, 0, 0, full.width, full.height, 0, 0, cell * COLS, cell * ROWS); c.restore(); }
     $('cardLbl').textContent = `🧩 ${S.placed.size} / ${N}`;
   }
 
@@ -439,6 +444,7 @@
       pile.appendChild(e);
     });
     const n = $('pileN'); n.hidden = S.pile.length < 2; n.textContent = '×' + S.pile.length;
+    $('tray').classList.toggle('empty', !S.pile.length);
     $('trayHint').innerHTML = S.pile.length ? '<b>👆</b>Trascina sul puzzle' : (S.placed.size === N ? '<b>🏆</b>Completato!' : '<b>⭐</b>Vinci livelli per i pacchetti');
     $('cnt').textContent = `${S.placed.size}/${N}`; badge();
   }
