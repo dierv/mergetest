@@ -524,7 +524,7 @@
       <div><img src="../v2/art/mondo1/minigioco/frutto1.webp" alt="">gratis ogni 2 ore · 10 punti = 1 <img src="../v2/art/ui/fulmine.webp" alt=""></div>
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
-    <p class="ver" id="ver">versione 20261203-2322</p>
+    <p class="ver" id="ver">versione 20261204-0635</p>
   </div>
 </div></div>
 <div id="fx"></div>
@@ -539,17 +539,21 @@
       databaseURL: 'https://mergetest-65a4e-default-rtdb.europe-west1.firebasedatabase.app', projectId: 'mergetest-65a4e', appId: '1:337657993290:web:cd8e94fd163b0dff2a2eb3' };
     try {
       const [{ initializeApp }, A] = await Promise.all([import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`), import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`)]);
-      window.semeAuth = { auth: A.getAuth(initializeApp(config)), A };
+      /* nell'app (iPhone/iPad) getAuth si blocca senza errori: l'accesso non arriva mai (4/12: missioni e minigioco fermi sulla clessidra).
+         Lì si usa initializeAuth con IndexedDB, senza la parte per le finestre di Google */
+      const native = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) || location.protocol === 'capacitor:';
+      const app = initializeApp(config);
+      window.semeAuth = { auth: native ? A.initializeAuth(app, { persistence: A.indexedDBLocalPersistence }) : A.getAuth(app), A, native };
       window.dispatchEvent(new Event('seme-auth-ready'));
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
 <script src="../v2/suoni.js"></script>
-<script src="logica.js?v=20261203-2322"></script>
-<script src="livelli.js?v=20261203-2322"></script>
-<script src="serra.js?v=20261203-2322"></script>
-<script src="mondo.js?v=20261203-2322"></script>
-<script src="minigioco.js?v=20261203-2322"></script>
+<script src="logica.js?v=20261204-0635"></script>
+<script src="livelli.js?v=20261204-0635"></script>
+<script src="serra.js?v=20261204-0635"></script>
+<script src="mondo.js?v=20261204-0635"></script>
+<script src="minigioco.js?v=20261204-0635"></script>
 <script>
 (function () {
   'use strict';
@@ -1403,7 +1407,7 @@
   function renderQuest() {
     if (!SRV) {
       $('questBody').innerHTML = `<div class="pane"><h3>Missioni del giorno</h3><div class="qnet"><b>${srvFail ? '📡' : '⏳'}</b>${srvFail ? '<span>Serve internet</span><button class="go" id="qRetry">Riprova</button>' : ''}</div></div>`;
-      const rb = $('qRetry'); if (rb) rb.onclick = () => { snd('tasto'); if (!window.semeAuth) location.reload(); else { srvFail = false; renderQuest(); syncTime(); } };
+      const rb = $('qRetry'); if (rb) rb.onclick = () => { snd('tasto'); if (!window.semeAuth) location.reload(); else { srvFail = false; renderQuest(); renderBar(); syncTime(); srvWatch(12e3); } };
       dailyBadge(); return;
     }
     const D = dailyState(), d0 = new Date(now()), left = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 1) - d0;
@@ -1505,13 +1509,18 @@
   /* ora del server: un gettone d'accesso nuovo porta l'ora (in secondi) a cui Firebase l'ha firmato; da lì si va avanti con l'orologio
      interno. Si rifà all'apertura, tornando nell'app e, se non riesce, ogni 30 s. */
   var srvBusy = null, srvFail = false, srvTry = 0;
+  var srvWd = 0;
+  function srvWatch(ms) { clearTimeout(srvWd); srvWd = setTimeout(() => { if (!SRV && !srvBusy) { srvFail = true; srvRender(); } }, ms); }   /* niente clessidra infinita */
   function syncTime() {
     if (srvBusy) return srvBusy;
-    if (!authUser || !authUser.getIdTokenResult) { if (authFailed || !window.semeAuth) { srvFail = true; srvRender(); } return Promise.resolve(false); }
+    if (!authUser || !authUser.getIdTokenResult) {
+      if (authFailed || !window.semeAuth) { srvFail = true; srvRender(); } else { signInAnon(); srvWatch(12e3); }
+      return Promise.resolve(false);
+    }
     srvTry = Date.now();
     srvBusy = (async () => {
       try {
-        const m0 = performance.now(), r = await authUser.getIdTokenResult(true), m1 = performance.now();
+        const m0 = performance.now(), r = await Promise.race([authUser.getIdTokenResult(true), new Promise((_, no) => setTimeout(() => no(new Error('tempo')), 10e3))]), m1 = performance.now();
         const iat = +(r && r.claims && r.claims.iat);
         if (!iat) throw new Error('iat');
         SRV = { s: iat * 1000 + 500, m: (m0 + m1) / 2 }; srvFail = false; return true;
@@ -1544,6 +1553,7 @@
   }
   function signInAnon() { if (AUTH && !authUser) AUTH.A.signInAnonymously(AUTH.auth).catch(e => { netErr = (e && e.code || 'errore').replace(/^auth\//, ''); renderProf(); }); }
   addEventListener('seme-auth-ready', initAuth);
+  srvWatch(15e3);                                                    /* se in 15 s l'ora del server non arriva: «Serve internet» e «Riprova» */
   addEventListener('seme-auth-failed', () => { authFailed = true; srvFail = true; srvRender(); renderProf(); });
   async function afterAuth() { renderProf(); syncTime(); await pullCloud(); await nameRetry(); pushCloud(); if ($('rankScr').classList.contains('on')) renderRank(true); }
   async function nameRetry() {

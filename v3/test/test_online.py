@@ -103,6 +103,40 @@ with sync_playwright() as p:
     NAV = []; pg.on('framenavigated', lambda f: NAV.append(1)); pg.wait_for_timeout(2500)
     ok(len(NAV) == 0, f'dopo la ripresa dal cloud la pagina non si ricarica di continuo ({len(NAV)} ricariche)')
     ok(not errs, f'nessun errore: {errs}')
+
+    # Firebase vero (finto) caricato dal modulo, come nell'app: getAuth si blocca come su iPhone, initializeAuth no
+    FAKE_APP = "export function initializeApp(c) { return { c }; }"
+    FAKE_AUTH = """
+      let cb = null, user = null;
+      const mk = () => ({ uid: 'n1', isAnonymous: true, getIdToken: async () => 'tok', getIdTokenResult: async () => ({ claims: { iat: Math.floor(Date.now() / 1000) + 7200 } }) });
+      export const indexedDBLocalPersistence = { type: 'idb' };
+      export function getAuth(app) { window.__getAuth = 1; return { hang: true }; }
+      export function initializeAuth(app, o) { window.__initAuth = o && o.persistence && o.persistence.type; return { hang: false }; }
+      export function onAuthStateChanged(auth, f) { if (auth.hang) return () => {}; cb = f; setTimeout(() => f(user), 30); return () => {}; }
+      export async function signInAnonymously(auth) { user = mk(); setTimeout(() => cb && cb(user), 10); return { user }; }
+      export class GoogleAuthProvider {}
+    """
+    def gst(r):
+        js = FAKE_AUTH if r.request.url.endswith('firebase-auth.js') else FAKE_APP
+        r.fulfill(status=200, headers={'content-type': 'text/javascript', 'access-control-allow-origin': '*'}, body=js)
+    for native in (True, False):
+        ctx = br.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
+        if native: ctx.add_init_script("window.Capacitor = { isNativePlatform: () => true };")
+        ctx.route('https://www.gstatic.com/firebasejs/**', gst)
+        ctx.route(HOST + '/**', route)
+        pg = ctx.new_page()
+        pg.goto(BASE); pg.wait_for_selector('#home.on')
+        if native:
+            pg.wait_for_function("Math.abs(__v3.now() - Date.now() - 7200e3) < 3000", timeout=8000)
+            pg.evaluate("__v3.tab('questScr')")
+            ok(pg.evaluate('window.__initAuth') == 'idb' and not pg.evaluate('window.__getAuth') and pg.locator('#questBody .qt').count() == 4,
+               'nell\'app: accesso con initializeAuth (IndexedDB), ora del server presa, missioni disponibili')
+        else:
+            pg.wait_for_function("document.getElementById('mgSt').textContent === 'offline'", timeout=25000)
+            pg.evaluate("__v3.tab('questScr')")
+            ok(pg.evaluate('window.__getAuth') == 1 and 'Serve internet' in pg.locator('#questBody').inner_text(),
+               'se l\'accesso non arriva mai: dopo un po\' «Serve internet» e «Riprova», non la clessidra per sempre')
+        ctx.close()
     br.close()
 srv.shutdown()
 print(f'{BAD} su {N} NON vanno' if BAD else f'tutte {N} le prove vanno')
