@@ -514,7 +514,8 @@
   <div class="setHead"><b>Impostazioni</b><button id="setX" aria-label="Chiudi">✕</button></div>
   <div class="setTabs"><button data-st="prof" class="on">Profilo</button><button data-st="snd">Suoni</button><button data-st="info">Info</button></div>
   <div class="setSec on" data-sec="prof"><div id="profBox"></div><p class="danger"><button class="sbtn alt" id="resetBtn">Ricomincia da capo</button></p></div>
-  <div class="setSec" data-sec="snd"><div class="setRow"><span>Suoni e musica</span><button id="sndBtn" aria-label="Suoni">🔊</button></div></div>
+  <div class="setSec" data-sec="snd"><div class="setRow"><span>Suoni e musica</span><button id="sndBtn" aria-label="Suoni">🔊</button></div>
+    <div class="setRow" id="notiRow" hidden><span>Notifiche</span><button id="notiBtn" aria-label="Notifiche">🔔</button></div></div>
   <div class="setSec" data-sec="info">
     <div class="infoList">
       <div><img src="art/vita.webp" alt="">5 · +1 ogni 30 min</div>
@@ -524,7 +525,7 @@
       <div><img src="../v2/art/mondo1/minigioco/frutto1.webp" alt="">gratis ogni 2 ore · 10 punti = 1 <img src="../v2/art/ui/fulmine.webp" alt=""></div>
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
-    <p class="ver" id="ver">versione 20261204-0635</p>
+    <p class="ver" id="ver">versione 20261204-0649</p>
   </div>
 </div></div>
 <div id="fx"></div>
@@ -549,11 +550,11 @@
   }
 </script>
 <script src="../v2/suoni.js"></script>
-<script src="logica.js?v=20261204-0635"></script>
-<script src="livelli.js?v=20261204-0635"></script>
-<script src="serra.js?v=20261204-0635"></script>
-<script src="mondo.js?v=20261204-0635"></script>
-<script src="minigioco.js?v=20261204-0635"></script>
+<script src="logica.js?v=20261204-0649"></script>
+<script src="livelli.js?v=20261204-0649"></script>
+<script src="serra.js?v=20261204-0649"></script>
+<script src="mondo.js?v=20261204-0649"></script>
+<script src="minigioco.js?v=20261204-0649"></script>
 <script>
 (function () {
   'use strict';
@@ -1200,7 +1201,7 @@
     c.querySelector('#yBtn').onclick = () => { loseLife(); goHome(); };
     c.querySelector('#nBtn').onclick = () => closeOv();
   };
-  function goHome() { show('home'); renderHome(true); }
+  function goHome() { show('home'); renderHome(true); if (P.lvl >= 1) notiAsk(); }
 
   /* ================= la Serra ================= */
   let SB = null, sc = 60, drag = null, lastTap = { i: -1, t: 0 };
@@ -1497,6 +1498,41 @@
   const ICONS = ['🦊', '🐼', '🐸', '🐯', '🦁', '🐨', '🐙', '🦄', '🐲', '🐢', '🦉', '🐧', '🐝', '🦋', '🐬', '🐳', '🦖', '🐞', '🐱', '🐶'];
   const RANK_N = 100, RANK_BASE = 1e13;
   const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());   /* dentro l'app di TestFlight */
+
+  /* ---------- notifiche (solo nell'app; 4/12, l'utente: "riusciamo a inserire anche le notifiche? per vite, energie e il taglio frutta?")
+     Notifiche locali (plugin @capacitor/local-notifications, chiamato col ponte dell'app: niente server). Uscendo dall'app si programmano
+     vite piene, cariche piene e minigioco di nuovo gratis; tornando si tolgono. Il permesso si chiede tornando alla mappa dopo il primo
+     livello vinto; nelle Impostazioni (Suoni) si spengono. */
+  const NOTI = NATIVE && window.Capacitor.nativePromise ? (m, o) => window.Capacitor.nativePromise('LocalNotifications', m, o || {}) : null;
+  const NOTI_IDS = [{ id: 1 }, { id: 2 }, { id: 3 }];
+  function notiList() {
+    regen();
+    const t = now(), at = g => new Date(Date.now() + (g - t)), L = [];   /* ora del gioco (server) → ora del telefono */
+    if (P.lives < LIVES_MAX) L.push({ id: 1, title: '❤️ Vite piene!', body: 'Torna a giocare', schedule: { at: at(P.livesAt + (LIVES_MAX - P.lives) * LIFE_MS) } });
+    if (P.ch < CH_MAX) L.push({ id: 2, title: '⚡ Cariche piene!', body: 'La Scacchiera ti aspetta', schedule: { at: at(P.chAt + (CH_MAX - P.ch) * CH_MS) } });
+    if (P.mgAt > t) L.push({ id: 3, title: '🍑 Taglia la frutta', body: 'Di nuovo gratis!', schedule: { at: at(P.mgAt) } });
+    return L;
+  }
+  function notiClear() { if (NOTI) return NOTI('cancel', { notifications: NOTI_IDS }).catch(() => {}); }
+  function notiPlan() {
+    if (!NOTI) return;
+    const L = P.noti === false ? [] : notiList();
+    notiClear().then(() => L.length ? NOTI('schedule', { notifications: L }) : null).catch(() => {});
+  }
+  async function notiAsk(force) {
+    if (!NOTI || (P.notiAsked && !force)) return null;
+    P.notiAsked = true; save();
+    try { const r = await NOTI('requestPermissions'); return r && r.display; } catch (e) { return null; }
+  }
+  function notiBtn() { $('notiBtn').textContent = P.noti === false ? '🔕' : '🔔'; }
+  if (NOTI) {
+    $('notiRow').hidden = false; notiBtn();
+    $('notiBtn').onclick = async () => {
+      snd('tasto'); P.noti = P.noti === false; save(); notiBtn();
+      if (P.noti !== false) { const st = await notiAsk(true); if (st && st !== 'granted') toast('Attivale in Impostazioni › Mergeheim'); }
+    };
+    notiClear();
+  }
   var AUTH = null, authUser = null, authFailed = false, cloudOk = false, cloudUid = '', netErr = '', pushT = 0, lastSent = '', lastPl = '', pulling = null, rowErr = '';
   var rankRows = null, rankErr = '', rankAt = 0, claiming = false, nameBusy = false;
   const nameKey = n => n.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
@@ -1530,7 +1566,7 @@
     return srvBusy;
   }
   function srvRender() { renderBar(); dailyBadge(); if ($('questScr').classList.contains('on')) renderQuest(); }
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { SRV = null; save(); } else syncTime(); });   /* in pausa l'orologio interno si può fermare */
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { notiPlan(); SRV = null; save(); } else { notiClear(); syncTime(); } });   /* in pausa l'orologio interno si può fermare */
   addEventListener('online', () => syncTime());
   setInterval(() => { if (!SRV && !srvBusy && authUser && Date.now() - srvTry > 30e3) syncTime(); }, 5000);
   async function db(path, method = 'GET', body, opt = {}) {
@@ -1723,7 +1759,7 @@
   window.__v3 = { state: () => s, busy: () => busy, start, drop: doDrop, P: () => P, home: goHome, save,
     ov: () => $('ov').classList.contains('on') ? $('ov').textContent.replace(/\s+/g, ' ').trim() : '',
     scr: () => ['home', 'game', 'serraScr'].find(x => $(x).classList.contains('on')),
-    time: ms => { TOFF += ms; renderBar(); }, now, srv: ms => { SRV = ms == null ? null : { s: Date.now() + ms, m: performance.now() }; srvFail = ms == null; srvRender(); }, mission: tapMission, playBtn: () => $('playBtn').textContent,
+    time: ms => { TOFF += ms; renderBar(); }, now, notiList: () => notiList().map(n => ({ id: n.id, title: n.title, at: +n.schedule.at })), srv: ms => { SRV = ms == null ? null : { s: Date.now() + ms, m: performance.now() }; srvFail = ms == null; srvRender(); }, mission: tapMission, playBtn: () => $('playBtn').textContent,
     power: { pick: tapPower, at: (r, c) => usePower(r, c) },
     serra: { get: getSerra, open: openSerra, tap: () => $('genBtn').click(), move: serraMove, cash: cashPrize },
     tab: showTab, buy: id => buy(id, null), daily: (id, k) => daily(id, k), dailyState, set: openSet,

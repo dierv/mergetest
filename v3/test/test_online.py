@@ -1,7 +1,7 @@
 """Prove dell'online della V3 con un Firebase finto (accesso finto e database in memoria): nome ripreso dalla v2, riga della classifica,
 salvataggio nel cloud, classifica (solo le righe nuove), nome già preso, partita ripresa dal cloud.
 Uso: python3 v3/test/test_online.py"""
-import functools, http.server, json, os, sys, threading, urllib.parse
+import datetime, functools, http.server, json, os, sys, threading, urllib.parse
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -121,7 +121,9 @@ with sync_playwright() as p:
         r.fulfill(status=200, headers={'content-type': 'text/javascript', 'access-control-allow-origin': '*'}, body=js)
     for native in (True, False):
         ctx = br.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
-        if native: ctx.add_init_script("window.Capacitor = { isNativePlatform: () => true };")
+        if native: ctx.add_init_script("""window.Capacitor = { isNativePlatform: () => true, nativePromise: (p, m, o) => {
+            (window.__noti = window.__noti || []).push([p, m, JSON.parse(JSON.stringify(o))]);
+            return Promise.resolve(m === 'requestPermissions' ? { display: 'granted' } : {}); } };""")
         ctx.route('https://www.gstatic.com/firebasejs/**', gst)
         ctx.route(HOST + '/**', route)
         pg = ctx.new_page()
@@ -131,6 +133,28 @@ with sync_playwright() as p:
             pg.evaluate("__v3.tab('questScr')")
             ok(pg.evaluate('window.__initAuth') == 'idb' and not pg.evaluate('window.__getAuth') and pg.locator('#questBody .qt').count() == 4,
                'nell\'app: accesso con initializeAuth (IndexedDB), ora del server presa, missioni disponibili')
+            # notifiche: uscendo dall'app vite piene, cariche piene, minigioco gratis (all'ora del telefono, anche se il server è 2 ore avanti)
+            pg.evaluate("(() => { const P = __v3.P(), t = __v3.now(); P.lives = 2; P.livesAt = t - 10 * 60e3; P.ch = 5; P.chAt = t - 2 * 60e3; P.mgAt = t + 3600e3; P.notiAsked = false; __v3.save(); window.__noti = []; })()")
+            hide = "(v => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => v }); document.dispatchEvent(new Event('visibilitychange')); })"
+            pg.evaluate(hide + "(true)"); pg.wait_for_timeout(300)
+            calls = pg.evaluate('window.__noti'); sch = [c for c in calls if c[1] == 'schedule']
+            d = pg.evaluate('Date.now()')
+            iso_ms = lambda x: datetime.datetime.fromisoformat(x.replace('Z', '+00:00')).timestamp() * 1000
+            got = {n['id']: iso_ms(n['schedule']['at']) - d for n in sch[0][2]['notifications']} if sch else {}
+            want = {1: 80 * 60e3, 2: 58 * 60e3, 3: 60 * 60e3}
+            ok(sch and set(got) == {1, 2, 3} and all(abs(got[k] - want[k]) < 5000 for k in want), f'uscendo dall\'app: notifiche vite piene (80 min), cariche piene (58 min), minigioco (60 min) {got}')
+            pg.evaluate(hide + "(false)"); pg.wait_for_timeout(300)
+            ok(pg.evaluate("window.__noti.slice(-2).some(c => c[1] === 'cancel')"), 'tornando nell\'app le notifiche si tolgono')
+            pg.evaluate("__v3.P().lvl = 1"); pg.evaluate("__v3.home()"); pg.wait_for_timeout(300)
+            ok(pg.evaluate("window.__noti.filter(c => c[1] === 'requestPermissions').length") == 1, 'permesso chiesto tornando alla mappa dopo il primo livello vinto')
+            pg.evaluate("__v3.home()"); pg.wait_for_timeout(200)
+            ok(pg.evaluate("window.__noti.filter(c => c[1] === 'requestPermissions').length") == 1, 'il permesso si chiede una volta sola')
+            pg.evaluate("(() => { document.getElementById('gear').click(); document.querySelector('[data-st=\"snd\"]').click(); })()"); pg.wait_for_timeout(200)
+            ok(pg.locator('#notiRow').is_visible(), 'impostazioni: riga «Notifiche» nell\'app')
+            pg.locator('#notiBtn').click(); pg.wait_for_timeout(200)
+            pg.evaluate("window.__noti = []"); pg.evaluate(hide + "(true)"); pg.wait_for_timeout(300)
+            ok(pg.evaluate("__v3.P().noti") is False and not [c for c in pg.evaluate('window.__noti') if c[1] == 'schedule'], 'notifiche spente: uscendo non se ne programmano')
+            pg.evaluate(hide + "(false)")
         else:
             pg.wait_for_function("document.getElementById('mgSt').textContent === 'offline'", timeout=25000)
             pg.evaluate("__v3.tab('questScr')")
