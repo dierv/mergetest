@@ -340,6 +340,8 @@
     c.save(); c.clip(p); c.drawImage(full, 0, 0, full.width, full.height, 0, 0, cell * COLS, cell * ROWS); c.restore();
     if (seams) { c.lineWidth = 1.2; c.strokeStyle = 'rgba(255,255,255,.35)'; c.stroke(p); }
   }
+  /* home: i pezzi messi tutti insieme (un solo ritaglio), così fra un pezzo e l'altro non resta il filo; finito = immagine intera */
+  function placedPath(cell) { const p = new Path2D(); for (const i of S.placed) p.addPath(shape(i, cell)); return p; }
   /* un pezzo come tela a sé (per la pila e per il volo); margine per gli incastri */
   function pieceCanvas(i, scale) {
     const cell = CELL * scale, m = Math.ceil(cell * .32), r = Math.floor(i / COLS), c = i % COLS, w = cell + m * 2;
@@ -356,7 +358,8 @@
     m.width = Math.round(r.width * DPR); m.height = Math.round(r.height * DPR);
     const c = m.getContext('2d'), cell = m.width / COLS;
     c.fillStyle = '#fff'; c.fillRect(0, 0, m.width, m.height);
-    for (const i of S.placed) { c.save(); c.clip(shape(i, cell)); c.drawImage(full, 0, 0, full.width, full.height, 0, 0, cell * COLS, cell * ROWS); c.restore(); }
+    if (S.placed.size === N) c.drawImage(full, 0, 0, m.width, m.height);
+    else { c.save(); c.clip(placedPath(cell)); c.drawImage(full, 0, 0, full.width, full.height, 0, 0, cell * COLS, cell * ROWS); c.restore(); }
     $('cardLbl').textContent = `🧩 ${S.placed.size} / ${N}`;
   }
 
