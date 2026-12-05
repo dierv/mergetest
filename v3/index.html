@@ -647,7 +647,7 @@
       <div><img src="../v2/art/mondo1/minigioco/frutto1.webp" alt="">gratis ogni 2 ore · 10 punti = 1 <img src="../v2/art/ui/fulmine.webp" alt=""></div>
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
-    <p class="ver" id="ver">versione 20261205-2122</p>
+    <p class="ver" id="ver">versione 20261205-2134</p>
   </div>
 </div></div>
 <div id="fx"></div>
@@ -672,12 +672,12 @@
   }
 </script>
 <script src="../v2/suoni.js"></script>
-<script src="logica.js?v=20261205-2122"></script>
-<script src="livelli.js?v=20261205-2122"></script>
-<script src="serra.js?v=20261205-2122"></script>
-<script src="puzzle.js?v=20261205-2122"></script>
-<script src="mondo.js?v=20261205-2122"></script>
-<script src="minigioco.js?v=20261205-2122"></script>
+<script src="logica.js?v=20261205-2134"></script>
+<script src="livelli.js?v=20261205-2134"></script>
+<script src="serra.js?v=20261205-2134"></script>
+<script src="puzzle.js?v=20261205-2134"></script>
+<script src="mondo.js?v=20261205-2134"></script>
+<script src="minigioco.js?v=20261205-2134"></script>
 <script>
 (function () {
   'use strict';
@@ -711,7 +711,7 @@
     { id: 'broom', name: 'Scopa', img: MY + 'scopa.webp', at: 15, desc: 'Pulisce 2 righe intere', hint: 'Tocca la riga più bassa delle due' },
     { id: 'jolly', name: 'Jolly', img: JOLLY, at: 23, desc: 'Si unisce a tutto e sale di un gradino in più', hint: '' }];
   /* oggetti speciali (5/12): arrivano in mano con le fusioni di fila (×3 Ape, ×4 Bomba, ×5 Arcobaleno); disegni dell'utente */
-  const SPI = { ape: 'art/ape.webp', bomba: 'art/bomba.webp', arco: 'art/arcobaleno.webp' }, SPN = { ape: 'Ape', bomba: 'Bomba', arco: 'Arcobaleno' };
+  const SPI = { ape: 'art/ape.webp', bomba: 'art/bomba.webp', arco: 'art/arcobaleno.webp?v=2' }   /* ?v=2: arco con le nuvole al posto della sfera (5/12, troppo simile al Jolly) */, SPN = { ape: 'Ape', bomba: 'Bomba', arco: 'Arcobaleno' };
   const vasoImg = hp => 'art/vaso' + Math.max(1, Math.min(3, hp)) + '.webp';   /* 3 intero, 2 crepato, 1 quasi rotto: si vede quanti colpi mancano */
   const prizeImg = (rw, t) => rw === 'C' ? MY + 'cuori' + S.RW.C[t - 1] + '.webp' : ART + 'ui/premio_' + (rw === 'E' ? 'e' : 'm') + t + '.webp';
   const RWN = { E: ['carica', 'cariche'], C: ['vita', 'vite'], M: ['moneta', 'monete'] }, RWBAR = { E: 'cCh', C: 'cLives', M: 'cCoins' };
