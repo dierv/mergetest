@@ -284,8 +284,9 @@
         e.addEventListener('pointerdown', ev => grab(ev, e, id)); pile.appendChild(e);
       });
       t.classList.toggle('empty', !S.pile.length || !pic());
-      $('trayHint').innerHTML = !pic() ? '<b>🧩</b>Nuovo puzzle in arrivo!' : doneAll() ? '<b>🏆</b>Completato!' : '<b>⭐</b>Vinci livelli per i pacchetti';
-      $('pzCnt').textContent = pic() ? `🧩 ${S.placed.length}/${N}` : '';
+      const ic = cfg.pieceImg ? `<img src="${cfg.pieceImg}" alt="">` : '🧩';   /* icona del pezzo disegnata dall'utente (5/12) */
+      $('trayHint').innerHTML = !pic() ? `<b>${ic}</b>Nuovo puzzle in arrivo!` : doneAll() ? '<b>🏆</b>Completato!' : '<b>⭐</b>Vinci livelli per i pacchetti';
+      $('pzCnt').innerHTML = pic() ? `${ic}${S.placed.length}/${N}` : '';
     }
     function place(id) {                                                /* il pezzo va al suo posto (anche dalle prove) */
       const S = st(), k = S.pile.indexOf(id); if (k < 0) return false;

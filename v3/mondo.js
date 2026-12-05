@@ -8,7 +8,14 @@
   const WORLD = {
     name: 'Il Giardino',
     puzzles: [
-      { img: 'art/puzzle/giardino1.webp?v=2', name: 'Il giardino incantato' }
+      { img: 'art/puzzle/giardino1.webp?v=2', name: 'Il giardino incantato' },
+      { img: 'art/puzzle/giardino2.webp', name: "L'orto della nonna" },
+      { img: 'art/puzzle/giardino3.webp', name: 'Il roseto' },
+      { img: 'art/puzzle/giardino4.webp', name: 'Il giardino giapponese' },
+      { img: 'art/puzzle/giardino5.webp', name: 'Il frutteto in autunno' },
+      { img: 'art/puzzle/giardino6.webp', name: 'La serra delle farfalle' },
+      { img: 'art/puzzle/giardino7.webp', name: 'Il bosco incantato' },
+      { img: 'art/puzzle/giardino8.webp', name: "L'Albero delle stelle" }
     ],
     count: 8                                                          /* puzzle del mondo (800 livelli) */
   };
