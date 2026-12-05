@@ -1,7 +1,7 @@
 /* Taratura dei livelli della prova V3: giocatori simulati che giocano davvero con la logica del gioco (logica.js).
    - "bravo": sceglie sempre la colonna migliore secondo una valutazione semplice;
    - "medio": la migliore 6 volte su 10, la seconda 2,5 su 10, una qualsiasi 1,5 su 10.
-   Per ogni livello cerca le mosse minime con cui il medio vince almeno il 70% delle partite (50% per i livelli "difficile").
+   Per ogni livello cerca le mosse minime con cui il medio vince almeno il 62% delle partite (42% per i livelli "difficile"; fino al 5/12 70% e 50%).
    Uso: node v3/tools/taratura.js [partite=400] [--scrivi]   (--scrivi mette le mosse in livelli.js) */
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -11,14 +11,15 @@ const LEVELS = require('../livelli.js');
 function score(s, c) {
   const t = V.clone(s);
   const g0 = t.goals.map(g => g.got);
-  const hp0 = t.grid.reduce((a, x) => a + (x && x.bush ? x.bush : 0), 0);
-  const { steps, combo } = V.place(t, c, s.cur);
+  const hp = g => g.reduce((a, x) => a + (x && x.bush ? x.bush : x && x.vase ? x.vase : 0), 0);   /* cespugli e vasi */
+  const hp0 = hp(t.grid);
+  const { steps, combo } = V.act(t, c, s.cur);   /* anche gli speciali (5/12 sera) */
   let v = 0;
   t.goals.forEach((g, k) => { v += (Math.min(g.got, g.n) - Math.min(g0[k], g.n)) * (g.type === 'make' ? 120 : 45); });
-  const hp1 = t.grid.reduce((a, x) => a + (x && x.bush ? x.bush : 0), 0);
+  const hp1 = hp(t.grid);
   v += (hp0 - hp1) * 15;
   steps.forEach(st => { if (st.t === 'merge') v += 6 + st.g * 2; });
-  v += combo * 3;
+  v += combo * 3 + (combo >= 3 ? 25 : 0);   /* le catene lunghe danno uno speciale */
   /* altezza: colonne alte = pericolo */
   for (let cc = 0; cc < t.C; cc++) {
     const h = t.R - 1 - V.landRow(t, cc);
@@ -42,7 +43,7 @@ function score(s, c) {
 /* il bravo guarda anche il prossimo pezzo (che nel gioco si vede): somma della mossa e della migliore mossa dopo */
 function score2(s, c) {
   const v1 = score(s, c), t = V.clone(s);
-  V.place(t, c, s.cur);
+  V.act(t, c, s.cur);
   if (V.won(t)) return v1 + 1000;
   t.cur = s.next; t.next = 0;
   let b = -1e9;
@@ -79,14 +80,19 @@ function need(L, games, kind) {
 }
 const winRate = (arr, m) => arr.filter(x => x <= m).length / arr.length;
 
-module.exports = { need, winRate, play };
+/* 5/12 sera, l'utente: "rendi tutti i livelli leggermente più difficili rispetto ad ora": il medio vince ~62% (prima 70%), ~42% i difficili (prima 50%) */
+const T_NORM = 0.62, T_HARD = 0.42, T_EASY = 0.85;               /* easy: livelli che presentano una novità */
+const targetOf = L => L.easy ? T_EASY : L.hard ? T_HARD : T_NORM;
+module.exports = { need, winRate, play, T_NORM, T_HARD, T_EASY, targetOf };
 if (require.main !== module) return;
 const games = +(process.argv.find(a => /^\d+$/.test(a)) || 400);
 const write = process.argv.includes('--scrivi');
+const range = (process.argv.find(a => /^--da=\d+-\d+$/.test(a)) || '--da=1-30').slice(5).split('-').map(Number);   /* di solito solo quelli fatti a mano */
 const chosen = [];
 LEVELS.forEach((L, i) => {
+  if (i + 1 < range[0] || i + 1 > range[1]) { chosen.push(L.moves); return; }
   const med = need(L, games, 'medio'), bra = need(L, games, 'bravo'), cas = need(L, games, 'caso');
-  const target = L.hard ? 0.5 : 0.7;
+  const target = targetOf(L);
   let m = 1; while (m < 200 && winRate(med, m) < target) m++;
   chosen.push(m);
   const pct = a => Math.round(winRate(a, m) * 100) + '%';

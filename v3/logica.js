@@ -11,6 +11,14 @@
      → sparito (il pezzo nascosto resta lì e cade).
    - Obiettivi: "crea N pezzi di quel gradino" (appena ne nasce uno, o uno più alto, vola all'obiettivo e lascia il posto) e/o "libera
      il cespuglio". Vinci quando li hai fatti tutti; perdi se finiscono le mosse o se il pezzo non entra in nessuna colonna.
+   - 5/12 sera (l'utente: "le combo non mi soddisfano ancora… dobbiamo inserire gli oggetti speciali con le loro funzionalità ogni tot
+     livelli"; proposta di Claude accettata: "va bene, procedi così"):
+     · le catene creano uno SPECIALE, che diventa il pezzo da lasciare subito dopo (il prossimo resta quello di prima): catena da 3
+       fusioni → Ape (vola sull'ostacolo più utile e gli dà 2 colpi; senza ostacoli toglie il pezzo in cima alla colonna più alta),
+       da 4 → Bomba di semi (esplode a croce: riga e colonna intere), da 5 → Arcobaleno (tutti i pezzi del tipo su cui cade salgono di un
+       gradino, e partono le fusioni). Quali speciali escono lo decide il livello (L.sp: 0 nessuno, 1 Ape, 2 anche Bomba, 3 tutti);
+     · il VASO: cade come un pezzo ma non si unisce, ha 1–3 strati, le fusioni accanto lo colpiscono (obiettivo «rompi i vasi»);
+     · poteri più forti ("i poteri devono veramente servire e dare aiuto"): Martello 3×3, Scopa due righe, Jolly un gradino in più.
    La stessa logica serve alla pagina (window.V3) e al simulatore (node). */
 (function (root) {
   'use strict';
@@ -32,6 +40,8 @@
       t.forEach((tok, c) => {
         const i = (off + k) * C + c;
         if (tok === '.') return;
+        const v = /^v(\d?)$/.exec(tok);                                 /* vaso: "v", "v2", "v3" = strati */
+        if (v) { cells[i] = { vase: v[1] ? +v[1] : 1 }; return; }
         const m = /^([bB]?)(\d*)$/.exec(tok);
         if (!m) throw new Error('gettone sconosciuto: ' + tok);
         if (m[1]) cells[i] = { bush: m[1] === 'B' ? 2 : 1, hide: m[2] ? +m[2] : 0 };
@@ -46,11 +56,13 @@
     const s = { L, R, C, rng: rngOf(seed == null ? (Math.random() * 2 ** 31) | 0 : seed), nid: 1, grid: null,
       moves: L.moves, used: 0, extra: 0, goals: [], done: null, cur: 0, next: 0, best: 0 };
     s.grid = parseMap(L.map, R, C).map(x => x ? Object.assign({ id: s.nid++ }, x) : null);
-    let bushN = 0; s.grid.forEach(x => { if (x && x.bush) bushN++; });
+    let bushN = 0, vaseN = 0; s.grid.forEach(x => { if (x && x.bush) bushN++; if (x && x.vase) vaseN++; });
     (L.goals || []).forEach(g => {
       if (g.make) s.goals.push({ type: 'make', g: g.make, n: g.n || 1, got: 0 });
       if (g.bush) s.goals.push({ type: 'bush', n: bushN, got: 0 });
+      if (g.vase) s.goals.push({ type: 'vase', n: vaseN, got: 0 });
     });
+    s.sp = L.sp || 0;
     s.grid.forEach(x => { if (x && x.g) s.best = Math.max(s.best, x.g); });
     s.cur = spawn(s); s.next = spawn(s);
     return s;
@@ -65,6 +77,8 @@
 
   const at = (s, r, c) => (r < 0 || c < 0 || r >= s.R || c >= s.C) ? undefined : s.grid[r * s.C + c];
   const isPiece = x => !!(x && x.g);
+  const SPECIALS = ['ape', 'bomba', 'arco'];
+  const isSpecial = x => typeof x === 'string';
   function posOf(s, id) { const i = s.grid.findIndex(x => x && x.id === id); return i < 0 ? null : [Math.floor(i / s.C), i % s.C]; }
   const NB = [[1, 0], [0, -1], [0, 1], [-1, 0]];
 
@@ -72,6 +86,7 @@
   function landRow(s, c) { let r = -1; while (r + 1 < s.R && !at(s, r + 1, c)) r++; return r; }
   function canDrop(s, c, g, jolly) {
     g = g || s.cur; if (jolly === undefined) jolly = s.jolly;
+    if (isSpecial(g)) return c >= 0 && c < s.C;                       /* gli speciali vanno in qualunque colonna */
     if (landRow(s, c) >= 0) return true;
     const top = at(s, 0, c); return isPiece(top) && (jolly || top.g === g);
   }
@@ -84,7 +99,7 @@
     return g || 1;
   }
 
-  /* gravità: i pezzi cadono nei buchi, il cespuglio no */
+  /* gravità: i pezzi (e i vasi) cadono nei buchi, il cespuglio no */
   function gravity(s) {
     const moves = [];
     for (let c = 0; c < s.C; c++) {
@@ -93,7 +108,7 @@
         const x = at(s, r, c);
         if (!x) continue;
         if (x.bush) { target = r - 1; continue; }
-        if (r !== target) { s.grid[target * s.C + c] = x; s.grid[r * s.C + c] = null; moves.push({ id: x.id, g: x.g, fr: r, tr: target, c }); }
+        if (r !== target) { s.grid[target * s.C + c] = x; s.grid[r * s.C + c] = null; moves.push({ id: x.id, g: x.g, vase: x.vase, fr: r, tr: target, c }); }
         target--;
       }
     }
@@ -129,7 +144,7 @@
         s.grid[L[0] * s.C + L[1]] = null; act.delete(me.id);
         steps.push({ t: 'stars', id: me.id, r: L[0], c: L[1], fr: p[0], fc: p[1], from, combo });
       } else {
-        const g0 = me.g; me.g = Math.min(12, me.g + from.length);
+        const g0 = me.g; me.g = Math.min(12, me.g + from.length + (me.boost || 0)); me.boost = 0;   /* il Jolly sale di un gradino in più */
         if (me.g > s.best) s.best = me.g;
         steps.push({ t: 'merge', id: me.id, r: L[0], c: L[1], fr: p[0], fc: p[1], g0, g: me.g, k: from.length + 1, from, combo });
       }
@@ -141,10 +156,21 @@
     return combo;
   }
 
-  /* il cespuglio accanto alla casella della fusione (sopra, sotto, ai lati) prende un colpo */
+  /* il cespuglio (e il vaso) accanto alla casella della fusione (sopra, sotto, ai lati) prende un colpo */
+  function hitVases(s, list, hit, steps) {                           /* list: [r, c, x] dei vasi colpiti */
+    if (!list.length) return;
+    const st = { t: 'vase', hits: [] };
+    list.forEach(([r, c, x]) => {
+      x.vase = Math.max(0, x.vase - hit);
+      st.hits.push({ id: x.id, r, c, hp: x.vase });
+      if (x.vase <= 0) { s.grid[r * s.C + c] = null; const vg = s.goals.find(g => g.type === 'vase'); if (vg) vg.got++; }
+    });
+    steps.push(st);
+  }
   function hitBush(s, r0, c0, steps, act) {
-    const hits = [];
-    NB.forEach(([dr, dc]) => { const r = r0 + dr, c = c0 + dc, x = at(s, r, c); if (x && x.bush) hits.push([r, c, x]); });
+    const hits = [], vases = [];
+    NB.forEach(([dr, dc]) => { const r = r0 + dr, c = c0 + dc, x = at(s, r, c); if (x && x.bush) hits.push([r, c, x]); if (x && x.vase) vases.push([r, c, x]); });
+    hitVases(s, vases, 1, steps);
     if (!hits.length) return;
     const st = { t: 'bush', hits: [] };
     hits.forEach(([r, c, x]) => {
@@ -186,7 +212,7 @@
     const r = landRow(s, c);
     if (r >= 0) {
       if (jolly) g = jollyG(s, r, c);
-      const x = { id: s.nid++, g }; s.grid[r * s.C + c] = x;
+      const x = { id: s.nid++, g }; if (jolly) x.boost = 1; s.grid[r * s.C + c] = x;
       steps.push({ t: 'drop', id: x.id, r, c, g, jolly: !!jolly });
       combo = resolve(s, [x.id], steps, 0);
     } else {
@@ -211,13 +237,70 @@
   /* una mossa vera: pezzo in colonna, fusioni, mossa contata, pezzo dopo, vinto o perso */
   function drop(s, c) {
     if (s.done || !canDrop(s, c)) return null;
-    const res = place(s, c, s.cur, s.jolly);
+    const res = act(s, c, s.cur);
     s.jolly = false;
     s.used++; s.moves--;
-    s.cur = s.next; s.next = spawn(s);
+    /* catena lunga → speciale, da lasciare subito (il prossimo resta quello di prima) */
+    const tier = Math.min(res.combo >= 5 ? 3 : res.combo >= 4 ? 2 : res.combo >= 3 ? 1 : 0, s.sp || 0);
+    if (tier) { s.cur = SPECIALS[tier - 1]; res.special = s.cur; }
+    else { s.cur = s.next; s.next = spawn(s); }
     endCheck(s);
     res.done = s.done;
     return res;
+  }
+  /* una mossa qualunque: pezzo normale (col Jolly se attivo) o speciale */
+  function act(s, c, x) { return isSpecial(x) ? special(s, c, x) : place(s, c, x, s.jolly); }
+
+  /* ---- speciali ---- */
+  function apeTarget(s) {
+    const want = t => s.goals.some(q => q.type === t && q.got < q.n);
+    let best = -1, bv = -1;
+    s.grid.forEach((x, i) => {
+      if (!x) return; let v = -1;
+      if (x.bush) v = (want('bush') ? 100 : 20) + x.bush * 10 + (x.hide ? 5 : 0);
+      else if (x.vase) v = (want('vase') ? 100 : 20) + x.vase * 10;
+      if (v > bv) { bv = v; best = i; }
+    });
+    if (best < 0) {                                                    /* niente ostacoli: il pezzo in cima alla colonna più alta */
+      let hc = -1, hh = 0; for (let c = 0; c < s.C; c++) { const h = s.R - 1 - landRow(s, c); if (h > hh) { hh = h; hc = c; } }
+      if (hc >= 0) best = (landRow(s, hc) + 1) * s.C + hc;
+    }
+    return best < 0 ? null : [Math.floor(best / s.C), best % s.C];
+  }
+  function special(s, c, kind) {
+    const r0 = landRow(s, c), r = r0 >= 0 ? r0 : 0;
+    if (kind === 'ape') {
+      const t = apeTarget(s);
+      if (!t) return { steps: [{ t: 'ape', c, r, to: null }], combo: 0 };
+      const res = blast(s, [t], 2);
+      res.steps.unshift({ t: 'ape', c, r, to: t });
+      return res;
+    }
+    if (kind === 'bomba') {
+      const cells = [];
+      for (let k = 0; k < s.C; k++) cells.push([r, k]);
+      for (let k = 0; k < s.R; k++) if (k !== r) cells.push([k, c]);
+      const res = blast(s, cells.filter(([a, b]) => at(s, a, b)), 1);
+      res.steps.unshift({ t: 'bomba', r, c });
+      return res;
+    }
+    /* arcobaleno: tutti i pezzi del tipo su cui cade salgono di un gradino */
+    let g = 0;
+    const below = r0 >= 0 ? at(s, r0 + 1, c) : at(s, 0, c);
+    if (isPiece(below)) g = below.g;
+    else if (r0 >= 0) [[0, -1], [0, 1]].forEach(([dr, dc]) => { const x = at(s, r0 + dr, c + dc); if (isPiece(x) && x.g > g) g = x.g; });
+    if (!g) {                                                          /* non tocca pezzi: il tipo più comune */
+      const cnt = {}; s.grid.forEach(x => { if (isPiece(x) && x.g < 12) cnt[x.g] = (cnt[x.g] || 0) + 1; });
+      let bestN = 0; Object.keys(cnt).forEach(k => { if (cnt[k] > bestN) { bestN = cnt[k]; g = +k; } });
+    }
+    const steps = [], ids = [];
+    if (g && g < 12) s.grid.forEach(x => { if (isPiece(x) && x.g === g) { x.g = g + 1; ids.push(x.id); if (x.g > s.best) s.best = x.g; } });
+    steps.push({ t: 'arco', r, c, g, ids });
+    const act0 = new Set(ids);
+    collect(s, steps, act0);
+    const mv = gravity(s); if (mv.length) steps.push({ t: 'fall', moves: mv });
+    const combo = resolve(s, [...act0].concat(mv.map(m => m.id)), steps, 0);
+    return { steps, combo };
   }
   function endCheck(s) {
     if (won(s)) s.done = 'win';
@@ -230,9 +313,11 @@
   function blast(s, cells, hit) {
     const steps = [], zap = [], act = [];
     const st = { t: 'bush', hits: [] };
+    const vases = [];
     cells.forEach(([r, c]) => {
       const x = at(s, r, c); if (!x) return;
       if (x.g) { s.grid[r * s.C + c] = null; zap.push({ id: x.id, r, c, g: x.g }); return; }
+      if (x.vase) { vases.push([r, c, x]); return; }
       x.bush = Math.max(0, x.bush - hit);
       const h = { id: x.id, r, c, hp: x.bush, hide: x.hide };
       if (x.bush <= 0) {
@@ -244,22 +329,27 @@
     });
     if (zap.length) steps.push({ t: 'zap', items: zap });
     if (st.hits.length) steps.push(st);
+    hitVases(s, vases, hit, steps);
     collect(s, steps, null);
     const mv = gravity(s); if (mv.length) steps.push({ t: 'fall', moves: mv });
-    resolve(s, act.concat(mv.map(m => m.id)), steps, 0);
+    const combo = resolve(s, act.concat(mv.map(m => m.id)), steps, 0);
     if (!s.done && won(s)) s.done = 'win';
     else if (s.done === 'full' && anyDrop(s, s.cur)) s.done = null;
-    return { steps, done: s.done };
+    return { steps, done: s.done, combo };
   }
-  /* Martello: una casella (un pezzo, o il cespuglio tutto intero) */
-  function hammer(s, r, c) { if (!at(s, r, c)) return null; return blast(s, [[r, c]], Infinity); }
-  /* Scopa: una riga intera (i pezzi spariscono, il cespuglio prende un colpo) */
+  /* Martello: un quadrato 3×3 intorno alla casella toccata (pezzi, cespugli e vasi tutti interi) */
+  function hammer(s, r, c) {
+    if (!at(s, r, c)) return null;
+    const cells = []; for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (at(s, r + dr, c + dc)) cells.push([r + dr, c + dc]);
+    return blast(s, cells, Infinity);
+  }
+  /* Scopa: due righe intere, quella toccata e quella sopra (i pezzi spariscono, cespugli e vasi prendono 2 colpi) */
   function broom(s, r) {
-    const cells = []; for (let c = 0; c < s.C; c++) if (at(s, r, c)) cells.push([r, c]);
-    if (!cells.length) return null; return blast(s, cells, 1);
+    const cells = []; for (const rr of [r, r - 1]) for (let c = 0; c < s.C; c++) if (at(s, rr, c)) cells.push([rr, c]);
+    if (!cells.length) return null; return blast(s, cells, 2);
   }
-  /* Jolly: il prossimo pezzo che lasci è un jolly */
-  function useJolly(s) { if (s.done || s.jolly) return false; s.jolly = true; return true; }
+  /* Jolly: il prossimo pezzo che lasci si unisce a tutto e sale di un gradino in più (non sugli speciali) */
+  function useJolly(s) { if (s.done || s.jolly || isSpecial(s.cur)) return false; s.jolly = true; return true; }
 
   /* +5 mosse dopo aver perso per le mosse (una volta per partita) */
   function addMoves(s, n) { if (s.done !== 'moves') return false; s.moves += n; s.extra++; s.done = null; if (!anyDrop(s, s.cur)) s.done = 'full'; return true; }
@@ -272,7 +362,7 @@
     return t;
   }
 
-  const api = { rngOf, parseMap, newGame, spawn, at, landRow, canDrop, anyDrop, gravity, place, drop, addMoves, clone, won, posOf, hammer, broom, useJolly, jollyG, endCheck };
+  const api = { rngOf, parseMap, newGame, spawn, at, landRow, canDrop, anyDrop, gravity, place, drop, act, special, isSpecial, SPECIALS, apeTarget, addMoves, clone, won, posOf, hammer, broom, useJolly, jollyG, endCheck };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.V3 = api;
 })(typeof window !== 'undefined' ? window : globalThis);

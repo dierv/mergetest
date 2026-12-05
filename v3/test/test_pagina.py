@@ -30,7 +30,7 @@ def ok(c, msg):
 
 GREEDY = """() => {
   const s = __v3.state(), V = window.V3; let best = -1, bv = -1e9;
-  for (let c = 0; c < s.C; c++) { if (!V.canDrop(s, c)) continue; const t = V.clone(s); const r = V.place(t, c, s.cur);
+  for (let c = 0; c < s.C; c++) { if (!V.canDrop(s, c)) continue; const t = V.clone(s); const r = V.act(t, c, s.cur);
     let v = r.steps.filter(x => x.t === 'merge').length * 10 + t.goals.reduce((a, g) => a + g.got, 0) * 100 - (s.R - V.landRow(t, c)) + Math.random();
     if (v > bv) { bv = v; best = c; } }
   return best; }"""
@@ -299,19 +299,20 @@ with sync_playwright() as pw:
     pg.evaluate("(() => { const P = __v3.P(); P.pz = PUZZLE.fresh(1); __v3.save(); __v3.home(); __v3.pz.layout(); })()")
 
     # poteri
-    pg.evaluate('__v3.start(3)')
+    pg.evaluate('__v3.start(7)')
     pg.wait_for_selector('#ov.on')
-    ok('Martello' in pg.evaluate('__v3.ov()'), 'nuovo potere al livello 4: Martello')
+    ok('Martello' in pg.evaluate('__v3.ov()') and '3×3' in pg.evaluate('__v3.ov()'), 'nuovo potere al livello 8: Martello 3×3')
     pg.screenshot(path=f'{SHOTS}/a9_potere.png')
     close_ov(pg)
     ok(P(pg, 'P.pw.hammer') == 2, '2 Martelli in regalo')
-    cell = pg.evaluate("(() => { const s = __v3.state(); const i = s.grid.findIndex(x => x && x.bush); return [Math.floor(i / s.C), i % s.C]; })()")
+    cell = [6, 1]                                                     # livello 8: «b 2 b 2 b» in basso, il 3×3 sul 2 prende due cespugli
     pg.evaluate("__v3.power.pick('hammer')")
     ok(pg.locator('.pw.on').count() == 1 and pg.locator('#pwHint').is_visible(), 'Martello pronto, con la scritta')
     pg.screenshot(path=f'{SHOTS}/a10_martello.png')
     pg.evaluate(f'__v3.power.at({cell[0]}, {cell[1]})')
     idle(pg)
     ok(pg.evaluate(f'(() => {{ const s = __v3.state(); const x = s.grid[{cell[0]} * s.C + {cell[1]}]; return !x || !x.bush; }})()'), 'il Martello toglie il cespuglio')
+    ok(pg.evaluate("__v3.state().goals[0].got") >= 2, 'il Martello rompe più cespugli (3×3)')
     ok(P(pg, 'P.pw.hammer') == 1 and pg.evaluate('__v3.check()') == [], 'Martello usato, disegno a posto')
     # comprare un potere
     pg.evaluate('__v3.P().pw.hammer = 0')
@@ -320,18 +321,19 @@ with sync_playwright() as pw:
     c0 = P(pg, 'P.coins')
     pg.locator('#buyBtn').click()
     ok(P(pg, 'P.coins') == c0 - 900 and P(pg, 'P.pw.hammer') == 3, '3 Martelli comprati per 900 monete')
-    pg.evaluate('__v3.start(7)')
+    pg.evaluate('__v3.start(15)')
     pg.wait_for_selector('#ov.on')
-    ok('Scopa' in pg.evaluate('__v3.ov()'), 'nuovo potere al livello 8: Scopa')
+    ok('Scopa' in pg.evaluate('__v3.ov()'), 'nuovo potere al livello 16: Scopa')
     close_ov(pg)
     close_ov(pg)
     pg.evaluate("__v3.power.pick('broom')")
     pg.evaluate('__v3.power.at(6, 0)')
     idle(pg)
-    ok(P(pg, 'P.pw.broom') == 1 and pg.evaluate('__v3.check()') == [], 'Scopa usata sulla riga in basso')
-    pg.evaluate('__v3.start(13)')
+    ok(P(pg, 'P.pw.broom') == 1 and pg.evaluate('__v3.check()') == [], 'Scopa usata sulle 2 righe in basso')
+    ok(pg.evaluate("(() => { const s = __v3.state(); return [5, 6].every(r => { for (let c = 0; c < s.C; c++) { const x = s.grid[r * s.C + c]; if (x && x.bush === 2) return false; } return true; }); })()"), 'la Scopa colpisce 2 volte: niente cespugli fitti nelle 2 righe')
+    pg.evaluate('__v3.start(23)')
     pg.wait_for_selector('#ov.on')
-    ok('Jolly' in pg.evaluate('__v3.ov()'), 'nuovo potere al livello 14: Jolly')
+    ok('Jolly' in pg.evaluate('__v3.ov()'), 'nuovo potere al livello 24: Jolly')
     close_ov(pg)
     close_ov(pg)
     pg.evaluate("__v3.power.pick('jolly')")
@@ -340,6 +342,56 @@ with sync_playwright() as pw:
     pg.evaluate('__v3.drop(0)')
     idle(pg)
     ok(not pg.evaluate('__v3.state().jolly') and pg.evaluate('__v3.check()') == [], 'Jolly lasciato')
+    ok('Difficile' in pg.evaluate("document.getElementById('lvName').textContent"), 'livello 24 difficile: «Difficile» accanto al nome')
+
+    # livello difficile: bottone rosso con «Difficile» (come Royal Match)
+    pg.evaluate('(() => { const P = __v3.P(); P.lvl = 8; __v3.save(); __v3.home(); })()')
+    pg.wait_for_timeout(300)
+    ok(pg.evaluate("document.getElementById('playBtn').classList.contains('hard')") and 'Difficile' in pg.evaluate('__v3.playBtn()'), 'livello 9: bottone rosso «Livello 9 Difficile»')
+    pg.screenshot(path=f'{SHOTS}/a11b_difficile.png')
+    pg.evaluate('(() => { const P = __v3.P(); P.lvl = 9; __v3.save(); __v3.home(); })()')
+    ok(not pg.evaluate("document.getElementById('playBtn').classList.contains('hard')"), 'livello 10: bottone verde')
+
+    # oggetti speciali: 3 fusioni di fila → Ape in mano, con l'alone e il nome
+    pg.evaluate('__v3.start(19)')
+    close_ov(pg)
+    pg.evaluate("""(() => { const s = __v3.state(); const b = s.grid.find(x => x && x.bush === 1); s.grid.fill(null); s.grid[6 * s.C + 4] = b;
+      s.grid[6 * s.C] = { id: s.nid++, g: 3 }; s.grid[5 * s.C] = { id: s.nid++, g: 2 }; s.grid[4 * s.C] = { id: s.nid++, g: 1 }; s.cur = 1; __v3.redraw(); })()""")
+    pg.evaluate('__v3.drop(0)')
+    idle(pg)
+    ok(pg.evaluate('__v3.state().cur') == 'ape' and pg.evaluate("document.querySelector('.piece.aim').classList.contains('sp')"), '3 fusioni di fila: arriva l\'Ape, con l\'alone')
+    ok('ape' in pg.evaluate("document.querySelector('.piece.aim img').src") and pg.evaluate('__v3.check()') == [], 'Ape in mano, disegno a posto')
+    pg.screenshot(path=f'{SHOTS}/a11c_ape.png')
+    pg.evaluate("__v3.power.pick('jolly')")
+    ok(not pg.evaluate('__v3.state().jolly'), 'niente Jolly sopra uno speciale')
+    pg.evaluate('__v3.drop(2)')
+    idle(pg)
+    ok(pg.evaluate('__v3.state().grid.every(x => !x || !x.bush)') and pg.evaluate('__v3.check()') == [], 'l\'Ape vola sul cespuglio e lo rompe')
+    for k, msg in (('bomba', 'la Bomba esplode a croce'), ('arco', 'l\'Arcobaleno fa salire un tipo di pezzi')):
+        pg.evaluate(f"(() => {{ const s = __v3.state(); s.cur = '{k}'; __v3.redraw(); }})()")
+        pg.evaluate(f'__v3.drop({pg.evaluate(GREEDY)})')
+        idle(pg)
+        ok(pg.evaluate('__v3.check()') == [] and pg.evaluate('__v3.state().cur') != k, msg + ', disegno a posto')
+
+    # vasi (livello 25): sulla lastra di pietra, crepe a ogni colpo, obiettivo in alto
+    pg.evaluate('__v3.start(24)')
+    close_ov(pg)
+    ok(pg.locator('#pcLay .piece.vase').count() == 5 and pg.locator('#goals .vaseic').count() == 1, 'livello 25: 5 vasi e l\'obiettivo vasi')
+    pg.screenshot(path=f'{SHOTS}/a11d_vasi.png')
+    for _ in range(4):
+        if pg.evaluate('__v3.state().done'): break
+        pg.evaluate(f'__v3.drop({pg.evaluate(GREEDY)})')
+        idle(pg)
+        ok(pg.evaluate('__v3.check()') == [], 'vasi: disegno a posto dopo una mossa')
+    if not pg.evaluate('__v3.state().done'):
+        cell = pg.evaluate("(() => { const s = __v3.state(); const i = s.grid.findIndex(x => x && x.vase); return [Math.floor(i / s.C), i % s.C]; })()")
+        v0 = pg.evaluate("__v3.state().goals[0].got")
+        pg.evaluate('__v3.P().pw.hammer = 1')
+        pg.evaluate("__v3.power.pick('hammer')")
+        pg.evaluate(f'__v3.power.at({cell[0]}, {cell[1]})')
+        idle(pg)
+        ok(pg.evaluate("__v3.state().goals[0].got") > v0 and pg.evaluate('__v3.check()') == [], 'il Martello rompe il vaso')
+    close_ov(pg); close_ov(pg, '#giveBtn')
 
     # +5 mosse a monete, poi si perde una vita (finite le vite infinite)
     pg.evaluate('__v3.time(31 * 60e3)')

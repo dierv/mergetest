@@ -108,25 +108,22 @@ V.drop(s, 0); V.drop(s, 1);
 ok(s.done === 'moves' || s.done === 'win', 'finite le mosse: ' + s.done);
 if (s.done === 'moves') { ok(V.addMoves(s, 5) && s.moves === 5 && !s.done, '+5 mosse'); ok(!V.addMoves(s, 5), '+5 solo dopo aver perso'); }
 
-/* poteri dei livelli */
-s = game(['. . 2 . .', '. b3 1 B .'], [{ bush: true }]);
-r = V.hammer(s, 6, 2);                       /* il Martello sull'1: sparisce, il 2 sopra cade */
-ok(G(s)[6] === '. b3 2 B .' && r.steps.some(x => x.t === 'zap'), 'Martello su un pezzo: ' + G(s)[6]);
-r = V.hammer(s, 6, 3);                       /* sul fitto: sparisce tutto intero */
-ok(G(s)[6] === '. b3 2 . .' && s.goals[0].got === 1, 'Martello sul cespuglio fitto: sparisce tutto: ' + G(s)[6]);
-r = V.hammer(s, 6, 1);                       /* sul rado col 3 nascosto: esce il 3 */
-ok(G(s)[6] === '. 3 2 . .' && s.goals[0].got === 2 && V.won(s) && s.done === 'win', 'Martello sul rado: esce il pezzo, obiettivo fatto: ' + G(s)[6]);
+/* poteri dei livelli (5/12 sera, più forti: "i poteri devono veramente servire") */
+s = game(['. . 2 . .', '. b3 1 B .', '1 b 2 B 3'], [{ bush: true }]);
+r = V.hammer(s, 6, 2);                       /* Martello in basso al centro: 3×3, tutto intero (anche i cespugli fitti) */
+ok(G(s)[6] === '1 3 2 . 3' && G(s)[5].replace(/ /g, '') === '.....' && s.goals[0].got === 4 && r.steps.some(x => x.t === 'zap'),
+  'Martello: 3×3 via tutto, anche i fitti e i radi (col pezzo nascosto che cade): ' + G(s).slice(4).join('|'));
 ok(V.hammer(s, 0, 0) === null, 'Martello su una casella vuota: niente');
 s = game(['. . . . .', '1 2 3 4 5', 'B b 1 2 3'], [{ bush: true }]);
-r = V.broom(s, 6);                           /* la Scopa sulla riga in basso: i pezzi spariscono, il cespuglio prende un colpo */
-ok(G(s)[6].split(' ')[0] === 'b' && G(s)[6].split(' ')[1] !== 'b', 'Scopa: fitto → rado, rado → via, pezzi via: ' + G(s).slice(5).join('|'));
+r = V.broom(s, 6);                           /* la Scopa sulla riga in basso e quella sopra: pezzi via, cespugli 2 colpi */
+ok(G(s)[6] === '. . . . .' && G(s)[5] === '. . . . .' && s.goals[0].got === 2, 'Scopa: due righe, fitto e rado via: ' + G(s).slice(4).join('|'));
 s = game(['. . 3 . .'], [{ make: 12, n: 1 }]);
 s.cur = 1; ok(V.useJolly(s) && s.jolly, 'Jolly pronto');
-r = V.drop(s, 2);                            /* cade sopra il 3: diventa un 3 e si unisce → 4 */
-ok(G(s)[6] === '. . 4 . .' && !s.jolly && r.steps[0].jolly, 'Jolly sopra un 3: si unisce → 4: ' + G(s)[6]);
+r = V.drop(s, 2);                            /* cade sopra il 3: diventa un 3 e si unisce → 4, più un gradino → 5 */
+ok(G(s)[6] === '. . 5 . .' && !s.jolly && r.steps[0].jolly, 'Jolly sopra un 3: si unisce e sale di un gradino in più → 5: ' + G(s)[6]);
 s = game(['2 . 5 . .'], [{ make: 12, n: 1 }]);
-V.useJolly(s); V.drop(s, 1);                 /* in mezzo fra un 2 e un 5: copia il più alto (5) → 6 */
-ok(G(s)[6].indexOf('6') >= 0, 'Jolly fra 2 e 5: copia il 5: ' + G(s)[6]);
+V.useJolly(s); V.drop(s, 1);                 /* in mezzo fra un 2 e un 5: copia il più alto (5) → 7 */
+ok(G(s)[6].indexOf('7') >= 0, 'Jolly fra 2 e 5: copia il 5 → 7: ' + G(s)[6]);
 s = game([], [{ make: 12, n: 1 }]); V.useJolly(s); V.drop(s, 0);
 ok(G(s)[6] === '1 . . . .', 'Jolly da solo: diventa un Seme');
 
@@ -206,5 +203,37 @@ for (let k = 0; k < 1000; k++) {
     }
   }
 }
+
+/* vasi (5/12 sera): cadono come i pezzi, le fusioni accanto li colpiscono */
+s = game(['. . . . .', '. 1 v2 . .'], [{ vase: true }]);
+ok(s.grid.some(x => x && x.vase === 2) && s.goals[0].type === 'vase' && s.goals[0].n === 1, 'vaso a 2 strati e obiettivo «rompi i vasi»');
+r = V.place(s, 1, 1);                        /* 1 sopra l'1 accanto al vaso: la fusione (in basso) lo colpisce */
+const vx = s.grid.find(x => x && x.vase);
+ok(vx && vx.vase === 1, 'fusione accanto al vaso: uno strato in meno');
+s = game(['. v . . .', '. . . . .'], [{ vase: true }]);
+const vi = s.grid.findIndex(x => x && x.vase); V.gravity(s);
+ok(s.grid.findIndex(x => x && x.vase) === 6 * 5 + 1 && vi !== 6 * 5 + 1, 'il vaso cade come un pezzo');
+s = game(['. . . . .', '1 v 1 . .'], [{ vase: true }]);
+r = V.place(s, 0, 1);                        /* 1 sopra l'1 a sinistra: fusione accanto al vaso → rotto */
+ok(s.goals[0].got === 1 && !s.grid.some(x => x && x.vase) && r.steps.some(x => x.t === 'vase'), 'vaso rotto: obiettivo fatto');
+
+/* speciali (5/12 sera): catena da 3 → Ape, da 4 → Bomba, da 5 → Arcobaleno, solo se il livello li ha */
+s = game(['. . . . .', '. . . . .', '. 1 . . .', '. 2 . . .', '. 3 . . .'], [{ make: 12, n: 1 }], { sp: 3 });
+s.cur = 1; r = V.drop(s, 1);                 /* 1 su 1 → 2 → 3 → 4: catena da 3 */
+ok(r.combo === 3 && s.cur === 'ape' && r.special === 'ape', 'catena da 3: arriva l\'Ape (subito da lasciare)');
+const nx = s.next;
+s.grid.forEach((x, i) => s.grid[i] = null); s.grid[34] = { id: 900, bush: 2, hide: 0 }; s.goals = [{ type: 'bush', n: 1, got: 0 }];
+r = V.drop(s, 4);                            /* l'Ape va sul cespuglio fitto: 2 colpi */
+ok(r.steps[0].t === 'ape' && !s.grid[34] && s.goals[0].got === 1 && s.cur === nx, 'l\'Ape vola sul cespuglio e lo rompe; poi torna il pezzo che era il prossimo');
+s = game(['. . . . .', '. . . . .', '. 1 . . .', '. 2 . . .', '. 3 . . .'], [{ make: 12, n: 1 }], { sp: 0 });
+s.cur = 1; r = V.drop(s, 1);
+ok(r.combo === 3 && !V.isSpecial(s.cur), 'livello senza speciali: la catena non dà niente');
+s = game(['. . . . .', '1 2 3 4 5', '2 . 4 5 1'], [{ make: 12, n: 1 }]);
+s.cur = 'bomba'; r = V.drop(s, 1);           /* la Bomba cade nella colonna 1 (riga 4): riga 4 e colonna 1 via */
+ok(r.steps[0].t === 'bomba' && G(s)[5].split(' ')[1] === '.' && G(s).slice(0, 5).every(x => x === '. . . . .'), 'Bomba di semi: riga e colonna intere: ' + G(s).slice(4).join('|'));
+s = game(['. . . . .', '1 . 2 . 1', '2 1 3 1 2'], [{ make: 12, n: 1 }]);
+s.cur = 'arco'; r = V.drop(s, 1);            /* l'Arcobaleno cade sull'1 della colonna 1: tutti gli 1 diventano 2 e si uniscono */
+ok(r.steps[0].t === 'arco' && r.steps[0].g === 1 && r.steps[0].ids.length === 4 && !s.grid.some(x => x && x.g === 1), 'Arcobaleno: tutti gli 1 salgono a 2 e partono le fusioni: ' + G(s).slice(4).join('|'));
+ok(V.canDrop(s, 0, 'ape') && V.canDrop(s, 4, 'bomba'), 'gli speciali entrano in qualunque colonna');
 console.log(bad ? `${bad} su ${n} NON vanno` : `tutte ${n} le prove vanno`);
 process.exit(bad ? 1 : 0);

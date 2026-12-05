@@ -58,21 +58,23 @@ const PLUR = ['Semi', 'Germogli', 'Piantine', 'Fiori', 'Piante fiorite', 'Cespug
   'Alberi in fiore', 'Grandi alberi in fiore', "Casette sull'albero"];
 const FEM = [3, 5, 11];                                               /* gradini femminili: Piantina, Pianta fiorita, Casetta */
 const argN = process.argv.filter(a => /^\d+$/.test(a)).map(Number);
-const FIRST = argN[0] || 25, LAST = argN[1] || 800;
+const FIRST = argN[0] || 31, LAST = argN[1] || 800;   /* 5/12 sera: i livelli 1–30 sono scritti a mano */
 
 function rngOf(seed) {
   let a = seed >>> 0;
   return function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 const kOf = n => (n - 1) % 100 + 1;                                   /* posto nel blocco: 1…100 */
-const isHard = n => kOf(n) % 6 === 0 || kOf(n) === 100;
+const intro = n => n === 60 || (n > 100 && kOf(n) === 1);            /* livello che spiega una novità: facile */
+const isHard = n => !intro(n) && (kOf(n) % 6 === 0 || kOf(n) === 100);
 const easyAfter = n => kOf(n) > 1 && (kOf(n) - 1) % 6 === 0;                             /* subito dopo un difficile: respiro */
 
 /* righe del tabellone dal basso: per ogni colonna le caselle piene stanno una sopra l'altra (niente buchi sotto) */
 const ROWS = {
   b: ['b b b b b', 'b . b . b', '. b . b .', 'b . . . b', 'b b . b b', '. b b b .'],
   B: ['B B B B B', 'B . B . B', '. B . B .', 'B b B b B', 'b B b B b', 'B b b b B', 'b B B B b'],
-  p: ['1 2 3 2 1', '3 1 2 1 3', '2 . 1 . 2', '1 3 . 3 1', '2 1 . 1 2', '3 . . . 3', '1 2 . 2 1']
+  p: ['1 2 3 2 1', '3 1 2 1 3', '2 . 1 . 2', '1 3 . 3 1', '2 1 . 1 2', '3 . . . 3', '1 2 . 2 1'],
+  v: ['v . v . v', '. v . v .', 'v v . v v', 'v2 . v . v2', '. v2 . v2 .', 'v . v2 . v']   /* vasi (dal 25): cadono, 1–3 strati */
 };
 function stack(rows) {
   /* toglie le caselle sospese: una casella piena deve avere sotto una casella piena */
@@ -92,12 +94,15 @@ function make(n, seed) {
   const top = 5 + b, sh = b;                                          /* gradino del pezzo nuovo, spostamento dei gradini */
   const hard = isHard(n), easy = easyAfter(n), first = b > 0 && n % 100 === 1;
   const push = hard ? 1 : easy ? -1 : 0;
-  const kinds = first ? ['M5'] : easy ? ['M3', 'M4', 'B'] : hard ? ['BM5', 'MM', 'B', 'BM4', 'M5'] : ['M4', 'M5', 'B', 'BM4', 'BM5', 'MM', 'M3'];
+  /* V = vasi, VM = vasi + pezzi, BV = cespugli + vasi (5/12 sera) */
+  const kinds = first ? ['M5'] : n === 60 ? ['M4'] : easy ? ['M3', 'M4', 'B', 'V'] : hard ? ['BM5', 'MM', 'B', 'BM4', 'M5', 'VM', 'BV'] : ['M4', 'M5', 'B', 'BM4', 'BM5', 'MM', 'M3', 'V', 'VM', 'BV'];
   const kind = pick(kinds, rnd);
   const L = { sec: b + 2, name: nameOf(n), moves: 0 };
   if (hard) L.hard = true;
+  if (intro(n)) L.easy = true;
+  L.sp = n >= 60 ? 3 : n >= 30 ? 2 : n >= 20 ? 1 : 0;                 /* stessa regola di livelli.js */
   L.spawn = Array(sh).fill(0).concat(rnd() < 0.25 + 0.2 * t ? [6, 3, 1] : [8, 4, 2, 1]);
-  const up = tok => tok.replace(/\d+/, d => +d + sh);
+  const up = tok => /^v/.test(tok) ? tok : tok.replace(/\d+/, d => +d + sh);   /* i vasi non salgono: il numero sono gli strati */
   const upRow = row => row.split(' ').map(up).join(' ');
   const goals = [];
   let rows = [];
@@ -107,32 +112,46 @@ function make(n, seed) {
     const nr = Math.max(1, Math.min(4, (kind === 'B' ? 2 : 1) + Math.floor(lvl / 2)));
     for (let k = 0; k < nr; k++) rows.push(upRow(hide(pick(k === 0 || rnd() < 0.5 ? ROWS.B : ROWS.b, rnd), rnd, 0.22, 4)));
     if (rnd() < 0.3) rows.unshift(upRow(pick(ROWS.p, rnd)));      /* a volte una fila di pezzi sotto i cespugli */
+    if (kind === 'BV') rows.push(pick(ROWS.v, rnd));
     goals.push({ bush: true });
+    if (kind === 'BV') goals.push({ vase: true });
+  } else if (kind[0] === 'V') {
+    rows.push(upRow(pick(ROWS.p, rnd)));                              /* i vasi stanno su una fila di pezzi */
+    const nv = Math.max(1, Math.min(3, 1 + Math.floor(lvl / 2)));
+    for (let k = 0; k < nv; k++) rows.push(pick(ROWS.v, rnd));
+    goals.push({ vase: true });
   } else if (rnd() < 0.45) rows.push(upRow(pick(ROWS.p, rnd)));
   if (kind === 'M3') goals.push({ make: top - 2, n: 6 + lvl + Math.floor(rnd() * 3) });
-  if (kind === 'M4' || kind === 'BM4') goals.push({ make: top - 1, n: (kind === 'M4' ? 3 : 1) + Math.ceil(lvl * 0.8) });
+  if (kind === 'M4' || kind === 'BM4' || kind === 'VM') goals.push({ make: top - 1, n: (kind === 'M4' ? 3 : 1) + Math.ceil(lvl * 0.8) });
   if (kind === 'M5' || kind === 'BM5') goals.push({ make: top, n: first ? 1 : 1 + Math.floor(lvl / (kind === 'M5' ? 1.4 : 2.5)) });
   if (kind === 'MM') { goals.push({ make: top - 1, n: 1 + Math.floor(lvl / 2) }); goals.push({ make: top, n: 1 + Math.floor(lvl / 3) }); }
   L.goals = goals;
   rows = stack(rows);
   if (rows.length) L.map = rows.slice().reverse();                     /* in livelli.js le righe vanno dall'alto */
+  if (n === 60) L.hint = '<b>5 fusioni di fila</b>: arriva l\'<b>Arcobaleno</b>!<br>Tutti i pezzi del tipo su cui cade salgono di un gradino.';
   if (first) L.hint = `Nuovo pezzo: ${ART_F[top - 1] === "l'" ? "l'" : ART_F[top - 1] + ' '}<b>${PIECES[top - 1]}</b>!<br>Due ${PLUR[top - 2]} che si toccano ${FEM.includes(top) ? 'la' : 'lo'} fanno nascere.`;
   return L;
 }
 
-const GAMES = 300;
+const GAMES = 240;
 function tune(L) {
-  const med = T.need(L, GAMES, 'medio'), bra = T.need(L, 150, 'bravo');
-  const target = L.hard ? 0.5 : 0.7;
+  const med = T.need(L, GAMES, 'medio'), bra = T.need(L, 120, 'bravo');
+  const target = T.targetOf(L);
   let m = 1; while (m < 200 && T.winRate(med, m) < target) m++;
   return { m, bravo: T.winRate(bra, m), medio5: T.winRate(med, m + 5) };
 }
-const okMoves = (L, m) => L.hard ? m >= 20 && m <= 46 : easyAfter(L.n) || L.n % 100 === 1 ? m >= 8 && m <= 26 : m >= 13 && m <= 40;
+const okMoves = (L, m) => L.hard ? m >= 18 && m <= 46 : L.easy || easyAfter(L.n) ? m >= 8 && m <= 30 : m >= 12 && m <= 40;
 
 if (require.main !== module) { module.exports = { nameOf }; return; }
+if (process.argv.includes('--unisci')) {                              /* scrive i pezzi già fatti, in ordine */
+  const parts = process.argv.slice(process.argv.indexOf('--unisci') + 1).filter(x => x.endsWith('.json'));
+  writeLevels([].concat(...parts.map(f => JSON.parse(fs.readFileSync(f, 'utf8')))));
+  return;
+}
 const out = [];
 const t0 = Date.now();
-const sameKind = (a, b) => JSON.stringify(a.goals.map(g => g.bush ? 'b' : g.make)) === JSON.stringify(b.goals.map(g => g.bush ? 'b' : g.make));
+const gk = g => g.bush ? 'b' : g.vase ? 'v' : g.make;
+const sameKind = (a, b) => JSON.stringify(a.goals.map(gk)) === JSON.stringify(b.goals.map(gk));
 for (let n = FIRST; n <= LAST; n++) {
   let best = null, best2 = null;
   for (let tr = 0; tr < 40; tr++) {
@@ -149,32 +168,34 @@ for (let n = FIRST; n <= LAST; n++) {
   if (!best) throw new Error('livello ' + n + ': nessuna prova va bene');
   best.L.moves = best.r.m; delete best.L.n;
   out.push(best.L);
-  const g = best.L.goals.map(x => x.bush ? 'cespugli' : x.n + '×' + x.make).join(' + ');
+  const g = best.L.goals.map(x => x.bush ? 'cespugli' : x.vase ? 'vasi' : x.n + '×' + x.make).join(' + ');
   console.log(String(n).padStart(3), (best.L.hard ? '★ ' : '  ') + best.L.name.padEnd(26), 'mosse', String(best.r.m).padStart(2),
     ' bravo', Math.round(best.r.bravo * 100) + '%', ' +5:', Math.round(best.r.medio5 * 100) + '%', ' ', g, best.L.map ? '[' + best.L.map.length + ' righe]' : '');
 }
 
-if (process.argv.includes('--scrivi')) {
+/* uscita: --json=file (un pezzo, per farne due insieme) oppure --scrivi (in livelli.js); --unisci a.json b.json … scrive i pezzi già fatti */
+const jsonArg = process.argv.find(x => x.startsWith('--json='));
+if (jsonArg) { fs.writeFileSync(jsonArg.slice(7), JSON.stringify(out)); console.log('scritti', out.length, 'livelli in', jsonArg.slice(7)); }
+if (process.argv.includes('--scrivi')) writeLevels(out);
+function writeLevels(list) {
   const f = path.join(__dirname, '..', 'livelli.js');
   let src = fs.readFileSync(f, 'utf8');
-  const MARK = '    /* ---- generati da tools/genera.js (dal 25 all\'800) ---- */';
+  const MARK = '    /* ---- generati da tools/genera.js (dal 31 all\'800) ---- */';
+  const q = t => t.includes("'") ? JSON.stringify(t) : `'${t}'`;
   const show = L => {
-    const parts = [`sec: ${L.sec}`, `name: ${JSON.stringify(L.name).replace(/^"|"$/g, "'").replace(/'(.*)'/, (a, b) => b.includes("'") ? JSON.stringify(b) : a)}`, `moves: ${L.moves}`];
+    const parts = [`sec: ${L.sec}`, `name: ${q(L.name)}`, `moves: ${L.moves}`];
     if (L.hard) parts.push('hard: true');
+    if (L.easy) parts.push('easy: true');
     parts.push(`spawn: [${L.spawn.join(', ')}]`);
     if (L.hint) parts.push(`hint: '${L.hint.replace(/'/g, "\\'")}'`);
-    parts.push('goals: [' + L.goals.map(g => g.bush ? '{ bush: true }' : `{ make: ${g.make}, n: ${g.n} }`).join(', ') + ']');
+    parts.push('goals: [' + L.goals.map(g => g.bush ? '{ bush: true }' : g.vase ? '{ vase: true }' : `{ make: ${g.make}, n: ${g.n} }`).join(', ') + ']');
     if (L.map) parts.push('map: [' + L.map.map(r => `'${r}'`).join(', ') + ']');
     return '    { ' + parts.join(', ') + ' }';
   };
-  const body = MARK + '\n' + out.map(show).join(',\n') + '\n';
-  const a = src.indexOf(MARK);
-  if (a >= 0) { const b = src.indexOf('  ];', a); src = src.slice(0, a) + body + src.slice(b); }
-  else {
-    const b = src.indexOf('  ];');
-    src = src.slice(0, b).replace(/\s*$/, '') + ',\n' + body + src.slice(b);
-  }
+  const body = MARK + '\n' + list.map(show).join(',\n') + '\n';
+  const a = src.indexOf(MARK); if (a < 0) throw new Error('segno dei livelli generati non trovato');
+  const b = src.indexOf('  ];', a); src = src.slice(0, a) + body + src.slice(b);
   fs.writeFileSync(f, src);
-  const check = require(f);
-  console.log('scritti in livelli.js:', check.length, 'livelli');
+  delete require.cache[require.resolve(f)];
+  console.log('scritti in livelli.js:', require(f).length, 'livelli');
 }
