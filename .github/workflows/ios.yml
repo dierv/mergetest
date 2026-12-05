@@ -70,6 +70,8 @@ jobs:
             echo "::error::Il segreto ASC_KEY_P8_BASE64 non contiene una chiave .p8 valida ($(wc -c < "$F") byte dopo la decodifica)"; exit 1; fi   # niente contenuto nei log: il repository è pubblico
           echo "Chiave a posto: $(wc -l < "$F") righe"
 
+      # 5/12: l'archivio non si firma più (ogni macchina nuova creava un certificato di sviluppo: "Your account has reached the maximum
+      # number of certificates"); firma solo l'invio, col certificato di distribuzione gestito da Apple (cloud signing, chiave API Admin)
       - name: Archivio firmato
         if: env.HAS_KEY == 'true'
         run: |
@@ -82,6 +84,7 @@ jobs:
             -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
             CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             archive | tail -40
 
       - name: Invio a TestFlight
