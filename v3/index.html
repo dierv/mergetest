@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="icon" href="../icon-192.png">
 <!-- V3 (3/12/2026): livelli a caduta + Scacchiera; dal 5/12 al posto della mappa il puzzle (puzzle.js): mondo Giardino da 800 livelli,
-     un puzzle 6×8 ogni 100 livelli, pezzi a pacchetti di 5 ogni 10 stelle. Logica dei livelli in logica.js, livelli in livelli.js
+     un puzzle da 24 pezzi ogni 100 livelli, un pacchetto ogni 10 stelle. Logica dei livelli in logica.js, livelli in livelli.js
      (fatti da tools/genera.js e tarati con tools/taratura.js), Scacchiera in serra.js, puzzle del mondo in mondo.js; disegni e suoni
      del gioco v2 (../v2/) e nuovi in art/. -->
 <style>
@@ -153,6 +153,14 @@
   .sgoal .tx { font-weight: 900; font-size: 16px; line-height: 1.15; min-width: 0; }
   .sgoal .tx small { display: block; font-size: 12px; font-weight: 700; color: #6b5a4c; }
   .sgoal.ok { background: #d7efcc; }
+  .sgoal .gpz { position: relative; flex: none; } .sgoal .gpz b { position: absolute; right: -4px; bottom: -2px; width: 22px; height: 22px; border-radius: 50%; background: #3fb51f;
+    color: #fff; font: 900 14px/22px var(--fd); text-align: center; box-shadow: 0 0 0 2px #fff; }
+  .sgoal img.mini { width: 26px; height: 26px; vertical-align: -6px; margin-left: 2px; }
+  .sgoal small img.mini { width: 16px; height: 16px; vertical-align: -3px; }
+  .sgoal .tx .nw, .sgoal .tx.done small { white-space: nowrap; }
+  @media (max-width: 380px) { .sgoal .tx.done { font-size: 15px; } .sgoal .tx.done small { font-size: 11px; } .sgoal .tx.done img.mini { width: 22px; height: 22px; } .sgoal .gpz img { width: 40px; height: 40px; } }
+  .scl img.p.rw.max { animation: rwmax 1s ease-in-out infinite; filter: drop-shadow(0 0 5px rgba(255,215,60,.95)); }   /* premio all'ultimo gradino: la catena è finita */
+  @keyframes rwmax { 50% { transform: scale(1.14); } }
   #swrap { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; }
   #sboard { position: relative; display: grid; grid-template-columns: repeat(5, var(--sc)); grid-auto-rows: var(--sc); padding: 6px; border-radius: 16px; background: #b9bfc1; box-shadow: inset 0 0 0 3px #8f989c, 0 4px 0 rgba(0,0,0,.15); touch-action: none; }
   .scl { position: relative; margin: 1px; border-radius: 7px; background: var(--field); }
@@ -505,10 +513,10 @@
   .pzflash { position: fixed; z-index: 47; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; pointer-events: none;
     background: radial-gradient(#fff, rgba(255,255,255,.8) 40%, rgba(255,240,170,0) 70%); animation: pzflash .45s ease-out forwards; }
   @keyframes pzflash { to { transform: scale(9); opacity: 0; } }
-  .card img.bigpz.big { width: min(270px, 70vw); height: auto; aspect-ratio: 3 / 4; }
-  .card img.bigpz { display: block; width: 150px; height: 200px; object-fit: cover; margin: 4px auto 10px; border-radius: 12px; border: 4px solid #fff; box-shadow: 0 4px 0 rgba(0,0,0,.2); }
+  .card img.bigpz.big { width: min(250px, 62vw); height: auto; aspect-ratio: 2 / 3; }
+  .card img.bigpz { display: block; width: 140px; height: 210px; object-fit: cover; margin: 4px auto 10px; border-radius: 12px; border: 4px solid #fff; box-shadow: 0 4px 0 rgba(0,0,0,.2); }
   .pzg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 6px; }
-  .pzg div { aspect-ratio: 3 / 4; border-radius: 10px; background: rgba(255,255,255,.88) center / cover no-repeat; border: 3px solid #fff; display: grid; place-items: center;
+  .pzg div { aspect-ratio: 2 / 3; border-radius: 10px; background: rgba(255,255,255,.88) center / cover no-repeat; border: 3px solid #fff; display: grid; place-items: center;
     font: 900 26px var(--fd); color: #9bb6d6; box-shadow: 0 2px 0 rgba(0,0,0,.12); }
   .pzg div.on { color: transparent; }
   @media (max-height: 700px) { #rope { height: 34px; } #pack { width: 84px; height: 106px; margin-top: -16px; }
@@ -550,7 +558,7 @@
           <!-- pezzo di puzzle -->
           <path d="M40 64 h12 a8 8 0 1 1 16 0 h12 v12 a8 8 0 1 1 0 16 v12 h-12 a8 8 0 1 0 -16 0 h-12 Z" fill="#fff" stroke="#7a2416" stroke-width="4" stroke-linejoin="round"/>
           <text x="60" y="137" text-anchor="middle" font-size="18" font-weight="900" fill="#fff" stroke="#7a2416" stroke-width="4" paint-order="stroke"
-            font-family="ui-rounded, system-ui, sans-serif">×5</text>
+            font-family="ui-rounded, system-ui, sans-serif" id="packN">×2</text>
         </svg>
     </div>
     <span id="packTag"></span>
@@ -626,7 +634,7 @@
       <div><img src="../v2/art/mondo1/minigioco/frutto1.webp" alt="">gratis ogni 2 ore · 10 punti = 1 <img src="../v2/art/ui/fulmine.webp" alt=""></div>
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
-    <p class="ver" id="ver">versione 20261205-1832</p>
+    <p class="ver" id="ver">versione 20261205-1918</p>
   </div>
 </div></div>
 <div id="fx"></div>
@@ -651,12 +659,12 @@
   }
 </script>
 <script src="../v2/suoni.js"></script>
-<script src="logica.js?v=20261205-1832"></script>
-<script src="livelli.js?v=20261205-1832"></script>
-<script src="serra.js?v=20261205-1832"></script>
-<script src="puzzle.js?v=20261205-1832"></script>
-<script src="mondo.js?v=20261205-1832"></script>
-<script src="minigioco.js?v=20261205-1832"></script>
+<script src="logica.js?v=20261205-1918"></script>
+<script src="livelli.js?v=20261205-1918"></script>
+<script src="serra.js?v=20261205-1918"></script>
+<script src="puzzle.js?v=20261205-1918"></script>
+<script src="mondo.js?v=20261205-1918"></script>
+<script src="minigioco.js?v=20261205-1918"></script>
 <script>
 (function () {
   'use strict';
@@ -793,15 +801,20 @@
   function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2600 * Math.max(SPD, .3)); }
 
   /* ---------- la Home: il puzzle (5/12) ----------
-     Mondo = 800 livelli, 8 blocchi da 100 (l'utente: "va bene 800 per mondo"); ogni blocco un puzzle 6×8 (puzzle.js), pezzi a pacchetti
-     di 5 ogni 10 stelle. La Scacchiera fa scoprire il pezzo nuovo di ogni blocco (tavola k = pezzo 5 + k); i livelli che lo usano
+     Mondo = 800 livelli, 8 blocchi da 100 (l'utente: "va bene 800 per mondo"); ogni blocco un puzzle 4×6 (puzzle.js), un pacchetto
+     ogni 10 stelle (2 pezzi, gli ultimi quattro 3). La Scacchiera fa scoprire il pezzo nuovo di ogni blocco (tavola k = pezzo 5 + k); i livelli che lo usano
      aspettano la scoperta (sec del livello, come prima dal livello 13). La tavola del blocco dopo si apre arrivando al blocco dopo. */
   const BLOCK = 100, FEM = [3, 5, 11];                                /* FEM: gradini femminili (Piantina, Pianta fiorita, Casetta) */
   const serraK = () => {
     const sk = P.sk || 0, inProgress = P.serra && !P.serra.done && P.serra.k <= sk ? P.serra.k : 0;   /* una tavola già cominciata (salvataggi di prima) resta */
     return Math.min(sk, Math.max(Math.floor(P.lvl / BLOCK), inProgress), S.BOARDS.length - 1);
   };
-  const pzState = () => { if (!P.pz || typeof P.pz !== 'object' || !Array.isArray(P.pz.order)) P.pz = PUZZLE.fresh(0); return P.pz; };
+  const pzState = () => {
+    if (!P.pz || typeof P.pz !== 'object' || !Array.isArray(P.pz.order)) P.pz = PUZZLE.fresh(0);
+    /* puzzle da 48 pezzi (prima del 5/12 sera): si riparte da quello da 24 e tornano le stelle spese nei pacchetti (5 pezzi ogni 10) */
+    if (P.pz.n !== PUZZLE.N) { const opened = 48 - P.pz.order.length; P.stars += Math.ceil(opened / 5) * PUZZLE.COST; P.pz = PUZZLE.fresh(P.pz.k || 0); save(); }
+    return P.pz;
+  };
   let starFly = 0;
   const PZ = PUZZLE({
     state: pzState, puzzles: W.puzzles, stars: () => P.stars, save, muted: () => P.mute, spd: SPD, toast, starImg: ART + 'ui/stella.webp',
@@ -810,7 +823,7 @@
     renderBar();
     const k = serraK(), sd = (P.sk || 0) > k;
     $('serraIc').src = sd ? pic(S.BOARDS[k].goal) : MY + 'uovo.webp';
-    $('serraSub').textContent = sd ? '✓' : '';
+    $('serraSub').textContent = sd ? '✓' : P.sbSeen === k ? '' : 'Nuovo!';   /* tavola nuova non ancora aperta */
     renderPlay();
     PZ.layout();
   }
@@ -1142,8 +1155,11 @@
         if (el) {
           const from = el.getBoundingClientRect(); el.remove();
           sparks(from.left + from.width / 2, from.top + from.height / 2, 12);
-          ftxt(from.left + from.width / 2, from.top, NAMES[st.g - 1] + '!');
-          flyTo(pic(st.g), from.left + from.width / 2, from.top + from.height / 2, from.width, gEl || $('goals'), () => { bumpGoal(st.goal); snd('missione'); });
+          /* pezzo più grande dell'obiettivo: vale quanto contiene (5/12): «×2» e volano 2 pezzi dell'obiettivo */
+          const n = st.n || 1, gg = s.goals[st.goal].g, x0 = from.left + from.width / 2, y0 = from.top + from.height / 2;
+          ftxt(x0, from.top, n > 1 ? '×' + n + '!' : NAMES[st.g - 1] + '!', n > 1);
+          for (let k = 0; k < Math.min(n, 4); k++) setTimeout(() => flyTo(pic(n > 1 ? gg : st.g), x0 + (k - (Math.min(n, 4) - 1) / 2) * from.width * .45, y0, from.width * (n > 1 ? .8 : 1), gEl || $('goals'),
+            () => { bumpGoal(st.goal); if (!k) snd('missione'); }), k * 90 * SPD);
         }
         await wait(260);
       } else if (st.t === 'fall') {
@@ -1235,7 +1251,7 @@
   function cashAll(grid) {
     (grid || []).forEach(x => { if (x && x.rw && !x.bush) { const v = S.RW[x.rw][x.t - 1]; if (x.rw === 'C') P.lives += v; else if (x.rw === 'M') P.coins += v; else P.ch += v; } });
   }
-  function openSerra() { getSerra(); show('serraScr'); renderSerra(); fitSerra(); renderBar(); }   /* prima il testo in alto, poi le misure */
+  function openSerra() { getSerra(); if (P.sbSeen !== SB.k) { P.sbSeen = SB.k; save(); } show('serraScr'); renderSerra(); fitSerra(); renderBar(); }   /* prima il testo in alto, poi le misure */
   function fitSerra() {
     const head = document.querySelector('.shead').getBoundingClientRect(), foot = document.querySelector('.sfoot').getBoundingClientRect();
     const H = window.innerHeight, Wd = window.innerWidth;
@@ -1246,7 +1262,13 @@
   function renderSerra() {
     const g = getSerra();
     const gl = $('sGoal'); gl.classList.toggle('ok', g.done);
-    gl.innerHTML = `<img src="${g.done ? pic(g.goal) : MY + 'uovo.webp'}" alt=""><span class="tx">${g.done ? NAMES[g.goal - 1] + ' ✓' : 'Obiettivo: unisci i pezzi per trovare il nuovo oggetto!'}</span>`;
+    /* tavola finita (5/12, l'utente: "il tabellone libero non si capisce a cosa serve e non è chiaro quando c'è un altro obiettivo o che
+       escono i premi se rifai l'obiettivo"): si dice che rifare il pezzo dà un premio e a che livello arriva l'obiettivo dopo */
+    const nextLv = (g.k + 1) * BLOCK + 1;
+    gl.innerHTML = g.done
+      ? `<span class="gpz"><img src="${pic(g.goal)}" alt=""><b>✓</b></span><span class="tx done">Rifall${FEM.includes(g.goal) ? 'a' : 'o'} e vinci <span class="nw"><img class="mini" src="${prizeImg('C', 1)}" alt=""><img class="mini" src="${prizeImg('M', 1)}" alt=""></span>
+          <small>${g.k + 1 < S.BOARDS.length ? `Nuovo obiettivo: livello ${nextLv} <img class="mini" src="${MY}lucchetto.webp" alt="">` : 'Hai scoperto tutti i pezzi!'}</small></span>`
+      : `<img src="${MY}uovo.webp" alt=""><span class="tx">Obiettivo: unisci i pezzi per trovare il nuovo oggetto!</span>`;
     $('sboard').innerHTML = g.grid.map((x, i) => {
       const r = Math.floor(i / S.C), c = i % S.C;
       let inner = '', cls = 'scl';
@@ -1254,7 +1276,7 @@
         const rd = S.rado(g, i); cls += rd ? ' rado' : ' fitto';
         inner = (rd ? `<img class="hid" src="${x.hide.g ? pic(x.hide.g) : prizeImg(x.hide.rw, 1)}" alt="">` : '') + `<img class="bs" src="${MY}cesp_${rd ? 'aperto' : 'spesso'}${bushV(r, c)}.webp" alt="">`;
       } else if (x && x.g) inner = `<img class="p" src="${pic(x.g)}" alt="">`;
-      else if (x && x.rw) { inner = `<img class="p rw" src="${prizeImg(x.rw, x.t)}" alt="">`; if (P.rws) P.rws[x.rw + x.t] = 1; }   /* collezione: premi visti */
+      else if (x && x.rw) { inner = `<img class="p rw${x.t >= S.RW[x.rw].length ? ' max' : ''}" src="${prizeImg(x.rw, x.t)}" alt="">`; if (P.rws) P.rws[x.rw + x.t] = 1; }   /* collezione: premi visti; all'ultimo gradino pulsa */
       return `<div class="${cls}" data-i="${i}">${inner}</div>`;
     }).join('');
     renderBar();
@@ -1325,6 +1347,7 @@
     }
     if (res.popped && res.popped.length) res.popped.forEach(i => { const e2 = cellEl(i); if (e2) { const r = e2.getBoundingClientRect(); sparks(r.left + r.width / 2, r.top + r.height / 2, 12, sc); leaves(r.left + r.width / 2, r.top + r.height / 2, 5, sc); const p = e2.querySelector('img.p'); if (p) pop(p, 1.5); } });
     if (res.popped && res.popped.length) { snd('cespuglio'); toast('Un premio! Tocca 2 volte'); }
+    if (res.x.rw && res.x.t >= S.RW[res.x.rw].length && !P.hints.rwMax) { P.hints.rwMax = 1; save(); toast('Premio al massimo! Tocca 2 volte'); }
     if (res.goal) setTimeout(serraGoal, 450 * Math.max(SPD, .05));
     if (res.bonus && ce) {
       const r = ce.getBoundingClientRect(); sparks(r.left + r.width / 2, r.top + r.height / 2, 18, sc); snd('monete');

@@ -160,15 +160,23 @@
     steps.push(st);
   }
 
-  /* i pezzi che fanno un obiettivo volano via */
+  /* i pezzi che fanno un obiettivo volano via. 5/12, l'utente sceglie «vale quanto vale» (prima un pezzo più grande contava 1, anche per
+     l'obiettivo più piccolo): il pezzo va prima all'obiettivo del suo gradino esatto; se non c'è, a quello più alto fra i più piccoli e
+     conta per quanti ne contiene (Pianta fiorita = 2 Fiori, il gradino dopo = 4), fino a quanti ne mancano. Più grande di nessun obiettivo
+     aperto? Resta sul tabellone. */
+  function goalFor(s, g) {
+    const open = s.goals.filter(q => q.type === 'make' && q.got < q.n);
+    return open.find(q => q.g === g) || open.filter(q => q.g < g).sort((a, b) => b.g - a.g)[0] || null;
+  }
   function collect(s, steps, act) {
+    if (!makeGoal(s)) return;
     for (let i = 0; i < s.grid.length; i++) {
-      const x = s.grid[i], mg = makeGoal(s);
-      if (!mg) return;
-      if (isPiece(x) && x.g >= mg.g) {
-        mg.got++; s.grid[i] = null; if (act) act.delete(x.id);
-        steps.push({ t: 'collect', id: x.id, r: Math.floor(i / s.C), c: i % s.C, g: x.g, goal: s.goals.indexOf(mg) });
-      }
+      const x = s.grid[i];
+      if (!isPiece(x)) continue;
+      const mg = goalFor(s, x.g); if (!mg) continue;
+      const n = Math.min(2 ** (x.g - mg.g), mg.n - mg.got);
+      mg.got += n; s.grid[i] = null; if (act) act.delete(x.id);
+      steps.push({ t: 'collect', id: x.id, r: Math.floor(i / s.C), c: i % s.C, g: x.g, goal: s.goals.indexOf(mg), n });
     }
   }
 

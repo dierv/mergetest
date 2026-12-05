@@ -66,8 +66,8 @@ def board_lum(pg):
 def drag_piece(pg, pid, to_id):
     """trascina il pezzo pid dal vassoio sul posto del pezzo to_id; il pezzo sta sopra il dito"""
     src = pg.evaluate(f"(() => {{ const r = document.querySelector('#pile canvas[data-id=\"{pid}\"]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }})()")
-    dst = pg.evaluate(f"(() => {{ const b = document.getElementById('board').getBoundingClientRect(), c = __v3.pz.cell(), r = Math.floor({to_id} / 6), q = {to_id} % 6;"
-                      " return [b.left + (q + .5) * c, b.top + (r + .5) * c + c * .55]; })()")
+    dst = pg.evaluate(f"(() => {{ const b = document.getElementById('board').getBoundingClientRect(), [w, h] = __v3.pz.cell(), r = Math.floor({to_id} / 4), q = {to_id} % 4;"
+                      " return [b.left + (q + .5) * w, b.top + (r + .5) * h + h * .55]; })()")
     pg.mouse.move(*src); pg.mouse.down()
     for t in range(1, 9):
         pg.mouse.move(src[0] + (dst[0] - src[0]) * t / 8, src[1] + (dst[1] - src[1]) * t / 8)
@@ -124,8 +124,9 @@ with sync_playwright() as pw:
     pg.wait_for_function("document.getElementById('board').width > 0")
     ok(board_lum(pg) > 100, 'il puzzle è disegnato nella Home (immagine sbiadita)')
     ok(pg.locator('#packWrap').is_visible() and txt('packTag') == '⭐ 0/10', 'pacchetto appeso: ⭐ 0/10')
-    ok(pg.evaluate("document.getElementById('tray').classList.contains('empty')") and 'Vinci livelli' in txt('trayHint') and txt('pzCnt') == '🧩 0/48', 'vassoio vuoto, 0/48')
+    ok(pg.evaluate("document.getElementById('tray').classList.contains('empty')") and 'Vinci livelli' in txt('trayHint') and txt('pzCnt') == '🧩 0/24', 'vassoio vuoto, 0/24')
     ok(pg.locator('#mapWrap').count() == 0 and pg.locator('.mc').count() == 0, 'niente più mappa e missioni della sezione')
+    ok(txt('serraSub') == 'Nuovo!', 'Scacchiera mai aperta: «Nuovo!» sul pulsante')
     pg.screenshot(path=f'{SHOTS}/a1_home.png')
 
     # livello 1 dal pulsante
@@ -162,22 +163,25 @@ with sync_playwright() as pw:
     pg.locator('#packWrap').click(force=True)
     pg.wait_for_function('() => !__v3.pz.busy()', timeout=20000)
     pz = P(pg, 'P.pz')
-    ok(P(pg, 'P.stars') == 2 and len(pz['pile']) == 5 and len(pz['order']) == 43, 'pacchetto aperto: 10 stelle spese, 5 pezzi nel vassoio')
-    ok(pg.locator('#pile canvas').count() == 5 and txt('packTag') == '⭐ 2/10', '5 pezzi disegnati nel vassoio, pacchetto nuovo ⭐ 2/10')
-    ok(len({pz['spot'][str(i)]['k'] for i in pz['pile']}) == 5, 'pezzi sparpagliati nel vassoio, ognuno in un posto diverso')
+    ok(P(pg, 'P.stars') == 2 and len(pz['pile']) == 2 and len(pz['order']) == 22, 'pacchetto aperto: 10 stelle spese, 2 pezzi nel vassoio')
+    ok(pg.locator('#pile canvas').count() == 2 and txt('packTag') == '⭐ 2/10', '2 pezzi disegnati nel vassoio, pacchetto nuovo ⭐ 2/10')
+    xs = sorted(pz['spot'][str(i)]['x'] for i in pz['pile'])
+    ok(min(b - a for a, b in zip(xs, xs[1:])) >= .1, f'pezzi sparpagliati nel vassoio, distanziati: {xs}')
     ok(not pg.evaluate("document.getElementById('pzDim').classList.contains('on')"), 'lo sfondo torna chiaro')
     pg.screenshot(path=f'{SHOTS}/a4_pacchetto.png')
+    ok(pg.evaluate('[24, 22, 14, 12, 3, 2].map(n => PUZZLE.packSize(n)).join()') == '2,2,2,3,3,2', 'pacchetti: 2 pezzi, gli ultimi quattro da 3 (24 = 6×2 + 4×3)')
+    ok(pg.inner_html('#packN') == '×2', 'sul pacchetto: ×2')
     # trascinare: al posto giusto si incastra, altrove torna nel vassoio
     pid = pz['pile'][0]
-    wrong = (pid + 7) % 48
+    wrong = (pid + 5) % 24
     drag_piece(pg, pid, wrong)
     ok(pid in P(pg, 'P.pz.pile') and pid not in P(pg, 'P.pz.placed'), 'pezzo lasciato nel posto sbagliato: torna nel vassoio')
     drag_piece(pg, pid, pid)
-    ok(P(pg, 'P.pz.placed') == [pid] and len(P(pg, 'P.pz.pile')) == 4 and txt('pzCnt') == '🧩 1/48', 'pezzo al posto giusto: si incastra (1/48)')
+    ok(P(pg, 'P.pz.placed') == [pid] and len(P(pg, 'P.pz.pile')) == 1 and txt('pzCnt') == '🧩 1/24', 'pezzo al posto giusto: si incastra (1/24)')
     pg.screenshot(path=f'{SHOTS}/a4b_pezzo.png')
     pg.reload()
     pg.wait_for_selector('#home.on'); pg.wait_for_timeout(600)
-    ok(P(pg, 'P.pz.placed') == [pid] and len(P(pg, 'P.pz.pile')) == 4 and pg.locator('#pile canvas').count() == 4, 'puzzle salvato: dopo la ricarica pezzi messi e vassoio come prima')
+    ok(P(pg, 'P.pz.placed') == [pid] and len(P(pg, 'P.pz.pile')) == 1 and pg.locator('#pile canvas').count() == 1, 'puzzle salvato: dopo la ricarica pezzi messi e vassoio come prima')
     pg.evaluate("__v3.srv(0)")
 
     # la Serra
@@ -206,6 +210,9 @@ with sync_playwright() as pw:
     pg.evaluate("(() => { const g = __v3.serra.get(); const i = g.grid.findIndex(x => !x); g.grid[i] = { id: 999, rw: 'C', t: 2 }; __v3.serra.cash(i); })()")
     pg.evaluate("(() => { const g = __v3.serra.get(); const i = g.grid.findIndex(x => !x); g.grid[i] = { id: 998, rw: 'E', t: 3 }; __v3.serra.cash(i); })()")
     ok(P(pg, 'P.lives') == lives0 + 2 and P(pg, 'P.ch') == ch0 + 5, 'incassati 2 cuori (+2 vite) e 5 cariche')
+    pg.evaluate("(() => { const g = __v3.serra.get(); const e = g.grid.map((x, i) => x ? -1 : i).filter(i => i >= 0); g.grid[e[0]] = { id: 997, rw: 'E', t: 4 }; g.grid[e[1]] = { id: 996, rw: 'C', t: 3 }; __v3.serra.open(); })()")
+    ok(pg.locator('#sboard img.p.rw.max').count() == 1, 'premio all\'ultimo gradino: pulsa (uno solo, quello al massimo)')
+    pg.evaluate("(() => { const g = __v3.serra.get(); g.grid.forEach((x, i) => { if (x && (x.id === 997 || x.id === 996)) g.grid[i] = null; }); __v3.serra.open(); })()")
     # il minigioco «Taglia la frutta»: 52 punti = 5 cariche, poi 2 ore di attesa
     ok(txt('mgSt') == 'GRATIS', 'minigioco gratis')
     pg.locator('#mgBtn').click(force=True)
@@ -251,6 +258,7 @@ with sync_playwright() as pw:
     pg.wait_for_timeout(300)
     # rifatta la Pianta fiorita: diventa 1 cuore o 1 moneta
     pg.evaluate("(() => { const g = __v3.serra.get(); g.grid.forEach((x, i) => { if (x && !x.bush && x.g !== 5) g.grid[i] = null; }); g.grid[29] = { id: 980, g: 4 }; g.grid[28] = { id: 981, g: 4 }; __v3.serra.move(29, 28); })()")
+    ok('Rifalla e vinci' in txt('sGoal') and 'livello 101' in txt('sGoal'), 'tavola finita: «Rifalla e vinci» e il prossimo obiettivo: ' + txt('sGoal'))
     bonus = pg.evaluate('(() => { const x = __v3.serra.get().grid[28]; return x && x.rw ? x.rw + x.t : String(x && x.g); })()')
     ok(bonus in ('C1', 'M1') and pg.evaluate('__v3.serra.get().grid.filter(x => x && x.g === 5).length') == 0, 'Pianta fiorita rifatta: diventa ' + bonus)
     pg.wait_for_timeout(300)
@@ -432,7 +440,7 @@ with sync_playwright() as pw:
         sec: 1, mis: { 0: true, 1: true, 2: true, 3: true }, found0: true, serra: null, pw: { hammer: 1, broom: 1, jolly: 1 }, pwOn: { hammer: 1, broom: 1, jolly: 1 }, hints: {}, top: 5 })); }""")
     pg.goto(BASE + '?fast=1&seed=3')
     pg.wait_for_selector('#home.on'); pg.wait_for_timeout(500)
-    ok(P(pg, 'P.sk') == 1 and P(pg, 'P.stars') == 20 and P(pg, 'P.sec') is None and P(pg, 'P.pz.order.length') == 48, 'salvataggio di prima: Pianta fiorita scoperta, 20 stelle per i pacchetti, puzzle nuovo')
+    ok(P(pg, 'P.sk') == 1 and P(pg, 'P.stars') == 20 and P(pg, 'P.sec') is None and P(pg, 'P.pz.order.length') == 24, 'salvataggio di prima: Pianta fiorita scoperta, 20 stelle per i pacchetti, puzzle nuovo')
     ok(pg.evaluate('__v3.playBtn()').startswith('Livello 21') and txt('packTag') == 'Apri!', 'salvataggio di prima: livello 21 aperto, pacchetto pronto')
     ok(pg.evaluate('__v3.serra.get().k') == 0 and pg.evaluate('__v3.serra.get().done'), 'salvataggio di prima: tavola della Pianta fiorita già fatta')
     # arrivati al livello 101 serve il Cespuglietto fiorito: si apre la tavola dopo e i premi rimasti si incassano

@@ -81,6 +81,20 @@ s = game(['. . 3 . .'], [{ make: 4, n: 1 }]);
 r = V.place(s, 2, 3);
 ok(s.goals[0].got === 1 && G(s)[6] === '. . . . .', 'il Fiore va all\'obiettivo e lascia il posto');
 ok(V.won(s), 'vinto');
+/* pezzo più grande dell'obiettivo: vale quanto contiene (5/12) */
+s = game(['. . 4 . .'], [{ make: 4, n: 3 }]);
+r = V.place(s, 2, 4);   /* due Fiori → Pianta fiorita = 2 Fiori */
+ok(s.goals[0].got === 2 && r.steps.some(x => x.t === 'collect' && x.n === 2), 'la Pianta fiorita vale 2 Fiori: ' + s.goals[0].got);
+s = game(['. . 5 . .'], [{ make: 4, n: 3 }]);
+r = V.place(s, 2, 5);   /* Cespuglietto = 4 Fiori, ma ne mancano 3 */
+ok(s.goals[0].got === 3 && V.won(s), 'il Cespuglietto vale 4 Fiori, conta fino a quanti ne mancano');
+s = game(['. . 4 . .'], [{ make: 4, n: 2 }, { make: 5, n: 1 }]);
+r = V.place(s, 2, 4);   /* la Pianta fiorita va al suo obiettivo, non ai Fiori */
+ok(s.goals[0].got === 0 && s.goals[1].got === 1, 'la Pianta fiorita va prima al suo obiettivo: ' + s.goals.map(g => g.got));
+s = game(['. . 2 . .'], [{ make: 2, n: 1 }, { make: 5, n: 1 }]);
+s.goals[0].got = 1;
+r = V.place(s, 2, 2);   /* obiettivo dei Germogli fatto: la Piantina non vale per la Pianta fiorita (è più piccola) e resta */
+ok(s.goals[1].got === 0 && G(s)[6] === '. . 3 . .', 'pezzo più piccolo dell\'obiettivo: resta sul tabellone');
 
 /* colonna piena: entra solo sull'uguale */
 s = game(['1', '2', '1', '2', '1', '2', '1'].map(x => x + ' . . . .'));

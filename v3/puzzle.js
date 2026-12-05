@@ -1,11 +1,15 @@
 /* Mergeheim V3 — il puzzle della Home (5/12/2026), portato dalla demo v3/demo/puzzle.html (l'utente: "perfetto. sviluppa il gioco vero cosi").
-   Struttura (4–5/12): mondo = 800 livelli, un puzzle 6×8 ogni 100 livelli; un pacchetto di 5 pezzi ogni 10 stelle (l'ultimo ne ha 3);
+   Struttura (4–5/12): mondo = 800 livelli, un puzzle ogni 100 livelli, un pacchetto ogni 10 stelle. Dal 5/12 sera 4 × 6 = 24 pezzi
+   (l'utente: "i puzzle fammeli 6x4 cosi risultano piu grandi", poi fra 24 e 32 sceglie 24; pacchetti "2-3 pezzi ogni 10 stelle": 6 da 2
+   e gli ultimi 4 da 3); immagine intera, il puzzle ne prende le proporzioni (1024×1536 → pezzi quadrati, 1536×2048 → quasi quadrati);
    i pezzi li mette a posto il giocatore. Home: pacchetto appeso che penzola sopra il puzzle ("non fa niente se il pacchetto penzola sopra
    il puzzle"), sotto il vassoio coi pezzi sparpagliati ("NON tutti in colonna a destra"), quando escono i pezzi lo sfondo si oscura.
    Qui c'è solo il puzzle: stato, stelle, salvataggio e premi li dà il gioco (index.html) con cfg. */
 (function (root) {
   'use strict';
-  const COLS = 6, ROWS = 8, N = COLS * ROWS, PACK = 5, COST = 10, PILE_SCALE = .72;
+  const COLS = 4, ROWS = 6, N = COLS * ROWS, PACKS = 10, COST = 10, PILE_SCALE = .72;
+  const BASE = Math.floor(N / PACKS), EXTRA = N - BASE * PACKS;       /* 2 pezzi a pacchetto, gli ultimi 4 pacchetti uno in più */
+  const packSize = left => Math.min(left, left <= (BASE + 1) * EXTRA ? BASE + 1 : BASE);
 
   function Puzzle(cfg) {
     const $ = id => document.getElementById(id);
@@ -98,12 +102,13 @@
     /* ---------- immagine e forme dei pezzi ---------- */
     const IMGS = {};
     function loadImg(src) { if (!IMGS[src]) IMGS[src] = new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }); return IMGS[src]; }
-    let img = null, CELL = 0, BW = 0, BH = 0, full = null, ghost = null, laidK = -1, laidSz = '';
-    function edge(pts, x0, y0, x1, y1, tab) {
+    let img = null, CW = 0, CH = 0, CS = 0, BW = 0, BH = 0, full = null, ghost = null, laidK = -1, laidSz = '';   /* CW × CH: un posto; CS: il lato più corto */
+    function edge(pts, x0, y0, x1, y1, tab, S) {                       /* S: grandezza dell'incastro (uguale su tutti i lati) */
       if (!tab) { pts.push([x1, y1]); return; }
       const L = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / L, uy = (y1 - y0) / L, nx = uy, ny = -ux;
-      const ax = x0 + ux * L * .38, ay = y0 + uy * L * .38, bx = x0 + ux * L * .62, by = y0 + uy * L * .62;
-      const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, r = .13 * L, cx = mx + nx * tab * .16 * L, cy = my + ny * tab * .16 * L;
+      const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+      const ax = mx - ux * S * .12, ay = my - uy * S * .12, bx = mx + ux * S * .12, by = my + uy * S * .12;
+      const r = .13 * S, cx = mx + nx * tab * .16 * S, cy = my + ny * tab * .16 * S;
       const a0 = Math.atan2(ay - cy, ax - cx), a1 = Math.atan2(by - cy, bx - cx);
       let sw = ((a1 - a0) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI); if (sw > 0) sw -= 2 * Math.PI;
       const far = a => (Math.cos(a) * nx + Math.sin(a) * ny) * tab;
@@ -112,10 +117,10 @@
       for (let i = 1; i < 28; i++) { const a = a0 + sw * i / 28; pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
       pts.push([bx, by], [x1, y1]);
     }
-    function shape(i, cell) {
-      const r = Math.floor(i / COLS), c = i % COLS, x0 = c * cell, y0 = r * cell, x1 = x0 + cell, y1 = y0 + cell;
+    function shape(i, cw, ch) {
+      const r = Math.floor(i / COLS), c = i % COLS, x0 = c * cw, y0 = r * ch, x1 = x0 + cw, y1 = y0 + ch, S = Math.min(cw, ch);
       const t = r === 0 ? 0 : -HOR[r - 1][c], b = r === ROWS - 1 ? 0 : HOR[r][c], l = c === 0 ? 0 : -VER[r][c - 1], g = c === COLS - 1 ? 0 : VER[r][c];
-      const pts = [[x0, y0]]; edge(pts, x0, y0, x1, y0, t); edge(pts, x1, y0, x1, y1, g); edge(pts, x1, y1, x0, y1, b); edge(pts, x0, y1, x0, y0, l);
+      const pts = [[x0, y0]]; edge(pts, x0, y0, x1, y0, t, S); edge(pts, x1, y0, x1, y1, g, S); edge(pts, x1, y1, x0, y1, b, S); edge(pts, x0, y1, x0, y0, l, S);
       const p = new Path2D(); pts.forEach(([x, y], k) => k ? p.lineTo(x, y) : p.moveTo(x, y)); p.closePath(); return p;
     }
     /* il puzzle prende lo spazio fra il pacchetto in alto e il vassoio; si rifà solo se cambiano misure o puzzle */
@@ -128,8 +133,9 @@
       if (!force && laidK === k && laidSz === sz && full) { drawBoard(); renderPile(); packUI(); return; }
       const im = await loadImg(P0.img); if (!im) return;
       img = im; cuts(); laidK = k; laidSz = sz;
-      CELL = Math.max(10, Math.floor(Math.min((Math.min(box.width, 540) - 18) / COLS, (box.height - 18) / ROWS))); BW = CELL * COLS; BH = CELL * ROWS;
-      const cr = P0.crop || [0, 0, img.naturalWidth, img.naturalHeight];
+      const cr = P0.crop || [0, 0, img.naturalWidth, img.naturalHeight], A = cr[2] / cr[3];   /* il puzzle ha le proporzioni dell'immagine */
+      BW = Math.max(40, Math.floor(Math.min(Math.min(box.width, 540) - 18, (box.height - 18) * A))); BH = Math.round(BW / A);
+      CW = BW / COLS; CH = BH / ROWS; CS = Math.min(CW, CH);
       full = document.createElement('canvas'); full.width = BW * DPR; full.height = BH * DPR;
       full.getContext('2d').drawImage(img, cr[0], cr[1], cr[2], cr[3], 0, 0, full.width, full.height);
       ghost = document.createElement('canvas'); ghost.width = full.width; ghost.height = full.height;
@@ -150,23 +156,23 @@
       if (clean) { c.drawImage(full, 0, 0); return; }
       c.drawImage(ghost, 0, 0); c.setTransform(DPR, 0, 0, DPR, 0, 0);
       const on = new Set(S.placed);
-      c.lineWidth = 1.3; c.strokeStyle = 'rgba(40,80,140,.28)'; for (let i = 0; i < N; i++) if (!on.has(i)) c.stroke(shape(i, CELL));
+      c.lineWidth = 1.3; c.strokeStyle = 'rgba(40,80,140,.28)'; for (let i = 0; i < N; i++) if (!on.has(i)) c.stroke(shape(i, CW, CH));
       /* i pezzi messi: un solo ritaglio per tutti, sennò resta il filo fra un pezzo e l'altro */
       if (S.placed.length) {
-        const all = new Path2D(); S.placed.forEach(i => all.addPath(shape(i, CELL)));
+        const all = new Path2D(); S.placed.forEach(i => all.addPath(shape(i, CW, CH)));
         c.save(); c.clip(all); c.drawImage(full, 0, 0, full.width, full.height, 0, 0, BW, BH); c.restore();
       }
     }
     /* un pezzo come tela a sé (per il vassoio e per il volo); margine per gli incastri */
     function pieceCanvas(i, scale) {
-      const cell = CELL * scale, m = Math.ceil(cell * .32), r = Math.floor(i / COLS), c = i % COLS, w = cell + m * 2;
-      const cv = document.createElement('canvas'); cv.width = Math.ceil(w * DPR); cv.height = Math.ceil(w * DPR); cv.style.width = w + 'px'; cv.style.height = w + 'px';
-      const x = cv.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.translate(m - c * cell, m - r * cell);
-      const p = shape(i, cell);
-      x.save(); x.clip(p); x.drawImage(full, 0, 0, full.width, full.height, 0, 0, cell * COLS, cell * ROWS);
+      const cw = CW * scale, ch = CH * scale, m = Math.ceil(Math.min(cw, ch) * .32), r = Math.floor(i / COLS), c = i % COLS, w = cw + m * 2, h = ch + m * 2;
+      const cv = document.createElement('canvas'); cv.width = Math.ceil(w * DPR); cv.height = Math.ceil(h * DPR); cv.style.width = w + 'px'; cv.style.height = h + 'px';
+      const x = cv.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.translate(m - c * cw, m - r * ch);
+      const p = shape(i, cw, ch);
+      x.save(); x.clip(p); x.drawImage(full, 0, 0, full.width, full.height, 0, 0, cw * COLS, ch * ROWS);
       x.lineWidth = 3; x.strokeStyle = 'rgba(255,255,255,.55)'; x.stroke(p); x.restore();
       x.lineWidth = 1.2; x.strokeStyle = 'rgba(60,40,20,.55)'; x.stroke(p);
-      cv._w = w; cv._h = w; cv._id = i; return cv;
+      cv._w = w; cv._h = h; cv._id = i; return cv;
     }
 
     /* ---------- pacchetto ---------- */
@@ -177,6 +183,7 @@
       w.classList.toggle('ready', ready);
       w.style.display = has ? '' : 'none';
       $('packTag').textContent = ready ? 'Apri!' : `⭐ ${Math.max(0, stars)}/${COST}`;
+      const nEl = $('packN'); if (nEl && S.order.length) nEl.textContent = '×' + packSize(S.order.length);   /* pezzi nel pacchetto */
     }
     async function openPack() {
       if (busy || (cfg.blocked && cfg.blocked())) return;
@@ -187,7 +194,7 @@
       cfg.spend(COST);
       /* i posti nel vassoio si scelgono prima del volo (ognuno vede quelli dei pezzi già scelti) e tutto va subito nel salvataggio:
          se l'app si chiude a metà, i pezzi non si perdono */
-      const ids = S.order.splice(0, PACK), pendIds = [];
+      const ids = S.order.splice(0, packSize(S.order.length)), pendIds = [];
       ids.forEach(id => { spotFor(id, pendIds); pendIds.push(id); });
       S.pile.push(...ids); cfg.save();
       const hidden = new Set(ids); renderPile(hidden);
@@ -201,7 +208,7 @@
         burst(cx, cy, 70, { v: 11, g: .3, size: 9 });
         /* 3. i pezzi saltano fuori a ventaglio, su due file */
         const els = ids.map(i => { const e = pieceCanvas(i, 1); e.classList.add('pzfly'); document.body.appendChild(e); put(e, cx, cy, .2, 0); return e; });
-        const big = Math.min(1.25, (innerWidth - 24) / 3 / (CELL * 1.64)), gx = CELL * 1.64 * big * .98, gy = CELL * 1.64 * big * .9;
+        const big = Math.min(1.25, (innerWidth - 24) / 3 / (CW + CS * .64)), gx = (CW + CS * .64) * big * .98, gy = (CH + CS * .64) * big * .9;
         const n0 = Math.min(3, els.length), y0 = Math.min(cy + 120, innerHeight / 2 - gy / 2);
         await Promise.all(els.map((e, k) => wait(k * 45).then(() => {
           const row = k < n0 ? 0 : 1, col = row ? k - n0 - (els.length - n0 - 1) / 2 : k - (n0 - 1) / 2;
@@ -251,16 +258,22 @@
 
     /* ---------- pezzi nel vassoio e trascinamento ---------- */
     const rotOf = i => (st().spot[i] ? st().spot[i].r : 0);
-    function spotFor(id, extra = []) {   /* extra: pezzi dello stesso pacchetto ancora in volo */
-      const S = st(), t = $('tray'), W = t.clientWidth || 300, H = t.clientHeight || 90, pw = Math.max(20, CELL) * PILE_SCALE * 1.64;
-      const x0 = pw * .42, x1 = Math.max(x0 + 1, W - pw * .42), n = Math.max(3, Math.floor((x1 - x0) / (pw * .72)) + 1);
-      const used = Array(n).fill(0); S.pile.concat(extra).forEach(j => { const sp = S.spot[j]; if (sp && sp.k < n) used[sp.k]++; });
-      const min = Math.min(...used), free = used.map((u, k) => u === min ? k : -1).filter(k => k >= 0);
-      const full = used.map((u, k) => u > min ? k : -1).filter(k => k >= 0);
-      const score = k => full.length ? Math.min(...full.map(b => Math.abs(b - k))) + Math.random() * .5 : Math.random();
-      const k = free.reduce((a, b) => score(b) > score(a) ? b : a);
-      const x = x0 + (x1 - x0) * (n > 1 ? k / (n - 1) : .5) + (Math.random() - .5) * 14, y = H * (.5 + (Math.random() - .5) * .18);
-      return (S.spot[id] = { k, x: +(x / W).toFixed(4), y: +(y / H).toFixed(4), r: Math.round((Math.random() - .5) * 36) });
+    /* posto nel vassoio: a caso, ma lontano dagli altri pezzi (5/12, l'utente: "devono andare in posizioni casuali, distanziate, invece adesso
+       vanno sempre nelle stesse posizioni"). Si prova un punto a caso alla volta e si tiene il primo abbastanza lontano da tutti; con il
+       vassoio affollato la distanza chiesta scende. extra: pezzi dello stesso pacchetto ancora in volo (hanno già il loro posto) */
+    function spotFor(id, extra = []) {
+      const S = st(), t = $('tray'), W = t.clientWidth || 300, H = t.clientHeight || 90, pw = Math.max(20, CW + CS * .64) * PILE_SCALE;
+      const x0 = pw * .45, x1 = Math.max(x0 + 1, W - pw * .45);
+      const others = S.pile.concat(extra).filter(j => j !== id && S.spot[j]).map(j => S.spot[j].x * W);
+      const minD = Math.min(pw * .9, (x1 - x0) / (others.length + 1));
+      let x = 0, bd = -1;
+      for (let tr = 0; tr < 40; tr++) {
+        const cx = x0 + Math.random() * (x1 - x0), d = others.length ? Math.min(...others.map(o => Math.abs(o - cx))) : Infinity;
+        if (d > bd) { bd = d; x = cx; }
+        if (d >= minD) break;
+      }
+      const y = H * (.5 + (Math.random() - .5) * .3);
+      return (S.spot[id] = { k: 0, x: +(x / W).toFixed(4), y: +(y / H).toFixed(4), r: Math.round((Math.random() - .5) * 36) });
     }
     function renderPile(hidden) {
       const S = st(), pile = $('pile'), t = $('tray'), W = t.clientWidth, H = t.clientHeight; pile.innerHTML = '';
@@ -287,7 +300,7 @@
       const S = st();
       S.pile.splice(S.pile.indexOf(id), 1); S.pile.push(id); el.style.zIndex = 800;   /* quello toccato va sopra gli altri */
       const x0 = ev.clientX, y0 = ev.clientY; let fly = null;
-      const lift = CELL * .55;   /* il pezzo sta sopra il dito, non sotto */
+      const lift = CH * .55;   /* il pezzo sta sopra il dito, non sotto */
       function mv(e) {
         if (!fly) {
           if (Math.hypot(e.clientX - x0, e.clientY - y0) < 7) return;
@@ -302,8 +315,8 @@
         if (!fly) { SFX.pop(); popCls(el, 'wig'); return; }
         $('packWrap').classList.remove('faded');
         const br = $('board').getBoundingClientRect(), r = Math.floor(id / COLS), c = id % COLS;
-        const tx = br.left + (c + .5) * CELL, ty = br.top + (r + .5) * CELL;
-        if (Math.hypot(fly._x - tx, fly._y - ty) < CELL * .48) {
+        const tx = br.left + (c + .5) * CW, ty = br.top + (r + .5) * CH;
+        if (Math.hypot(fly._x - tx, fly._y - ty) < CS * .5) {
           const fx0 = fly._x, fy0 = fly._y;
           await anim(170, t => put(fly, fx0 + (tx - fx0) * t, fy0 + (ty - fy0) * t, 1.12 - .12 * t, 0), E.back);
           fly.remove(); SFX.clic(); popCls($('boardWrap'), 'bump');
@@ -339,15 +352,15 @@
 
     $('packWrap').addEventListener('click', openPack);
     addEventListener('resize', fxSize);
-    return { layout, render: () => { drawBoard(); renderPile(); packUI(); }, packUI, openPack, flyStar, place, fill, busy: () => busy, cell: () => CELL };
+    return { layout, render: () => { drawBoard(); renderPile(); packUI(); }, packUI, openPack, flyStar, place, fill, busy: () => busy, cell: () => [CW, CH] };
   }
   /* stato nuovo del puzzle k: ordine dei pezzi nei pacchetti a caso (ma ripetibile) */
   Puzzle.fresh = function (k) {
     let s = 5 + k * 7919; const R = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
     const order = []; for (let i = 0; i < N; i++) order.push(i);
     for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
-    return { k, placed: [], pile: [], order, spot: {} };
+    return { k, n: N, placed: [], pile: [], order, spot: {} };
   };
-  Puzzle.N = N; Puzzle.COST = COST; Puzzle.PACK = PACK;
+  Puzzle.N = N; Puzzle.COST = COST; Puzzle.packSize = packSize;
   root.PUZZLE = Puzzle;
 })(window);
