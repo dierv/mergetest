@@ -68,7 +68,15 @@
       return new Promise(res => { const t0 = performance.now(); (function step(now) { const t = Math.min(1, dur ? (now - t0) / dur : 1); fn(ease(t), t); if (t < 1) requestAnimationFrame(step); else res(); })(t0); });
     }
     function put(el, x, y, s = 1, r = 0) { el.style.transform = `translate(${x - el._w / 2}px, ${y - el._h / 2}px) rotate(${r}deg) scale(${s})`; el._x = x; el._y = y; el._s = s; el._r = r; }
-    function popCls(el, c = 'pop') { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); }
+    /* animazione breve con una classe, che poi si toglie: se restasse, ripartirebbe ogni volta che la Home torna visibile (5/12 sera,
+       l'utente: "non far vibrare la home quando ci torno") */
+    function popCls(el, c = 'pop') {
+      if (!el) return;
+      el.classList.remove(c); void el.offsetWidth; el.classList.add(c);
+      const off = e => { if (e.target === el) { el.classList.remove(c); el.removeEventListener('animationend', off); } };
+      el.addEventListener('animationend', off);
+      clearTimeout(el['_pc' + c]); el['_pc' + c] = setTimeout(() => el.classList.remove(c), 4000);   /* anche se l'animazione è su un figlio (il luccichio) */
+    }
 
     /* ---------- particelle e oscuramento (su strati suoi, sopra barra e schede) ---------- */
     const fx = document.createElement('canvas'); fx.id = 'pzFx'; document.body.appendChild(fx);

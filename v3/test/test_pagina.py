@@ -168,6 +168,8 @@ with sync_playwright() as pw:
     xs = sorted(pz['spot'][str(i)]['x'] for i in pz['pile'])
     ok(min(b - a for a, b in zip(xs, xs[1:])) >= .1, f'pezzi sparpagliati nel vassoio, distanziati: {xs}')
     ok(not pg.evaluate("document.getElementById('pzDim').classList.contains('on')"), 'lo sfondo torna chiaro')
+    pg.wait_for_timeout(700)
+    ok(pg.evaluate("['home', 'tray', 'boardWrap', 'pzBar'].every(id => !/pzshake|bump|pop/.test(document.getElementById(id).className))"), 'finite le animazioni, niente classi rimaste (la Home non trema tornandoci)')
     pg.screenshot(path=f'{SHOTS}/a4_pacchetto.png')
     ok(pg.evaluate('[24, 22, 14, 12, 3, 2].map(n => PUZZLE.packSize(n)).join()') == '2,2,2,3,3,2', 'pacchetti: 2 pezzi, gli ultimi quattro da 3 (24 = 6×2 + 4×3)')
     ok(pg.inner_html('#packN') == '×2', 'sul pacchetto: ×2')
