@@ -179,10 +179,15 @@
     let pend = 0, busy = false;                                         /* pend: stelle appena vinte ancora in volo verso il pacchetto */
     function packUI() {
       const S = st(), stars = cfg.stars() - pend, has = !!pic() && S.order.length > 0, ready = stars >= COST && has;
-      const w = $('packWrap');
+      const w = $('packWrap'), h = $('pzHead');
       w.classList.toggle('ready', ready);
       w.style.display = has ? '' : 'none';
       $('packTag').textContent = ready ? 'Apri!' : `⭐ ${Math.max(0, stars)}/${COST}`;
+      if (h) {                                                          /* fascia sopra il puzzle: nome, barra delle stelle */
+        h.classList.toggle('ready', ready); h.classList.toggle('nobar', !has);
+        $('pzName').textContent = pic() ? pic().name || '' : 'Nuovo puzzle in arrivo!';
+        $('pzFill').style.width = Math.min(100, Math.max(0, stars) / COST * 100) + '%';
+      }
       const nEl = $('packN'); if (nEl && S.order.length) nEl.textContent = '×' + packSize(S.order.length);   /* pezzi nel pacchetto */
     }
     async function openPack() {
@@ -252,7 +257,7 @@
       await wait(250); SFX.star();
       await anim(650, tt => { const u = 1 - tt, qx = x0 - 120, qy = (y0 + y1) / 2; put(s, u * u * x0 + 2 * u * tt * qx + tt * tt * x1, u * u * y0 + 2 * u * tt * qy + tt * tt * y1, 1 - .4 * tt, 360 * tt); }, E.inOut);
       s.remove(); burst(x1, y1, 12, { v: 4, g: .1, kind: 'star', color: '#ffe066', size: 8 });
-      const was = cfg.stars() - pend >= COST; pend = Math.max(0, pend - n); packUI(); popCls($('packTag'));
+      const was = cfg.stars() - pend >= COST; pend = Math.max(0, pend - n); packUI(); popCls($('pzBar') || $('packTag'));
       if (!was && cfg.stars() >= COST && st().order.length) { SFX.ready(); cfg.toast('Pacchetto pronto!'); }
     }
 
@@ -351,7 +356,7 @@
       cfg.save(); drawBoard(); renderPile(); packUI();
     }
 
-    $('packWrap').addEventListener('click', openPack);
+    ($('pzHead') || $('packWrap')).addEventListener('click', openPack);   /* si tocca tutta la fascia */
     addEventListener('resize', fxSize);
     /* lo spazio del puzzle può cambiare senza «resize» (nell'app i bordi sicuri dell'iPhone arrivano dopo l'apertura, la barra si stringe…):
        5/12 sera, l'utente: "sul mio max pro il puzzle è troppo grande, va sotto tutto!" → si rifà a ogni cambio di misura */

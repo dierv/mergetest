@@ -489,9 +489,9 @@ with sync_playwright() as pw:
         for (vw, vh, tag) in [(h, w, 'verticale'), (w, h, 'orizzontale')]:
             pg.set_viewport_size({'width': vw, 'height': vh})
             pg.wait_for_timeout(900)
-            r = pg.evaluate("""(() => { const a = document.getElementById('boardWrap').getBoundingClientRect(), p = document.getElementById('hBtns').getBoundingClientRect(), k = document.getElementById('packWrap').getBoundingClientRect();
-                return [Math.round(a.height), Math.round(p.bottom), innerHeight, Math.round(Math.abs((k.left + k.right) / 2 - (a.left + a.right) / 2))]; })()""")
-            ok(r[0] >= 420 and r[1] <= r[2] + 1 and r[3] <= 12, f'{name} girato in {tag}: puzzle alto, pacchetto sopra il puzzle {r}')
+            r = pg.evaluate("""(() => { const a = document.getElementById('boardWrap').getBoundingClientRect(), p = document.getElementById('hBtns').getBoundingClientRect(), h = document.getElementById('pzHead').getBoundingClientRect();
+                return [Math.round(a.height), Math.round(p.bottom), innerHeight, Math.round(a.top - h.bottom)]; })()""")
+            ok(r[0] >= 400 and r[1] <= r[2] + 1 and r[3] >= 0, f'{name} girato in {tag}: puzzle alto, fascia col pacchetto sopra il puzzle {r}')
         pg.screenshot(path=f'{SHOTS}/{name}_girato.png')
         pg.locator('#playBtn').click()
         close_ov(pg)
@@ -511,7 +511,7 @@ with sync_playwright() as pw:
         pg.wait_for_selector('#home.on')
         pg.wait_for_timeout(500)
         r = pg.evaluate("(() => { const p = document.getElementById('hBtns').getBoundingClientRect(), m = document.getElementById('boardWrap').getBoundingClientRect(), b = document.getElementById('bar').getBoundingClientRect(), t = document.getElementById('tabs').getBoundingClientRect(), y = document.getElementById('tray').getBoundingClientRect(); return [p.bottom, m.height, b.bottom, m.top, t.top, y.top - m.bottom, m.right, innerWidth]; })()")
-        ok(r[0] <= r[4] + 1 and r[1] > 250 and r[2] <= r[3] + 2 and r[5] >= 0 and r[6] <= r[7], f'{name}: puzzle, vassoio, pulsanti e barra dentro lo schermo {r}')
+        ok(r[0] <= r[4] + 1 and r[1] > 240 and r[2] <= r[3] + 2 and r[5] >= 0 and r[6] <= r[7], f'{name}: puzzle, vassoio, pulsanti e barra dentro lo schermo {r}')
         r = pg.evaluate("(() => { const xs = [...document.querySelectorAll('#bar > *')].filter(e => e.offsetWidth).map(e => e.getBoundingClientRect()); return [xs.length, Math.min(...xs.map(b => b.left)), Math.max(...xs.map(b => b.right)), innerWidth]; })()")
         ok(r[0] == 5 and r[1] >= 0 and r[2] <= r[3], f'{name}: barra con vite, monete, cariche, stelle e ingranaggio dentro lo schermo {r}')
         pg.evaluate("(() => { const P = __v3.P(); P.coins = 123456; P.lives = 0; P.ch = 5; P.stars = 25; __v3.save(); __v3.home(); })()"); pg.wait_for_timeout(300)
@@ -520,8 +520,8 @@ with sync_playwright() as pw:
         pg.evaluate("(() => { const P = __v3.P(); P.coins = 1000; P.lives = 5; P.ch = 10; P.stars = 0; __v3.save(); __v3.home(); })()"); pg.wait_for_timeout(300)
         r = pg.evaluate("(() => { const b = document.getElementById('serraBtn').getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(document.querySelector('#serraBtn .st').firstChild); const t = g.getBoundingClientRect(), p = document.getElementById('playBtn').getBoundingClientRect(); return [t.right, b.right, p.left]; })()")
         ok(r[0] <= r[1] and r[1] <= r[2], f'{name}: «Scacchiera» dentro il suo pulsante {r}')
-        r = pg.evaluate("(() => { const a = document.getElementById('boardWrap').getBoundingClientRect(), k = document.getElementById('pack').getBoundingClientRect(), b = document.getElementById('bar').getBoundingClientRect(); return [Math.round(Math.abs((k.left + k.right) / 2 - (a.left + a.right) / 2)), Math.round(k.top - b.bottom)]; })()")
-        ok(r[0] <= 12 and r[1] >= 0, f'{name}: pacchetto appeso sotto la barra, sopra il puzzle {r}')
+        r = pg.evaluate("(() => { const a = document.getElementById('boardWrap').getBoundingClientRect(), h = document.getElementById('pzHead').getBoundingClientRect(), k = document.getElementById('pack').getBoundingClientRect(), b = document.getElementById('bar').getBoundingClientRect(); return [Math.round(h.top - b.bottom), Math.round(a.top - h.bottom), Math.round(k.top - b.bottom), Math.round(k.bottom - a.top)]; })()")
+        ok(r[0] >= 0 and r[1] >= 0 and r[2] >= 0 and r[3] <= 0, f'{name}: fascia col pacchetto fra la barra e il puzzle, il pacchetto non copre il disegno {r}')
         # i bordi sicuri dell'iPhone arrivano dopo l'apertura (nell'app, senza «resize»): il puzzle si rifà e non finisce sotto il vassoio
         pg.evaluate("(() => { const d = document.documentElement.style; d.setProperty('--sat', '59px'); d.setProperty('--sab', '34px'); })()"); pg.wait_for_timeout(400)
         r = pg.evaluate("(() => { const a = document.getElementById('boardWrap').getBoundingClientRect(), y = document.getElementById('tray').getBoundingClientRect(), b = document.getElementById('bar').getBoundingClientRect(); return [Math.round(a.bottom), Math.round(y.top), Math.round(a.top), Math.round(b.bottom)]; })()")
