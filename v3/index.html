@@ -1593,7 +1593,9 @@
   const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const errText = e => !e ? 'errore' : e.status === 401 || e.status === 403 ? 'il database ha rifiutato (regole)' : e.status ? `errore ${e.status}` : e.message === 'noauth' ? 'accesso in corso' : 'nessun collegamento';
   const lvReached = p => Math.min(L.length, (p.lvl || 0) + 1);
-  const progress = p => (p.lvl || 0) * 1000 + (p.st || 0) * 10 + Object.keys(p.mis || {}).length;
+  /* 5/12 sera: senza più le missioni della mappa (un salvataggio di prima nel cloud le contava ancora: sembrava sempre più avanti, si
+     riprendeva e la pagina si ricaricava all'infinito — l'utente: "su quello di mia moglie sbarbella") */
+  const progress = p => (p.lvl || 0) * 1000 + (p.st || 0) * 10;
   async function token() { try { return authUser ? await authUser.getIdToken() : ''; } catch (e) { return ''; } }
   /* ora del server: un gettone d'accesso nuovo porta l'ora (in secondi) a cui Firebase l'ha firmato; da lì si va avanti con l'orologio
      interno. Si rifà all'apertura, tornando nell'app e, se non riesce, ogni 30 s. */
@@ -1665,7 +1667,7 @@
         if (!authUser || authUser.uid !== uid) return;
         if (c && typeof c.data === 'string') {
           let cs = null; try { cs = JSON.parse(c.data); } catch (e) { /* rovinato */ }
-          if (cs && cs.g === 'V3') { if (cloudWins(cs, P)) { restoreCloud(cs); return; } lastSent = c.data; }
+          if (cs && cs.g === 'V3') { upgrade(cs); if (cloudWins(cs, P)) { restoreCloud(cs); return; } lastSent = c.data; }
         }
         cloudOk = true; netErr = '';
       } catch (e) { netErr = errText(e); }

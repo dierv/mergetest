@@ -352,6 +352,9 @@
 
     $('packWrap').addEventListener('click', openPack);
     addEventListener('resize', fxSize);
+    /* lo spazio del puzzle può cambiare senza «resize» (nell'app i bordi sicuri dell'iPhone arrivano dopo l'apertura, la barra si stringe…):
+       5/12 sera, l'utente: "sul mio max pro il puzzle è troppo grande, va sotto tutto!" → si rifà a ogni cambio di misura */
+    if (window.ResizeObserver) { let rq = 0; new ResizeObserver(() => { if (!rq) rq = requestAnimationFrame(() => { rq = 0; if (!busy) layout(); }); }).observe($('boardBox')); }
     return { layout, render: () => { drawBoard(); renderPile(); packUI(); }, packUI, openPack, flyStar, place, fill, busy: () => busy, cell: () => [CW, CH] };
   }
   /* stato nuovo del puzzle k: ordine dei pezzi nei pacchetti a caso (ma ripetibile) */

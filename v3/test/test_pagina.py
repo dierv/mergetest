@@ -517,6 +517,11 @@ with sync_playwright() as pw:
         ok(r[0] <= r[1] and r[1] <= r[2], f'{name}: «Scacchiera» dentro il suo pulsante {r}')
         r = pg.evaluate("(() => { const a = document.getElementById('boardWrap').getBoundingClientRect(), k = document.getElementById('pack').getBoundingClientRect(), b = document.getElementById('bar').getBoundingClientRect(); return [Math.round(Math.abs((k.left + k.right) / 2 - (a.left + a.right) / 2)), Math.round(k.top - b.bottom)]; })()")
         ok(r[0] <= 12 and r[1] >= 0, f'{name}: pacchetto appeso sotto la barra, sopra il puzzle {r}')
+        # i bordi sicuri dell'iPhone arrivano dopo l'apertura (nell'app, senza «resize»): il puzzle si rifà e non finisce sotto il vassoio
+        pg.evaluate("(() => { const d = document.documentElement.style; d.setProperty('--sat', '59px'); d.setProperty('--sab', '34px'); })()"); pg.wait_for_timeout(400)
+        r = pg.evaluate("(() => { const a = document.getElementById('boardWrap').getBoundingClientRect(), y = document.getElementById('tray').getBoundingClientRect(), b = document.getElementById('bar').getBoundingClientRect(); return [Math.round(a.bottom), Math.round(y.top), Math.round(a.top), Math.round(b.bottom)]; })()")
+        ok(r[0] <= r[1] and r[2] >= r[3] - 2, f'{name}: con i bordi sicuri arrivati dopo, il puzzle sta fra barra e vassoio {r}')
+        pg.evaluate("(() => { const d = document.documentElement.style; d.removeProperty('--sat'); d.removeProperty('--sab'); })()"); pg.wait_for_timeout(300)
         pg.screenshot(path=f'{SHOTS}/{name}_home.png')
         pg.locator('#playBtn').click()
         close_ov(pg)

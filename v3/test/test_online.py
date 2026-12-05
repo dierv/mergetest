@@ -102,6 +102,12 @@ with sync_playwright() as p:
     ok(True, 'partita più avanti del cloud ripresa')
     NAV = []; pg.on('framenavigated', lambda f: NAV.append(1)); pg.wait_for_timeout(2500)
     ok(len(NAV) == 0, f'dopo la ripresa dal cloud la pagina non si ricarica di continuo ({len(NAV)} ricariche)')
+    # salvataggio di prima del puzzle nel cloud (con le missioni della mappa, senza puzzle), uguale a quello del telefono: niente ricariche
+    old = dict(cloud); old.update({'mis': {'0': True, '1': True, '2': True, '3': True}, 'sec': 1, 'found0': True}); old.pop('pz', None); old.pop('sk', None)
+    put(['v2', 'saves', 'u1'], {'data': json.dumps(old), 'score': 10000, 'updated': old['updated'], 'epoch': 0})
+    pg.reload(); pg.wait_for_selector('#home.on')
+    NAV = []; pg.wait_for_timeout(6000)
+    ok(len(NAV) <= 1, f'salvataggio di prima nel cloud: la pagina non si ricarica di continuo ({len(NAV)} ricariche)')
     ok(not errs, f'nessun errore: {errs}')
 
     # Firebase vero (finto) caricato dal modulo, come nell'app: getAuth si blocca come su iPhone, initializeAuth no
