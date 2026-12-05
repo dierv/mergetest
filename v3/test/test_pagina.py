@@ -352,22 +352,22 @@ with sync_playwright() as pw:
     pg.evaluate('(() => { const P = __v3.P(); P.lvl = 9; __v3.save(); __v3.home(); })()')
     ok(not pg.evaluate("document.getElementById('playBtn').classList.contains('hard')"), 'livello 10: bottone verde')
 
-    # oggetti speciali: 3 fusioni di fila → Ape in mano, con l'alone e il nome
+    # oggetti speciali: 3 fusioni di fila → l'Ape parte da sola e toglie l'ostacolo più duro (5/12)
     pg.evaluate('__v3.start(19)')
     close_ov(pg)
     pg.evaluate("""(() => { const s = __v3.state(); const b = s.grid.find(x => x && x.bush === 1); s.grid.fill(null); s.grid[6 * s.C + 4] = b;
       s.grid[6 * s.C] = { id: s.nid++, g: 3 }; s.grid[5 * s.C] = { id: s.nid++, g: 2 }; s.grid[4 * s.C] = { id: s.nid++, g: 1 }; s.cur = 1; __v3.redraw(); })()""")
+    m0 = pg.evaluate('__v3.state().moves')
     pg.evaluate('__v3.drop(0)')
     idle(pg)
-    ok(pg.evaluate('__v3.state().cur') == 'ape' and pg.evaluate("document.querySelector('.piece.aim').classList.contains('sp')"), '3 fusioni di fila: arriva l\'Ape, con l\'alone')
-    ok('ape' in pg.evaluate("document.querySelector('.piece.aim img').src") and pg.evaluate('__v3.check()') == [], 'Ape in mano, disegno a posto')
-    pg.screenshot(path=f'{SHOTS}/a11c_ape.png')
+    ok(pg.evaluate('__v3.state().grid.every(x => !x || !x.bush)') and pg.evaluate('__v3.state().moves') == m0 - 1, '3 fusioni di fila: l\'Ape parte da sola e toglie il cespuglio (1 mossa sola)')
+    ok(not pg.evaluate('__v3.isSp()') and pg.evaluate('__v3.check()') == [], 'dopo l\'Ape: in mano un pezzo normale, disegno a posto')
+    pg.evaluate("(() => { const s = __v3.state(); s.cur = 'bomba'; __v3.redraw(); })()")
+    ok(pg.evaluate("document.querySelector('.piece.aim').classList.contains('sp')") and 'bomba' in pg.evaluate("document.querySelector('.piece.aim img').src"), 'Bomba in mano, con l\'alone')
+    pg.screenshot(path=f'{SHOTS}/a11c_bomba.png')
     pg.evaluate("__v3.power.pick('jolly')")
     ok(not pg.evaluate('__v3.state().jolly'), 'niente Jolly sopra uno speciale')
-    pg.evaluate('__v3.drop(2)')
-    idle(pg)
-    ok(pg.evaluate('__v3.state().grid.every(x => !x || !x.bush)') and pg.evaluate('__v3.check()') == [], 'l\'Ape vola sul cespuglio e lo rompe')
-    for k, msg in (('bomba', 'la Bomba esplode a croce'), ('arco', 'l\'Arcobaleno fa salire un tipo di pezzi')):
+    for k, msg in (('bomba', 'la Bomba esplode a croce'), ('arco', 'l\'Arcobaleno fa salire un tipo di pezzi'), ('ape', 'l\'Ape lasciata a mano (solo prova)')):
         pg.evaluate(f"(() => {{ const s = __v3.state(); s.cur = '{k}'; __v3.redraw(); }})()")
         pg.evaluate(f'__v3.drop({pg.evaluate(GREEDY)})')
         idle(pg)

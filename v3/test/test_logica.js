@@ -217,14 +217,21 @@ s = game(['. . . . .', '1 v 1 . .'], [{ vase: true }]);
 r = V.place(s, 0, 1);                        /* 1 sopra l'1 a sinistra: fusione accanto al vaso → rotto */
 ok(s.goals[0].got === 1 && !s.grid.some(x => x && x.vase) && r.steps.some(x => x.t === 'vase'), 'vaso rotto: obiettivo fatto');
 
-/* speciali (5/12 sera): catena da 3 → Ape, da 4 → Bomba, da 5 → Arcobaleno, solo se il livello li ha */
-s = game(['. . . . .', '. . . . .', '. 1 . . .', '. 2 . . .', '. 3 . . .'], [{ make: 12, n: 1 }], { sp: 3 });
-s.cur = 1; r = V.drop(s, 1);                 /* 1 su 1 → 2 → 3 → 4: catena da 3 */
-ok(r.combo === 3 && s.cur === 'ape' && r.special === 'ape', 'catena da 3: arriva l\'Ape (subito da lasciare)');
-const nx = s.next;
-s.grid.forEach((x, i) => s.grid[i] = null); s.grid[34] = { id: 900, bush: 2, hide: 0 }; s.goals = [{ type: 'bush', n: 1, got: 0 }];
-r = V.drop(s, 4);                            /* l'Ape va sul cespuglio fitto: 2 colpi */
-ok(r.steps[0].t === 'ape' && !s.grid[34] && s.goals[0].got === 1 && s.cur === nx, 'l\'Ape vola sul cespuglio e lo rompe; poi torna il pezzo che era il prossimo');
+/* speciali (5/12 sera): catena da 3 → Ape (parte da sola), da 4 → Bomba, da 5 → Arcobaleno, solo se il livello li ha */
+s = game(['. . . . .', '. . . . .', '. 1 . . .', '. 2 . . .', '3 3 . 2 b'], [{ bush: true }], { sp: 3 });
+let nx = s.next;
+s.cur = 1; r = V.drop(s, 1);                 /* 1 su 1 → 2 → 3 → 4: catena da 3, l'Ape parte da sola e toglie il cespuglio */
+ok(r.combo === 3 && r.ape && !r.special && r.steps.some(x => x.t === 'ape' && x.to && x.to[0] === 6 && x.to[1] === 4), 'catena da 3: l\'Ape parte da sola verso il cespuglio');
+ok(s.goals[0].got === 1 && !s.grid.some(x => x && x.bush) && s.cur === nx && s.moves === 49, 'il cespuglio sparisce, la mossa è una sola, in mano il pezzo che era il prossimo');
+s = game(['. . . . .', '. . . . .', '. 1 . . .', '. 2 . . b', '. 3 . v3 B'], [{ bush: true }, { vase: true }], { sp: 1 });
+s.cur = 1; r = V.drop(s, 1);                 /* ostacoli: vaso da 3, cespuglio fitto, cespuglio rado → il vaso da 3 (il più duro) */
+ok(r.ape && s.goals[1].got === 1 && s.grid.some(x => x && x.bush === 2), 'l\'Ape toglie l\'ostacolo più duro: il vaso da 3 colpi, tutto intero');
+s = game(['. . . . .', '. . . . .', '. 1 . . .', '. 2 . 5 .', '1 3 . 4 .'], [{ make: 12, n: 1 }], { sp: 1 });
+s.cur = 1; r = V.drop(s, 1);                 /* niente ostacoli: il pezzo da solo più in basso (l'1 in basso a sinistra) cresce, il 4 appena fatto no */
+ok(r.ape && s.grid[30] && s.grid[30].g === 2 && s.grid[31].g === 4 && s.grid.filter(x => x && x.g).length === 4, 'senza ostacoli l\'Ape non toglie niente: fa crescere il pezzo da solo più in basso');
+s = game(['. . . . .', '. . . . .', '. 1 . . .', '. 2 . . .', '2 3 . . .'], [{ make: 12, n: 1 }], { sp: 1 });
+s.cur = 1; r = V.drop(s, 1);                 /* il 2 cresciuto a 3… non tocca uguali: niente fusioni in più, ma nessun pezzo perso */
+ok(r.ape && s.grid[30].g === 3 && s.grid.filter(x => x && x.g).length === 2, 'l\'Ape fa crescere senza far sparire pezzi');
 s = game(['. . . . .', '. . . . .', '. 1 . . .', '. 2 . . .', '. 3 . . .'], [{ make: 12, n: 1 }], { sp: 0 });
 s.cur = 1; r = V.drop(s, 1);
 ok(r.combo === 3 && !V.isSpecial(s.cur), 'livello senza speciali: la catena non dà niente');

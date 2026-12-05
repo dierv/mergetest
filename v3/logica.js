@@ -13,10 +13,13 @@
      il cespuglio". Vinci quando li hai fatti tutti; perdi se finiscono le mosse o se il pezzo non entra in nessuna colonna.
    - 5/12 sera (l'utente: "le combo non mi soddisfano ancora… dobbiamo inserire gli oggetti speciali con le loro funzionalità ogni tot
      livelli"; proposta di Claude accettata: "va bene, procedi così"):
-     · le catene creano uno SPECIALE, che diventa il pezzo da lasciare subito dopo (il prossimo resta quello di prima): catena da 3
-       fusioni → Ape (vola sull'ostacolo più utile e gli dà 2 colpi; senza ostacoli toglie il pezzo in cima alla colonna più alta),
-       da 4 → Bomba di semi (esplode a croce: riga e colonna intere), da 5 → Arcobaleno (tutti i pezzi del tipo su cui cade salgono di un
+     · le catene creano uno SPECIALE, che diventa il pezzo da lasciare subito dopo (il prossimo resta quello di prima): da 4 fusioni
+       → Bomba di semi (esplode a croce: riga e colonna intere), da 5 → Arcobaleno (tutti i pezzi del tipo su cui cade salgono di un
        gradino, e partono le fusioni). Quali speciali escono lo decide il livello (L.sp: 0 nessuno, 1 Ape, 2 anche Bomba, 3 tutti);
+     · l'APE (catena da 3) invece parte da sola, senza mossa (5/12, l'utente: "dovrebbe crearsi in automatico dalla combo e andare a
+       rimuovere il pezzo più difficile e lungo da rimuovere"): toglie del tutto l'ostacolo più duro (quello degli obiettivi, con più
+       colpi, più in basso). Senza ostacoli non toglie niente (l'utente: "se non ho pezzi da rimuovere, l'ape mi toglie pezzi che mi
+       servirebbero per la fusione" → scelta: "Fa crescere un pezzo"): il pezzo rimasto da solo più in basso sale di un gradino;
      · il VASO: cade come un pezzo ma non si unisce, ha 1–3 strati, le fusioni accanto lo colpiscono (obiettivo «rompi i vasi»);
      · poteri più forti ("i poteri devono veramente servire e dare aiuto"): Martello 3×3, Scopa due righe, Jolly un gradino in più.
    La stessa logica serve alla pagina (window.V3) e al simulatore (node). */
@@ -240,10 +243,18 @@
     const res = act(s, c, s.cur);
     s.jolly = false;
     s.used++; s.moves--;
-    /* catena lunga → speciale, da lasciare subito (il prossimo resta quello di prima) */
+    /* catena lunga → speciale. Da 3: l'Ape parte da sola dalla casella dell'ultima fusione; da 4 e 5: Bomba o Arcobaleno in mano,
+       da lasciare subito (il prossimo resta quello di prima) */
     const tier = Math.min(res.combo >= 5 ? 3 : res.combo >= 4 ? 2 : res.combo >= 3 ? 1 : 0, s.sp || 0);
-    if (tier) { s.cur = SPECIALS[tier - 1]; res.special = s.cur; }
-    else { s.cur = s.next; s.next = spawn(s); }
+    if (tier >= 2) { s.cur = SPECIALS[tier - 1]; res.special = s.cur; }
+    else {
+      if (tier === 1 && !won(s)) {
+        const lm = res.steps.filter(x => x.t === 'merge').pop();
+        const ap = apeFly(s, lm ? [lm.r, lm.c] : null, lm ? lm.id : null);
+        res.steps.push(...ap.steps); res.ape = true;
+      }
+      s.cur = s.next; s.next = spawn(s);
+    }
     endCheck(s);
     res.done = s.done;
     return res;
@@ -252,24 +263,46 @@
   function act(s, c, x) { return isSpecial(x) ? special(s, c, x) : place(s, c, x, s.jolly); }
 
   /* ---- speciali ---- */
-  function apeTarget(s) {
+  /* il bersaglio dell'Ape: l'ostacolo più duro da togliere (prima quelli degli obiettivi, poi più colpi, poi più in basso, poi col regalo);
+     senza ostacoli il pezzo più in basso che non tocca uguali (da far crescere), mai il pezzo `keep` appena fatto dalla catena */
+  function apeTarget(s, keep) {
     const want = t => s.goals.some(q => q.type === t && q.got < q.n);
     let best = -1, bv = -1;
     s.grid.forEach((x, i) => {
-      if (!x) return; let v = -1;
-      if (x.bush) v = (want('bush') ? 100 : 20) + x.bush * 10 + (x.hide ? 5 : 0);
-      else if (x.vase) v = (want('vase') ? 100 : 20) + x.vase * 10;
+      if (!x) return; let v = -1; const r = Math.floor(i / s.C);
+      if (x.bush) v = (want('bush') ? 10000 : 5000) + x.bush * 1000 + r * 10 + (x.hide ? 5 : 0);
+      else if (x.vase) v = (want('vase') ? 10000 : 5000) + x.vase * 1000 + r * 10;
       if (v > bv) { bv = v; best = i; }
     });
-    if (best < 0) {                                                    /* niente ostacoli: il pezzo in cima alla colonna più alta */
-      let hc = -1, hh = 0; for (let c = 0; c < s.C; c++) { const h = s.R - 1 - landRow(s, c); if (h > hh) { hh = h; hc = c; } }
-      if (hc >= 0) best = (landRow(s, hc) + 1) * s.C + hc;
-    }
+    if (best < 0) s.grid.forEach((x, i) => {
+      if (!isPiece(x) || x.id === keep || x.g >= 12) return;
+      const r = Math.floor(i / s.C), c = i % s.C;
+      const alone = !NB.some(([dr, dc]) => { const y = at(s, r + dr, c + dc); return isPiece(y) && y.g === x.g; });
+      const v = (alone ? 1000 : 0) + r * 10 + (12 - x.g);
+      if (v > bv) { bv = v; best = i; }
+    });
     return best < 0 ? null : [Math.floor(best / s.C), best % s.C];
+  }
+  /* l'Ape che parte da sola: vola dalla casella `from` al bersaglio; l'ostacolo lo toglie del tutto, il pezzo lo fa crescere */
+  function apeFly(s, from, keep) {
+    const t = apeTarget(s, keep);
+    if (!t) return { steps: [{ t: 'ape', from, to: null }], combo: 0 };
+    const x = at(s, t[0], t[1]);
+    if (isPiece(x)) {
+      const st = { t: 'ape', from, to: t, grow: true, id: x.id, g0: x.g };
+      x.g = Math.min(12, x.g + 1); st.g = x.g; if (x.g > s.best) s.best = x.g;
+      const steps = [st], act0 = new Set([x.id]);
+      collect(s, steps, act0);
+      const mv = gravity(s); if (mv.length) steps.push({ t: 'fall', moves: mv });
+      return { steps, combo: resolve(s, [...act0].concat(mv.map(m => m.id)), steps, 0) };
+    }
+    const res = blast(s, [t], Infinity);
+    res.steps.unshift({ t: 'ape', from, to: t });
+    return res;
   }
   function special(s, c, kind) {
     const r0 = landRow(s, c), r = r0 >= 0 ? r0 : 0;
-    if (kind === 'ape') {
+    if (kind === 'ape') {                                              /* (l'Ape ora parte da sola: qui solo per le prove) */
       const t = apeTarget(s);
       if (!t) return { steps: [{ t: 'ape', c, r, to: null }], combo: 0 };
       const res = blast(s, [t], 2);
@@ -362,7 +395,7 @@
     return t;
   }
 
-  const api = { rngOf, parseMap, newGame, spawn, at, landRow, canDrop, anyDrop, gravity, place, drop, act, special, isSpecial, SPECIALS, apeTarget, addMoves, clone, won, posOf, hammer, broom, useJolly, jollyG, endCheck };
+  const api = { rngOf, parseMap, newGame, spawn, at, landRow, canDrop, anyDrop, gravity, place, drop, act, special, isSpecial, SPECIALS, apeTarget, apeFly, addMoves, clone, won, posOf, hammer, broom, useJolly, jollyG, endCheck };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.V3 = api;
 })(typeof window !== 'undefined' ? window : globalThis);

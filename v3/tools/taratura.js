@@ -91,7 +91,8 @@ const range = (process.argv.find(a => /^--da=\d+-\d+$/.test(a)) || '--da=1-30').
 const chosen = [];
 LEVELS.forEach((L, i) => {
   if (i + 1 < range[0] || i + 1 > range[1]) { chosen.push(L.moves); return; }
-  const med = need(L, games, 'medio'), bra = need(L, games, 'bravo'), cas = need(L, games, 'caso');
+  const fast = process.argv.includes('--veloce');                    /* solo il giocatore medio (serve a scegliere le mosse) */
+  const med = need(L, games, 'medio'), bra = fast ? med : need(L, games, 'bravo'), cas = fast ? med : need(L, games, 'caso');
   const target = targetOf(L);
   let m = 1; while (m < 200 && winRate(med, m) < target) m++;
   chosen.push(m);

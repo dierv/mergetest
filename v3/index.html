@@ -647,7 +647,7 @@
       <div><img src="../v2/art/mondo1/minigioco/frutto1.webp" alt="">gratis ogni 2 ore · 10 punti = 1 <img src="../v2/art/ui/fulmine.webp" alt=""></div>
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
-    <p class="ver" id="ver">versione 20261205-2134</p>
+    <p class="ver" id="ver">versione 20261205-2202</p>
   </div>
 </div></div>
 <div id="fx"></div>
@@ -672,12 +672,12 @@
   }
 </script>
 <script src="../v2/suoni.js"></script>
-<script src="logica.js?v=20261205-2134"></script>
-<script src="livelli.js?v=20261205-2134"></script>
-<script src="serra.js?v=20261205-2134"></script>
-<script src="puzzle.js?v=20261205-2134"></script>
-<script src="mondo.js?v=20261205-2134"></script>
-<script src="minigioco.js?v=20261205-2134"></script>
+<script src="logica.js?v=20261205-2202"></script>
+<script src="livelli.js?v=20261205-2202"></script>
+<script src="serra.js?v=20261205-2202"></script>
+<script src="puzzle.js?v=20261205-2202"></script>
+<script src="mondo.js?v=20261205-2202"></script>
+<script src="minigioco.js?v=20261205-2202"></script>
 <script>
 (function () {
   'use strict';
@@ -1237,16 +1237,19 @@
           }
         });
         await wait(230);
-      } else if (st.t === 'ape') {                                    /* l'Ape vola sull'ostacolo più utile */
+      } else if (st.t === 'ape') {                                    /* l'Ape nasce dove finisce la catena e vola sull'ostacolo più duro (5/12) */
         snd('vespa');
-        const el = makePiece(null, 0, -1, st.c, 'spfly', SPI.ape), t = st.to;
-        if (!t) { await anim(el, [{ transform: tf(-1, st.c) }, { transform: tf(-2, st.c) + ' scale(.6)', opacity: 0 }], 400); el.remove(); continue; }
-        const x0 = st.c * cs, y0 = 0, x1 = t[1] * cs, y1 = (t[0] + 1) * cs, mx = (x0 + x1) / 2 + (x1 >= x0 ? -1 : 1) * cs, my = Math.min(y0, y1) - cs * .2;
+        const [fr, fc] = st.from || [-1, st.c];
+        const el = makePiece(null, 0, fr, fc, 'spfly', SPI.ape), t = st.to;
+        if (st.from) { const [x, y] = cellXY(fr, fc); ftxt(x, y - cs * .5, 'Ape!', true); sparks(x, y, 14, cs); await anim(el.firstChild, [{ transform: 'scale(.2)' }, { transform: 'scale(1.35)', offset: .6 }, { transform: 'scale(1)' }], 260, 'ease-out'); }
+        if (!t) { await anim(el, [{ transform: tf(fr, fc) }, { transform: tf(-2, fc) + ' scale(.6)', opacity: 0 }], 400); el.remove(); continue; }
+        const x0 = fc * cs, y0 = (fr + 1) * cs, x1 = t[1] * cs, y1 = (t[0] + 1) * cs, mx = (x0 + x1) / 2 + (x1 >= x0 ? -1 : 1) * cs, my = Math.min(y0, y1) - cs * .6;
         const tr = (x, y, k, a) => `translate(${x}px, ${y}px) scale(${k}) rotate(${a}deg)`;
         const trail = setInterval(() => { const r = el.getBoundingClientRect(); sparks(r.left + r.width / 2, r.top + r.height / 2, 2, cs * .3); }, 60);
         await anim(el, [{ transform: tr(x0, y0, 1, 0) }, { transform: tr(mx, my, 1.25, -18), offset: .45 }, { transform: tr(x1, y1, 1.1, 12) }], 620, 'ease-in-out');
         clearInterval(trail); el.style.transform = tf(t[0], t[1]);
         const [x, y] = cellXY(t[0], t[1]); sparks(x, y, 16, cs * 1.1);
+        if (st.grow) { const e = pcs.get(st.id); if (e) { setG(e, st.g); pop(e.firstChild, 1.6); } snd('merge', { g: st.g }); seeTop(st.g); }   /* senza ostacoli: il pezzo cresce */
         anim(el, [{ transform: tf(t[0], t[1]) + ' scale(1.1)', opacity: 1 }, { transform: tf(t[0], t[1]) + ' scale(.3)', opacity: 0 }], 220).then(() => el.remove());
         await wait(120);
       } else if (st.t === 'bomba') {                                  /* la Bomba di semi: croce intera */
@@ -1930,6 +1933,7 @@
     time: ms => { TOFF += ms; renderBar(); }, now, notiList: () => notiList().map(n => ({ id: n.id, title: n.title, at: +n.schedule.at })), srv: ms => { SRV = ms == null ? null : { s: Date.now() + ms, m: performance.now() }; srvFail = ms == null; srvRender(); }, playBtn: () => $('playBtn').textContent,
     power: { pick: tapPower, at: (r, c) => usePower(r, c) },
     redraw: () => { drawAll(); drawGoals(); showAim(); },
+    isSp: () => V.isSpecial(s.cur),
     pz: { st: pzState, open: () => PZ.openPack(), place: id => PZ.place(id), fill: n => PZ.fill(n), busy: () => PZ.busy(), cell: () => PZ.cell(), layout: () => PZ.layout(true), star: n => PZ.flyStar($('playBtn'), n) },
     serra: { get: getSerra, open: openSerra, tap: () => $('genBtn').click(), move: serraMove, cash: cashPrize },
     tab: showTab, buy: id => buy(id, null), daily: (id, k) => daily(id, k), dailyState, set: openSet,
