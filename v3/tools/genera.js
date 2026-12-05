@@ -1,0 +1,178 @@
+/* Generatore dei livelli del mondo Giardino (dal 25 all'800) — 5/12/2026, struttura a puzzle: mondo = 800 livelli, 8 blocchi da 100,
+   un puzzle per blocco (l'utente: "royal match fa 100 livelli ogni 2 settimane, e lo terrei anche io come format"; "va bene 800 per mondo";
+   "avevamo deciso 800 livelli per mondo").
+   Ogni blocco porta un pezzo nuovo, quello che si scopre nella Scacchiera (blocco 1 la Pianta fiorita, 5º gradino; blocco 2 il
+   Cespuglietto fiorito… blocco 8 l'Albero delle stelle, 12º): i pezzi che cadono salgono di un gradino a ogni blocco.
+   Usa solo quello che c'è già: obiettivi "fai N pezzi" e "rompi i cespugli" (radi, fitti, con regali nascosti), pezzi già sul tabellone;
+   le meccaniche nuove (una ogni 100 livelli) si aggiungeranno blocco per blocco.
+   Ogni livello nasce da un seme fisso, quindi rifacendo il giro escono gli stessi livelli.
+   Ritmo come Royal Match: un livello difficile ogni 6 (30, 36, …) più l'ultimo di ogni blocco, e subito dopo uno facile.
+   Per ogni livello le mosse le sceglie il simulatore (taratura.js: il giocatore medio vince ~7 volte su 10, ~5 su 10 i difficili); se le
+   mosse escono troppe o troppo poche, o se il giocatore bravo non vince quasi sempre (vuol dire che conta troppo la fortuna), il livello
+   si rifà con un altro seme.
+   Uso: node v3/tools/genera.js [primo=25] [ultimo=800] [--scrivi]   (--scrivi riscrive in livelli.js la parte dopo il livello 24;
+   va fatto con primo=25) */
+'use strict';
+const fs = require('fs'), path = require('path');
+const V = require('../logica.js');
+const T = require('./taratura.js');
+const OLD = require('../livelli.js').slice(0, 24);
+
+const NAMES1 = ['Il sentiero dei sassi', 'Il vaso rotto', 'Le margherite', 'La siepe alta', 'Il ponticello', 'La fontana',
+  'I tulipani', 'Il nido', 'La serra', 'Le lucciole', "L'aiuola tonda", 'Il labirinto',
+  'I girasoli', 'Il roseto', 'La panchina', "L'orto", 'Le fragole', 'Il pozzo',
+  'Le lavande', 'Il gazebo', 'Le ninfee', 'Il melo', 'Le farfalle', 'Il cancelletto',
+  'La carriola', 'Il pergolato', 'Le zucche', 'Il vialetto fiorito', 'Le api', "Il muro d'edera",
+  'La casetta degli attrezzi', 'Le peonie', 'Il laghetto', "L'altalena", 'I mirtilli', 'La grande aiuola',
+  'Lo gnomo', 'I papaveri', 'La meridiana', 'Le ortensie', 'Il ciliegio', 'Il bosco di bambù',
+  'Le violette', 'Il glicine', 'La rana', 'I lillà', 'La staccionata', "Il giardino d'erbe",
+  'Le camelie', 'Il rampicante', 'Le coccinelle', 'La lanterna', 'Il mulino', 'Il grande prato',
+  'Le orchidee', 'La voliera', 'I gelsomini', 'Lo stagno', 'Il vaso di terracotta', "Il giardino d'inverno",
+  'Le dalie', 'Il riccio', 'Le campanule', 'La scalinata', 'Il fico', 'Il roseto antico',
+  'Le calendule', 'Il gatto sul muretto', 'Le primule', 'La fontanella', 'Il limone', 'Il giardino incantato',
+  'Le stelle alpine', 'La luna nel laghetto', "L'ultima aiuola", 'La festa del giardino'];
+if (NAMES1.length !== 76) throw new Error('nomi: ' + NAMES1.length);
+/* dal blocco 2: posto del giardino + tema del puzzle del blocco (orto, roseto, giardino giapponese, frutteto, inverno, festa, stelle) */
+const PLACES = ['Il sentiero', 'Il vaso', "L'aiuola", 'La siepe', 'Il cancello', 'La fontana', 'Il ponticello', 'La panchina', 'Il cesto',
+  "L'angolo", 'Il prato', 'La radura', 'Il muretto', 'La serra', 'Il vialetto', "L'arco", 'La pergola', 'Lo stagno', 'La terrazza', 'Il cortile'];
+const THEMES = [null,
+  ['dei pomodori', 'delle zucche', "dell'insalata", 'dei girasoli', 'delle melanzane', 'dei cavoli', 'delle carote', 'dei fagioli'],
+  ['delle rose', 'del pavone', 'dei conigli', 'delle statue', 'dei petali', 'delle siepi', 'del labirinto', 'delle peonie'],
+  ['dei ciliegi', 'delle carpe', 'delle lanterne', 'del bambù', 'dei bonsai', 'della gru', 'del tè', 'delle pietre'],
+  ['delle mele', 'delle pere', 'degli scoiattoli', 'dei funghi', 'delle foglie', 'dei ricci', 'del mulino', 'delle castagne'],
+  ['della neve', 'dei pettirossi', 'delle lucine', 'del ghiaccio', 'degli abeti', 'della slitta', 'del pupazzo', 'dei fiocchi'],
+  ['dei palloncini', 'delle lucciole', 'delle torte', 'della musica', 'delle ghirlande', "dell'altalena", 'del tramonto', 'della limonata'],
+  ['delle stelle', 'dei gufi', 'della luna', 'delle casette', 'delle comete', 'dei sogni', 'della notte', 'delle scalette']];
+function nameOf(n) {
+  if (n <= 100) return NAMES1[n - 25];
+  const b = Math.floor((n - 1) / 100), k = (n - 1) % 100;
+  const all = []; PLACES.forEach(p => THEMES[b].forEach(t => all.push(p + ' ' + t)));
+  const r = rngOf(777 + b); for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+  return all[k];
+}
+const PIECES = ['Seme', 'Germoglio', 'Piantina', 'Fiore', 'Pianta fiorita', 'Cespuglietto fiorito', 'Cespuglio fiorito', 'Alberello in fiore',
+  'Albero in fiore', 'Grande albero in fiore', "Casetta sull'albero", 'Albero delle stelle'];
+const ART_F = ['la', 'il', 'la', 'il', 'la', 'il', 'il', "l'", "l'", 'il', 'la', "l'"];
+const PLUR = ['Semi', 'Germogli', 'Piantine', 'Fiori', 'Piante fiorite', 'Cespuglietti fioriti', 'Cespugli fioriti', 'Alberelli in fiore',
+  'Alberi in fiore', 'Grandi alberi in fiore', "Casette sull'albero"];
+const FEM = [3, 5, 11];                                               /* gradini femminili: Piantina, Pianta fiorita, Casetta */
+const argN = process.argv.filter(a => /^\d+$/.test(a)).map(Number);
+const FIRST = argN[0] || 25, LAST = argN[1] || 800;
+
+function rngOf(seed) {
+  let a = seed >>> 0;
+  return function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+const kOf = n => (n - 1) % 100 + 1;                                   /* posto nel blocco: 1…100 */
+const isHard = n => kOf(n) % 6 === 0 || kOf(n) === 100;
+const easyAfter = n => kOf(n) > 1 && (kOf(n) - 1) % 6 === 0;                             /* subito dopo un difficile: respiro */
+
+/* righe del tabellone dal basso: per ogni colonna le caselle piene stanno una sopra l'altra (niente buchi sotto) */
+const ROWS = {
+  b: ['b b b b b', 'b . b . b', '. b . b .', 'b . . . b', 'b b . b b', '. b b b .'],
+  B: ['B B B B B', 'B . B . B', '. B . B .', 'B b B b B', 'b B b B b', 'B b b b B', 'b B B B b'],
+  p: ['1 2 3 2 1', '3 1 2 1 3', '2 . 1 . 2', '1 3 . 3 1', '2 1 . 1 2', '3 . . . 3', '1 2 . 2 1']
+};
+function stack(rows) {
+  /* toglie le caselle sospese: una casella piena deve avere sotto una casella piena */
+  const g = rows.map(r => r.split(' '));
+  for (let k = 1; k < g.length; k++) for (let c = 0; c < 5; c++) if (g[k][c] !== '.' && g[k - 1][c] === '.') g[k][c] = '.';
+  return g.map(r => r.join(' ')).filter(r => r !== '. . . . .');
+}
+function hide(row, rnd, p, maxG) {                                   /* regali nascosti nei cespugli */
+  return row.split(' ').map(t => /^[bB]$/.test(t) && rnd() < p ? t + (2 + Math.floor(rnd() * (maxG - 1))) : t).join(' ');
+}
+const pick = (a, rnd) => a[Math.floor(rnd() * a.length)];
+
+/* un livello: tipo e misure crescono col numero dentro il blocco (t da 0 a 1), i difficili spingono di più, quelli dopo un difficile
+   di meno. Blocco b (0 = livelli 1–100): pezzo nuovo = gradino 5 + b, i pezzi che cadono e quelli già sul tabellone salgono di b gradini. */
+function make(n, seed) {
+  const rnd = rngOf(seed), b = Math.floor((n - 1) / 100), t = ((n - 1) % 100) / 99;
+  const top = 5 + b, sh = b;                                          /* gradino del pezzo nuovo, spostamento dei gradini */
+  const hard = isHard(n), easy = easyAfter(n), first = b > 0 && n % 100 === 1;
+  const push = hard ? 1 : easy ? -1 : 0;
+  const kinds = first ? ['M5'] : easy ? ['M3', 'M4', 'B'] : hard ? ['BM5', 'MM', 'B', 'BM4', 'M5'] : ['M4', 'M5', 'B', 'BM4', 'BM5', 'MM', 'M3'];
+  const kind = pick(kinds, rnd);
+  const L = { sec: b + 2, name: nameOf(n), moves: 0 };
+  if (hard) L.hard = true;
+  L.spawn = Array(sh).fill(0).concat(rnd() < 0.25 + 0.2 * t ? [6, 3, 1] : [8, 4, 2, 1]);
+  const up = tok => tok.replace(/\d+/, d => +d + sh);
+  const upRow = row => row.split(' ').map(up).join(' ');
+  const goals = [];
+  let rows = [];
+  const lvl = Math.max(0, Math.min(4, Math.round(t * 2 + Math.min(b, 4) * 0.15 + push + rnd() * 1.5)));   /* 0…4: quanto è grosso */
+  if (first) rows.push(upRow('1 2 3 2 1'));
+  else if (kind[0] === 'B') {
+    const nr = Math.max(1, Math.min(4, (kind === 'B' ? 2 : 1) + Math.floor(lvl / 2)));
+    for (let k = 0; k < nr; k++) rows.push(upRow(hide(pick(k === 0 || rnd() < 0.5 ? ROWS.B : ROWS.b, rnd), rnd, 0.22, 4)));
+    if (rnd() < 0.3) rows.unshift(upRow(pick(ROWS.p, rnd)));      /* a volte una fila di pezzi sotto i cespugli */
+    goals.push({ bush: true });
+  } else if (rnd() < 0.45) rows.push(upRow(pick(ROWS.p, rnd)));
+  if (kind === 'M3') goals.push({ make: top - 2, n: 6 + lvl + Math.floor(rnd() * 3) });
+  if (kind === 'M4' || kind === 'BM4') goals.push({ make: top - 1, n: (kind === 'M4' ? 3 : 1) + Math.ceil(lvl * 0.8) });
+  if (kind === 'M5' || kind === 'BM5') goals.push({ make: top, n: first ? 1 : 1 + Math.floor(lvl / (kind === 'M5' ? 1.4 : 2.5)) });
+  if (kind === 'MM') { goals.push({ make: top - 1, n: 1 + Math.floor(lvl / 2) }); goals.push({ make: top, n: 1 + Math.floor(lvl / 3) }); }
+  L.goals = goals;
+  rows = stack(rows);
+  if (rows.length) L.map = rows.slice().reverse();                     /* in livelli.js le righe vanno dall'alto */
+  if (first) L.hint = `Nuovo pezzo: ${ART_F[top - 1] === "l'" ? "l'" : ART_F[top - 1] + ' '}<b>${PIECES[top - 1]}</b>!<br>Due ${PLUR[top - 2]} che si toccano ${FEM.includes(top) ? 'la' : 'lo'} fanno nascere.`;
+  return L;
+}
+
+const GAMES = 300;
+function tune(L) {
+  const med = T.need(L, GAMES, 'medio'), bra = T.need(L, 150, 'bravo');
+  const target = L.hard ? 0.5 : 0.7;
+  let m = 1; while (m < 200 && T.winRate(med, m) < target) m++;
+  return { m, bravo: T.winRate(bra, m), medio5: T.winRate(med, m + 5) };
+}
+const okMoves = (L, m) => L.hard ? m >= 20 && m <= 46 : easyAfter(L.n) || L.n % 100 === 1 ? m >= 8 && m <= 26 : m >= 13 && m <= 40;
+
+const out = [];
+const t0 = Date.now();
+const sameKind = (a, b) => JSON.stringify(a.goals.map(g => g.bush ? 'b' : g.make)) === JSON.stringify(b.goals.map(g => g.bush ? 'b' : g.make));
+for (let n = FIRST; n <= LAST; n++) {
+  let best = null, best2 = null;
+  for (let tr = 0; tr < 40; tr++) {
+    const L = make(n, n * 1000 + tr);
+    const prev = out[out.length - 1], prev2 = out[out.length - 2];
+    if (prev && prev2 && sameKind(L, prev) && sameKind(L, prev2)) continue;   /* mai tre di fila uguali */
+    let r;
+    try { r = tune(L); } catch (e) { continue; }
+    L.n = n;
+    if (okMoves(L, r.m) && r.bravo >= 0.9) { best = { L, r }; break; }
+    if (!best2 || Math.abs(r.m - 27) < Math.abs(best2.r.m - 27)) best2 = { L, r };
+  }
+  if (!best && best2 && best2.r.bravo >= 0.8) { best = best2; console.log('   (livello ' + n + ': il migliore fra quelli provati)'); }
+  if (!best) throw new Error('livello ' + n + ': nessuna prova va bene');
+  best.L.moves = best.r.m; delete best.L.n;
+  out.push(best.L);
+  const g = best.L.goals.map(x => x.bush ? 'cespugli' : x.n + '×' + x.make).join(' + ');
+  console.log(String(n).padStart(3), (best.L.hard ? '★ ' : '  ') + best.L.name.padEnd(26), 'mosse', String(best.r.m).padStart(2),
+    ' bravo', Math.round(best.r.bravo * 100) + '%', ' +5:', Math.round(best.r.medio5 * 100) + '%', ' ', g, best.L.map ? '[' + best.L.map.length + ' righe]' : '');
+}
+
+if (process.argv.includes('--scrivi')) {
+  const f = path.join(__dirname, '..', 'livelli.js');
+  let src = fs.readFileSync(f, 'utf8');
+  const MARK = '    /* ---- generati da tools/genera.js (dal 25 all\'800) ---- */';
+  const show = L => {
+    const parts = [`sec: ${L.sec}`, `name: ${JSON.stringify(L.name).replace(/^"|"$/g, "'").replace(/'(.*)'/, (a, b) => b.includes("'") ? JSON.stringify(b) : a)}`, `moves: ${L.moves}`];
+    if (L.hard) parts.push('hard: true');
+    parts.push(`spawn: [${L.spawn.join(', ')}]`);
+    if (L.hint) parts.push(`hint: '${L.hint.replace(/'/g, "\\'")}'`);
+    parts.push('goals: [' + L.goals.map(g => g.bush ? '{ bush: true }' : `{ make: ${g.make}, n: ${g.n} }`).join(', ') + ']');
+    if (L.map) parts.push('map: [' + L.map.map(r => `'${r}'`).join(', ') + ']');
+    return '    { ' + parts.join(', ') + ' }';
+  };
+  const body = MARK + '\n' + out.map(show).join(',\n') + '\n';
+  const a = src.indexOf(MARK);
+  if (a >= 0) { const b = src.indexOf('  ];', a); src = src.slice(0, a) + body + src.slice(b); }
+  else {
+    const b = src.indexOf('  ];');
+    src = src.slice(0, b).replace(/\s*$/, '') + ',\n' + body + src.slice(b);
+  }
+  fs.writeFileSync(f, src);
+  const check = require(f);
+  console.log('scritti in livelli.js:', check.length, 'livelli');
+}

@@ -1,4 +1,4 @@
-"""Prove della pagina V3 (Playwright): mappa, livelli, vite, poteri, Serra, missioni e sezioni.
+"""Prove della pagina V3 (Playwright): Home col puzzle, livelli, vite, poteri, Scacchiera, pezzo nuovo e blocchi.
 Uso: python3 v3/test/test_pagina.py [cartella_foto]
 Serve la cartella principale del repo (la pagina usa ../v2/ per disegni e suoni)."""
 import functools, http.server, os, sys, threading
@@ -57,13 +57,22 @@ def P(pg, expr):
     return pg.evaluate('(() => { const P = __v3.P(); return ' + expr + '; })()')
 
 
-def map_pixels(pg, box, keep=None):
-    """luminosità media della mappa nel riquadro; con keep salva i pixel e, alla volta dopo, dà la differenza media"""
-    return pg.evaluate("""([b, keep]) => { const cv = document.getElementById('mapCv'), k = cv.width / 1024, ctx = cv.getContext('2d');
-      const d = ctx.getImageData(Math.round(b[0] * k), Math.round(b[1] * k), Math.max(1, Math.round((b[2] - b[0]) * k)), Math.max(1, Math.round((b[3] - b[1]) * k))).data;
-      if (keep === 'save') { window.__snap = Array.from(d); return 0; }
-      if (keep === 'diff') { let s = 0; for (let i = 0; i < d.length; i++) s += Math.abs(d[i] - window.__snap[i]); return s / d.length; }
-      let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] + d[i + 1] + d[i + 2]; return s / (d.length / 4); }""", [box, keep])
+def board_lum(pg):
+    """luminosità media del puzzle nella Home (0 se non è disegnato)"""
+    return pg.evaluate("""() => { const cv = document.getElementById('board'); if (!cv.width) return 0; const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+      let s = 0; for (let i = 0; i < d.length; i += 16) s += d[i] + d[i + 1] + d[i + 2]; return s / (d.length / 16); }""")
+
+
+def drag_piece(pg, pid, to_id):
+    """trascina il pezzo pid dal vassoio sul posto del pezzo to_id; il pezzo sta sopra il dito"""
+    src = pg.evaluate(f"(() => {{ const r = document.querySelector('#pile canvas[data-id=\"{pid}\"]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }})()")
+    dst = pg.evaluate(f"(() => {{ const b = document.getElementById('board').getBoundingClientRect(), c = __v3.pz.cell(), r = Math.floor({to_id} / 6), q = {to_id} % 6;"
+                      " return [b.left + (q + .5) * c, b.top + (r + .5) * c + c * .55]; })()")
+    pg.mouse.move(*src); pg.mouse.down()
+    for t in range(1, 9):
+        pg.mouse.move(src[0] + (dst[0] - src[0]) * t / 8, src[1] + (dst[1] - src[1]) * t / 8)
+    pg.mouse.up()
+    pg.wait_for_timeout(250)
 
 
 def play_level(pg, name, tries=10):
@@ -112,10 +121,12 @@ with sync_playwright() as pw:
     pg.evaluate("__v3.srv(0)")
     pg.wait_for_timeout(200)
     ok(pg.evaluate('__v3.playBtn()').startswith('Livello 1'), 'pulsante «Livello 1»')
-    ok(pg.locator('.mc').count() == 3, '3 missioni della sezione sotto la mappa')
-    ok(map_pixels(pg, [0, 1100, 1024, 1536]) > 30, 'la mappa è disegnata')
-    ok(pg.locator('#mapBox .need').count() == 1, 'un fumetto sulla mappa')
-    pg.screenshot(path=f'{SHOTS}/a1_mappa.png')
+    pg.wait_for_function("document.getElementById('board').width > 0")
+    ok(board_lum(pg) > 100, 'il puzzle è disegnato nella Home (immagine sbiadita)')
+    ok(pg.locator('#packWrap').is_visible() and txt('packTag') == '⭐ 0/10', 'pacchetto appeso: ⭐ 0/10')
+    ok(pg.evaluate("document.getElementById('tray').classList.contains('empty')") and 'Vinci livelli' in txt('trayHint') and txt('pzCnt') == '🧩 0/48', 'vassoio vuoto, 0/48')
+    ok(pg.locator('#mapWrap').count() == 0 and pg.locator('.mc').count() == 0, 'niente più mappa e missioni della sezione')
+    pg.screenshot(path=f'{SHOTS}/a1_home.png')
 
     # livello 1 dal pulsante
     pg.locator('#playBtn').click()
@@ -135,31 +146,39 @@ with sync_playwright() as pw:
     pg.wait_for_selector('#home.on')
     ok(P(pg, 'P.stars') == 1 and P(pg, 'P.lvl') == 1 and P(pg, 'P.coins') == 1050, 'stella e 50 monete dopo la vittoria')
     ok(pg.evaluate('__v3.playBtn()').startswith('Livello 2'), 'pulsante «Livello 2»')
+    pg.wait_for_function("document.getElementById('packTag').textContent === '⭐ 1/10'", timeout=5000)
+    ok(True, 'la stella vola nel pacchetto: ⭐ 1/10')
 
-    # missioni 1 e 2 con le stelle (livelli 2-12 saltati a mano)
+    # livelli 2-12 saltati a mano: 12 stelle, pacchetto pronto; il livello 13 aspetta la Pianta fiorita
     pg.evaluate('(() => { const P = __v3.P(); P.lvl = 12; P.stars = 12; __v3.save(); __v3.home(); })()')
     pg.wait_for_timeout(400)
-    pg.wait_for_selector('#mapBox .need.ready')
-    ok(pg.locator('#mapBox .need.ready').count() == 1, 'missione 1 pronta con 12 stelle (fumetto sulla mappa)')
-    ok(pg.locator('.mc.ready').count() == 1, 'missione 1 pronta anche nelle fasi sotto la mappa')
-    ok(pg.evaluate("document.getElementById('playBtn').classList.contains('off') && !!document.querySelector('#playBtn img[src*=lucchetto]')"), 'livello 13 chiuso (lucchetto) finché la sezione non è finita')
-    map_pixels(pg, [445, 1106, 839, 1212], 'save')
-    pg.wait_for_selector('#mapBox .need.ready'); pg.locator('#mapBox .need.ready').click(force=True)
-    pg.wait_for_timeout(200)
-    idle(pg)
-    pg.wait_for_timeout(300)
-    ok(P(pg, 'P.mis[0]') and P(pg, 'P.stars') == 7, 'missione 1 fatta, 5 stelle spese')
-    diff = map_pixels(pg, [445, 1106, 839, 1212], 'diff')
-    ok(diff > 3, f'la mappa cambia dove c\'è la missione (differenza media {diff:.1f})')
-    pg.wait_for_selector('.mc.ready'); pg.locator('.mc.ready').click(force=True)
-    pg.wait_for_timeout(200)
-    idle(pg)
-    pg.wait_for_timeout(300)
-    ok(P(pg, 'P.mis[1]') and P(pg, 'P.stars') == 0, 'missione 2 fatta, 7 stelle spese')
-    pg.wait_for_selector('#mapBox .need')
-    pg.locator('#mapBox .need').click(force=True)
-    ok('Scacchiera' in pg.locator('#toast').inner_text(), 'missione 3: dice di andare nella Scacchiera')
-    pg.screenshot(path=f'{SHOTS}/a4_missioni.png')
+    ok(pg.evaluate("document.getElementById('packWrap').classList.contains('ready')") and txt('packTag') == 'Apri!', 'con 12 stelle il pacchetto è pronto: «Apri!»')
+    ok(pg.evaluate("document.getElementById('playBtn').classList.contains('off') && !!document.querySelector('#playBtn img[src*=lucchetto]')"), 'livello 13 chiuso (lucchetto) finché non si scopre la Pianta fiorita')
+    pg.locator('#playBtn').click()
+    pg.wait_for_selector('#ov.on #goSerra')
+    ok('Serve la Pianta fiorita' in pg.evaluate('__v3.ov()') and 'scoprila nella Scacchiera' in pg.evaluate('__v3.ov()'), 'livello 13: ' + pg.evaluate('__v3.ov()'))
+    close_ov(pg)
+    # il pacchetto
+    pg.locator('#packWrap').click(force=True)
+    pg.wait_for_function('() => !__v3.pz.busy()', timeout=20000)
+    pz = P(pg, 'P.pz')
+    ok(P(pg, 'P.stars') == 2 and len(pz['pile']) == 5 and len(pz['order']) == 43, 'pacchetto aperto: 10 stelle spese, 5 pezzi nel vassoio')
+    ok(pg.locator('#pile canvas').count() == 5 and txt('packTag') == '⭐ 2/10', '5 pezzi disegnati nel vassoio, pacchetto nuovo ⭐ 2/10')
+    ok(len({pz['spot'][str(i)]['k'] for i in pz['pile']}) == 5, 'pezzi sparpagliati nel vassoio, ognuno in un posto diverso')
+    ok(not pg.evaluate("document.getElementById('pzDim').classList.contains('on')"), 'lo sfondo torna chiaro')
+    pg.screenshot(path=f'{SHOTS}/a4_pacchetto.png')
+    # trascinare: al posto giusto si incastra, altrove torna nel vassoio
+    pid = pz['pile'][0]
+    wrong = (pid + 7) % 48
+    drag_piece(pg, pid, wrong)
+    ok(pid in P(pg, 'P.pz.pile') and pid not in P(pg, 'P.pz.placed'), 'pezzo lasciato nel posto sbagliato: torna nel vassoio')
+    drag_piece(pg, pid, pid)
+    ok(P(pg, 'P.pz.placed') == [pid] and len(P(pg, 'P.pz.pile')) == 4 and txt('pzCnt') == '🧩 1/48', 'pezzo al posto giusto: si incastra (1/48)')
+    pg.screenshot(path=f'{SHOTS}/a4b_pezzo.png')
+    pg.reload()
+    pg.wait_for_selector('#home.on'); pg.wait_for_timeout(600)
+    ok(P(pg, 'P.pz.placed') == [pid] and len(P(pg, 'P.pz.pile')) == 4 and pg.locator('#pile canvas').count() == 4, 'puzzle salvato: dopo la ricarica pezzi messi e vassoio come prima')
+    pg.evaluate("__v3.srv(0)")
 
     # la Serra
     pg.locator('#serraBtn').click()
@@ -224,7 +243,9 @@ with sync_playwright() as pw:
     pg.screenshot(path=f'{SHOTS}/a6_serra_fatta.png')
     pg.locator('#okBtn').click()
     pg.wait_for_selector('#home.on')
-    ok(True, 'OK porta alla mappa')
+    ok(True, 'OK porta alla Home')
+    ok(P(pg, 'P.sk') == 1 and pg.evaluate('__v3.playBtn()').startswith('Livello 13') and not pg.evaluate("document.getElementById('playBtn').classList.contains('off')"), 'Pianta fiorita scoperta: livello 13 aperto')
+    ok(pg.evaluate("document.getElementById('serraIc').src.endsWith('A5.webp')") and txt('serraSub') == '✓', 'sul pulsante della Scacchiera la Pianta fiorita ✓')
     pg.locator('#serraBtn').click()
     pg.wait_for_selector('#serraScr.on')
     pg.wait_for_timeout(300)
@@ -237,17 +258,30 @@ with sync_playwright() as pw:
     pg.locator('#sBack').click()
     pg.wait_for_selector('#home.on')
     pg.wait_for_timeout(300)
-    pg.wait_for_selector('#mapBox .need.ready')
-    ok(pg.locator('#mapBox .need.ready').count() == 1, 'missione 3 pronta dopo la Serra')
-    pg.wait_for_selector('#mapBox .need.ready'); pg.locator('#mapBox .need.ready').click(force=True)
+    # la Scacchiera resta la stessa finché non si arriva al blocco dopo (livello 101)
+    ok(pg.evaluate('__v3.serra.get().k') == 0, 'la tavola resta quella della Pianta fiorita fino al livello 101')
+    # puzzle finito: restano 3 pezzi da mettere
+    coins0 = P(pg, 'P.coins')
+    pg.evaluate('__v3.pz.fill(3)')
+    for pid in P(pg, 'P.pz.pile'):
+        pg.evaluate(f'__v3.pz.place({pid})')
     pg.wait_for_selector('#ov.on #okBtn', timeout=20000)
-    ok('sezione completata' in pg.evaluate('__v3.ov()').lower(), 'sezione completata: ' + pg.evaluate('__v3.ov()'))
-    pg.screenshot(path=f'{SHOTS}/a7_sezione.png')
+    ok('Puzzle completato' in pg.evaluate('__v3.ov()') and P(pg, 'P.coins') == coins0 + 500, 'puzzle completato: ' + pg.evaluate('__v3.ov()'))
+    ok(txt('livesN') == '∞', 'vite infinite dopo il puzzle')
+    pg.screenshot(path=f'{SHOTS}/a7_puzzle_finito.png')
     pg.locator('#okBtn').click()
     pg.wait_for_timeout(400)
-    ok('Il vialetto' in txt('secName') and pg.evaluate('__v3.playBtn()').startswith('Livello 13'), 'sezione 2 aperta, livello 13')
-    ok(txt('livesN') == '∞', 'vite infinite dopo la sezione')
-    pg.screenshot(path=f'{SHOTS}/a8_sezione2.png')
+    ok(P(pg, 'P.pz.k') == 1 and P(pg, 'P.pz.placed') == [], 'si passa al puzzle 2')
+    ok(not pg.locator('#packWrap').is_visible() and 'Nuovo puzzle in arrivo' in txt('trayHint'), 'puzzle 2 non ancora disegnato: «Nuovo puzzle in arrivo!», niente pacchetto')
+    ok(board_lum(pg) > 50, 'nella Home resta il puzzle finito')
+    pg.screenshot(path=f'{SHOTS}/a8_in_arrivo.png')
+    pg.evaluate("__v3.tab('collScr')")
+    ok(pg.locator('#collBody .pzg div.on').count() == 1 and pg.locator('#collBody .pzg div').count() == 8, 'Collezione: 1 puzzle su 8')
+    pg.locator('#collBody .pzg div.on').click()
+    ok('Il giardino incantato' in pg.evaluate('__v3.ov()'), 'il puzzle finito si vede grande')
+    pg.screenshot(path=f'{SHOTS}/a8b_collezione.png')
+    close_ov(pg)
+    pg.evaluate('__v3.home()')
 
     # poteri
     pg.evaluate('__v3.start(3)')
@@ -374,7 +408,7 @@ with sync_playwright() as pw:
     ok('versione' in pg.locator('#ver').inner_text(), 'impostazioni: info con la versione')
     pg.locator('#setX').click()
     pg.locator('#tabs [data-tab="home"]').click()
-    ok(pg.evaluate('__v3.scr()') == 'home', 'Home riporta alla mappa')
+    ok(pg.evaluate('__v3.scr()') == 'home', 'la scheda Home riporta alla Home')
     # minigioco a monete quando non è gratis
     pg.evaluate("(() => { const P = __v3.P(); P.mgAt = __v3.now() + 3600e3; P.coins = 1000; })()")
     pg.evaluate('__v3.mg.open()')
@@ -389,27 +423,62 @@ with sync_playwright() as pw:
     ok(not errs, f'nessun errore: {errs}')
     ctx.close()
 
+    # ---------- salvataggio di prima del puzzle (mappa a sezioni): pezzi scoperti e stelle tornano ----------
+    ctx = br.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=1, is_mobile=True, has_touch=True)
+    pg = ctx.new_page()
+    errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    ctx.add_init_script("""if (!sessionStorage.getItem('vecchio')) { sessionStorage.setItem('vecchio', '1'); localStorage.setItem('semeV3.gioco', JSON.stringify({ v: 1, g: 'V3', lvl: 20, stars: 3, st: 20, coins: 2000, lives: 5, livesAt: Date.now(), ch: 10, chAt: Date.now(),
+        sec: 1, mis: { 0: true, 1: true, 2: true, 3: true }, found0: true, serra: null, pw: { hammer: 1, broom: 1, jolly: 1 }, pwOn: { hammer: 1, broom: 1, jolly: 1 }, hints: {}, top: 5 })); }""")
+    pg.goto(BASE + '?fast=1&seed=3')
+    pg.wait_for_selector('#home.on'); pg.wait_for_timeout(500)
+    ok(P(pg, 'P.sk') == 1 and P(pg, 'P.stars') == 20 and P(pg, 'P.sec') is None and P(pg, 'P.pz.order.length') == 48, 'salvataggio di prima: Pianta fiorita scoperta, 20 stelle per i pacchetti, puzzle nuovo')
+    ok(pg.evaluate('__v3.playBtn()').startswith('Livello 21') and txt('packTag') == 'Apri!', 'salvataggio di prima: livello 21 aperto, pacchetto pronto')
+    ok(pg.evaluate('__v3.serra.get().k') == 0 and pg.evaluate('__v3.serra.get().done'), 'salvataggio di prima: tavola della Pianta fiorita già fatta')
+    # arrivati al livello 101 serve il Cespuglietto fiorito: si apre la tavola dopo e i premi rimasti si incassano
+    pg.evaluate("(() => { const g = __v3.serra.get(); const i = g.grid.findIndex(x => !x); g.grid[i] = { id: 990, rw: 'M', t: 2 }; __v3.save(); })()")
+    c0 = P(pg, 'P.coins')
+    pg.evaluate("(() => { const P = __v3.P(); P.lvl = 100; __v3.save(); __v3.home(); })()")
+    ok(pg.evaluate('__v3.playBtn()').startswith('Livello 101') and pg.evaluate("document.getElementById('playBtn').classList.contains('off')"), 'livello 101 chiuso finché non si scopre il Cespuglietto fiorito')
+    ok(pg.evaluate('__v3.serra.get().k') == 1 and P(pg, 'P.coins') >= c0 + 30, 'Scacchiera: tavola del Cespuglietto fiorito, premi rimasti incassati (almeno +30 monete)')
+    pg.evaluate('(() => { const P = __v3.P(); P.ch = 99; __v3.serra.open(); })()')
+    steps = 0
+    while not pg.locator('#ov.on').count() and steps < 300:
+        pg.evaluate(SOLVE_SERRA)
+        steps += 1
+    pg.wait_for_selector('#ov.on')
+    ok('Hai scoperto il Cespuglietto fiorito' in pg.evaluate('__v3.ov()') and P(pg, 'P.sk') == 2, 'Scacchiera: ' + pg.evaluate('__v3.ov()'))
+    pg.locator('#okBtn').click()
+    pg.wait_for_selector('#home.on'); pg.wait_for_timeout(300)
+    ok(not pg.evaluate("document.getElementById('playBtn').classList.contains('off')"), 'livello 101 aperto')
+    pg.locator('#playBtn').click()
+    pg.wait_for_selector('#ov.on')
+    ok('Cespuglietto fiorito' in pg.evaluate('__v3.ov()'), 'livello 101: spiegazione del pezzo nuovo: ' + pg.evaluate('__v3.ov()'))
+    pg.screenshot(path=f'{SHOTS}/c1_livello101.png')
+    ok(not errs, f'salvataggio di prima: nessun errore {errs}')
+    ctx.close()
+
     # ---------- misure di altri schermi ----------
-    # iPad in orizzontale: barra in colonna a sinistra, schede in colonna a destra, niente sopra alla mappa né al livello
+    # iPad in orizzontale: barra in colonna a sinistra, schede in colonna a destra, niente sopra al puzzle né al livello
     for (w, h, name) in [(1180, 820, 'ipad_oriz'), (1024, 768, 'ipad_oriz_piccolo')]:
         ctx = br.new_context(viewport={'width': w, 'height': h}, device_scale_factor=1, is_mobile=True, has_touch=True)
         pg = ctx.new_page()
         pg.goto(BASE + '?fast=1&seed=3')
         pg.wait_for_selector('#home.on')
         pg.wait_for_timeout(500)
-        r = pg.evaluate("""(() => { const R = id => document.getElementById(id).getBoundingClientRect(), b = R('bar'), t = R('tabs'), m = R('mapWrap'), p = R('panel'),
+        r = pg.evaluate("""(() => { const R = id => document.getElementById(id).getBoundingClientRect(), b = R('bar'), t = R('tabs'), m = R('boardWrap'), p = R('hBtns'),
             c = document.getElementById('coinsN').getBoundingClientRect(), pl = document.querySelector('#cCoins .plus').getBoundingClientRect();
             return [b.right <= 200 && b.height >= innerHeight - 1, t.left >= innerWidth - 130 && t.height >= innerHeight - 1, m.left >= b.right && m.right <= t.left && p.left >= b.right && p.right <= t.left,
               p.bottom <= innerHeight + 1, c.right <= pl.left + 1]; })()""")
-        ok(r == [True] * 5, f'{name}: barra a sinistra, schede a destra, mappa e pannello in mezzo, monete leggibili {r}')
-        pg.screenshot(path=f'{SHOTS}/{name}_mappa.png')
-        # girato in verticale e di nuovo in orizzontale: la mappa resta grande (3/12: su iPad tornando in verticale restava una striscia)
+        ok(r == [True] * 5, f'{name}: barra a sinistra, schede a destra, puzzle e pulsanti in mezzo, monete leggibili {r}')
+        pg.screenshot(path=f'{SHOTS}/{name}_home.png')
+        # girato in verticale e di nuovo in orizzontale: il puzzle resta grande (3/12: su iPad tornando in verticale la mappa restava una striscia)
         for (vw, vh, tag) in [(h, w, 'verticale'), (w, h, 'orizzontale')]:
             pg.set_viewport_size({'width': vw, 'height': vh})
             pg.wait_for_timeout(900)
-            r = pg.evaluate("""(() => { const a = document.getElementById('mapArea').getBoundingClientRect(), p = document.getElementById('panel').getBoundingClientRect(), b = document.getElementById('mapBox').getBoundingClientRect();
-                return [Math.round(a.height), Math.round(b.height), Math.round(p.top - a.bottom), Math.round(p.bottom), innerHeight]; })()""")
-            ok(r[0] >= min(r[1], 400) and 0 <= r[2] <= 12 and r[3] <= r[4] + 1, f'{name} girato in {tag}: mappa alta {r}')
+            r = pg.evaluate("""(() => { const a = document.getElementById('boardWrap').getBoundingClientRect(), p = document.getElementById('hBtns').getBoundingClientRect(), k = document.getElementById('packWrap').getBoundingClientRect();
+                return [Math.round(a.height), Math.round(p.bottom), innerHeight, Math.round(Math.abs((k.left + k.right) / 2 - (a.left + a.right) / 2))]; })()""")
+            ok(r[0] >= 420 and r[1] <= r[2] + 1 and r[3] <= 12, f'{name} girato in {tag}: puzzle alto, pacchetto sopra il puzzle {r}')
         pg.screenshot(path=f'{SHOTS}/{name}_girato.png')
         pg.locator('#playBtn').click()
         close_ov(pg)
@@ -428,8 +497,8 @@ with sync_playwright() as pw:
         pg.goto(BASE + '?fast=1&seed=3')
         pg.wait_for_selector('#home.on')
         pg.wait_for_timeout(500)
-        r = pg.evaluate("(() => { const p = document.getElementById('panel').getBoundingClientRect(), m = document.getElementById('mapWrap').getBoundingClientRect(), b = document.getElementById('bar').getBoundingClientRect(); return [p.bottom, m.height, b.bottom, m.top, innerHeight]; })()")
-        ok(r[0] <= r[4] + 1 and r[1] > 120 and r[2] <= r[3] + 2, f'{name}: mappa, barra e pannello dentro lo schermo {r}')
+        r = pg.evaluate("(() => { const p = document.getElementById('hBtns').getBoundingClientRect(), m = document.getElementById('boardWrap').getBoundingClientRect(), b = document.getElementById('bar').getBoundingClientRect(), t = document.getElementById('tabs').getBoundingClientRect(), y = document.getElementById('tray').getBoundingClientRect(); return [p.bottom, m.height, b.bottom, m.top, t.top, y.top - m.bottom, m.right, innerWidth]; })()")
+        ok(r[0] <= r[4] + 1 and r[1] > 250 and r[2] <= r[3] + 2 and r[5] >= 0 and r[6] <= r[7], f'{name}: puzzle, vassoio, pulsanti e barra dentro lo schermo {r}')
         r = pg.evaluate("(() => { const xs = [...document.querySelectorAll('#bar > *')].filter(e => e.offsetWidth).map(e => e.getBoundingClientRect()); return [xs.length, Math.min(...xs.map(b => b.left)), Math.max(...xs.map(b => b.right)), innerWidth]; })()")
         ok(r[0] == 5 and r[1] >= 0 and r[2] <= r[3], f'{name}: barra con vite, monete, cariche, stelle e ingranaggio dentro lo schermo {r}')
         pg.evaluate("(() => { const P = __v3.P(); P.coins = 123456; P.lives = 0; P.ch = 5; P.stars = 25; __v3.save(); __v3.home(); })()"); pg.wait_for_timeout(300)
@@ -438,9 +507,9 @@ with sync_playwright() as pw:
         pg.evaluate("(() => { const P = __v3.P(); P.coins = 1000; P.lives = 5; P.ch = 10; P.stars = 0; __v3.save(); __v3.home(); })()"); pg.wait_for_timeout(300)
         r = pg.evaluate("(() => { const b = document.getElementById('serraBtn').getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(document.querySelector('#serraBtn .st').firstChild); const t = g.getBoundingClientRect(), p = document.getElementById('playBtn').getBoundingClientRect(); return [t.right, b.right, p.left]; })()")
         ok(r[0] <= r[1] and r[1] <= r[2], f'{name}: «Scacchiera» dentro il suo pulsante {r}')
-        r = pg.evaluate("(() => { const w = document.getElementById('mapWrap'), up = document.getElementById('mUp').classList.contains('on'), dn = document.getElementById('mDown').classList.contains('on'); return [w.scrollTop > 10 === up, w.scrollTop + w.clientHeight < w.scrollHeight - 10 === dn]; })()")
-        ok(r == [True, True], f'{name}: frecce della mappa solo dove si scorre {r}')
-        pg.screenshot(path=f'{SHOTS}/{name}_mappa.png')
+        r = pg.evaluate("(() => { const a = document.getElementById('boardWrap').getBoundingClientRect(), k = document.getElementById('pack').getBoundingClientRect(), b = document.getElementById('bar').getBoundingClientRect(); return [Math.round(Math.abs((k.left + k.right) / 2 - (a.left + a.right) / 2)), Math.round(k.top - b.bottom)]; })()")
+        ok(r[0] <= 12 and r[1] >= 0, f'{name}: pacchetto appeso sotto la barra, sopra il puzzle {r}')
+        pg.screenshot(path=f'{SHOTS}/{name}_home.png')
         pg.locator('#playBtn').click()
         close_ov(pg)
         r = pg.evaluate("(() => { const f = document.getElementById('foot').getBoundingClientRect(), s = document.getElementById('stage').getBoundingClientRect(), h = document.getElementById('hud').getBoundingClientRect(), b = document.getElementById('bar').getBoundingClientRect(); return [f.bottom, f.right, s.left, innerHeight, innerWidth, h.top, b.bottom]; })()")

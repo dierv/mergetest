@@ -31,7 +31,10 @@
     { goal: 5, cover: 10, hidden: [[1, 5], [2, 1]], prizes: ['C', 'M', 'C'] },
     { goal: 6, cover: 15, hidden: [[1, 7], [2, 2], [3, 1]], prizes: ['C', 'M', 'C'] }
   ];
-  BOARDS.forEach((B, k) => { B.spawn = halving(Math.max(1, B.goal - 4)); B.prizeT = halving(Math.min(4, k + 1)); });
+  /* 5/12, mondo da 800 livelli: una tavola per blocco da 100, fino all'Albero delle stelle (12º gradino). Dalla terza in poi tutto sale
+     di un gradino a tavola (pezzi dal pulsante, nascosti e di riempimento), così ogni tavola chiede più o meno lo stesso lavoro della seconda. */
+  for (let k = 2; k < 8; k++) BOARDS.push({ goal: 5 + k, cover: 15, hidden: [[k, 7], [k + 1, 2], [k + 2, 1]], prizes: ['C', 'M', 'C'], fill: k });
+  BOARDS.forEach((B, k) => { B.spawn = k < 2 ? halving(Math.max(1, B.goal - 4)) : Array(k - 1).fill(0).concat([2, 1]); B.prizeT = halving(Math.min(4, k + 1)); });
   const pick = (w, u) => { let tot = 0; w.forEach(x => tot += x); u *= tot; for (let k = 0; k < w.length; k++) { u -= w[k]; if (u < 0) return k + 1; } return w.length; };
 
   function rngOf(seed) {
@@ -45,7 +48,7 @@
     const stuff = [];
     B.hidden.forEach(([g, n]) => { for (let i = 0; i < n; i++) stuff.push({ g }); });
     B.prizes.forEach(t => stuff.push({ rw: t, t: 1 }));
-    while (stuff.length < B.cover) stuff.push({ g: 1 });               /* se le ricette sono più corte del cespuglio: Semi */
+    while (stuff.length < B.cover) stuff.push({ g: B.fill || 1 });    /* se le ricette sono più corte del cespuglio: i pezzi più piccoli */
     for (let i = stuff.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [stuff[i], stuff[j]] = [stuff[j], stuff[i]]; }
     for (let i = 0; i < B.cover; i++) s.grid[i] = { id: s.nid++, bush: true, hide: stuff[i] };
     settle(s);

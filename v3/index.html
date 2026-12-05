@@ -10,9 +10,10 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="icon" href="../icon-192.png">
-<!-- V3 (3/12/2026): livelli a caduta + Serra + mappa del Giardino (sezioni 1 e 2: 24 livelli e 2 tabelloni della Serra).
-     Pagina a parte: il gioco vero (v2/) non cambia. Logica dei livelli in logica.js, livelli in livelli.js (mosse tarate con
-     tools/taratura.js), Serra in serra.js, sezioni e missioni in mondo.js; disegni e suoni del gioco vero (../v2/) e nuovi in art/. -->
+<!-- V3 (3/12/2026): livelli a caduta + Scacchiera; dal 5/12 al posto della mappa il puzzle (puzzle.js): mondo Giardino da 800 livelli,
+     un puzzle 6×8 ogni 100 livelli, pezzi a pacchetti di 5 ogni 10 stelle. Logica dei livelli in logica.js, livelli in livelli.js
+     (fatti da tools/genera.js e tarati con tools/taratura.js), Scacchiera in serra.js, puzzle del mondo in mondo.js; disegni e suoni
+     del gioco v2 (../v2/) e nuovi in art/. -->
 <style>
   :root { --ink: #2b1d14; --card: #fffdf7; --field: #e3e5e4; --gold: #f4b400; --cs: 64px; --sc: 64px; --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); --barH: 50px; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -438,6 +439,83 @@
     #toast { top: calc(var(--sat) + 20px); }
   }
   .qt .go.off { background: linear-gradient(#dcdcdc, #a9a9a9); border-color: #8a8a8a; box-shadow: 0 3px 0 #7d7d7d; animation: none; --o: #6d6d6d; }
+  /* ---------- Home col puzzle (5/12, dalla demo v3/demo/puzzle.html: "perfetto. sviluppa il gioco vero cosi") ---------- */
+  #home.scr { justify-content: flex-start; gap: 8px; }
+  #boardBox { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
+  #boardWrap { position: relative; padding: 6px; border-radius: 16px; background: linear-gradient(#2f6fd6, #1d4fa8); border: 3px solid #10305e; box-shadow: 0 5px 0 rgba(0,0,0,.25); }
+  #boardWrap.bump { animation: pzbump .25s ease-out; }
+  @keyframes pzbump { 40% { transform: scale(1.015); } }
+  #board { display: block; border-radius: 10px; }
+  #boardWrap .sweep { position: absolute; inset: 6px; border-radius: 10px; pointer-events: none; overflow: hidden; }
+  #boardWrap.done .sweep::after { content: ''; position: absolute; top: -20%; bottom: -20%; width: 40%; left: -60%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.75), transparent); transform: skewX(-20deg); animation: pzsweep 1.6s ease-in-out 2; }
+  @keyframes pzsweep { to { left: 130%; } }
+  /* pacchetto appeso: la corda esce da sotto la barra in alto */
+  #packWrap { position: absolute; top: calc(var(--sat) + var(--barH) - 14px); left: 50%; width: 140px; margin-left: -70px; transform-origin: 50% 0; z-index: 10; will-change: transform;
+    animation: pzswing 2.6s ease-in-out infinite; cursor: pointer; }
+  #packWrap.ready { animation: pzswingBig 1.1s ease-in-out infinite; }
+  #packWrap.drop { animation: pzdrop .9s cubic-bezier(.3,1.6,.5,1) both; }
+  #packWrap.faded { opacity: .25; transition: opacity .2s; }   /* mentre trascini un pezzo non copre il puzzle */
+  @keyframes pzswing { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+  @keyframes pzswingBig { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+  @keyframes pzdrop { 0% { transform: translateY(-260px) rotate(0); } 70% { transform: translateY(10px) rotate(6deg); } 100% { transform: translateY(0) rotate(-4deg); } }
+  #rope { position: relative; z-index: 2; width: 4px; height: 46px; margin: 0 auto; background: repeating-linear-gradient(#c79a5b 0 6px, #8a6232 6px 9px); border-radius: 2px; }
+  #pack { position: relative; width: 116px; height: 146px; margin: -24px auto 0; transition: transform .1s; }
+  #pack svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 6px 4px rgba(0,0,0,.3)); }
+  #packWrap.ready #pack svg { animation: pzglow 1.1s ease-in-out infinite; }
+  @keyframes pzglow { 0%, 100% { filter: drop-shadow(0 6px 4px rgba(0,0,0,.3)) drop-shadow(0 0 6px rgba(255,230,90,.6)); }
+    50% { filter: drop-shadow(0 6px 4px rgba(0,0,0,.3)) drop-shadow(0 0 18px rgba(255,230,90,1)); } }
+  #pack .shine { animation: pzshine 2.4s ease-in-out infinite; }
+  @keyframes pzshine { 0%, 55% { transform: translateX(-160px) skewX(-20deg); } 100% { transform: translateX(200px) skewX(-20deg); } }
+  #pack.wiggle { animation: pzwiggle .4s; }
+  @keyframes pzwiggle { 25% { transform: rotate(-10deg) scale(1.05); } 50% { transform: rotate(9deg); } 75% { transform: rotate(-5deg); } }
+  #pack.charge { animation: pzcharge .5s ease-in both; }
+  @keyframes pzcharge { 0% { transform: scale(1); } 30% { transform: scale(1.15, .82); } 55% { transform: scale(.9, 1.15) rotate(-6deg); } 70% { transform: scale(1.1) rotate(6deg); }
+    85% { transform: scale(1.05) rotate(-6deg); } 100% { transform: scale(1.25) rotate(0); } }
+  #pack.gone, #packWrap.opening #packTag, #packWrap.opening #rope { visibility: hidden; }   /* scoppiato: via anche corda e cartellino */
+  #packTag { display: block; width: max-content; margin: 6px auto 0; padding: 3px 14px; border-radius: 16px; background: #fff; color: var(--navy);
+    border: 3px solid #8a4b00; font: 900 21px var(--fd); box-shadow: 0 3px 0 rgba(0,0,0,.25); }   /* scritta scura su bianco (4/12: "queste scritte non si leggono") */
+  #packWrap.ready #packTag { animation: pztag .55s ease-in-out infinite alternate; }
+  #packTag.pop { animation: pzpop .35s ease-out; }
+  @keyframes pztag { to { transform: scale(1.12); } }
+  @keyframes pzpop { 40% { transform: scale(1.18); } }
+  /* vassoio dei pezzi, sparpagliati lungo tutta la barra (5/12, l'utente: "NON tutti in colonna a destra") */
+  #tray { width: 100%; max-width: 540px; height: 104px; flex: none; position: relative; border-radius: 20px; background: rgba(255,255,255,.88);
+    border: 3px solid #fff; box-shadow: 0 4px 0 rgba(0,0,0,.18); display: flex; align-items: center; }
+  #pile { position: absolute; inset: 0; }
+  #tray.bump { animation: pzbump .25s ease-out; }
+  #pile canvas { position: absolute; filter: drop-shadow(0 3px 3px rgba(0,0,0,.35)); touch-action: none; }
+  #pile canvas.wig { animation: pzwig .3s; }
+  @keyframes pzwig { 50% { scale: 1.12; } }
+  #tray:not(.empty) #trayHint { visibility: hidden; }
+  #tray.empty #pile { display: none; }
+  #trayHint { flex: 1; padding: 0 12px; color: var(--navy); font: 900 17px/1.25 var(--fd); text-align: center; }
+  #trayHint b { display: block; font-size: 26px; }
+  #pzCnt { position: absolute; right: 14px; top: -15px; padding: 2px 10px; border-radius: 13px; background: #fff; border: 2px solid #b9d4ee; font: 900 15px var(--fd); color: var(--navy);
+    z-index: 900; pointer-events: none; box-shadow: 0 2px 0 rgba(0,0,0,.12); }
+  #pzCnt:empty { display: none; }
+  #hBtns { width: 100%; max-width: 540px; margin-top: 0; flex: none; }
+  #home.pzshake { animation: pzshake .32s linear; }
+  @keyframes pzshake { 20% { transform: translate(-5px, 2px); } 40% { transform: translate(5px, -3px); } 60% { transform: translate(-4px, 1px); } 80% { transform: translate(3px, -1px); } }
+  /* quando escono i pezzi lo sfondo si oscura (5/12, l'utente: "quando compaiono i pezzi oscurerei lo sfondo, cosi si vedono bene") */
+  #pzDim { position: fixed; inset: 0; z-index: 45; background: rgba(6,18,40,.62); opacity: 0; pointer-events: none; transition: opacity .3s; }
+  #pzDim.on { opacity: 1; pointer-events: auto; }
+  #pzFx { position: fixed; inset: 0; z-index: 47; pointer-events: none; }
+  .pzfly { position: fixed; left: 0; top: 0; z-index: 48; pointer-events: none; will-change: transform; filter: drop-shadow(0 6px 6px rgba(0,0,0,.35)); }
+  .pzflash { position: fixed; z-index: 47; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(#fff, rgba(255,255,255,.8) 40%, rgba(255,240,170,0) 70%); animation: pzflash .45s ease-out forwards; }
+  @keyframes pzflash { to { transform: scale(9); opacity: 0; } }
+  .card img.bigpz.big { width: min(270px, 70vw); height: auto; aspect-ratio: 3 / 4; }
+  .card img.bigpz { display: block; width: 150px; height: 200px; object-fit: cover; margin: 4px auto 10px; border-radius: 12px; border: 4px solid #fff; box-shadow: 0 4px 0 rgba(0,0,0,.2); }
+  .pzg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 6px; }
+  .pzg div { aspect-ratio: 3 / 4; border-radius: 10px; background: rgba(255,255,255,.88) center / cover no-repeat; border: 3px solid #fff; display: grid; place-items: center;
+    font: 900 26px var(--fd); color: #9bb6d6; box-shadow: 0 2px 0 rgba(0,0,0,.12); }
+  .pzg div.on { color: transparent; }
+  @media (max-height: 700px) { #rope { height: 34px; } #pack { width: 84px; height: 106px; margin-top: -16px; }
+    #tray { height: 84px; } #home.scr { gap: 6px; } }
+  @media (orientation: landscape) and (min-height: 600px) {
+    #packWrap { top: calc(var(--sat) - 14px); left: calc(50% + (var(--sal) + var(--sideL) - var(--sar) - var(--sideR)) / 2); }
+  }
 </style>
 </head>
 <body>
@@ -451,15 +529,38 @@
 </div>
 
 <section id="home" class="scr tabbed">
-  <div id="mapArea"><div id="mapWrap"><div id="mapBox"><canvas id="mapCv"></canvas></div></div><div class="mhint up" id="mUp">▲</div><div class="mhint down" id="mDown">▼</div></div>
-  <div id="panel">
-    <div class="sh"><span id="secName">Sezione 1 · L'ingresso</span><small id="secLv"></small></div>
-    <div class="mis" id="mis"></div>
-    <div class="btns">
-      <button id="serraBtn"><span class="sb"><img src="art/tappa_oro.webp" alt=""><img class="in" id="serraIc" src="art/uovo.webp" alt=""></span>
-        <span class="st">Scacchiera<small id="serraSub"></small></span><span class="dot" id="serraDot"></span></button>
-      <button id="playBtn">Livello 1</button>
+  <!-- Home col puzzle (5/12, l'utente: "farei tutto nella pagina home. teniamo in basso i pezzi, e i livelli. sopra il pacchetto che penzola") -->
+  <div id="packWrap">
+    <div id="rope"></div>
+    <div id="pack">
+        <svg viewBox="0 0 120 150" aria-label="Pacchetto di pezzi">
+          <defs>
+            <linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffcf4a"/><stop offset=".55" stop-color="#ff8a3d"/><stop offset="1" stop-color="#f2475a"/></linearGradient>
+            <clipPath id="pc"><path id="packShape" d="M8 20 l8 -9 l8 9 l8 -9 l8 9 l8 -9 l8 9 l8 -9 l8 9 l8 -9 l8 9 l8 -9 l8 9 l8 -9 V138 a8 8 0 0 1 -8 8 H16 a8 8 0 0 1 -8 -8 Z"/></clipPath>
+          </defs>
+          <use href="#packShape" fill="url(#pg)"/>
+          <g clip-path="url(#pc)">
+            <rect x="0" y="30" width="120" height="16" fill="#fff" opacity=".28"/>
+            <rect x="0" y="122" width="120" height="8" fill="#fff" opacity=".2"/>
+            <rect class="shine" x="0" y="0" width="34" height="160" fill="#fff" opacity=".45"/>
+          </g>
+          <use href="#packShape" fill="none" stroke="#7a2416" stroke-width="4" stroke-linejoin="round"/>
+          <!-- occhiello per la corda -->
+          <circle cx="60" cy="27" r="6.5" fill="#fff3d6" stroke="#7a2416" stroke-width="3.5"/>
+          <!-- pezzo di puzzle -->
+          <path d="M40 64 h12 a8 8 0 1 1 16 0 h12 v12 a8 8 0 1 1 0 16 v12 h-12 a8 8 0 1 0 -16 0 h-12 Z" fill="#fff" stroke="#7a2416" stroke-width="4" stroke-linejoin="round"/>
+          <text x="60" y="137" text-anchor="middle" font-size="18" font-weight="900" fill="#fff" stroke="#7a2416" stroke-width="4" paint-order="stroke"
+            font-family="ui-rounded, system-ui, sans-serif">×5</text>
+        </svg>
     </div>
+    <span id="packTag"></span>
+  </div>
+  <div id="boardBox"><div id="boardWrap"><canvas id="board"></canvas><div class="sweep"></div></div></div>
+  <div id="tray"><div id="trayHint"></div><div id="pile"></div><span id="pzCnt"></span></div>
+  <div class="btns" id="hBtns">
+    <button id="serraBtn"><span class="sb"><img src="art/tappa_oro.webp" alt=""><img class="in" id="serraIc" src="art/uovo.webp" alt=""></span>
+      <span class="st">Scacchiera<small id="serraSub"></small></span><span class="dot" id="serraDot"></span></button>
+    <button id="playBtn">Livello 1</button>
   </div>
 </section>
 
@@ -488,7 +589,7 @@
 
 <section id="serraScr" class="scr">
   <div class="shead">
-    <button class="back" id="sBack" aria-label="Mappa">‹</button>
+    <button class="back" id="sBack" aria-label="Home">‹</button>
     <div class="sgoal" id="sGoal"></div>
   </div>
   <div id="swrap">
@@ -525,7 +626,7 @@
       <div><img src="../v2/art/mondo1/minigioco/frutto1.webp" alt="">gratis ogni 2 ore · 10 punti = 1 <img src="../v2/art/ui/fulmine.webp" alt=""></div>
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
-    <p class="ver" id="ver">versione 20261204-0649</p>
+    <p class="ver" id="ver">versione 20261205-1832</p>
   </div>
 </div></div>
 <div id="fx"></div>
@@ -550,11 +651,12 @@
   }
 </script>
 <script src="../v2/suoni.js"></script>
-<script src="logica.js?v=20261204-0649"></script>
-<script src="livelli.js?v=20261204-0649"></script>
-<script src="serra.js?v=20261204-0649"></script>
-<script src="mondo.js?v=20261204-0649"></script>
-<script src="minigioco.js?v=20261204-0649"></script>
+<script src="logica.js?v=20261205-1832"></script>
+<script src="livelli.js?v=20261205-1832"></script>
+<script src="serra.js?v=20261205-1832"></script>
+<script src="puzzle.js?v=20261205-1832"></script>
+<script src="mondo.js?v=20261205-1832"></script>
+<script src="minigioco.js?v=20261205-1832"></script>
 <script>
 (function () {
   'use strict';
@@ -576,7 +678,7 @@
      vittoria rende in media ~50 monete; le monete si comprano con i soldi (circa 1.000 monete a euro nei pacchetti grandi).
      Scelte di Claude sulla stessa scala (900 = un "salvataggio"): poteri 3 per 900, livello difficile 100, partenza 1.000 monete. */
   const COINS_START = 1000, WIN_COINS = 50, WIN_HARD = 100, PLUS5 = 900, PLUS5_STEP = 1000, LIFE_REFILL = 900, PW_PRICE = 900, PW_PACK = 3, PW_GIFT = 2;
-  const SEC_GIFT = { coins: 500, infMin: 30 };                          /* sezione finita: 500 monete e 30 minuti di vite infinite */
+  const SEC_GIFT = { coins: 500, infMin: 30 };                          /* puzzle finito (prima: sezione finita): 500 monete e 30 minuti di vite infinite */
   const fmt = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');   /* 1.000, 1.800 (l'italiano del telefono non mette il punto sotto 10.000) */
   /* cariche della Serra (3/12, l'utente: "massimo 10 cariche"): 1 per oggetto; ne torna 1 ogni 12 minuti fino a 10 (tempo scelto da Claude).
      Premi e minigioco le danno tutte, anche oltre 10 ("il punteggio del minigioco si divide per dieci (52 frutte diventano 5 energie)").
@@ -604,10 +706,20 @@
   /* ---------- salvataggio (solo su questo telefono) ---------- */
   const KEY = 'semeV3.gioco';
   const fresh = () => ({ v: 1, lvl: 0, stars: 0, coins: COINS_START, lives: LIVES_MAX, livesAt: now(), inf: 0, ch: CH_MAX, chAt: now(), mgAt: 0,
-    sec: 0, mis: {}, serra: null, pw: { hammer: 0, broom: 0, jolly: 0 }, pwOn: {}, hints: {}, mute: false,
+    sk: 0, pz: null, serra: null, pw: { hammer: 0, broom: 0, jolly: 0 }, pwOn: {}, hints: {}, mute: false,
     g: 'V3', st: 0, top: 1, rws: {}, daily: null, name: '', nameKey: '', icon: '', epoch: 0, updated: 0 });   /* st = stelle vinte in tutto, top = pezzo più alto fatto (collezione) */
   let P = fresh();
-  try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o && o.v === 1) P = Object.assign(fresh(), o); } catch (e) { /* salvataggio rovinato: si riparte */ }
+  try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o && o.v === 1) P = Object.assign(fresh(), upgrade(o)); } catch (e) { /* salvataggio rovinato: si riparte */ }
+  /* salvataggi di prima del puzzle (mappa a sezioni, fino al 4/12): tavole della Scacchiera completate = pezzi scoperti (sk); le stelle
+     vinte finora tornano tutte, per i pacchetti (le missioni della mappa non ci sono più) */
+  function upgrade(o) {
+    if (o.pz === undefined && o.sk === undefined) {
+      let sk = 0; while (o['found' + sk] || (o.serra && o.serra.k === sk && o.serra.done)) sk++;
+      o.sk = sk; o.stars = Math.max(o.stars || 0, o.st || 0);
+      delete o.sec; delete o.mis; for (let k = 0; k < 8; k++) delete o['found' + k];
+    }
+    return o;
+  }
   SEEN = Math.max(SEEN, P.seenT || 0);
   var RESTORING = false;                                              /* partita ripresa dal cloud, pagina in ricarica: non si salva più la vecchia */
   const save = () => { if (RESTORING) return; if (SB) P.serra = { k: SB.k, grid: SB.grid, nid: SB.nid, done: SB.done, taps: SB.taps }; P.updated = now(); P.seenT = SEEN; try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { /* niente spazio */ } pushSoon(); };
@@ -680,95 +792,43 @@
   let toastT = 0;
   function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2600 * Math.max(SPD, .3)); }
 
-  /* ---------- la mappa (Home) ---------- */
-  const sec = () => W.sections[Math.min(P.sec, W.sections.length - 1)];
-  const finished = () => P.sec >= W.sections.length;
-  const misDone = m => !!P.mis[m.k];
-  function curMission() { if (finished()) return null; return sec().missions.find(m => !misDone(m)) || null; }
-  const serraDoneFor = s0 => !!(P.serra && P.serra.k === s0.serra && P.serra.done) || !!P['found' + s0.serra];
-  function misReady(m) { if (!m) return false; return m.serra ? serraDoneFor(sec()) : P.stars >= m.cost; }
-
-  const IMG = {};
-  function img(src) { if (!IMG[src]) { IMG[src] = new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }); } return IMG[src]; }
-  let mapScale = 1, mapDrawn = '';
-  async function drawMap(force) {
-    const wrap = $('mapWrap'), box = $('mapBox'), cv = $('mapCv');
-    /* è la larghezza che fa la grandezza della mappa; si scorre solo in verticale (3/12, l'utente: "scorrimento solo verticale,
-       la larghezza deve essere fissa", "é la larghezza che definisce la grandezza della mappa") */
-    const w = Math.min(wrap.clientWidth, 540), h = Math.round(w * W.map.h / W.map.w);
-    mapScale = w / W.map.w;
-    box.style.width = w + 'px'; box.style.height = h + 'px';
-    const done = W.sections.flatMap(s0 => s0.missions).filter(misDone).map(m => m.k);
-    const sig = w + ':' + done.join(',');
-    if (!force && sig === mapDrawn) return;
-    mapDrawn = sig;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
-    const ctx = cv.getContext('2d');
-    const prima = await img(W.map.prima); if (!prima) return;
-    ctx.drawImage(prima, 0, 0, cv.width, cv.height);
-    if (!done.length) return;
-    const dopo = await img(W.map.dopo); if (!dopo) return;
-    const tmp = document.createElement('canvas'); tmp.width = cv.width; tmp.height = cv.height; const t = tmp.getContext('2d');
-    for (const k of done) {
-      const mk = await img(W.map.mask(k)); if (!mk) continue;
-      t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, tmp.width, tmp.height);
-      t.drawImage(dopo, 0, 0, tmp.width, tmp.height);
-      t.globalCompositeOperation = 'destination-in'; t.drawImage(mk, 0, 0, tmp.width, tmp.height);
-      ctx.drawImage(tmp, 0, 0);
-    }
-  }
-  function mapHints() {
-    const w = $('mapWrap');
-    $('mUp').classList.toggle('on', w.scrollTop > 10);
-    $('mDown').classList.toggle('on', w.scrollTop + w.clientHeight < w.scrollHeight - 10);
-  }
-  $('mapWrap').addEventListener('scroll', mapHints, { passive: true });
-  function scrollMapTo(m, smooth) {
-    const wrap = $('mapWrap'); if (!m) { wrap.scrollTop = wrap.scrollHeight; return; }
-    const y = (m.box[1] + m.box[3]) / 2 * mapScale - wrap.clientHeight / 2;
-    try { wrap.scrollTo({ top: Math.max(0, y), behavior: smooth && SPD === 1 ? 'smooth' : 'auto' }); } catch (e) { wrap.scrollTop = Math.max(0, y); }
-  }
-  function misIcon(m) {
-    if (m.serra) return `<img src="${serraDoneFor(sec()) ? pic(sec().piece) : MY + 'uovo.webp'}" alt="">`;
-    return `<img src="${ART}ui/stella.webp" alt="">${m.cost}`;
-  }
-  function renderHome(scroll) {
+  /* ---------- la Home: il puzzle (5/12) ----------
+     Mondo = 800 livelli, 8 blocchi da 100 (l'utente: "va bene 800 per mondo"); ogni blocco un puzzle 6×8 (puzzle.js), pezzi a pacchetti
+     di 5 ogni 10 stelle. La Scacchiera fa scoprire il pezzo nuovo di ogni blocco (tavola k = pezzo 5 + k); i livelli che lo usano
+     aspettano la scoperta (sec del livello, come prima dal livello 13). La tavola del blocco dopo si apre arrivando al blocco dopo. */
+  const BLOCK = 100, FEM = [3, 5, 11];                                /* FEM: gradini femminili (Piantina, Pianta fiorita, Casetta) */
+  const serraK = () => {
+    const sk = P.sk || 0, inProgress = P.serra && !P.serra.done && P.serra.k <= sk ? P.serra.k : 0;   /* una tavola già cominciata (salvataggi di prima) resta */
+    return Math.min(sk, Math.max(Math.floor(P.lvl / BLOCK), inProgress), S.BOARDS.length - 1);
+  };
+  const pzState = () => { if (!P.pz || typeof P.pz !== 'object' || !Array.isArray(P.pz.order)) P.pz = PUZZLE.fresh(0); return P.pz; };
+  let starFly = 0;
+  const PZ = PUZZLE({
+    state: pzState, puzzles: W.puzzles, stars: () => P.stars, save, muted: () => P.mute, spd: SPD, toast, starImg: ART + 'ui/stella.webp',
+    spend: n => { P.stars -= n; save(); renderBar(); bumpBar('cStars'); }, blocked: () => busy || $('ov').classList.contains('on'), onDone: puzzleDone });
+  function renderHome() {
     renderBar();
-    const s0 = sec();
-    $('secName').textContent = finished() ? 'Prova finita!' : 'Sezione ' + (P.sec + 1) + ' · ' + s0.area;
-    const won = Math.max(0, Math.min(P.lvl, s0.levels[1] + 1) - s0.levels[0]);
-    $('secLv').textContent = finished() ? '' : 'Livelli ' + won + '/12';
-    const cur = curMission();
-    /* le 3 missioni della sezione sotto la mappa (3/12: tolte per accorciare la schermata, poi rimesse — "rimetti le fasi con le stelle
-       sotto visto che abbiamo messo lo scorrimento"); la mappa si scorre, con le frecce */
-    $('mis').innerHTML = s0.missions.map(m => {
-      const done = misDone(m), isCur = cur && m.k === cur.k, ready = isCur && misReady(m);
-      const st = done ? '✓' : ready ? 'Vai!' : isCur ? '' : `<img src="${MY}lucchetto.webp" alt="">`;
-      return `<button class="mc${done ? ' done' : ready ? ' ready' : isCur ? '' : ' wait'}" data-k="${m.k}"><span class="mi">${misIcon(m)}</span><span class="mn">${m.name}</span><span class="ms">${st}</span></button>`;
-    }).join('');
-    $('mis').querySelectorAll('.mc').forEach(b => b.onclick = () => tapMission(+b.dataset.k));
-    /* il fumetto sulla mappa: la missione di adesso */
-    document.querySelectorAll('#mapBox .need').forEach(e => e.remove());
-    drawMap().then(() => {
-      document.querySelectorAll('#mapBox .need').forEach(e => e.remove());
-      if (cur) {
-        const n = document.createElement('button'); n.className = 'need' + (misReady(cur) ? ' ready' : '');
-        n.style.left = cur.need[0] * mapScale + 'px'; n.style.top = cur.need[1] * mapScale + 'px';
-        n.innerHTML = misIcon(cur); n.onclick = () => tapMission(cur.k); $('mapBox').appendChild(n);
-      }
-      if (scroll) scrollMapTo(cur || s0.missions[2]);
-      mapHints();
-    });
-    /* la Serra */
-    const sd = serraDoneFor(s0);
-    $('serraIc').src = sd ? pic(s0.piece) : MY + 'uovo.webp';
+    const k = serraK(), sd = (P.sk || 0) > k;
+    $('serraIc').src = sd ? pic(S.BOARDS[k].goal) : MY + 'uovo.webp';
     $('serraSub').textContent = sd ? '✓' : '';
     renderPlay();
+    PZ.layout();
+  }
+  /* puzzle finito: premio (come la sezione di prima: monete e vite infinite), poi il puzzle dopo */
+  function puzzleDone(k) {
+    P.coins += SEC_GIFT.coins; P.inf = Math.max(P.inf, now()) + SEC_GIFT.infMin * 60e3;
+    save(); snd('stelle'); renderBar();
+    const nx = W.puzzles[k + 1];
+    const c = ov(`<h2>Puzzle completato!</h2><img class="bigpz" src="${W.puzzles[k].img}" alt="">
+      <div class="gifts"><span><img src="${MY}vite_infinite.webp" alt="">${SEC_GIFT.infMin} min</span><span><img src="${ART}ui/moneta.webp" alt="">+${fmt(SEC_GIFT.coins)}</span></div>
+      <p>${nx ? 'Lo trovi nella Collezione.<br>Ecco il prossimo puzzle!' : 'Lo trovi nella Collezione.<br>Nuovo puzzle in arrivo!'}</p>
+      <button class="bt" id="okBtn">Evviva!</button>`);
+    const b = $('ov').getBoundingClientRect(); sparks(b.width / 2, b.height / 2 - 60, 30, 160);
+    c.querySelector('#okBtn').onclick = () => { snd('tasto'); P.pz = PUZZLE.fresh(k + 1); save(); closeOv(); renderHome(); PZ.layout(true); };
   }
   function levelState() {
     if (P.lvl >= L.length) return 'end';
-    if (L[P.lvl].sec - 1 > P.sec) return 'locked';
+    if (L[P.lvl].sec - 1 > (P.sk || 0)) return 'locked';
     if (!canPlay()) return 'nolives';
     return 'play';
   }
@@ -781,13 +841,23 @@
       : 'Livello ' + (P.lvl + 1) + `<small><img src="${MY}vita.webp" alt="">0 · ${mmss(LIFE_MS - (now() - P.livesAt))}</small>`;
   }
   $('playBtn').onclick = () => {
+    if (PZ.busy()) return;
     const st = levelState();
     if (st === 'play') { snd('tasto'); start(P.lvl); return; }
     snd('errore');
-    if (st === 'locked') toast('Prima le 3 missioni della mappa');
+    if (st === 'locked') needPiece();
     else if (st === 'nolives') noLives();
     else toast('Nuovi livelli in arrivo!');
   };
+  /* il livello usa un pezzo non ancora scoperto: si va alla Scacchiera */
+  function needPiece() {
+    const g = L[P.lvl].sec + 3;
+    const c = ov(`<h2>Livello ${P.lvl + 1}</h2><img class="bigpic" src="${MY}uovo.webp" alt="">
+      <p>Serve ${ART_F[g - 1] === "l'" ? "l'" : ART_F[g - 1] + ' '}${NAMES[g - 1]}:<br>scopri${FEM.includes(g) ? 'la' : 'lo'} nella Scacchiera!</p>
+      <button class="bt" id="goSerra">Scacchiera</button><button class="bt lite" id="okBtn">OK</button>`);
+    c.querySelector('#goSerra').onclick = () => { snd('tasto'); openSerra(); };
+    c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); };
+  }
   function noLives() {
     const c = ov(`<h2>Vite finite</h2><img class="bigpic" src="${MY}vita.webp" alt=""><div class="tm">+1 · ${mmss(LIFE_MS - (now() - P.livesAt))}</div>
       <button class="bt alt" id="refBtn"${P.coins >= LIFE_REFILL ? '' : ' disabled'}><img src="${MY}vita.webp" alt="">5 · ${fmt(LIFE_REFILL)} <img src="${ART}ui/moneta.webp" alt=""></button>
@@ -796,67 +866,12 @@
     c.querySelector('#goSerra').onclick = () => { snd('tasto'); openSerra(); };
     c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); };
   }
-  function tapMission(k) {
-    const cur = curMission(); const m = W.sections.flatMap(s0 => s0.missions).find(x => x.k === k);
-    if (!m || misDone(m) || !cur || busy) return;
-    if (cur.k !== k) { snd('errore'); toast('Prima «' + cur.name + '»'); return; }
-    if (!misReady(m)) {
-      snd('errore');
-      toast(m.serra ? 'Crea ' + ART_F[sec().piece - 1] + ' ' + NAMES[sec().piece - 1] + ' nella Scacchiera' : '★ ' + P.stars + ' / ' + m.cost);
-      return;
-    }
-    if (!m.serra) P.stars -= m.cost;
-    P.mis[k] = true; save(); renderBar();
-    reveal(m);
-  }
-  async function reveal(m) {
-    busy = true;
-    scrollMapTo(m, true); await wait(SPD === 1 ? 450 : 10);
-    snd('nuvola');
-    const box = $('mapBox'), [x1, y1, x2, y2] = m.box.map(v => v * mapScale), clouds = [];
-    const n = 9;
-    for (let i = 0; i < n; i++) {
-      const d = document.createElement('div'); d.className = 'cloud';
-      const r = Math.max(26, Math.min(x2 - x1, y2 - y1) * (.35 + Math.random() * .25));
-      d.style.width = d.style.height = r * 2 + 'px';
-      d.style.left = (x1 + (x2 - x1) * ((i + .5) / n) - r + (Math.random() - .5) * 20) + 'px';
-      d.style.top = ((y1 + y2) / 2 - r + (Math.random() - .5) * (y2 - y1) * .6) + 'px';
-      box.appendChild(d); clouds.push(d);
-      anim(d, [{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1.1)', opacity: 1 }], 380, 'cubic-bezier(.2,1.4,.4,1)');
-    }
-    await wait(420);
-    await drawMap();
-    await wait(250);
-    clouds.forEach(d => anim(d, [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.4)', opacity: 0 }], 420, 'ease-out').then(() => d.remove()));
-    snd('missione');
-    const b = box.getBoundingClientRect(); ftxt(b.left + (x1 + x2) / 2, b.top + y1, m.ok, true);
-    sparks(b.left + (x1 + x2) / 2, b.top + (y1 + y2) / 2, 20, 120);
-    await wait(500);
-    busy = false;
-    if (sec().missions.every(misDone)) sectionDone(); else renderHome();
-  }
-  function sectionDone() {
-    const s0 = sec();
-    P.coins += SEC_GIFT.coins; P.inf = Math.max(P.inf, now()) + SEC_GIFT.infMin * 60e3;
-    /* i premi rimasti nella Serra si incassano */
-    const g = getSerra(); g.grid.forEach((x, i) => { if (x && x.rw) { const c = S.cash(g, i); if (c.rw === 'C') P.lives += c.val; else P.coins += c.val; } });
-    P['found' + s0.serra] = true;
-    P.sec++; SB = null; P.serra = null;
-    save(); snd('stelle');
-    const last = finished();
-    const c = ov(`<h2>Sezione completata!</h2>
-      <div class="gifts"><span><img src="${MY}vite_infinite.webp" alt="">${SEC_GIFT.infMin} min</span><span><img src="${ART}ui/moneta.webp" alt="">+${fmt(SEC_GIFT.coins)}</span></div>
-      <p>${last ? 'Nuovi livelli in arrivo!' : `Sezione ${P.sec + 1} · ${W.sections[P.sec].area}`}</p>
-      <button class="bt" id="okBtn">Avanti</button>`);
-    const b = $('ov').getBoundingClientRect(); sparks(b.width / 2, b.height / 2 - 60, 30, 160);
-    c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); renderHome(true); };
-  }
   $('resetBtn').onclick = () => {
-    const c = ov('<h2>Ricominciare da capo?</h2><p>Livelli, stelle, missioni, monete e Scacchiera tornano all\'inizio (anche online). Nome e icona restano.</p><button class="bt alt" id="yBtn">Sì, ricomincia</button><button class="bt lite" id="nBtn">No</button>');
-    c.querySelector('#yBtn').onclick = () => { const k = { mute: P.mute, name: P.name, nameKey: P.nameKey, icon: P.icon }; P = Object.assign(fresh(), k, { epoch: now() }); SB = null; save(); pushCloud(); closeOv(); closeSet(); renderHome(true); };
+    const c = ov('<h2>Ricominciare da capo?</h2><p>Livelli, stelle, puzzle, monete e Scacchiera tornano all\'inizio (anche online). Nome e icona restano.</p><button class="bt alt" id="yBtn">Sì, ricomincia</button><button class="bt lite" id="nBtn">No</button>');
+    c.querySelector('#yBtn').onclick = () => { const k = { mute: P.mute, name: P.name, nameKey: P.nameKey, icon: P.icon }; P = Object.assign(fresh(), k, { epoch: now() }); SB = null; save(); pushCloud(); closeOv(); closeSet(); renderHome(); PZ.layout(true); };
     c.querySelector('#nBtn').onclick = () => closeOv();
   };
-  $('serraBtn').onclick = () => { snd('tasto'); openSerra(); };
+  $('serraBtn').onclick = () => { if (PZ.busy()) return; snd('tasto'); openSerra(); };
   /* la pagina non si scorre mai: se la tastiera (nome nel Profilo) la lascia spostata, la barra in alto finisce sotto il notch
      (3/12, l'utente: "su iphone la barra alta ad un certo punto è andata sotto il notch") → si rimette a posto */
   const unshift = () => { if (window.scrollY || document.documentElement.scrollTop || document.body.scrollTop) { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; } };
@@ -868,7 +883,7 @@
   window.addEventListener('orientationchange', () => { [250, 700].forEach(t => setTimeout(() => window.dispatchEvent(new Event('resize')), t)); });
   window.addEventListener('resize', () => {
     setBarH();
-    if ($('home').classList.contains('on')) { mapDrawn = ''; renderHome(); }
+    if ($('home').classList.contains('on')) renderHome();
     if ($('serraScr').classList.contains('on')) { fitSerra(); renderSerra(); }
     if (s && $('game').classList.contains('on') && !busy) { fit(); drawAll(); }
   });
@@ -1164,7 +1179,7 @@
     await wait(350);
     if (s.done === 'win') {
       const coins = L[lvI].hard ? WIN_HARD : WIN_COINS;
-      P.stars++; P.st = (P.st || 0) + 1; P.coins += coins; P.lvl = Math.max(P.lvl, lvI + 1); daily('win'); save(); snd('fine');
+      P.stars++; P.st = (P.st || 0) + 1; P.coins += coins; P.lvl = Math.max(P.lvl, lvI + 1); daily('win'); save(); snd('fine'); starFly++;
       const c = ov(`<h2>Livello superato!</h2><img class="bigstar" src="${ART}ui/stella.webp" alt="">
         <div class="gifts"><span><img src="${ART}ui/stella.webp" alt="">+1</span><span><img src="${ART}ui/moneta.webp" alt="">+${fmt(coins)}</span></div>
         <button class="bt" id="okBtn">Continua</button>`);
@@ -1190,7 +1205,7 @@
     loseLife(); snd('errore');
     const inf = infinite();
     const c = ov(`<h2>Livello perso</h2><div class="gifts"><span><img src="${MY}${inf ? 'vite_infinite' : 'vita'}.webp" alt="">${inf ? '∞' : '−1'}</span></div>
-      ${canPlay() ? '<button class="bt" id="againBtn">Riprova</button>' : ''}<button class="bt lite" id="homeBtn">Mappa</button>`);
+      ${canPlay() ? '<button class="bt" id="againBtn">Riprova</button>' : ''}<button class="bt lite" id="homeBtn">Home</button>`);
     const a = c.querySelector('#againBtn'); if (a) a.onclick = () => { snd('tasto'); start(lvI); };
     c.querySelector('#homeBtn').onclick = () => { snd('tasto'); goHome(); };
   }
@@ -1201,17 +1216,24 @@
     c.querySelector('#yBtn').onclick = () => { loseLife(); goHome(); };
     c.querySelector('#nBtn').onclick = () => closeOv();
   };
-  function goHome() { show('home'); renderHome(true); if (P.lvl >= 1) notiAsk(); }
+  function goHome() { show('home'); renderHome(); if (starFly) { const n = starFly; starFly = 0; PZ.flyStar($('playBtn'), n); } if (P.lvl >= 1) notiAsk(); }   /* la stella del livello vinto vola nel pacchetto */
 
   /* ================= la Serra ================= */
   let SB = null, sc = 60, drag = null, lastTap = { i: -1, t: 0 };
   function getSerra() {
-    const k = sec().serra;
+    const k = serraK();
     if (SB && SB.k === k) return SB;
+    /* si passa alla tavola del blocco dopo: i premi rimasti su quella vecchia si incassano */
+    const old = SB && SB.k !== k ? SB : P.serra && P.serra.k !== k ? P.serra : null;
+    if (old) { cashAll(old.grid); P.serra = null; SB = null; renderBar(); }
     SB = S.newBoard(k, Q.has('seed') ? +Q.get('seed') : undefined);
     if (P.serra && P.serra.k === k) { SB.grid = P.serra.grid; SB.nid = P.serra.nid; SB.done = P.serra.done; SB.taps = P.serra.taps; }
+    if ((P.sk || 0) > k) SB.done = true;                                /* pezzo già scoperto (salvataggi di prima): rifarlo dà solo il premio */
     SB.grid.forEach((x, i) => { if (x && x.g === SB.goal) SB.grid[i] = { id: SB.nid++, rw: Math.random() < 0.5 ? 'C' : 'M', t: 1 }; });   /* salvataggi di prima: il pezzo nuovo rimasto diventa un premio */
     return SB;
+  }
+  function cashAll(grid) {
+    (grid || []).forEach(x => { if (x && x.rw && !x.bush) { const v = S.RW[x.rw][x.t - 1]; if (x.rw === 'C') P.lives += v; else if (x.rw === 'M') P.coins += v; else P.ch += v; } });
   }
   function openSerra() { getSerra(); show('serraScr'); renderSerra(); fitSerra(); renderBar(); }   /* prima il testo in alto, poi le misure */
   function fitSerra() {
@@ -1222,7 +1244,7 @@
     document.documentElement.style.setProperty('--sc', sc + 'px');
   }
   function renderSerra() {
-    const g = getSerra(), s0 = sec();
+    const g = getSerra();
     const gl = $('sGoal'); gl.classList.toggle('ok', g.done);
     gl.innerHTML = `<img src="${g.done ? pic(g.goal) : MY + 'uovo.webp'}" alt=""><span class="tx">${g.done ? NAMES[g.goal - 1] + ' ✓' : 'Obiettivo: unisci i pezzi per trovare il nuovo oggetto!'}</span>`;
     $('sboard').innerHTML = g.grid.map((x, i) => {
@@ -1311,9 +1333,9 @@
     }
   }
   function serraGoal() {
-    const s0 = sec(), g = getSerra(); snd('tabellone');
-    P.hints.bonus = 1; save();
-    /* solo «OK», che porta alla mappa (4/12, l'utente: "rimuovi «=cuore/moneta», sotto metti solo il pulsante OK e vai in automatico sulla mappa") */
+    const g = getSerra(); snd('tabellone');
+    P.sk = Math.max(P.sk || 0, g.k + 1); P.hints.bonus = 1; save();   /* pezzo scoperto: i livelli che lo usano si sbloccano */
+    /* solo «OK», che porta alla Home (4/12, l'utente: "rimuovi «=cuore/moneta», sotto metti solo il pulsante OK e vai in automatico sulla mappa") */
     const c = ov(`<h2>Hai scoperto ${ART_F[g.goal - 1]} ${NAMES[g.goal - 1]}!</h2><img class="bigpic" src="${pic(g.goal)}" alt="">
       <button class="bt" id="okBtn">OK</button>`);
     const b = $('ov').getBoundingClientRect(); sparks(b.width / 2, b.height / 2 - 60, 30, 160);
@@ -1437,8 +1459,16 @@
     const pieces = NAMES.map((n, k) => { const ok = k + 1 <= top; return `<div class="${ok ? '' : 'no'}"><img src="${pic(k + 1)}" alt="">${ok ? n : '?'}</div>`; }).join('');
     const prs = [['E', 'Cariche'], ['C', 'Cuori'], ['M', 'Monete']].map(([k, nm]) => `<p class="sub">${nm}</p><div class="cg">` +
       S.RW[k].map((v, j) => { const ok = P.rws && P.rws[k + (j + 1)]; return `<div class="${ok ? '' : 'no'}"><img src="${prizeImg(k, j + 1)}" alt="">${ok ? rwTxt(k, v) : '?'}</div>`; }).join('') + '</div>').join('');
-    $('collBody').innerHTML = `<div class="pane"><h3>Il Giardino</h3><p class="sub">${top} / ${NAMES.length}</p><div class="cg">${pieces}</div></div>` +
+    /* i puzzle finiti del mondo (5/12): toccandone uno si vede grande */
+    const pz = pzState(), nDone = Math.min(W.count, pz.k + (pz.placed.length >= PUZZLE.N ? 1 : 0));
+    const pzs = Array.from({ length: W.count }, (_, j) => j < nDone && W.puzzles[j] ? `<div class="on" data-pz="${j}" style="background-image:url('${W.puzzles[j].img}')"></div>` : '<div>?</div>').join('');
+    $('collBody').innerHTML = `<div class="pane"><h3>Puzzle</h3><p class="sub">${nDone} / ${W.count}</p><div class="pzg">${pzs}</div></div><div class="pane"><h3>Il Giardino</h3><p class="sub">${top} / ${NAMES.length}</p><div class="cg">${pieces}</div></div>` +
       `<div class="pane"><h3>Premi</h3>${prs}</div>`;
+    $('collBody').querySelectorAll('[data-pz]').forEach(e => e.onclick = () => {
+      const q = W.puzzles[+e.dataset.pz]; snd('tasto');
+      const c = ov(`<h2>${q.name}</h2><img class="bigpz big" src="${q.img}" alt=""><button class="bt" id="okBtn">OK</button>`);
+      c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); };
+    });
   }
   const seeTop = g => { if (g > (P.top || 1)) P.top = g; };
 
@@ -1759,8 +1789,9 @@
   window.__v3 = { state: () => s, busy: () => busy, start, drop: doDrop, P: () => P, home: goHome, save,
     ov: () => $('ov').classList.contains('on') ? $('ov').textContent.replace(/\s+/g, ' ').trim() : '',
     scr: () => ['home', 'game', 'serraScr'].find(x => $(x).classList.contains('on')),
-    time: ms => { TOFF += ms; renderBar(); }, now, notiList: () => notiList().map(n => ({ id: n.id, title: n.title, at: +n.schedule.at })), srv: ms => { SRV = ms == null ? null : { s: Date.now() + ms, m: performance.now() }; srvFail = ms == null; srvRender(); }, mission: tapMission, playBtn: () => $('playBtn').textContent,
+    time: ms => { TOFF += ms; renderBar(); }, now, notiList: () => notiList().map(n => ({ id: n.id, title: n.title, at: +n.schedule.at })), srv: ms => { SRV = ms == null ? null : { s: Date.now() + ms, m: performance.now() }; srvFail = ms == null; srvRender(); }, playBtn: () => $('playBtn').textContent,
     power: { pick: tapPower, at: (r, c) => usePower(r, c) },
+    pz: { st: pzState, open: () => PZ.openPack(), place: id => PZ.place(id), fill: n => PZ.fill(n), busy: () => PZ.busy(), cell: () => PZ.cell(), layout: () => PZ.layout(true), star: n => PZ.flyStar($('playBtn'), n) },
     serra: { get: getSerra, open: openSerra, tap: () => $('genBtn').click(), move: serraMove, cash: cashPrize },
     tab: showTab, buy: id => buy(id, null), daily: (id, k) => daily(id, k), dailyState, set: openSet,
     mg: { open: openMg, score: n => MINIGIOCO.test.score(n), playing: () => MINIGIOCO.test.playing() },

@@ -79,6 +79,8 @@ function need(L, games, kind) {
 }
 const winRate = (arr, m) => arr.filter(x => x <= m).length / arr.length;
 
+module.exports = { need, winRate, play };
+if (require.main !== module) return;
 const games = +(process.argv.find(a => /^\d+$/.test(a)) || 400);
 const write = process.argv.includes('--scrivi');
 const chosen = [];
