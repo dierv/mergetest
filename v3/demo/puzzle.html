@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Mergeheim · demo del puzzle</title>
-<!-- Mini demo del puzzle (4/12/2026). L'utente: "vorrei un po' di «juicy», cioè di stile e movimento. vorrei far vedere che c'è un pacchetto in
+<!-- Mini demo del puzzle (4/12/2026; dal 5/12 tutto nella home: puzzle al posto della mappa, pacchetto che penzola sopra, pezzi e livelli sotto). L'utente: "vorrei un po' di «juicy», cioè di stile e movimento. vorrei far vedere che c'è un pacchetto in
      attesa, che penzola dall'alto della home… cliccandoci saltano fuori i 5 pezzetti che saltano nell'album… Se accumulo i pezzi, vanno messi
      uno sopra l'altro. Prima di cancellare il «vecchio» fammi una mini demo". Pagina a parte: il gioco non cambia. Immagine provvisoria:
      un pezzo della mappa del Giardino (l'utente disegnerà un paesaggio nuovo). -->
@@ -27,16 +27,12 @@
   .cnt img { width: 32px; height: 32px; } .cnt.pop { animation: pop .35s ease-out; }
   @keyframes pop { 40% { transform: scale(1.18); } }
 
-  /* ---------- schermate ---------- */
-  .scr { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: calc(var(--sat) + 62px) 12px calc(var(--sab) + 84px);
-    opacity: 0; visibility: hidden; pointer-events: none; transform: scale(.97); transition: opacity .22s, transform .22s, visibility 0s .22s; }
-  .scr.on { opacity: 1; visibility: visible; pointer-events: auto; transform: none; transition: opacity .22s, transform .22s, visibility 0s; }
-  #home { background: linear-gradient(rgba(120,190,255,.25), rgba(40,120,60,.15)), url(../../v2/art/mondo1/sfondo_gioco.webp) center / cover; }
-  #album { background: linear-gradient(#7cc4f5, #4c9be0); padding-bottom: calc(var(--sab) + 10px); }
-  #back { width: 40px; height: 34px; border-radius: 12px; border: 3px solid #10305e; background: linear-gradient(#ffe58a, #ffc532); color: #fff; font: 900 26px/22px var(--fd); }
-  body.inAlbum #tabs { transform: translateY(120%); }
-  #tabs { transition: transform .25s ease; }
-  @media (max-height: 700px) { #tray { height: 104px !important; } #pile { width: 130px !important; } #pileN { left: 96px !important; } }
+  /* ---------- home: tutto qui (5/12, l'utente: "farei tutto nella pagina home. teniamo in basso i pezzi, e i livelli. sopra il pacchetto che penzola") ---------- */
+  #home { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    padding: calc(var(--sat) + 60px) 10px calc(var(--sab) + 84px);
+    background: linear-gradient(rgba(120,190,255,.25), rgba(40,120,60,.15)), url(../../v2/art/mondo1/sfondo_gioco.webp) center / cover; }
+  #boardBox { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
+  #packWrap.faded { opacity: .25; transition: opacity .2s; }   /* mentre trascini un pezzo non copre il puzzle */
 
   /* ---------- pacchetto appeso ---------- */
   #packWrap { position: absolute; top: calc(var(--sat) + 44px); left: 50%; width: 140px; margin-left: -70px; transform-origin: 50% 0; z-index: 10; will-change: transform;
@@ -66,20 +62,16 @@
   #packWrap.ready #packTag { animation: tagPulse .55s ease-in-out infinite alternate; }
   @keyframes tagPulse { to { transform: scale(1.12); } }
 
-  /* ---------- home: cartolina del puzzle + Livello ---------- */
-  #card { position: relative; z-index: 1; margin-top: 104px; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
-  #card .frame { flex: 1; min-height: 0; aspect-ratio: 3 / 4; padding: 7px; border-radius: 16px; background: linear-gradient(#2f6fd6, #1d4fa8); border: 3px solid #10305e;
-    box-shadow: 0 5px 0 rgba(0,0,0,.25); transform: rotate(-2deg); transition: transform .15s; }
-  #card:active .frame { transform: rotate(-2deg) scale(.96); }
-  #card canvas { width: 100%; height: 100%; border-radius: 10px; display: block; background: #fff; }
-  #card .lbl { font-size: 20px; }
-  #playBtn { margin-top: 10px; width: min(330px, 90%); height: 62px; border-radius: 18px; border: 3px solid #1c6e0e; font: 900 28px var(--fd); color: #fff;
+  /* ---------- Scacchiera + Livello (come nel gioco) ---------- */
+  #row { width: min(540px, 100%); display: flex; gap: 10px; flex: none; }
+  #serraBtn { flex: 1; height: 58px; display: flex; align-items: center; gap: 6px; padding: 0 10px 0 6px; border-radius: 18px; border: 3px solid #d9b77a;
+    background: linear-gradient(#fff8e6, #f6e3b8); color: var(--navy); font: 900 19px var(--fd); box-shadow: 0 4px 0 #b8924f; }
+  #serraBtn img { width: 42px; height: 42px; }
+  #playBtn { flex: 1.25; white-space: nowrap; height: 58px; border-radius: 18px; border: 3px solid #1c6e0e; font: 900 26px var(--fd); color: #fff;
     background: linear-gradient(#7de04f, #3fb51f 55%, #2e9a15); box-shadow: 0 5px 0 #1c6e0e, inset 0 3px 0 rgba(255,255,255,.45); }
-  #playBtn:active { transform: translateY(3px); box-shadow: 0 2px 0 #1c6e0e; }
+  #playBtn:active, #serraBtn:active { transform: translateY(3px); }
 
-  /* ---------- album (puzzle) ---------- */
-  #album h2 { margin: 0 0 6px; font-size: 22px; display: flex; gap: 12px; align-items: center; }
-  #album h2 span { font-size: 18px; color: #fff3a8; }
+  /* ---------- puzzle ---------- */
   #boardWrap { position: relative; padding: 6px; border-radius: 16px; background: linear-gradient(#2f6fd6, #1d4fa8); border: 3px solid #10305e;
     box-shadow: 0 5px 0 rgba(0,0,0,.25); }
   #boardWrap.bump { animation: bump .25s ease-out; }
@@ -89,30 +81,27 @@
   #boardWrap.done .sweep::after { content: ''; position: absolute; top: -20%; bottom: -20%; width: 40%; left: -60%;
     background: linear-gradient(90deg, transparent, rgba(255,255,255,.75), transparent); transform: skewX(-20deg); animation: sweep 1.6s ease-in-out 2; }
   @keyframes sweep { to { left: 130%; } }
-  #tray { margin-top: 10px; width: min(420px, 100%); height: 124px; flex: none; position: relative; border-radius: 20px; background: rgba(255,255,255,.88);
+  #tray { width: min(540px, 100%); height: 104px; flex: none; position: relative; border-radius: 20px; background: rgba(255,255,255,.88);
     border: 3px solid #fff; box-shadow: 0 4px 0 rgba(0,0,0,.18); display: flex; align-items: center; }
-  #pile { position: relative; width: 150px; height: 100%; flex: none; }
+  #pile { position: relative; width: 130px; height: 100%; flex: none; }
+  #tray.bump { animation: bump .25s ease-out; }
   #pile canvas { position: absolute; left: 50%; top: 50%; filter: drop-shadow(0 3px 3px rgba(0,0,0,.35)); touch-action: none; }
   #pile.shake { animation: wiggle .35s; }
-  #pileN { position: absolute; left: 112px; top: 6px; min-width: 38px; height: 30px; padding: 0 8px; border-radius: 15px; background: #e8453c; border: 3px solid #fff;
+  #pileN { position: absolute; left: 96px; top: 6px; min-width: 38px; height: 30px; padding: 0 8px; border-radius: 15px; background: #e8453c; border: 3px solid #fff;
     font-size: 17px; line-height: 24px; text-align: center; box-shadow: 0 2px 0 rgba(0,0,0,.2); z-index: 50; }
   #pileN.pop { animation: pop .35s; } #pileN[hidden] { display: none; }
   #tray.empty #pile, #tray.empty #pileN { display: none; }
   #trayHint { flex: 1; padding: 0 12px; color: var(--navy); font-size: 17px; line-height: 1.25; text-align: center; }
-  #trayHint b { display: block; font-size: 30px; }
+  #trayHint b { display: block; font-size: 26px; }
+  #cnt { position: absolute; right: 12px; top: 6px; font-size: 15px; }
 
   /* ---------- schede in basso ---------- */
-  #tabs { position: absolute; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; justify-content: center; gap: 10px; padding: 8px 10px calc(var(--sab) + 8px);
+  #tabs { position: absolute; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; justify-content: center; gap: 4px; padding: 8px 10px calc(var(--sab) + 8px);
     background: linear-gradient(#4f9be8, #2f6fd6); border-top: 3px solid #1f5bb0; border-radius: 18px 18px 0 0; }
-  #tabs button { position: relative; flex: 1; max-width: 150px; height: 60px; border: 0; border-radius: 14px; background: transparent; color: #fff; font: 900 15px var(--fd);
+  #tabs button { position: relative; flex: 1; max-width: 96px; height: 60px; border: 0; border-radius: 14px; background: transparent; color: #fff; font: 900 12px var(--fd);
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
   #tabs button img { width: 34px; height: 34px; }
   #tabs button.on { background: #bfe3ff; color: var(--navy); transform: translateY(-6px); box-shadow: 0 4px 0 rgba(0,0,0,.18); }
-  #tabs button.bounce { animation: tabBounce .3s ease-out; }
-  @keyframes tabBounce { 40% { transform: translateY(-10px) scale(1.18); } }
-  #badge { position: absolute; right: 18%; top: 2px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: #e8453c; border: 2px solid #fff;
-    color: #fff; font: 900 14px/20px var(--fd); }
-  #badge[hidden] { display: none; } #badge.pop { animation: pop .3s; }
 
   /* ---------- effetti ---------- */
   #fx { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
@@ -141,8 +130,9 @@
   #demo button { height: 34px; min-width: 34px; padding: 0 8px; border-radius: 17px; border: 2px solid rgba(255,255,255,.85); background: rgba(16,48,94,.6); color: #fff;
     font: 900 14px var(--fd); }
   #demo small { font-size: 11px; opacity: .9; }
-  @media (max-height: 700px) { #packWrap { top: calc(var(--sat) + 34px); } #rope { height: 34px; } #pack { width: 84px; height: 106px; margin-top: -16px; } #card { margin-top: 84px !important; }
-    #playBtn { height: 52px; font-size: 24px; } }
+  @media (max-height: 700px) { #packWrap { top: calc(var(--sat) + 34px); } #rope { height: 34px; } #pack { width: 84px; height: 106px; margin-top: -16px; }
+    #playBtn, #serraBtn { height: 48px; } #playBtn { font-size: 22px; } #tray { height: 84px; } #home { gap: 6px; } }
+  @media (max-width: 360px) { #playBtn { font-size: 19px; } #serraBtn { font-size: 15px; } #serraBtn img { width: 34px; height: 34px; } #trayHint { font-size: 15px; } }
 </style>
 </head>
 <body>
@@ -152,7 +142,7 @@
     <div id="demo"><small class="ol">demo</small><button id="dStar" class="ol">+10⭐</button><button id="dFill" class="ol">⏩</button><button id="dReset" class="ol">↺</button></div>
   </div>
 
-  <section id="home" class="scr on">
+  <section id="home">
     <div id="packWrap">
       <div id="rope"></div>
       <div id="pack">
@@ -178,19 +168,17 @@
       </div>
       <span id="packTag"></span>
     </div>
-    <div id="card"><div class="frame"><canvas id="mini"></canvas></div><span class="lbl ol" id="cardLbl"></span></div>
-    <button id="playBtn" class="ol">Livello 47</button>
-  </section>
-
-  <section id="album" class="scr">
-    <h2 class="ol"><button id="back" class="ol" aria-label="Indietro">‹</button>Il giardino in fiore <span id="cnt"></span></h2>
-    <div id="boardWrap"><canvas id="board"></canvas><div class="sweep"></div></div>
-    <div id="tray"><div id="pile"></div><span id="pileN" class="ol" hidden></span><div id="trayHint"></div></div>
+    <div id="boardBox"><div id="boardWrap"><canvas id="board"></canvas><div class="sweep"></div></div></div>
+    <div id="tray"><div id="pile"></div><span id="pileN" class="ol" hidden></span><div id="trayHint"></div><span id="cnt" class="olw"></span></div>
+    <div id="row"><button id="serraBtn"><img src="../art/uovo.webp" alt="">Scacchiera</button><button id="playBtn" class="ol">Livello 47</button></div>
   </section>
 
   <nav id="tabs">
-    <button data-s="home" class="on ol"><img src="../../v2/art/ui/cartello.webp" alt="">Home</button>
-    <button data-s="album" id="tabAlbum" class="ol"><img src="../../v2/art/ui/libro.webp" alt="">Album<i id="badge" hidden></i></button>
+    <button class="ol"><img src="../../v2/art/ui/compiti.webp" alt="">Missioni</button>
+    <button class="ol"><img src="../../v2/art/ui/libro.webp" alt="">Collezione</button>
+    <button class="on"><img src="../../v2/art/ui/cartello.webp" alt="">Home</button>
+    <button class="ol"><img src="../../v2/art/ui/coppa.webp" alt="">Classifica</button>
+    <button class="ol"><img src="../../v2/art/ui/borsa.webp" alt="">Shop</button>
   </nav>
 
 </div>
@@ -316,9 +304,8 @@
     const p = new Path2D(); pts.forEach(([x, y], k) => k ? p.lineTo(x, y) : p.moveTo(x, y)); p.closePath(); return p;
   }
   function layout() {
-    const album = $('album'), cs = getComputedStyle(album);
-    const availW = Math.min(innerWidth - 24 - 18, 420), availH = innerHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 34 - 18 - ($('tray').offsetHeight + 12);
-    CELL = Math.floor(Math.min(availW / COLS, availH / ROWS)); BW = CELL * COLS; BH = CELL * ROWS;
+    const box = $('boardBox').getBoundingClientRect();   /* il puzzle prende lo spazio fra il pacchetto in alto e il vassoio */
+    CELL = Math.floor(Math.min((Math.min(box.width, 540) - 18) / COLS, (box.height - 18) / ROWS)); BW = CELL * COLS; BH = CELL * ROWS;
     full = document.createElement('canvas'); full.width = BW * DPR; full.height = BH * DPR;
     full.getContext('2d').drawImage(img, CROP[0], CROP[1], CROP[2], CROP[3], 0, 0, full.width, full.height);
     ghost = document.createElement('canvas'); ghost.width = full.width; ghost.height = full.height;
@@ -329,7 +316,7 @@
       gx.putImageData(d, 0, 0);
     } catch (e) { gx.fillStyle = 'rgba(225,238,250,.8)'; gx.fillRect(0, 0, ghost.width, ghost.height); }
     const b = $('board'); b.width = BW * DPR; b.height = BH * DPR; b.style.width = BW + 'px'; b.style.height = BH + 'px';
-    fxSize(); drawBoard(); renderPile(); drawMini();
+    fxSize(); drawBoard(); renderPile();
   }
   function drawBoard(clean) {
     const c = $('board').getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, BW * DPR, BH * DPR);
@@ -342,8 +329,6 @@
     c.save(); c.clip(p); c.drawImage(full, 0, 0, full.width, full.height, 0, 0, cell * COLS, cell * ROWS); c.restore();
     if (seams) { c.lineWidth = 1.2; c.strokeStyle = 'rgba(255,255,255,.35)'; c.stroke(p); }
   }
-  /* home: i pezzi messi tutti insieme (un solo ritaglio), così fra un pezzo e l'altro non resta il filo; finito = immagine intera */
-  function placedPath(cell) { const p = new Path2D(); for (const i of S.placed) p.addPath(shape(i, cell)); return p; }
   /* un pezzo come tela a sé (per la pila e per il volo); margine per gli incastri */
   function pieceCanvas(i, scale) {
     const cell = CELL * scale, m = Math.ceil(cell * .32), r = Math.floor(i / COLS), c = i % COLS, w = cell + m * 2;
@@ -354,15 +339,6 @@
     x.lineWidth = 3; x.strokeStyle = 'rgba(255,255,255,.55)'; x.stroke(p); x.restore();
     x.lineWidth = 1.2; x.strokeStyle = 'rgba(60,40,20,.55)'; x.stroke(p);
     cv._w = w; cv._h = w; cv._id = i; return cv;
-  }
-  function drawMini() {   /* in home: fondo bianco e solo i pezzi messi, senza righe (l'utente) */
-    const m = $('mini'), r = m.getBoundingClientRect(); if (!r.width) return;
-    m.width = Math.round(r.width * DPR); m.height = Math.round(r.height * DPR);
-    const c = m.getContext('2d'), cell = m.width / COLS;
-    c.fillStyle = '#fff'; c.fillRect(0, 0, m.width, m.height);
-    if (S.placed.size === N) c.drawImage(full, 0, 0, m.width, m.height);
-    else { c.save(); c.clip(placedPath(cell)); c.drawImage(full, 0, 0, full.width, full.height, 0, 0, cell * COLS, cell * ROWS); c.restore(); }
-    $('cardLbl').textContent = `🧩 ${S.placed.size} / ${N}`;
   }
 
   /* ---------- stelle e pacchetto ---------- */
@@ -402,23 +378,22 @@
     })));
     els.forEach(e => burst(e._x, e._y, 6, { v: 3, g: .05, kind: 'star', color: '#ffe066', size: 8 }));
     await wait(380);
-    /* 4. volano nell'album uno dopo l'altro */
-    const tab = $('tabAlbum'), tr = tab.getBoundingClientRect(), tx = tr.left + tr.width / 2, ty = tr.top + tr.height / 2 - 6;
-    await Promise.all(els.map((e, k) => wait(k * 120).then(async () => {
-      const x0 = e._x, y0 = e._y, r0 = e._r, qx = (x0 + tx) / 2 + (k - 2) * 30, qy = Math.min(y0, ty) - 140;
+    /* 4. volano nella pila del vassoio uno dopo l'altro */
+    $('tray').classList.remove('empty');
+    const tr = $('pile').getBoundingClientRect(), tx = tr.left + tr.width / 2, ty = tr.top + tr.height / 2;
+    await Promise.all(els.map((e, k) => wait(k * 130).then(async () => {
+      const x0 = e._x, y0 = e._y, r0 = e._r, qx = (x0 + tx) / 2 + (k - 2) * 40, qy = Math.min(y0, ty) - 120, id = ids[k];
       SFX.whoosh();
-      await anim(520, t => { const u = 1 - t; put(e, u * u * x0 + 2 * u * t * qx + t * t * tx, u * u * y0 + 2 * u * t * qy + t * t * ty, 1 - .75 * t, r0 + 360 * t); }, E.inOut);
-      e.remove(); S.pile.push(ids[k]); badge(); SFX.ding(k); popCls(tab, 'bounce');
+      await anim(520, t => { const u = 1 - t; put(e, u * u * x0 + 2 * u * t * qx + t * t * tx, u * u * y0 + 2 * u * t * qy + t * t * ty, 1 - (1 - PILE_SCALE) * t, r0 + (360 + rotOf(id) - r0) * t); }, E.inOut);
+      e.remove(); S.pile.push(id); renderPile(); popCls($('pileN')); SFX.ding(k); popCls($('tray'), 'bump');
       burst(tx, ty - 10, 10, { v: 4, g: .12, kind: 'star', color: '#ffe066', size: 7 });
     })));
-    renderPile();
     /* 5. arriva il pacchetto nuovo */
     await wait(250);
     pk.classList.remove('gone'); const w = $('packWrap'); w.style.animation = ''; w.classList.add('drop'); packUI();
     if (S.order.length) SFX.whoosh();
     await wait(900); w.classList.remove('drop'); busy = false; packUI();
   }
-  function badge() { const b = $('badge'); b.hidden = !S.pile.length; b.textContent = S.pile.length; popCls(b); }
 
   /* ---------- livello (finto): una stella vola nel pacchetto ---------- */
   async function fakeLevel() {
@@ -447,7 +422,7 @@
     const n = $('pileN'); n.hidden = S.pile.length < 2; n.textContent = '×' + S.pile.length;
     $('tray').classList.toggle('empty', !S.pile.length);
     $('trayHint').innerHTML = S.pile.length ? '<b>👆</b>Trascina sul puzzle' : (S.placed.size === N ? '<b>🏆</b>Completato!' : '<b>⭐</b>Vinci livelli per i pacchetti');
-    $('cnt').textContent = `${S.placed.size}/${N}`; badge();
+    $('cnt').textContent = `🧩 ${S.placed.size}/${N}`;
   }
   function grab(ev, el, id) {
     ev.preventDefault(); audio();
@@ -456,7 +431,7 @@
     function mv(e) {
       if (!fly) {
         if (Math.hypot(e.clientX - x0, e.clientY - y0) < 7) return;
-        fly = pieceCanvas(id, 1); fly.classList.add('fly'); document.body.appendChild(fly); el.style.visibility = 'hidden'; SFX.lift();
+        fly = pieceCanvas(id, 1); fly.classList.add('fly'); document.body.appendChild(fly); el.style.visibility = 'hidden'; SFX.lift(); $('packWrap').classList.add('faded');
         const r = el.getBoundingClientRect(); put(fly, r.left + r.width / 2, r.top + r.height / 2, PILE_SCALE, rotOf(id));
         anim(140, t => put(fly, fly._x, fly._y, PILE_SCALE + (1.12 - PILE_SCALE) * t, rotOf(id) * (1 - t)));
       }
@@ -465,6 +440,7 @@
     async function up(e) {
       removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
       if (!fly) { if (performance.now() - t0 < 400) cycle(el); return; }
+      $('packWrap').classList.remove('faded');
       const br = $('board').getBoundingClientRect(), r = Math.floor(id / COLS), c = id % COLS;
       const tx = br.left + (c + .5) * CELL, ty = br.top + (r + .5) * CELL;
       if (Math.hypot(fly._x - tx, fly._y - ty) < CELL * .48) {
@@ -473,7 +449,7 @@
         fly.remove(); S.pile.splice(S.pile.lastIndexOf(id), 1); S.placed.add(id);
         drawBoard(); SFX.clic(); popCls($('boardWrap'), 'bump');
         burst(tx, ty, 16, { v: 4.5, g: .08, kind: 'star', color: '#fff3a0', size: 8 });
-        renderPile(); drawMini();
+        renderPile();
         if (S.placed.size === N) finale();
       } else {
         SFX.nope(); const r0 = el.getBoundingClientRect(), bx = r0.left + r0.width / 2, by = r0.top + r0.height / 2, fx0 = fly._x, fy0 = fly._y;
@@ -493,23 +469,15 @@
 
   /* ---------- puzzle finito ---------- */
   async function finale() {
-    await wait(250); drawBoard(true); drawMini(); popCls($('boardWrap'), 'done'); SFX.tada();
+    await wait(250); drawBoard(true); popCls($('boardWrap'), 'done'); SFX.tada();
     const br = $('board').getBoundingClientRect();
     for (let k = 0; k < 4; k++) { burst(br.left + br.width * (k + .5) / 4, br.top + br.height * .4, 40, { v: 10, g: .25, size: 9 }); await wait(160); }
     await wait(500); $('win').classList.add('on');
   }
   $('winOk').onclick = () => { SFX.pop(); $('win').classList.remove('on'); };
 
-  /* ---------- schede ---------- */
-  function tab(s) {
-    document.querySelectorAll('.scr').forEach(e => e.classList.toggle('on', e.id === s));
-    document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.s === s));
-    document.body.classList.toggle('inAlbum', s === 'album');
-    if (s === 'home') requestAnimationFrame(drawMini);
-  }
-  document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { audio(); SFX.pop(); tab(b.dataset.s); });
-  $('card').onclick = () => { audio(); SFX.pop(); tab('album'); };
-  $('back').onclick = () => { audio(); SFX.pop(); tab('home'); };
+  document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { audio(); SFX.pop(); toast('demo'); });
+  $('serraBtn').onclick = () => { audio(); SFX.pop(); toast('Scacchiera (demo)'); };
   $('packWrap').onclick = openPack;
   $('playBtn').onclick = fakeLevel;
 
@@ -518,14 +486,14 @@
   $('dFill').onclick = () => {
     audio(); const all = []; for (let i = 0; i < N; i++) all.push(i);
     const rest = all.filter(i => !S.placed.has(i)), keep = rest.slice(-3);
-    rest.slice(0, -3).forEach(i => S.placed.add(i)); S.pile = keep; S.order = []; drawBoard(); renderPile(); drawMini(); packUI(); tab('album');
+    rest.slice(0, -3).forEach(i => S.placed.add(i)); S.pile = keep; S.order = []; drawBoard(); renderPile(); packUI();
   };
-  $('dReset').onclick = () => { audio(); S = fresh(); shown = S.stars; $('stars').textContent = S.stars; $('boardWrap').classList.remove('done'); drawBoard(); renderPile(); drawMini(); packUI(); tab('home'); };
+  $('dReset').onclick = () => { audio(); S = fresh(); shown = S.stars; $('stars').textContent = S.stars; $('boardWrap').classList.remove('done'); drawBoard(); renderPile(); packUI(); };
 
   /* ---------- avvio ---------- */
   img = new Image(); img.onload = () => { layout(); packUI(); $('stars').textContent = S.stars; };
   img.src = IMG;
-  let lastW = innerWidth; addEventListener('resize', () => { if (img.complete && Math.abs(innerWidth - lastW) > 30) { lastW = innerWidth; layout(); } fxSize(); });
+  let lastSz = innerWidth + 'x' + innerHeight; addEventListener('resize', () => { const sz = innerWidth + 'x' + innerHeight; if (img.complete && sz !== lastSz) { lastSz = sz; layout(); } fxSize(); });
   window.__demo = { S: () => S, open: openPack, level: fakeLevel, cell: () => CELL };
 })();
 </script>
