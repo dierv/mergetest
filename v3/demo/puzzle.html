@@ -83,17 +83,17 @@
   @keyframes sweep { to { left: 130%; } }
   #tray { width: min(540px, 100%); height: 104px; flex: none; position: relative; border-radius: 20px; background: rgba(255,255,255,.88);
     border: 3px solid #fff; box-shadow: 0 4px 0 rgba(0,0,0,.18); display: flex; align-items: center; }
-  #pile { position: relative; width: 130px; height: 100%; flex: none; }
+  #pile { position: absolute; inset: 0; }   /* pezzi sparpagliati lungo tutta la barra (5/12, l'utente: "NON tutti in colonna") */
   #tray.bump { animation: bump .25s ease-out; }
-  #pile canvas { position: absolute; left: 50%; top: 50%; filter: drop-shadow(0 3px 3px rgba(0,0,0,.35)); touch-action: none; }
-  #pile.shake { animation: wiggle .35s; }
-  #pileN { position: absolute; left: 96px; top: 6px; min-width: 38px; height: 30px; padding: 0 8px; border-radius: 15px; background: #e8453c; border: 3px solid #fff;
-    font-size: 17px; line-height: 24px; text-align: center; box-shadow: 0 2px 0 rgba(0,0,0,.2); z-index: 50; }
-  #pileN.pop { animation: pop .35s; } #pileN[hidden] { display: none; }
-  #tray.empty #pile, #tray.empty #pileN { display: none; }
+  #pile canvas { position: absolute; filter: drop-shadow(0 3px 3px rgba(0,0,0,.35)); touch-action: none; }
+  #tray:not(.empty) #trayHint { visibility: hidden; }
+  #pile canvas.wig { animation: pwig .3s; }
+  @keyframes pwig { 50% { scale: 1.12; } }
+  #tray.empty #pile { display: none; }
   #trayHint { flex: 1; padding: 0 12px; color: var(--navy); font-size: 17px; line-height: 1.25; text-align: center; }
   #trayHint b { display: block; font-size: 26px; }
-  #cnt { position: absolute; right: 12px; top: 6px; font-size: 15px; }
+  #cnt { position: absolute; right: 14px; top: -15px; padding: 2px 10px; border-radius: 13px; background: #fff; border: 2px solid #b9d4ee; font-size: 15px; z-index: 900;
+    pointer-events: none; box-shadow: 0 2px 0 rgba(0,0,0,.12); }
 
   /* ---------- schede in basso ---------- */
   #tabs { position: absolute; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; justify-content: center; gap: 4px; padding: 8px 10px calc(var(--sab) + 8px);
@@ -105,6 +105,8 @@
 
   /* ---------- effetti ---------- */
   #fx { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+  #dim { position: fixed; inset: 0; z-index: 50; background: rgba(6,18,40,.62); opacity: 0; pointer-events: none; transition: opacity .3s; }
+  #dim.on { opacity: 1; }   /* quando escono i pezzi lo sfondo si oscura (5/12, l'utente) */
   .fly { position: fixed; left: 0; top: 0; z-index: 55; pointer-events: none; will-change: transform; filter: drop-shadow(0 6px 6px rgba(0,0,0,.35)); }
   .flash { position: fixed; z-index: 58; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; pointer-events: none;
     background: radial-gradient(#fff, rgba(255,255,255,.8) 40%, rgba(255,240,170,0) 70%); animation: flash .45s ease-out forwards; }
@@ -169,7 +171,7 @@
       <span id="packTag"></span>
     </div>
     <div id="boardBox"><div id="boardWrap"><canvas id="board"></canvas><div class="sweep"></div></div></div>
-    <div id="tray"><div id="pile"></div><span id="pileN" class="ol" hidden></span><div id="trayHint"></div><span id="cnt" class="olw"></span></div>
+    <div id="tray"><div id="trayHint"></div><div id="pile"></div><span id="cnt" class="olw"></span></div>
     <div id="row"><button id="serraBtn"><img src="../art/uovo.webp" alt="">Scacchiera</button><button id="playBtn" class="ol">Livello 47</button></div>
   </section>
 
@@ -182,6 +184,7 @@
   </nav>
 
 </div>
+<div id="dim"></div>
 <canvas id="fx"></canvas>
 <div id="toast" class="ol"></div>
 <div id="win"><div class="box"><h3 class="ol">Puzzle completato!</h3>
@@ -207,7 +210,7 @@
     const placed = []; for (let i = 0; i < 12; i++) placed.push(i);   /* le prime 2 righe già fatte */
     const rest = []; for (let i = 12; i < N; i++) rest.push(i);
     const r2 = rng(5); for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(r2() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
-    return { stars: 8, placed: new Set(placed), pile: [], order: rest };
+    return { stars: 8, placed: new Set(placed), pile: [], order: rest, spot: {} };
   }
   S = fresh();
 
@@ -366,26 +369,29 @@
     await wait(480);
     /* 2. scoppia */
     const r = pk.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    pk.classList.remove('charge'); pk.classList.add('gone'); flash(cx, cy); SFX.burst(); popCls($('app'), 'shake');
+    pk.classList.remove('charge'); pk.classList.add('gone'); $('dim').classList.add('on'); flash(cx, cy); SFX.burst(); popCls($('app'), 'shake');
     burst(cx, cy, 70, { v: 11, g: .3, size: 9 });
     /* 3. i pezzi saltano fuori a ventaglio */
     const els = ids.map(i => { const e = pieceCanvas(i, 1); e.classList.add('fly'); document.body.appendChild(e); put(e, cx, cy, .2, 0); return e; });
-    const gap = Math.min(CELL * 1.15, (innerWidth - 40) / PACK);
+    const big = Math.min(1.25, (innerWidth - 24) / 3 / (CELL * 1.64)), gx = CELL * 1.64 * big * .98, gy = CELL * 1.64 * big * .9;
     await Promise.all(els.map((e, k) => wait(k * 45).then(() => {
-      const tx = innerWidth / 2 + (k - (els.length - 1) / 2) * gap, ty = cy + 150 + Math.abs(k - 2) * 14, rot = (k - 2) * 9, h = 120 + Math.random() * 40;
+      const row = k < 3 ? 0 : 1, col = row ? k - 3.5 : k - 1;
+      const tx = innerWidth / 2 + col * gx, ty = cy + 120 + row * gy, rot = (Math.random() - .5) * 16, h = 120 + Math.random() * 40;
       SFX.pop();
-      return anim(560, (t, raw) => { put(e, cx + (tx - cx) * t, cy + (ty - cy) * t - Math.sin(raw * Math.PI) * h, .2 + .8 * E.back(raw), rot * t + (1 - t) * 180); }, E.out);
+      return anim(560, (t, raw) => { put(e, cx + (tx - cx) * t, cy + (ty - cy) * t - Math.sin(raw * Math.PI) * h, .2 + (big - .2) * E.back(raw), rot * t + (1 - t) * 180); }, E.out);
     })));
     els.forEach(e => burst(e._x, e._y, 6, { v: 3, g: .05, kind: 'star', color: '#ffe066', size: 8 }));
-    await wait(380);
-    /* 4. volano nella pila del vassoio uno dopo l'altro */
-    $('tray').classList.remove('empty');
-    const tr = $('pile').getBoundingClientRect(), tx = tr.left + tr.width / 2, ty = tr.top + tr.height / 2;
+    await wait(650);
+    /* 4. lo sfondo torna chiaro e volano giù, ognuno in un punto diverso della barra */
+    $('dim').classList.remove('on');
+    const tr = $('tray').getBoundingClientRect(), pend = [];
+    ids.forEach(id => { spotFor(id, pend); pend.push(id); });
     await Promise.all(els.map((e, k) => wait(k * 130).then(async () => {
-      const x0 = e._x, y0 = e._y, r0 = e._r, qx = (x0 + tx) / 2 + (k - 2) * 40, qy = Math.min(y0, ty) - 120, id = ids[k];
+      const id = ids[k], sp = S.spot[id], tx = tr.left + sp.x * tr.width, ty = tr.top + sp.y * tr.height;
+      const x0 = e._x, y0 = e._y, r0 = e._r, s0 = e._s, qx = (x0 + tx) / 2 + (k - 2) * 20, qy = Math.min(y0, ty) - 120;
       SFX.whoosh();
-      await anim(520, t => { const u = 1 - t; put(e, u * u * x0 + 2 * u * t * qx + t * t * tx, u * u * y0 + 2 * u * t * qy + t * t * ty, 1 - (1 - PILE_SCALE) * t, r0 + (360 + rotOf(id) - r0) * t); }, E.inOut);
-      e.remove(); S.pile.push(id); renderPile(); popCls($('pileN')); SFX.ding(k); popCls($('tray'), 'bump');
+      await anim(520, t => { const u = 1 - t; put(e, u * u * x0 + 2 * u * t * qx + t * t * tx, u * u * y0 + 2 * u * t * qy + t * t * ty, s0 - (s0 - PILE_SCALE) * t, r0 + (360 + sp.r - r0) * t); }, E.inOut);
+      e.remove(); S.pile.push(id); renderPile(); SFX.ding(k); popCls($('tray'), 'bump');
       burst(tx, ty - 10, 10, { v: 4, g: .12, kind: 'star', color: '#ffe066', size: 7 });
     })));
     /* 5. arriva il pacchetto nuovo */
@@ -407,25 +413,33 @@
     if (!was && S.stars >= COST) { SFX.ready(); toast('Pacchetto pronto!'); }
   }
 
-  /* ---------- pila nel vassoio e trascinamento ---------- */
-  const rotOf = i => ((i * 37) % 21) - 10;
+  /* ---------- pezzi nella barra e trascinamento ---------- */
+  const rotOf = i => (S.spot[i] ? S.spot[i].r : 0);
+  function spotFor(id, extra = []) {   /* extra: pezzi dello stesso pacchetto ancora in volo */
+    const t = $('tray'), W = t.clientWidth, H = t.clientHeight, pw = CELL * PILE_SCALE * 1.64;
+    const x0 = pw * .42, x1 = W - pw * .42, n = Math.max(3, Math.floor((x1 - x0) / (pw * .72)) + 1);
+    const used = Array(n).fill(0); S.pile.concat(extra).forEach(j => { const sp = S.spot[j]; if (sp) used[sp.k] = (used[sp.k] || 0) + 1; });
+    const min = Math.min(...used), free = used.map((u, k) => u === min ? k : -1).filter(k => k >= 0);
+    const busy = used.map((u, k) => u > min ? k : -1).filter(k => k >= 0);
+    const score = k => busy.length ? Math.min(...busy.map(b => Math.abs(b - k))) + Math.random() * .5 : Math.random();
+    const k = free.reduce((a, b) => score(b) > score(a) ? b : a);
+    const x = x0 + (x1 - x0) * (n > 1 ? k / (n - 1) : .5) + (Math.random() - .5) * 14, y = H * (.5 + (Math.random() - .5) * .18);
+    return (S.spot[id] = { k, x: x / W, y: y / H, r: Math.round((Math.random() - .5) * 36) });
+  }
   function renderPile() {
-    const pile = $('pile'); pile.innerHTML = '';
-    const show = S.pile.slice(-6);
-    show.forEach((id, k) => {
-      const e = pieceCanvas(id, PILE_SCALE), top = k === show.length - 1;
-      e.style.marginLeft = -e._w / 2 + 'px'; e.style.marginTop = -e._h / 2 + 'px';
-      e.style.transform = `translate(${(k - show.length + 1) * 2}px, ${(k - show.length + 1) * -4 + 4}px) rotate(${rotOf(id)}deg)`;
-      e.style.zIndex = k; if (top) e.addEventListener('pointerdown', ev => grab(ev, e, id)); else e.style.pointerEvents = 'none';
-      pile.appendChild(e);
+    const pile = $('pile'), t = $('tray'), W = t.clientWidth, H = t.clientHeight; pile.innerHTML = '';
+    S.pile.forEach((id, k) => {
+      const sp = S.spot[id] || spotFor(id), e = pieceCanvas(id, PILE_SCALE);
+      e.style.left = sp.x * W - e._w / 2 + 'px'; e.style.top = sp.y * H - e._h / 2 + 'px'; e.style.transform = `rotate(${sp.r}deg)`; e.style.zIndex = k + 1;
+      e.addEventListener('pointerdown', ev => grab(ev, e, id)); pile.appendChild(e);
     });
-    const n = $('pileN'); n.hidden = S.pile.length < 2; n.textContent = '×' + S.pile.length;
-    $('tray').classList.toggle('empty', !S.pile.length);
-    $('trayHint').innerHTML = S.pile.length ? '<b>👆</b>Trascina sul puzzle' : (S.placed.size === N ? '<b>🏆</b>Completato!' : '<b>⭐</b>Vinci livelli per i pacchetti');
+    t.classList.toggle('empty', !S.pile.length);
+    $('trayHint').innerHTML = S.placed.size === N ? '<b>🏆</b>Completato!' : '<b>⭐</b>Vinci livelli per i pacchetti';
     $('cnt').textContent = `🧩 ${S.placed.size}/${N}`;
   }
   function grab(ev, el, id) {
     ev.preventDefault(); audio();
+    S.pile.splice(S.pile.indexOf(id), 1); S.pile.push(id); el.style.zIndex = 800;   /* quello toccato va sopra gli altri */
     const x0 = ev.clientX, y0 = ev.clientY, t0 = performance.now(); let fly = null;
     const lift = CELL * .55;   /* il pezzo sta sopra il dito, non sotto */
     function mv(e) {
@@ -439,7 +453,7 @@
     }
     async function up(e) {
       removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
-      if (!fly) { if (performance.now() - t0 < 400) cycle(el); return; }
+      if (!fly) { SFX.pop(); popCls(el, 'wig'); return; }
       $('packWrap').classList.remove('faded');
       const br = $('board').getBoundingClientRect(), r = Math.floor(id / COLS), c = id % COLS;
       const tx = br.left + (c + .5) * CELL, ty = br.top + (r + .5) * CELL;
@@ -454,19 +468,11 @@
       } else {
         SFX.nope(); const r0 = el.getBoundingClientRect(), bx = r0.left + r0.width / 2, by = r0.top + r0.height / 2, fx0 = fly._x, fy0 = fly._y;
         await anim(330, t => put(fly, fx0 + (bx - fx0) * t, fy0 + (by - fy0) * t, 1.12 - (1.12 - PILE_SCALE) * t, rotOf(id) * t), E.back);
-        fly.remove(); el.style.visibility = ''; popCls($('pile'), 'shake');
+        fly.remove(); el.style.visibility = ''; popCls($('tray'), 'bump');
       }
     }
     addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
   }
-  /* tocco senza trascinare: il pezzo di sopra va in fondo alla pila */
-  async function cycle(el) {
-    if (S.pile.length < 2) { popCls($('pile'), 'shake'); return; }
-    SFX.pop(); const base = el.style.transform;
-    await anim(160, t => { el.style.transform = base + ` translate(${t * 46}px, ${t * 10}px)`; el.style.opacity = 1 - t * .7; }, E.in);
-    S.pile.unshift(S.pile.pop()); renderPile();
-  }
-
   /* ---------- puzzle finito ---------- */
   async function finale() {
     await wait(250); drawBoard(true); popCls($('boardWrap'), 'done'); SFX.tada();
@@ -486,7 +492,7 @@
   $('dFill').onclick = () => {
     audio(); const all = []; for (let i = 0; i < N; i++) all.push(i);
     const rest = all.filter(i => !S.placed.has(i)), keep = rest.slice(-3);
-    rest.slice(0, -3).forEach(i => S.placed.add(i)); S.pile = keep; S.order = []; drawBoard(); renderPile(); packUI();
+    rest.slice(0, -3).forEach(i => S.placed.add(i)); S.pile = []; keep.forEach(i => { spotFor(i); S.pile.push(i); });   /* uno alla volta: ognuno vede i precedenti */ S.order = []; drawBoard(); renderPile(); packUI();
   };
   $('dReset').onclick = () => { audio(); S = fresh(); shown = S.stars; $('stars').textContent = S.stars; $('boardWrap').classList.remove('done'); drawBoard(); renderPile(); packUI(); };
 
