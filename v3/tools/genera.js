@@ -32,7 +32,8 @@ const NAMES1 = ['Il sentiero dei sassi', 'Il vaso rotto', 'Le margherite', 'La s
   'Le calendule', 'Il gatto sul muretto', 'Le primule', 'La fontanella', 'Il limone', 'Il giardino incantato',
   'Le stelle alpine', 'La luna nel laghetto', "L'ultima aiuola", 'La festa del giardino'];
 if (NAMES1.length !== 76) throw new Error('nomi: ' + NAMES1.length);
-/* dal blocco 2: posto del giardino + tema del puzzle del blocco (orto, roseto, giardino giapponese, frutteto, inverno, festa, stelle) */
+/* dal blocco 2: posto del giardino + tema del puzzle del blocco (orto, roseto, giardino giapponese, frutteto, serra delle farfalle,
+   bosco incantato, stelle; 5/12 sera: 6 e 7 al posto di inverno e festa, che erano i temi di altri mondi) */
 const PLACES = ['Il sentiero', 'Il vaso', "L'aiuola", 'La siepe', 'Il cancello', 'La fontana', 'Il ponticello', 'La panchina', 'Il cesto',
   "L'angolo", 'Il prato', 'La radura', 'Il muretto', 'La serra', 'Il vialetto', "L'arco", 'La pergola', 'Lo stagno', 'La terrazza', 'Il cortile'];
 const THEMES = [null,
@@ -40,8 +41,8 @@ const THEMES = [null,
   ['delle rose', 'del pavone', 'dei conigli', 'delle statue', 'dei petali', 'delle siepi', 'del labirinto', 'delle peonie'],
   ['dei ciliegi', 'delle carpe', 'delle lanterne', 'del bambù', 'dei bonsai', 'della gru', 'del tè', 'delle pietre'],
   ['delle mele', 'delle pere', 'degli scoiattoli', 'dei funghi', 'delle foglie', 'dei ricci', 'del mulino', 'delle castagne'],
-  ['della neve', 'dei pettirossi', 'delle lucine', 'del ghiaccio', 'degli abeti', 'della slitta', 'del pupazzo', 'dei fiocchi'],
-  ['dei palloncini', 'delle lucciole', 'delle torte', 'della musica', 'delle ghirlande', "dell'altalena", 'del tramonto', 'della limonata'],
+  ['delle farfalle', 'delle orchidee', 'dei pesci rossi', 'delle felci', 'del pappagallo', 'delle palme', 'delle liane', 'dei cactus'],
+  ['delle fate', 'del cerbiatto', 'del ruscello', 'delle querce', 'del muschio', 'del tramonto', 'delle more', 'dei mirtilli'],
   ['delle stelle', 'dei gufi', 'della luna', 'delle casette', 'delle comete', 'dei sogni', 'della notte', 'delle scalette']];
 function nameOf(n) {
   if (n <= 100) return NAMES1[n - 25];
@@ -128,6 +129,7 @@ function tune(L) {
 }
 const okMoves = (L, m) => L.hard ? m >= 20 && m <= 46 : easyAfter(L.n) || L.n % 100 === 1 ? m >= 8 && m <= 26 : m >= 13 && m <= 40;
 
+if (require.main !== module) { module.exports = { nameOf }; return; }
 const out = [];
 const t0 = Date.now();
 const sameKind = (a, b) => JSON.stringify(a.goals.map(g => g.bush ? 'b' : g.make)) === JSON.stringify(b.goals.map(g => g.bush ? 'b' : g.make));
