@@ -20,6 +20,10 @@ BASE = f'http://127.0.0.1:{srv.server_port}/v3/'
 N = BAD = 0
 
 
+BADURL = set()
+def watch(pg):   # file del gioco che non si caricano (es. disegni con il nome tradotto): 6/12, cuore rotto in inglese
+    pg.on('response', lambda r: BADURL.add(r.url.split('?')[0]) if r.status >= 400 and ('127.0.0.1' in r.url or 'localhost' in r.url) else None)
+    pg.on('requestfailed', lambda r: BADURL.add(r.url.split('?')[0]) if ('127.0.0.1' in r.url or 'localhost' in r.url) else None)
 def ok(c, msg):
     global N, BAD
     N += 1
@@ -111,7 +115,7 @@ with sync_playwright() as pw:
     br = pw.chromium.launch()
     # ---------- percorso intero su un telefono ----------
     ctx = br.new_context(locale='it-IT', viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
-    pg = ctx.new_page()
+    pg = ctx.new_page(); watch(pg)
     errs = []
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'Failed to load resource' not in m.text else None)
     pg.on('pageerror', lambda e: errs.append(str(e)))
@@ -571,12 +575,21 @@ with sync_playwright() as pw:
     # Scalata del mese (6/12): ogni fusione conta, 30 premi base e 30 Pro; il Pro dà 8 vite e 15 cariche
     pg.evaluate("(() => { const P = __v3.P(); P.pass = null; __v3.save(); __v3.home(); P.pass.pts = 100; __v3.home(); })()"); pg.wait_for_timeout(300)
     ok(txt('passN') == '3' and pg.locator('#passDot.on').count() == 1, 'Scalata: 100 fusioni = gradino 3, pallino rosso')
-    pg.locator('#passBtn').click(); pg.wait_for_timeout(300)
+    pg.locator('#passBtn').click(); pg.wait_for_timeout(400)
+    ok(pg.locator('#psInfo.on .piSt').count() == 3, 'Scalata: la prima volta si apre la spiegazione (tre passi)')
+    box = pg.evaluate("(() => { const r = document.querySelector('#psInfo .piIn').getBoundingClientRect(); return [r.top, r.bottom, innerHeight]; })()")
+    ok(box[0] >= 0 and box[1] <= box[2], 'Scalata: la spiegazione sta tutta nello schermo')
+    pg.screenshot(path=f'{SHOTS}/b2a_scalata_info.png')
+    pg.locator('#psInfo').click(); pg.wait_for_timeout(200)
+    ok(pg.locator('#psInfo.on').count() == 0, 'Scalata: un tocco chiude la spiegazione')
     ok(pg.locator('#passBody .psR').count() == 60 and pg.locator('#passBody .psR.ok').count() == 3, 'Scalata: 60 premi, 3 da prendere')
     c0 = P(pg, 'P.coins'); pg.locator('#passBody .psR.ok').first.click(force=True); pg.wait_for_timeout(300)
     ok(P(pg, 'P.coins') == c0 + 50 and pg.locator('#passBody .psR.got').count() == 1, 'Scalata: primo premio, +50 monete')
     pg.screenshot(path=f'{SHOTS}/b2b_scalata.png')
-    pg.locator('#psBuy').click(); pg.wait_for_timeout(300); close_ov(pg)
+    pg.locator('#psBuy').click(force=True); pg.wait_for_timeout(300)
+    ok(pg.locator('#ov.on #psPay').count() == 1, 'Scalata: Attiva mostra la Pro col prezzo')
+    pg.screenshot(path=f'{SHOTS}/b2c_scalata_pro.png')
+    pg.locator('#psPay').click(); pg.wait_for_timeout(300); close_ov(pg)
     ok(P(pg, 'P.pass.pro') and P(pg, 'P.lives') == 8 and P(pg, 'P.ch') >= 15 and pg.locator('#passBody .psR.pro.ok').count() == 3, 'Scalata Pro: 8 vite, 15 cariche, premi Pro sbloccati')
     pg.evaluate("(() => { const P = __v3.P(); P.pass.m = '2000-01'; P.pass.pro = true; __v3.home(); })()")
     ok(not P(pg, 'P.pass.pro') and P(pg, 'P.pass.pts') == 0, 'Scalata: il mese dopo si riparte e il Pro finisce')
@@ -624,7 +637,7 @@ with sync_playwright() as pw:
 
     # ---------- salvataggio di prima del puzzle (mappa a sezioni): pezzi scoperti e stelle tornano ----------
     ctx = br.new_context(locale='it-IT', viewport={'width': 390, 'height': 844}, device_scale_factor=1, is_mobile=True, has_touch=True)
-    pg = ctx.new_page()
+    pg = ctx.new_page(); watch(pg)
     errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     ctx.add_init_script("""if (!sessionStorage.getItem('vecchio')) { sessionStorage.setItem('vecchio', '1'); localStorage.setItem('semeV3.gioco', JSON.stringify({ v: 1, g: 'V3', lvl: 20, stars: 3, st: 20, coins: 2000, lives: 5, livesAt: Date.now(), ch: 10, chAt: Date.now(),
@@ -663,7 +676,7 @@ with sync_playwright() as pw:
     # iPad in orizzontale: barra in colonna a sinistra, schede in colonna a destra, niente sopra al puzzle né al livello
     for (w, h, name) in [(1180, 820, 'ipad_oriz'), (1024, 768, 'ipad_oriz_piccolo')]:
         ctx = br.new_context(locale='it-IT', viewport={'width': w, 'height': h}, device_scale_factor=1, is_mobile=True, has_touch=True)
-        pg = ctx.new_page()
+        pg = ctx.new_page(); watch(pg)
         pg.goto(BASE + '?fast=1&seed=3')
         pg.wait_for_selector('#home.on')
         pg.wait_for_timeout(500)
@@ -692,7 +705,7 @@ with sync_playwright() as pw:
     for (w, h, name) in [(320, 568, 'se1'), (375, 667, 'iphone8'), (430, 932, 'promax'), (768, 1024, 'ipad')]:
         mobile = w < 1000
         ctx = br.new_context(locale='it-IT', viewport={'width': w, 'height': h}, device_scale_factor=2, is_mobile=mobile, has_touch=mobile)
-        pg = ctx.new_page()
+        pg = ctx.new_page(); watch(pg)
         errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.goto(BASE + '?fast=1&seed=3')
@@ -731,5 +744,6 @@ with sync_playwright() as pw:
         ctx.close()
     br.close()
 srv.shutdown()
+ok(not BADURL, 'nessun file mancante: ' + ', '.join(sorted(BADURL)))
 print(f'{BAD} su {N} NON vanno' if BAD else f'tutte {N} le prove vanno')
 sys.exit(1 if BAD else 0)

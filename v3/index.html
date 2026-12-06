@@ -613,25 +613,84 @@
   #passBtn .dot { position: absolute; top: 0; right: 2px; width: 14px; height: 14px; border-radius: 50%; background: #e33; border: 2px solid #fff; display: none; } #passBtn .dot.on { display: block; }
   #passBtn.bump { animation: pzbump .35s ease-out; }
   #home.past #passBtn { display: none; }
-  .psTop { width: 100%; max-width: 540px; flex: none; margin-bottom: 8px; }
-  .psHead { display: flex; align-items: center; gap: 10px; } .psHead .back { flex: none; }
-  .psHead h3 { flex: 1; min-width: 0; margin: 0; font-size: 23px !important; line-height: 1.1; } .psHead .pst { flex: none; font-weight: 900; font-size: 15px; color: #1f4f9a; white-space: nowrap; }
-  .psBar { position: relative; height: 26px; margin: 8px 0 2px; border-radius: 13px; background: #dbe7f3; border: 2px solid #b9d4ee; overflow: hidden; }
-  .psBar i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(#ffe06a, #ffb31f); }
-  .psBar span { position: absolute; inset: 0; text-align: center; font: 900 15px/22px var(--fd); color: var(--navy); }
-  .psPro { display: flex; align-items: center; gap: 10px; margin: 10px 0 4px; padding: 10px; border-radius: 16px; background: linear-gradient(#fff2b8, #ffd25c); border: 3px solid #e0a21b; }
-  .psPro .tx { flex: 1; font-weight: 900; color: #6b4300; } .psPro .tx b { display: block; font-size: 19px; }
-  .psPro .perk { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 3px; font-size: 14px; } .psPro .perk span { display: flex; align-items: center; gap: 2px; }
-  .psPro .perk img { width: 22px; height: 22px; }
-  .psCols { display: grid; grid-template-columns: 1fr 44px 1fr; gap: 6px 8px; align-items: center; margin-top: 8px; }
-  .psCols .h { text-align: center; font-weight: 900; color: #1f4f9a; } .psCols .h.pro { color: #b07400; }
-  .psR { position: relative; display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 58px; border-radius: 14px; background: #efe9dd; font: 900 16px var(--fd); color: var(--navy); }
-  .psR img { width: 34px; height: 34px; } .psR.pro { background: #fff3cf; }
-  .psR.ok { background: linear-gradient(#a8ee86, #5bc93a); color: #fff; --o: #2a7a14; text-shadow: 0 1px 0 var(--o), 1px 0 0 var(--o), -1px 0 0 var(--o), 0 -1px 0 var(--o); animation: pzpulse .6s ease-in-out infinite alternate; cursor: pointer; }
-  .psR.got { opacity: .45; } .psR.got::after { content: '✓'; position: absolute; right: 6px; top: 2px; color: #2a7a14; font-size: 18px; }
-  .psR .lk { position: absolute; right: 4px; top: 4px; width: 18px; height: 18px; }
-  .psN { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #c9d6e6; color: #fff; font: 900 17px var(--fd); box-shadow: 0 2px 0 rgba(0,0,0,.15); justify-self: center; }
-  .psN.on { background: linear-gradient(#ffd85c, #f5a81c); }
+  /* Scalata (6/12 sera, l'utente: "più scenografica", come il Pass del Regno di Royal Match; la spiegazione sta nella (i), poco testo) */
+  #passScr { padding-left: 0; padding-right: 0; padding-bottom: 0; background: radial-gradient(ellipse at 50% 30%, #c4234f 0, #8d1236 50%, #5a0a21 100%); }
+  #passScr::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .13;
+    background: radial-gradient(circle, #ffb3c6 0 3px, transparent 4px) 0 0 / 36px 36px, radial-gradient(circle, #ffb3c6 0 2px, transparent 3px) 18px 18px / 36px 36px; }
+  .psTop { position: relative; z-index: 1; width: 100%; max-width: 540px; flex: none; }
+  .psHero { position: relative; height: 124px; margin: 0 10px; border-radius: 20px; overflow: hidden; border: 3px solid #ffc83a;
+    background: radial-gradient(ellipse at 50% 95%, #fff0a8 0, #f7bd33 30%, #c9701a 65%, #6e2a0a 100%); box-shadow: inset 0 -12px 20px rgba(80,20,0,.35), 0 3px 0 rgba(0,0,0,.3); }
+  .psHero .rays { position: absolute; left: 50%; top: 92%; width: 560px; height: 560px; margin: -280px 0 0 -280px; background: repeating-conic-gradient(rgba(255,255,255,.2) 0 8deg, transparent 8deg 20deg); animation: psSpin 40s linear infinite; }
+  @keyframes psSpin { to { transform: rotate(360deg); } }
+  .psHero img { position: absolute; bottom: -4px; filter: drop-shadow(0 4px 3px rgba(60,20,0,.45)); }
+  .psHero .c { left: 50%; width: 136px; margin-left: -68px; bottom: -12px; animation: chestBob 2.6s ease-in-out infinite; }
+  .psHero .l1 { left: 3%; width: 100px; } .psHero .l2 { left: 23%; width: 62px; bottom: 2px; }
+  .psHero .r1 { right: 3%; width: 96px; } .psHero .r2 { right: 23%; width: 60px; bottom: 4px; }
+  .psHero .sp { position: absolute; color: #fff; font-size: 18px; text-shadow: 0 0 8px #fff7b0; animation: psTw 1.4s ease-in-out infinite alternate; }
+  @keyframes psTw { from { opacity: .15; transform: scale(.5); } to { opacity: 1; transform: scale(1.15); } }
+  .psRnd { position: absolute; top: 8px; z-index: 2; width: 42px; height: 42px; border-radius: 50%; color: #fff; font: 900 22px/34px var(--fd); border: 3px solid #ffd34a; box-shadow: 0 3px 0 rgba(0,0,0,.35); }
+  .psRnd.i { left: 18px; background: radial-gradient(circle at 40% 30%, #6db2ff, #1f5fd0); font-family: Georgia, 'Times New Roman', serif; }
+  .psRnd.x { right: 18px; background: radial-gradient(circle at 40% 30%, #ff7d6c, #c8281a); }
+  .psBan { position: relative; z-index: 1; margin: -26px auto 0; width: 80%; max-width: 360px; padding: 7px 10px 15px; text-align: center; border-radius: 18px;
+    background: linear-gradient(#ea3a66, #b0163f); border: 4px solid #ffc83a; box-shadow: 0 4px 0 #6b0a24, inset 0 2px 0 rgba(255,255,255,.3); }
+  .psBan b { display: block; font: 900 25px/1.1 var(--fd); color: #fff6dc; --o: #7a0f2c; text-shadow: 0 2px 0 var(--o), 2px 0 0 var(--o), -2px 0 0 var(--o), 0 -2px 0 var(--o), 0 4px 0 rgba(0,0,0,.25); }
+  .psBan .pst { position: absolute; left: 50%; bottom: -15px; transform: translateX(-50%); white-space: nowrap; padding: 1px 12px 1px 8px; border-radius: 12px;
+    background: linear-gradient(#2f62bd, #173d84); border: 2px solid #ffc83a; color: #fff; font: 900 14px/20px var(--fd); }
+  .psStrip { display: flex; align-items: center; gap: 12px; margin: 22px 12px 0; padding-bottom: 10px; border-bottom: 3px solid rgba(0,0,0,.22); }
+  .psProg { flex: 1; display: flex; align-items: center; min-width: 0; }
+  .psProg .md { position: relative; z-index: 2; width: 48px; height: 48px; flex: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
+  .psProg .bar { position: relative; flex: 1; height: 28px; margin: 0 -16px 0 -12px; border-radius: 14px; background: #4a0618; border: 3px solid #ffc83a; overflow: hidden; }
+  .psProg .bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 10px 10px 0; background: linear-gradient(#a6ea62, #3fa51b); transition: width .5s; }
+  .psProg .bar span { position: absolute; inset: 0; text-align: center; font: 900 16px/22px var(--fd); color: #fff; --o: #234d0c; text-shadow: 0 1.5px 0 var(--o), 1.5px 0 0 var(--o), -1.5px 0 0 var(--o), 0 -1.5px 0 var(--o); }
+  .hx { position: relative; z-index: 2; flex: none; width: 48px; height: 54px; display: grid; place-items: center; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: #fff1bf; }
+  .hx b { width: 41px; height: 47px; display: grid; place-items: center; clip-path: inherit; background: linear-gradient(#ffd85c, #e3870f); font: 900 19px var(--fd); color: #fff; --o: #8a4a00; text-shadow: 0 1.5px 0 var(--o), 1.5px 0 0 var(--o), -1.5px 0 0 var(--o), 0 -1.5px 0 var(--o); }
+  .hx.on b { background: linear-gradient(#a6ea62, #3f9f1b); --o: #1f5a0a; }
+  .psAct { flex: none; padding: 8px 16px 10px; border-radius: 14px; background: linear-gradient(#8ee35a, #3faa1d); border: 3px solid #1f6e0e; box-shadow: 0 4px 0 #1f6e0e;
+    color: #fff; font: 900 20px var(--fd); --o: #1f6e0e; text-shadow: 0 1.5px 0 var(--o), 1.5px 0 0 var(--o), -1.5px 0 0 var(--o), 0 -1.5px 0 var(--o); animation: pulse 1.6s ease-in-out infinite; }
+  .psOn { flex: none; padding: 5px 12px; border-radius: 12px; background: linear-gradient(#ffe27a, #f0a21c); border: 3px solid #fff1bf; color: #fff; font: 900 18px var(--fd); --o: #8a4a00; text-shadow: 0 1.5px 0 var(--o), 1.5px 0 0 var(--o), -1.5px 0 0 var(--o), 0 -1.5px 0 var(--o); }
+  #passBody { position: relative; z-index: 1; padding: 4px 12px calc(var(--sab) + 16px); }
+  .psList { position: relative; }
+  .psList::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 6px; margin-left: -3px; border-radius: 3px; background: repeating-linear-gradient(45deg, #4e0819 0 4px, #93203f 4px 8px); }
+  .psRow { position: relative; display: grid; grid-template-columns: 1fr 52px 1fr; gap: 0 14px; align-items: center; padding: 8px 0; border-bottom: 2px solid rgba(0,0,0,.16); }
+  .psR { position: relative; height: 84px; display: grid; place-items: center; border-radius: 18px; cursor: pointer;
+    background: linear-gradient(#6194ff, #2f5fd8); border: 4px solid #1f43a8; box-shadow: 0 4px 0 #142f7a, inset 0 2px 0 rgba(255,255,255,.35); }
+  .psR.pro { background: radial-gradient(circle at 50% 40%, #fff7c8, #ffd23f 60%, #f0a51a); border-color: #e08a12; box-shadow: 0 4px 0 #a65e06, inset 0 2px 0 rgba(255,255,255,.55); }
+  .psR .ic { width: 52px; height: 52px; object-fit: contain; margin-top: -10px; filter: drop-shadow(0 3px 2px rgba(0,0,0,.3)); }
+  .psR .n { position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font: 900 20px var(--fd); color: #fff; --o: #1d2a45; text-shadow: 0 1.5px 0 var(--o), 1.5px 0 0 var(--o), -1.5px 0 0 var(--o), 0 -1.5px 0 var(--o); }
+  .psR.ok { border-color: #fff27a; animation: psGlow .8s ease-in-out infinite alternate; }   /* premio da prendere: brilla */
+  .psR.ok { box-shadow: 0 4px 0 #142f7a, 0 0 0 3px #fff7b0, 0 0 22px 8px rgba(255,234,90,.95); } .psR.pro.ok { box-shadow: 0 4px 0 #a65e06, 0 0 0 3px #fff7b0, 0 0 22px 8px rgba(255,234,90,.95); }
+  @keyframes psGlow { from { transform: scale(1); } to { transform: scale(1.06); } }
+  .psR.got .ic, .psR.got .n { opacity: .55; }
+  .psR .ck { position: absolute; right: -10px; bottom: -10px; font: 900 40px/1 var(--fd); color: #5fe02c; --o: #1e5e0c; text-shadow: 0 2px 0 var(--o), 2px 0 0 var(--o), -2px 0 0 var(--o), 0 -2px 0 var(--o), 0 4px 0 rgba(0,0,0,.3); }
+  .psR .lk { position: absolute; right: -10px; bottom: -10px; width: 40px; height: 40px; filter: drop-shadow(0 2px 1px rgba(0,0,0,.4)); }
+  .psCut { position: relative; z-index: 1; height: 8px; margin: 12px -12px; background: linear-gradient(#ffe07a, #e0901a); box-shadow: 0 2px 0 rgba(0,0,0,.35); }
+  .psCut img { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; padding: 7px; border-radius: 50%; background: radial-gradient(#c4234f, #6e0d28); border: 3px solid #ffd85c; }
+  .psPerks { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 8px 0 4px; font: 900 22px var(--fd); color: var(--navy); }
+  .psPerks span { display: flex; align-items: center; gap: 2px; } .psPerks img { width: 40px; height: 40px; }
+  .psTill { margin: 6px 0 10px; font-weight: 900; color: #b0163f; }
+  /* spiegazione della Scalata, a tutto schermo */
+  #psInfo { position: fixed; inset: 0; z-index: 90; display: none; align-items: center; justify-content: center; padding: calc(var(--sat) + 10px) 14px calc(var(--sab) + 10px); background: rgba(14,6,12,.9); color: #fff; overflow: hidden; }
+  #psInfo.on { display: flex; }
+  .piIn { width: 100%; max-width: 380px; display: flex; flex-direction: column; align-items: center; transform-origin: 50% 50%; animation: cardin .3s ease-out; }
+  .piIn h2 { margin: 0 0 8px; font: 900 40px/1.1 var(--fd); color: #ffd23a; --o: #7a1d00; text-shadow: 0 3px 0 var(--o), 3px 0 0 var(--o), -3px 0 0 var(--o), 0 -3px 0 var(--o), 0 6px 0 rgba(0,0,0,.4); }
+  .piSt { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .piSt > b, .piPro p { font: 900 21px/1.15 var(--fd); color: #fff8e6; text-shadow: 0 2px 0 rgba(0,0,0,.7); margin: 0; }
+  .piS1 { align-self: flex-start; margin-left: 6%; } .piS2 { align-self: flex-end; margin: 2px 2% 0 0; } .piS3 { align-self: flex-start; margin-left: 4%; }
+  .piBoard { display: grid; grid-template-columns: repeat(3, 40px); gap: 3px; padding: 6px; border-radius: 14px; background: #a8c3ef; border: 5px solid #ffc83a; box-shadow: 0 4px 0 #b8640f; }
+  .piBoard img { width: 40px; height: 40px; }
+  .piAr { width: 76px; height: 64px; } .piA1 { align-self: flex-end; margin: -74px 14% 0 0; } .piA2 { align-self: flex-end; margin: -2px 30% -26px 0; transform: scaleX(-1); }
+  .piS2 .psProg { width: 200px; }
+  .piTre { position: relative; width: 240px; height: 128px; }
+  .piTre img, .piTre .piAv { position: absolute; filter: drop-shadow(0 4px 3px rgba(0,0,0,.45)); }
+  .piTre .t1 { left: 6px; bottom: 6px; width: 92px; } .piTre .t2 { left: 64px; bottom: 18px; width: 112px; } .piTre .t3 { right: 4px; bottom: 8px; width: 80px; }
+  .piTre .piAv { left: 74px; bottom: -6px; } .piTre .hv { position: absolute; right: 44px; bottom: -6px; width: 50px; height: 50px; display: grid; place-items: center; }
+  .piTre .hv img { position: absolute; inset: 0; width: 50px; } .piTre .hv b { position: relative; font: 900 20px var(--fd); color: #fff; --o: #8a0f0f; text-shadow: 0 1.5px 0 var(--o), 1.5px 0 0 var(--o), -1.5px 0 0 var(--o), 0 -1.5px 0 var(--o); }
+  .piPro { display: flex; align-items: center; gap: 14px; margin-top: 18px; text-align: left; }
+  .piPro p { font-size: 18px; } .piPro p em { font-style: normal; color: #ffd23a; }
+  .piTk { flex: none; position: relative; width: 92px; height: 56px; display: grid; place-items: center; border-radius: 10px; transform: rotate(-6deg);
+    background: linear-gradient(#ffe88a, #f2a81d); box-shadow: 0 4px 0 #b06a08, 0 0 18px rgba(255,220,90,.6); color: #fff; font: 900 22px var(--fd); --o: #a35a00; text-shadow: 0 1.5px 0 var(--o), 1.5px 0 0 var(--o), -1.5px 0 0 var(--o), 0 -1.5px 0 var(--o); }
+  .piTk::before { content: ''; position: absolute; inset: 5px; border: 2px dashed rgba(160,90,0,.55); border-radius: 6px; }
+  .piTap { margin-top: 18px; font: 900 21px var(--fd); color: #fff8e6; animation: pulse 1.4s ease-in-out infinite; }
   #trayBack { display: none; margin: auto; padding: 11px 20px; border-radius: 16px; background: linear-gradient(#7de04f, #3fb51f); border: 3px solid #1c6e0e; box-shadow: 0 4px 0 #1c6e0e;
     color: #fff; font: 900 18px var(--fd); --o: #1c6e0e; text-shadow: 0 1.5px 0 var(--o), 1.5px 0 0 var(--o), -1.5px 0 0 var(--o), 0 -1.5px 0 var(--o); }
   #home.past #trayBack { display: block; }
@@ -799,7 +858,7 @@
 
 <section id="questScr" class="scr tabbed"><div class="tb" id="questBody"></div></section>
 <section id="collScr" class="scr tabbed"><div class="tb" id="collBody"></div></section>
-<section id="passScr" class="scr"><div class="pane psTop" id="passHead"></div><div class="tb" id="passBody"></div></section>   <!-- 6/12: la Scalata del mese -->
+<section id="passScr" class="scr"><div class="psTop" id="passHead"></div><div class="tb" id="passBody"></div></section><div id="psInfo"></div>   <!-- 6/12: la Scalata del mese -->
 <section id="rankScr" class="scr tabbed"><div class="tb" id="rankBody"></div></section>
 <section id="shopScr" class="scr tabbed"><div class="tb" id="shopBody"></div></section>
 <nav id="tabs">
@@ -827,7 +886,7 @@
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261206-1704</p>
+    <p class="ver" id="ver">versione 20261206-1733</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -859,16 +918,16 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261206-1704"></script>
-<script src="lingua.js?v=20261206-1704"></script>
+<script src="lingua_en.js?v=20261206-1733"></script>
+<script src="lingua.js?v=20261206-1733"></script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261206-1704"></script>
-<script src="logica.js?v=20261206-1704"></script>
-<script src="livelli.js?v=20261206-1704"></script>
-<script src="serra.js?v=20261206-1704"></script>
-<script src="puzzle.js?v=20261206-1704"></script>
-<script src="mondo.js?v=20261206-1704"></script>
-<script src="minigioco.js?v=20261206-1704"></script>
+<script src="musica.js?v=20261206-1733"></script>
+<script src="logica.js?v=20261206-1733"></script>
+<script src="livelli.js?v=20261206-1733"></script>
+<script src="serra.js?v=20261206-1733"></script>
+<script src="puzzle.js?v=20261206-1733"></script>
+<script src="mondo.js?v=20261206-1733"></script>
+<script src="minigioco.js?v=20261206-1733"></script>
 <script>
 (function () {
   'use strict';
@@ -965,7 +1024,7 @@
   MUS.silent(SILENT); MUS.setOn(!P.muteMus);
   $('musBtn').onclick = () => { P.muteMus = !P.muteMus; save(); swSet('musBtn', !P.muteMus); MUS.setOn(!P.muteMus); snd('tasto'); };
   swSet('musBtn', !P.muteMus);
-  function musFor(id) { try { MUS.want(id === 'game' ? (L[lvI] && L[lvI].hard ? T('difficile') : 'gioco') : 'menu'); } catch (e) { MUS.want('menu'); } }
+  function musFor(id) { try { MUS.want(id === 'game' ? (L[lvI] && L[lvI].hard ? 'difficile' : 'gioco') : 'menu'); } catch (e) { MUS.want('menu'); } }
   musFor('home');
 
   /* ---------- vite e cariche che tornano col tempo ---------- */
@@ -983,7 +1042,7 @@
   function renderBar() {
     regen();
     const inf = infinite();
-    { const li = MY + (inf ? 'vite_infinite' : T('vita')) + '.webp'; if ($('livesImg').getAttribute('src') !== li) $('livesImg').setAttribute('src', li); }
+    { const li = MY + (inf ? 'vite_infinite' : 'vita') + '.webp'; if ($('livesImg').getAttribute('src') !== li) $('livesImg').setAttribute('src', li); }
     $('livesN').textContent = inf ? '∞' : P.lives;
     $('livesT').textContent = inf ? mmss(P.inf - now()) : P.lives >= livesMax() ? T('piene') : '+1 · ' + mmss(LIFE_MS - (now() - P.livesAt));
     $('coinsN').textContent = fmt(P.coins); $('starsN').textContent = P.stars;
@@ -2022,7 +2081,7 @@
   function lost() {
     snd('errore');                                                     /* la vita è già scesa all'inizio del livello */
     const inf = infinite();
-    const c = ov(tl`<h2>Livello perso</h2><div class="gifts"><span><img src="${MY}${inf ? 'vite_infinite' : T('vita')}.webp" alt="">${inf ? '∞' : '−1'}</span></div>
+    const c = ov(tl`<h2>Livello perso</h2><div class="gifts"><span><img src="${MY}${inf ? 'vite_infinite' : 'vita'}.webp" alt="">${inf ? '∞' : '−1'}</span></div>
       ${canPlay() ? T('<button class="bt" id="againBtn">Riprova</button>') : ''}<button class="bt lite" id="homeBtn">Home</button>`);
     const a = c.querySelector('#againBtn'); if (a) a.onclick = () => { snd('tasto'); start(lvI); };
     c.querySelector('#homeBtn').onclick = () => { snd('tasto'); goHome(); };
@@ -2283,7 +2342,7 @@
     /* 6/12, l'utente: "le monete o fulmini ottenuti devono volare come nei tabelloni verso la topbar" */
     got.forEach(([k, n], j) => setTimeout(() => {
       const bar = k === 'coins' ? 'cCoins' : 'cCh';
-      flyTo(ART + 'ui/' + (k === 'coins' ? T('moneta') : 'fulmine') + '.webp', x, y, 48, $(bar), () => { renderBar(); bumpBar(bar); });
+      flyTo(ART + 'ui/' + (k === 'coins' ? 'moneta' : 'fulmine') + '.webp', x, y, 48, $(bar), () => { renderBar(); bumpBar(bar); });
       ftxt(Math.min(Math.max(x, 100), innerWidth - 100), b.top - j * 36, '+' + rwTxt(k === 'coins' ? 'M' : 'E', n));   /* due premi: uno sopra l'altro, dentro lo schermo */
     }, j * 200 * SPD));
     renderBar(); renderQuest();
@@ -2454,34 +2513,80 @@
     snd('monete'); sparks(x, y, 14, 50);
   }
   function renderPass(scrollNow) {
-    const p = passState(), t = passTier(p.pts), d = new Date(now()), left = monthEnd() - now();
+    const p = passState(), t = passTier(p.pts), d = new Date(now()), left = Math.max(0, monthEnd() - now());
     const lo = passAt(t), hi = t < PASS_N ? passAt(t + 1) : lo, pct = t < PASS_N ? (p.pts - lo) / (hi - lo) * 100 : 100;
     const days = Math.floor(left / 864e5), hrs = Math.floor(left % 864e5 / 36e5);
     const card = (r, k, pro) => {
       const [im, n] = passIcon(r), reached = k < t, got = (pro ? p.gotP : p.got).includes(k), can = reached && !got && (!pro || p.pro);
-      return `<div class="psR${pro ? ' pro' : ''}${can ? ' ok' : ''}${got ? ' got' : ''}" data-k="${k}" data-pro="${pro ? 1 : 0}"><img src="${im}" alt="">${n}${pro && !p.pro ? `<img class="lk" src="${MY}lucchetto.webp" alt="">` : ''}</div>`;
+      return `<div class="psR${pro ? ' pro' : ''}${can ? ' ok' : ''}${got ? ' got' : ''}" data-k="${k}" data-pro="${pro ? 1 : 0}"><img class="ic" src="${im}" alt="">` +
+        (n !== '' ? `<span class="n">${n}</span>` : '') + (got ? '<span class="ck">✔</span>' : pro && !p.pro ? `<img class="lk" src="${MY}lucchetto.webp" alt="">` : '') + '</div>';
     };
-    let rows = '';
-    for (let k = 0; k < PASS_N; k++) rows += card(PASS_FREE[k], k, false) + `<div class="psN${k < t ? ' on' : ''}" id="psN${k}">${k + 1}</div>` + card(PASS_PRO[k], k, true);
+    const cut = `<div class="psCut"><img src="${MY}lucchetto.webp" alt=""></div>`;   /* la riga d'oro col lucchetto: fin qui sei arrivato */
+    let rows = t === 0 ? cut : '';
+    for (let k = 0; k < PASS_N; k++) {
+      rows += `<div class="psRow" id="psN${k}">` + card(PASS_FREE[k], k, false) + `<div class="hx${k < t ? ' on' : ''}"><b>${k + 1}</b></div>` + card(PASS_PRO[k], k, true) + '</div>';
+      if (k === t - 1 && t < PASS_N) rows += cut;
+    }
     const keep = $('passBody').scrollTop;
-    $('passHead').innerHTML = tl`<div class="psHead"><button class="sbtn lite back" id="psBack">‹</button><h3>Scalata di ${MESI[d.getUTCMonth()]}</h3><span class="pst">⏱ ${days}g ${hrs}h</span></div>` +
-      `<div class="psBar"><i style="width:${pct.toFixed(1)}%"></i><span>${t < PASS_N ? tl`Gradino ${t + 1}: ${p.pts - lo}/${hi - lo} fusioni` : T('Scalata completata!')}</span></div>` +
-      (p.pro ? '' : tl`<div class="psPro"><div class="tx"><b>Scalata Pro</b>Tutti i premi Pro e per tutto il mese:<div class="perk"><span><img src="${MY}vita.webp" alt="">8</span><span><img src="${IC.ch}" alt="">15</span><span>${avHtml(P.icon || ICONS[0], GOLD_FRAME, P.pic, 28)}</span></div></div><button class="sbtn" id="psBuy">${priceOf('pro', PASS_EUR)}</button></div>`);
-    $('passBody').innerHTML = tl`<div class="pane"><div class="psCols"><div class="h">Base</div><div></div><div class="h pro">Pro ${p.pro ? '✓' : ''}</div>${rows}</div></div>`;
+    $('passHead').innerHTML = `<div class="psHero"><div class="rays"></div>` +
+      `<img class="l1" src="${ART}ui/monete3.webp" alt=""><img class="l2" src="${ART}ui/sacchetto_monete.webp" alt=""><img class="r1" src="${ART}ui/premio_e4.webp" alt=""><img class="r2" src="${MY}vita.webp" alt="">` +
+      `<img class="c" src="${ART}ui/forziere_aperto.webp" alt="">` +
+      [[12, 30, 0], [30, 14, .5], [66, 22, .9], [86, 40, .3], [48, 8, 1.2]].map(([x, y, dl]) => `<span class="sp" style="left:${x}%;top:${y}%;animation-delay:${dl}s">✦</span>`).join('') +
+      `<button class="psRnd i" id="psInfoBtn" aria-label="Info">i</button><button class="psRnd x" id="psBack" aria-label="Home">✕</button></div>` +
+      `<div class="psBan"><b>${tl`Scalata di ${MESI[d.getUTCMonth()]}`}</b><span class="pst">⏱ ${tl`${days}g ${hrs}h`}</span></div>` +
+      `<div class="psStrip"><div class="psProg"><img class="md" src="${MY}podio/medaglia_oro.webp" alt=""><div class="bar"><i style="width:${pct.toFixed(1)}%"></i>` +
+      `<span>${t < PASS_N ? (p.pts - lo) + '/' + (hi - lo) : '✔'}</span></div><div class="hx${t >= PASS_N ? ' on' : ''}"><b>${Math.min(t + 1, PASS_N)}</b></div></div>` +
+      (p.pro ? '<span class="psOn">PRO ✔</span>' : `<button class="psAct" id="psBuy">${T('Attiva')}</button>`) + '</div>';
+    $('passBody').innerHTML = `<div class="psList">${rows}</div>`;
     $('passBody').scrollTop = keep;
     $('psBack').onclick = () => { snd('tasto'); goHome(); };
-    const bb = $('psBuy'); if (bb) bb.onclick = () => buyPro();
+    $('psInfoBtn').onclick = () => { snd('tasto'); passInfo(); };
+    const bb = $('psBuy'); if (bb) bb.onclick = () => { snd('tasto'); proAsk(); };
     $('passBody').querySelectorAll('.psR').forEach(e => e.onclick = () => {
       const k = +e.dataset.k, pro = e.dataset.pro === '1', p2 = passState();
-      if (!e.classList.contains('ok')) { if (pro && !p2.pro) { snd('errore'); toast(T('Premio della Scalata Pro')); } else if (k >= passTier(p2.pts)) { snd('errore'); toast(T('Mancano ') + (passAt(k + 1) - p2.pts) + T(' fusioni')); } return; }
+      if (!e.classList.contains('ok')) {
+        if (e.classList.contains('got')) return;
+        if (pro && !p2.pro) { snd('tasto'); proAsk(); } else if (k >= passTier(p2.pts)) { snd('errore'); toast(T('Mancano ') + (passAt(k + 1) - p2.pts) + T(' fusioni')); }
+        return;
+      }
       (pro ? p2.gotP : p2.got).push(k); passGive((pro ? PASS_PRO : PASS_FREE)[k], e); save(); renderBar(); renderPass();
     });
     if (scrollNow) { const n = $('psN' + Math.max(0, Math.min(PASS_N - 1, t - 1))); if (n) n.scrollIntoView({ block: 'center' }); }
   }
-  function openPass() { show('passScr'); renderPass(true); }
-  function buyPro() {                                                 /* nell'app acquisto vero; sul sito finto e gratis, come lo shop */
+  /* spiegazione (6/12, l'utente: come la (i) del Pass del Regno, "non mettere troppo testo"): tre passi con le frecce, poi la Pro */
+  function passInfo() {
+    const pcs = ['A1', 'A2', 'A1', 'A3', 'A2', 'A3', 'A2', 'A1', 'A1'].map(x => `<img src="${ART}mondo1/${x}.webp" alt="">`).join('');
+    const arrow = cl => `<svg class="piAr ${cl}" viewBox="0 0 80 68"><path d="M8 10 C38 4 58 18 58 42" fill="none" stroke="#a5540a" stroke-width="17" stroke-linecap="round"/>` +
+      `<path d="M8 10 C38 4 58 18 58 42" fill="none" stroke="#ffd23a" stroke-width="10" stroke-linecap="round"/><path d="M40 38 L76 38 L58 64 Z" fill="#ffd23a" stroke="#a5540a" stroke-width="4" stroke-linejoin="round"/></svg>`;
+    const el = $('psInfo');
+    el.innerHTML = `<div class="piIn"><h2>${T('Scalata!')}</h2>` +
+      `<div class="piSt piS1"><div class="piBoard">${pcs}</div><b>${T('Fai fusioni!')}</b></div>${arrow('piA1')}` +
+      `<div class="piSt piS2"><div class="psProg"><img class="md" src="${MY}podio/medaglia_oro.webp" alt=""><div class="bar"><i style="width:80%"></i><span>4/5</span></div><div class="hx"><b>5</b></div></div><b>${T('Sali di gradino!')}</b></div>${arrow('piA2')}` +
+      `<div class="piSt piS3"><div class="piTre"><img class="t1" src="${ART}ui/monete3.webp" alt=""><img class="t2" src="${ART}ui/forziere_aperto.webp" alt=""><img class="t3" src="${ART}ui/premio_e4.webp" alt="">` +
+      `<span class="piAv">${avHtml(P.icon || ICONS[0], GOLD_FRAME, P.pic, 58)}</span><span class="hv"><img src="${MY}vita.webp" alt=""><b>8</b></span></div><b>${T('Prendi i premi!')}</b></div>` +
+      `<div class="piPro"><div class="piTk">PRO</div><p>${T('Attiva la <em>Scalata Pro</em> per altri premi!')}</p></div>` +
+      `<div class="piTap">${T('Tocca per continuare')}</div></div>`;
+    el.classList.add('on');
+    const inn = el.firstChild, h = inn.offsetHeight, room = el.clientHeight - 20;
+    if (h > room) inn.style.transform = `scale(${(room / h).toFixed(3)})`;   /* telefoni bassi: tutto rimpicciolito, niente tagliato */
+    el.onclick = () => { snd('tasto'); el.classList.remove('on'); el.innerHTML = ''; };
+  }
+  /* Attiva: cosa dà la Pro, il prezzo e basta */
+  function proAsk() {
     const p = passState(); if (p.pro) return;
-    if (IAPP) { iapBuy('pro', $('psBuy')); return; }
+    const c = ov(`<h2>${T('Scalata Pro')}</h2><div class="psPerks"><span><img src="${MY}vita.webp" alt="">8</span><span><img src="${IC.ch}" alt="">15</span><span>${avHtml(P.icon || ICONS[0], GOLD_FRAME, P.pic, 46)}</span>` +
+      `<span><img src="${ART}ui/forziere_aperto.webp" alt="">×${PASS_N}</span></div><p class="psTill">⏱ ${T('Fino alla fine del mese')}</p>` +
+      `<button class="bt" id="psPay">${priceOf('pro', PASS_EUR)}</button><button class="bt lite" id="okBtn">${T('Non ora')}</button>`);
+    c.querySelector('#psPay').onclick = () => buyPro(c.querySelector('#psPay'));
+    c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); };
+  }
+  function openPass() {
+    show('passScr'); renderPass(true);
+    P.hints = P.hints || {}; if (!P.hints.passInfo) { P.hints.passInfo = 1; save(); passInfo(); }   /* la prima volta si spiega da sola */
+  }
+  function buyPro(btn) {                                              /* nell'app acquisto vero; sul sito finto e gratis, come lo shop */
+    const p = passState(); if (p.pro) return;
+    if (IAPP) { iapBuy('pro', btn); return; }
     proOn();
   }
   function proOn() {
@@ -2975,6 +3080,7 @@
   const APP = window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'android' && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
   if (APP) APP.addListener('backButton', () => {
     if ($('set').classList.contains('on')) { closeSet(); return; }
+    if ($('psInfo').classList.contains('on')) { $('psInfo').click(); return; }
     if ($('ov').classList.contains('on') || busy) return;
     const scr = document.body.dataset.scr;
     if (scr === 'game') $('backBtn').click();
