@@ -229,9 +229,12 @@ ok(r.ape && s.goals[1].got === 1 && s.grid.some(x => x && x.bush === 2), 'l\'Ape
 s = game(['. . . . .', '. . . 5 .', '1 2 . 2 .'], [{ make: 12, n: 1 }], { sp: 1 });
 s.cur = 2; r = V.drop(s, 2);                 /* niente ostacoli: il pezzo da solo più in basso (l'1) cresce, il 3 appena fatto no */
 ok(r.ape && s.grid[30].g === 2 && s.grid[32].g === 3 && s.grid.filter(x => x && x.g).length === 3, 'senza ostacoli l\'Ape non toglie niente: fa crescere il pezzo da solo più in basso');
-s = game(['. . . . .', '3 . 3 . .', '1 3 2 . .'], [{ make: 12, n: 1 }], { sp: 3 });
-nx = s.next; s.cur = 3; r = V.drop(s, 1);    /* il 3 tocca tre 3 (sotto e ai lati): quattro insieme → 4 e la Bomba in mano */
-ok(r.special === 'bomba' && s.cur === 'bomba' && s.next === nx && s.grid[31].g === 4 && !r.ape, '4 pezzi insieme: la Bomba di semi in mano (il prossimo resta)');
+s = game(['. . . . .', '3 . 3 . .', '1 3 2 . b'], [{ bush: true }], { sp: 2 });
+nx = s.next; s.cur = 3; r = V.drop(s, 1);    /* il 3 tocca tre 3 (sotto e ai lati): quattro insieme → 4 e la Bomba in mano (c'è un cespuglio) */
+ok(r.special === 'bomba' && s.cur === 'bomba' && s.next === nx && s.grid[31].g === 4 && !r.ape, '4 pezzi insieme con ostacoli: la Bomba di semi in mano (il prossimo resta)');
+s = game(['. . . . .', '3 . 3 . .', '1 3 2 . .'], [{ make: 12, n: 1 }], { sp: 2 });
+s.cur = 3; r = V.drop(s, 1);                 /* niente ostacoli: la Bomba non servirebbe → arriva l'Ape, che fa crescere un pezzo */
+ok(!r.special && r.ape === 1 && !V.isSpecial(s.cur), '4 pezzi insieme senza ostacoli: niente Bomba, arriva l\'Ape');
 s = game(['. . . . .', '. 1 . . .', '. 2 . . .', '. 3 . . .'], [{ make: 12, n: 1 }], { sp: 3 });
 s.cur = 1; r = V.drop(s, 1);                 /* catena da 3 di fusioni a due: niente speciali */
 ok(r.combo === 3 && !r.ape && !r.special && !V.isSpecial(s.cur), 'le catene non danno più speciali');
@@ -241,12 +244,13 @@ ok(!r.ape && !r.special && s.grid[31].g === 3, 'livello senza speciali: 3 pezzi 
 s = game(['. . . . .', '. . . . .', '. 1 . . .', '. 2 . . .', '. 3 . . .'], [{ make: 12, n: 1 }], { sp: 0 });
 s.cur = 1; r = V.drop(s, 1);
 ok(r.combo === 3 && !V.isSpecial(s.cur), 'livello senza speciali: la catena non dà niente');
-s = game(['. . . . .', '1 2 3 4 5', '2 . 4 5 1'], [{ make: 12, n: 1 }]);
-s.cur = 'bomba'; r = V.drop(s, 1);           /* la Bomba cade nella colonna 1 (riga 4): riga 4 e colonna 1 via */
-ok(r.steps[0].t === 'bomba' && G(s)[5].split(' ')[1] === '.' && G(s).slice(0, 5).every(x => x === '. . . . .'), 'Bomba di semi: riga e colonna intere: ' + G(s).slice(4).join('|'));
-s = game(['. . . . .', '1 . 2 . 1', '2 1 3 1 2'], [{ make: 12, n: 1 }]);
-s.cur = 'arco'; r = V.drop(s, 1);            /* l'Arcobaleno cade sull'1 della colonna 1: tutti gli 1 diventano 2 e si uniscono */
-ok(r.steps[0].t === 'arco' && r.steps[0].g === 1 && r.steps[0].ids.length === 4 && !s.grid.some(x => x && x.g === 1), 'Arcobaleno: tutti gli 1 salgono a 2 e partono le fusioni: ' + G(s).slice(4).join('|'));
+s = game(['. . . . .', 'B b v3 4 5', '2 B 4 v 1'], [{ bush: true }, { vase: true }]);
+s.cur = 'bomba'; r = V.drop(s, 1);           /* la Bomba cade nella colonna 1 (riga 4): via gli ostacoli della riga 4 e della colonna 1, i pezzi restano */
+ok(r.steps[0].t === 'bomba' && !s.grid[26] && !s.grid[31] && s.grid[25].bush === 2 && s.grid[27].vase === 3 && s.grid[33].vase === 1 && s.grid.filter(x => x && x.g).length === 5,
+  'Bomba di semi: toglie del tutto gli ostacoli della sua colonna, i pezzi restano: ' + G(s).slice(4).join('|'));
+s = game(['. . . . .', '1 b 3 . 5', 'v B 4 2 1'], [{ bush: true }, { vase: true }]);
+s.cur = 'bomba'; r = V.drop(s, 3);           /* colonna 3: lì c'è solo il 2 → cade in riga 5: nella riga 5 ci sono il cespuglio rado (via) e i pezzi (restano) */
+ok(!s.grid[26] && s.grid[31].bush === 2 && s.grid[30].vase === 1 && s.grid.filter(x => x && x.g).length === 6, 'Bomba di semi: toglie gli ostacoli della sua riga, i pezzi restano');
 ok(V.canDrop(s, 0, 'ape') && V.canDrop(s, 4, 'bomba'), 'gli speciali entrano in qualunque colonna');
 console.log(bad ? `${bad} su ${n} NON vanno` : `tutte ${n} le prove vanno`);
 process.exit(bad ? 1 : 0);

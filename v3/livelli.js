@@ -848,7 +848,7 @@
     { sec: 9, name: "L'aiuola delle scalette", moves: 37, hard: true, spawn: [0, 0, 0, 0, 0, 0, 0, 8, 4, 2, 1], goals: [{ bush: true }], map: ['B . B11 . B', 'b B b B b9', 'b B9 B B b', 'b B b B b10'] }
   ];
   /* speciali che escono dalle catene, per livello (5/12 sera): Ape dal 20, Bomba di semi dal 30, Arcobaleno dal 60 */
-  LEVELS.forEach((L, i) => { if (L.sp === undefined) L.sp = i + 1 >= 60 ? 3 : i + 1 >= 30 ? 2 : i + 1 >= 20 ? 1 : 0; });
+  LEVELS.forEach((L, i) => { if (L.sp === undefined) L.sp = i + 1 >= 30 ? 2 : i + 1 >= 20 ? 1 : 0; });   /* 1 Ape, 2 anche Bomba (l'Arcobaleno è stato tolto il 6/12) */
   if (typeof module !== 'undefined' && module.exports) module.exports = LEVELS;
   else root.V3_LEVELS = LEVELS;
 })(typeof window !== 'undefined' ? window : globalThis);

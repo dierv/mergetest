@@ -16,9 +16,11 @@
      · 6/12, l'utente: "é molto difficile fare l'ape. più combo sono praticamente impossibili. inoltre io toglierei le fusioni di più
        oggetti, o genererei lì i poteri, con 2 merge, con 3 merge più ape, con 4 bomba e con 5 (ma credo sia impossibile) arcobaleno":
        gli SPECIALI non nascono più dalle catene ma dalle fusioni di più pezzi insieme, e il pezzo sale sempre di UN solo gradino.
-       3 pezzi insieme → Ape, 4 → Bomba di semi, 5 → Arcobaleno (se il livello li ha; altrimenti il più forte che ha).
-       Bomba e Arcobaleno diventano il pezzo da lasciare subito dopo (il prossimo resta quello di prima):
-       Bomba di semi (esplode a croce: riga e colonna intere), da 5 → Arcobaleno (tutti i pezzi del tipo su cui cade salgono di un
+       3 pezzi insieme → Ape, 4 o più → Bomba di semi (se il livello la ha; altrimenti l'Ape).
+       6/12, l'utente: "se arcobaleno é impossibile togliamolo. anche la bomba cosa serve se non ci sono ostacoli?": l'Arcobaleno non
+       c'è più; la Bomba nasce solo se in campo ci sono cespugli o vasi (altrimenti arriva l'Ape) e toglie del tutto gli ostacoli della
+       sua riga e della sua colonna, SENZA toccare i pezzi. Diventa il pezzo da lasciare subito dopo (il prossimo resta quello di prima).
+       Prima (5/12): Bomba di semi (esplode a croce: riga e colonna intere), da 5 → Arcobaleno (tutti i pezzi del tipo su cui cade salgono di un
        gradino, e partono le fusioni). Quali speciali escono lo decide il livello (L.sp: 0 nessuno, 1 Ape, 2 anche Bomba, 3 tutti);
      · l'APE invece parte da sola, senza mossa (5/12, l'utente: "dovrebbe crearsi in automatico dalla combo e andare a
        rimuovere il pezzo più difficile e lungo da rimuovere"): toglie del tutto l'ostacolo più duro (quello degli obiettivi, con più
@@ -84,7 +86,7 @@
 
   const at = (s, r, c) => (r < 0 || c < 0 || r >= s.R || c >= s.C) ? undefined : s.grid[r * s.C + c];
   const isPiece = x => !!(x && x.g);
-  const SPECIALS = ['ape', 'bomba', 'arco'];
+  const SPECIALS = ['ape', 'bomba'];
   const isSpecial = x => typeof x === 'string';
   function posOf(s, id) { const i = s.grid.findIndex(x => x && x.id === id); return i < 0 ? null : [Math.floor(i / s.C), i % s.C]; }
   const NB = [[1, 0], [0, -1], [0, 1], [-1, 0]];
@@ -155,8 +157,9 @@
         const g0 = me.g; me.g = Math.min(12, me.g + 1 + (me.boost || 0)); me.boost = 0;
         if (me.g > s.best) s.best = me.g;
         const st = { t: 'merge', id: me.id, r: L[0], c: L[1], fr: p[0], fc: p[1], g0, g: me.g, k: from.length + 1, from, combo };
-        const tier = Math.min(from.length - 1, s.sp || 0);              /* 3 pezzi → Ape, 4 → Bomba, 5 → Arcobaleno */
-        if (tier > 0 && s.earn) { st.special = SPECIALS[Math.min(tier, 3) - 1]; s.earn.push({ kind: st.special, r: L[0], c: L[1], id: me.id }); }
+        let tier = Math.min(from.length - 1, s.sp || 0, 2);             /* 3 pezzi → Ape, 4 o più → Bomba */
+        if (tier === 2 && !s.grid.some(x => x && (x.bush || x.vase))) tier = 1;   /* senza ostacoli la Bomba non serve: arriva l'Ape */
+        if (tier > 0 && s.earn) { st.special = SPECIALS[tier - 1]; s.earn.push({ kind: st.special, r: L[0], c: L[1], id: me.id }); }
         steps.push(st);
       }
       hitBush(s, L[0], L[1], steps, act);
@@ -252,7 +255,7 @@
     const res = act(s, c, s.cur);
     s.jolly = false;
     s.used++; s.moves--;
-    /* le Api partono subito, ognuna dalla casella della sua fusione; Bomba o Arcobaleno vanno in mano (il più forte) */
+    /* le Api partono subito, ognuna dalla casella della sua fusione; la Bomba va in mano */
     let hand = null;
     for (let k = 0; k < s.earn.length && k < 30; k++) {
       const e = s.earn[k];
@@ -316,31 +319,13 @@
       res.steps.unshift({ t: 'ape', c, r, to: t });
       return res;
     }
-    if (kind === 'bomba') {
-      const cells = [];
-      for (let k = 0; k < s.C; k++) cells.push([r, k]);
-      for (let k = 0; k < s.R; k++) if (k !== r) cells.push([k, c]);
-      const res = blast(s, cells.filter(([a, b]) => at(s, a, b)), 1);
-      res.steps.unshift({ t: 'bomba', r, c });
-      return res;
-    }
-    /* arcobaleno: tutti i pezzi del tipo su cui cade salgono di un gradino */
-    let g = 0;
-    const below = r0 >= 0 ? at(s, r0 + 1, c) : at(s, 0, c);
-    if (isPiece(below)) g = below.g;
-    else if (r0 >= 0) [[0, -1], [0, 1]].forEach(([dr, dc]) => { const x = at(s, r0 + dr, c + dc); if (isPiece(x) && x.g > g) g = x.g; });
-    if (!g) {                                                          /* non tocca pezzi: il tipo più comune */
-      const cnt = {}; s.grid.forEach(x => { if (isPiece(x) && x.g < 12) cnt[x.g] = (cnt[x.g] || 0) + 1; });
-      let bestN = 0; Object.keys(cnt).forEach(k => { if (cnt[k] > bestN) { bestN = cnt[k]; g = +k; } });
-    }
-    const steps = [], ids = [];
-    if (g && g < 12) s.grid.forEach(x => { if (isPiece(x) && x.g === g) { x.g = g + 1; ids.push(x.id); if (x.g > s.best) s.best = x.g; } });
-    steps.push({ t: 'arco', r, c, g, ids });
-    const act0 = new Set(ids);
-    collect(s, steps, act0);
-    const mv = gravity(s); if (mv.length) steps.push({ t: 'fall', moves: mv });
-    const combo = resolve(s, [...act0].concat(mv.map(m => m.id)), steps, 0);
-    return { steps, combo };
+    /* Bomba di semi: toglie del tutto cespugli e vasi della sua riga e della sua colonna; i pezzi restano */
+    const cells = [];
+    for (let k = 0; k < s.C; k++) cells.push([r, k]);
+    for (let k = 0; k < s.R; k++) if (k !== r) cells.push([k, c]);
+    const res = blast(s, cells.filter(([a, b]) => { const x = at(s, a, b); return x && (x.bush || x.vase); }), Infinity);
+    res.steps.unshift({ t: 'bomba', r, c });
+    return res;
   }
   function endCheck(s) {
     if (won(s)) s.done = 'win';

@@ -368,7 +368,7 @@ with sync_playwright() as pw:
     pg.screenshot(path=f'{SHOTS}/a11c_bomba.png')
     pg.evaluate("__v3.power.pick('jolly')")
     ok(not pg.evaluate('__v3.state().jolly'), 'niente Jolly sopra uno speciale')
-    for k, msg in (('bomba', 'la Bomba esplode a croce'), ('arco', 'l\'Arcobaleno fa salire un tipo di pezzi'), ('ape', 'l\'Ape lasciata a mano (solo prova)')):
+    for k, msg in (('bomba', 'la Bomba toglie gli ostacoli a croce'), ('ape', 'l\'Ape lasciata a mano (solo prova)')):
         pg.evaluate(f"(() => {{ const s = __v3.state(); s.cur = '{k}'; __v3.redraw(); }})()")
         pg.evaluate(f'__v3.drop({pg.evaluate(GREEDY)})')
         idle(pg)
