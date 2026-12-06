@@ -50,6 +50,41 @@ for k, loc in LOC.items():
             'relationships': {'appInfo': {'data': {'type': 'appInfos', 'id': info['id']}}}}}))
     print('  info', loc, 'ok')
 
+# ---------- contenuti di terzi, prezzo (gratis) e paesi (tutti) ----------
+step('contenuti', lambda: call('PATCH', f'/v1/apps/{app_id}', {'data': {'type': 'apps', 'id': app_id, 'attributes': {'contentRightsDeclaration': 'DOES_NOT_USE_THIRD_PARTY_CONTENT'}}}))
+
+
+def price():
+    try:
+        call('GET', f'/v1/apps/{app_id}/appPriceSchedule?include=manualPrices')
+        print('  prezzo: già impostato'); return
+    except RuntimeError as e:
+        if '404' not in str(e): raise
+    free = next(p for p in all_pages(f'/v1/apps/{app_id}/appPricePoints?filter[territory]=ITA&limit=200') if float(p['attributes']['customerPrice']) == 0)
+    call('POST', '/v1/appPriceSchedules', {'data': {'type': 'appPriceSchedules', 'relationships': {
+        'app': {'data': {'type': 'apps', 'id': app_id}}, 'baseTerritory': {'data': {'type': 'territories', 'id': 'ITA'}},
+        'manualPrices': {'data': [{'type': 'appPrices', 'id': '${p0}'}]}}},
+        'included': [{'type': 'appPrices', 'id': '${p0}', 'attributes': {'startDate': None},
+                      'relationships': {'appPricePoint': {'data': {'type': 'appPricePoints', 'id': free['id']}}}}]})
+    print('  prezzo: gratis')
+step('prezzo', price)
+
+
+def avail():
+    try:
+        a = call('GET', f'/v1/apps/{app_id}/appAvailabilityV2')
+        if a.get('data'): print('  paesi: già impostati'); return
+    except RuntimeError as e:
+        if '404' not in str(e): raise
+    terr = [t['id'] for t in all_pages('/v1/territories?limit=200')]
+    call('POST', '/v2/appAvailabilities', {'data': {'type': 'appAvailabilities', 'attributes': {'availableInNewTerritories': True}, 'relationships': {
+        'app': {'data': {'type': 'apps', 'id': app_id}},
+        'territoryAvailabilities': {'data': [{'type': 'territoryAvailabilities', 'id': f'${{t{k}}}'} for k in range(len(terr))]}}},
+        'included': [{'type': 'territoryAvailabilities', 'id': f'${{t{k}}}', 'attributes': {'available': True},
+                      'relationships': {'territory': {'data': {'type': 'territories', 'id': t}}}} for k, t in enumerate(terr)]})
+    print('  paesi:', len(terr))
+step('paesi', avail)
+
 # ---------- classificazione per età ----------
 def age():
     a = call('GET', f'/v1/appInfos/{info["id"]}/ageRatingDeclaration')['data']
@@ -66,6 +101,12 @@ def age():
             none[key] = False
         elif key == 'advertising':
             none[key] = True                                           # video premio di AdMob
+        elif key in ('socialMedia', 'socialMediaAgeRestricted', 'datingAndRelationships', 'sharedLocation'):
+            none[key] = False
+        elif key in S.get('age', {}):
+            none[key] = S['age'][key]
+    if 'userGeneratedContent' in a['attributes'] and 'userGeneratedContent' not in none:
+        print('  età: manca la scelta su userGeneratedContent (nomi e foto dei giocatori in classifica): la decide l\'utente'); return
     call('PATCH', f'/v1/ageRatingDeclarations/{a["id"]}', {'data': {'type': 'ageRatingDeclarations', 'id': a['id'], 'attributes': none}})
     print('  età: impostate', len(none), 'risposte')
 step('età', age)
@@ -87,7 +128,12 @@ def upload_set(loc_id, kind, lang):
     if not st:
         st = call('POST', '/v1/appScreenshotSets', {'data': {'type': 'appScreenshotSets', 'attributes': {'screenshotDisplayType': SETS[kind]},
             'relationships': {'appStoreVersionLocalization': {'data': {'type': 'appStoreVersionLocalizations', 'id': loc_id}}}}})['data']
-    for old in all_pages(f'/v1/appScreenshotSets/{st["id"]}/appScreenshots'):
+    files = [os.path.join(HERE, 'asc', 'scheda', f'{kind}_{lang}_{k}.jpg') for k in range(1, 11)]
+    files = [f for f in files if os.path.exists(f)]
+    olds = all_pages(f'/v1/appScreenshotSets/{st["id"]}/appScreenshots')
+    if [o['attributes'].get('sourceFileChecksum') for o in olds] == [hashlib.md5(open(f, 'rb').read()).hexdigest() for f in files]:
+        print(f'  schermate {kind} {lang}: già uguali'); return
+    for old in olds:
         call('DELETE', f'/v1/appScreenshots/{old["id"]}')
     n = 0
     for k in range(1, 11):
