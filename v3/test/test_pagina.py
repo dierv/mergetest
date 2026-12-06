@@ -444,6 +444,23 @@ with sync_playwright() as pw:
         ok(pg.evaluate('__v3.check()') == [], 'ostacoli nuovi: disegno a posto dopo una mossa ' + str(pg.evaluate('__v3.check()')))
     close_ov(pg); close_ov(pg, '#giveBtn'); close_ov(pg, '#homeBtn')
 
+    # farfalle, ragnatele, buio con lanterne (6/12): disegno a posto e obiettivi che vanno avanti
+    NEW = {
+      'farfalle': ("{ spawn: [6, 3, 1], goals: [{ farfalla: true }], map: ['. . . . .', '2 3y 1 . 2', '1 2 3 2y 3'] }", '.piece .bfly', 2),
+      'ragnatele': ("{ spawn: [6, 3, 1], goals: [{ ragnatela: true }], map: ['. w . w3 .', '. . . . .', '. . . . .', '2 1 3 . 1'] }", '#webLay .webc', 2),
+      'buio': ("{ spawn: [1], goals: [{ lanterna: true }], map: ['. . l . .', '2 1 3 1 2'], dark: ['#####', '#####', '#####', '#####', '#####', '.....', '.....'] }", '#lampLay .lamp', 1)}
+    for k, (lv, sel, n) in NEW.items():
+        pg.evaluate(f'__v3.custom({lv})'); pg.wait_for_timeout(300)
+        ok(pg.locator(sel).count() == n and pg.evaluate('__v3.check()') == [], f'{k}: si vedono ({pg.locator(sel).count()}) e il disegno è a posto')
+        if k == 'buio': ok(pg.locator('#darkLay .dkc').count() == 25, 'buio: 25 caselle al buio')
+        pg.screenshot(path=f'{SHOTS}/a11f_{k}.png')
+        for c in ([1, 3, 0, 4] if k == 'buio' else [0, 1, 2, 3, 4, 1, 2, 0]):
+            if pg.evaluate('__v3.state().done'): break
+            pg.evaluate(f'__v3.drop({c})'); idle(pg); close_ov(pg)
+            ok(pg.evaluate('__v3.check()') == [], f'{k}: disegno a posto dopo una mossa ' + str(pg.evaluate('__v3.check()')))
+        ok(pg.evaluate('__v3.state().goals[0].got') >= 1, f'{k}: l\'obiettivo va avanti')
+        close_ov(pg); close_ov(pg, '#giveBtn'); close_ov(pg, '#homeBtn')
+
     # vasi (livello 25): sulla lastra di pietra, crepe a ogni colpo, obiettivo in alto
     pg.evaluate('__v3.start(24)')
     close_ov(pg)
@@ -551,6 +568,19 @@ with sync_playwright() as pw:
     ok(pg.locator('#collBody .cg div').count() == 12 and pg.locator('#collBody .cg div:not(.no)').count() >= 5, 'collezione, Oggetti: 12 pezzi (scoperti fino alla Pianta fiorita)')
     pg.locator('#collBody [data-ct="sp"]').click()
     ok(pg.locator('#collBody .cg div').count() == 12 and pg.locator('#collBody h3').count() == 3, 'collezione, Speciali: cuori, fulmini e monete (12 premi)')
+    # Scalata del mese (6/12): ogni fusione conta, 30 premi base e 30 Pro; il Pro dà 8 vite e 15 cariche
+    pg.evaluate("(() => { const P = __v3.P(); P.pass = null; __v3.save(); __v3.home(); P.pass.pts = 100; __v3.home(); })()"); pg.wait_for_timeout(300)
+    ok(txt('passN') == '3' and pg.locator('#passDot.on').count() == 1, 'Scalata: 100 fusioni = gradino 3, pallino rosso')
+    pg.locator('#passBtn').click(); pg.wait_for_timeout(300)
+    ok(pg.locator('#passBody .psR').count() == 60 and pg.locator('#passBody .psR.ok').count() == 3, 'Scalata: 60 premi, 3 da prendere')
+    c0 = P(pg, 'P.coins'); pg.locator('#passBody .psR.ok').first.click(force=True); pg.wait_for_timeout(300)
+    ok(P(pg, 'P.coins') == c0 + 50 and pg.locator('#passBody .psR.got').count() == 1, 'Scalata: primo premio, +50 monete')
+    pg.screenshot(path=f'{SHOTS}/b2b_scalata.png')
+    pg.locator('#psBuy').click(); pg.wait_for_timeout(300); close_ov(pg)
+    ok(P(pg, 'P.pass.pro') and P(pg, 'P.lives') == 8 and P(pg, 'P.ch') >= 15 and pg.locator('#passBody .psR.pro.ok').count() == 3, 'Scalata Pro: 8 vite, 15 cariche, premi Pro sbloccati')
+    pg.evaluate("(() => { const P = __v3.P(); P.pass.m = '2000-01'; P.pass.pro = true; __v3.home(); })()")
+    ok(not P(pg, 'P.pass.pro') and P(pg, 'P.pass.pts') == 0, 'Scalata: il mese dopo si riparte e il Pro finisce')
+    pg.evaluate("(() => { const P = __v3.P(); P.lives = 5; __v3.save(); })()")
     pg.screenshot(path=f'{SHOTS}/b2_collezione.png')
     pg.locator('#tabs [data-tab="shopScr"]').click()
     ok(pg.locator('#shopBody .si').count() == 8, 'shop: 8 offerte')

@@ -79,21 +79,30 @@ const ROWS = {
   q: ['1 2 3 2 1', '3 1 2 1 3', '2 3 1 3 2', '1 3 2 3 1', '3 2 1 2 3', '2 1 3 1 2'],          /* file piene (sotto le formiche) */
   r: ['r . r . r', '. r . r .', 'r . . . r', '. . r . .', '. r . . .', '. . . r .'],   /* 6/12: al massimo 3 (ora servono 2 colpi) */
   s: ['s . s . s', 's s . s s', '. s s s .', 's . . . s', 's s s s s', '. s . s .'],
-  x: ['x . . . x', '. . x . .', 'x . . . .', '. . . . x', '. x . x .']
+  x: ['x . . . x', '. . x . .', 'x . . . .', '. . . . x', '. x . x .'],
+  /* 6/12: farfalle (501), ragnatele (601), lanterne col buio (701) */
+  w: ['. w . w .', 'w . . . w', '. . w . .', 'w . w . w', '. w . . .', '. . . w .', 'w . . w .'],
+  l: ['. . l . .', '. l . l .', 'l . . . l', '. l . . .', '. . . l .']
 };
-const OBS = ['F', 'R', 'S', 'X'];                                     /* blocco 1 formiche, 2 rovi, 3 palude, 4 fuoco */
+const OBS = ['F', 'R', 'S', 'X', 'Y', 'W', 'L'];                      /* blocco 1 formiche, 2 rovi, 3 palude, 4 fuoco, 5 farfalle, 6 ragnatele, 7 buio e lanterne */
 const OBS_HINT = {
   F: 'Novità: le <b>formiche</b>! Portale a terra: quando toccano il fondo sono salve.',
   R: 'Novità: i <b>rovi</b>! Una fusione accanto lo sfoltisce.<br>Nel rovo sfoltito unisci il pezzo dentro con uno uguale: così il rovo sparisce.<br>Se in una mossa non ne colpisci nessuno, crescono: il rovo sfoltito torna fitto, o accanto a uno fitto ne spunta uno nuovo.',
   S: 'Novità: la <b>palude</b>! A ogni mossa il pezzo sopra scende di un gradino.<br>Puliscila con una fusione sopra o con l\'Ape.',
-  X: 'Novità: il <b>fuoco</b>! Brucia subito i pezzi che lo toccano.<br>Si spegne da solo: il numero dice tra quante mosse.'
+  X: 'Novità: il <b>fuoco</b>! Brucia subito i pezzi che lo toccano.<br>Si spegne da solo: il numero dice tra quante mosse.',
+  Y: 'Novità: le <b>farfalle</b>! Unisci il pezzo su cui è posata: vola via libera.<br>Se non la prendi, dopo 2 mosse cambia pezzo.',
+  W: 'Novità: le <b>ragnatele</b>! Fermano i pezzi che cadono, anche se sotto è vuoto.<br>Una fusione lì o accanto la strappa.',
+  L: 'Novità: il <b>buio</b>! Al buio i pezzi si vedono appena.<br>Fai una fusione vicino a una <b>lanterna</b>: si accende e illumina intorno.'
 };
 function stack(rows) {
   /* toglie le caselle sospese: una casella piena deve avere sotto una casella piena */
   const g = rows.map(r => r.split(' '));
-  const empty = t => t === '.' || t === 's';                         /* la palude vuota è solo il fondo: non regge niente */
-  for (let k = 1; k < g.length; k++) for (let c = 0; c < 5; c++) if (!empty(g[k][c]) && empty(g[k - 1][c]) && !/^[rbBx]/.test(g[k][c])) g[k][c] = '.';
-  return g.map(r => r.join(' ')).filter(r => r !== '. . . . .');
+  const empty = t => t === '.' || t === 's' || t === 'w';            /* palude e ragnatela vuote sono solo il fondo: non reggono niente */
+  for (let k = 1; k < g.length; k++) for (let c = 0; c < 5; c++) if (!empty(g[k][c]) && empty(g[k - 1][c]) && !/^[rbBxwl]/.test(g[k][c])) g[k][c] = '.';
+  const out = g.map(r => r.join(' '));
+  if (!out.some(r => /\bw|\bl\b/.test(r))) return out.filter(r => r !== '. . . . .');   /* come prima */
+  while (out.length && out[out.length - 1] === '. . . . .') out.pop();   /* 6/12: con ragnatele e lanterne le righe vuote in mezzo restano (il buco sotto) */
+  return out;
 }
 function hide(row, rnd, p, maxG) {                                   /* regali nascosti nei cespugli */
   return row.split(' ').map(t => /^[bB]$/.test(t) && rnd() < p ? t + (2 + Math.floor(rnd() * (maxG - 1))) : t).join(' ');
@@ -148,6 +157,30 @@ function make(n, seed) {
     rows.push(pick(first ? ['. . x . .'] : ROWS.x, rnd).split(' ').map(t => t === 'x' ? 'x' + life : t).join(' '));
     if (!first && rnd() < 0.5) { const br = pick(ROWS.b, rnd).split(' '), fr = rows[0].split(' '); rows.push(br.map((t, c) => /^x/.test(fr[c]) ? '.' : t).join(' ')); goals.push({ bush: true }); }
     goals.push({ make: top - 1, n: first ? 2 : 2 + Math.ceil(lvl * 0.7) });
+  } else if (kind === 'Y') {                                          /* farfalle posate su alcuni pezzi */
+    const nr = first ? 1 : 1 + (lvl >= 2 ? 1 : 0);
+    for (let k = 0; k < nr; k++) rows.push(upRow(pick(ROWS.p, rnd)));
+    const cells = []; rows.forEach((row, i) => row.split(' ').forEach((t, c) => { if (/^\d+$/.test(t)) cells.push([i, c]); }));
+    cells.sort(() => rnd() - 0.5);
+    const na = Math.min(cells.length, first ? 2 : 2 + Math.floor(lvl / 2) + (rnd() < 0.3 ? 1 : 0));
+    const g = rows.map(r => r.split(' ')); cells.slice(0, na).forEach(([i, c]) => { g[i][c] += 'y'; }); rows = g.map(r => r.join(' '));
+    goals.push({ farfalla: true });
+    if (!first && lvl >= 3) goals.push({ make: top - 1, n: 1 });
+  } else if (kind === 'W') {                                          /* ragnatele sospese sopra i pezzi: sotto resta un buco */
+    rows.push(upRow(pick(ROWS.p, rnd)));
+    if (!first && rnd() < 0.4) rows.push(upRow(pick(ROWS.p, rnd)));
+    const gap = first ? 1 : 1 + Math.floor(rnd() * 2), nw = first ? 1 : 1 + (lvl >= 3 ? 1 : 0);
+    for (let k = 0; k < gap; k++) rows.push('. . . . .');
+    for (let k = 0; k < nw; k++) rows.push(pick(first ? ['. . w . .'] : ROWS.w, rnd).split(' ').map(t => t === 'w' && rnd() < 0.4 ? 'w' + (1 + Math.floor(rnd() * 3) + sh) : t).join(' '));
+    goals.push({ ragnatela: true });
+    if (!first && lvl >= 2) goals.push({ make: top - 1, n: 1 + Math.floor(lvl / 3) });
+  } else if (kind === 'L') {                                          /* lanterne spente col buio intorno (il buio si calcola alla fine) */
+    rows.push(upRow(pick(ROWS.p, rnd)));
+    if (!first && rnd() < 0.5) rows.push(upRow(pick(ROWS.p, rnd)));
+    const nl = first ? 1 : 1 + (lvl >= 2 ? 1 : 0);
+    for (let k = 0; k < nl; k++) rows.push(pick(first ? ['. . l . .'] : ROWS.l, rnd));
+    goals.push({ lanterna: true });
+    if (!first && lvl >= 2) goals.push({ make: top - 1, n: 1 + Math.floor(lvl / 2) });
   } else if (first) rows.push(upRow('1 2 3 2 1'));
   else if (kind[0] === 'B') {
     const nr = Math.max(1, Math.min(4, (kind === 'B' ? 2 : 1) + Math.floor(lvl / 2)));
@@ -172,19 +205,30 @@ function make(n, seed) {
   rows = stack(rows);
   if (rows.length) L.map = rows.slice().reverse();                     /* in livelli.js le righe vanno dall'alto */
   capGoal(L);
+  darkOf(L);
   if (newObs) L.hint = OBS_HINT[newObs] + '<br>';
   if (first) L.hint = (L.hint || '') + `Nuovo pezzo: ${ART_F[top - 1] === "l'" ? "l'" : ART_F[top - 1] + ' '}<b>${PIECES[top - 1]}</b>!<br>Due ${PLUR[top - 2]} che si toccano ${FEM.includes(top) ? 'la' : 'lo'} fanno nascere.`;
   return L;
 }
 
+/* buio (6/12): le caselle fino a 2 passi da una lanterna (tutte si possono illuminare), su un tabellone 7 × 5 */
+function darkOf(L) {
+  if (!L.map || !L.map.some(r => /\bl\b/.test(r))) return;
+  const R = 7, C = 5, off = R - L.map.length, lamps = [];
+  L.map.forEach((row, k) => row.split(' ').forEach((t, c) => { if (t === 'l') lamps.push([off + k, c]); }));
+  const d = [];
+  for (let r = 0; r < R; r++) { let s2 = ''; for (let c = 0; c < C; c++) s2 += lamps.some(([a, b]) => Math.abs(a - r) + Math.abs(b - c) <= 2) ? '#' : '.'; d.push(s2); }
+  L.dark = d;
+}
+
 /* ---- livelli misti (6/12) ---- righe dal basso, 5 colonne. Aggiunge un secondo ostacolo diverso da quelli che ci sono già:
    cespugli e rovi in una fila sopra a tutto (stanno fermi), vasi e formiche in cima alle colonne (cadono), palude come nuovo fondo,
    fuoco dove non tocca pezzi. */
-const isPc = t => /^\d+$/.test(t) || /^s\d+$/.test(t);
+const isPc = t => /^\d+y?$/.test(t) || /^[sw]\d+$/.test(t);
 function famsOf(g, goals) {
   const f = new Set();
-  goals.forEach(q => { if (q.bush) f.add('B'); if (q.vase) f.add('V'); if (q.ant) f.add('F'); if (q.rovo) f.add('R'); if (q.palude) f.add('S'); });
-  g.forEach(r => r.forEach(t => { if (/^x/.test(t)) f.add('X'); if (/^[bB]/.test(t)) f.add('B'); if (/^r/.test(t)) f.add('R'); }));
+  goals.forEach(q => { if (q.bush) f.add('B'); if (q.vase) f.add('V'); if (q.ant) f.add('F'); if (q.rovo) f.add('R'); if (q.palude) f.add('S'); if (q.farfalla) f.add('Y'); if (q.ragnatela) f.add('W'); if (q.lanterna) f.add('L'); });
+  g.forEach(r => r.forEach(t => { if (/^x/.test(t)) f.add('X'); if (/^[bB]/.test(t)) f.add('B'); if (/^r/.test(t)) f.add('R'); if (/y$/.test(t)) f.add('Y'); if (/^w/.test(t)) f.add('W'); if (t === 'l') f.add('L'); }));
   return f;
 }
 function mix(rows, goals, obs, sh, lvl, rnd) {
@@ -197,6 +241,24 @@ function mix(rows, goals, obs, sh, lvl, rnd) {
   const put = (i, c, t) => { while (g.length <= i) g.push(blank()); g[i][c] = t; };
   const pc = () => String(1 + Math.floor(rnd() * 3) + sh);
   if ((k === 'B' || k === 'R') && g.length >= 4) return rows;
+  if (k === 'Y') {                                                    /* una o due farfalle sui pezzi che ci sono */
+    const cells = []; g.forEach((r, i) => r.forEach((t, c) => { if (/^\d+$/.test(t)) cells.push([i, c]); }));
+    if (!cells.length) return rows;
+    cells.sort(() => rnd() - 0.5).slice(0, 1 + (lvl >= 2 ? 1 : 0)).forEach(([i, c]) => { g[i][c] += 'y'; });
+    goals.push({ farfalla: true });
+  }
+  if (k === 'W') {                                                    /* una o due ragnatele sospese */
+    const cols = [0, 1, 2, 3, 4].filter(c => height(c) <= 4).sort(() => rnd() - 0.5).slice(0, 1 + (lvl >= 3 ? 1 : 0));
+    if (!cols.length) return rows;
+    cols.forEach(c => put(Math.min(5, height(c) + 1), c, 'w'));
+    goals.push({ ragnatela: true });
+  }
+  if (k === 'L') {                                                    /* una lanterna in cima a una colonna (il buio lo fa darkOf) */
+    const cols = [0, 1, 2, 3, 4].filter(c => height(c) <= 4);
+    if (!cols.length) return rows;
+    const c = pick(cols, rnd); put(height(c), c, 'l');
+    goals.push({ lanterna: true });
+  }
   if (k === 'B') { g.push(hide(pick(ROWS.b, rnd), rnd, 0.22, 4).split(' ').map(t => t.replace(/\d+/, d => +d + sh))); goals.push({ bush: true }); }
   if (k === 'R') { g.push(pick(ROWS.r, rnd).split(' ').map(t => t === 'r' ? 'r' + (1 + Math.floor(rnd() * 3) + sh) : t)); goals.push({ rovo: true }); }
   if (k === 'V') {
@@ -247,7 +309,7 @@ function capGoal(L) {
   if (sp.some(x => x > 0)) L.spawn = sp;
   if (!L.map) return;
   const g = L.map.map(r => r.split(' ')), R = g.length;
-  const val = t => /^\d+$/.test(t) ? +t : /^s\d+$/.test(t) ? +t.slice(1) : 0;
+  const val = t => /^\d+y?$/.test(t) ? parseInt(t) : /^[sw]\d+$/.test(t) ? +t.slice(1) : 0;
   for (let r = 0; r < R; r++) for (let c = 0; c < 5; c++) {
     const t = g[r][c];
     const hid = /^([bBr])(\d+)$/.exec(t);
@@ -257,7 +319,7 @@ function capGoal(L) {
     const nb = [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].map(([a, b2]) => g[a] && val(g[a][b2] || '')).filter(Boolean);
     let w = m - 1; while (w >= 1 && nb.includes(w)) w--;
     const nv = w >= 1 ? w : m - 1;
-    g[r][c] = (/^s/.test(t) ? 's' : '') + nv;
+    g[r][c] = (/^[sw]/.test(t) ? t[0] : '') + nv + (/y$/.test(t) ? 'y' : '');
   }
   L.map = g.map(r => r.join(' '));
 }
@@ -287,7 +349,7 @@ function rinforza(L, n, bmed) {
   capGoal(L);
 }
 
-const gk = g => g.bush ? 'b' : g.vase ? 'v' : g.ant ? 'f' : g.rovo ? 'r' : g.palude ? 's' : g.make;
+const gk = g => g.bush ? 'b' : g.vase ? 'v' : g.ant ? 'f' : g.rovo ? 'r' : g.palude ? 's' : g.farfalla ? 'y' : g.ragnatela ? 'w' : g.lanterna ? 'l' : g.make;
 const sameKind = (a, b) => JSON.stringify(a.goals.map(gk)) === JSON.stringify(b.goals.map(gk));
 function gen(n, prev, prev2) {                                      /* un livello: prova i semi finché uno va bene */
   let best = null, best2 = null;
@@ -312,7 +374,7 @@ function gen(n, prev, prev2) {                                      /* un livell
   }
   if (!best && best2 && best2.r.bravo >= 0.7) { best = best2; console.log('   (livello ' + n + ': il migliore fra quelli provati)'); }
   if (!best) return null;
-  best.L.moves = Math.max(10, best.r.m); delete best.L.n; delete best.L.seed;
+  best.L.moves = Math.max(10, best.L.dark ? Math.round(best.r.m * 1.15) : best.r.m); delete best.L.n; delete best.L.seed;   /* al buio il simulatore vede tutto, il giocatore no: +15% */
   return best;
 }
 if (require.main !== module) { module.exports = { nameOf, make, capGoal, hasPairs, tune, okMoves, rinforza, MIN_BRAVO, gen }; return; }
@@ -327,7 +389,7 @@ for (let n = FIRST; n <= LAST; n++) {
   const best = gen(n, out[out.length - 1], out[out.length - 2]);
   if (!best) throw new Error('livello ' + n + ': nessuna prova va bene');
   out.push(best.L);
-  const g = best.L.goals.map(x => x.bush ? 'cespugli' : x.vase ? 'vasi' : x.ant ? 'formiche' : x.rovo ? 'rovi' : x.palude ? 'palude' : x.n + '×' + x.make).join(' + ');
+  const g = best.L.goals.map(x => x.bush ? 'cespugli' : x.vase ? 'vasi' : x.ant ? 'formiche' : x.rovo ? 'rovi' : x.palude ? 'palude' : x.farfalla ? 'farfalle' : x.ragnatela ? 'ragnatele' : x.lanterna ? 'lanterne' : x.n + '×' + x.make).join(' + ');
   console.log(String(n).padStart(3), (best.L.hard ? '★ ' : '  ') + best.L.name.padEnd(26), 'mosse', String(best.r.m).padStart(2),
     ' bravo', Math.round(best.r.bravo * 100) + '%', ' +5:', Math.round(best.r.medio5 * 100) + '%', ' ', g, best.L.map ? '[' + best.L.map.length + ' righe]' : '');
 }
@@ -347,8 +409,10 @@ function writeLevels(list) {
     if (L.easy) parts.push('easy: true');
     parts.push(`spawn: [${L.spawn.join(', ')}]`);
     if (L.hint) parts.push(`hint: '${L.hint.replace(/'/g, "\\'")}'`);
-    parts.push('goals: [' + L.goals.map(g => g.bush ? '{ bush: true }' : g.vase ? '{ vase: true }' : g.ant ? '{ ant: true }' : g.rovo ? '{ rovo: true }' : g.palude ? '{ palude: true }' : `{ make: ${g.make}, n: ${g.n} }`).join(', ') + ']');
+    parts.push('goals: [' + L.goals.map(g => g.bush ? '{ bush: true }' : g.vase ? '{ vase: true }' : g.ant ? '{ ant: true }' : g.rovo ? '{ rovo: true }' : g.palude ? '{ palude: true }'
+      : g.farfalla ? '{ farfalla: true }' : g.ragnatela ? '{ ragnatela: true }' : g.lanterna ? '{ lanterna: true }' : `{ make: ${g.make}, n: ${g.n} }`).join(', ') + ']');
     if (L.map) parts.push('map: [' + L.map.map(r => `'${r}'`).join(', ') + ']');
+    if (L.dark) parts.push('dark: [' + L.dark.map(r => `'${r}'`).join(', ') + ']');
     return '    { ' + parts.join(', ') + ' }';
   };
   const body = MARK + '\n' + list.map(show).join(',\n') + '\n';

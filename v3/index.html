@@ -25,7 +25,7 @@
   img { -webkit-user-drag: none; }
   .scr { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; padding: calc(var(--sat) + 8px) 10px calc(var(--sab) + 8px); }
   .scr.on { display: flex; }
-  #home.scr, #serraScr.scr, .scr.tabbed, #game.scr { padding-top: calc(var(--sat) + var(--barH) + 8px); }   /* la barra in alto c'è sempre, anche nei livelli */
+  #home.scr, #serraScr.scr, .scr.tabbed, #game.scr, #passScr.scr { padding-top: calc(var(--sat) + var(--barH) + 8px); }   /* la barra in alto c'è sempre, anche nei livelli */
 
   /* ---------- barra in alto (mappa e Serra) ---------- */
   #bar { position: fixed; left: 0; right: 0; top: 0; z-index: 30; display: none; justify-content: center; gap: 6px; padding: calc(var(--sat) + 6px) 8px 6px; }
@@ -118,6 +118,19 @@
   #colhl.bad { background: rgba(220,60,40,.25); }
   #rowhl { position: absolute; left: 0; width: 100%; height: var(--cs); background: rgba(255,214,60,.45); border-radius: 8px; display: none; pointer-events: none; }
   .lay { position: absolute; inset: 0; pointer-events: none; }
+  /* 6/12: farfalle, ragnatele, buio e lanterne (disegni provvisori in SVG, art/farfalla.svg ecc.) */
+  .piece .bfly { position: absolute; width: 50%; height: 50%; right: -6%; top: -8%; background: url(art/farfalla.svg) center / contain no-repeat; pointer-events: none;
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); animation: bflap .3s ease-in-out infinite alternate; transform-origin: 50% 60%; }
+  @keyframes bflap { from { transform: rotate(10deg) scaleX(1); } to { transform: rotate(10deg) scaleX(.3); } }
+  .webc { position: absolute; left: 0; top: 0; width: var(--cs); height: var(--cs); background: url(art/ragnatela.svg) center / 106% no-repeat; opacity: .95; }
+  .dkc { position: absolute; left: 0; top: 0; width: calc(var(--cs) + 1px); height: calc(var(--cs) + 1px);
+    background: radial-gradient(1.6px 1.6px at 22% 28%, rgba(255,255,240,.85), transparent 70%), radial-gradient(1.2px 1.2px at 71% 64%, rgba(255,255,240,.7), transparent 70%),
+      radial-gradient(1px 1px at 48% 84%, rgba(255,255,240,.55), transparent 70%), rgba(11,16,44,.87); }
+  .dkc:nth-child(3n) { background-position: 12px 9px, -6px 4px, 3px -8px, 0 0; }
+  .lamp { position: absolute; left: 0; top: 0; width: var(--cs); height: var(--cs); }
+  .lamp img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 5px rgba(255,214,120,.45)); animation: lampsw 2.6s ease-in-out infinite; transform-origin: 50% 8%; }
+  @keyframes lampsw { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+  .thread { position: absolute; width: 14px; height: 2px; margin: -1px 0 0 -7px; border-radius: 2px; background: #fff; box-shadow: 0 0 2px rgba(60,70,90,.6); }
   .bush { position: absolute; left: 0; top: 0; width: var(--cs); height: var(--cs); }
   /* cespugli dei livelli (3/12, disegni dell'utente art/cesp_*.webp): 2 colpi = spesso (sotto non si vede niente), 1 colpo = rado
      (l'oggetto nascosto si intravede fra i rametti); 3 varianti, vicine sempre diverse */
@@ -594,6 +607,33 @@
   .pzPage.lockd canvas { display: block; border-radius: 10px; }
   .pzPage .lkO { position: absolute; inset: 6px; border-radius: 10px; display: grid; place-items: center; }
   .pzPage .lkO img { width: 34%; max-width: 130px; filter: drop-shadow(0 6px 8px rgba(0,0,0,.35)); }
+  /* Scalata del mese (6/12) */
+  #passBtn { position: absolute; left: 0; top: 0; z-index: 4; width: 58px; display: grid; justify-items: center; }
+  #passBtn img { width: 50px; height: 50px; filter: drop-shadow(0 3px 2px rgba(0,0,0,.3)); }
+  #passBtn b { position: absolute; top: 12px; left: 0; right: 0; text-align: center; font: 900 18px/26px var(--fd); color: #fff; --o: #8a5a00; text-shadow: 0 1.5px 0 var(--o), 1.5px 0 0 var(--o), -1.5px 0 0 var(--o), 0 -1.5px 0 var(--o); }
+  #passBtn small { margin-top: -4px; padding: 1px 6px; border-radius: 8px; background: #fff; color: var(--navy); font: 900 11px/15px var(--fd); box-shadow: 0 2px 0 rgba(0,0,0,.15); }
+  #passBtn .dot { position: absolute; top: 0; right: 2px; width: 14px; height: 14px; border-radius: 50%; background: #e33; border: 2px solid #fff; display: none; } #passBtn .dot.on { display: block; }
+  #passBtn.bump { animation: pzbump .35s ease-out; }
+  #home.past #passBtn { display: none; }
+  .psTop { width: 100%; max-width: 540px; flex: none; margin-bottom: 8px; }
+  .psHead { display: flex; align-items: center; gap: 10px; } .psHead .back { flex: none; }
+  .psHead h3 { flex: 1; min-width: 0; margin: 0; font-size: 23px !important; line-height: 1.1; } .psHead .pst { flex: none; font-weight: 900; font-size: 15px; color: #1f4f9a; white-space: nowrap; }
+  .psBar { position: relative; height: 26px; margin: 8px 0 2px; border-radius: 13px; background: #dbe7f3; border: 2px solid #b9d4ee; overflow: hidden; }
+  .psBar i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(#ffe06a, #ffb31f); }
+  .psBar span { position: absolute; inset: 0; text-align: center; font: 900 15px/22px var(--fd); color: var(--navy); }
+  .psPro { display: flex; align-items: center; gap: 10px; margin: 10px 0 4px; padding: 10px; border-radius: 16px; background: linear-gradient(#fff2b8, #ffd25c); border: 3px solid #e0a21b; }
+  .psPro .tx { flex: 1; font-weight: 900; color: #6b4300; } .psPro .tx b { display: block; font-size: 19px; }
+  .psPro .perk { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 3px; font-size: 14px; } .psPro .perk span { display: flex; align-items: center; gap: 2px; }
+  .psPro .perk img { width: 22px; height: 22px; }
+  .psCols { display: grid; grid-template-columns: 1fr 44px 1fr; gap: 6px 8px; align-items: center; margin-top: 8px; }
+  .psCols .h { text-align: center; font-weight: 900; color: #1f4f9a; } .psCols .h.pro { color: #b07400; }
+  .psR { position: relative; display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 58px; border-radius: 14px; background: #efe9dd; font: 900 16px var(--fd); color: var(--navy); }
+  .psR img { width: 34px; height: 34px; } .psR.pro { background: #fff3cf; }
+  .psR.ok { background: linear-gradient(#a8ee86, #5bc93a); color: #fff; --o: #2a7a14; text-shadow: 0 1px 0 var(--o), 1px 0 0 var(--o), -1px 0 0 var(--o), 0 -1px 0 var(--o); animation: pzpulse .6s ease-in-out infinite alternate; cursor: pointer; }
+  .psR.got { opacity: .45; } .psR.got::after { content: '✓'; position: absolute; right: 6px; top: 2px; color: #2a7a14; font-size: 18px; }
+  .psR .lk { position: absolute; right: 4px; top: 4px; width: 18px; height: 18px; }
+  .psN { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #c9d6e6; color: #fff; font: 900 17px var(--fd); box-shadow: 0 2px 0 rgba(0,0,0,.15); justify-self: center; }
+  .psN.on { background: linear-gradient(#ffd85c, #f5a81c); }
   #trayBack { display: none; margin: auto; padding: 11px 20px; border-radius: 16px; background: linear-gradient(#7de04f, #3fb51f); border: 3px solid #1c6e0e; box-shadow: 0 4px 0 #1c6e0e;
     color: #fff; font: 900 18px var(--fd); --o: #1c6e0e; text-shadow: 0 1.5px 0 var(--o), 1.5px 0 0 var(--o), -1.5px 0 0 var(--o), 0 -1.5px 0 var(--o); }
   #home.past #trayBack { display: block; }
@@ -710,6 +750,7 @@
     <div id="pzPast"><b id="pzPastName"></b><small id="pzPastSub"></small></div>   <!-- puzzle già finito (si scorre a destra e sinistra) -->
   </div>
   <div id="boardBox"><div id="boardWrap"><canvas id="board"></canvas><div class="sweep"></div></div>
+    <button id="passBtn" aria-label="Scalata del mese"><img src="art/podio/medaglia_oro.webp" alt=""><b id="passN">0</b><small>Scalata</small><span class="dot" id="passDot"></span></button>
     <button class="pgArr" id="pgPrev" aria-label="Puzzle prima">‹</button><button class="pgArr" id="pgNext" aria-label="Puzzle dopo">›</button></div>
   <div id="tray"><div id="trayHint"></div><div id="pile"></div><button id="trayBack">Torna al puzzle in corso ›</button></div>
   <div class="btns" id="hBtns">
@@ -733,6 +774,9 @@
       <div id="rowhl"></div>
       <div class="lay" id="bushLay"></div>
       <div class="lay" id="pcLay"></div>
+      <div class="lay" id="webLay"></div>   <!-- 6/12: ragnatele sopra i pezzi presi -->
+      <div class="lay" id="darkLay"></div>  <!-- buio -->
+      <div class="lay" id="lampLay"></div>  <!-- lanterne (si vedono anche al buio) e anteprima del pezzo -->
       <div id="pwHint"></div>
     </div>
     <div id="foot">
@@ -757,6 +801,7 @@
 
 <section id="questScr" class="scr tabbed"><div class="tb" id="questBody"></div></section>
 <section id="collScr" class="scr tabbed"><div class="tb" id="collBody"></div></section>
+<section id="passScr" class="scr"><div class="pane psTop" id="passHead"></div><div class="tb" id="passBody"></div></section>   <!-- 6/12: la Scalata del mese -->
 <section id="rankScr" class="scr tabbed"><div class="tb" id="rankBody"></div></section>
 <section id="shopScr" class="scr tabbed"><div class="tb" id="shopBody"></div></section>
 <nav id="tabs">
@@ -783,7 +828,7 @@
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261206-1606</p>
+    <p class="ver" id="ver">versione 20261206-1630</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -816,13 +861,13 @@
   }
 </script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261206-1606"></script>
-<script src="logica.js?v=20261206-1606"></script>
-<script src="livelli.js?v=20261206-1606"></script>
-<script src="serra.js?v=20261206-1606"></script>
-<script src="puzzle.js?v=20261206-1606"></script>
-<script src="mondo.js?v=20261206-1606"></script>
-<script src="minigioco.js?v=20261206-1606"></script>
+<script src="musica.js?v=20261206-1630"></script>
+<script src="logica.js?v=20261206-1630"></script>
+<script src="livelli.js?v=20261206-1630"></script>
+<script src="serra.js?v=20261206-1630"></script>
+<script src="puzzle.js?v=20261206-1630"></script>
+<script src="mondo.js?v=20261206-1630"></script>
+<script src="minigioco.js?v=20261206-1630"></script>
 <script>
 (function () {
   'use strict';
@@ -838,7 +883,8 @@
   const wait = ms => new Promise(r => setTimeout(r, ms * SPD));
 
   /* ---------- numeri del gioco (proposte, da tarare) ---------- */
-  const LIVES_MAX = 5, LIFE_MS = 30 * 60e3;                            /* vite: 5, una ogni 30 minuti */
+  var PRO_ON = false;                                                 /* Scalata Pro del mese attiva (6/12): 8 vite, 15 cariche */
+  const livesMax = () => PRO_ON ? 8 : 5, LIFE_MS = 30 * 60e3;                            /* vite: 5, una ogni 30 minuti */
   /* economia tarata su Royal Match (3/12, l'utente: "studia l'economia di royal match e basati su quella per tarare l'intero gioco").
      Da Royal Match: vite 5, una ogni 30 minuti, ricarica 900 monete ("ricarica vite 900 ok"); +5 mosse 900, poi 1.900, 2.900; una
      vittoria rende in media ~50 monete; le monete si comprano con i soldi (circa 1.000 monete a euro nei pacchetti grandi).
@@ -849,7 +895,7 @@
   /* cariche della Serra (3/12, l'utente: "massimo 10 cariche"): 1 per oggetto; ne torna 1 ogni 12 minuti fino a 10 (tempo scelto da Claude).
      Premi e minigioco le danno tutte, anche oltre 10 ("il punteggio del minigioco si divide per dieci (52 frutte diventano 5 energie)").
      Minigioco «Taglia la frutta» (dalla v2): un giro gratis ogni 2 ore. */
-  const CH_MAX = 10, CH_MS = 12 * 60e3, MG_WAIT = 2 * 3600e3, MG_PRICE = 150;   /* MG_PRICE: rigiocare subito al minigioco (3/12, l'utente: "monete per rigiocare al minigioco subito") */
+  const chMax = () => PRO_ON ? 15 : 10, CH_MS = 12 * 60e3, MG_WAIT = 2 * 3600e3, MG_PRICE = 150;   /* MG_PRICE: rigiocare subito al minigioco (3/12, l'utente: "monete per rigiocare al minigioco subito") */
   const POWERS = [
     /* 6/12, l'utente: "se fai un pezzo più grande dell'oggetto richiesto, non deve andare in missione, aggiungerei quindi il potere cesoie per dividerlo" (dal livello 4) */
     { id: 'cesoie', name: 'Cesoie', img: ART + 'ui/cesoie.webp', at: 3, desc: 'Taglia un pezzo in due: lui scende di un gradino, l\'altra metà ti va in mano e lasciarla non costa mosse', hint: 'Tocca il pezzo da tagliare' },
@@ -878,7 +924,7 @@
 
   /* ---------- salvataggio (solo su questo telefono) ---------- */
   const KEY = 'semeV3.gioco';
-  const fresh = () => ({ v: 1, lvl: 0, stars: 0, coins: COINS_START, lives: LIVES_MAX, livesAt: now(), inf: 0, ch: CH_MAX, chAt: now(), mgAt: 0,
+  const fresh = () => ({ v: 1, lvl: 0, stars: 0, coins: COINS_START, lives: livesMax(), livesAt: now(), inf: 0, ch: chMax(), chAt: now(), mgAt: 0,
     sk: 0, pz: null, serra: null, pw: { cesoie: 0, hammer: 0, broom: 0, jolly: 0 }, pwOn: {}, hints: {}, mute: false, muteMus: false,
     g: 'V3', st: 0, top: 1, rws: {}, daily: null, name: '', nameKey: '', icon: '', epoch: 0, updated: 0 });   /* st = stelle vinte in tutto, top = pezzo più alto fatto (collezione) */
   let P = fresh();
@@ -918,22 +964,22 @@
   const infinite = () => P.inf > now();
   const canPlay = () => infinite() || P.lives > 0;
   function regen() {
-    const t = now();
-    if (P.lives >= LIVES_MAX) P.livesAt = t;
-    else { while (P.lives < LIVES_MAX && t - P.livesAt >= LIFE_MS) { P.lives++; P.livesAt += LIFE_MS; } if (P.lives >= LIVES_MAX) P.livesAt = t; }
-    if (P.ch >= CH_MAX) P.chAt = t;
-    else { while (P.ch < CH_MAX && t - P.chAt >= CH_MS) { P.ch++; P.chAt += CH_MS; } if (P.ch >= CH_MAX) P.chAt = t; }
+    const t = now(); passState();                                     /* mese nuovo: la Scalata riparte e il Pro finisce */
+    if (P.lives >= livesMax()) P.livesAt = t;
+    else { while (P.lives < livesMax() && t - P.livesAt >= LIFE_MS) { P.lives++; P.livesAt += LIFE_MS; } if (P.lives >= livesMax()) P.livesAt = t; }
+    if (P.ch >= chMax()) P.chAt = t;
+    else { while (P.ch < chMax() && t - P.chAt >= CH_MS) { P.ch++; P.chAt += CH_MS; } if (P.ch >= chMax()) P.chAt = t; }
   }
-  function loseLife() { if (infinite()) return; if (P.lives >= LIVES_MAX) P.livesAt = now(); P.lives = Math.max(0, P.lives - 1); save(); }
+  function loseLife() { if (infinite()) return; if (P.lives >= livesMax()) P.livesAt = now(); P.lives = Math.max(0, P.lives - 1); save(); }
   const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   function renderBar() {
     regen();
     const inf = infinite();
     { const li = MY + (inf ? 'vite_infinite' : 'vita') + '.webp'; if ($('livesImg').getAttribute('src') !== li) $('livesImg').setAttribute('src', li); }
     $('livesN').textContent = inf ? '∞' : P.lives;
-    $('livesT').textContent = inf ? mmss(P.inf - now()) : P.lives >= LIVES_MAX ? 'piene' : '+1 · ' + mmss(LIFE_MS - (now() - P.livesAt));
+    $('livesT').textContent = inf ? mmss(P.inf - now()) : P.lives >= livesMax() ? 'piene' : '+1 · ' + mmss(LIFE_MS - (now() - P.livesAt));
     $('coinsN').textContent = fmt(P.coins); $('starsN').textContent = P.stars;
-    $('chN').textContent = P.ch; $('chT').textContent = P.ch >= CH_MAX ? 'piene' : '+1 · ' + mmss(CH_MS - (now() - P.chAt));
+    $('chN').textContent = P.ch; $('chT').textContent = P.ch >= chMax() ? 'piene' : '+1 · ' + mmss(CH_MS - (now() - P.chAt));
     $('genN').textContent = P.ch; $('genBtn').classList.toggle('empty', P.ch <= 0);
     const mr = !!SRV && mgFree(); $('mgBtn').classList.toggle('ready', mr); $('mgBtn').classList.toggle('net', !SRV); $('serraDot').classList.toggle('on', mr);
     $('mgSt').textContent = !SRV ? (srvFail ? 'offline' : '…') : mr ? 'GRATIS' : hmmss(P.mgAt - now());
@@ -956,7 +1002,7 @@
 
   /* ---------- schermate ---------- */
   function show(id) {
-    ['home', 'game', 'serraScr', 'questScr', 'collScr', 'rankScr', 'shopScr'].forEach(x => $(x).classList.toggle('on', x === id)); document.body.dataset.scr = id;
+    ['home', 'game', 'serraScr', 'questScr', 'collScr', 'rankScr', 'shopScr', 'passScr'].forEach(x => $(x).classList.toggle('on', x === id)); document.body.dataset.scr = id;
     musFor(id);
     document.body.classList.add('top');
     document.body.classList.toggle('tabsOn', ['home', 'questScr', 'collScr', 'rankScr', 'shopScr'].includes(id));   /* schede in basso: mappa e schede, non nei livelli né nella Scacchiera */
@@ -1002,6 +1048,7 @@
     renderPlay();
     PZ.layout();
     pager();
+    renderPassBtn();
   }
 
   /* ---------- Home a pagine (6/12, l'utente: "cliccando su un puzzle mi porta nella home alla posizione del puzzle selezionato. nella home
@@ -1228,7 +1275,7 @@
   }
   async function adLife() {
     if (!(await watchAd('vita'))) { noLives(); return; }
-    regen(); P.lives = Math.min(LIVES_MAX, P.lives + 1); if (P.lives >= LIVES_MAX) P.livesAt = now();
+    regen(); P.lives = Math.min(livesMax(), P.lives + 1); if (P.lives >= livesMax()) P.livesAt = now();
     save(); snd('acquisto'); renderBar(); bumpBar('cLives'); renderHome(); toast('+1 vita');
   }
 
@@ -1282,7 +1329,7 @@
       <button class="bt alt" id="adLife"><span class="tv">📺</span> Guarda un video · +1 <img src="${MY}vita.webp" alt=""></button>
       <button class="bt" id="goSerra">Scacchiera</button><button class="bt lite" id="okBtn">OK</button>`);
     c.querySelector('#adLife').onclick = () => { snd('tasto'); adLife(); };
-    c.querySelector('#refBtn').onclick = () => { if (P.coins < LIFE_REFILL) return; P.coins -= LIFE_REFILL; P.lives = LIVES_MAX; P.livesAt = now(); save(); snd('acquisto'); closeOv(); renderBar(); bumpBar('cLives'); renderHome(); };
+    c.querySelector('#refBtn').onclick = () => { if (P.coins < LIFE_REFILL) return; P.coins -= LIFE_REFILL; P.lives = livesMax(); P.livesAt = now(); save(); snd('acquisto'); closeOv(); renderBar(); bumpBar('cLives'); renderHome(); };
     c.querySelector('#goSerra').onclick = () => { snd('tasto'); openSerra(); };
     c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); };
   }
@@ -1393,7 +1440,25 @@
   const setG = (el, g) => { el.dataset.g = g; el.firstChild.src = pic(g); };
   const picX = x => V.isSpecial(x) ? SPI[x] : pic(x);
   const curSrc = () => s.jolly ? JOLLY : picX(s.cur);
-  const vaseM = new Map(), antM = new Map(), fireM = new Map();
+  const vaseM = new Map(), antM = new Map(), fireM = new Map(), lampM = new Map(), webM = new Map(), darkM = new Map();
+  const FLY_IMG = 'art/farfalla.svg', WEB_IMG = 'art/ragnatela.svg', LAMP_IMG = 'art/lanterna.svg', LAMP_ON = 'art/lanterna_accesa.svg';   /* provvisori (6/12) */
+  function addFly(el) { if (el && !el.querySelector('.bfly')) { const b = document.createElement('i'); b.className = 'bfly'; el.appendChild(b); } }
+  function makeLamp(x, r, c) { const el = document.createElement('div'); el.className = 'lamp'; el.style.transform = tf(r, c); el.innerHTML = `<img src="${LAMP_IMG}" alt="">`; $('lampLay').appendChild(el); lampM.set(x.id, el); return el; }
+  function makeWeb(i) { const el = document.createElement('div'); el.className = 'webc'; el.style.transform = tf(Math.floor(i / s.C), i % s.C); $('webLay').appendChild(el); webM.set(i, el); return el; }
+  function makeDark(i) { const el = document.createElement('div'); el.className = 'dkc'; el.style.transform = tf(Math.floor(i / s.C), i % s.C); $('darkLay').appendChild(el); darkM.set(i, el); return el; }
+  function threads(x, y, n) {                                         /* fili della ragnatela strappata */
+    for (let k = 0; k < n; k++) {
+      const d = document.createElement('div'); d.className = 'thread'; d.style.left = x + 'px'; d.style.top = y + 'px'; $('fx').appendChild(d);
+      const a = Math.random() * Math.PI * 2, R = cs * (.5 + Math.random() * .5), rot = a * 180 / Math.PI;
+      anim(d, [{ transform: `translate(0,0) rotate(${rot}deg) scaleX(.6)`, opacity: 1 }, { transform: `translate(${Math.cos(a) * R}px, ${Math.sin(a) * R + cs * .3}px) rotate(${rot + 90}deg) scaleX(1)`, opacity: 0 }], 520 + Math.random() * 200, 'ease-out').then(() => d.remove());
+    }
+  }
+  function flyArc(src, x0, y0, x1, y1, size) {                        /* farfalla che cambia pezzo */
+    const f = document.createElement('img'); f.className = 'fly'; f.src = src; f.style.width = f.style.height = size + 'px'; document.body.appendChild(f);
+    const mx = (x0 + x1) / 2, my = Math.min(y0, y1) - cs * .9, h = size / 2;
+    return anim(f, [{ transform: `translate(${x0 - h}px, ${y0 - h}px) rotate(-10deg)` }, { transform: `translate(${mx - h}px, ${my - h}px) rotate(15deg) scale(1.15)`, offset: .5 },
+      { transform: `translate(${x1 - h}px, ${y1 - h}px) rotate(8deg)` }], 620, 'ease-in-out').then(() => f.remove());
+  }
   const ANT_IMG = MY + 'formica.webp', ROVI_IMG = MY + 'rovi.webp', ROVI_F = MY + 'rovi_cornice.webp', FIRE_IMG = MY + 'fuoco.webp';   /* disegni dell'utente (6/12) */
   function makeVase(x, r, c) { const el = makePiece(null, 0, r, c, 'vase', vasoImg(x.vase)); vaseM.set(x.id, el); return el; }
   function makeAnt(x, r, c) { const el = makePiece(null, 0, r, c, 'ant', 'spr:formica'); antM.set(x.id, el); return el; }
@@ -1416,14 +1481,19 @@
     $('bushLay').appendChild(el); bushes.set(x.id, el); return el;
   }
   function drawAll() {
-    pcs.clear(); bushes.clear(); vaseM.clear(); antM.clear(); fireM.clear(); $('pcLay').innerHTML = ''; $('bushLay').innerHTML = '';
-    s.grid.forEach((x, i) => { if (!x) return; const r = Math.floor(i / s.C), c = i % s.C; if (x.bush) makeBush(x, r, c); else if (x.vase) makeVase(x, r, c); else if (x.ant) makeAnt(x, r, c); else if (x.fire) makeFire(x, r, c); else makePiece(x.id, x.g, r, c); });
+    pcs.clear(); bushes.clear(); vaseM.clear(); antM.clear(); fireM.clear(); lampM.clear(); webM.clear(); darkM.clear();
+    ['pcLay', 'bushLay', 'webLay', 'darkLay', 'lampLay'].forEach(k => { $(k).innerHTML = ''; });
+    s.grid.forEach((x, i) => { if (!x) return; const r = Math.floor(i / s.C), c = i % s.C; if (x.bush) makeBush(x, r, c); else if (x.vase) makeVase(x, r, c); else if (x.ant) makeAnt(x, r, c); else if (x.fire) makeFire(x, r, c);
+      else if (x.lamp) makeLamp(x, r, c); else { const e = makePiece(x.id, x.g, r, c); if (x.fly) addFly(e); } });
+    (s.web || []).forEach((w, i) => { if (w) makeWeb(i); });
+    (s.dark || []).forEach((d, i) => { if (d) makeDark(i); });
     [...$('cells').children].forEach((d, i) => d.classList.toggle('sw', !!(s.sw && s.sw[i])));
     aimEl = makePiece(null, s.cur, -1, aimCol, 'aim', curSrc());
-    ghostEl = makePiece(null, s.cur, 0, 0, 'ghost', curSrc()); ghostEl.style.display = 'none';
+    ghostEl = makePiece(null, s.cur, 0, 0, 'ghost', curSrc()); ghostEl.style.display = 'none'; $('lampLay').appendChild(ghostEl);   /* l'anteprima si vede anche al buio */
   }
   const goalIc = g => g.type === 'make' ? `<img src="${pic(g.g)}" alt="">` : g.type === 'vase' ? '<span class="vaseic"></span>' : g.type === 'ant' ? `<img src="${ANT_IMG}" alt="">`
-    : g.type === 'rovo' ? `<img src="${ROVI_IMG}" alt="">` : g.type === 'palude' ? '<span class="swic"></span>' : '<span class="bushic"></span>';
+    : g.type === 'rovo' ? `<img src="${ROVI_IMG}" alt="">` : g.type === 'palude' ? '<span class="swic"></span>' : g.type === 'fly' ? `<img src="${FLY_IMG}" alt="">`
+    : g.type === 'web' ? `<img src="${WEB_IMG}" alt="" style="background:#7a8aa3;border-radius:50%">` : g.type === 'lamp' ? `<img src="${LAMP_IMG}" alt="">` : '<span class="bushic"></span>';
   function drawGoals() {
     const el = $('goals'), ics = s.goals.map(goalIc), key = ics.join('|');
     if (el._ics !== key || el.children.length !== ics.length) {           /* icone nuove (altro livello): si rifà; se no cambia solo il numero */
@@ -1685,7 +1755,7 @@
         }));
         st.from.forEach(f => { const e = pcs.get(f.id); if (e) { e.remove(); pcs.delete(f.id); } });
         if (tg) { setG(tg, st.g); pop(tg.firstChild, st.k >= 3 ? 1.6 : 1.4); }
-        daily('merge'); seeTop(st.g);
+        daily('merge'); seeTop(st.g); passAdd(1);
         const [x, y] = cellXY(st.r, st.c);
         sparks(x, y, st.k >= 3 ? 16 : 9);
         snd('merge', { g: st.g });
@@ -1846,6 +1916,33 @@
         if (st.grow) { const e = pcs.get(st.id); if (e) { setG(e, st.g); pop(e.firstChild, 1.6); } snd('merge', { g: st.g }); seeTop(st.g); }   /* senza ostacoli: il pezzo cresce */
         anim(el, [{ transform: tf(t[0], t[1]) + ' scale(1.1)', opacity: 1 }, { transform: tf(t[0], t[1]) + ' scale(.3)', opacity: 0 }], 220).then(() => el.remove());
         await wait(120);
+      } else if (st.t === 'flyfree') {                                /* la farfalla vola libera all'obiettivo (6/12) */
+        const el = pcs.get(st.id), b = el && el.querySelector('.bfly'); if (b) b.remove();
+        const [x, y] = cellXY(st.r, st.c); snd('nuovo'); sparks(x, y - cs * .2, 10, cs * .7);
+        const gEl = st.goal >= 0 && $('goals').querySelector(`[data-k="${st.goal}"] .ic`);
+        if (gEl) flyTo(FLY_IMG, x, y - cs * .25, cs * .6, gEl, () => bumpGoal(st.goal)); else if (st.goal >= 0) bumpGoal(st.goal);
+        await wait(170);
+      } else if (st.t === 'flyhop') {                                 /* farfalla non presa: cambia pezzo */
+        const a = pcs.get(st.from), b0 = a && a.querySelector('.bfly'); if (b0) b0.remove();
+        const [x0, y0] = cellXY(st.fr, st.fc), [x1, y1] = cellXY(st.tr, st.tc);
+        await flyArc(FLY_IMG, x0 + cs * .25, y0 - cs * .3, x1 + cs * .25, y1 - cs * .3, cs * .5);
+        addFly(pcs.get(st.to));
+      } else if (st.t === 'web') {                                    /* ragnatela strappata */
+        snd('cesoie');
+        st.items.forEach(it => {
+          const i = it.r * s.C + it.c, e = webM.get(i); webM.delete(i); const [x, y] = cellXY(it.r, it.c); threads(x, y, 9);
+          if (e) anim(e, [{ transform: e.style.transform + ' scale(1)', opacity: 1 }, { transform: e.style.transform + ' scale(1.35) rotate(14deg)', opacity: 0 }], 330, 'ease-out').then(() => e.remove());
+        });
+        if (st.goal >= 0) bumpGoal(st.goal);
+        await wait(220);
+      } else if (st.t === 'lamp') {                                   /* lanterna accesa: illumina intorno e vola all'obiettivo */
+        const el = lampM.get(st.id); lampM.delete(st.id); const [x, y] = cellXY(st.r, st.c);
+        snd('stelle'); sparks(x, y, 18, cs * 1.2);
+        if (el) { el.querySelector('img').src = LAMP_ON; await anim(el, [{ transform: el.style.transform + ' scale(1)' }, { transform: el.style.transform + ' scale(1.35)', offset: .5 }, { transform: el.style.transform + ' scale(1.15)' }], 340, 'ease-out'); el.remove(); }
+        st.lit.forEach(([r, c]) => { const i = r * s.C + c, d = darkM.get(i); darkM.delete(i); if (d) anim(d, [{ opacity: 1 }, { opacity: 0 }], 380 + (Math.abs(r - st.r) + Math.abs(c - st.c)) * 110, 'ease-out').then(() => d.remove()); });
+        const gEl = st.goal >= 0 && $('goals').querySelector(`[data-k="${st.goal}"] .ic`);
+        if (gEl) flyTo(LAMP_ON, x, y, cs * .8, gEl, () => bumpGoal(st.goal)); else if (st.goal >= 0) bumpGoal(st.goal);
+        await wait(320);
       } else if (st.t === 'fall') {
         await Promise.all(st.moves.map(m => { const e = pcs.get(m.id) || vaseM.get(m.id) || antM.get(m.id); return e ? moveTo(e, m.tr, m.c, 60 + 40 * (m.tr - m.fr), 'cubic-bezier(.5,0,.9,.6)').then(() => squash(e.firstChild)) : null; }));
         await wait(30);
@@ -1862,6 +1959,8 @@
       if (x && x.ant && !antM.has(x.id)) ok = false; if (x && x.fire && !fireM.has(x.id)) ok = false; });
     if (vaseM.size !== s.grid.filter(x => x && x.vase).length || antM.size !== s.grid.filter(x => x && x.ant).length || fireM.size !== s.grid.filter(x => x && x.fire).length) ok = false;
     if (bushes.size !== s.grid.filter(x => x && x.bush).length) ok = false;
+    if (lampM.size !== s.grid.filter(x => x && x.lamp).length || webM.size !== (s.web || []).reduce((a, b) => a + b, 0) || darkM.size !== (s.dark || []).reduce((a, b) => a + b, 0)) ok = false;
+    s.grid.forEach(x => { if (x && x.g) { const e = pcs.get(x.id); if (e && !!e.querySelector('.bfly') !== !!x.fly) ok = false; } });
     if (!ok || pcs.size !== s.grid.filter(x => x && x.g).length) { const keep = aimEl && aimEl.style.visibility; drawAll(); if (aimEl) aimEl.style.visibility = keep; }
   }
 
@@ -2029,6 +2128,7 @@
     const g = getSerra(), res = S.move(g, a, b);
     if (!res) { snd('errore'); renderSerra(); return; }
     if (res.x.g) seeTop(res.x.g); if (res.goal) seeTop(g.goal);
+    if (res.kind !== 'move') passAdd(1);                              /* anche le fusioni della Scacchiera contano per la Scalata */
     save(); renderSerra();
     const ce = cellEl(res.i), im = ce && ce.querySelector('img.p');
     if (res.kind !== 'move' && ce) {
@@ -2061,7 +2161,7 @@
     regen(); if (P.ch <= 0) { snd('errore'); noCharges(); return; }
     const g = getSerra(), i = S.tap(g);
     if (i < 0) { snd('errore'); toast('Pieno! Unisci qualcosa'); return; }
-    if (P.ch >= CH_MAX) P.chAt = now();
+    if (P.ch >= chMax()) P.chAt = now();
     P.ch--; daily('spawn'); save(); renderSerra(); snd('spawn');
     if (g.grid[i].rw && !P.hints.spawnRw) { P.hints.spawnRw = 1; save(); toast('Un premio! Tocca 2 volte'); }
     const ce = cellEl(i), im = ce && ce.querySelector('img.p');
@@ -2211,7 +2311,7 @@
   const IC = { coins: ART + 'ui/moneta.webp', hammer: ART + 'ui/martello.webp', broom: MY + 'scopa.webp', jolly: MY + 'jolly.webp', inf: MY + 'vite_infinite.webp', ch: ART + 'ui/fulmine.webp' };
   /* 6/12, l'utente: "lo shop, prima le cose che si pagano con le monete, poi con i soldi veri" */
   const SHOP = [
-    { sec: 'Vite', id: 'v5', name: '5', img: MY + 'vita.webp', coins: LIFE_REFILL, gain: { lives: true }, ok: () => !infinite() && P.lives < LIVES_MAX },
+    { sec: 'Vite', id: 'v5', name: '5', img: MY + 'vita.webp', coins: LIFE_REFILL, gain: { lives: true }, ok: () => !infinite() && P.lives < livesMax() },
     { sec: 'Kit energia', id: 'e1', name: '+10', img: ART + 'ui/fulmine.webp', coins: 300, gain: { ch: 10 } },
     { sec: 'Kit energia', id: 'e2', name: '+30', img: ART + 'ui/cassetta_fulmini.webp', coins: 750, gain: { ch: 30 } },
     { sec: 'Pacchetti', id: 'b1', name: 'Pacchetto piccolo', img: ART + 'ui/kit1.webp', eur: '2,99 €', gain: { coins: 1500, pw: 1, infMin: 60, ch: 10 } },
@@ -2238,11 +2338,98 @@
     const g = it.gain;
     if (g.coins) P.coins += g.coins; if (g.ch) P.ch += g.ch; if (g.pw) POWERS.forEach(p => P.pw[p.id] = (P.pw[p.id] || 0) + g.pw);
     if (g.infMin) P.inf = Math.max(P.inf, now()) + g.infMin * 60e3;
-    if (g.lives) { P.lives = LIVES_MAX; P.livesAt = now(); }
+    if (g.lives) { P.lives = livesMax(); P.livesAt = now(); }
     save(); snd('acquisto'); renderBar(); if (g.coins) bumpBar('cCoins'); if (g.infMin) bumpBar('cLives');
     if (btn) { const b = btn.getBoundingClientRect(); sparks(b.left + b.width / 2, b.top + b.height / 2, 14, 50); }
     toast('✓ ' + it.name); renderShop();
   }
+
+  /* ---------- Scalata del mese (6/12, l'utente: "facciamo anche una scaletta, che ogni merge che facciamo viene conteggiato per salire
+     nella scalata mensile dei 30 premi base, in parte la scalata pro, sbloccabile 9,99€ per avere il massimo di 8 vite, 15 energie, cornice
+     oro per un mese. (come royal match)") ---------- */
+  const PASS_N = 30, PASS_EUR = '9,99 €', GOLD_FRAME = 2;
+  const passNeed = k => 30 + 2 * k;                                   /* fusioni per il gradino k+1: 30, 32 … 88 (in tutto 1.770) */
+  const passAt = k => { let t = 0; for (let j = 0; j < k; j++) t += passNeed(j); return t; };
+  const passTier = pts => { let k = 0; while (k < PASS_N && pts >= passAt(k + 1)) k++; return k; };
+  const PASS_FREE = [['coins', 50], ['ch', 5], ['pw', 'cesoie'], ['coins', 75], ['inf', 15], ['ch', 8], ['coins', 100], ['pw', 'hammer'], ['stars', 2], ['coins', 120],
+    ['ch', 10], ['pw', 'broom'], ['coins', 150], ['inf', 30], ['ch', 12], ['coins', 175], ['pw', 'jolly'], ['stars', 3], ['coins', 200], ['ch', 15],
+    ['pw', 'cesoie'], ['coins', 225], ['inf', 45], ['pw', 'hammer'], ['coins', 250], ['ch', 20], ['pw', 'broom'], ['stars', 5], ['coins', 300], ['chest', 1]];
+  const PASS_PRO = [['coins', 150], ['inf', 30], ['pw', 'hammer'], ['ch', 15], ['coins', 200], ['pw', 'jolly'], ['stars', 3], ['coins', 250], ['inf', 60], ['pw', 'broom'],
+    ['coins', 300], ['ch', 20], ['pw', 'cesoie'], ['coins', 350], ['stars', 5], ['inf', 90], ['coins', 400], ['pw', 'all'], ['ch', 25], ['coins', 450],
+    ['inf', 120], ['pw', 'jolly'], ['coins', 500], ['stars', 8], ['ch', 30], ['coins', 600], ['pw', 'all'], ['inf', 180], ['coins', 800], ['chest', 2]];
+  const PCHEST = { 1: { coins: 500, pw: 1 }, 2: { coins: 1500, pw: 2, inf: 180 } };
+  const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+  const monthKey = () => { const d = new Date(now()); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0'); };
+  const monthEnd = () => { const d = new Date(now()); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1); };
+  function passState() {
+    const m = monthKey();
+    if (!P.pass || P.pass.m !== m) {
+      if (P.pass && P.pass.pro && P.frame === GOLD_FRAME && !(P.frames || []).includes(GOLD_FRAME)) P.frame = 0;   /* finito il mese la cornice d'oro torna via */
+      P.pass = { m, pts: 0, got: [], gotP: [], pro: false, seen: 0 };
+    }
+    PRO_ON = !!P.pass.pro;
+    return P.pass;
+  }
+  function passAdd(n) { const p = passState(); p.pts += n; }
+  const passClaimable = p => { const t = passTier(p.pts); for (let k = 0; k < t; k++) { if (!p.got.includes(k)) return true; if (p.pro && !p.gotP.includes(k)) return true; } return false; };
+  function passIcon(r) {
+    const [k, v] = r;
+    if (k === 'coins') return [IC.coins, fmt(v)]; if (k === 'ch') return [IC.ch, v]; if (k === 'inf') return [IC.inf, v >= 60 ? v / 60 + 'h' : v + '′'];
+    if (k === 'stars') return [ART + 'ui/stella.webp', v]; if (k === 'chest') return [ART + 'ui/forziere.webp', ''];
+    if (v === 'all') return [IC.hammer, '×4'];
+    const pw = POWERS.find(x => x.id === v); return [pw ? pw.img : IC.hammer, 1];
+  }
+  function passGive(r, el) {
+    const [k, v] = r, b = el ? el.getBoundingClientRect() : null, x = b ? b.left + b.width / 2 : innerWidth / 2, y = b ? b.top + b.height / 2 : innerHeight / 2;
+    const fly = (img, bar) => flyTo(img, x, y, 44, $(bar), () => { renderBar(); bumpBar(bar); });
+    const pws = n => POWERS.forEach(p => P.pw[p.id] = (P.pw[p.id] || 0) + n);
+    if (k === 'coins') { P.coins += v; fly(IC.coins, 'cCoins'); }
+    else if (k === 'ch') { P.ch += v; fly(IC.ch, 'cCh'); }
+    else if (k === 'inf') { P.inf = Math.max(P.inf, now()) + v * 60e3; fly(IC.inf, 'cLives'); }
+    else if (k === 'stars') { P.stars += v; fly(ART + 'ui/stella.webp', 'cStars'); }
+    else if (k === 'pw') { if (v === 'all') pws(1); else P.pw[v] = (P.pw[v] || 0) + 1; toast(v === 'all' ? '+1 a ogni potere' : '+1 ' + POWERS.find(p => p.id === v).name); }
+    else if (k === 'chest') { const c = PCHEST[v]; P.coins += c.coins; pws(c.pw); if (c.inf) P.inf = Math.max(P.inf, now()) + c.inf * 60e3; fly(IC.coins, 'cCoins'); snd('forziere'); }
+    snd('monete'); sparks(x, y, 14, 50);
+  }
+  function renderPass(scrollNow) {
+    const p = passState(), t = passTier(p.pts), d = new Date(now()), left = monthEnd() - now();
+    const lo = passAt(t), hi = t < PASS_N ? passAt(t + 1) : lo, pct = t < PASS_N ? (p.pts - lo) / (hi - lo) * 100 : 100;
+    const days = Math.floor(left / 864e5), hrs = Math.floor(left % 864e5 / 36e5);
+    const card = (r, k, pro) => {
+      const [im, n] = passIcon(r), reached = k < t, got = (pro ? p.gotP : p.got).includes(k), can = reached && !got && (!pro || p.pro);
+      return `<div class="psR${pro ? ' pro' : ''}${can ? ' ok' : ''}${got ? ' got' : ''}" data-k="${k}" data-pro="${pro ? 1 : 0}"><img src="${im}" alt="">${n}${pro && !p.pro ? `<img class="lk" src="${MY}lucchetto.webp" alt="">` : ''}</div>`;
+    };
+    let rows = '';
+    for (let k = 0; k < PASS_N; k++) rows += card(PASS_FREE[k], k, false) + `<div class="psN${k < t ? ' on' : ''}" id="psN${k}">${k + 1}</div>` + card(PASS_PRO[k], k, true);
+    const keep = $('passBody').scrollTop;
+    $('passHead').innerHTML = `<div class="psHead"><button class="sbtn lite back" id="psBack">‹</button><h3>Scalata di ${MESI[d.getUTCMonth()]}</h3><span class="pst">⏱ ${days}g ${hrs}h</span></div>` +
+      `<div class="psBar"><i style="width:${pct.toFixed(1)}%"></i><span>${t < PASS_N ? `Gradino ${t + 1}: ${p.pts - lo}/${hi - lo} fusioni` : 'Scalata completata!'}</span></div>` +
+      (p.pro ? '' : `<div class="psPro"><div class="tx"><b>Scalata Pro</b>Tutti i premi Pro e per tutto il mese:<div class="perk"><span><img src="${MY}vita.webp" alt="">8</span><span><img src="${IC.ch}" alt="">15</span><span>${avHtml(P.icon || ICONS[0], GOLD_FRAME, P.pic, 28)}</span></div></div><button class="sbtn" id="psBuy">${PASS_EUR}</button></div>`);
+    $('passBody').innerHTML = `<div class="pane"><div class="psCols"><div class="h">Base</div><div></div><div class="h pro">Pro ${p.pro ? '✓' : ''}</div>${rows}</div></div>`;
+    $('passBody').scrollTop = keep;
+    $('psBack').onclick = () => { snd('tasto'); goHome(); };
+    const bb = $('psBuy'); if (bb) bb.onclick = () => buyPro();
+    $('passBody').querySelectorAll('.psR').forEach(e => e.onclick = () => {
+      const k = +e.dataset.k, pro = e.dataset.pro === '1', p2 = passState();
+      if (!e.classList.contains('ok')) { if (pro && !p2.pro) { snd('errore'); toast('Premio della Scalata Pro'); } else if (k >= passTier(p2.pts)) { snd('errore'); toast('Mancano ' + (passAt(k + 1) - p2.pts) + ' fusioni'); } return; }
+      (pro ? p2.gotP : p2.got).push(k); passGive((pro ? PASS_PRO : PASS_FREE)[k], e); save(); renderBar(); renderPass();
+    });
+    if (scrollNow) { const n = $('psN' + Math.max(0, Math.min(PASS_N - 1, t - 1))); if (n) n.scrollIntoView({ block: 'center' }); }
+  }
+  function openPass() { show('passScr'); renderPass(true); }
+  function buyPro() {                                                 /* soldi veri: nella prova finti e gratis, come lo shop (poi acquisti in-app) */
+    const p = passState(); if (p.pro) return;
+    p.pro = true; PRO_ON = true; P.lives = Math.max(P.lives, livesMax()); P.livesAt = now(); P.ch = Math.max(P.ch, chMax()); save(); snd('acquisto'); renderBar();
+    const c = ov(`<h2>Scalata Pro!</h2><div class="unl">${avHtml(P.icon || ICONS[0], GOLD_FRAME, P.pic, 120)}</div><p>Fino alla fine del mese: <b>8 vite</b>, <b>15 cariche</b> e la cornice d'oro. E tutti i premi Pro!</p><button class="bt" id="useBtn">Usa la cornice d'oro</button><button class="bt lite" id="okBtn">OK</button>`);
+    c.querySelector('#useBtn').onclick = () => { snd('tasto'); P.frame = GOLD_FRAME; save(); if (P.name) { pushRow(); pushWeek(); } closeOv(); renderPass(); };
+    c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); renderPass(); };
+  }
+  function renderPassBtn() {
+    const p = passState(), t = passTier(p.pts);
+    $('passN').textContent = t; $('passDot').classList.toggle('on', passClaimable(p));
+    if (t > (p.seen || 0)) { p.seen = t; save(); const b = $('passBtn'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
+  }
+  $('passBtn').onclick = e => { e.stopPropagation(); if (PZ.busy()) return; snd('tasto'); openPass(); };
 
   /* ---------- impostazioni ---------- */
   function openSet(sec) {
@@ -2252,14 +2439,14 @@
   const closeSet = () => $('set').classList.remove('on');
   /* menu Debug: solo sul web */
   if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) $('dbgTab').hidden = true;
-  const DBG_QUICK = [[1, 'Inizio'], [8, 'Martello'], [20, 'Ape'], [25, 'Vasi'], [101, 'Formiche'], [201, 'Rovi'], [301, 'Palude'], [401, 'Fuoco'], [500, ''], [800, 'Ultimo']];
+  const DBG_QUICK = [[1, 'Inizio'], [8, 'Martello'], [20, 'Ape'], [25, 'Vasi'], [101, 'Formiche'], [201, 'Rovi'], [301, 'Palude'], [401, 'Fuoco'], [501, 'Farfalle'], [601, 'Ragnatele'], [701, 'Buio'], [800, 'Ultimo']];
   $('dbgQuick').innerHTML = DBG_QUICK.map(([n, t]) => `<button data-l="${n}">${n}${t ? ' · ' + t : ''}</button>`).join('');
   const dbgN = () => Math.max(1, Math.min(L.length, Math.floor(+$('dbgN').value || 1)));
   function dbgPlay(n) { closeSet(); dbgNext = true; start(n - 1); }
   $('dbgGo').onclick = () => { snd('tasto'); dbgPlay(dbgN()); };
   $('dbgQuick').addEventListener('click', ev => { const b = ev.target.closest('[data-l]'); if (b) { snd('tasto'); $('dbgN').value = b.dataset.l; dbgPlay(+b.dataset.l); } });
   $('dbgSet').onclick = () => { snd('tasto'); P.lvl = dbgN() - 1; save(); renderHome(); toast('Livello raggiunto: ' + dbgN()); };
-  $('dbgLives').onclick = () => { snd('acquisto'); P.lives = LIVES_MAX; P.livesAt = now(); save(); renderBar(); toast('Vite piene'); };
+  $('dbgLives').onclick = () => { snd('acquisto'); P.lives = livesMax(); P.livesAt = now(); save(); renderBar(); toast('Vite piene'); };
   $('dbgCoins').onclick = () => { snd('acquisto'); P.coins += 5000; save(); renderBar(); toast('+5.000 monete'); };
   $('dbgUnl').onclick = () => { snd('acquisto'); FRAMES.forEach((f, k) => unlockItem('frame', k, true)); MASC.forEach(m => unlockItem('masc', m.id, true)); toast('Tutte le cornici e le mascotte'); renderProf(); };
   $('dbgPw').onclick = () => { snd('acquisto'); POWERS.forEach(p => { P.pwOn[p.id] = true; P.pw[p.id] = (P.pw[p.id] || 0) + 5; }); save(); toast('+5 di ogni potere'); };
@@ -2294,7 +2481,7 @@
     ['F', 'Coccinella', 'coccinella'], ['G', 'Scoiattolo', 'scoiattolo'], ['H', 'Talpa', 'talpa']].map(([id, n, f]) => ({ id, n, img: MY + 'mascotte/' + f + '.webp' }));
   const avatarOf = id => AVATARS.find(m => m.id === id), mascOf = id => MASC.find(m => m.id === id);
   const icOk = ic => ICONS.includes(ic) || !!avatarOf(ic);
-  const ownFrames = () => FRAMES_FREE.concat(P.frames || []), ownMasc = () => P.mascots || [];
+  const ownFrames = () => FRAMES_FREE.concat(P.frames || [], PRO_ON ? [2] : []), ownMasc = () => P.mascots || [];   /* cornice d'oro col Pro del mese */
   const myFrame = () => ownFrames().includes(P.frame) ? P.frame : 0, myMasc = () => ownMasc().includes(P.masc) ? P.masc : '';
   const iconCode = () => (icOk(P.icon) ? P.icon : ICONS[0]) + ':' + myFrame() + (P.pic ? 'p' : '') + myMasc();
   function parseIc(v) {
@@ -2363,8 +2550,8 @@
   function notiList() {
     regen();
     const t = now(), at = g => new Date(Date.now() + (g - t)), L = [];   /* ora del gioco (server) → ora del telefono */
-    if (P.lives < LIVES_MAX) L.push({ id: 1, title: '❤️ Vite piene!', body: 'Torna a giocare', schedule: { at: at(P.livesAt + (LIVES_MAX - P.lives) * LIFE_MS) } });
-    if (P.ch < CH_MAX) L.push({ id: 2, title: '⚡ Cariche piene!', body: 'La Scacchiera ti aspetta', schedule: { at: at(P.chAt + (CH_MAX - P.ch) * CH_MS) } });
+    if (P.lives < livesMax()) L.push({ id: 1, title: '❤️ Vite piene!', body: 'Torna a giocare', schedule: { at: at(P.livesAt + (livesMax() - P.lives) * LIFE_MS) } });
+    if (P.ch < chMax()) L.push({ id: 2, title: '⚡ Cariche piene!', body: 'La Scacchiera ti aspetta', schedule: { at: at(P.chAt + (chMax() - P.ch) * CH_MS) } });
     if (P.mgAt > t) L.push({ id: 3, title: '🍑 Taglia la frutta', body: 'Di nuovo gratis!', schedule: { at: at(P.mgAt) } });
     return L;
   }
@@ -2697,7 +2884,7 @@
     check: () => {
       const bad = [];
       s.grid.forEach((x, i) => {
-        if (!x) return; const r = Math.floor(i / s.C), c = i % s.C, el = x.bush ? bushes.get(x.id) : x.vase ? vaseM.get(x.id) : x.ant ? antM.get(x.id) : x.fire ? fireM.get(x.id) : pcs.get(x.id);
+        if (!x) return; const r = Math.floor(i / s.C), c = i % s.C, el = x.bush ? bushes.get(x.id) : x.vase ? vaseM.get(x.id) : x.ant ? antM.get(x.id) : x.fire ? fireM.get(x.id) : x.lamp ? lampM.get(x.id) : pcs.get(x.id);
         if (!el) { bad.push('manca ' + r + ',' + c); return; }
         if (el.style.transform !== tf(r, c)) bad.push('posto ' + r + ',' + c + ' ' + el.style.transform);
         if (x.g && +el.dataset.g !== x.g) bad.push('gradino ' + r + ',' + c);

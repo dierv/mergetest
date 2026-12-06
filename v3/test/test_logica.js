@@ -203,7 +203,7 @@ for (let k = 0; k < 1000; k++) {
     V.drop(t, cols[Math.floor(rnd() * cols.length)]);
     for (let rr = 0; rr < t.R - 1; rr++) for (let c = 0; c < t.C; c++) {
       const x = V.at(t, rr, c), below = V.at(t, rr + 1, c);
-      if (x && x.g && !below) { ok(false, 'pezzo sospeso, partita ' + k); rr = t.R; break; }
+      if (x && x.g && !below && !(t.web && t.web[rr * t.C + c])) { ok(false, 'pezzo sospeso, partita ' + k); rr = t.R; break; }   /* nella ragnatela può stare sospeso */
     }
     for (let rr = 0; rr < t.R; rr++) for (let c = 0; c < t.C; c++) {
       const x = V.at(t, rr, c); if (!x || !x.g) continue;
@@ -348,5 +348,38 @@ r = V.apeFly(s, [0, 0]);
 ok(s.grid[32] && s.grid[32].rovo && s.grid[32].bush === 1, 'Ape: il rovo spesso diventa leggero');
 r = V.apeFly(s, [0, 0]);
 ok(!s.grid.some(x => x && x.rovo) && s.goals[0].got === 1 && s.grid[32] && s.grid[32].g === 3, 'Ape: il rovo leggero sparisce (resta il pezzo)');
+/* 6/12: farfalle (501), ragnatele (601), buio e lanterne (701) */
+// farfalla: unendo il pezzo con la farfalla
+{ const s = V.newGame({ moves: 20, spawn: [1], goals: [{ farfalla: true }], map: ['. . . . .', '2 1y 2 . .'] }, 5);
+  s.cur = 1; const r = V.drop(s, 1); ok(s.goals[0].got === 1 && r.steps.some(x => x.t === 'flyfree'), 'farfalla libera con la fusione'); ok(V.won(s) || s.done === 'win', 'vinto'); }
+// farfalla: dopo 2 mosse si sposta
+{ const s = V.newGame({ moves: 20, spawn: [1], goals: [{ farfalla: true }], map: ['3 . . . .', '2 3y 2 . .'] }, 5);
+  const id0 = s.flies[0].id; s.cur = 2; V.drop(s, 4); s.cur = 2; s.next = 2; const r = V.drop(s, 4);
+  ok(s.flies.length === 1 && s.flies[0].id !== id0 && r.steps.some(x => x.t === 'flyhop'), 'farfalla cambia pezzo dopo 2 mosse'); }
+// ragnatela: ferma il pezzo
+{ const s = V.newGame({ moves: 20, spawn: [1], goals: [{ ragnatela: true }], map: ['. . w . .', '. . . . .', '. . . . .', '3 . . . 3'] }, 5);
+  ok(V.landRow(s, 2) === 3, 'pezzo si ferma nella ragnatela (riga ' + V.landRow(s, 2) + ')');
+  s.cur = 1; V.drop(s, 2); ok(V.at(s, 3, 2) && V.at(s, 3, 2).g === 1 && !V.at(s, 6, 2), 'resta lì anche se sotto è vuoto');
+  s.cur = 1; const r = V.drop(s, 2); ok(s.goals[0].got === 1 && !s.web[3 * 5 + 2] && r.steps.some(x => x.t === 'web'), 'fusione nella ragnatela la strappa'); }
+// ragnatela: fusione accanto
+{ const s = V.newGame({ moves: 20, spawn: [1], goals: [{ ragnatela: true }], map: ['w 2 . . .', '. 3 . . .'] }, 5);
+  s.cur = 2; const r = V.drop(s, 1); ok(s.goals[0].got === 1, 'fusione accanto strappa la ragnatela'); }
+// lanterna e buio
+{ const s = V.newGame({ moves: 20, spawn: [1], goals: [{ lanterna: true }], map: ['. l . . .', '2 3 . . .'], dark: ['#####', '#####', '#####', '#####', '#####', '#####', '#####'] }, 5);
+  const d0 = s.dark.reduce((a, b) => a + b, 0); s.cur = 2; const r = V.drop(s, 0);
+  const d1 = s.dark.reduce((a, b) => a + b, 0);
+  ok(s.goals[0].got === 1 && r.steps.some(x => x.t === 'lamp') && d1 < d0, 'lanterna accesa con la fusione accanto (buio ' + d0 + ' → ' + d1 + ')');
+  ok(!V.at(s, 5, 1) || !V.at(s, 5, 1).lamp, 'la lanterna sparisce'); }
+// lanterna non cade
+{ const s = V.newGame({ moves: 20, spawn: [1], goals: [{ lanterna: true }], map: ['. l . . .', '. . . . .', '1 . . . .'] }, 5);
+  s.cur = 3; V.drop(s, 4); ok(V.at(s, 4, 1) && V.at(s, 4, 1).lamp, 'la lanterna resta ferma'); }
+// ape: libera farfalla / strappa ragnatela / accende lanterna
+{ const s = V.newGame({ moves: 20, spawn: [1], goals: [{ ragnatela: true }], map: ['. . . . .', '. . w . .', '1 . . . .'] }, 5);
+  const r = V.apeFly(s, [6, 0]); ok(s.goals[0].got === 1, 'l\'Ape strappa la ragnatela'); }
+{ const s = V.newGame({ moves: 20, spawn: [1], goals: [{ farfalla: true }], map: ['2 4y 3 . .'] }, 5);
+  V.apeFly(s, [6, 4]); ok(s.goals[0].got === 1, 'l\'Ape libera la farfalla'); }
+// martello
+{ const s = V.newGame({ moves: 20, spawn: [1], goals: [{ ragnatela: true }, { lanterna: true }], map: ['w . . . .', 'l 2 . . .'] }, 5);
+  V.hammer(s, 6, 1); ok(s.goals[0].got === 1 && s.goals[1].got === 1, 'martello: ragnatela e lanterna'); }
 console.log(bad ? `${bad} su ${n} NON vanno` : `tutte ${n} le prove vanno`);
 process.exit(bad ? 1 : 0);

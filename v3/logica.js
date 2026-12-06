@@ -43,6 +43,13 @@
        PALUDE "s"/"s3" è il fondo della casella (s.sw): a fine mossa il pezzo sopra scende di un gradino (il seme sparisce); una fusione
        sopra o l'Ape la puliscono (obiettivo { palude: true });
        FUOCO "x5" non cade, brucia subito i pezzi che lo toccano e si spegne dopo 5 mosse (il numero è il conto alla rovescia).
+     · 6/12, tre ostacoli per gli ultimi blocchi (l'utente: "perfetti, fai farfalla, ragnatela, buio con la lanterna"):
+       FARFALLE "3y" (501): una farfalla posata su un pezzo; unendo quel pezzo (o con l'Ape, i poteri, se il pezzo va via) vola libera
+       (obiettivo { farfalla: true }); se in 2 mosse non la prendi, si sposta su un altro pezzo;
+       RAGNATELE "w"/"w3" (601): stanno su una casella (s.web) e fermano quello che cade lì, anche se sotto è vuoto; una fusione nella
+       casella o accanto, o un pezzo preso nella ragnatela che si unisce, la strappa (obiettivo { ragnatela: true });
+       BUIO e LANTERNE "l" (701): L.dark = righe dall'alto con "#" dove è buio (si vede poco, solo il disegno della pagina); la lanterna
+       sta ferma come il fuoco; una fusione accanto la accende: sparisce e illumina le caselle fino a 2 passi (obiettivo { lanterna: true }).
    La stessa logica serve alla pagina (window.V3) e al simulatore (node). */
 (function (root) {
   'use strict';
@@ -57,6 +64,7 @@
   function parseMap(map, R, C) {
     const cells = Array(R * C).fill(null);
     cells.sw = Array(R * C).fill(0);                                   /* la palude è il fondo della casella */
+    cells.web = Array(R * C).fill(0);                                  /* la ragnatela anche (6/12) */
     const rows = (map || []).slice();
     const off = R - rows.length;
     rows.forEach((row, k) => {
@@ -74,6 +82,11 @@
         if (sw) { cells.sw[i] = 1; if (sw[1]) cells[i] = { g: +sw[1] }; return; }
         const fi = /^x(\d*)$/.exec(tok);                                /* fuoco: mosse prima di spegnersi */
         if (fi) { cells[i] = { fire: fi[1] ? +fi[1] : 5 }; return; }
+        const fy = /^(\d+)y$/.exec(tok);                                /* pezzo con la farfalla */
+        if (fy) { cells[i] = { g: +fy[1], fly: true }; return; }
+        const wb = /^w(\d*)$/.exec(tok);                                /* ragnatela, col pezzo preso dentro */
+        if (wb) { cells.web[i] = 1; if (wb[1]) cells[i] = { g: +wb[1] }; return; }
+        if (tok === 'l') { cells[i] = { lamp: true }; return; }          /* lanterna spenta */
         const m = /^([bB]?)(\d*)$/.exec(tok);
         if (!m) throw new Error('gettone sconosciuto: ' + tok);
         if (m[1]) cells[i] = { bush: m[1] === 'B' ? 2 : 1, hide: m[2] ? +m[2] : 0 };
@@ -91,8 +104,13 @@
     const cells = parseMap(L.map, R, C);
     s.grid = cells.map(x => x ? Object.assign({ id: s.nid++ }, x) : null);
     s.sw = cells.sw;
-    let bushN = 0, vaseN = 0, rovoN = 0, antN = 0;
-    s.grid.forEach(x => { if (x && x.bush && !x.rovo) bushN++; if (x && x.rovo) rovoN++; if (x && x.vase) vaseN++; if (x && x.ant) antN++; });
+    s.web = cells.web;
+    s.dark = Array(R * C).fill(0);
+    (L.dark || []).forEach((row, k) => { const off = R - L.dark.length; row.replace(/\s+/g, '').split('').forEach((ch, c) => { if (ch === '#' && c < C) s.dark[(off + k) * C + c] = 1; }); });
+    let bushN = 0, vaseN = 0, rovoN = 0, antN = 0, lampN = 0;
+    s.flies = [];
+    s.grid.forEach((x, i) => { if (x && x.bush && !x.rovo) bushN++; if (x && x.rovo) rovoN++; if (x && x.vase) vaseN++; if (x && x.ant) antN++; if (x && x.lamp) lampN++;
+      if (x && x.fly) s.flies.push({ id: x.id, r: Math.floor(i / C), c: i % C, t: 0 }); });
     (L.goals || []).forEach(g => {
       if (g.make) s.goals.push({ type: 'make', g: g.make, n: g.n || 1, got: 0 });
       if (g.bush) s.goals.push({ type: 'bush', n: bushN, got: 0 });
@@ -100,6 +118,9 @@
       if (g.ant) s.goals.push({ type: 'ant', n: antN, got: 0 });
       if (g.rovo) s.goals.push({ type: 'rovo', n: rovoN, got: 0 });
       if (g.palude) s.goals.push({ type: 'palude', n: s.sw.reduce((a, b) => a + b, 0), got: 0 });
+      if (g.farfalla) s.goals.push({ type: 'fly', n: s.flies.length, got: 0 });
+      if (g.ragnatela) s.goals.push({ type: 'web', n: s.web.reduce((a, b) => a + b, 0), got: 0 });
+      if (g.lanterna) s.goals.push({ type: 'lamp', n: lampN, got: 0 });
     });
     s.sp = L.sp || 0;
     s.grid.forEach(x => { if (x && x.g) s.best = Math.max(s.best, x.g); });
@@ -122,7 +143,7 @@
   const NB = [[1, 0], [0, -1], [0, 1], [-1, 0]];
 
   /* dove si ferma un pezzo lasciato nella colonna c: la riga, -1 se la colonna è piena */
-  function landRow(s, c) { let r = -1; while (r + 1 < s.R && !at(s, r + 1, c)) r++; return r; }
+  function landRow(s, c) { let r = -1; while (r + 1 < s.R && !at(s, r + 1, c)) { r++; if (s.web && s.web[r * s.C + c]) break; } return r; }   /* la ragnatela ferma il pezzo */
   function canDrop(s, c, g, jolly) {
     g = g || s.cur; if (jolly === undefined) jolly = s.jolly;
     if (isSpecial(g)) return c >= 0 && c < s.C;                       /* gli speciali vanno in qualunque colonna */
@@ -144,9 +165,9 @@
     for (let c = 0; c < s.C; c++) {
       let target = s.R - 1;
       for (let r = s.R - 1; r >= 0; r--) {
-        const x = at(s, r, c);
-        if (!x) continue;
-        if (x.bush || x.fire) { target = r - 1; continue; }              /* cespugli, rovi e fuoco restano fermi */
+        const x = at(s, r, c), wb = s.web && s.web[r * s.C + c];
+        if (!x) { if (wb && target > r) target = r; continue; }          /* ragnatela vuota: chi cade si ferma lì */
+        if (x.bush || x.fire || x.lamp || wb) { target = r - 1; continue; }   /* cespugli, rovi, fuoco, lanterne e chi è nella ragnatela restano fermi */
         if (r !== target) { s.grid[target * s.C + c] = x; s.grid[r * s.C + c] = null; moves.push({ id: x.id, g: x.g, vase: x.vase, ant: x.ant, fr: r, tr: target, c }); }
         target--;
       }
@@ -176,7 +197,7 @@
       if (NB.some(([dr, dc]) => { const y = at(s, r + dr, c + dc); return y && y.fire; })) items.push({ id: x.id, r, c, g: x.g });
     });
     items.forEach(it => { s.grid[it.r * s.C + it.c] = null; });
-    if (items.length) steps.push({ t: 'burn', items });
+    if (items.length) { steps.push({ t: 'burn', items }); flySweep(s, steps); }
     return items.length;
   }
   function settle(s, steps, act) {
@@ -187,7 +208,7 @@
       if (!saved && !burned) return;
     }
   }
-  const isObstacle = x => !!(x && (x.bush || x.vase));
+  const isObstacle = x => !!(x && (x.bush || x.vase || x.lamp));
 
   /* fusioni a catena a partire dai pezzi "attivi" (appena arrivati o mossi). Restituisce i passi da animare. */
   /* 6/12, l'utente: "il rovo leggero è spazio utile per la fusione, quindi se sotto c'è una pianta, posso fare la fusione. l'unico
@@ -243,6 +264,8 @@
          avviene nella casella del rovo leggero, così colpisce i rovi accanto a lui */
       const fr = [p].concat(nb).find(([r, c]) => { const x = at(s, r, c); return x && x.freed; });
       if (fr) L = fr;
+      [p].concat(nb).forEach(([r, c]) => { const x = at(s, r, c); if (x && x.fly) flyFree(s, x, r, c, steps); });   /* la farfalla del pezzo unito vola via */
+      const torn = [p].concat(nb).filter(([r, c]) => s.web && s.web[r * s.C + c]);   /* pezzi presi nella ragnatela che si uniscono: la strappano */
       const gone = [];                                                /* rovi leggeri da togliere dopo la fusione */
       [p].concat(nb).forEach(([r, c]) => { const x = at(s, r, c); if (x && x.rovoId) gone.push({ id: x.rovoId, at: x.rovoAt }); if (x) { delete x.freed; delete x.rovoId; delete x.rovoAt; } });
       const from = nb.map(([r, c]) => { const x = at(s, r, c); s.grid[r * s.C + c] = null; act.delete(x.id); return { id: x.id, r, c, g: x.g }; });
@@ -250,7 +273,7 @@
       combo++;
       if (me.g >= 12) {                                               /* due Alberi delle stelle: esplodono */
         s.grid[L[0] * s.C + L[1]] = null; act.delete(me.id);
-        steps.push({ t: 'stars', id: me.id, r: L[0], c: L[1], fr: p[0], fc: p[1], from, combo });
+        steps.push({ t: 'stars', id: me.id, r: L[0], c: L[1], fr: p[0], fc: p[1], from, combo }); flySweep(s, steps);
       } else {
         /* sempre un gradino (6/12: niente salti con più pezzi insieme); il Jolly sale di un gradino in più */
         const g0 = me.g; me.g = Math.min(12, me.g + 1 + (me.boost || 0)); me.boost = 0;
@@ -266,9 +289,12 @@
         s.sw[li] = 0; const pg = s.goals.find(g => g.type === 'palude'); if (pg) pg.got++;
         steps.push({ t: 'swclean', r: L[0], c: L[1], goal: s.goals.indexOf(pg) });
       }
+      tearWebs(s, torn, steps);
       hitBush(s, L[0], L[1], steps, act);
       collect(s, steps, act);
+      flySweep(s, steps);
       settle(s, steps, act);
+      flySweep(s, steps);
     }
     /* pezzo uscito da un rovo leggero che alla fine non si è unito: il rovo sparisce lo stesso */
     const left = []; s.grid.forEach(x => { if (x && x.rovoId) { left.push({ id: x.rovoId, at: x.rovoAt }); delete x.freed; delete x.rovoId; delete x.rovoAt; } });
@@ -278,6 +304,59 @@
   function rovoGone(s, steps, list) {
     const bg = s.goals.find(g => g.type === 'rovo');
     steps.push({ t: 'bush', hits: list.map(o => { if (bg) bg.got++; return { id: o.id, r: o.at[0], c: o.at[1], hp: 0, rovo: true }; }) });
+  }
+
+  /* ---- farfalle, ragnatele, lanterne (6/12) ---- */
+  function flyFree(s, x, r, c, steps) {                               /* la farfalla del pezzo x vola libera */
+    if (!x || !x.fly) return;
+    delete x.fly; const k = s.flies.findIndex(f => f.id === x.id); if (k >= 0) s.flies.splice(k, 1);
+    const fg = s.goals.find(g => g.type === 'fly'); if (fg) fg.got++;
+    steps.push({ t: 'flyfree', id: x.id, r, c, goal: s.goals.indexOf(fg) });
+  }
+  function flySweep(s, steps) {                                       /* pezzo con la farfalla sparito (obiettivo, fuoco, poteri): vola libera */
+    if (!s.flies || !s.flies.length) return;
+    s.flies.slice().forEach(f => {
+      const p = posOf(s, f.id), x = p && at(s, p[0], p[1]);
+      if (x && x.fly) { f.r = p[0]; f.c = p[1]; return; }
+      s.flies.splice(s.flies.indexOf(f), 1);
+      const fg = s.goals.find(g => g.type === 'fly'); if (fg) fg.got++;
+      steps.push({ t: 'flyfree', id: f.id, r: f.r, c: f.c, goal: s.goals.indexOf(fg), lost: true });
+    });
+  }
+  function tearWebs(s, cells, steps) {
+    if (!cells.length) return;
+    const items = [], wg = s.goals.find(g => g.type === 'web');
+    cells.forEach(([r, c]) => { const i = r * s.C + c; if (!s.web[i]) return; s.web[i] = 0; if (wg) wg.got++; items.push({ r, c }); });
+    if (items.length) steps.push({ t: 'web', items, goal: s.goals.indexOf(wg) });
+  }
+  const LAMP_R = 2;                                                   /* la lanterna illumina fino a 2 passi (a croce e in diagonale contati come 2) */
+  function lightLamps(s, list, steps) {
+    if (!list.length) return;
+    const lg = s.goals.find(g => g.type === 'lamp');
+    list.forEach(([r, c, x]) => {
+      if (at(s, r, c) !== x) return;
+      s.grid[r * s.C + c] = null; if (lg) lg.got++;
+      const lit = [];
+      for (let rr = 0; rr < s.R; rr++) for (let cc = 0; cc < s.C; cc++) {
+        const i = rr * s.C + cc; if (!s.dark[i] || Math.abs(rr - r) + Math.abs(cc - c) > LAMP_R) continue;
+        s.dark[i] = 0; lit.push([rr, cc]);
+      }
+      steps.push({ t: 'lamp', id: x.id, r, c, lit, goal: s.goals.indexOf(lg) });
+    });
+  }
+  /* farfalle non prese: ogni 2 mosse si spostano su un altro pezzo (6/12, l'utente: "perfetti") */
+  const FLY_T = 2;
+  function flyHop(s, steps) {
+    (s.flies || []).forEach(f => {
+      const p = posOf(s, f.id), x = p && at(s, p[0], p[1]); if (!x || !x.fly) return;
+      if (++f.t < FLY_T) return;
+      const opts = []; s.grid.forEach((y, i) => { if (isPiece(y) && !y.fly && y.id !== x.id) opts.push(i); });
+      if (!opts.length) return;
+      const i = opts[Math.floor(s.rng2() * opts.length)], y = s.grid[i];
+      delete x.fly; y.fly = true; f.t = 0;
+      steps.push({ t: 'flyhop', from: x.id, to: y.id, fr: p[0], fc: p[1], tr: Math.floor(i / s.C), tc: i % s.C });
+      f.id = y.id; f.r = Math.floor(i / s.C); f.c = i % s.C;
+    });
   }
 
   /* il cespuglio (e il vaso) accanto alla casella della fusione (sopra, sotto, ai lati) prende un colpo */
@@ -292,9 +371,13 @@
     steps.push(st);
   }
   function hitBush(s, r0, c0, steps, act) {
-    const hits = [], vases = [];
-    NB.forEach(([dr, dc]) => { const r = r0 + dr, c = c0 + dc, x = at(s, r, c); if (x && x.bush) hits.push([r, c, x]); if (x && x.vase) vases.push([r, c, x]); });
+    const hits = [], vases = [], lamps = [], webs = [[r0, c0]];
+    NB.forEach(([dr, dc]) => { const r = r0 + dr, c = c0 + dc, x = at(s, r, c); if (x && x.bush) hits.push([r, c, x]); if (x && x.vase) vases.push([r, c, x]); if (x && x.lamp) lamps.push([r, c, x]);
+      if (r >= 0 && c >= 0 && r < s.R && c < s.C) webs.push([r, c]); });
+    [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(([dr, dc]) => { const x = at(s, r0 + dr, c0 + dc); if (x && x.lamp) lamps.push([r0 + dr, c0 + dc, x]); });   /* la lanterna si accende anche in diagonale */
     hitVases(s, vases, 1, steps);
+    tearWebs(s, webs.filter(([r, c]) => s.web && s.web[r * s.C + c]), steps);   /* la fusione nella casella o accanto strappa la ragnatela */
+    lightLamps(s, lamps, steps);
     /* 6/12, l'utente: "un merge vicino al leggero non toglie il leggero… il leggero viene rimosso solo se il merge avviene dentro il
        leggero": il rovo leggero col pezzo dentro non prende colpi dalle fusioni accanto (si toglie unendo il pezzo dentro, freeRovi) */
     const hits2 = hits.filter(([, , x]) => !(x.rovo && x.bush === 1 && x.hide));
@@ -331,6 +414,7 @@
       mg.got += n; s.grid[i] = null; if (act) act.delete(x.id);
       steps.push({ t: 'collect', id: x.id, r: Math.floor(i / s.C), c: i % s.C, g: x.g, goal: s.goals.indexOf(mg), n });
     }
+    flySweep(s, steps);
   }
 
   /* mette il pezzo g nella colonna c e risolve tutto (senza consumare mosse né pescare il pezzo dopo) */
@@ -347,6 +431,7 @@
       if (jolly) g = top.g;
       const id = s.nid++;
       steps.push({ t: 'drop', id, r: -1, c, g, jolly: !!jolly });
+      if (top.fly) flyFree(s, top, 0, c, steps);                     /* la farfalla del pezzo in cima vola via */
       top.g = Math.min(12, top.g + 1); combo = 1;
       if (top.g > s.best) s.best = top.g;
       steps.push({ t: 'merge', id: top.id, r: 0, c, fr: 0, fc: c, g0: g, g: top.g, k: 2, from: [{ id, r: -1, c, g }], combo: 1 });
@@ -399,6 +484,13 @@
       if (!x) return; let v = -1; const r = Math.floor(i / s.C);
       if (x.bush) v = (want(x.rovo ? 'rovo' : 'bush') ? 10000 : 5000) + x.bush * 1000 + r * 10 + (x.hide ? 5 : 0);
       else if (x.vase) v = (want('vase') ? 10000 : 5000) + x.vase * 1000 + r * 10;
+      else if (x.lamp) v = (want('lamp') ? 10000 : 5000) + 1000 + r * 10;
+      else if (x.fly) v = (want('fly') ? 10000 : 4000) + 1000 + r * 10;   /* l'Ape libera la farfalla */
+      if (v > bv) { bv = v; best = i; }
+    });
+    if (s.web) s.web.forEach((w, i) => {                               /* la ragnatela conta come un ostacolo da un colpo */
+      if (!w || isObstacle(s.grid[i])) return;
+      const v = (want('web') ? 10000 : 5000) + 1000 + Math.floor(i / s.C) * 10 + (s.grid[i] ? 5 : 0);
       if (v > bv) { bv = v; best = i; }
     });
     if (s.sw) s.sw.forEach((w, i) => {                                 /* la palude conta come un ostacolo da un colpo */
@@ -420,6 +512,13 @@
     const t = apeTarget(s, keep);
     if (!t) return { steps: [{ t: 'ape', from, to: null }], combo: 0 };
     const x = at(s, t[0], t[1]), ti = t[0] * s.C + t[1];
+    if (!isObstacle(x) && s.web && s.web[ti]) {                        /* l'Ape strappa la ragnatela (il pezzo dentro cade) */
+      const steps = [{ t: 'ape', from, to: t }]; tearWebs(s, [t], steps);
+      const act0 = new Set(); settle(s, steps, act0); flySweep(s, steps);
+      return { steps, combo: resolve(s, [...act0], steps, 0) };
+    }
+    if (x && x.lamp) { const steps = [{ t: 'ape', from, to: t }]; lightLamps(s, [[t[0], t[1], x]], steps); const act0 = new Set(); settle(s, steps, act0); return { steps, combo: resolve(s, [...act0], steps, 0) }; }
+    if (isPiece(x) && x.fly) { const steps = [{ t: 'ape', from, to: t }]; flyFree(s, x, t[0], t[1], steps); return { steps, combo: 0 }; }
     if (!isObstacle(x) && s.sw && s.sw[ti]) {                          /* l'Ape pulisce la palude (il pezzo sopra resta) */
       s.sw[ti] = 0; const pg = s.goals.find(g => g.type === 'palude'); if (pg) pg.got++;
       return { steps: [{ t: 'ape', from, to: t }, { t: 'swclean', r: t[0], c: t[1], goal: s.goals.indexOf(pg) }], combo: 0 };
@@ -450,6 +549,7 @@
   /* fine di una mossa vera: il fuoco cala (e a zero si spegne), i rovi crescono se nessuno è stato colpito, la palude affonda i pezzi */
   let ROVO_MISS = 1;                                                 /* 6/12, l'utente: "terrei il rovo come prima": crescono a ogni mossa a vuoto */
   function turnEnd(s, steps) {
+    flyHop(s, steps);
     const fires = [];
     s.grid.forEach((x, i) => { if (x && x.fire) { x.fire--; fires.push({ id: x.id, r: Math.floor(i / s.C), c: i % s.C, n: x.fire }); if (x.fire <= 0) s.grid[i] = null; } });
     if (fires.length) steps.push({ t: 'fire', items: fires });
@@ -491,10 +591,11 @@
       x.g--; sink.push({ id: x.id, r: Math.floor(i / s.C), c: i % s.C, g: x.g });
       if (x.g <= 0) s.grid[i] = null;
     });
-    if (sink.length) { steps.push({ t: 'sink', items: sink }); collect(s, steps, null); }
+    if (sink.length) { steps.push({ t: 'sink', items: sink }); collect(s, steps, null); flySweep(s, steps); }
     const act = new Set(sink.filter(it => it.g > 0).map(it => it.id));  /* il pezzo affondato che ora tocca un uguale si unisce */
     settle(s, steps, act);
     if (act.size) resolve(s, [...act], steps, 0);
+    flySweep(s, steps);                                                /* farfalla su un pezzo inglobato dai rovi o affondato: vola via */
   }
 
   /* Cesoie (6/12, l'utente: "aggiungerei il potere cesoie per dividerlo"; scelta: "in mano, ma non contarlo come mossa quando viene
@@ -522,9 +623,11 @@
     const steps = [], zap = [], act = [];
     const st = { t: 'bush', hits: [] };
     const vases = [];
+    tearWebs(s, cells.filter(([r, c]) => s.web && s.web[r * s.C + c]), steps);   /* i poteri strappano le ragnatele */
+    lightLamps(s, cells.map(([r, c]) => [r, c, at(s, r, c)]).filter(([, , x]) => x && x.lamp), steps);
     cells.forEach(([r, c]) => {
       const x = at(s, r, c); if (!x) return;
-      if (x.g) { s.grid[r * s.C + c] = null; zap.push({ id: x.id, r, c, g: x.g }); return; }
+      if (x.g) { s.grid[r * s.C + c] = null; zap.push({ id: x.id, r, c, g: x.g, fly: !!x.fly }); return; }
       if (x.vase) { vases.push([r, c, x]); return; }
       if (!x.bush) return;                                              /* formiche e fuoco: i poteri non li toccano */
       x.bush = Math.max(0, x.bush - hit); if (x.rovo) s.rovoHit = true;
@@ -536,7 +639,7 @@
       }
       st.hits.push(h);
     });
-    if (zap.length) steps.push({ t: 'zap', items: zap });
+    if (zap.length) { steps.push({ t: 'zap', items: zap }); flySweep(s, steps); }
     if (st.hits.length) steps.push(st);
     hitVases(s, vases, hit, steps);
     collect(s, steps, null);
@@ -548,13 +651,14 @@
   }
   /* Martello: un quadrato 3×3 intorno alla casella toccata (pezzi, cespugli e vasi tutti interi) */
   function hammer(s, r, c) {
-    if (!at(s, r, c)) return null;
-    const cells = []; for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (at(s, r + dr, c + dc)) cells.push([r + dr, c + dc]);
+    const has = (rr, cc) => at(s, rr, cc) || (s.web && rr >= 0 && cc >= 0 && rr < s.R && cc < s.C && s.web[rr * s.C + cc]);
+    if (!has(r, c)) return null;
+    const cells = []; for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (has(r + dr, c + dc)) cells.push([r + dr, c + dc]);
     return blast(s, cells, Infinity);
   }
   /* Scopa: due righe intere, quella toccata e quella sopra (i pezzi spariscono, cespugli e vasi prendono 2 colpi) */
   function broom(s, r) {
-    const cells = []; for (const rr of [r, r - 1]) for (let c = 0; c < s.C; c++) if (at(s, rr, c)) cells.push([rr, c]);
+    const cells = []; for (const rr of [r, r - 1]) for (let c = 0; c < s.C; c++) if (at(s, rr, c) || (s.web && rr >= 0 && s.web[rr * s.C + c])) cells.push([rr, c]);
     if (!cells.length) return null; return blast(s, cells, 2);
   }
   /* Jolly: il prossimo pezzo che lasci si unisce a tutto e sale di un gradino in più (non sugli speciali) */
@@ -569,6 +673,9 @@
     t.grid = s.grid.map(x => x ? Object.assign({}, x) : null);
     t.goals = s.goals.map(g => Object.assign({}, g));
     t.sw = s.sw ? s.sw.slice() : s.sw;
+    t.web = s.web ? s.web.slice() : s.web;
+    t.dark = s.dark ? s.dark.slice() : s.dark;
+    t.flies = s.flies ? s.flies.map(f => Object.assign({}, f)) : s.flies;
     return t;
   }
 
