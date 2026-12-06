@@ -336,43 +336,52 @@
   .rk { display: flex; align-items: center; gap: 8px; background: #efe9dd; border-radius: 14px; padding: 8px 10px; margin-top: 6px; font-weight: 800; }
   .rk.me { background: #e1f1d2; box-shadow: 0 0 0 2px #3fae45; }
   .rk .pos { width: 26px; text-align: center; color: #7a6a5c; } .rk .ic { font-size: 24px; }
-  /* 6/12: avatar con cornice (mascotte, animaletto o foto), podio con gli scrigni, monete dal 4° al 10° */
-  .av { --av: 44px; position: relative; display: inline-flex; flex: none; width: var(--av); height: var(--av); border-radius: 50%; padding: calc(var(--av) * .085); box-sizing: border-box;
-    background: #e3d7c1; box-shadow: 0 2px 0 rgba(0,0,0,.12); }
-  .av > img, .av > i { width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #fffdf6, #f3e8d2); object-fit: contain; display: flex; align-items: center; justify-content: center;
-    font-style: normal; font-size: calc(var(--av) * .5); line-height: 1; overflow: hidden; }
-  .av > img.ph { object-fit: cover; }
-  .av.f1 { background: linear-gradient(135deg, #c48a4a, #7a4f22 55%, #b07a3c); }
-  .av.f2 { background: conic-gradient(#fff3b0, #f5b21c, #fff8d6, #d48a00, #ffe27a, #fff3b0); box-shadow: 0 0 0 2px #b5790d, 0 2px 0 rgba(0,0,0,.15); }
-  .av.f3 { background: conic-gradient(#ffffff, #b9c3cc, #f4f7fa, #8d99a6, #e6ebf0, #ffffff); box-shadow: 0 0 0 2px #7b8794, 0 2px 0 rgba(0,0,0,.15); }
-  .av.f4 { background: conic-gradient(#f6c08a, #b8682e, #f8d2a8, #8f4a1a, #e9a66a, #f6c08a); box-shadow: 0 0 0 2px #7a3e14, 0 2px 0 rgba(0,0,0,.15); }
-  .av.f5 { background: repeating-conic-gradient(#ff8fbd 0 18deg, #ffd3e6 18deg 36deg); box-shadow: 0 0 0 2px #e05a93, 0 2px 0 rgba(0,0,0,.15); }
-  .av.f6 { background: repeating-conic-gradient(#4fb33f 0 15deg, #a5e486 15deg 30deg); box-shadow: 0 0 0 2px #2f7d24, 0 2px 0 rgba(0,0,0,.15); }
-  .av.f7 { background: conic-gradient(#ff5a5a, #ffb02e, #ffe94a, #63d64a, #3ec7ff, #6b6bff, #d15cff, #ff5a5a); }
-  .av.f8 { background: radial-gradient(circle, #ffe680 0 1.4px, transparent 2px) 0 0 / 9px 9px, radial-gradient(circle, #fff6c0 0 1px, transparent 1.5px) 4px 5px / 9px 9px, #243a7e;
-    box-shadow: 0 0 0 2px #121a3d, 0 2px 0 rgba(0,0,0,.15); }
-  .rk .av { margin: -2px 0; }
+  /* 6/12: avatar con cornice (icona, animaletto o foto), mascotte accanto, podio con gli scrigni come Royal Match, monete dal 4° al 10° */
+  .av { --av: 44px; position: relative; display: inline-block; flex: none; width: var(--av); height: var(--av); }
+  .av > .in { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 35%, #fffdf6, #efe2c8); display: flex; align-items: center; justify-content: center; }
+  .av > .in > img { width: 100%; height: 100%; object-fit: contain; display: block; } .av > .in > img.ph { object-fit: cover; }
+  .av > .in > i { font-style: normal; font-size: calc(var(--av) * .5); line-height: 1; }
+  .av.f0 { border-radius: 50%; background: linear-gradient(#efe4cf, #cdbb98); box-shadow: 0 2px 0 rgba(0,0,0,.15); } .av.f0 > .in { inset: 8%; }
+  .av.fi > .in { inset: 12%; }
+  .av > .avFr { position: absolute; left: 50%; top: 50%; width: calc(var(--av) * var(--k)); height: calc(var(--av) * var(--k)); transform: translate(-50%, -50%); pointer-events: none; max-width: none; }
+  .masc { width: var(--ms); height: var(--ms); object-fit: contain; flex: none; display: block; filter: drop-shadow(0 2px 1px rgba(0,0,0,.15)); }
+  .avm { display: inline-flex; align-items: flex-end; flex: none; } .avm .masc { margin-left: calc(var(--ms) * -.28); }
+  .rk { min-height: 58px; } .rk .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .rk .av { margin: 0 4px 0 2px; } .rk > .masc { margin-left: -6px; }
+  .rk .big { display: flex; flex-direction: column; align-items: flex-end; font-size: 21px; line-height: 1; color: #5a3d22; min-width: 46px; }
+  .rk .big small { font-size: 11px; color: #9a7a5c; margin-bottom: 2px; }
+  .medal { width: 30px; height: 30px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 15px; text-shadow: 0 1px 0 rgba(0,0,0,.35);
+    position: relative; box-shadow: inset 0 -2px 0 rgba(0,0,0,.2), 0 2px 0 rgba(0,0,0,.15); }
+  .medal::after { content: ''; position: absolute; bottom: -7px; left: 50%; width: 16px; height: 10px; transform: translateX(-50%); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 60%, 0 100%); z-index: -1; }
+  .medal.m1 { background: linear-gradient(#ffe066, #e3a000); } .medal.m1::after { background: #d64545; }
+  .medal.m2 { background: linear-gradient(#eef2f6, #8d99a6); } .medal.m2::after { background: #3d6fd6; }
+  .medal.m3 { background: linear-gradient(#f5b27a, #a85a22); } .medal.m3::after { background: #5b4a3a; }
   .wkTime { text-align: center; font-weight: 900; color: #7a6a5c; font-size: 15px; margin: 2px 0 2px; }
-  .podium { display: flex; align-items: flex-end; gap: 6px; margin: 16px 0 6px; }
-  .pd { flex: 1; min-width: 0; position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 14px 4px 8px; border-radius: 18px 18px 12px 12px; font-weight: 900; }
-  .pd1 { background: linear-gradient(#fff6cf, #ffd86a); padding-top: 18px; } .pd2 { background: linear-gradient(#ffffff, #d9e1e8); } .pd3 { background: linear-gradient(#fff0e2, #f0bf92); }
-  .pd.me { box-shadow: 0 0 0 3px #f2a900; } .pd.vuoto { opacity: .55; }
-  .pd .nm { font-size: 14px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .pd .st { display: flex; align-items: center; gap: 2px; font-size: 15px; } .pd .st img { width: 18px; height: 18px; } .pd .lv { font-size: 12px; color: #7a6a5c; }
-  .pdPos { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-    font-size: 15px; color: #fff; text-shadow: 0 1px 0 rgba(0,0,0,.35); box-shadow: 0 2px 0 rgba(0,0,0,.2); }
-  .pd1 .pdPos { background: linear-gradient(#ffd54a, #e09a00); width: 30px; height: 30px; top: -15px; } .pd2 .pdPos { background: linear-gradient(#dfe6ec, #8d99a6); } .pd3 .pdPos { background: linear-gradient(#f2b07a, #a85a22); }
-  .chest { background: none; border: 0; padding: 0; margin-top: 2px; cursor: pointer; } .chest img { width: 54px; height: 54px; object-fit: contain; display: block; }
-  .pd1 .chest img { width: 66px; height: 66px; animation: chestBob 1.6s ease-in-out infinite; }
+  .podium { display: flex; align-items: flex-end; gap: 7px; margin: 44px 0 18px; }
+  .pd { flex: 1; min-width: 0; position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0 4px 22px; border-radius: 18px 18px 22px 22px; font-weight: 900;
+    box-shadow: inset 0 -4px 0 rgba(0,0,0,.12), 0 3px 0 rgba(0,0,0,.12); }
+  .pd .avm { margin-top: -34px; }
+  .pd1 { background: linear-gradient(#ffe45c, #f5b21c); min-height: 196px; } .pd2 { background: linear-gradient(#e6edf5, #a9b8cc); min-height: 176px; } .pd3 { background: linear-gradient(#ffc08a, #e0782a); min-height: 168px; }
+  .pd.me { box-shadow: 0 0 0 3px #4fbf3a, inset 0 -4px 0 rgba(0,0,0,.12); } .pd.vuoto { opacity: .55; }
+  .pd .nm { font-size: 15px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #3b2a1a; }
+  .pd .pts { display: flex; align-items: center; gap: 3px; font-size: 15px; background: rgba(0,0,0,.16); color: #fff; border-radius: 10px; padding: 2px 9px; text-shadow: 0 1px 0 rgba(0,0,0,.3); }
+  .pd .pts img { width: 17px; height: 17px; }
+  .pdPos { position: absolute; bottom: -14px; left: 50%; transform: translateX(-50%); width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
+    clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%); font-size: 16px; color: #fff; text-shadow: 0 1px 0 rgba(0,0,0,.35); }
+  .pd1 .pdPos { background: linear-gradient(#ffd54a, #d48a00); } .pd2 .pdPos { background: linear-gradient(#dfe6ec, #7b8794); } .pd3 .pdPos { background: linear-gradient(#f2b07a, #a85a22); }
+  .chest { background: none; border: 0; padding: 0; cursor: pointer; } .chest img { width: 58px; height: 58px; object-fit: contain; display: block; }
+  .pd1 .chest img { width: 70px; height: 70px; animation: chestBob 1.6s ease-in-out infinite; }
   .chest.c2 img { filter: grayscale(.9) brightness(1.18) contrast(1.05); } .chest.c3 img { filter: sepia(.6) hue-rotate(-28deg) saturate(1.5) brightness(.92); }
   @keyframes chestBob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-3px) rotate(-3deg); } }
   .coinP { display: flex; align-items: center; gap: 2px; font: inherit; font-size: 14px; font-weight: 900; color: #9a6a00; background: #fff3c4; border: 0; border-radius: 10px; padding: 2px 6px; }
   .coinP img { width: 18px; height: 18px; }
-  .pfTop .av { margin-right: 2px; } .pfPh { display: flex; gap: 6px; margin-top: 6px; }
-  .pfMasc { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 12px 0 0; } .pfMasc button { background: #f3ead9; border-radius: 10px; padding: 3px; border: 0; }
-  .pfMasc button img { width: 100%; aspect-ratio: 1; object-fit: contain; display: block; } .pfMasc button.on { background: #ffe08a; box-shadow: 0 0 0 2px #f2a900; }
-  .pfFrames { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 8px 0 12px; justify-items: center; }
-  .pfFrames button { background: none; border: 0; padding: 2px; border-radius: 50%; display: flex; } .pfFrames button.on { box-shadow: 0 0 0 3px #f2a900; } .rk .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pfTop .avm { margin-right: 4px; } .pfPh { display: flex; gap: 6px; margin-top: 6px; } .pfH { margin: 12px 0 6px; font-size: 15px; color: #6b5030; }
+  .pfAv { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; } .pfAv button, .pfMs button { background: #f3ead9; border-radius: 10px; padding: 3px; border: 0; font: inherit; font-weight: 900; color: #9a8a7a; }
+  .pfAv button img, .pfMs button img { width: 100%; aspect-ratio: 1; object-fit: contain; display: block; } .pfAv button.on, .pfMs button.on { background: #ffe08a; box-shadow: 0 0 0 2px #f2a900; }
+  .pfMs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 8px; }
+  .pfFrames { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px 6px; margin: 4px 0 12px; justify-items: center; padding: 6px 0; }
+  .pfFrames button { position: relative; background: none; border: 0; padding: 7px; border-radius: 50%; display: flex; } .pfFrames button.on { box-shadow: 0 0 0 3px #f2a900; background: #fff3c4; }
+  .pfFrames button.lock .av { filter: grayscale(1) brightness(.85); opacity: .55; } .pfFrames .lk { position: absolute; right: -2px; bottom: -2px; font-size: 16px; }
+  .unl { display: flex; justify-content: center; margin: 22px 0 18px; }
   .rk .lv { font-size: 13px; color: #7a6a5c; white-space: nowrap; } .rk .st { display: flex; align-items: center; gap: 2px; min-width: 46px; justify-content: flex-end; } .rk .st img { width: 20px; height: 20px; }
   .rkTabs { display: flex; gap: 6px; margin: 2px 0 8px; }
   .rkTabs button { flex: 1; font: inherit; font-weight: 900; font-size: 15px; padding: 7px 0; border-radius: 12px; border: 2px solid #c9b48a; background: #fff8e6; color: #6b5030; }
@@ -745,7 +754,7 @@
       <div><img src="../v2/art/mondo1/minigioco/frutto1.webp" alt="">gratis ogni 2 ore · 10 punti = 1 <img src="../v2/art/ui/fulmine.webp" alt=""></div>
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
-    <p class="ver" id="ver">versione 20261206-1351</p>
+    <p class="ver" id="ver">versione 20261206-1413</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -753,7 +762,7 @@
     <div class="dbgQuick" id="dbgQuick"></div>
     <p class="dbgNote">Nei livelli di prova non si usano vite e non cambiano livello raggiunto, classifica e torneo.</p>
     <div class="setRow"><span>Porta il livello raggiunto qui</span><button class="sbtn" id="dbgSet">Porta</button></div>
-    <div class="setRow dbgBtns"><button class="sbtn" id="dbgLives">Vite piene</button><button class="sbtn" id="dbgCoins">+5.000 monete</button><button class="sbtn" id="dbgPw">+5 poteri</button></div>
+    <div class="setRow dbgBtns"><button class="sbtn" id="dbgLives">Vite piene</button><button class="sbtn" id="dbgCoins">+5.000 monete</button><button class="sbtn" id="dbgPw">+5 poteri</button><button class="sbtn" id="dbgUnl">Cornici e mascotte</button></div>
   </div>
 </div></div>
 <div id="fx"></div>
@@ -778,12 +787,12 @@
   }
 </script>
 <script src="../v2/suoni.js"></script>
-<script src="logica.js?v=20261206-1351"></script>
-<script src="livelli.js?v=20261206-1351"></script>
-<script src="serra.js?v=20261206-1351"></script>
-<script src="puzzle.js?v=20261206-1351"></script>
-<script src="mondo.js?v=20261206-1351"></script>
-<script src="minigioco.js?v=20261206-1351"></script>
+<script src="logica.js?v=20261206-1413"></script>
+<script src="livelli.js?v=20261206-1413"></script>
+<script src="serra.js?v=20261206-1413"></script>
+<script src="puzzle.js?v=20261206-1413"></script>
+<script src="mondo.js?v=20261206-1413"></script>
+<script src="minigioco.js?v=20261206-1413"></script>
 <script>
 (function () {
   'use strict';
@@ -2001,6 +2010,7 @@
   $('dbgSet').onclick = () => { snd('tasto'); P.lvl = dbgN() - 1; save(); renderHome(); toast('Livello raggiunto: ' + dbgN()); };
   $('dbgLives').onclick = () => { snd('acquisto'); P.lives = LIVES_MAX; P.livesAt = now(); save(); renderBar(); toast('Vite piene'); };
   $('dbgCoins').onclick = () => { snd('acquisto'); P.coins += 5000; save(); renderBar(); toast('+5.000 monete'); };
+  $('dbgUnl').onclick = () => { snd('acquisto'); FRAMES.forEach((f, k) => unlockItem('frame', k, true)); MASC.forEach(m => unlockItem('masc', m.id, true)); toast('Tutte le cornici e le mascotte'); renderProf(); };
   $('dbgPw').onclick = () => { snd('acquisto'); POWERS.forEach(p => { P.pwOn[p.id] = true; P.pw[p.id] = (P.pw[p.id] || 0) + 5; }); save(); toast('+5 di ogni potere'); };
   $('gear').onclick = () => { snd('tasto'); openSet('prof'); };
   $('cCoins').onclick = () => { if (document.body.dataset.scr === 'game' || busy) return; snd('tasto'); showTab('shopScr'); };
@@ -2015,32 +2025,59 @@
   const DB = 'https://mergetest-65a4e-default-rtdb.europe-west1.firebasedatabase.app';
   const ICONS = ['🦊', '🐼', '🐸', '🐯', '🦁', '🐨', '🐙', '🦄', '🐲', '🐢', '🦉', '🐧', '🐝', '🦋', '🐬', '🐳', '🦖', '🐞', '🐱', '🐶'];
   /* 6/12, l'utente: "sarebbe opportuno mettere anche la mascotte, il nome e le cornici personalizzate. la foto più grande perché si può
-     mettere anche la propria (o in futuro da facebook)". Mascotte = disegni del gioco; cornici in CSS; foto propria (128 px) in v2/pics/{uid}.
-     Nella riga della classifica l'icona porta anche la cornice e se c'è la foto: "ape:3p" (le regole tengono icon ≤ 8 caratteri). */
-  const MASCOTS = [{ id: 'ape', img: MY + 'ape.webp' }, { id: 'frm', img: MY + 'formica.webp' }].concat([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(g => ({ id: 'p' + g, img: pic(g) })));
-  const FRAMES = ['Semplice', 'Legno', 'Oro', 'Argento', 'Bronzo', 'Fiori', 'Foglie', 'Arcobaleno', 'Stelle'];
-  const mascotOf = id => MASCOTS.find(m => m.id === id);
-  const icOk = ic => ICONS.includes(ic) || !!mascotOf(ic);
-  const iconCode = () => (icOk(P.icon) ? P.icon : ICONS[0]) + ':' + (P.frame || 0) + (P.pic ? 'p' : '');
+     mettere anche la propria (o in futuro da facebook)"; poi: "le mascotte devono essere icone uniche che si sbloccano con gli eventi,
+     dobbiamo implementare la logica ma non inserirle ancora. inoltre le mascotte vanno in parte al profilo, come royal match" e le cornici
+     "devono essere sbloccabili con eventi unici come royal match".
+     Avatar = icone del gioco, animaletti o la propria foto (128 px, in v2/pics/{uid}). Cornici = disegni dell'utente (art/cornici), libere
+     solo Semplice e Legno. Mascotte = disegni dell'utente (art/mascotte), si vedono accanto all'avatar; nessuna sbloccata finché non ci sono
+     gli eventi. Nella riga di classifica l'icona porta tutto: "ape:3pA" = avatar : cornice, p se c'è la foto, lettera della mascotte
+     (le regole tengono icon ≤ 8 caratteri). */
+  const AVATARS = [{ id: 'ape', img: MY + 'ape.webp' }, { id: 'frm', img: MY + 'formica.webp' }].concat([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(g => ({ id: 'p' + g, img: pic(g) })));
+  const FRAMES = [{ n: 'Semplice' }, { n: 'Legno', f: 'legno', r: .324 }, { n: 'Oro', f: 'oro', r: .251 }, { n: 'Argento', f: 'argento', r: .255 }, { n: 'Rame', f: 'rame', r: .315 },
+    { n: 'Fiori', f: 'fiori', r: .265 }, { n: 'Foglie', f: 'foglie', r: .299 }, { n: 'Arcobaleno', f: 'arcobaleno', r: .306 }, { n: 'Notte', f: 'notte', r: .316 }, { n: 'Rovi', f: 'rovi', r: .282 }];
+  const FRAMES_FREE = [0, 1];
+  const MASC = [['A', 'Riccio', 'riccio'], ['B', 'Coniglio', 'coniglio'], ['C', 'Pettirosso', 'pettirosso'], ['D', 'Lumaca', 'lumaca'], ['E', 'Rana', 'rana'],
+    ['F', 'Coccinella', 'coccinella'], ['G', 'Scoiattolo', 'scoiattolo'], ['H', 'Talpa', 'talpa']].map(([id, n, f]) => ({ id, n, img: MY + 'mascotte/' + f + '.webp' }));
+  const avatarOf = id => AVATARS.find(m => m.id === id), mascOf = id => MASC.find(m => m.id === id);
+  const icOk = ic => ICONS.includes(ic) || !!avatarOf(ic);
+  const ownFrames = () => FRAMES_FREE.concat(P.frames || []), ownMasc = () => P.mascots || [];
+  const myFrame = () => ownFrames().includes(P.frame) ? P.frame : 0, myMasc = () => ownMasc().includes(P.masc) ? P.masc : '';
+  const iconCode = () => (icOk(P.icon) ? P.icon : ICONS[0]) + ':' + myFrame() + (P.pic ? 'p' : '') + myMasc();
   function parseIc(v) {
-    const [ic, rest = ''] = String(v || '').split(':');
-    return { icon: icOk(ic) ? ic : '❔', frame: Math.min(FRAMES.length - 1, Math.max(0, parseInt(rest, 10) || 0)), hasPic: rest.endsWith('p') };
+    const [ic, rest = ''] = String(v || '').split(':'), fr = parseInt(rest, 10) || 0, mc = (rest.match(/[A-Z]/) || [''])[0];
+    return { icon: icOk(ic) ? ic : '❔', frame: FRAMES[fr] ? fr : 0, hasPic: rest.includes('p'), masc: mascOf(mc) ? mc : '' };
   }
   const picCache = {};
   function avHtml(icon, frame, photo, size, uid) {
-    const m = mascotOf(icon), inner = photo ? `<img class="ph" src="${photo}" alt="">` : m ? `<img src="${m.img}" alt="">` : `<i>${ICONS.includes(icon) ? icon : '❔'}</i>`;
-    return `<span class="av f${frame || 0}" style="--av:${size}px"${uid ? ` data-pu="${uid}"` : ''}>${inner}</span>`;
+    const m = avatarOf(icon), fr = FRAMES[frame] || FRAMES[0];
+    const inner = photo ? `<img class="ph" src="${photo}" alt="">` : m ? `<img src="${m.img}" alt="">` : `<i>${ICONS.includes(icon) ? icon : '❔'}</i>`;
+    return `<span class="av ${fr.f ? 'fi' : 'f0'}" style="--av:${size}px"${uid ? ` data-pu="${uid}"` : ''}><span class="in">${inner}</span>` +
+      (fr.f ? `<img class="avFr" src="${MY}cornici/${fr.f}.webp" style="--k:${(.37 / fr.r).toFixed(3)}" alt="">` : '') + '</span>';
   }
-  const rowAv = (r, size, me) => me ? avHtml(P.icon || ICONS[0], P.frame || 0, P.pic, size) : avHtml(r.icon, r.frame, r.hasPic ? (picCache[r.uid] || null) : null, size, r.hasPic ? r.uid : null);
+  const mascHtml = (id, size) => { const m = mascOf(id); return m ? `<img class="masc" src="${m.img}" style="--ms:${size}px" alt="">` : ''; };
+  const rowAv = (r, size, me) => me ? avHtml(P.icon || ICONS[0], myFrame(), P.pic, size) : avHtml(r.icon, r.frame, r.hasPic ? (picCache[r.uid] || null) : null, size, r.hasPic ? r.uid : null);
+  const rowMasc = (r, size, me) => mascHtml(me ? myMasc() : r.masc, size);
   function loadPics(list) {                                           /* foto dei giocatori in classifica: si caricano dopo, una volta */
     list.filter(r => r.hasPic && !(r.uid in picCache)).slice(0, 30).forEach(r => {
       picCache[r.uid] = null;
       db(`pics/${r.uid}`, 'GET', undefined, { pub: true }).then(v => {
         if (typeof v !== 'string' || !v.startsWith('data:image/')) return;
         picCache[r.uid] = v;
-        document.querySelectorAll(`[data-pu="${r.uid}"]`).forEach(e => { e.innerHTML = `<img class="ph" src="${v}" alt="">`; });
+        document.querySelectorAll(`[data-pu="${r.uid}"] .in`).forEach(e => { e.innerHTML = `<img class="ph" src="${v}" alt="">`; });
       }).catch(() => { });
     });
+  }
+  /* cornici e mascotte nuove (dagli eventi, quando ci saranno; per ora dal menu Debug) */
+  function unlockItem(kind, id, quiet) {
+    if (kind === 'frame') { if (!FRAMES[id] || ownFrames().includes(id)) return false; P.frames = (P.frames || []).concat(id); }
+    else { if (!mascOf(id) || ownMasc().includes(id)) return false; P.mascots = ownMasc().concat(id); }
+    save(); if (quiet) return true;
+    snd('nuovo');
+    const big = kind === 'frame' ? avHtml(P.icon || ICONS[0], id, P.pic, 120) : `<img class="bigpic" src="${mascOf(id).img}" alt="">`;
+    const c = ov(`<h2>${kind === 'frame' ? 'Nuova cornice!' : 'Nuova mascotte!'}</h2><div class="unl">${big}</div><button class="bt" id="useBtn">Usala</button><button class="bt lite" id="okBtn">Più tardi</button>`);
+    c.querySelector('#useBtn').onclick = () => { snd('tasto'); if (kind === 'frame') P.frame = id; else P.masc = id; save(); if (P.name) { pushRow(); pushWeek(); } closeOv(); renderProf(); };
+    c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); };
+    return true;
   }
   async function pushPic() {
     if (!authUser) return;
@@ -2256,14 +2293,16 @@
   }
   function renderProf() {
     const box = $('profBox'); if (!box) return;
-    const linked = !!(authUser && !authUser.isAnonymous), pick = box.dataset.icon || P.icon || ICONS[0], typed = $('pfName') ? $('pfName').value : null, fr = P.frame || 0;
+    const linked = !!(authUser && !authUser.isAnonymous), pick = box.dataset.icon || P.icon || ICONS[0], typed = $('pfName') ? $('pfName').value : null, fr = myFrame(), mc = myMasc();
     box.dataset.icon = pick;
-    box.innerHTML = `<div class="pfTop">${avHtml(pick, fr, P.pic, 96)}<span><b>${P.name ? esc(P.name) : 'Senza nome'}</b><small>Livello ${lvReached(P)} · ${P.st || 0} ★</small>` +
+    box.innerHTML = `<div class="pfTop"><span class="avm">${avHtml(pick, fr, P.pic, 92)}${mascHtml(mc, 56)}</span><span><b>${P.name ? esc(P.name) : 'Senza nome'}</b><small>Livello ${lvReached(P)} · ${P.st || 0} ★</small>` +
       `<span class="pfPh"><button class="sbtn" id="pfPic">📷 Foto</button>${P.pic ? '<button class="sbtn lite" id="pfPicX">Togli</button>' : ''}</span><input type="file" accept="image/*" id="pfFile" hidden></span></div>` +
       `<label class="pfLbl" for="pfName">Il tuo nome (unico, da 3 a 16 lettere)</label><div class="pfRow"><input id="pfName" maxlength="16" autocomplete="nickname" placeholder="Es. Marco" value="${esc(typed != null ? typed : P.name || P.nameAgain || '')}"><button class="sbtn" id="pfSave">${claiming ? '…' : 'Salva'}</button></div>` +
-      `<div class="pfMasc">${MASCOTS.map(m => `<button data-ic="${m.id}" class="${m.id === pick ? 'on' : ''}"><img src="${m.img}" alt=""></button>`).join('')}</div>` +
+      `<h4 class="pfH">Avatar</h4><div class="pfAv">${AVATARS.map(m => `<button data-ic="${m.id}" class="${m.id === pick ? 'on' : ''}"><img src="${m.img}" alt=""></button>`).join('')}</div>` +
       `<div class="pfIcons">${ICONS.map(i => `<button data-ic="${i}" class="${i === pick ? 'on' : ''}">${i}</button>`).join('')}</div>` +
-      `<div class="pfFrames">${FRAMES.map((n, k) => `<button data-fr="${k}" class="${k === fr ? 'on' : ''}" title="${n}">${avHtml(pick, k, P.pic, 44)}</button>`).join('')}</div>` +
+      `<h4 class="pfH">Cornici</h4><div class="pfFrames">${FRAMES.map((f, k) => { const own = ownFrames().includes(k);
+        return `<button data-fr="${k}" class="${k === fr ? 'on' : ''}${own ? '' : ' lock'}" title="${f.n}">${avHtml(pick, k, P.pic, 44)}${own ? '' : '<b class="lk">🔒</b>'}</button>`; }).join('')}</div>` +
+      (ownMasc().length ? `<h4 class="pfH">Mascotte</h4><div class="pfMs"><button data-ms="" class="${mc ? '' : 'on'}">✕</button>${ownMasc().map(id => `<button data-ms="${id}" class="${id === mc ? 'on' : ''}"><img src="${mascOf(id).img}" alt=""></button>`).join('')}</div>` : '') +
       `<p class="pfAcc">${linked ? `Progressi salvati con Google (${esc(authUser.email || authUser.displayName || 'account')}).` : 'Progressi salvati solo su questo telefono. Collega Google per ritrovarli se cambi telefono.'}</p>` +
       (linked || NATIVE ? '' : `<p><button class="sbtn lite" id="pfGoogle">Collega Google</button></p>`) + `<p class="pfLine" id="profLine"></p>`;   /* nell'app (iPhone/iPad) la finestra di Google non si apre: per ora niente collegamento */
     renderProfLine();
@@ -2277,7 +2316,10 @@
     const ic = ev.target.closest('[data-ic]');
     if (ic) { snd('tasto'); $('profBox').dataset.icon = ic.dataset.ic; if (P.name) { P.icon = ic.dataset.ic; save(); pushRow(); pushWeek(); } renderProf(); return; }
     const fb = ev.target.closest('[data-fr]');
-    if (fb) { snd('tasto'); P.frame = +fb.dataset.fr; save(); if (P.name) { pushRow(); pushWeek(); } renderProf(); return; }
+    if (fb) { const k = +fb.dataset.fr; if (!ownFrames().includes(k)) { snd('errore'); toast('Si sblocca con un evento speciale'); return; }
+      snd('tasto'); P.frame = k; save(); if (P.name) { pushRow(); pushWeek(); } renderProf(); return; }
+    const mb = ev.target.closest('[data-ms]');
+    if (mb) { snd('tasto'); P.masc = mb.dataset.ms; save(); if (P.name) { pushRow(); pushWeek(); } renderProf(); return; }
     if (ev.target.closest('#pfPic')) { $('pfFile').click(); return; }
     if (ev.target.closest('#pfPicX')) { snd('tasto'); P.pic = ''; save(); pushPic(); if (P.name) { pushRow(); pushWeek(); } renderProf(); return; }
     if (ev.target.closest('#pfGoogle')) { googleLogin(); return; }
@@ -2306,21 +2348,20 @@
   }
   function dhm(ms) { const m = Math.max(0, Math.floor(ms / 60e3)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60); return d ? `${d} g ${h} h` : `${h} h ${m % 60} min`; }
   /* 6/12, l'utente: "classifica settimanale e totale… poche scritte, ma mostra. quindi 3 scrigni per il podio e le monete per gli altri" */
-  function podium(list, mine, wk) {
+  function podium(list, mine) {                                       /* settimana: 3 carte (2°, 1°, 3°), avatar sopra, scrigno, punti */
     return '<div class="podium">' + [1, 0, 2].map(k => {
-      const r = list[k], pos = k + 1;
-      if (!r) return `<div class="pd pd${pos} vuoto"><span class="pdPos">${pos}</span>${avHtml('❔', 0, null, k ? 62 : 80)}<b class="nm">—</b>${wk ? `<button class="chest c${pos}" data-gift="${pos}"><img src="${ART}ui/forziere.webp" alt=""></button>` : ''}</div>`;
-      return `<div class="pd pd${pos}${k === mine ? ' me' : ''}"><span class="pdPos">${pos}</span>${rowAv(r, k ? 62 : 80, k === mine)}<b class="nm">${esc(r.name)}</b>` +
-        `<span class="st">${wk ? r.pts : r.st}<img src="${ART}ui/stella.webp" alt=""></span>` +
-        (wk ? `<button class="chest c${pos}" data-gift="${pos}"><img src="${ART}ui/forziere.webp" alt=""></button>` : `<span class="lv">Liv. ${Math.min(L.length, r.lvl + 1)}</span>`) + '</div>';
+      const r = list[k], pos = k + 1, me = k === mine, sz = k ? 64 : 76;
+      return `<div class="pd pd${pos}${me ? ' me' : ''}${r ? '' : ' vuoto'}"><span class="avm">${r ? rowAv(r, sz, me) + rowMasc(r, 30, me) : avHtml('❔', 0, null, sz)}</span>` +
+        `<b class="nm">${r ? esc(r.name) : '—'}</b><button class="chest c${pos}" data-gift="${pos}"><img src="${ART}ui/forziere.webp" alt=""></button>` +
+        `<span class="pts">${r ? r.pts : 0}<img src="${ART}ui/stella.webp" alt=""></span><span class="pdPos">${pos}</span></div>`;
     }).join('') + '</div>';
   }
   function rkRows(list, mine, wk) {
-    return list.slice(3).map((r, j) => {
-      const k = j + 3, pos = k + 1;
-      return `<div class="rk${k === mine ? ' me' : ''}"><b class="pos">${pos}</b>${rowAv(r, 46, k === mine)}<span class="nm">${esc(r.name)}</span>` +
-        (wk ? (wkPrize(pos) ? `<button class="coinP" data-gift="${pos}"><img src="${ART}ui/moneta.webp" alt="">+${fmt(wkPrize(pos))}</button>` : '') : `<span class="lv">Liv. ${Math.min(L.length, r.lvl + 1)}</span>`) +
-        `<span class="st">${wk ? r.pts : r.st}<img src="${ART}ui/stella.webp" alt=""></span></div>`;
+    return list.slice(wk ? 3 : 0).map((r, j) => {
+      const k = j + (wk ? 3 : 0), pos = k + 1, me = k === mine;
+      return `<div class="rk${me ? ' me' : ''}">${pos <= 3 ? `<b class="medal m${pos}">${pos}</b>` : `<b class="pos">${pos}</b>`}${rowAv(r, 48, me)}${rowMasc(r, 34, me)}<span class="nm">${esc(r.name)}</span>` +
+        (wk ? (wkPrize(pos) ? `<button class="coinP" data-gift="${pos}"><img src="${ART}ui/moneta.webp" alt="">+${fmt(wkPrize(pos))}</button>` : '') + `<span class="big"><small>Punti</small>${r.pts}</span>`
+          : `<span class="st">${r.st}<img src="${ART}ui/stella.webp" alt=""></span><span class="big"><small>Livello</small>${Math.min(L.length, r.lvl + 1)}</span>`) + '</div>';
     }).join('');
   }
   async function renderWeek(force) {
@@ -2330,13 +2371,13 @@
       (P.name ? '' : `<div class="rkName"><span>Il tuo nome?</span><button class="sbtn" data-rk="name">Scegli</button></div>`);
     let shown = [];
     const rows = () => {
-      if (!wkRows) return podium([], -1, true) + `<p class="rkMsg">${wkErr ? (/40[13]/.test(wkErr) ? 'Il torneo non è ancora attivo online.' : 'Senza internet') : authFailed ? 'Senza internet' : '…'}</p>`;
+      if (!wkRows) return podium([], -1) + `<p class="rkMsg">${wkErr ? (/40[13]/.test(wkErr) ? 'Il torneo non è ancora attivo online.' : 'Senza internet') : authFailed ? 'Senza internet' : '…'}</p>`;
       const list = wkRows.slice(); let mine = list.findIndex(r => r.uid === me);
       if (P.name && me && P.wkPts > 0) { const r = { uid: me, name: P.name, pts: P.wkPts, at: 0 };
         if (mine >= 0) list[mine] = Object.assign(list[mine], r); else list.push(r);
         list.sort((a, b) => b.pts - a.pts || a.at - b.at); mine = list.findIndex(x => x.uid === me); }
       shown = list;
-      return podium(list, mine, true) + rkRows(list, mine, true) + (list.length ? '' : '<p class="rkMsg">Vinci un livello e sei primo!</p>');
+      return podium(list, mine) + rkRows(list, mine, true) + (list.length ? '' : '<p class="rkMsg">Vinci un livello e sei primo!</p>');
     };
     el.innerHTML = '<div class="pane">' + head + rows() + '</div>'; loadPics(shown);
     nameRetry();
@@ -2352,12 +2393,12 @@
     const head = `<div class="rkTabs"><button data-rk="wk">Settimana</button><button class="on" data-rk="all">Sempre</button></div>` + (P.name ? '' : `<div class="rkName"><span>Il tuo nome?</span><button class="sbtn" data-rk="name">Scegli</button></div>`);
     let shown = [];
     const rows = () => {
-      if (!rankRows) return podium([], -1, false) + `<p class="rkMsg">${rankErr || authFailed ? 'Senza internet' : '…'}</p>`;
+      if (!rankRows) return `<p class="rkMsg">${rankErr || authFailed ? 'Senza internet' : '…'}</p>`;
       const list = rankRows.slice(); let mine = list.findIndex(r => r.uid === me);
       if (P.name && me) { const r = { uid: me, name: P.name, lvl: P.lvl || 0, st: P.st || 0 };
         if (mine >= 0) list[mine] = Object.assign(list[mine], r); else list.push(r); list.sort(rkSort); mine = list.findIndex(x => x.uid === me); }
       shown = list;
-      return podium(list, mine, false) + rkRows(list, mine, false) + (rankErr ? `<p class="rkMsg">Ultimo aggiornamento non riuscito: ${rankErr}</p>` : '');
+      return rkRows(list, mine, false) + (rankErr ? `<p class="rkMsg">Ultimo aggiornamento non riuscito: ${rankErr}</p>` : '');
     };
     el.innerHTML = '<div class="pane">' + head + rows() + '</div>'; loadPics(shown);
     nameRetry();
@@ -2392,6 +2433,7 @@
     redraw: () => { drawAll(); drawGoals(); showAim(); },
     custom: lv => { lvI = 0; s = V.newGame(Object.assign({ moves: 30, spawn: [1] }, lv), 7); busy = false; pwMode = null; show('game'); renderPowers(); fit(); drawAll(); drawGoals(); drawMoves(); drawNext(); showAim(); },
     isSp: () => V.isSpecial(s.cur),
+    unlock: (k, id) => unlockItem(k, id),
     fakeRank: (wk, all) => { wkRows = wk; rankRows = all; wkAt = rankAt = now(); renderRank(); },   /* prove: classifica finta */
     pz: { st: pzState, open: () => PZ.openPack(), place: id => PZ.place(id), fill: n => PZ.fill(n), busy: () => PZ.busy(), cell: () => PZ.cell(), layout: () => PZ.layout(true), star: n => PZ.flyStar($('playBtn'), n) },
     serra: { get: getSerra, open: openSerra, tap: () => $('genBtn').click(), move: serraMove, cash: cashPrize },
