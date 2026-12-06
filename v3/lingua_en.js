@@ -314,7 +314,24 @@ window.V3_EN_DICT = {
 "Il nome \"{0}\" è già in uso. Scegline un altro.": "The name \"{0}\" is already taken. Choose another one.",
 "Ciao, {0}! Ora sei in classifica.": "Hi, {0}! You are now on the leaderboard.",
 "Salvataggio online ripristinato.": "Online save restored.",
-"<h2>Vite finite</h2><img class=\"bigpic\" src=\"{0}vita.webp\" alt=\"\"><div class=\"tm\">+1 · {1}</div>\n      <button class=\"bt alt\" id=\"refBtn\"{2}><img src=\"{3}vita.webp\" alt=\"\"><span class=\"b2\">{4}<small>{5} <img src=\"{6}ui/moneta.webp\" alt=\"\"></small></span></button>\n      <button class=\"bt alt\" id=\"adLife\"><span class=\"tv\">📺</span> Guarda un video · +1 <img src=\"{7}vita.webp\" alt=\"\"></button>\n      <button class=\"bt\" id=\"goSerra\">Scacchiera</button><button class=\"bt lite\" id=\"okBtn\">OK</button>": "<h2>Out of lives</h2><img class=\"bigpic\" src=\"{0}vita.webp\" alt=\"\"><div class=\"tm\">+1 · {1}</div>\n      <button class=\"bt alt\" id=\"refBtn\"{2}><img src=\"{3}vita.webp\" alt=\"\"><span class=\"b2\">{4}<small>{5} <img src=\"{6}ui/moneta.webp\" alt=\"\"></small></span></button>\n      <button class=\"bt alt\" id=\"adLife\"><span class=\"tv\">📺</span> Watch a video · +1 <img src=\"{7}vita.webp\" alt=\"\"></button>\n      <button class=\"bt\" id=\"goSerra\">Board</button><button class=\"bt lite\" id=\"okBtn\">OK</button>"
+"<h2>Vite finite</h2><img class=\"bigpic\" src=\"{0}vita.webp\" alt=\"\"><div class=\"tm\">+1 · {1}</div>\n      <button class=\"bt alt\" id=\"refBtn\"{2}><img src=\"{3}vita.webp\" alt=\"\"><span class=\"b2\">{4}<small>{5} <img src=\"{6}ui/moneta.webp\" alt=\"\"></small></span></button>\n      <button class=\"bt alt\" id=\"adLife\"><span class=\"tv\">📺</span> Guarda un video · +1 <img src=\"{7}vita.webp\" alt=\"\"></button>\n      <button class=\"bt\" id=\"goSerra\">Scacchiera</button><button class=\"bt lite\" id=\"okBtn\">OK</button>": "<h2>Out of lives</h2><img class=\"bigpic\" src=\"{0}vita.webp\" alt=\"\"><div class=\"tm\">+1 · {1}</div>\n      <button class=\"bt alt\" id=\"refBtn\"{2}><img src=\"{3}vita.webp\" alt=\"\"><span class=\"b2\">{4}<small>{5} <img src=\"{6}ui/moneta.webp\" alt=\"\"></small></span></button>\n      <button class=\"bt alt\" id=\"adLife\"><span class=\"tv\">📺</span> Watch a video · +1 <img src=\"{7}vita.webp\" alt=\"\"></button>\n      <button class=\"bt\" id=\"goSerra\">Board</button><button class=\"bt lite\" id=\"okBtn\">OK</button>",
+"Cassaforte": "Vault",
+"Dopo l'ultimo gradino": "After the last step",
+"Piena!": "Full!",
+"+{0} monete tra {1} fusioni": "+{0} coins in {1} merges",
+"Scrigno Pro": "Pro chest",
+"Scrigno": "Chest",
+"Si apre con la Scalata Pro.": "Opens with Climb Pro.",
+"Apri": "Open",
+"Dopo l'ultimo gradino, ogni {0} fusioni aggiungono {1} monete, fino a {2}.": "After the last step, every {0} merges add {1} coins, up to {2}.",
+"Le monete arrivano a fine mese.": "The coins arrive at the end of the month.",
+"Le monete arrivano a fine mese, solo con la Scalata Pro.": "The coins arrive at the end of the month, with Climb Pro only.",
+"La cassaforte della Scalata di {0} è tua!": "The {0} Climb vault is yours!",
+"vite al massimo": "max lives",
+"cariche al massimo": "max charges",
+"cornice d'oro": "gold frame",
+"premi in più, uno per gradino": "extra rewards, one for each step",
+"monete nella cassaforte": "coins in the vault"
 };
 window.V3_EN_HINTS = {
 "Il cespuglio <b>fitto</b> va colpito due volte.": "The <b>thick</b> bush must be hit twice.",

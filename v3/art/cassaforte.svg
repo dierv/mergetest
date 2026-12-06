@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><!-- cassaforte provvisoria (6/12 notte), finché non arriva il disegno dell'utente -->
+<defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fa6c8"/><stop offset="1" stop-color="#4a5f86"/></linearGradient>
+<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset="1" stop-color="#e39a12"/></linearGradient>
+<radialGradient id="d" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff6c4"/><stop offset=".6" stop-color="#f2b52a"/><stop offset="1" stop-color="#b66a05"/></radialGradient></defs>
+<rect x="14" y="16" width="92" height="88" rx="14" fill="#2c3a58"/><rect x="14" y="12" width="92" height="88" rx="14" fill="url(#b)" stroke="#2c3a58" stroke-width="4"/>
+<rect x="24" y="22" width="72" height="68" rx="9" fill="#6f86ad" stroke="url(#g)" stroke-width="5"/>
+<circle cx="60" cy="56" r="20" fill="url(#d)" stroke="#8a4f05" stroke-width="3"/><circle cx="60" cy="56" r="7" fill="#8a4f05"/>
+<g stroke="#8a4f05" stroke-width="3" stroke-linecap="round"><path d="M60 38v6M60 68v6M42 56h6M72 56h6"/></g>
+<rect x="84" y="46" width="7" height="20" rx="3.5" fill="url(#g)" stroke="#8a4f05" stroke-width="2"/>
+<rect x="22" y="100" width="16" height="8" rx="3" fill="#2c3a58"/><rect x="82" y="100" width="16" height="8" rx="3" fill="#2c3a58"/>
+<path d="M30 20h40" stroke="#fff" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/></svg>
