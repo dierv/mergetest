@@ -589,7 +589,10 @@
   #pzPastName { display: block; font: 900 17px/1.2 var(--fd); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #pzPastSub { display: block; margin-top: 3px; font-size: 13px; font-weight: 800; color: #3d8a26; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #home.past #packWrap, #home.past #pzHead .nm, #home.past #pzCnt, #home.past #pile, #home.past #trayHint { display: none !important; }
-  #home.past #pzPast { display: block; } #home.past #pzHead { cursor: default; }
+  #home.past #pzPast { display: block; } #home.past #pzHead { cursor: default; } #pzPast.lk #pzPastSub { color: #6b5a4c; }
+  .pzPage.lockd canvas { display: block; border-radius: 10px; }
+  .pzPage .lkO { position: absolute; inset: 6px; border-radius: 10px; background: rgba(30,50,90,.3); display: grid; place-items: center; }
+  .pzPage .lkO img { width: 34%; max-width: 130px; filter: drop-shadow(0 6px 8px rgba(0,0,0,.35)); }
   #trayBack { display: none; margin: auto; padding: 11px 20px; border-radius: 16px; background: linear-gradient(#7de04f, #3fb51f); border: 3px solid #1c6e0e; box-shadow: 0 4px 0 #1c6e0e;
     color: #fff; font: 900 18px var(--fd); --o: #1c6e0e; text-shadow: 0 1.5px 0 var(--o), 1.5px 0 0 var(--o), -1.5px 0 0 var(--o), 0 -1.5px 0 var(--o); }
   #home.past #trayBack { display: block; }
@@ -778,7 +781,7 @@
       <div><img src="../v2/art/mondo1/minigioco/frutto1.webp" alt="">gratis ogni 2 ore · 10 punti = 1 <img src="../v2/art/ui/fulmine.webp" alt=""></div>
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
-    <p class="ver" id="ver">versione 20261206-1518</p>
+    <p class="ver" id="ver">versione 20261206-1539</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -811,13 +814,13 @@
   }
 </script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261206-1518"></script>
-<script src="logica.js?v=20261206-1518"></script>
-<script src="livelli.js?v=20261206-1518"></script>
-<script src="serra.js?v=20261206-1518"></script>
-<script src="puzzle.js?v=20261206-1518"></script>
-<script src="mondo.js?v=20261206-1518"></script>
-<script src="minigioco.js?v=20261206-1518"></script>
+<script src="musica.js?v=20261206-1539"></script>
+<script src="logica.js?v=20261206-1539"></script>
+<script src="livelli.js?v=20261206-1539"></script>
+<script src="serra.js?v=20261206-1539"></script>
+<script src="puzzle.js?v=20261206-1539"></script>
+<script src="mondo.js?v=20261206-1539"></script>
+<script src="minigioco.js?v=20261206-1539"></script>
 <script>
 (function () {
   'use strict';
@@ -1007,6 +1010,8 @@
   let hv = -1;                                                         /* pagina guardata: -1 = il puzzle in corso */
   const curPage = () => Math.min(pzState().k, W.count - 1);
   const viewP = () => hv < 0 ? curPage() : hv;
+  /* 6/12, l'utente: "si con lucchetto": dopo quello in corso si vede il prossimo puzzle del mondo, sfocato e col lucchetto */
+  const maxPage = () => { const c = curPage(); return pzState().k < W.count - 1 && W.puzzles[c + 1] ? c + 1 : c; };
   /* grafica pronta prima di servire: si scaricano e si decodificano le immagini dei puzzle accanto (e, alla fine di un mondo, quelle del
      mondo dopo), e si tengono solo quelle vicine, così il telefono non si riempie */
   const PRE = new Map();
@@ -1019,27 +1024,35 @@
     return PRE.get(u).ok;
   }
   function preloadNear() {
-    const v = viewP(), c = curPage(), keep = new Set([v - 1, v, v + 1, c].filter(j => j >= 0 && j <= c && W.puzzles[j]).map(j => W.puzzles[j].img));
+    const v = viewP(), c = curPage(), m = maxPage(), keep = new Set([v - 1, v, v + 1, c].filter(j => j >= 0 && j <= m && W.puzzles[j]).map(j => W.puzzles[j].img));
     keep.forEach(preload);
     if (window.V3_NEXT_WORLD && c >= W.count - 1) (window.V3_NEXT_WORLD.preload || []).forEach(u => { keep.add(u); preload(u); });   /* mondo dopo: quando ci sarà */
     [...PRE.keys()].forEach(u => { if (!keep.has(u)) PRE.delete(u); });
   }
   const pages = {};
-  function pageEl(j) {                                                 /* cornice con l'immagine del puzzle finito j */
+  function pageEl(j) {                                                 /* cornice con l'immagine del puzzle j: finito, o il prossimo col lucchetto */
     if (j === curPage()) return $('boardWrap');
+    const lk = j > curPage();
     let e = pages[j];
-    if (!e) { e = pages[j] = document.createElement('div'); e.className = 'pzPage'; e.innerHTML = '<img alt="">'; $('boardBox').appendChild(e); }
-    const q = W.puzzles[j], im = e.firstChild; setSrc(im, q.img);
+    if (e && e._lk !== lk) { e.remove(); e = null; }                  /* il prossimo è diventato quello in corso, poi finito */
+    if (!e) {
+      e = pages[j] = document.createElement('div'); e._lk = lk; e.className = 'pzPage' + (lk ? ' lockd' : '');
+      e.innerHTML = lk ? `<canvas></canvas><div class="lkO"><img src="${MY}lucchetto.webp" alt=""></div>` : '<img alt="">'; $('boardBox').appendChild(e);
+    }
+    const q = W.puzzles[j], el = e.firstChild; if (!lk) setSrc(el, q.img);
     const box = $('boardBox'), bw = box.clientWidth, bh = box.clientHeight, r = PRE.has(q.img) && PRE.get(q.img).im;
     const A = q.crop ? q.crop[2] / q.crop[3] : r && r.naturalWidth ? r.naturalWidth / r.naturalHeight : 3 / 4;
     const BW = Math.max(40, Math.floor(Math.min(Math.min(bw, 540) - 18, (bh - 18) * A))), BH = Math.round(BW / A);   /* come il puzzle in corso */
-    im.style.width = BW + 'px'; im.style.height = BH + 'px';
+    el.style.width = BW + 'px'; el.style.height = BH + 'px';
+    if (lk && r && r.naturalWidth && e._dr !== q.img) {               /* sfocato: disegnato piccolo e ingrandito (niente filtri, leggero sul telefono) */
+      el.width = 24; el.height = Math.round(24 / A); el.getContext('2d').drawImage(r, 0, 0, el.width, el.height); e._dr = q.img;
+    }
     e.style.left = (bw - BW - 18) / 2 + 'px'; e.style.top = (bh - BH - 18) / 2 + 'px';
     return e;
   }
   function pager() {
-    const c = curPage(); if (hv >= c) hv = -1;
-    const v = viewP(), past = hv >= 0;
+    const c = curPage(), m = maxPage(); if (hv === c || hv > m) hv = -1;
+    const v = viewP(), past = hv >= 0, lk = v > c;
     $('home').classList.toggle('past', past);
     $('boardWrap').style.visibility = past ? 'hidden' : '';
     $('boardWrap').style.transform = '';
@@ -1048,21 +1061,23 @@
     if (past) {
       pageEl(v); preload(W.puzzles[v].img).then(() => { if (hv === v) pageEl(v); });   /* misure giuste appena l'immagine è pronta */
       $('pzPastName').textContent = W.puzzles[v].name;
-      $('pzPastSub').textContent = `✓ ${W.name} · ${v + 1} di ${W.count}`;
+      $('pzPastSub').textContent = lk ? '🔒 Si apre quando finisci il puzzle in corso' : `✓ ${W.name} · ${v + 1} di ${W.count}`;
+      $('pzPast').classList.toggle('lk', lk);
+      $('trayBack').textContent = lk ? '‹ Torna al puzzle in corso' : 'Torna al puzzle in corso ›';
     }
     $('pgPrev').classList.toggle('on', v > 0);
-    $('pgNext').classList.toggle('on', v < c);
+    $('pgNext').classList.toggle('on', v < m);
     preloadNear();
   }
   let pgBusy = false;
   async function slideTo(to, dx = 0) {                                 /* dx: dove l'ha lasciata il dito */
-    const c = curPage(), v = viewP(); to = Math.max(0, Math.min(c, to));
+    const c = curPage(), m = maxPage(), v = viewP(); to = Math.max(0, Math.min(m, to));
     const SW = $('boardBox').clientWidth + 24, dir = Math.sign(to - v), a = pageEl(v), b = to !== v ? pageEl(to) : null;
     pgBusy = true;
     if (b) { await Promise.race([preload(W.puzzles[to].img), new Promise(r => setTimeout(r, 400))]); if (b !== $('boardWrap')) pageEl(to); b.style.visibility = 'visible'; }
     const ms = 260 * SPD, ease = 'cubic-bezier(.2,.8,.3,1)', go = (el, x0, x1) => el && el.animate([{ transform: `translateX(${x0}px)` }, { transform: `translateX(${x1}px)` }], { duration: ms, easing: ease, fill: 'forwards' });
     const anims = [go(a, dx, b ? -dir * SW : 0), b && go(b, dx + dir * SW, 0)];
-    if (!b) [v - 1, v + 1].forEach(j => { if (j >= 0 && j <= c && j !== v) { const e = pageEl(j); if (e.style.visibility === 'visible' || e === $('boardWrap')) anims.push(go(e, dx + (j - v) * SW, (j - v) * SW)); } });
+    if (!b) [v - 1, v + 1].forEach(j => { if (j >= 0 && j <= m && j !== v) { const e = pageEl(j); if (e.style.visibility === 'visible' || e === $('boardWrap')) anims.push(go(e, dx + (j - v) * SW, (j - v) * SW)); } });
     await Promise.all(anims.filter(Boolean).map(x => x.finished.catch(() => 0)));
     anims.filter(Boolean).forEach(x => x.cancel());
     if (to !== v) { hv = to === c ? -1 : to; snd('tasto'); }
@@ -1076,13 +1091,13 @@
     let d = null;                                                      /* scorrere col dito */
     const SW = () => $('boardBox').clientWidth + 24;
     function place(dx) {
-      const v = viewP(), c = curPage(), w = SW();
-      if ((dx > 0 && v === 0) || (dx < 0 && v === c)) dx *= .3;       /* in fondo: si tira ma torna */
-      [v - 1, v, v + 1].forEach(j => { if (j < 0 || j > c) return; const e = pageEl(j); e.style.transform = `translateX(${dx + (j - v) * w}px)`; if (j !== v) e.style.visibility = 'visible'; });
+      const v = viewP(), m = maxPage(), w = SW();
+      if ((dx > 0 && v === 0) || (dx < 0 && v === m)) dx *= .3;       /* in fondo: si tira ma torna */
+      [v - 1, v, v + 1].forEach(j => { if (j < 0 || j > m) return; const e = pageEl(j); e.style.transform = `translateX(${dx + (j - v) * w}px)`; if (j !== v) e.style.visibility = 'visible'; });
       return dx;
     }
     $('boardBox').addEventListener('pointerdown', e => {
-      if (pgBusy || PZ.busy() || busy || curPage() < 1 || e.target.closest('.pgArr')) return;
+      if (pgBusy || PZ.busy() || busy || maxPage() < 1 || e.target.closest('.pgArr')) return;
       d = { id: e.pointerId, x0: e.clientX, y0: e.clientY, on: false, t: performance.now(), dx: 0 };
     });
     addEventListener('pointermove', e => {
@@ -1091,7 +1106,7 @@
       if (!d.on) {
         if (Math.abs(dy) > 16 && Math.abs(dy) > Math.abs(dx)) { d = null; return; }
         if (Math.abs(dx) < 10) return;
-        d.on = true; [viewP() - 1, viewP() + 1].forEach(j => { if (j >= 0 && j <= curPage() && W.puzzles[j]) preload(W.puzzles[j].img); });
+        d.on = true; [viewP() - 1, viewP() + 1].forEach(j => { if (j >= 0 && j <= maxPage() && W.puzzles[j]) preload(W.puzzles[j].img); });
       }
       d.dx = place(dx); d.vx = dx / Math.max(1, performance.now() - d.t);
     });
@@ -1862,7 +1877,7 @@
     c.querySelector('#yBtn').onclick = () => { goHome(); };
     c.querySelector('#nBtn').onclick = () => closeOv();
   };
-  function goHome(page) { show('home'); hv = page >= 0 && page < curPage() ? page : -1; renderHome(); if (starFly) { const n = starFly; starFly = 0; PZ.flyStar($('playBtn'), n); } if (P.lvl >= 1) notiAsk(); }   /* la stella del livello vinto vola nel pacchetto */
+  function goHome(page) { show('home'); hv = page >= 0 && page <= maxPage() && page !== curPage() ? page : -1; renderHome(); if (starFly) { const n = starFly; starFly = 0; PZ.flyStar($('playBtn'), n); } if (P.lvl >= 1) notiAsk(); }   /* la stella del livello vinto vola nel pacchetto */
 
   /* ================= la Serra ================= */
   let SB = null, sc = 60, drag = null, lastTap = { i: -1, t: 0 };
@@ -2135,7 +2150,7 @@
       }).join('');
     } else {                                                           /* gli 8 puzzle del mondo: finiti, quello in corso, poi chiusi */
       const pz = pzState(), c = curPage(), nDone = Math.min(W.count, pz.k + (pz.placed.length >= PUZZLE.N ? 1 : 0));
-      const pzs = Array.from({ length: W.count }, (_, j) => !W.puzzles[j] || j > c ? `<div><img class="lk" src="${MY}lucchetto.webp" alt=""></div>`
+      const pzs = Array.from({ length: W.count }, (_, j) => !W.puzzles[j] || j > c ? `<div${j === maxPage() && j > c ? ` data-pz="${j}"` : ''}><img class="lk" src="${MY}lucchetto.webp" alt=""></div>`
         : j < nDone ? `<div class="on" data-pz="${j}" style="background-image:url('${W.puzzles[j].img}')"></div>`
         : `<div class="on cur" data-pz="${j}" style="background-image:url('${W.puzzles[j].img}')"><span>${pz.placed.length}/${PUZZLE.N}</span></div>`).join('');
       body = `<div class="pane"><h3>${W.name}</h3><p class="sub">${nDone} / ${W.count}</p><div class="pzg">${pzs}</div></div>`;
