@@ -591,7 +591,7 @@
   #home.past #packWrap, #home.past #pzHead .nm, #home.past #pzCnt, #home.past #pile, #home.past #trayHint { display: none !important; }
   #home.past #pzPast { display: block; } #home.past #pzHead { cursor: default; } #pzPast.lk #pzPastSub { color: #6b5a4c; }
   .pzPage.lockd canvas { display: block; border-radius: 10px; }
-  .pzPage .lkO { position: absolute; inset: 6px; border-radius: 10px; background: rgba(30,50,90,.3); display: grid; place-items: center; }
+  .pzPage .lkO { position: absolute; inset: 6px; border-radius: 10px; display: grid; place-items: center; }
   .pzPage .lkO img { width: 34%; max-width: 130px; filter: drop-shadow(0 6px 8px rgba(0,0,0,.35)); }
   #trayBack { display: none; margin: auto; padding: 11px 20px; border-radius: 16px; background: linear-gradient(#7de04f, #3fb51f); border: 3px solid #1c6e0e; box-shadow: 0 4px 0 #1c6e0e;
     color: #fff; font: 900 18px var(--fd); --o: #1c6e0e; text-shadow: 0 1.5px 0 var(--o), 1.5px 0 0 var(--o), -1.5px 0 0 var(--o), 0 -1.5px 0 var(--o); }
@@ -781,7 +781,7 @@
       <div><img src="../v2/art/mondo1/minigioco/frutto1.webp" alt="">gratis ogni 2 ore · 10 punti = 1 <img src="../v2/art/ui/fulmine.webp" alt=""></div>
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
-    <p class="ver" id="ver">versione 20261206-1550</p>
+    <p class="ver" id="ver">versione 20261206-1602</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -814,13 +814,13 @@
   }
 </script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261206-1550"></script>
-<script src="logica.js?v=20261206-1550"></script>
-<script src="livelli.js?v=20261206-1550"></script>
-<script src="serra.js?v=20261206-1550"></script>
-<script src="puzzle.js?v=20261206-1550"></script>
-<script src="mondo.js?v=20261206-1550"></script>
-<script src="minigioco.js?v=20261206-1550"></script>
+<script src="musica.js?v=20261206-1602"></script>
+<script src="logica.js?v=20261206-1602"></script>
+<script src="livelli.js?v=20261206-1602"></script>
+<script src="serra.js?v=20261206-1602"></script>
+<script src="puzzle.js?v=20261206-1602"></script>
+<script src="mondo.js?v=20261206-1602"></script>
+<script src="minigioco.js?v=20261206-1602"></script>
 <script>
 (function () {
   'use strict';
@@ -1060,6 +1060,12 @@
     const W2 = Math.round(BW * Math.min(2, window.devicePixelRatio || 1));
     while (c.width * 2 < W2) { const n = step(c, c.width * 2, c.height * 2); free(c); c = n; }
     out.width = W2; out.height = Math.round(W2 / A); const x = out.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, out.width, out.height); free(c);
+    /* sbiadita come i puzzle quando partono (6/12, l'utente: "fammela sbiadita visto che partono tutte sbiadite"): stessi colori di puzzle.js */
+    try {
+      const d = x.getImageData(0, 0, out.width, out.height), a = d.data;
+      for (let q = 0; q < a.length; q += 4) { const l = (a[q] * .3 + a[q + 1] * .59 + a[q + 2] * .11) / 255; a[q] = 150 + l * 92; a[q + 1] = 172 + l * 74; a[q + 2] = 200 + l * 50; }
+      x.putImageData(d, 0, 0);
+    } catch (e) { /* senza: resta solo sfocata */ }
   }
   function pager() {
     const c = curPage(), m = maxPage(); if (hv === c || hv > m) hv = -1;
