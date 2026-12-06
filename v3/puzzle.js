@@ -110,7 +110,7 @@
     /* ---------- immagine e forme dei pezzi ---------- */
     const IMGS = {};
     function loadImg(src) { if (!IMGS[src]) IMGS[src] = new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }); return IMGS[src]; }
-    let img = null, CW = 0, CH = 0, CS = 0, BW = 0, BH = 0, full = null, ghost = null, laidK = -1, laidSz = '';   /* CW × CH: un posto; CS: il lato più corto */
+    let img = null, CW = 0, CH = 0, CS = 0, BW = 0, BH = 0, full = null, ghost = null, laidK = -1, laidSz = '', retry = 0;   /* CW × CH: un posto; CS: il lato più corto */
     function edge(pts, x0, y0, x1, y1, tab, S) {                       /* S: grandezza dell'incastro (uguale su tutti i lati) */
       if (!tab) { pts.push([x1, y1]); return; }
       const L = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / L, uy = (y1 - y0) / L, nx = uy, ny = -ux;
@@ -140,6 +140,7 @@
       const sz = Math.round(box.width) + 'x' + Math.round(box.height);
       if (!force && laidK === k && laidSz === sz && full) { drawBoard(); renderPile(); packUI(); return; }
       const im = await loadImg(P0.img); if (!im) return;
+      try { if (im.decode) await im.decode(); } catch (e) { /* vecchi Safari */ }   /* disegnata solo quando è pronta davvero */
       img = im; cuts(); laidK = k; laidSz = sz;
       const cr = P0.crop || [0, 0, img.naturalWidth, img.naturalHeight], A = cr[2] / cr[3];   /* il puzzle ha le proporzioni dell'immagine */
       BW = Math.max(40, Math.floor(Math.min(Math.min(box.width, 540) - 18, (box.height - 18) * A))); BH = Math.round(BW / A);
@@ -148,11 +149,15 @@
       full.getContext('2d').drawImage(img, cr[0], cr[1], cr[2], cr[3], 0, 0, full.width, full.height);
       ghost = document.createElement('canvas'); ghost.width = full.width; ghost.height = full.height;
       const gx = ghost.getContext('2d'); gx.drawImage(full, 0, 0);
+      let blank = false;
       try {
-        const d = gx.getImageData(0, 0, ghost.width, ghost.height), a = d.data;
-        for (let q = 0; q < a.length; q += 4) { const l = (a[q] * .3 + a[q + 1] * .59 + a[q + 2] * .11) / 255; a[q] = 150 + l * 92; a[q + 1] = 172 + l * 74; a[q + 2] = 200 + l * 50; }
-        gx.putImageData(d, 0, 0);
+        const d = gx.getImageData(0, 0, ghost.width, ghost.height), a = d.data; let seen = 0;
+        for (let q = 0; q < a.length; q += 4) { seen |= a[q + 3]; const l = (a[q] * .3 + a[q + 1] * .59 + a[q + 2] * .11) / 255; a[q] = 150 + l * 92; a[q + 1] = 172 + l * 74; a[q + 2] = 200 + l * 50; }
+        gx.putImageData(d, 0, 0); blank = !seen;
       } catch (e) { gx.fillStyle = 'rgba(225,238,250,.8)'; gx.fillRect(0, 0, ghost.width, ghost.height); }
+      /* 6/12, sull'iPhone dell'utente il puzzle era tutto blu: l'immagine disegnata vuota. Se succede si riprova poco dopo (al massimo 4 volte) */
+      if (blank && retry < 4) { retry++; laidK = -1; setTimeout(() => layout(true), 300 * retry); }
+      else if (!blank) retry = 0;
       const b = $('board'); b.width = BW * DPR; b.height = BH * DPR; b.style.width = BW + 'px'; b.style.height = BH + 'px';
       fxSize(); drawBoard(); renderPile(); packUI();
     }

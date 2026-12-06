@@ -781,7 +781,7 @@
       <div><img src="../v2/art/mondo1/minigioco/frutto1.webp" alt="">gratis ogni 2 ore · 10 punti = 1 <img src="../v2/art/ui/fulmine.webp" alt=""></div>
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
-    <p class="ver" id="ver">versione 20261206-1539</p>
+    <p class="ver" id="ver">versione 20261206-1550</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -814,13 +814,13 @@
   }
 </script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261206-1539"></script>
-<script src="logica.js?v=20261206-1539"></script>
-<script src="livelli.js?v=20261206-1539"></script>
-<script src="serra.js?v=20261206-1539"></script>
-<script src="puzzle.js?v=20261206-1539"></script>
-<script src="mondo.js?v=20261206-1539"></script>
-<script src="minigioco.js?v=20261206-1539"></script>
+<script src="musica.js?v=20261206-1550"></script>
+<script src="logica.js?v=20261206-1550"></script>
+<script src="livelli.js?v=20261206-1550"></script>
+<script src="serra.js?v=20261206-1550"></script>
+<script src="puzzle.js?v=20261206-1550"></script>
+<script src="mondo.js?v=20261206-1550"></script>
+<script src="minigioco.js?v=20261206-1550"></script>
 <script>
 (function () {
   'use strict';
@@ -1024,7 +1024,8 @@
     return PRE.get(u).ok;
   }
   function preloadNear() {
-    const v = viewP(), c = curPage(), m = maxPage(), keep = new Set([v - 1, v, v + 1, c].filter(j => j >= 0 && j <= m && W.puzzles[j]).map(j => W.puzzles[j].img));
+    /* quella del puzzle in corso no: la carica e la disegna puzzle.js (6/12: su iPhone, decodificata due volte insieme, il puzzle veniva vuoto) */
+    const v = viewP(), c = curPage(), m = maxPage(), keep = new Set([v - 1, v, v + 1].filter(j => j >= 0 && j <= m && j !== c && W.puzzles[j]).map(j => W.puzzles[j].img));
     keep.forEach(preload);
     if (window.V3_NEXT_WORLD && c >= W.count - 1) (window.V3_NEXT_WORLD.preload || []).forEach(u => { keep.add(u); preload(u); });   /* mondo dopo: quando ci sarà */
     [...PRE.keys()].forEach(u => { if (!keep.has(u)) PRE.delete(u); });
@@ -1044,11 +1045,21 @@
     const A = q.crop ? q.crop[2] / q.crop[3] : r && r.naturalWidth ? r.naturalWidth / r.naturalHeight : 3 / 4;
     const BW = Math.max(40, Math.floor(Math.min(Math.min(bw, 540) - 18, (bh - 18) * A))), BH = Math.round(BW / A);   /* come il puzzle in corso */
     el.style.width = BW + 'px'; el.style.height = BH + 'px';
-    if (lk && r && r.naturalWidth && e._dr !== q.img) {               /* sfocato: disegnato piccolo e ingrandito (niente filtri, leggero sul telefono) */
-      el.width = 24; el.height = Math.round(24 / A); el.getContext('2d').drawImage(r, 0, 0, el.width, el.height); e._dr = q.img;
-    }
+    if (lk && r && r.naturalWidth && e._dr !== q.img + BW) { blurTo(el, r, BW, A); e._dr = q.img + BW; }
     e.style.left = (bw - BW - 18) / 2 + 'px'; e.style.top = (bh - BH - 18) / 2 + 'px';
     return e;
+  }
+  /* sfocato senza filtri: l'immagine si rimpicciolisce a metà per volta fino a 24 px e si ringrandisce a passi di 2 dentro dei canvas.
+     6/12: ingrandita in un colpo solo dal CSS, sull'iPhone veniva a quadretti */
+  function blurTo(out, im, BW, A) {
+    const free = c => { c.width = c.height = 0; };                     /* Safari libera subito la memoria dei canvas */
+    const step = (src, w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, c.width, c.height); return c; };
+    let c = step(im, Math.round(im.naturalWidth / 2), Math.round(im.naturalHeight / 2));
+    while (c.width > 48) { const n = step(c, Math.round(c.width / 2), Math.round(c.height / 2)); free(c); c = n; }
+    { const n = step(c, 24, Math.round(24 / A)); free(c); c = n; }
+    const W2 = Math.round(BW * Math.min(2, window.devicePixelRatio || 1));
+    while (c.width * 2 < W2) { const n = step(c, c.width * 2, c.height * 2); free(c); c = n; }
+    out.width = W2; out.height = Math.round(W2 / A); const x = out.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, out.width, out.height); free(c);
   }
   function pager() {
     const c = curPage(), m = maxPage(); if (hv === c || hv > m) hv = -1;
@@ -1074,7 +1085,8 @@
     const c = curPage(), m = maxPage(), v = viewP(); to = Math.max(0, Math.min(m, to));
     const SW = $('boardBox').clientWidth + 24, dir = Math.sign(to - v), a = pageEl(v), b = to !== v ? pageEl(to) : null;
     pgBusy = true;
-    if (b) { await Promise.race([preload(W.puzzles[to].img), new Promise(r => setTimeout(r, 400))]); if (b !== $('boardWrap')) pageEl(to); b.style.visibility = 'visible'; }
+    if (b && b !== $('boardWrap')) { await Promise.race([preload(W.puzzles[to].img), new Promise(r => setTimeout(r, 400))]); pageEl(to); }
+    if (b) b.style.visibility = 'visible';
     const ms = 260 * SPD, ease = 'cubic-bezier(.2,.8,.3,1)', go = (el, x0, x1) => el && el.animate([{ transform: `translateX(${x0}px)` }, { transform: `translateX(${x1}px)` }], { duration: ms, easing: ease, fill: 'forwards' });
     const anims = [go(a, dx, b ? -dir * SW : 0), b && go(b, dx + dir * SW, 0)];
     if (!b) [v - 1, v + 1].forEach(j => { if (j >= 0 && j <= m && j !== v) { const e = pageEl(j); if (e.style.visibility === 'visible' || e === $('boardWrap')) anims.push(go(e, dx + (j - v) * SW, (j - v) * SW)); } });
@@ -1106,7 +1118,7 @@
       if (!d.on) {
         if (Math.abs(dy) > 16 && Math.abs(dy) > Math.abs(dx)) { d = null; return; }
         if (Math.abs(dx) < 10) return;
-        d.on = true; [viewP() - 1, viewP() + 1].forEach(j => { if (j >= 0 && j <= maxPage() && W.puzzles[j]) preload(W.puzzles[j].img); });
+        d.on = true; [viewP() - 1, viewP() + 1].forEach(j => { if (j >= 0 && j <= maxPage() && j !== curPage() && W.puzzles[j]) preload(W.puzzles[j].img); });
       }
       d.dx = place(dx); d.vx = dx / Math.max(1, performance.now() - d.t);
     });
