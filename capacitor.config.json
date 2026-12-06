@@ -2,13 +2,13 @@
   "appId": "com.diervsoft.mergeheim",
   "appName": "Stelladrop",
   "webDir": "app/www",
-  "backgroundColor": "#8fcf6a",
+  "backgroundColor": "#4f6ef0",
   "ios": {
     "contentInset": "never",
     "scrollEnabled": false
   },
   "android": {
-    "backgroundColor": "#8fcf6a"
+    "backgroundColor": "#4f6ef0"
   },
   "plugins": {
     "LocalNotifications": {

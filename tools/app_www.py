@@ -16,6 +16,6 @@ for f in ('manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-
     shutil.copy(os.path.join(ROOT, f), os.path.join(OUT, f))
 with open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8') as fh:
     fh.write('<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
-             '<body style="margin:0;background:#8fcf6a"><script>location.replace("v3/index.html")</script>\n')
+             '<body style="margin:0;background:#4f6ef0"><script>location.replace("v3/index.html")</script>\n')
 tot = sum(os.path.getsize(os.path.join(a, f)) for a, _, fs in os.walk(OUT) for f in fs)
 print('app/www pronta:', round(tot / 1e6, 1), 'MB')

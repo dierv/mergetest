@@ -788,8 +788,37 @@
   @media (max-width: 360px) { #pzName { font-size: 14px; } #pzCnt { font-size: 15px; } #pzHead { gap: 6px; padding-right: 8px; } }
   @media (max-height: 600px) { #pzHead { height: 50px; } #pzBar { height: 18px; margin-top: 2px; } #packTag { font-size: 12px; line-height: 14px; } #tray { height: 76px; } #home.scr { gap: 5px; } }
 </style>
+<style>
+  /* avvio (6/12 sera, l'utente: "uno splashscreen iniziale all'apertura dell'app che carica le risorse con questo logo, tempo minimo di
+     visione 2 secondi"; lo sfondo l'ha lasciato scegliere a Claude: il cielo dell'icona col prato in basso). Lo stesso disegno, fermo e
+     senza barra, è l'avvio nativo di iPhone e Android (tools/avvio.py lo fotografa da qui con ?avvio). */
+  #splash { position: fixed; inset: 0; z-index: 9999; overflow: hidden; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(180deg, #4a3bd4 0%, #4f6ef0 34%, #6fb0fb 62%, #a9ddff 80%, #bfe9ff 84%); transition: opacity .45s ease; }
+  #splash.out { opacity: 0; pointer-events: none; }
+  #splash .hill { position: absolute; left: -10%; right: -10%; bottom: 0; height: 18%; background: radial-gradient(120% 140% at 50% 100%, #4f9e34 40%, #7ccf5a 62%, rgba(124,207,90,0) 63%); }
+  #splash .rays { position: absolute; left: 50%; top: 50%; width: 170vmax; height: 170vmax; margin: -85vmax 0 0 -85vmax;
+    background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.10) 0 9deg, rgba(255,255,255,0) 9deg 22.5deg);
+    -webkit-mask: radial-gradient(circle, #000 0, rgba(0,0,0,.6) 22%, transparent 55%); mask: radial-gradient(circle, #000 0, rgba(0,0,0,.6) 22%, transparent 55%); animation: spRot 24s linear infinite; }
+  #splash .glow { position: absolute; left: 50%; top: 50%; width: min(90vw, 50vh); height: min(90vw, 50vh); transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(255,236,160,.55), rgba(255,236,160,0) 62%); }
+  #splash .logo { position: relative; width: min(40.26vh, 88vw); animation: spIn .7s cubic-bezier(.2,1.5,.4,1) both, spBob 2.6s .7s ease-in-out infinite; }
+  #splash .logo img { width: 100%; display: block; filter: drop-shadow(0 6px 0 rgba(40,20,90,.25)); }
+  #splash .sp { position: absolute; color: #fff; font-size: 26px; line-height: 1; text-shadow: 0 0 10px #fff8c0; animation: spTw 1.8s ease-in-out infinite; }
+  #splash .bar { position: absolute; left: 50%; bottom: calc(20% + env(safe-area-inset-bottom, 0px)); width: min(62vw, 300px); height: 18px; transform: translateX(-50%); border-radius: 12px;
+    background: rgba(30,20,80,.35); box-shadow: inset 0 2px 4px rgba(0,0,0,.3), 0 0 0 3px #6b3510, 0 0 0 5px rgba(255,255,255,.5); overflow: hidden; }
+  #splash .bar i { display: block; height: 100%; width: 0; border-radius: 12px; background: linear-gradient(180deg, #fff3a6, #ffd23a 45%, #f2a90c); box-shadow: inset 0 -3px 0 rgba(160,80,0,.35); transition: width .25s ease-out; }
+  #splash.still .rays, #splash.still .logo, #splash.still .sp { animation: none; } #splash.still .bar, #splash.still .sp { display: none; }
+  @keyframes spRot { to { transform: rotate(360deg); } }
+  @keyframes spIn { from { transform: scale(.4); opacity: 0; } }
+  @keyframes spBob { 50% { transform: translateY(-6px) scale(1.02); } }
+  @keyframes spTw { 0%, 100% { opacity: .2; transform: scale(.6); } 50% { opacity: 1; transform: scale(1); } }
+</style>
 </head>
 <body>
+<div id="splash"><div class="rays"></div><div class="glow"></div>
+  <span class="sp" style="left:14%;top:22%">✦</span><span class="sp" style="left:80%;top:17%;animation-delay:.5s">✦</span><span class="sp" style="left:72%;top:66%;animation-delay:1s;font-size:18px">✦</span>
+  <span class="sp" style="left:20%;top:70%;animation-delay:1.3s;font-size:20px">✦</span><span class="sp" style="left:50%;top:12%;animation-delay:.8s;font-size:16px">✦</span>
+  <div class="hill"></div><div class="logo"><img src="art/logo.webp" alt="Stelladrop"></div><div class="bar"><i id="splashBar"></i></div></div>
+<script>window.__splashT0 = performance.now(); if (/[?&]avvio\b/.test(location.search)) document.getElementById('splash').classList.add('still');</script>
 
 <div id="bar">
   <div class="cnt" id="cLives"><img id="livesImg" src="art/vita.webp" alt=""><span class="tx"><b id="livesN">5</b><small id="livesT">piene</small></span></div>
@@ -891,7 +920,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261206-2048</p>
+    <p class="ver" id="ver">versione 20261206-2102</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -923,16 +952,16 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261206-2048"></script>
-<script src="lingua.js?v=20261206-2048"></script>
+<script src="lingua_en.js?v=20261206-2102"></script>
+<script src="lingua.js?v=20261206-2102"></script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261206-2048"></script>
-<script src="logica.js?v=20261206-2048"></script>
-<script src="livelli.js?v=20261206-2048"></script>
-<script src="serra.js?v=20261206-2048"></script>
-<script src="puzzle.js?v=20261206-2048"></script>
-<script src="mondo.js?v=20261206-2048"></script>
-<script src="minigioco.js?v=20261206-2048"></script>
+<script src="musica.js?v=20261206-2102"></script>
+<script src="logica.js?v=20261206-2102"></script>
+<script src="livelli.js?v=20261206-2102"></script>
+<script src="serra.js?v=20261206-2102"></script>
+<script src="puzzle.js?v=20261206-2102"></script>
+<script src="mondo.js?v=20261206-2102"></script>
+<script src="minigioco.js?v=20261206-2102"></script>
 <script>
 (function () {
   'use strict';
@@ -3166,6 +3195,30 @@
     } };
   if (P.pic) { P.pic = ''; P.picDel = 1; save(); }                   /* 6/12 sera: foto del profilo tolte */
   regen(); goHome(); iapInit();
+  /* avvio: il logo resta almeno 2 secondi e finché non sono caricate le immagini della Home e quelle principali del gioco (pezzi, poteri,
+     icone); la barra va avanti con le immagini e col tempo. Al massimo 12 secondi (rete lenta: si entra lo stesso). Nelle prove (?fast) no. */
+  (function splash() {
+    const el = $('splash'); if (!el) return;
+    if (Q.has('avvio')) return;                                       /* tools/avvio.py: resta fermo per la foto dell'avvio nativo */
+    if (Q.has('fast') || Q.has('nosplash')) { el.remove(); return; }
+    const T0 = window.__splashT0 || 0, MIN = 2000, MAX = 12000, want = new Set();
+    document.querySelectorAll('img').forEach(i => { const u = i.currentSrc || i.src; if (u && !i.complete) want.add(u); });
+    [...Array(12)].forEach((_, g) => want.add(pic(g + 1))); POWERS.forEach(p => want.add(p.img)); Object.values(IC).forEach(u => want.add(u));
+    [MY + 'vita.webp', MY + 'vite_infinite.webp', ART + 'ui/stella.webp', ART + 'ui/forziere.webp', MY + 'uovo.webp'].forEach(u => want.add(u));
+    let done = 0, end = false; const total = want.size;
+    want.forEach(u => { const im = new Image(); im.onload = im.onerror = () => { done++; }; im.src = u; });
+    const loop = () => {
+      const t = performance.now() - T0, p = Math.min(done / Math.max(1, total), t / MIN, 1);
+      $('splashBar').style.width = (p * 100).toFixed(1) + '%';
+      if (!end && ((done >= total && t >= MIN) || t >= MAX)) {
+        end = true; $('splashBar').style.width = '100%';
+        setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 500); }, 250);
+        return;
+      }
+      requestAnimationFrame(loop);
+    };
+    loop();
+  })();
   /* Android: tasto Indietro di sistema (6/12). Chiude le Impostazioni, esce dal livello come la freccia, dalle altre schermate torna alla Home;
      sulla Home mette il gioco in secondo piano. Con una finestra aperta non fa nulla (sono scelte da fare col dito). */
   const APP = window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'android' && window.Capacitor.Plugins && window.Capacitor.Plugins.App;

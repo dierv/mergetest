@@ -1,9 +1,9 @@
 """Icone e schermate d'avvio dall'icona dell'utente (6/12/2026, rifatto per «Stelladrop»).
 Uso: python3 tools/icone.py percorso/icona.png   (quadrata, almeno 1024 px, sfondo pieno fino ai bordi)
-- iPhone/iPad: AppIcon 1024 (iOS arrotonda da solo) e splash 2732 verde con l'icona al 30%
+- iPhone/iPad: AppIcon 1024 (iOS arrotonda da solo) 
 - sito: icon-512, icon-192, apple-touch-icon (180)
 - Android: ic_launcher (quadrato arrotondato), ic_launcher_round (cerchio), ic_launcher_foreground (icona adattiva:
-  l'icona a 60 dp su 108, con intorno il suo cielo e il suo prato sfumati, così il nome non viene tagliato) e splash verdi."""
+  l'icona a 60 dp su 108, con intorno il suo cielo e il suo prato sfumati, così il nome non viene tagliato)."""
 import sys, os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -11,7 +11,6 @@ from PIL import Image, ImageDraw, ImageFilter
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 src = Image.open(sys.argv[1]).convert('RGB')
 W = src.width
-GREEN = (143, 207, 106)                                               # #8fcf6a, colore di avvio dell'app
 fit = lambda n: src.resize((n, n), Image.LANCZOS)
 
 
@@ -36,13 +35,7 @@ save(fit(1024), 'ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.p
 save(fit(512), 'icon-512.png'); save(fit(192), 'icon-192.png'); save(fit(180), 'apple-touch-icon.png')
 
 
-def splash(w, h):
-    s = Image.new('RGB', (w, h), GREEN); n = round(min(w, h) * 0.3)
-    s.paste(fit(n), ((w - n) // 2, (h - n) // 2), rounded(n)); return s
-
-
-for f in ['splash-2732x2732.png', 'splash-2732x2732-1.png', 'splash-2732x2732-2.png']:
-    save(splash(2732, 2732), 'ios/App/App/Assets.xcassets/Splash.imageset/' + f)
+# le schermate d'avvio le fa tools/avvio.py (dal 6/12 sera: il cielo col logo, come l'avvio del gioco)
 
 # Android
 RES = 'android/app/src/main/res/'
@@ -65,9 +58,3 @@ for d, f in DPI.items():
     ic = Image.new('RGBA', (n, n), (0, 0, 0, 0)); ic.paste(fit(n), (0, 0), rounded(n)); save(ic, f'{RES}mipmap-{d}/ic_launcher.png')
     rd = Image.new('RGBA', (n, n), (0, 0, 0, 0)); rd.paste(fit(n), (0, 0), circle(n)); save(rd, f'{RES}mipmap-{d}/ic_launcher_round.png')
     save(foreground(round(108 * f)), f'{RES}mipmap-{d}/ic_launcher_foreground.png')
-SPL = {'drawable': (480, 320)}
-for d, f in [('mdpi', 1), ('hdpi', 1.5), ('xhdpi', 2), ('xxhdpi', 3), ('xxxhdpi', 4)]:
-    pw, ph = {'mdpi': (320, 480), 'hdpi': (480, 800), 'xhdpi': (720, 1280), 'xxhdpi': (960, 1600), 'xxxhdpi': (1280, 1920)}[d]
-    SPL['drawable-port-' + d] = (pw, ph); SPL['drawable-land-' + d] = (ph, pw)
-for d, (w, h) in SPL.items():
-    save(splash(w, h), f'{RES}{d}/splash.png')
