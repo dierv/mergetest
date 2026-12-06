@@ -66,7 +66,7 @@ function choose(s, kind, rnd) {
 }
 
 function play(L, moves, seed, kind) {
-  const s = V.newGame(Object.assign({}, L, { moves: 999 }), seed);
+  const s = V.newGame(Object.assign({}, L, { moves: 999 }), L.seed !== undefined ? L.seed : seed);   /* pezzi sempre uguali (6/12): cambia solo come gioca */
   const rnd = V.rngOf(seed * 7 + 3);
   let used = 0;
   while (!s.done && used < moves) { const c = choose(s, kind, rnd); if (c < 0) { s.done = 'full'; break; } V.drop(s, c); used++; }

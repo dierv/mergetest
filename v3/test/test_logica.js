@@ -81,13 +81,10 @@ s = game(['. . 3 . .'], [{ make: 4, n: 1 }]);
 r = V.place(s, 2, 3);
 ok(s.goals[0].got === 1 && G(s)[6] === '. . . . .', 'il Fiore va all\'obiettivo e lascia il posto');
 ok(V.won(s), 'vinto');
-/* pezzo più grande dell'obiettivo: vale quanto contiene (5/12) */
+/* pezzo più grande dell'obiettivo: NON conta e resta sul tabellone (6/12; dal 5/12 valeva quanto conteneva) */
 s = game(['. . 4 . .'], [{ make: 4, n: 3 }]);
-r = V.place(s, 2, 4);   /* due Fiori → Pianta fiorita = 2 Fiori */
-ok(s.goals[0].got === 2 && r.steps.some(x => x.t === 'collect' && x.n === 2), 'la Pianta fiorita vale 2 Fiori: ' + s.goals[0].got);
-s = game(['. . 5 . .'], [{ make: 4, n: 3 }]);
-r = V.place(s, 2, 5);   /* Cespuglietto = 4 Fiori, ma ne mancano 3 */
-ok(s.goals[0].got === 3 && V.won(s), 'il Cespuglietto vale 4 Fiori, conta fino a quanti ne mancano');
+r = V.place(s, 2, 4);   /* due Fiori → Pianta fiorita: non è un Fiore */
+ok(s.goals[0].got === 0 && !r.steps.some(x => x.t === 'collect') && s.grid.some(x => x && x.g === 5), 'la Pianta fiorita non conta per i Fiori e resta: ' + s.goals[0].got);
 s = game(['. . 4 . .'], [{ make: 4, n: 2 }, { make: 5, n: 1 }]);
 r = V.place(s, 2, 4);   /* la Pianta fiorita va al suo obiettivo, non ai Fiori */
 ok(s.goals[0].got === 0 && s.goals[1].got === 1, 'la Pianta fiorita va prima al suo obiettivo: ' + s.goals.map(g => g.got));
@@ -229,12 +226,10 @@ ok(r.ape && s.goals[1].got === 1 && s.grid.some(x => x && x.bush === 2), 'l\'Ape
 s = game(['. . . . .', '. . . 5 .', '1 2 . 2 .'], [{ make: 12, n: 1 }], { sp: 1 });
 s.cur = 2; r = V.drop(s, 2);                 /* niente ostacoli: il pezzo da solo più in basso (l'1) cresce, il 3 appena fatto no */
 ok(r.ape && s.grid[30].g === 2 && s.grid[32].g === 3 && s.grid.filter(x => x && x.g).length === 3, 'senza ostacoli l\'Ape non toglie niente: fa crescere il pezzo da solo più in basso');
-s = game(['. . . . .', '3 . 3 . .', '1 3 2 . b'], [{ bush: true }], { sp: 2 });
-nx = s.next; s.cur = 3; r = V.drop(s, 1);    /* il 3 tocca tre 3 (sotto e ai lati): quattro insieme → 4 e la Bomba in mano (c'è un cespuglio) */
-ok(r.special === 'bomba' && s.cur === 'bomba' && s.next === nx && s.grid[31].g === 4 && !r.ape, '4 pezzi insieme con ostacoli: la Bomba di semi in mano (il prossimo resta)');
-s = game(['. . . . .', '3 . 3 . .', '1 3 2 . .'], [{ make: 12, n: 1 }], { sp: 2 });
-s.cur = 3; r = V.drop(s, 1);                 /* niente ostacoli: la Bomba non servirebbe → arriva l'Ape, che fa crescere un pezzo */
-ok(!r.special && r.ape === 1 && !V.isSpecial(s.cur), '4 pezzi insieme senza ostacoli: niente Bomba, arriva l\'Ape');
+s = game(['. . . . .', '. . . . b', '3 . 3 . B', '1 3 2 . v3'], [{ bush: true }, { vase: true }], { sp: 1 });
+nx = s.next; s.cur = 3; r = V.drop(s, 1);    /* il 3 tocca tre 3 (sotto e ai lati): quattro insieme → 4 e 2 Api (6/12: niente più Bomba) */
+ok(r.ape === 2 && r.steps.filter(x => x.t === 'ape').length === 2 && s.cur === nx && s.grid[31].g === 4, '4 pezzi insieme: partono 2 Api');
+ok(!s.grid.some(x => x && x.vase) && s.grid.filter(x => x && x.bush).length === 1, 'le 2 Api tolgono i 2 ostacoli più duri (vaso da 3, cespuglio fitto)');
 s = game(['. . . . .', '. 1 . . .', '. 2 . . .', '. 3 . . .'], [{ make: 12, n: 1 }], { sp: 3 });
 s.cur = 1; r = V.drop(s, 1);                 /* catena da 3 di fusioni a due: niente speciali */
 ok(r.combo === 3 && !r.ape && !r.special && !V.isSpecial(s.cur), 'le catene non danno più speciali');
@@ -244,17 +239,25 @@ ok(!r.ape && !r.special && s.grid[31].g === 3, 'livello senza speciali: 3 pezzi 
 s = game(['. . . . .', '. . . . .', '. 1 . . .', '. 2 . . .', '. 3 . . .'], [{ make: 12, n: 1 }], { sp: 0 });
 s.cur = 1; r = V.drop(s, 1);
 ok(r.combo === 3 && !V.isSpecial(s.cur), 'livello senza speciali: la catena non dà niente');
-s = game(['. . . . .', 'B b v3 4 5', '2 B 4 v 1'], [{ bush: true }, { vase: true }]);
-s.cur = 'bomba'; r = V.drop(s, 1);           /* la Bomba cade nella colonna 1 (riga 4): via gli ostacoli della riga 4 e della colonna 1, i pezzi restano */
-ok(r.steps[0].t === 'bomba' && !s.grid[26] && !s.grid[31] && s.grid[25].bush === 2 && s.grid[27].vase === 3 && s.grid[33].vase === 1 && s.grid.filter(x => x && x.g).length === 5,
-  'Bomba di semi: toglie del tutto gli ostacoli della sua colonna, i pezzi restano: ' + G(s).slice(4).join('|'));
-s = game(['. . . . .', '1 b 3 . 5', 'v B 4 2 1'], [{ bush: true }, { vase: true }]);
-s.cur = 'bomba'; r = V.drop(s, 3);           /* colonna 3: lì c'è solo il 2 → cade in riga 5: nella riga 5 ci sono il cespuglio rado (via) e i pezzi (restano) */
-ok(!s.grid[26] && s.grid[31].bush === 2 && s.grid[30].vase === 1 && s.grid.filter(x => x && x.g).length === 6, 'Bomba di semi: toglie gli ostacoli della sua riga, i pezzi restano');
-ok(V.canDrop(s, 0, 'ape') && V.canDrop(s, 4, 'bomba'), 'gli speciali entrano in qualunque colonna');
+ok(V.canDrop(s, 0, 'ape'), 'gli speciali entrano in qualunque colonna');
 /* 6/12, l'utente: "i merge a 3 piatti, si uniscono solo i due a sinistra e il destro rimane non unito": tre in fila arrivati insieme */
-s = game(['. . . . .', '2 . 2 . .', 'v 2 v . .'], [{ vase: true }]);
-s.cur = 'bomba'; r = V.drop(s, 3);           /* la Bomba in riga 6 toglie i due vasi: i 2 sopra cadono ai lati del 2 → tre 2 in fila */
+s = game(['. . . . .', '2 2 2 . .'], [{ make: 12, n: 1 }]);
+const ids3 = [s.grid[30].id, s.grid[32].id];    /* tre 2 in fila arrivati insieme (i due ai lati in movimento): prima il sinistro prendeva solo il centrale */
+r = { steps: [] }; V.resolve(s, ids3, r.steps, 0);
 ok(s.grid.filter(x => x && x.g).length === 1 && s.grid.some(x => x && x.g === 3) && r.steps.some(x => x.t === 'merge' && x.k === 3), 'tre in fila arrivati insieme: si uniscono tutti e tre: ' + G(s)[6]);
+/* Cesoie (6/12): il pezzo scende di un gradino, l'altra metà va in mano e lasciarla non costa una mossa */
+s = game(['. . . . .', '. . 5 . .'], [{ make: 4, n: 2 }]);
+s.cur = 2; s.next = 3; let m0 = s.moves;
+r = V.cesoie(s, 6, 2);                       /* la Pianta fiorita (5) diventa Fiore (4): è l'obiettivo, vola via; in mano l'altro Fiore */
+ok(r && s.goals[0].got === 1 && !s.grid.some(x => x && x.g) && s.cur === 4 && s.next === 2 && s.free, 'Cesoie: il pezzo scende e va all\'obiettivo, l\'altra metà in mano, il pezzo di prima diventa il prossimo');
+r = V.drop(s, 0);                            /* la metà in mano: è un Fiore, va all'obiettivo e non costa la mossa */
+ok(s.moves === m0 && s.goals[0].got === 2 && V.won(s) && r.free, 'la metà tagliata, lasciata, non costa una mossa: ' + s.moves);
+s = game(['. . . . .', '. . 3 . .'], [{ make: 12, n: 1 }]);
+s.cur = 1; s.next = 2; m0 = s.moves;
+V.cesoie(s, 6, 2); V.drop(s, 4);
+ok(s.moves === m0 && s.cur === 1 && s.next === 2 && G(s)[6] === '. . 2 . 2', 'dopo la metà tornano il pezzo in mano e il prossimo di prima: ' + G(s)[6]);
+V.drop(s, 0);
+ok(s.moves === m0 - 1 && s.cur === 2, 'poi le mosse contano di nuovo');
+ok(!V.cesoie(s, 6, 0) && !V.cesoie(s, 5, 2), 'le Cesoie non tagliano un seme né una casella vuota');
 console.log(bad ? `${bad} su ${n} NON vanno` : `tutte ${n} le prove vanno`);
 process.exit(bad ? 1 : 0);

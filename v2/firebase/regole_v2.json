@@ -17,18 +17,36 @@
     },
     "players": {
       ".read": true,
-      ".indexOn": ["rank"],
+      ".indexOn": [
+        "rank"
+      ],
       "$uid": {
         ".write": "auth != null && auth.uid === $uid",
         ".validate": "newData.hasChildren(['name', 'icon', 'world', 'score', 'rank', 'updated'])",
-        "name": { ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 16" },
-        "icon": { ".validate": "newData.isString() && newData.val().length <= 8" },
-        "world": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 99" },
-        "score": { ".validate": "newData.isNumber() && newData.val() >= 0" },
-        "rank": { ".validate": "newData.isNumber()" },
-        "top": { ".validate": "newData.isNumber()" },
-        "updated": { ".validate": "newData.isNumber()" },
-        "$other": { ".validate": false }
+        "name": {
+          ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 16"
+        },
+        "icon": {
+          ".validate": "newData.isString() && newData.val().length <= 8"
+        },
+        "world": {
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 99"
+        },
+        "score": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "rank": {
+          ".validate": "newData.isNumber()"
+        },
+        "top": {
+          ".validate": "newData.isNumber()"
+        },
+        "updated": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
       }
     },
     "saves": {
@@ -36,6 +54,34 @@
         ".read": "auth != null && auth.uid === $uid",
         ".write": "auth != null && auth.uid === $uid",
         ".validate": "newData.hasChildren(['data', 'score', 'updated']) && newData.child('data').isString() && newData.child('data').val().length < 300000"
+      }
+    },
+    "weeks": {
+      "$wk": {
+        ".read": true,
+        ".indexOn": [
+          "pts"
+        ],
+        ".validate": "$wk.matches(/^w[0-9]{4,6}$/)",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.hasChildren(['name', 'icon', 'pts', 'updated'])",
+          "name": {
+            ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 16"
+          },
+          "icon": {
+            ".validate": "newData.isString() && newData.val().length <= 8"
+          },
+          "pts": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2000"
+          },
+          "updated": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
       }
     }
   }

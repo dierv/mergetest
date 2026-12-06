@@ -136,16 +136,21 @@
   .piece.sp::before { content: ''; position: absolute; inset: -10%; border-radius: 50%; background: radial-gradient(circle, rgba(255,240,150,.95) 0 38%, rgba(255,200,40,.55) 55%, rgba(255,200,40,0) 72%); animation: spglow .8s ease-in-out infinite alternate; }
   .piece.sp::after { content: attr(data-sp); position: absolute; left: 50%; bottom: -14%; transform: translateX(-50%); font-family: var(--fd); font-weight: 900; font-size: 13px; color: #fff; background: #f39200; border: 2px solid #9a5200; border-radius: 10px; padding: 0 7px; white-space: nowrap; }
   .piece.ghost.sp::after, .piece.ghost.sp::before { display: none; }
+  /* la metà tagliata con le Cesoie: lasciarla non costa una mossa */
+  .piece.aim.free::after { content: 'Gratis!'; position: absolute; left: 50%; bottom: -14%; transform: translateX(-50%); font-family: var(--fd); font-weight: 900; font-size: 13px; color: #fff; background: #3f9b2c; border: 2px solid #1c6e0e; border-radius: 10px; padding: 0 7px; white-space: nowrap; }
   @keyframes spglow { from { transform: scale(.9); opacity: .75; } to { transform: scale(1.08); opacity: 1; } }
   .shard { position: absolute; width: 9px; height: 7px; margin: -4px 0 0 -4px; border-radius: 2px; background: #e8752a; box-shadow: inset 0 -2px 0 #b4501a; }
   .blastbar { position: absolute; background: radial-gradient(ellipse at center, rgba(255,255,255,.95), rgba(255,210,70,.7) 50%, rgba(255,150,30,0) 80%); pointer-events: none; z-index: 3; }
   #pwHint { position: absolute; left: 50%; top: 4px; transform: translateX(-50%); background: #ffd84a; color: #5a3a00; font-weight: 900; font-size: 14px; border-radius: 14px; padding: 6px 12px; white-space: nowrap; display: none; z-index: 5; box-shadow: 0 3px 0 rgba(0,0,0,.2); }
-  #foot { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  #foot { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
   .nxbox { display: flex; align-items: center; gap: 6px; background: rgba(255,253,247,.94); border-radius: 30px; padding: 4px 12px 4px 5px; box-shadow: 0 3px 0 rgba(0,0,0,.12); font-weight: 800; font-size: 13px; }
   .nxbox .nx { width: 44px; height: 44px; border-radius: 50%; background: #e9efe4; display: grid; place-items: center; }
   .nxbox .nx img { width: 40px; height: 40px; }
-  .pw { position: relative; width: 54px; height: 54px; border-radius: 16px; background: rgba(255,253,247,.94); box-shadow: 0 3px 0 rgba(0,0,0,.15); display: grid; place-items: center; }
-  .pw img.i { width: 42px; height: 42px; }
+  .pw { position: relative; width: 50px; height: 50px; border-radius: 15px; background: rgba(255,253,247,.94); box-shadow: 0 3px 0 rgba(0,0,0,.15); display: grid; place-items: center; }
+  .pw img.i { width: 38px; height: 38px; }
+  /* 4 poteri (6/12, Cesoie): sui telefoni stretti (iPhone SE) poteri più piccoli e «Prossimo» scritto sotto la pallina */
+  @media (max-width: 360px) { #foot { gap: 4px; } .pw { width: 44px; height: 44px; border-radius: 13px; } .pw img.i { width: 33px; height: 33px; }
+    .nxbox { flex-direction: column; gap: 0; padding: 2px 6px 3px; border-radius: 16px; font-size: 10px; line-height: 1; } .nxbox .nx { width: 36px; height: 36px; } .nxbox .nx img { width: 32px; height: 32px; } }
   .pw b { position: absolute; right: -4px; bottom: -4px; min-width: 22px; height: 22px; border-radius: 11px; background: #3f9b2c; color: #fff; font-size: 13px; font-weight: 900; display: flex; align-items: center; justify-content: center; padding: 0 5px; }
   .pw b.buy { background: #f0a020; }
   .pw.lock img.i { opacity: .25; filter: grayscale(1); }
@@ -284,6 +289,13 @@
   .rk.me { background: #e1f1d2; box-shadow: 0 0 0 2px #3fae45; }
   .rk .pos { width: 26px; text-align: center; color: #7a6a5c; } .rk .ic { font-size: 24px; } .rk .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .rk .lv { font-size: 13px; color: #7a6a5c; white-space: nowrap; } .rk .st { display: flex; align-items: center; gap: 2px; min-width: 46px; justify-content: flex-end; } .rk .st img { width: 20px; height: 20px; }
+  .rkTabs { display: flex; gap: 6px; margin: 2px 0 8px; }
+  .rkTabs button { flex: 1; font: inherit; font-weight: 900; font-size: 15px; padding: 7px 0; border-radius: 12px; border: 2px solid #c9b48a; background: #fff8e6; color: #6b5030; }
+  .rkTabs button.on { background: linear-gradient(#ffd85c, #f5b21c); border-color: #b5790d; color: #5a3500; }
+  .wkInfo { font-size: 13px; font-weight: 800; color: #6b5030; background: #fff4cf; border-radius: 12px; padding: 7px 10px; margin-bottom: 8px; line-height: 1.35; }
+  .adFake { font-size: 64px; line-height: 1; margin: 6px 0; display: flex; flex-direction: column; align-items: center; }
+  .adFake small { font-size: 14px; font-weight: 800; color: #8a7458; }
+  .bt .tv { font-size: 1.1em; margin-right: 2px; }
   .rkName { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fff4cf; border-radius: 14px; padding: 10px 12px; margin-top: 6px; font-weight: 800; }
   .rkMsg { color: #7a6a5c; font-weight: 700; text-align: center; margin: 16px 0 8px; }
   .sbtn { padding: 9px 14px; border-radius: 12px; background: #3f9b2c; color: #fff; font-weight: 900; box-shadow: 0 3px 0 #2a6b1d; }
@@ -644,7 +656,7 @@
       <div><img src="../v2/art/mondo1/minigioco/frutto1.webp" alt="">gratis ogni 2 ore · 10 punti = 1 <img src="../v2/art/ui/fulmine.webp" alt=""></div>
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
-    <p class="ver" id="ver">versione 20261206-0844</p>
+    <p class="ver" id="ver">versione 20261206-0914</p>
   </div>
 </div></div>
 <div id="fx"></div>
@@ -669,12 +681,12 @@
   }
 </script>
 <script src="../v2/suoni.js"></script>
-<script src="logica.js?v=20261206-0844"></script>
-<script src="livelli.js?v=20261206-0844"></script>
-<script src="serra.js?v=20261206-0844"></script>
-<script src="puzzle.js?v=20261206-0844"></script>
-<script src="mondo.js?v=20261206-0844"></script>
-<script src="minigioco.js?v=20261206-0844"></script>
+<script src="logica.js?v=20261206-0914"></script>
+<script src="livelli.js?v=20261206-0914"></script>
+<script src="serra.js?v=20261206-0914"></script>
+<script src="puzzle.js?v=20261206-0914"></script>
+<script src="mondo.js?v=20261206-0914"></script>
+<script src="minigioco.js?v=20261206-0914"></script>
 <script>
 (function () {
   'use strict';
@@ -703,13 +715,15 @@
      Minigioco «Taglia la frutta» (dalla v2): un giro gratis ogni 2 ore. */
   const CH_MAX = 10, CH_MS = 12 * 60e3, MG_WAIT = 2 * 3600e3, MG_PRICE = 150;   /* MG_PRICE: rigiocare subito al minigioco (3/12, l'utente: "monete per rigiocare al minigioco subito") */
   const POWERS = [
+    /* 6/12, l'utente: "se fai un pezzo più grande dell'oggetto richiesto, non deve andare in missione, aggiungerei quindi il potere cesoie per dividerlo" (dal livello 4) */
+    { id: 'cesoie', name: 'Cesoie', img: ART + 'ui/cesoie.webp', at: 3, desc: 'Taglia un pezzo in due: lui scende di un gradino, l\'altra metà ti va in mano e lasciarla non costa mosse', hint: 'Tocca il pezzo da tagliare' },
     /* 5/12, l'utente: "anche i poteri devono veramente servire e dare aiuto, non devono essere facoltativi": più forti, e arrivano ai livelli 8, 16 e 24 */
     { id: 'hammer', name: 'Martello', img: ART + 'ui/martello.webp', at: 7, desc: 'Rompe un quadrato 3×3: pezzi, cespugli e vasi', hint: 'Tocca il centro del quadrato da rompere' },
     { id: 'broom', name: 'Scopa', img: MY + 'scopa.webp', at: 15, desc: 'Pulisce 2 righe intere', hint: 'Tocca la riga più bassa delle due' },
     { id: 'jolly', name: 'Jolly', img: JOLLY, at: 23, desc: 'Si unisce a tutto e sale di un gradino in più', hint: '' }];
-  /* oggetti speciali: dal 6/12 nascono unendo più pezzi insieme (3 Ape, che parte da sola; 4 Bomba in mano, solo se ci sono ostacoli);
+  /* oggetti speciali: dal 6/12 nascono unendo più pezzi insieme: 3 → 1 Ape, 4 → 2 Api, che partono da sole (la Bomba è stata tolta il 6/12);
      l'Arcobaleno (5 insieme) è stato tolto il 6/12: "se arcobaleno é impossibile togliamolo". Disegni dell'utente */
-  const SPI = { ape: 'art/ape.webp', bomba: 'art/bomba.webp' }, SPN = { ape: 'Ape', bomba: 'Bomba' };
+  const SPI = { ape: 'art/ape.webp' }, SPN = { ape: 'Ape' };
   const vasoImg = hp => 'art/vaso' + Math.max(1, Math.min(3, hp)) + '.webp?v=2';   /* ?v=2: vaso vuoto (6/12) */   /* 3 intero, 2 crepato, 1 quasi rotto: si vede quanti colpi mancano */
   const prizeImg = (rw, t) => rw === 'C' ? MY + 'cuori' + S.RW.C[t - 1] + '.webp' : ART + 'ui/premio_' + (rw === 'E' ? 'e' : 'm') + t + '.webp';
   const RWN = { E: ['carica', 'cariche'], C: ['vita', 'vite'], M: ['moneta', 'monete'] }, RWBAR = { E: 'cCh', C: 'cLives', M: 'cCoins' };
@@ -729,7 +743,7 @@
   /* ---------- salvataggio (solo su questo telefono) ---------- */
   const KEY = 'semeV3.gioco';
   const fresh = () => ({ v: 1, lvl: 0, stars: 0, coins: COINS_START, lives: LIVES_MAX, livesAt: now(), inf: 0, ch: CH_MAX, chAt: now(), mgAt: 0,
-    sk: 0, pz: null, serra: null, pw: { hammer: 0, broom: 0, jolly: 0 }, pwOn: {}, hints: {}, mute: false,
+    sk: 0, pz: null, serra: null, pw: { cesoie: 0, hammer: 0, broom: 0, jolly: 0 }, pwOn: {}, hints: {}, mute: false,
     g: 'V3', st: 0, top: 1, rws: {}, daily: null, name: '', nameKey: '', icon: '', epoch: 0, updated: 0 });   /* st = stelle vinte in tutto, top = pezzo più alto fatto (collezione) */
   let P = fresh();
   try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o && o.v === 1) P = Object.assign(fresh(), upgrade(o)); } catch (e) { /* salvataggio rovinato: si riparte */ }
@@ -887,10 +901,75 @@
     c.querySelector('#goSerra').onclick = () => { snd('tasto'); openSerra(); };
     c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); };
   }
+  /* ---------- pubblicità volontarie (6/12, l'utente: "una pubblicitá 1 vita e 1 pubblicitá +5 mosse") ----------
+     Nell'app: video premio di AdMob, appena ci sono il plugin e i codici dell'utente (window.Capacitor.Plugins.AdMob).
+     Sul sito, e finché il plugin manca: un video di prova di 5 secondi, così il giro si prova già. +5 mosse: una volta a tentativo. */
+  const ADMOB_REWARD = 'ca-app-pub-3940256099942544/1712485313';      /* codice di prova di Google: da sostituire con quello dell'utente */
+  let adInit = false;
+  async function watchAd() {
+    const A = NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
+    if (A) {
+      try { if (!adInit) { await A.initialize({}); adInit = true; } await A.prepareRewardVideoAd({ adId: ADMOB_REWARD }); return !!(await A.showRewardVideoAd()); }
+      catch (e) { toast('Video non disponibile ora, riprova tra poco'); return false; }
+    }
+    return new Promise(done => {
+      let left = Q.has('fast') ? 1 : 5;
+      const c = ov(`<h2>Pubblicità</h2><div class="adFake">📺<small>video di prova</small></div><div class="tm" id="adT">${left}</div><button class="bt lite" id="adX" disabled>Aspetta…</button>`);
+      const t = setInterval(() => {
+        left--; const e = c.querySelector('#adT'); if (e) e.textContent = left > 0 ? left : '✓';
+        if (left <= 0) { clearInterval(t); const b = c.querySelector('#adX'); if (b) { b.disabled = false; b.textContent = 'Prendi il premio'; } }
+      }, 1000);
+      c.querySelector('#adX').onclick = () => { if (left > 0) return; snd('tasto'); closeOv(); done(true); };
+    });
+  }
+  async function adLife() {
+    if (!(await watchAd())) { noLives(); return; }
+    regen(); P.lives = Math.min(LIVES_MAX, P.lives + 1); if (P.lives >= LIVES_MAX) P.livesAt = now();
+    save(); snd('acquisto'); renderBar(); bumpBar('cLives'); renderHome(); toast('+1 vita');
+  }
+
+  /* ---------- torneo della settimana (6/12, l'utente: "ok" alla classifica settimanale) ----------
+     Punti = stelle prese nella settimana (da lunedì 00:00 UTC). Firebase: v2/weeks/{w}/{uid} = { name, icon, pts, updated }.
+     Aprendo il gioco la settimana dopo arriva il premio in monete secondo il posto. */
+  const WEEK_D = 7, weekN = t => Math.floor((t / 864e5 + 3) / WEEK_D), weekOf = t => 'w' + weekN(t);
+  const weekEnd = t => ((weekN(t) + 1) * WEEK_D - 3) * 864e5;
+  const wkPrize = pos => pos === 1 ? 1000 : pos === 2 ? 700 : pos === 3 ? 500 : pos <= 10 ? 200 : pos <= 50 ? 50 : 0;
+  var wkRows = null, wkErr = '', wkAt = 0, rkMode = 'wk';
+  function wkRoll() {
+    const w = weekOf(now());
+    if (P.wk !== w) { if (P.wk && P.wkPts > 0) P.wkPrev = { wk: P.wk, pts: P.wkPts }; P.wk = w; P.wkPts = 0; wkRows = null; wkAt = 0; }
+  }
+  function wkAdd(n) { wkRoll(); P.wkPts += n; pushWeek(); }
+  async function pushWeek() {
+    if (!authUser || !P.name || !P.wk || !P.wkPts) return;
+    try { await db(`weeks/${P.wk}/${authUser.uid}`, 'PUT', { name: P.name, icon: P.icon || ICONS[0], pts: P.wkPts, updated: now() }); wkErr = ''; }
+    catch (e) { wkErr = errText(e); }
+  }
+  async function loadWeek(w) {
+    const d = (await db(`weeks/${w}`, 'GET', undefined, { pub: true, q: 'orderBy=%22pts%22&limitToLast=50' })) || {};
+    return Object.entries(d).filter(([, v]) => v && typeof v.name === 'string' && +v.pts > 0).map(([uid, v]) => ({ uid, name: String(v.name).slice(0, 16),
+      icon: ICONS.includes(v.icon) ? v.icon : '❔', pts: Math.floor(+v.pts), at: +v.updated || 0 })).sort((a, b) => b.pts - a.pts || a.at - b.at);
+  }
+  async function wkClaim() {
+    wkRoll(); const pv = P.wkPrev;
+    if (!pv || pv.claimed || !authUser) return;
+    let rows; try { rows = await loadWeek(pv.wk); } catch (e) { return; }      /* senza rete o regole non ancora messe: si riprova dopo */
+    const pos = rows.findIndex(r => r.uid === authUser.uid) + 1, prize = pos ? wkPrize(pos) : 0;
+    pv.claimed = true; pv.pos = pos; if (prize) P.coins += prize; save(); renderBar();
+    if (!prize) return;
+    if ($('ov').classList.contains('on') || document.body.dataset.scr !== 'home') { toast(`Torneo della settimana: ${pos}° posto, +${fmt(prize)} monete`); return; }
+    snd('fine');
+    const c = ov(`<h2>Torneo della settimana</h2><img class="bigpic" src="../v2/art/ui/coppa.webp" alt=""><p>Sei arrivato <b>${pos}°</b> con ${pv.pts} <img src="${ART}ui/stella.webp" alt="" style="width:20px;vertical-align:-3px"></p>
+      <div class="gifts"><span><img src="${ART}ui/moneta.webp" alt="">+${fmt(prize)}</span></div><button class="bt" id="okBtn">Grazie!</button>`);
+    c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); bumpBar('cCoins'); };
+  }
+
   function noLives() {
     const c = ov(`<h2>Vite finite</h2><img class="bigpic" src="${MY}vita.webp" alt=""><div class="tm">+1 · ${mmss(LIFE_MS - (now() - P.livesAt))}</div>
       <button class="bt alt" id="refBtn"${P.coins >= LIFE_REFILL ? '' : ' disabled'}><img src="${MY}vita.webp" alt="">5 · ${fmt(LIFE_REFILL)} <img src="${ART}ui/moneta.webp" alt=""></button>
+      <button class="bt alt" id="adLife"><span class="tv">📺</span> Guarda un video · +1 <img src="${MY}vita.webp" alt=""></button>
       <button class="bt" id="goSerra">Scacchiera</button><button class="bt lite" id="okBtn">OK</button>`);
+    c.querySelector('#adLife').onclick = () => { snd('tasto'); adLife(); };
     c.querySelector('#refBtn').onclick = () => { if (P.coins < LIFE_REFILL) return; P.coins -= LIFE_REFILL; P.lives = LIVES_MAX; P.livesAt = now(); save(); snd('acquisto'); closeOv(); renderBar(); bumpBar('cLives'); renderHome(); };
     c.querySelector('#goSerra').onclick = () => { snd('tasto'); openSerra(); };
     c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); };
@@ -924,7 +1003,7 @@
 
   function start(i) {
     if (!canPlay()) { noLives(); return; }
-    lvI = i; tries++; s = V.newGame(L[i], Q.has('seed') ? +Q.get('seed') + tries * 101 : undefined);
+    lvI = i; tries++; s = V.newGame(L[i], Q.has('seed') ? +Q.get('seed') + tries * 101 : L[i].seed);   /* stessi pezzi a ogni tentativo (6/12) */
     show('game');
     $('lvName').innerHTML = 'Livello ' + (i + 1) + ' · ' + L[i].name + (L[i].hard ? '<span class="lvhard">Difficile</span>' : '');
     busy = false; aimCol = Math.floor(s.C / 2); pwMode = null;
@@ -932,7 +1011,7 @@
     if (L[i].hard) hardBanner();
     /* poteri nuovi, poi la scritta della prima volta */
     const nu = POWERS.find(p => i >= p.at && !P.pwOn[p.id]);
-    if (nu) { P.pwOn[nu.id] = true; P.pw[nu.id] += PW_GIFT; save(); renderPowers(); newPower(nu, () => maybeHint(i)); }
+    if (nu) { P.pwOn[nu.id] = true; P.pw[nu.id] = (P.pw[nu.id] || 0) + PW_GIFT; save(); renderPowers(); newPower(nu, () => maybeHint(i)); }
     else maybeHint(i);
   }
   function hardBanner() {
@@ -1002,7 +1081,7 @@
   function renderPowers() {
     $('pws').innerHTML = POWERS.map(p => {
       if (!P.pwOn[p.id]) return `<button class="pw lock" data-p="${p.id}"><img class="i" src="${p.img}" alt=""><img class="lk" src="${MY}lucchetto.webp" alt=""><b>liv. ${p.at + 1}</b></button>`;
-      const n = P.pw[p.id];
+      const n = P.pw[p.id] || 0;
       return `<button class="pw${pwMode === p.id || (p.id === 'jolly' && s && s.jolly) ? ' on' : ''}" data-p="${p.id}"><img class="i" src="${p.img}" alt="">${n > 0 ? `<b>${n}</b>` : '<b class="buy">+</b>'}</button>`;
     }).join('');
     $('pws').querySelectorAll('.pw').forEach(b => b.onclick = () => tapPower(b.dataset.p));
@@ -1016,11 +1095,12 @@
     if (!P.pwOn[id]) { snd('errore'); toast(p.name + ': si sblocca al livello ' + (p.at + 1) + '.'); return; }
     if (id === 'jolly' && s.jolly) { s.jolly = false; P.pw.jolly++; save(); aimEl.firstChild.src = curSrc(); renderPowers(); return; }
     if (pwMode === id) { pwMode = null; renderPowers(); return; }
-    if (P.pw[id] <= 0) { buyPower(p); return; }
+    if (!(P.pw[id] > 0)) { buyPower(p); return; }
     snd('tasto');
     if (id === 'jolly') {
       if (s.done) { toast('Niente posto'); return; }
       if (V.isSpecial(s.cur)) { snd('errore'); toast('Prima usa ' + (s.cur === 'ape' ? 'l\'' : 'la ') + SPN[s.cur] + '!'); return; }
+      if (s.free) { snd('errore'); toast('Prima lascia la metà tagliata'); return; }
       if (V.useJolly(s)) { P.pw.jolly--; daily('power'); save(); aimEl.firstChild.src = curSrc(); pop(aimEl.firstChild, 1.5); snd('potere'); }
       renderPowers(); return;
     }
@@ -1031,17 +1111,17 @@
     const c = ov(`<h2>${p.name}</h2><img class="bigpic" src="${p.img}" alt=""><p>${p.desc}</p>
       <button class="bt alt" id="buyBtn"${ok ? '' : ' disabled'}>${PW_PACK} · ${fmt(PW_PRICE)} <img src="${ART}ui/moneta.webp" alt=""></button>
       <button class="bt lite" id="nBtn">No</button>`);
-    c.querySelector('#buyBtn').onclick = () => { if (P.coins < PW_PRICE) return; P.coins -= PW_PRICE; P.pw[p.id] += PW_PACK; save(); snd('acquisto'); closeOv(); renderPowers(); };
+    c.querySelector('#buyBtn').onclick = () => { if (P.coins < PW_PRICE) return; P.coins -= PW_PRICE; P.pw[p.id] = (P.pw[p.id] || 0) + PW_PACK; save(); snd('acquisto'); closeOv(); renderPowers(); };
     c.querySelector('#nBtn').onclick = () => closeOv();
   }
   async function usePower(r, c) {
     const id = pwMode; if (!id) return;
-    const res = id === 'hammer' ? V.hammer(s, r, c) : V.broom(s, r);
-    if (!res) { snd('errore'); toast(id === 'hammer' ? 'Tocca un pezzo, un cespuglio o un vaso.' : 'In queste righe non c\'è niente.'); return; }
+    const res = id === 'hammer' ? V.hammer(s, r, c) : id === 'cesoie' ? V.cesoie(s, r, c) : V.broom(s, r);
+    if (!res) { snd('errore'); toast(id === 'hammer' ? 'Tocca un pezzo, un cespuglio o un vaso.' : id === 'cesoie' ? (s.free ? 'Prima lascia la metà tagliata.' : 'Tocca un pezzo da tagliare (non un seme).') : 'In queste righe non c\'è niente.'); return; }
     busy = true; P.pw[id]--; pwMode = null; daily('power'); save(); renderPowers(); snd('potere');
-    if (id === 'hammer') flashBox(r - 1, c - 1, r + 1, c + 1); else flashBox(r - 1, 0, r, s.C - 1);
+    if (id === 'hammer') flashBox(r - 1, c - 1, r + 1, c + 1); else if (id === 'broom') flashBox(r - 1, 0, r, s.C - 1);
     await play(res.steps);
-    drawGoals(); busy = false; drawMoves(); showAim();
+    drawGoals(); busy = false; drawMoves(); showAim(); drawNext();
     if (s.done) finish();
   }
 
@@ -1059,7 +1139,7 @@
   const rowAt = y => { const r = $('stage').getBoundingClientRect(); return Math.floor((y - r.top) / cs) - 1; };
   function showAim() {
     if (!aimEl) return;
-    aimEl.style.transform = tf(-1, aimCol); aimEl.firstChild.src = curSrc(); markSp(aimEl);
+    aimEl.style.transform = tf(-1, aimCol); aimEl.firstChild.src = curSrc(); markSp(aimEl); aimEl.classList.toggle('free', !!s.free);
     const hl = $('colhl'); hl.style.left = aimCol * cs + 'px';
     if (!pressing) { hl.style.display = 'none'; ghostEl.style.display = 'none'; return; }
     const ok = V.canDrop(s, aimCol); hl.style.display = 'block'; hl.classList.toggle('bad', !ok);
@@ -1092,7 +1172,7 @@
     drawMoves(true); renderPowers();
     await play(res.steps);
     if (res.special) await gotSpecial(res.special, res.specialAt);
-    aimEl.firstChild.src = curSrc(); aimEl.style.transform = tf(-1, aimCol); aimEl.style.visibility = ''; markSp(aimEl);
+    aimEl.firstChild.src = curSrc(); aimEl.style.transform = tf(-1, aimCol); aimEl.style.visibility = ''; markSp(aimEl); aimEl.classList.toggle('free', !!s.free);
     pop(aimEl.firstChild, res.special ? 1.6 : 1.25); drawNext();
     /* la prima volta che compare uno speciale, la spiegazione (6/12, l'utente: "appena compaiono c'é la spiegazione") */
     const seen = P.spSeen || (P.spSeen = {});
@@ -1104,18 +1184,17 @@
   }
 
   const SP_TXT = {
-    ape: 'Hai unito <b>3 pezzi uguali insieme</b>: è arrivata l\'<b>Ape</b>!<br>Vola da sola e toglie l\'ostacolo più duro, cespuglio o vaso.<br>Se non ci sono ostacoli, fa crescere di un gradino un pezzo rimasto da solo.',
-    bomba: 'Hai unito <b>4 pezzi uguali insieme</b>: la <b>Bomba di semi</b> è il tuo pezzo in mano!<br>Lasciala in una colonna: toglie tutti i cespugli e i vasi della sua riga e della sua colonna.<br>I tuoi pezzi restano dove sono.'
+    ape: 'Hai unito <b>3 pezzi uguali insieme</b>: è arrivata l\'<b>Ape</b>!<br>Vola da sola e toglie l\'ostacolo più duro, cespuglio o vaso.<br>Se non ci sono ostacoli, fa crescere di un gradino un pezzo rimasto da solo.<br>Con <b>4 pezzi insieme</b> arrivano <b>2 Api</b>!'
   };
   function spExplain(kind) {
     return new Promise(done => {
       snd('potere');
-      const c = ov(`<h2>${kind === 'ape' ? 'L\'Ape!' : 'La Bomba di semi!'}</h2><img class="bigpic" src="${SPI[kind]}" alt=""><p>${SP_TXT[kind]}</p><button class="bt" id="okBtn" data-sp="1">Ho capito!</button>`);
+      const c = ov(`<h2>L'Ape!</h2><img class="bigpic" src="${SPI[kind]}" alt=""><p>${SP_TXT[kind]}</p><button class="bt" id="okBtn" data-sp="1">Ho capito!</button>`);
       c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); done(); };
     });
   }
 
-  /* 4 pezzi insieme: la Bomba nasce nella casella della fusione e vola in mano */
+  /* uno speciale da tenere in mano nasce nella casella della fusione e vola in mano (oggi nessuno: la Bomba è stata tolta) */
   async function gotSpecial(kind, rc) {
     const b = $('stage').getBoundingClientRect();
     const [x, y] = rc ? cellXY(rc[0], rc[1]) : [b.left + b.width / 2, b.top + b.height * .45];
@@ -1203,6 +1282,9 @@
         if (st.combo >= 2) {                                          /* 5/12, l'utente: "le combo non mi soddisfano ancora": la scritta cresce con la catena */
           const b = $('stage').getBoundingClientRect(), w = COMBO_W[Math.min(st.combo, 5)];
           ftxt(b.left + b.width / 2, b.top + cs * 2.2, (w ? w + ' ' : 'Combo ') + '×' + st.combo, st.combo >= 3); snd('combo', { k: st.combo });
+          /* 6/12, l'utente: "le combo invece danno 1 moneta ogni combo, che vola alla topbar" */
+          P.coins += 1; save(); const [mx, my] = cellXY(st.r, st.c);
+          flyTo(ART + 'ui/moneta.webp', mx, my, cs * .6, $('cCoins'), () => { renderBar(); bumpBar('cCoins'); });
           if (st.combo >= 3) { shakeStage(3 + st.combo); sparks(b.left + b.width / 2, b.top + cs * 2.2, 8 + st.combo * 4, cs * (1 + st.combo * .3)); }
         }
         await wait(st.combo >= 2 ? 190 : 150);
@@ -1238,6 +1320,13 @@
             () => { bumpGoal(st.goal); if (!k) snd('missione'); }), k * 90 * SPD);
         }
         await wait(260);
+      } else if (st.t === 'cut') {                                    /* Cesoie: il pezzo scende di un gradino, l'altra metà vola in mano */
+        snd('cesoie');
+        const e = pcs.get(st.id), [x, y] = cellXY(st.r, st.c);
+        if (e) { setG(e, st.g); pop(e.firstChild, 1.4); }
+        sparks(x, y, 12, cs);
+        aimEl.style.transform = tf(-1, aimCol);
+        await flyTo(pic(st.g), x, y, cs * .9, aimEl);
       } else if (st.t === 'vase') {
         snd('vaso');
         st.hits.forEach(h => {
@@ -1267,18 +1356,6 @@
         if (st.grow) { const e = pcs.get(st.id); if (e) { setG(e, st.g); pop(e.firstChild, 1.6); } snd('merge', { g: st.g }); seeTop(st.g); }   /* senza ostacoli: il pezzo cresce */
         anim(el, [{ transform: tf(t[0], t[1]) + ' scale(1.1)', opacity: 1 }, { transform: tf(t[0], t[1]) + ' scale(.3)', opacity: 0 }], 220).then(() => el.remove());
         await wait(120);
-      } else if (st.t === 'bomba') {                                  /* la Bomba di semi: croce intera */
-        const el = makePiece(null, 0, -1, st.c, 'spfly', SPI.bomba);
-        await moveTo(el, st.r, st.c, 70 + 38 * (st.r + 1), 'cubic-bezier(.5,0,.9,.6)');
-        await anim(el.firstChild, [{ transform: 'scale(1)' }, { transform: 'scale(1.35)', offset: .7 }, { transform: 'scale(.4)', opacity: 0 }], 260); el.remove();
-        snd('muro'); shakeStage(10);
-        const h = document.createElement('div'), v = document.createElement('div'); h.className = v.className = 'blastbar';
-        Object.assign(h.style, { left: 0, top: (st.r + 1) * cs + 'px', width: s.C * cs + 'px', height: cs + 'px' });
-        Object.assign(v.style, { left: st.c * cs + 'px', top: cs + 'px', width: cs + 'px', height: s.R * cs + 'px' });
-        [h, v].forEach(d => { $('stage').appendChild(d); anim(d, [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.05)', offset: .3 }, { opacity: 0, transform: 'scale(1)' }], 520).then(() => d.remove()); });
-        for (let k = 0; k < s.C; k++) { const [x, y] = cellXY(st.r, k); sparks(x, y, 5); }
-        for (let k = 0; k < s.R; k++) { const [x, y] = cellXY(k, st.c); sparks(x, y, 5); }
-        await wait(160);
       } else if (st.t === 'fall') {
         await Promise.all(st.moves.map(m => { const e = pcs.get(m.id) || vaseM.get(m.id); return e ? moveTo(e, m.tr, m.c, 60 + 40 * (m.tr - m.fr), 'cubic-bezier(.5,0,.9,.6)').then(() => squash(e.firstChild)) : null; }));
         await wait(30);
@@ -1313,7 +1390,7 @@
     await wait(350);
     if (s.done === 'win') {
       const coins = L[lvI].hard ? WIN_HARD : WIN_COINS;
-      P.stars++; P.st = (P.st || 0) + 1; P.coins += coins; P.lvl = Math.max(P.lvl, lvI + 1); daily('win'); save(); snd('fine'); starFly++;
+      P.stars++; P.st = (P.st || 0) + 1; P.coins += coins; P.lvl = Math.max(P.lvl, lvI + 1); daily('win'); wkAdd(1); save(); snd('fine'); starFly++;
       const c = ov(`<h2>Livello superato!</h2><img class="bigstar" src="${ART}ui/stella.webp" alt="">
         <div class="gifts"><span><img src="${ART}ui/stella.webp" alt="">+1</span><span><img src="${ART}ui/moneta.webp" alt="">+${fmt(coins)}</span></div>
         <button class="bt" id="okBtn">Continua</button>`);
@@ -1328,10 +1405,13 @@
     const c = ov(`<h2>${full ? 'Non c\'è più posto!' : 'Mosse finite!'}</h2>
       ${missHtml()}
       ${!full ? `<button class="bt alt" id="moreBtn"${P.coins >= more ? '' : ' disabled'}>+5 mosse · ${fmt(more)} <img src="${ART}ui/moneta.webp" alt=""></button>` : ''}
+      ${!full && !s.adMoves ? '<button class="bt alt" id="adMoves"><span class="tv">📺</span> Guarda un video · +5 mosse</button>' : ''}
       ${canPw ? `<button class="bt alt" id="pwBtn"><img src="${ART}ui/martello.webp" alt=""><img src="${MY}scopa.webp" alt=""></button>` : ''}
       <button class="bt lite" id="giveBtn">Rinuncia</button>`);
     const m = c.querySelector('#moreBtn');
     if (m) m.onclick = () => { if (P.coins < more) return; P.coins -= more; save(); snd('acquisto'); if (V.addMoves(s, 5)) { closeOv(); drawMoves(true); if (s.done) finish(); } };
+    const am = c.querySelector('#adMoves');
+    if (am) am.onclick = async () => { snd('tasto'); if (!(await watchAd())) { finish(); return; } s.adMoves = true; if (V.addMoves(s, 5)) { drawMoves(true); if (s.done) finish(); } };
     const pb = c.querySelector('#pwBtn'); if (pb) pb.onclick = () => { closeOv(); toast('Martello o Scopa ↓'); };
     c.querySelector('#giveBtn').onclick = () => { snd('tasto'); lost(); };
   }
@@ -1764,7 +1844,7 @@
   addEventListener('seme-auth-ready', initAuth);
   srvWatch(15e3);                                                    /* se in 15 s l'ora del server non arriva: «Serve internet» e «Riprova» */
   addEventListener('seme-auth-failed', () => { authFailed = true; srvFail = true; srvRender(); renderProf(); });
-  async function afterAuth() { renderProf(); syncTime(); await pullCloud(); await nameRetry(); pushCloud(); if ($('rankScr').classList.contains('on')) renderRank(true); }
+  async function afterAuth() { renderProf(); syncTime(); await pullCloud(); await nameRetry(); pushCloud(); pushWeek(); wkClaim(); if ($('rankScr').classList.contains('on')) renderRank(true); }
   async function nameRetry() {
     if (nameBusy || !authUser || !cloudOk || P.name || !P.nameAgain) return false;
     nameBusy = true;
@@ -1887,7 +1967,7 @@
     if (res === 'taken') { renderProf(); toast(`«${name}» è già usato da un altro giocatore: scegline un altro`); return; }
     if (res !== 'ok') { renderProf(); toast('Nome non salvato: ' + (netErr || 'nessun collegamento')); return; }
     P.name = name; P.nameKey = nameKey(name); P.icon = icon; delete P.nameAgain; save(); rankAt = 0;
-    $('pfName').value = name; renderProf(); toast(`Ciao ${name}! Sei in classifica`); pushRow(); pushCloud();
+    $('pfName').value = name; renderProf(); toast(`Ciao ${name}! Sei in classifica`); pushRow(); pushCloud(); pushWeek();
   });
   /* classifica: prima il livello raggiunto, poi le stelle */
   const rkSort = (a, b) => b.lvl - a.lvl || b.st - a.st || a.name.localeCompare(b.name);
@@ -1899,9 +1979,34 @@
       rankErr = ''; rankAt = now();
     } catch (e) { rankErr = errText(e); }
   }
+  function dhm(ms) { const m = Math.max(0, Math.floor(ms / 60e3)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60); return d ? `${d} g ${h} h` : `${h} h ${m % 60} min`; }
+  async function renderWeek(force) {
+    const el = $('rankBody'), me = authUser && authUser.uid; wkRoll();
+    const head = `<div class="rkTabs"><button class="on" data-rk="wk">Settimana</button><button data-rk="all">Sempre</button></div>` +
+      `<div class="wkInfo">Stelle prese da lunedì. Finisce tra ${dhm(weekEnd(now()) - now())}.<br>Premi: 1° 1.000 · 2° 700 · 3° 500 · 4°–10° 200 · fino al 50° 50 monete</div>` +
+      (P.name ? '' : `<div class="rkName"><span>Il tuo nome?</span><button class="sbtn" data-rk="name">Scegli</button></div>`);
+    const rows = () => {
+      if (!wkRows) return `<p class="rkMsg">${wkErr ? (/40[13]/.test(wkErr) ? 'Il torneo non è ancora attivo online.' : 'Senza internet') : authFailed ? 'Senza internet' : '…'}</p>`;
+      const list = wkRows.slice(); let mine = list.findIndex(r => r.uid === me);
+      if (P.name && me && P.wkPts > 0) { const r = { uid: me, name: P.name, icon: P.icon || ICONS[0], pts: P.wkPts, at: 0 };
+        if (mine >= 0) list[mine] = Object.assign(list[mine], { pts: r.pts, name: r.name, icon: r.icon }); else list.push(r);
+        list.sort((a, b) => b.pts - a.pts || a.at - b.at); mine = list.findIndex(x => x.uid === me); }
+      if (!list.length) return '<p class="rkMsg">Ancora nessuno questa settimana: vinci un livello e sei primo!</p>';
+      return list.map((r, k) => `<div class="rk${k === mine ? ' me' : ''}"><b class="pos">${k + 1}</b><span class="ic">${r.icon}</span><span class="nm">${esc(r.name)}</span>` +
+        `<span class="lv">${wkPrize(k + 1) ? '+' + fmt(wkPrize(k + 1)) : ''}</span><span class="st">${r.pts}<img src="${ART}ui/stella.webp" alt=""></span></div>`).join('');
+    };
+    el.innerHTML = '<div class="pane">' + head + rows() + '</div>';
+    nameRetry();
+    if (AUTH && (force || !wkAt || now() - wkAt > 30e3)) {
+      try { if (P.wkPts > 0) await pushWeek(); wkRows = await loadWeek(P.wk); wkErr = ''; } catch (e) { wkErr = errText(e); }
+      wkAt = now();
+      if ($('rankScr').classList.contains('on') && rkMode === 'wk') el.innerHTML = '<div class="pane">' + head + rows() + '</div>';
+    }
+  }
   async function renderRank(force) {
+    if (rkMode === 'wk') return renderWeek(force);
     const el = $('rankBody'), me = authUser && authUser.uid;
-    const head = `<h3>Classifica</h3>` + (P.name ? '' : `<div class="rkName"><span>Il tuo nome?</span><button class="sbtn" data-rk="name">Scegli</button></div>`);
+    const head = `<div class="rkTabs"><button data-rk="wk">Settimana</button><button class="on" data-rk="all">Sempre</button></div>` + (P.name ? '' : `<div class="rkName"><span>Il tuo nome?</span><button class="sbtn" data-rk="name">Scegli</button></div>`);
     const rows = () => {
       if (!rankRows) return `<p class="rkMsg">${rankErr || authFailed ? 'Senza internet' : '…'}</p>`;
       const list = rankRows.slice(); let mine = list.findIndex(r => r.uid === me);
@@ -1916,10 +2021,13 @@
     if (AUTH && (force || !rankAt || now() - rankAt > 30e3)) {
       await loadRank();
       if (P.name && me && rankRows && !rankErr) { const r = rankRows.find(x => x.uid === me); if ((!r || r.name !== P.name) && await pushRow(false, true)) await loadRank(); }
-      if ($('rankScr').classList.contains('on')) el.innerHTML = '<div class="pane">' + head + rows() + '</div>';
+      if ($('rankScr').classList.contains('on') && rkMode === 'all') el.innerHTML = '<div class="pane">' + head + rows() + '</div>';
     }
   }
-  $('rankBody').addEventListener('click', ev => { if (ev.target.closest('[data-rk="name"]')) openSet('prof'); });
+  $('rankBody').addEventListener('click', ev => {
+    if (ev.target.closest('[data-rk="name"]')) openSet('prof');
+    const t = ev.target.closest('[data-rk="wk"],[data-rk="all"]'); if (t && t.dataset.rk !== rkMode) { snd('tasto'); rkMode = t.dataset.rk; renderRank(); }
+  });
   document.addEventListener('visibilitychange', () => { if (!authUser) return; if (document.hidden) pushCloud(true); else pullCloud().then(() => pushCloud()); });
   setInterval(() => { if (!document.hidden && authUser) { if (!cloudOk) { pushRow(); pullCloud(); } else { nameRetry(); pushCloud(); } } if (AUTH && !authUser && !document.hidden) signInAnon(); }, 30e3);
   /* il nome della v2 su questo telefono (stesso account): si riprende da solo appena c'è l'accesso */

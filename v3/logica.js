@@ -20,6 +20,10 @@
        6/12, l'utente: "se arcobaleno é impossibile togliamolo. anche la bomba cosa serve se non ci sono ostacoli?": l'Arcobaleno non
        c'è più; la Bomba nasce solo se in campo ci sono cespugli o vasi (altrimenti arriva l'Ape) e toglie del tutto gli ostacoli della
        sua riga e della sua colonna, SENZA toccare i pezzi. Diventa il pezzo da lasciare subito dopo (il prossimo resta quello di prima).
+     · 6/12, l'utente: "togliamo la bomba, è inutile. se trio un ape, se a quattro 2 api": niente più Bomba; 3 pezzi insieme → 1 Ape,
+       4 → 2 Api (5 → 3), che partono da sole una dopo l'altra.
+     · 6/12, l'utente: "se fai un pezzo più grande dell'oggetto richiesto, non deve andare in missione": l'obiettivo prende solo il
+       gradino esatto (prima, dal 5/12, «vale quanto vale»).
        Prima (5/12): Bomba di semi (esplode a croce: riga e colonna intere), da 5 → Arcobaleno (tutti i pezzi del tipo su cui cade salgono di un
        gradino, e partono le fusioni). Quali speciali escono lo decide il livello (L.sp: 0 nessuno, 1 Ape, 2 anche Bomba, 3 tutti);
      · l'APE invece parte da sola, senza mossa (5/12, l'utente: "dovrebbe crearsi in automatico dalla combo e andare a
@@ -86,7 +90,7 @@
 
   const at = (s, r, c) => (r < 0 || c < 0 || r >= s.R || c >= s.C) ? undefined : s.grid[r * s.C + c];
   const isPiece = x => !!(x && x.g);
-  const SPECIALS = ['ape', 'bomba'];
+  const SPECIALS = ['ape'];
   const isSpecial = x => typeof x === 'string';
   function posOf(s, id) { const i = s.grid.findIndex(x => x && x.id === id); return i < 0 ? null : [Math.floor(i / s.C), i % s.C]; }
   const NB = [[1, 0], [0, -1], [0, 1], [-1, 0]];
@@ -169,9 +173,8 @@
         const g0 = me.g; me.g = Math.min(12, me.g + 1 + (me.boost || 0)); me.boost = 0;
         if (me.g > s.best) s.best = me.g;
         const st = { t: 'merge', id: me.id, r: L[0], c: L[1], fr: p[0], fc: p[1], g0, g: me.g, k: from.length + 1, from, combo };
-        let tier = Math.min(from.length - 1, s.sp || 0, 2);             /* 3 pezzi → Ape, 4 o più → Bomba */
-        if (tier === 2 && !s.grid.some(x => x && (x.bush || x.vase))) tier = 1;   /* senza ostacoli la Bomba non serve: arriva l'Ape */
-        if (tier > 0 && s.earn) { st.special = SPECIALS[tier - 1]; s.earn.push({ kind: st.special, r: L[0], c: L[1], id: me.id }); }
+        const apes = s.sp ? Math.min(3, from.length - 1) : 0;           /* 3 pezzi insieme → 1 Ape, 4 → 2, 5 → 3 */
+        if (apes > 0 && s.earn) { st.special = 'ape'; st.apes = apes; for (let k = 0; k < apes; k++) s.earn.push({ kind: 'ape', r: L[0], c: L[1], id: me.id }); }
         steps.push(st);
       }
       hitBush(s, L[0], L[1], steps, act);
@@ -218,7 +221,7 @@
      aperto? Resta sul tabellone. */
   function goalFor(s, g) {
     const open = s.goals.filter(q => q.type === 'make' && q.got < q.n);
-    return open.find(q => q.g === g) || open.filter(q => q.g < g).sort((a, b) => b.g - a.g)[0] || null;
+    return open.find(q => q.g === g) || null;                          /* solo il gradino esatto (6/12) */
   }
   function collect(s, steps, act) {
     if (!makeGoal(s)) return;
@@ -255,6 +258,7 @@
       const mv = gravity(s); if (mv.length) steps.push({ t: 'fall', moves: mv });
       combo = resolve(s, [...act].concat(mv.map(m => m.id)), steps, 1);
     }
+    if (!combo) { collect(s, steps, null); const mv = gravity(s); if (mv.length) { steps.push({ t: 'fall', moves: mv }); combo = resolve(s, mv.map(m => m.id), steps, 0); } }   /* un pezzo dell'obiettivo lasciato giù (la metà delle Cesoie) vola via */
     return { steps, combo };
   }
 
@@ -264,18 +268,19 @@
   function drop(s, c) {
     if (s.done || !canDrop(s, c)) return null;
     s.earn = [];                                                       /* speciali guadagnati in questa mossa (li riempie resolve) */
+    const free = !!s.free; s.free = false;                             /* la metà tagliata con le Cesoie non costa una mossa */
     const res = act(s, c, s.cur);
     s.jolly = false;
-    s.used++; s.moves--;
-    /* le Api partono subito, ognuna dalla casella della sua fusione; la Bomba va in mano */
-    let hand = null;
+    if (!free) { s.used++; s.moves--; }
+    res.free = free;
+    /* le Api partono subito, una dopo l'altra, ognuna dalla casella della sua fusione (anche quelle nate dalle fusioni delle Api) */
     for (let k = 0; k < s.earn.length && k < 30; k++) {
       const e = s.earn[k];
-      if (e.kind === 'ape') { if (won(s)) continue; const ap = apeFly(s, [e.r, e.c], e.id); res.steps.push(...ap.steps); res.ape = (res.ape || 0) + 1; }
-      else if (!hand || SPECIALS.indexOf(e.kind) > SPECIALS.indexOf(hand)) { hand = e.kind; res.specialAt = [e.r, e.c]; }
+      if (won(s)) break;
+      const ap = apeFly(s, [e.r, e.c], e.id); res.steps.push(...ap.steps); res.ape = (res.ape || 0) + 1;
     }
     delete s.earn;
-    if (hand) { s.cur = hand; res.special = hand; }
+    if (free) { s.cur = s.next; s.next = s.back; delete s.back; }      /* torna il pezzo che avevi in mano, e il prossimo di prima */
     else { s.cur = s.next; s.next = spawn(s); }
     endCheck(s);
     res.done = s.done;
@@ -331,13 +336,20 @@
       res.steps.unshift({ t: 'ape', c, r, to: t });
       return res;
     }
-    /* Bomba di semi: toglie del tutto cespugli e vasi della sua riga e della sua colonna; i pezzi restano */
-    const cells = [];
-    for (let k = 0; k < s.C; k++) cells.push([r, k]);
-    for (let k = 0; k < s.R; k++) if (k !== r) cells.push([k, c]);
-    const res = blast(s, cells.filter(([a, b]) => { const x = at(s, a, b); return x && (x.bush || x.vase); }), Infinity);
-    res.steps.unshift({ t: 'bomba', r, c });
-    return res;
+    return { steps: [], combo: 0 };                                    /* (la Bomba è stata tolta il 6/12) */
+  }
+  /* Cesoie (6/12, l'utente: "aggiungerei il potere cesoie per dividerlo"; scelta: "in mano, ma non contarlo come mossa quando viene
+     riposizionato"): il pezzo toccato scende di un gradino e resta lì (se è quello dell'obiettivo vola via); l'altra metà diventa il pezzo
+     in mano e lasciarla non costa una mossa. Il pezzo che avevi in mano diventa il prossimo; il prossimo di prima aspetta e torna dopo. */
+  function cesoie(s, r, c) {
+    const x = at(s, r, c);
+    if (s.done || !isPiece(x) || x.g < 2 || s.jolly || s.free || isSpecial(s.cur)) return null;
+    x.g--;
+    const steps = [{ t: 'cut', id: x.id, r, c, g: x.g }];
+    s.back = s.next; s.next = s.cur; s.cur = x.g; s.free = true;
+    collect(s, steps, null);
+    endCheck(s);
+    return { steps, combo: 0 };
   }
   function endCheck(s) {
     if (won(s)) s.done = 'win';
@@ -399,7 +411,7 @@
     return t;
   }
 
-  const api = { rngOf, parseMap, newGame, spawn, at, landRow, canDrop, anyDrop, gravity, place, drop, act, special, isSpecial, SPECIALS, apeTarget, apeFly, addMoves, clone, won, posOf, hammer, broom, useJolly, jollyG, endCheck };
+  const api = { rngOf, parseMap, newGame, spawn, at, landRow, canDrop, anyDrop, gravity, place, drop, act, special, isSpecial, SPECIALS, apeTarget, apeFly, resolve, addMoves, clone, won, posOf, hammer, broom, cesoie, useJolly, jollyG, endCheck };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.V3 = api;
 })(typeof window !== 'undefined' ? window : globalThis);
