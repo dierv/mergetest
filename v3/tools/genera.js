@@ -84,7 +84,7 @@ const ROWS = {
 const OBS = ['F', 'R', 'S', 'X'];                                     /* blocco 1 formiche, 2 rovi, 3 palude, 4 fuoco */
 const OBS_HINT = {
   F: 'Novità: le <b>formiche</b>! Portale a terra: quando toccano il fondo sono salve.',
-  R: 'Novità: i <b>rovi</b>! Una fusione accanto li sfoltisce, la seconda li toglie.<br>Se per 2 mosse di fila non ne colpisci nessuno, crescono e inglobano un pezzo.',
+  R: 'Novità: i <b>rovi</b>! Una fusione accanto li sfoltisce, la seconda li toglie.<br>Nel rovo sfoltito il pezzo dentro si unisce con uno uguale.<br>Se in una mossa non ne colpisci nessuno, crescono e inglobano un pezzo.',
   S: 'Novità: la <b>palude</b>! A ogni mossa il pezzo sopra scende di un gradino.<br>Puliscila con una fusione sopra o con l\'Ape.',
   X: 'Novità: il <b>fuoco</b>! Brucia subito i pezzi che lo toccano.<br>Si spegne da solo: il numero dice tra quante mosse.'
 };
@@ -276,7 +276,7 @@ function tune(L) {
 }
 const okMoves = (L, m) => L.hard ? m >= 18 && m <= 46 : L.easy || easyAfter(L.n) ? m >= 8 && m <= 30 : m >= 12 && m <= 40;
 
-if (require.main !== module) { module.exports = { nameOf, make, capGoal, hasPairs }; return; }
+if (require.main !== module) { module.exports = { nameOf, make, capGoal, hasPairs, tune, okMoves }; return; }
 if (process.argv.includes('--unisci')) {                              /* scrive i pezzi già fatti, in ordine */
   const parts = process.argv.slice(process.argv.indexOf('--unisci') + 1).filter(x => x.endsWith('.json'));
   writeLevels([].concat(...parts.map(f => JSON.parse(fs.readFileSync(f, 'utf8')))));

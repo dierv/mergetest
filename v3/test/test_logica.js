@@ -2,6 +2,7 @@
 'use strict';
 const V = require('../logica.js');
 const LEVELS = require('../livelli.js');
+const ROVO_MISS0 = 1;   /* come nel gioco */
 let n = 0, bad = 0;
 const ok = (c, msg) => { n++; if (!c) { bad++; console.log('NO  ', msg); } };
 const G = s => { const out = []; for (let r = 0; r < s.R; r++) out.push(s.grid.slice(r * s.C, r * s.C + s.C).map(x => !x ? '.' : x.bush ? (x.bush === 2 ? 'B' : 'b') + (x.hide || '') : String(x.g)).join(' ')); return out; };
@@ -287,18 +288,32 @@ s.cur = 1; V.drop(s, 0);                     /* fine mossa: il 2 sopra il fuoco 
 ok(!s.grid[27] || !s.grid[27].g, 'fuoco: anche il pezzo sopra brucia');
 /* rovi: crescono solo se nessuno è stato colpito, inglobano il pezzo accanto */
 s = game(['. . . . .', '3 r 4 . .'], [{ rovo: true }]);
-s.cur = 1; r = V.drop(s, 4);                 /* lontano: prima mossa a vuoto → i rovi tremano, non crescono ancora */
-ok(!r.steps.some(x => x.t === 'grow') && r.steps.some(x => x.t === 'rovowarn') && s.grid.filter(x => x && x.rovo).length === 1, 'rovi: una mossa a vuoto: tremano (avviso), non crescono');
-s.cur = 2; r = V.drop(s, 4);                 /* seconda mossa a vuoto di fila → ne cresce uno */
-ok(r.steps.some(x => x.t === 'grow') && s.grid.filter(x => x && x.rovo).length === 2 && s.goals[0].n === 2, 'rovi: due mosse a vuoto di fila: crescono (obiettivo ora 2)');
-const gr = r.steps.find(x => x.t === 'grow');
+V.setRovoMiss(1);
+s.cur = 1; r = V.drop(s, 4);                 /* lontano: nessun rovo colpito → ne cresce uno */
+ok(r.steps.some(x => x.t === 'grow') && s.grid.filter(x => x && x.rovo).length === 2 && s.goals[0].n === 2, 'rovi: senza colpi crescono (obiettivo ora 2)');
+let gr = r.steps.find(x => x.t === 'grow');
 ok(gr.pid && gr.hide >= 3, 'rovi: preferiscono inglobare un pezzo (dentro resta come regalo): ' + gr.hide);
-ok(s.grid.find(x => x && x.id === gr.id).bush === 1, 'rovi: quello che cresce nasce leggero (un colpo)');
+ok(s.grid.find(x => x && x.id === gr.id).bush === 2, 'rovi: quello che cresce è pieno');
+V.setRovoMiss(2);
+s = game(['. . . . .', '3 r 4 . .'], [{ rovo: true }]);
+s.cur = 1; r = V.drop(s, 4);
+ok(!r.steps.some(x => x.t === 'grow') && r.steps.some(x => x.t === 'rovowarn'), 'rovi (2 mosse): alla prima mossa a vuoto tremano');
+s.cur = 2; r = V.drop(s, 4);
+ok(r.steps.some(x => x.t === 'grow'), 'rovi (2 mosse): alla seconda crescono');
+V.setRovoMiss(ROVO_MISS0);
 s = game(['. . . . .', '. . . . .', '1 r . . .'], [{ rovo: true }]);
 s.cur = 1; r = V.drop(s, 0);                 /* l'1 sopra l'1 accanto al rovo: fusione accanto → il rovo pieno diventa leggero, niente crescita */
 ok(s.goals[0].got === 0 && s.grid[31].rovo && s.grid[31].bush === 1 && !r.steps.some(x => x.t === 'grow'), 'rovi: un colpo e il rovo pieno diventa leggero (6/12), non cresce se colpito');
 s.cur = 2; r = V.drop(s, 0);                 /* 2 sul 2: altra fusione accanto → il rovo leggero sparisce */
 ok(s.goals[0].got === 1 && !s.grid.some(x => x && x.rovo) && V.won(s), 'rovi: il secondo colpo lo toglie');
+/* 6/12, l'utente: "il rovo leggero è spazio utile per la fusione": il pezzo dentro un rovo leggero si unisce con un uguale */
+s = game(['. . . . .', '. . . . .', '. r3 . . .'], [{ rovo: true }, { make: 12, n: 1 }]);
+s.grid[31].bush = 1;                         /* rovo leggero col 3 dentro */
+s.cur = 3; r = V.drop(s, 2);                 /* un 3 accanto: il 3 esce dal rovo e si unisce */
+ok(s.goals[0].got === 1 && !s.grid.some(x => x && x.rovo) && s.grid.some(x => x && x.g === 4) && r.steps.some(x => x.t === 'bush' && x.hits[0].free), 'rovi: nel rovo leggero il pezzo dentro si unisce (il rovo sparisce e conta)');
+s = game(['. . . . .', '. . . . .', '. r3 . . .'], [{ rovo: true }, { make: 12, n: 1 }]);
+s.cur = 3; r = V.drop(s, 2);                 /* rovo pieno: il 3 accanto non si unisce col 3 dentro */
+ok(s.goals[0].got === 0 && s.grid[31].rovo && s.grid[31].bush === 2 && s.grid[32].g === 3, 'rovi: il rovo pieno blocca, il pezzo dentro non si unisce');
 /* palude: affonda il pezzo sopra a ogni mossa, si pulisce con una fusione sopra */
 s = game(['. . . . .', 's3 . . . s'], [{ palude: true }]);
 ok(s.goals[0].n === 2 && s.sw[30] === 1 && s.sw[34] === 1 && s.grid[30].g === 3, 'palude: 2 caselle, una col 3 sopra');

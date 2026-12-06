@@ -143,7 +143,20 @@
   @keyframes spr4 { from { background-position: 0 0; } to { background-position: 133.333% 0; } }
   .piece .spr { position: absolute; left: 3%; top: 3%; width: 94%; height: 94%; transform-origin: 50% 85%; }
   /* il pezzo che tocca il fuoco prende fuoco, poi brucia (6/12); scintille, fumo, bolle viola della palude */
-  .burnfl { position: absolute; left: 4%; top: -10%; width: 92%; height: 92%; pointer-events: none; transform-origin: 50% 90%; }
+  /* 6/12, l'utente: "gli oggetti che prendono fuoco deve sembrare fuoco vero, non la stessa fiamma dell'oggetto": lingue di fuoco a particelle */
+  /* 6/12, l'utente: "gli oggetti che prendono fuoco deve sembrare fuoco vero, non la stessa fiamma dell'oggetto": fiamma a strati che tremola + lingue che salgono */
+  .pfire { position: absolute; width: calc(var(--cs) * .95); height: calc(var(--cs) * .95); margin: calc(var(--cs) * -.62) 0 0 calc(var(--cs) * -.475); pointer-events: none; transform-origin: 50% 100%; }
+  .pfire i { position: absolute; left: 50%; border-radius: 50% 0 50% 50%; filter: blur(1.6px); animation: pfl .16s ease-in-out infinite alternate; }
+  .pfire i.o { width: 64%; height: 64%; margin-left: -32%; bottom: 6%; background: radial-gradient(circle at 68% 32%, #ffc23a 0%, #ff7a18 45%, #e8380c 75%, rgba(200,30,0,.85) 100%); }
+  .pfire i.l, .pfire i.r { width: 40%; height: 40%; bottom: 4%; background: radial-gradient(circle at 68% 32%, #ffd04a 0%, #ff8a1c 50%, rgba(230,60,10,.9) 100%); animation-duration: .2s; }
+  .pfire i.l { margin-left: -42%; animation-delay: -.08s; } .pfire i.r { margin-left: 2%; animation-delay: -.13s; animation-duration: .17s; }
+  .pfire i.m { width: 46%; height: 46%; margin-left: -23%; bottom: 9%; background: radial-gradient(circle at 66% 34%, #fff4b8 0%, #ffd040 40%, #ff9a1c 85%); animation-duration: .12s; animation-delay: -.05s; }
+  .pfire i.c { width: 24%; height: 24%; margin-left: -12%; bottom: 12%; background: radial-gradient(circle at 60% 40%, #ffffff 0%, #fff8d6 55%, #ffe07a 100%); filter: blur(1px); animation-duration: .1s; }
+  @keyframes pfl { from { transform: rotate(-45deg) scale(1, 1); } to { transform: rotate(-41deg) scale(1.08, .9); } }
+  .flame { position: absolute; width: calc(var(--cs) * .16); height: calc(var(--cs) * .16); margin: calc(var(--cs) * -.08) 0 0 calc(var(--cs) * -.08); pointer-events: none;
+    border-radius: 50% 0 50% 50%; filter: blur(1px); background: radial-gradient(circle at 66% 34%, #fff2a8, #ffae2a 50%, #ff5612 90%); }
+  .glowb { position: absolute; width: calc(var(--cs) * 1.5); height: calc(var(--cs) * 1.5); margin: calc(var(--cs) * -.8) 0 0 calc(var(--cs) * -.75); border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, rgba(255,190,80,.5), rgba(255,110,30,.22) 45%, rgba(255,60,0,0) 70%); }
   .ember { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: radial-gradient(#fff7b0, #ffb020 55%, rgba(255,90,18,0) 75%); }
   .smoke { position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; background: radial-gradient(rgba(80,70,66,.5), rgba(80,70,66,0) 70%); }
   .swring { position: absolute; width: var(--cs); height: var(--cs); margin: calc(var(--cs) * -.5) 0 0 calc(var(--cs) * -.5); border-radius: 50%; pointer-events: none;
@@ -693,7 +706,7 @@
       <div><img src="../v2/art/mondo1/minigioco/frutto1.webp" alt="">gratis ogni 2 ore · 10 punti = 1 <img src="../v2/art/ui/fulmine.webp" alt=""></div>
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
-    <p class="ver" id="ver">versione 20261206-1113</p>
+    <p class="ver" id="ver">versione 20261206-1215</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -726,12 +739,12 @@
   }
 </script>
 <script src="../v2/suoni.js"></script>
-<script src="logica.js?v=20261206-1113"></script>
-<script src="livelli.js?v=20261206-1113"></script>
-<script src="serra.js?v=20261206-1113"></script>
-<script src="puzzle.js?v=20261206-1113"></script>
-<script src="mondo.js?v=20261206-1113"></script>
-<script src="minigioco.js?v=20261206-1113"></script>
+<script src="logica.js?v=20261206-1215"></script>
+<script src="livelli.js?v=20261206-1215"></script>
+<script src="serra.js?v=20261206-1215"></script>
+<script src="puzzle.js?v=20261206-1215"></script>
+<script src="mondo.js?v=20261206-1215"></script>
+<script src="minigioco.js?v=20261206-1215"></script>
 <script>
 (function () {
   'use strict';
@@ -1329,6 +1342,26 @@
         { transform: `translate(${dx}px, ${-up}px) scale(${sz * (cls === 'smoke' ? 2 : .4)})`, opacity: 0 }], ms * (.8 + Math.random() * .5), 'ease-out').then(() => d.remove());
     }
   }
+  function flames(x, y, ms) {                                          /* il pezzo prende fuoco: fiamma vera che cresce, tremola e cala */
+    if (SPD < 1) return;                                              /* prove automatiche: niente effetti */
+    const glow = document.createElement('div'); glow.className = 'glowb'; glow.style.left = x + 'px'; glow.style.top = y + 'px'; $('fx').appendChild(glow);
+    anim(glow, [{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'scale(1)', offset: .3 }, { opacity: .7, transform: 'scale(1.1)', offset: .7 }, { opacity: 0, transform: 'scale(.7)' }], ms + 250).then(() => glow.remove());
+    const f = document.createElement('div'); f.className = 'pfire'; f.innerHTML = '<i class="l"></i><i class="r"></i><i class="o"></i><i class="m"></i><i class="c"></i>';
+    f.style.left = x + 'px'; f.style.top = (y + cs * .28) + 'px'; $('fx').appendChild(f);
+    anim(f, [{ transform: 'scale(.2, .1)', opacity: 0 }, { transform: 'scale(1.05, 1.5)', opacity: 1, offset: .22 }, { transform: 'scale(.95, 1.25)', opacity: 1, offset: .4 },
+      { transform: 'scale(1.08, 1.55)', opacity: 1, offset: .58 }, { transform: 'scale(.9, 1.1)', opacity: .95, offset: .78 }, { transform: 'scale(.4, .3)', opacity: 0 }], ms, 'ease-in-out').then(() => f.remove());
+    const t0 = performance.now();
+    const tick = setInterval(() => {                                   /* lingue di fuoco che si staccano e salgono */
+      const k = (performance.now() - t0) / ms; if (k >= .9) { clearInterval(tick); return; }
+      for (let j = 0; j < 2; j++) {
+        const d = document.createElement('div'); d.className = 'flame';
+        d.style.left = (x + (Math.random() - .5) * cs * .5) + 'px'; d.style.top = (y - cs * (.05 + Math.random() * .2)) + 'px'; $('fx').appendChild(d);
+        const up = cs * (.45 + Math.random() * .4), sway = (Math.random() - .5) * cs * .3, sz = .7 + Math.random() * .7;
+        anim(d, [{ transform: `translate(0,0) rotate(-45deg) scale(${sz})`, opacity: .95 }, { transform: `translate(${sway * .5}px, ${-up * .5}px) rotate(-45deg) scale(${sz * .7})`, opacity: .9, offset: .5 },
+          { transform: `translate(${sway}px, ${-up}px) rotate(-45deg) scale(.1)`, opacity: 0 }], 420 + Math.random() * 200, 'ease-out').then(() => d.remove());
+      }
+    }, 60);
+  }
   const ROVO_P = [1, 2, 3, 4, 5].map(k => MY + 'rovo_p' + k + '.webp');
   function leaves(x, y, n, size, rovo) {                               /* rovo: anche pezzetti di rovo (more, spine) */
     const k0 = size || cs;
@@ -1431,9 +1464,7 @@
         st.items.forEach(it => {
           const el = pcs.get(it.id); pcs.delete(it.id); const [x, y] = cellXY(it.r, it.c);
           if (!el) return;
-          const fl = document.createElement('img'); fl.className = 'burnfl'; fl.src = FIRE_IMG; el.appendChild(fl);
-          anim(fl, [{ transform: 'translateY(25%) scale(.2)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1, offset: .25 }, { transform: 'scale(.95) rotate(-4deg)', opacity: 1, offset: .5 },
-            { transform: 'scale(1.05) rotate(3deg)', opacity: 1, offset: .7 }, { transform: 'translateY(-25%) scale(.5)', opacity: 0 }], 1000);
+          flames(x, y, 950);
           motes(x, y, 6, 'ember', 1.1, 800);
           setTimeout(() => { motes(x, y, 5, 'smoke', 1.3, 1100); motes(x, y, 5, 'ember', .9, 700); }, 550 * SPD);
           gone.push(anim(el.firstChild, [{ filter: 'none', transform: 'scale(1)', opacity: 1 },
@@ -1447,7 +1478,16 @@
         st.items.forEach(it => {
           const el = fireM.get(it.id); if (!el) return;
           if (it.n > 0) { el.querySelector('b').textContent = it.n; pop(el.querySelector('b'), 1.4); }
-          else { fireM.delete(it.id); const [x, y] = cellXY(it.r, it.c); leaves(x, y, 4); anim(el, [{ opacity: 1 }, { opacity: 0, transform: el.style.transform + ' scale(.4)' }], 420).then(() => el.remove()); }
+          else {                                                      /* si spegne: si abbassa tremolando e va in fumo (6/12: niente foglie) */
+            fireM.delete(it.id); const [x, y] = cellXY(it.r, it.c); const im = el.querySelector('img');
+            el.querySelectorAll('i, b').forEach(e => e.remove());
+            if (im) anim(im, [{ transform: 'scale(1, 1)', filter: 'none', opacity: 1 }, { transform: 'scale(1.1, .8)', filter: 'brightness(1.2)', opacity: 1, offset: .2 },
+              { transform: 'scale(.8, .55)', filter: 'brightness(.8)', opacity: .9, offset: .45 }, { transform: 'scale(.9, .35)', filter: 'brightness(.6)', opacity: .7, offset: .65 },
+              { transform: 'scale(.4, .1)', filter: 'brightness(.3) grayscale(.6)', opacity: 0 }], 650);
+            setTimeout(() => { motes(x, y + cs * .2, 7, 'smoke', 1.4, 1300); motes(x, y + cs * .25, 4, 'ember', .7, 600); }, 250 * SPD);
+            if (!P.mute && window.SUONI && !SILENT) SUONI.play('rovente', 'A');   /* sfrigola e si spegne */
+            wait(700).then(() => el.remove());
+          }
         });
         await wait(120);
       } else if (st.t === 'rovowarn') {                               /* una mossa a vuoto: i rovi tremano, alla prossima crescono */
@@ -1456,7 +1496,7 @@
       } else if (st.t === 'grow') {                                   /* i rovi crescono e inglobano il pezzo */
         snd('cespuglio');
         const old = st.pid ? pcs.get(st.pid) : null; if (old) { pcs.delete(st.pid); old.remove(); }
-        const e = makeBush({ id: st.id, bush: 1, rovo: true, hide: st.hide }, st.r, st.c);
+        const e = makeBush({ id: st.id, bush: 2, rovo: true, hide: st.hide }, st.r, st.c);
         { const [x, y] = cellXY(st.r, st.c); setTimeout(() => leaves(x, y, 7, cs * .8, true), 220 * SPD); }
         anim(e, [{ transform: tf(st.from[0], st.from[1]) + ' scale(.4)', opacity: .3 }, { transform: tf(st.r, st.c) + ' scale(1.1)', opacity: 1, offset: .7 }, { transform: tf(st.r, st.c) }], 380, 'ease-out');
         const rg = s.goals.findIndex(g => g.type === 'rovo'); if (rg >= 0) drawGoals();

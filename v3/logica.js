@@ -190,11 +190,27 @@
   const isObstacle = x => !!(x && (x.bush || x.vase));
 
   /* fusioni a catena a partire dai pezzi "attivi" (appena arrivati o mossi). Restituisce i passi da animare. */
+  /* 6/12, l'utente: "il rovo leggero è spazio utile per la fusione, quindi se sotto c'è una pianta, posso fare la fusione. l'unico
+     bloccante è il rovo spesso": il pezzo dentro un rovo leggero che tocca un uguale esce (il rovo sparisce e conta) e si unisce */
+  function freeRovi(s, steps, act) {
+    const hits = [];
+    for (let i = 0; i < s.grid.length; i++) {
+      const x = s.grid[i]; if (!x || !x.rovo || x.bush !== 1 || !x.hide) continue;
+      const r = Math.floor(i / s.C), c = i % s.C;
+      if (!NB.some(([dr, dc]) => { const y = at(s, r + dr, c + dc); return isPiece(y) && y.g === x.hide; })) continue;
+      const np = { id: s.nid++, g: x.hide }; s.grid[i] = np; if (act) act.add(np.id); s.rovoHit = true;
+      const bg = s.goals.find(g => g.type === 'rovo'); if (bg) bg.got++;
+      hits.push({ id: x.id, r, c, hp: 0, hide: x.hide, rovo: true, free: np.id });
+    }
+    if (hits.length) steps.push({ t: 'bush', hits });
+    return hits.length;
+  }
   function resolve(s, active, steps, combo0) {
     let combo = combo0 || 0;
     const act = new Set(active);
     for (let guard = 0; guard < 500; guard++) {
       if (burn(s, steps)) settle(s, steps, act);                        /* chi tocca il fuoco brucia prima di unirsi */
+      freeRovi(s, steps, act);
       /* il pezzo attivo più in basso (poi più a sinistra) che tocca un uguale */
       let pick = null;
       act.forEach(id => {
@@ -414,12 +430,12 @@
     return { steps: [], combo: 0 };                                    /* (la Bomba è stata tolta il 6/12) */
   }
   /* fine di una mossa vera: il fuoco cala (e a zero si spegne), i rovi crescono se nessuno è stato colpito, la palude affonda i pezzi */
-  let ROVO_MISS = 2;
+  let ROVO_MISS = 1;                                                 /* 6/12, l'utente: "terrei il rovo come prima": crescono a ogni mossa a vuoto */
   function turnEnd(s, steps) {
     const fires = [];
     s.grid.forEach((x, i) => { if (x && x.fire) { x.fire--; fires.push({ id: x.id, r: Math.floor(i / s.C), c: i % s.C, n: x.fire }); if (x.fire <= 0) s.grid[i] = null; } });
     if (fires.length) steps.push({ t: 'fire', items: fires });
-    /* 6/12: i rovi crescono quando per ROVO_MISS mosse di fila non ne colpisci nessuno (a ogni mossa erano troppo veloci) */
+    /* i rovi crescono quando per ROVO_MISS mosse di fila non ne colpisci nessuno (o non ne liberi uno) */
     if (s.rovoHit) s.rovoMiss = 0; else s.rovoMiss = (s.rovoMiss || 0) + 1;
     if (s.rovoMiss >= ROVO_MISS) {
       const opts = [];
@@ -435,13 +451,13 @@
       if (opts.length) {
         s.rovoMiss = 0;
         const o = opts[Math.floor(s.rng2() * opts.length)], y = at(s, o.r, o.c);
-        const nr = { id: s.nid++, bush: 1, rovo: true, hide: isPiece(y) ? y.g : 0 };   /* il rovo che cresce nasce leggero: un colpo e sparisce (6/12) */
+        const nr = { id: s.nid++, bush: 2, rovo: true, hide: isPiece(y) ? y.g : 0 };   /* il rovo nuovo è pieno */
         s.grid[o.r * s.C + o.c] = nr;
         const rg = s.goals.find(g => g.type === 'rovo'); if (rg) rg.n++;
         steps.push({ t: 'grow', id: nr.id, r: o.r, c: o.c, from: o.from, pid: isPiece(y) ? y.id : null, hide: nr.hide });
       }
     }
-    if (s.rovoMiss === ROVO_MISS - 1 && s.grid.some(x => x && x.rovo)) steps.push({ t: 'rovowarn' });   /* alla prossima mossa a vuoto crescono */
+    if (ROVO_MISS > 1 && s.rovoMiss === ROVO_MISS - 1 && s.grid.some(x => x && x.rovo)) steps.push({ t: 'rovowarn' });   /* alla prossima mossa a vuoto crescono */
     const sink = [];
     if (s.sw) s.sw.forEach((w, i) => {
       const x = s.grid[i]; if (!w || !isPiece(x)) return;
