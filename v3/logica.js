@@ -285,9 +285,12 @@
     const hits = [], vases = [];
     NB.forEach(([dr, dc]) => { const r = r0 + dr, c = c0 + dc, x = at(s, r, c); if (x && x.bush) hits.push([r, c, x]); if (x && x.vase) vases.push([r, c, x]); });
     hitVases(s, vases, 1, steps);
-    if (!hits.length) return;
+    /* 6/12, l'utente: "un merge vicino al leggero non toglie il leggero… il leggero viene rimosso solo se il merge avviene dentro il
+       leggero": il rovo leggero col pezzo dentro non prende colpi dalle fusioni accanto (si toglie unendo il pezzo dentro, freeRovi) */
+    const hits2 = hits.filter(([, , x]) => !(x.rovo && x.bush === 1 && x.hide));
+    if (!hits2.length) return;
     const st = { t: 'bush', hits: [] };
-    hits.forEach(([r, c, x]) => {
+    hits2.forEach(([r, c, x]) => {
       x.bush--; if (x.rovo) s.rovoHit = true;
       const h = { id: x.id, r, c, hp: x.bush, hide: x.hide, rovo: !!x.rovo };
       if (x.bush <= 0) {

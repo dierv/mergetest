@@ -145,7 +145,7 @@
   /* il pezzo che tocca il fuoco prende fuoco, poi brucia (6/12); scintille, fumo, bolle viola della palude */
   /* 6/12, l'utente: "gli oggetti che prendono fuoco deve sembrare fuoco vero, non la stessa fiamma dell'oggetto": lingue di fuoco a particelle */
   /* 6/12, l'utente: "gli oggetti che prendono fuoco deve sembrare fuoco vero, non la stessa fiamma dell'oggetto": fiamma a strati che tremola + lingue che salgono */
-  .pfire { position: absolute; width: calc(var(--cs) * .95); height: calc(var(--cs) * .95); margin: calc(var(--cs) * -.62) 0 0 calc(var(--cs) * -.475); pointer-events: none; transform-origin: 50% 100%; }
+  .pfire { position: absolute; width: calc(var(--cs) * .5); height: calc(var(--cs) * .5); margin: calc(var(--cs) * -.34) 0 0 calc(var(--cs) * -.25); pointer-events: none; transform-origin: 50% 100%; }
   .pfire i { position: absolute; left: 50%; border-radius: 50% 0 50% 50%; filter: blur(1.6px); animation: pfl .16s ease-in-out infinite alternate; }
   .pfire i.o { width: 64%; height: 64%; margin-left: -32%; bottom: 6%; background: radial-gradient(circle at 68% 32%, #ffc23a 0%, #ff7a18 45%, #e8380c 75%, rgba(200,30,0,.85) 100%); }
   .pfire i.l, .pfire i.r { width: 40%; height: 40%; bottom: 4%; background: radial-gradient(circle at 68% 32%, #ffd04a 0%, #ff8a1c 50%, rgba(230,60,10,.9) 100%); animation-duration: .2s; }
@@ -153,9 +153,10 @@
   .pfire i.m { width: 46%; height: 46%; margin-left: -23%; bottom: 9%; background: radial-gradient(circle at 66% 34%, #fff4b8 0%, #ffd040 40%, #ff9a1c 85%); animation-duration: .12s; animation-delay: -.05s; }
   .pfire i.c { width: 24%; height: 24%; margin-left: -12%; bottom: 12%; background: radial-gradient(circle at 60% 40%, #ffffff 0%, #fff8d6 55%, #ffe07a 100%); filter: blur(1px); animation-duration: .1s; }
   @keyframes pfl { from { transform: rotate(-45deg) scale(1, 1); } to { transform: rotate(-41deg) scale(1.08, .9); } }
-  .flame { position: absolute; width: calc(var(--cs) * .16); height: calc(var(--cs) * .16); margin: calc(var(--cs) * -.08) 0 0 calc(var(--cs) * -.08); pointer-events: none;
-    border-radius: 50% 0 50% 50%; filter: blur(1px); background: radial-gradient(circle at 66% 34%, #fff2a8, #ffae2a 50%, #ff5612 90%); }
-  .glowb { position: absolute; width: calc(var(--cs) * 1.5); height: calc(var(--cs) * 1.5); margin: calc(var(--cs) * -.8) 0 0 calc(var(--cs) * -.75); border-radius: 50%; pointer-events: none;
+  .flame { position: absolute; width: calc(var(--cs) * .11); height: calc(var(--cs) * .11); margin: calc(var(--cs) * -.055) 0 0 calc(var(--cs) * -.055); pointer-events: none;
+    border-radius: 50% 0 50% 50%; filter: blur(.6px); background: radial-gradient(circle at 66% 34%, #fff2a8, #ffae2a 50%, #ff5612 90%); }
+  .flame.dot { width: calc(var(--cs) * .06); height: calc(var(--cs) * .06); border-radius: 50%; filter: none; background: radial-gradient(circle, #fffbe0, #ffc43a 55%, rgba(255,90,18,0) 75%); }
+  .glowb { position: absolute; width: calc(var(--cs) * 1.1); height: calc(var(--cs) * 1.1); margin: calc(var(--cs) * -.6) 0 0 calc(var(--cs) * -.55); border-radius: 50%; pointer-events: none;
     background: radial-gradient(circle, rgba(255,190,80,.5), rgba(255,110,30,.22) 45%, rgba(255,60,0,0) 70%); }
   .ember { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: radial-gradient(#fff7b0, #ffb020 55%, rgba(255,90,18,0) 75%); }
   .smoke { position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; background: radial-gradient(rgba(80,70,66,.5), rgba(80,70,66,0) 70%); }
@@ -706,7 +707,7 @@
       <div><img src="../v2/art/mondo1/minigioco/frutto1.webp" alt="">gratis ogni 2 ore · 10 punti = 1 <img src="../v2/art/ui/fulmine.webp" alt=""></div>
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
-    <p class="ver" id="ver">versione 20261206-1241</p>
+    <p class="ver" id="ver">versione 20261206-1312</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -739,12 +740,12 @@
   }
 </script>
 <script src="../v2/suoni.js"></script>
-<script src="logica.js?v=20261206-1241"></script>
-<script src="livelli.js?v=20261206-1241"></script>
-<script src="serra.js?v=20261206-1241"></script>
-<script src="puzzle.js?v=20261206-1241"></script>
-<script src="mondo.js?v=20261206-1241"></script>
-<script src="minigioco.js?v=20261206-1241"></script>
+<script src="logica.js?v=20261206-1312"></script>
+<script src="livelli.js?v=20261206-1312"></script>
+<script src="serra.js?v=20261206-1312"></script>
+<script src="puzzle.js?v=20261206-1312"></script>
+<script src="mondo.js?v=20261206-1312"></script>
+<script src="minigioco.js?v=20261206-1312"></script>
 <script>
 (function () {
   'use strict';
@@ -1347,20 +1348,21 @@
     const glow = document.createElement('div'); glow.className = 'glowb'; glow.style.left = x + 'px'; glow.style.top = y + 'px'; $('fx').appendChild(glow);
     anim(glow, [{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'scale(1)', offset: .3 }, { opacity: .7, transform: 'scale(1.1)', offset: .7 }, { opacity: 0, transform: 'scale(.7)' }], ms + 250).then(() => glow.remove());
     const f = document.createElement('div'); f.className = 'pfire'; f.innerHTML = '<i class="l"></i><i class="r"></i><i class="o"></i><i class="m"></i><i class="c"></i>';
-    f.style.left = x + 'px'; f.style.top = (y + cs * .28) + 'px'; $('fx').appendChild(f);
+    f.style.left = x + 'px'; f.style.top = (y + cs * .3) + 'px'; $('fx').appendChild(f);
     anim(f, [{ transform: 'scale(.2, .1)', opacity: 0 }, { transform: 'scale(1.05, 1.5)', opacity: 1, offset: .22 }, { transform: 'scale(.95, 1.25)', opacity: 1, offset: .4 },
       { transform: 'scale(1.08, 1.55)', opacity: 1, offset: .58 }, { transform: 'scale(.9, 1.1)', opacity: .95, offset: .78 }, { transform: 'scale(.4, .3)', opacity: 0 }], ms, 'ease-in-out').then(() => f.remove());
     const t0 = performance.now();
     const tick = setInterval(() => {                                   /* lingue di fuoco che si staccano e salgono */
       const k = (performance.now() - t0) / ms; if (k >= .9) { clearInterval(tick); return; }
-      for (let j = 0; j < 2; j++) {
-        const d = document.createElement('div'); d.className = 'flame';
-        d.style.left = (x + (Math.random() - .5) * cs * .5) + 'px'; d.style.top = (y - cs * (.05 + Math.random() * .2)) + 'px'; $('fx').appendChild(d);
-        const up = cs * (.45 + Math.random() * .4), sway = (Math.random() - .5) * cs * .3, sz = .7 + Math.random() * .7;
+      const n = 3 + Math.round(4 * Math.sin(Math.PI * k));              /* tante particelle piccole: crescono e poi calano */
+      for (let j = 0; j < n; j++) {
+        const d = document.createElement('div'); d.className = 'flame' + (Math.random() < .4 ? ' dot' : '');
+        d.style.left = (x + (Math.random() - .5) * cs * .7) + 'px'; d.style.top = (y + cs * (.3 - Math.random() * .45)) + 'px'; $('fx').appendChild(d);
+        const up = cs * (.3 + Math.random() * .45), sway = (Math.random() - .5) * cs * .3, sz = .6 + Math.random() * .8;
         anim(d, [{ transform: `translate(0,0) rotate(-45deg) scale(${sz})`, opacity: .95 }, { transform: `translate(${sway * .5}px, ${-up * .5}px) rotate(-45deg) scale(${sz * .7})`, opacity: .9, offset: .5 },
           { transform: `translate(${sway}px, ${-up}px) rotate(-45deg) scale(.1)`, opacity: 0 }], 420 + Math.random() * 200, 'ease-out').then(() => d.remove());
       }
-    }, 60);
+    }, 40);
   }
   const ROVO_P = [1, 2, 3, 4, 5].map(k => MY + 'rovo_p' + k + '.webp');
   function leaves(x, y, n, size, rovo) {                               /* rovo: anche pezzetti di rovo (more, spine) */

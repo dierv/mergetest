@@ -319,6 +319,9 @@ s.grid[26].bush = 1;                         /* rovo leggero col 3 dentro, sopra
 s.cur = 1; r = V.drop(s, 4);
 ok(!s.grid.some(x => x && x.rovo && x.hide === 3), 'rovi: il rovo leggero col pezzo unito sparisce');
 ok(s.grid[25] && s.grid[25].rovo && s.grid[25].bush === 1, 'rovi: il rovo spesso accanto al leggero diventa leggero (la fusione avviene nel rovo leggero)');
+s = game(['. . . . .', '. . . . .', '1 r3 . . .'], [{ rovo: true }, { make: 12, n: 1 }]);
+s.grid[31].bush = 1; s.cur = 1; r = V.drop(s, 0);   /* fusione accanto al rovo leggero col 3 dentro: il leggero resta (6/12) */
+ok(s.grid[31] && s.grid[31].rovo && s.grid[31].bush === 2 && s.goals[0].got === 0, 'rovi: una fusione accanto al rovo leggero non lo toglie (si toglie solo unendo il pezzo dentro) e non conta come colpo: torna spesso');
 s = game(['. . . . .', '. . . . .', '. r3 . . .'], [{ rovo: true }, { make: 12, n: 1 }]);
 s.cur = 3; r = V.drop(s, 2);                 /* rovo pieno: il 3 accanto non si unisce col 3 dentro */
 ok(s.goals[0].got === 0 && s.grid[31].rovo && s.grid[31].bush === 2 && s.grid[32].g === 3, 'rovi: il rovo pieno blocca, il pezzo dentro non si unisce');

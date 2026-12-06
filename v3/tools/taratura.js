@@ -107,7 +107,7 @@ LEVELS.forEach((L, i) => {
   const med = need(L, games, 'medio'), bra = fast ? med : need(L, games, 'bravo'), cas = fast ? med : need(L, games, 'caso');
   const target = targetOf(L);
   let m = 1; while (m < 200 && winRate(med, m) < target) m++;
-  m = Math.max(m, 8);                                                  /* mai meno di 8 mosse, anche se basta 1 (6/12: il 201 ne aveva 1) */
+  m = Math.max(m, 10);                                                 /* mai meno di 10 mosse (6/12, l'utente: "almeno una decina di mosse") */
   chosen.push(m);
   const pct = a => Math.round(winRate(a, m) * 100) + '%';
   const stuck = med.filter(x => x === Infinity).length;

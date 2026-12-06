@@ -84,7 +84,7 @@ const ROWS = {
 const OBS = ['F', 'R', 'S', 'X'];                                     /* blocco 1 formiche, 2 rovi, 3 palude, 4 fuoco */
 const OBS_HINT = {
   F: 'Novità: le <b>formiche</b>! Portale a terra: quando toccano il fondo sono salve.',
-  R: 'Novità: i <b>rovi</b>! Una fusione accanto li sfoltisce, la seconda li toglie.<br>Nel rovo sfoltito il pezzo dentro si unisce con uno uguale.<br>Se in una mossa non ne colpisci nessuno, crescono: il rovo sfoltito torna fitto, o accanto a uno fitto ne spunta uno nuovo.',
+  R: 'Novità: i <b>rovi</b>! Una fusione accanto lo sfoltisce.<br>Nel rovo sfoltito unisci il pezzo dentro con uno uguale: così il rovo sparisce.<br>Se in una mossa non ne colpisci nessuno, crescono: il rovo sfoltito torna fitto, o accanto a uno fitto ne spunta uno nuovo.',
   S: 'Novità: la <b>palude</b>! A ogni mossa il pezzo sopra scende di un gradino.<br>Puliscila con una fusione sopra o con l\'Ape.',
   X: 'Novità: il <b>fuoco</b>! Brucia subito i pezzi che lo toccano.<br>Si spegne da solo: il numero dice tra quante mosse.'
 };
@@ -135,8 +135,8 @@ function make(n, seed) {
   } else if (kind === 'R') {                                          /* rovi: si rompono come i cespugli, crescono se non li colpisci */
     if (!first && rnd() < 0.5) rows.push(upRow(pick(ROWS.p, rnd)));
     const nr = first ? 1 : Math.min(2, 1 + Math.floor(lvl / 3));
-    if (first) rows.push(upRow(pick(['1 2 r 2 1', '2 1 r 1 2'], rnd)));   /* il primo: un rovo fra i pezzi, si colpisce subito */
-    else for (let k = 0; k < nr; k++) rows.push(upRow(pick(ROWS.r, rnd).split(' ').map(t => t === 'r' && rnd() < 0.25 ? 'r' + (2 + Math.floor(rnd() * 3)) : t).join(' ')));
+    if (first) rows.push(upRow(pick(['1 2 r2 2 1', '2 1 r1 1 2'], rnd)));   /* il primo: un rovo fra i pezzi, si colpisce subito; dentro un pezzo uguale ai vicini */
+    else for (let k = 0; k < nr; k++) rows.push(upRow(pick(ROWS.r, rnd).split(' ').map(t => t === 'r' ? 'r' + (1 + Math.floor(rnd() * 3)) : t).join(' ')));   /* 6/12: ogni rovo ha un pezzo dentro (il leggero si toglie unendolo) */
     goals.push({ rovo: true });
   } else if (kind === 'S') {                                          /* palude sul fondo, a volte con un pezzo sopra */
     rows.push(upRow(pick(first ? ['s . s . s', '. s . s .'] : ROWS.s, rnd).split(' ').map(t => t === 's' && rnd() < 0.35 ? 's' + (1 + Math.floor(rnd() * 3)) : t).join(' ')));
@@ -198,7 +198,7 @@ function mix(rows, goals, obs, sh, lvl, rnd) {
   const pc = () => String(1 + Math.floor(rnd() * 3) + sh);
   if ((k === 'B' || k === 'R') && g.length >= 4) return rows;
   if (k === 'B') { g.push(hide(pick(ROWS.b, rnd), rnd, 0.22, 4).split(' ').map(t => t.replace(/\d+/, d => +d + sh))); goals.push({ bush: true }); }
-  if (k === 'R') { g.push(pick(ROWS.r, rnd).split(' ').map(t => t === 'r' && rnd() < 0.25 ? 'r' + (2 + Math.floor(rnd() * 3) + sh) : t)); goals.push({ rovo: true }); }
+  if (k === 'R') { g.push(pick(ROWS.r, rnd).split(' ').map(t => t === 'r' ? 'r' + (1 + Math.floor(rnd() * 3) + sh) : t)); goals.push({ rovo: true }); }
   if (k === 'V') {
     const pat = pick(ROWS.v, rnd).split(' '); let any = 0;
     pat.forEach((t, c) => { if (t === '.') return; const h = height(c); if (h >= 5 || (g[h] && g[h][c] === 's')) return; put(h, c, t); any++; });
@@ -251,7 +251,7 @@ function capGoal(L) {
   for (let r = 0; r < R; r++) for (let c = 0; c < 5; c++) {
     const t = g[r][c];
     const hid = /^([bBr])(\d+)$/.exec(t);
-    if (hid && +hid[2] >= m) { g[r][c] = hid[1] + (m - 1 >= 2 ? m - 1 : ''); continue; }
+    if (hid && +hid[2] >= m) { g[r][c] = hid[1] + (hid[1] === 'r' ? Math.max(1, m - 1) : m - 1 >= 2 ? m - 1 : ''); continue; }   /* il rovo tiene sempre un pezzo dentro */
     const v = val(t);
     if (!v || v < m) continue;
     const nb = [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].map(([a, b2]) => g[a] && val(g[a][b2] || '')).filter(Boolean);
@@ -267,16 +267,27 @@ function hasPairs(L) {
     for (const [a, b] of [[0, 1], [1, 0]]) { const y = VV.at(t, r + a, c + b); if (y && y.g === x.g) return true; } }
   return false;
 }
-const GAMES = 160;                                                   /* 6/12: meno partite, con gli ostacoli nuovi il simulatore è più lento */
+const GAMES = 110, GAMES_B = 30;                                     /* 6/12: meno partite, con gli ostacoli nuovi il simulatore è più lento */
 function tune(L) {
-  const med = T.need(L, GAMES, 'medio'), bra = T.need(L, 70, 'bravo');
+  const med = T.need(L, GAMES, 'medio'), bra = T.need(L, GAMES_B, 'bravo');
   const target = T.targetOf(L);
   let m = 1; while (m < 200 && T.winRate(med, m) < target) m++;
-  return { m, bravo: T.winRate(bra, m), medio5: T.winRate(med, m + 5) };
+  return { m, bravo: T.winRate(bra, m), medio5: T.winRate(med, m + 5), bmed: bra[bra.length >> 1] };
 }
-const okMoves = (L, m) => L.hard ? m >= 18 && m <= 46 : L.easy || easyAfter(L.n) ? m >= 8 && m <= 30 : m >= 12 && m <= 40;
+/* 6/12, l'utente: "i livelli son troppo semplici, non posso finire in 2 o 1 mossa. anche quelli semplici devono avere almeno una decina
+   di mosse": anche il giocatore bravo (simulato) deve metterci almeno MIN_BRAVO mosse (mediana) */
+const MIN_BRAVO = 10;
+const okMoves = (L, m) => L.hard ? m >= 18 && m <= 46 : L.easy || easyAfter(L.n) ? m >= 10 && m <= 30 : m >= 12 && m <= 40;
+/* livello troppo corto: più pezzi da fare (o un obiettivo di pezzi in più se non ce n'erano) */
+function rinforza(L, n, bmed) {
+  const top = 5 + Math.floor((n - 1) / 100), k = Math.max(1.5, MIN_BRAVO / Math.max(1, bmed));
+  const mk = L.goals.filter(g => g.make);
+  if (mk.length) mk.forEach(g => { g.n = Math.min(24, Math.ceil(g.n * k)); });
+  else L.goals.push({ make: top - 1, n: Math.max(2, Math.ceil(2 * k / 1.5)) });
+  capGoal(L);
+}
 
-if (require.main !== module) { module.exports = { nameOf, make, capGoal, hasPairs, tune, okMoves }; return; }
+if (require.main !== module) { module.exports = { nameOf, make, capGoal, hasPairs, tune, okMoves, rinforza, MIN_BRAVO }; return; }
 if (process.argv.includes('--unisci')) {                              /* scrive i pezzi già fatti, in ordine */
   const parts = process.argv.slice(process.argv.indexOf('--unisci') + 1).filter(x => x.endsWith('.json'));
   writeLevels([].concat(...parts.map(f => JSON.parse(fs.readFileSync(f, 'utf8')))));
@@ -290,18 +301,27 @@ for (let n = FIRST; n <= LAST; n++) {
   let best = null, best2 = null;
   for (let tr = 0; tr < 14; tr++) {
     const L = make(n, n * 1000 + tr);
+    L.seed = 1000 + n * 7919;                                         /* 6/12: si tara con la stessa sequenza di pezzi del gioco */
     const prev = out[out.length - 1], prev2 = out[out.length - 2];
     if (prev && prev2 && sameKind(L, prev) && sameKind(L, prev2)) continue;   /* mai tre di fila uguali */
     if (hasPairs(L)) continue;                                        /* niente coppie già pronte nella mappa */
+    let qb;                                                           /* prima, di corsa: quante mosse servono al bravo */
+    try { qb = T.need(L, 12, 'bravo')[6]; } catch (e) { continue; }
+    for (let k = 0; k < 3 && qb < MIN_BRAVO; k++) {                   /* troppo corto: più pezzi da fare */
+      rinforza(L, n, qb); if (hasPairs(L)) break;
+      try { qb = T.need(L, 12, 'bravo')[6]; } catch (e) { break; }
+    }
+    if (qb < MIN_BRAVO || hasPairs(L)) continue;
     let r;
     try { r = tune(L); } catch (e) { continue; }
     L.n = n;
+    if (r.bmed < MIN_BRAVO - 1) continue;
     if (okMoves(L, r.m) && r.bravo >= 0.9) { best = { L, r }; break; }
     if (!best2 || Math.abs(r.m - 27) < Math.abs(best2.r.m - 27)) best2 = { L, r };
   }
   if (!best && best2 && best2.r.bravo >= 0.7) { best = best2; console.log('   (livello ' + n + ': il migliore fra quelli provati)'); }
   if (!best) throw new Error('livello ' + n + ': nessuna prova va bene');
-  best.L.moves = best.r.m; delete best.L.n;
+  best.L.moves = Math.max(10, best.r.m); delete best.L.n; delete best.L.seed;
   out.push(best.L);
   const g = best.L.goals.map(x => x.bush ? 'cespugli' : x.vase ? 'vasi' : x.ant ? 'formiche' : x.rovo ? 'rovi' : x.palude ? 'palude' : x.n + '×' + x.make).join(' + ');
   console.log(String(n).padStart(3), (best.L.hard ? '★ ' : '  ') + best.L.name.padEnd(26), 'mosse', String(best.r.m).padStart(2),
