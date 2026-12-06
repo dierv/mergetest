@@ -349,28 +349,25 @@
   .rk { min-height: 58px; } .rk .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .rk .av { margin: 0 4px 0 2px; } .rk > .masc { margin-left: -6px; }
   .rk .big { display: flex; flex-direction: column; align-items: flex-end; font-size: 21px; line-height: 1; color: #5a3d22; min-width: 46px; }
   .rk .big small { font-size: 11px; color: #9a7a5c; margin-bottom: 2px; }
-  .medal { width: 30px; height: 30px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 15px; text-shadow: 0 1px 0 rgba(0,0,0,.35);
-    position: relative; box-shadow: inset 0 -2px 0 rgba(0,0,0,.2), 0 2px 0 rgba(0,0,0,.15); }
-  .medal::after { content: ''; position: absolute; bottom: -7px; left: 50%; width: 16px; height: 10px; transform: translateX(-50%); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 60%, 0 100%); z-index: -1; }
-  .medal.m1 { background: linear-gradient(#ffe066, #e3a000); } .medal.m1::after { background: #d64545; }
-  .medal.m2 { background: linear-gradient(#eef2f6, #8d99a6); } .medal.m2::after { background: #3d6fd6; }
-  .medal.m3 { background: linear-gradient(#f5b27a, #a85a22); } .medal.m3::after { background: #5b4a3a; }
+  .medal { width: 38px; height: 38px; flex: none; display: flex; align-items: flex-start; justify-content: center; padding-top: 7px; box-sizing: border-box; color: #fff; font-size: 15px;
+    text-shadow: 0 1px 0 rgba(0,0,0,.45), 0 0 2px rgba(0,0,0,.4); background: center / contain no-repeat; }
+  .medal.m1 { background-image: url(art/podio/medaglia_oro.webp); } .medal.m2 { background-image: url(art/podio/medaglia_argento.webp); } .medal.m3 { background-image: url(art/podio/medaglia_bronzo.webp); }
   .wkTime { text-align: center; font-weight: 900; color: #7a6a5c; font-size: 15px; margin: 2px 0 2px; }
   .podium { display: flex; align-items: flex-end; gap: 7px; margin: 44px 0 18px; }
-  .pd { flex: 1; min-width: 0; position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0 4px 22px; border-radius: 18px 18px 22px 22px; font-weight: 900;
-    box-shadow: inset 0 -4px 0 rgba(0,0,0,.12), 0 3px 0 rgba(0,0,0,.12); }
-  .pd .avm { margin-top: -34px; }
-  .pd1 { background: linear-gradient(#ffe45c, #f5b21c); min-height: 196px; } .pd2 { background: linear-gradient(#e6edf5, #a9b8cc); min-height: 176px; } .pd3 { background: linear-gradient(#ffc08a, #e0782a); min-height: 168px; }
-  .pd.me { box-shadow: 0 0 0 3px #4fbf3a, inset 0 -4px 0 rgba(0,0,0,.12); } .pd.vuoto { opacity: .55; }
-  .pd .nm { font-size: 15px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #3b2a1a; }
+  /* 6/12: carte, scrigni e medaglie disegnati dall'utente (art/podio), neutri per tutti i mondi */
+  .pd { --bb: 54px; flex: 1; min-width: 0; position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; font-weight: 900;
+    border-style: solid; border-width: 16px 14px var(--bb); border-image-slice: 40 36 125 36 fill; border-image-width: 16px 14px var(--bb); border-image-repeat: stretch; }
+  .pd .avm { margin-top: -46px; margin-bottom: 12px; }
+  .pd1 { border-image-source: url(art/podio/carta_oro.webp); min-height: 214px; } .pd2 { border-image-source: url(art/podio/carta_argento.webp); min-height: 190px; }
+  .pd3 { border-image-source: url(art/podio/carta_bronzo.webp); min-height: 178px; }
+  .pd.me::after { content: ''; position: absolute; inset: -18px -16px calc(var(--bb) * -1 - 2px); border-radius: 20px; box-shadow: 0 0 0 3px #4fbf3a; pointer-events: none; } .pd.vuoto { opacity: .55; }
+  .pd .nm { font-size: 15px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; text-shadow: 0 1px 0 rgba(0,0,0,.45), 0 0 3px rgba(0,0,0,.3); }
   .pd .pts { display: flex; align-items: center; gap: 3px; font-size: 15px; background: rgba(0,0,0,.16); color: #fff; border-radius: 10px; padding: 2px 9px; text-shadow: 0 1px 0 rgba(0,0,0,.3); }
   .pd .pts img { width: 17px; height: 17px; }
-  .pdPos { position: absolute; bottom: -14px; left: 50%; transform: translateX(-50%); width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
-    clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%); font-size: 16px; color: #fff; text-shadow: 0 1px 0 rgba(0,0,0,.35); }
-  .pd1 .pdPos { background: linear-gradient(#ffd54a, #d48a00); } .pd2 .pdPos { background: linear-gradient(#dfe6ec, #7b8794); } .pd3 .pdPos { background: linear-gradient(#f2b07a, #a85a22); }
-  .chest { background: none; border: 0; padding: 0; cursor: pointer; } .chest img { width: 58px; height: 58px; object-fit: contain; display: block; }
-  .pd1 .chest img { width: 70px; height: 70px; animation: chestBob 1.6s ease-in-out infinite; }
-  .chest.c2 img { filter: grayscale(.9) brightness(1.18) contrast(1.05); } .chest.c3 img { filter: sepia(.6) hue-rotate(-28deg) saturate(1.5) brightness(.92); }
+  .pdPos { position: absolute; bottom: calc(var(--bb) * -.56 - 14px); left: 50%; transform: translateX(-50%); width: 30px; height: 28px; display: flex; align-items: center; justify-content: center;
+    font-size: 19px; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.4), 0 0 2px rgba(0,0,0,.5); }
+  .chest { background: none; border: 0; padding: 0; cursor: pointer; } .chest img { width: 54px; height: 54px; object-fit: contain; display: block; filter: drop-shadow(0 2px 1px rgba(0,0,0,.2)); }
+  .pd1 .chest img { width: 64px; height: 64px; animation: chestBob 1.6s ease-in-out infinite; }
   @keyframes chestBob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-3px) rotate(-3deg); } }
   .coinP { display: flex; align-items: center; gap: 2px; font: inherit; font-size: 14px; font-weight: 900; color: #9a6a00; background: #fff3c4; border: 0; border-radius: 10px; padding: 2px 6px; }
   .coinP img { width: 18px; height: 18px; }
@@ -761,7 +758,7 @@
       <div><img src="../v2/art/mondo1/minigioco/frutto1.webp" alt="">gratis ogni 2 ore · 10 punti = 1 <img src="../v2/art/ui/fulmine.webp" alt=""></div>
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
-    <p class="ver" id="ver">versione 20261206-1421</p>
+    <p class="ver" id="ver">versione 20261206-1426</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -794,13 +791,13 @@
   }
 </script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261206-1421"></script>
-<script src="logica.js?v=20261206-1421"></script>
-<script src="livelli.js?v=20261206-1421"></script>
-<script src="serra.js?v=20261206-1421"></script>
-<script src="puzzle.js?v=20261206-1421"></script>
-<script src="mondo.js?v=20261206-1421"></script>
-<script src="minigioco.js?v=20261206-1421"></script>
+<script src="musica.js?v=20261206-1426"></script>
+<script src="logica.js?v=20261206-1426"></script>
+<script src="livelli.js?v=20261206-1426"></script>
+<script src="serra.js?v=20261206-1426"></script>
+<script src="puzzle.js?v=20261206-1426"></script>
+<script src="mondo.js?v=20261206-1426"></script>
+<script src="minigioco.js?v=20261206-1426"></script>
 <script>
 (function () {
   'use strict';
@@ -2050,7 +2047,8 @@
      solo Semplice e Legno. Mascotte = disegni dell'utente (art/mascotte), si vedono accanto all'avatar; nessuna sbloccata finché non ci sono
      gli eventi. Nella riga di classifica l'icona porta tutto: "ape:3pA" = avatar : cornice, p se c'è la foto, lettera della mascotte
      (le regole tengono icon ≤ 8 caratteri). */
-  const AVATARS = [{ id: 'ape', img: MY + 'ape.webp' }, { id: 'frm', img: MY + 'formica.webp' }].concat([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(g => ({ id: 'p' + g, img: pic(g) })));
+  /* 6/12, l'utente: "dagli avatar rimuovi gli oggetti del gioco": per ora solo animaletti e foto; qui arriveranno gli avatar disegnati (id brevi, immagine tonda) */
+  const AVATARS = [];
   const FRAMES = [{ n: 'Semplice' }, { n: 'Legno', f: 'legno', r: .324 }, { n: 'Oro', f: 'oro', r: .251 }, { n: 'Argento', f: 'argento', r: .255 }, { n: 'Rame', f: 'rame', r: .315 },
     { n: 'Fiori', f: 'fiori', r: .265 }, { n: 'Foglie', f: 'foglie', r: .299 }, { n: 'Arcobaleno', f: 'arcobaleno', r: .306 }, { n: 'Notte', f: 'notte', r: .316 }, { n: 'Rovi', f: 'rovi', r: .282 }];
   const FRAMES_FREE = [0, 1];
@@ -2063,12 +2061,12 @@
   const iconCode = () => (icOk(P.icon) ? P.icon : ICONS[0]) + ':' + myFrame() + (P.pic ? 'p' : '') + myMasc();
   function parseIc(v) {
     const [ic, rest = ''] = String(v || '').split(':'), fr = parseInt(rest, 10) || 0, mc = (rest.match(/[A-Z]/) || [''])[0];
-    return { icon: icOk(ic) ? ic : '❔', frame: FRAMES[fr] ? fr : 0, hasPic: rest.includes('p'), masc: mascOf(mc) ? mc : '' };
+    return { icon: icOk(ic) ? ic : ICONS[0], frame: FRAMES[fr] ? fr : 0, hasPic: rest.includes('p'), masc: mascOf(mc) ? mc : '' };
   }
   const picCache = {};
   function avHtml(icon, frame, photo, size, uid) {
     const m = avatarOf(icon), fr = FRAMES[frame] || FRAMES[0];
-    const inner = photo ? `<img class="ph" src="${photo}" alt="">` : m ? `<img src="${m.img}" alt="">` : `<i>${ICONS.includes(icon) ? icon : '❔'}</i>`;
+    const inner = photo ? `<img class="ph" src="${photo}" alt="">` : m ? `<img src="${m.img}" alt="">` : `<i>${ICONS.includes(icon) || icon === '❔' ? icon : ICONS[0]}</i>`;
     return `<span class="av ${fr.f ? 'fi' : 'f0'}" style="--av:${size}px"${uid ? ` data-pu="${uid}"` : ''}><span class="in">${inner}</span>` +
       (fr.f ? `<img class="avFr" src="${MY}cornici/${fr.f}.webp" style="--k:${(.37 / fr.r).toFixed(3)}" alt="">` : '') + '</span>';
   }
@@ -2311,12 +2309,13 @@
   }
   function renderProf() {
     const box = $('profBox'); if (!box) return;
-    const linked = !!(authUser && !authUser.isAnonymous), pick = box.dataset.icon || P.icon || ICONS[0], typed = $('pfName') ? $('pfName').value : null, fr = myFrame(), mc = myMasc();
+    if (P.icon && !icOk(P.icon)) P.icon = ICONS[0];                 /* avatar tolti (oggetti del gioco, 6/12) */
+    const linked = !!(authUser && !authUser.isAnonymous), pick = icOk(box.dataset.icon) ? box.dataset.icon : P.icon || ICONS[0], typed = $('pfName') ? $('pfName').value : null, fr = myFrame(), mc = myMasc();
     box.dataset.icon = pick;
     box.innerHTML = `<div class="pfTop"><span class="avm">${avHtml(pick, fr, P.pic, 92)}${mascHtml(mc, 56)}</span><span><b>${P.name ? esc(P.name) : 'Senza nome'}</b><small>Livello ${lvReached(P)} · ${P.st || 0} ★</small>` +
       `<span class="pfPh"><button class="sbtn" id="pfPic">📷 Foto</button>${P.pic ? '<button class="sbtn lite" id="pfPicX">Togli</button>' : ''}</span><input type="file" accept="image/*" id="pfFile" hidden></span></div>` +
       `<label class="pfLbl" for="pfName">Il tuo nome (unico, da 3 a 16 lettere)</label><div class="pfRow"><input id="pfName" maxlength="16" autocomplete="nickname" placeholder="Es. Marco" value="${esc(typed != null ? typed : P.name || P.nameAgain || '')}"><button class="sbtn" id="pfSave">${claiming ? '…' : 'Salva'}</button></div>` +
-      `<h4 class="pfH">Avatar</h4><div class="pfAv">${AVATARS.map(m => `<button data-ic="${m.id}" class="${m.id === pick ? 'on' : ''}"><img src="${m.img}" alt=""></button>`).join('')}</div>` +
+      `<h4 class="pfH">Avatar</h4>` + (AVATARS.length ? `<div class="pfAv">${AVATARS.map(m => `<button data-ic="${m.id}" class="${m.id === pick ? 'on' : ''}"><img src="${m.img}" alt=""></button>`).join('')}</div>` : '') +
       `<div class="pfIcons">${ICONS.map(i => `<button data-ic="${i}" class="${i === pick ? 'on' : ''}">${i}</button>`).join('')}</div>` +
       `<h4 class="pfH">Cornici</h4><div class="pfFrames">${FRAMES.map((f, k) => { const own = ownFrames().includes(k);
         return `<button data-fr="${k}" class="${k === fr ? 'on' : ''}${own ? '' : ' lock'}" title="${f.n}">${avHtml(pick, k, P.pic, 44)}${own ? '' : '<b class="lk">🔒</b>'}</button>`; }).join('')}</div>` +
@@ -2366,11 +2365,12 @@
   }
   function dhm(ms) { const m = Math.max(0, Math.floor(ms / 60e3)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60); return d ? `${d} g ${h} h` : `${h} h ${m % 60} min`; }
   /* 6/12, l'utente: "classifica settimanale e totale… poche scritte, ma mostra. quindi 3 scrigni per il podio e le monete per gli altri" */
+  const CHEST = [null, 'oro', 'argento', 'bronzo'];
   function podium(list, mine) {                                       /* settimana: 3 carte (2°, 1°, 3°), avatar sopra, scrigno, punti */
     return '<div class="podium">' + [1, 0, 2].map(k => {
       const r = list[k], pos = k + 1, me = k === mine, sz = k ? 64 : 76;
       return `<div class="pd pd${pos}${me ? ' me' : ''}${r ? '' : ' vuoto'}"><span class="avm">${r ? rowAv(r, sz, me) + rowMasc(r, 30, me) : avHtml('❔', 0, null, sz)}</span>` +
-        `<b class="nm">${r ? esc(r.name) : '—'}</b><button class="chest c${pos}" data-gift="${pos}"><img src="${ART}ui/forziere.webp" alt=""></button>` +
+        `<b class="nm">${r ? esc(r.name) : '—'}</b><button class="chest c${pos}" data-gift="${pos}"><img src="${MY}podio/scrigno_${CHEST[pos]}.webp" alt=""></button>` +
         `<span class="pts">${r ? r.pts : 0}<img src="${ART}ui/stella.webp" alt=""></span><span class="pdPos">${pos}</span></div>`;
     }).join('') + '</div>';
   }
@@ -2430,7 +2430,7 @@
     if (ev.target.closest('[data-rk="name"]')) openSet('prof');
     const gf = ev.target.closest('[data-gift]');                     /* premio del posto: lo scrigno (o le monete) mostra cosa c'è dentro */
     if (gf) { const pos = +gf.dataset.gift, g = wkGift(pos); snd('tasto'); if (!g) return;
-      const c = ov(`<h2>${pos}°</h2><img class="bigpic" src="${ART}ui/${pos <= 3 ? 'forziere_aperto' : 'sacchetto_monete'}.webp" alt=""><div class="gifts">${giftHtml(g)}</div><button class="bt" id="okBtn">OK</button>`);
+      const c = ov(`<h2>${pos}°</h2><img class="bigpic" src="${pos <= 3 ? `${MY}podio/scrigno_${CHEST[pos]}_aperto.webp` : `${ART}ui/sacchetto_monete.webp`}" alt=""><div class="gifts">${giftHtml(g)}</div><button class="bt" id="okBtn">OK</button>`);
       c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); }; return; }
     const t = ev.target.closest('[data-rk="wk"],[data-rk="all"]'); if (t && t.dataset.rk !== rkMode) { snd('tasto'); rkMode = t.dataset.rk; renderRank(); }
   });
