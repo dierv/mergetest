@@ -890,7 +890,7 @@
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261206-1804</p>
+    <p class="ver" id="ver">versione 20261206-1903</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -922,16 +922,16 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261206-1804"></script>
-<script src="lingua.js?v=20261206-1804"></script>
+<script src="lingua_en.js?v=20261206-1903"></script>
+<script src="lingua.js?v=20261206-1903"></script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261206-1804"></script>
-<script src="logica.js?v=20261206-1804"></script>
-<script src="livelli.js?v=20261206-1804"></script>
-<script src="serra.js?v=20261206-1804"></script>
-<script src="puzzle.js?v=20261206-1804"></script>
-<script src="mondo.js?v=20261206-1804"></script>
-<script src="minigioco.js?v=20261206-1804"></script>
+<script src="musica.js?v=20261206-1903"></script>
+<script src="logica.js?v=20261206-1903"></script>
+<script src="livelli.js?v=20261206-1903"></script>
+<script src="serra.js?v=20261206-1903"></script>
+<script src="puzzle.js?v=20261206-1903"></script>
+<script src="mondo.js?v=20261206-1903"></script>
+<script src="minigioco.js?v=20261206-1903"></script>
 <script>
 (function () {
   'use strict';
@@ -2659,7 +2659,7 @@
   const icOk = ic => ICONS.includes(ic) || !!avatarOf(ic);
   const ownFrames = () => FRAMES_FREE.concat(P.frames || [], PRO_ON ? [2] : []), ownMasc = () => P.mascots || [];   /* cornice d'oro col Pro del mese */
   const myFrame = () => ownFrames().includes(P.frame) ? P.frame : 0, myMasc = () => ownMasc().includes(P.masc) ? P.masc : '';
-  const iconCode = () => (icOk(P.icon) ? P.icon : ICONS[0]) + ':' + myFrame() + (P.pic ? 'p' : '') + myMasc();
+  const iconCode = () => (icOk(P.icon) ? P.icon : ICONS[0]) + ':' + myFrame() + myMasc();
   function parseIc(v) {
     const [ic, rest = ''] = String(v || '').split(':'), fr = parseInt(rest, 10) || 0, mc = (rest.match(/[A-Z]/) || [''])[0];
     return { icon: icOk(ic) ? ic : ICONS[0], frame: FRAMES[fr] ? fr : 0, hasPic: rest.includes('p'), masc: mascOf(mc) ? mc : '' };
@@ -2672,9 +2672,9 @@
       (fr.f ? `<img class="avFr" src="${MY}cornici/${fr.f}.webp" style="--k:${(.37 / fr.r).toFixed(3)}" alt="">` : '') + '</span>';
   }
   const mascHtml = (id, size) => { const m = mascOf(id); return m ? `<img class="masc" src="${m.img}" style="--ms:${size}px" alt="">` : ''; };
-  const rowAv = (r, size, me) => me ? avHtml(P.icon || ICONS[0], myFrame(), P.pic, size) : avHtml(r.icon, r.frame, r.hasPic ? (picCache[r.uid] || null) : null, size, r.hasPic ? r.uid : null);
+  const rowAv = (r, size, me) => me ? avHtml(P.icon || ICONS[0], myFrame(), null, size) : avHtml(r.icon, r.frame, null, size);
   const rowMasc = (r, size, me) => mascHtml(me ? myMasc() : r.masc, size);
-  function loadPics(list) {                                           /* foto dei giocatori in classifica: si caricano dopo, una volta */
+  function loadPics(list) { return;                                   /* 6/12 sera: le foto non ci sono più (vedi pushPic) */
     list.filter(r => r.hasPic && !(r.uid in picCache)).slice(0, 30).forEach(r => {
       picCache[r.uid] = null;
       db(`pics/${r.uid}`, 'GET', undefined, { pub: true }).then(v => {
@@ -2696,8 +2696,16 @@
     c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); };
     return true;
   }
+  let picGone = false;
+  /* chi aveva messo una foto: si toglie dal telefono e da Firebase, e la riga di classifica perde la «p» */
+  async function dropPic() {
+    if (P.pic) { P.pic = ''; P.picDel = 1; save(); }
+    if (!P.picDel || !authUser) return;
+    await pushPic(); delete P.picDel; save(); if (P.name) pushRow();
+  }
   async function pushPic() {
     if (!authUser) return;
+    if (!P.pic) { if (picGone) return; picGone = true; }
     try { if (P.pic) await db(`pics/${authUser.uid}`, 'PUT', P.pic); else await db(`pics/${authUser.uid}`, 'DELETE'); } catch (e) { /* regole non ancora messe: la foto si vede solo qui */ }
   }
   function photoFrom(file) {                                         /* foto scelta: quadrata 128×128, JPEG leggero */
@@ -2811,7 +2819,7 @@
   addEventListener('seme-auth-ready', initAuth);
   srvWatch(15e3);                                                    /* se in 15 s l'ora del server non arriva: «Serve internet» e «Riprova» */
   addEventListener('seme-auth-failed', () => { authFailed = true; srvFail = true; srvRender(); renderProf(); });
-  async function afterAuth() { renderProf(); syncTime(); await pullCloud(); await nameRetry(); pushCloud(); pushWeek(); wkClaim(); if ($('rankScr').classList.contains('on')) renderRank(true); }
+  async function afterAuth() { renderProf(); syncTime(); await pullCloud(); await dropPic(); await nameRetry(); pushCloud(); pushWeek(); wkClaim(); if ($('rankScr').classList.contains('on')) renderRank(true); }
   /* 6/12, l'utente: "non chiedermi il nome se l'ho già messo… la schermata deve aggiornarsi subito": appena il nome c'è (o si riprende) la classifica si rifà */
   let nameFail = false;
   const askName = () => !P.name && (!P.nameAgain || nameFail);
@@ -2989,7 +2997,7 @@
     const linked = !!(authUser && !authUser.isAnonymous), pick = icOk(box.dataset.icon) ? box.dataset.icon : P.icon || ICONS[0], typed = $('pfName') ? $('pfName').value : null, fr = myFrame(), mc = myMasc();
     box.dataset.icon = pick;
     box.innerHTML = tl`<div class="pfTop"><span class="avm">${avHtml(pick, fr, P.pic, 92)}${mascHtml(mc, 56)}</span><span><b>${P.name ? esc(P.name) : T('Senza nome')}</b><small>Livello ${lvReached(P)} · ${P.st || 0} ★</small>` +
-      tl`<span class="pfPh"><button class="sbtn" id="pfPic">📷 Foto</button>${P.pic ? T('<button class="sbtn lite" id="pfPicX">Togli</button>') : ''}</span><input type="file" accept="image/*" id="pfFile" hidden></span></div>` +
+      `</span></div>` +
       tl`<label class="pfLbl" for="pfName">Il tuo nome (unico, da 3 a 16 lettere)</label><div class="pfRow"><input id="pfName" maxlength="16" autocomplete="nickname" placeholder="Es. Marco" value="${esc(typed != null ? typed : P.name || P.nameAgain || '')}"><button class="sbtn" id="pfSave">${claiming ? '…' : T('Salva')}</button></div>` +
       `<h4 class="pfH">Avatar</h4>` + (AVATARS.length ? `<div class="pfAv">${AVATARS.map(m => `<button data-ic="${m.id}" class="${m.id === pick ? 'on' : ''}"><img src="${m.img}" alt=""></button>`).join('')}</div>` : '') +
       tl`<h4 class="pfH">Cornici</h4><div class="pfFrames">${FRAMES.map((f, k) => { const own = ownFrames().includes(k);
@@ -3000,11 +3008,6 @@
         `<button class="lgBtn google" id="pfGoogle"><span class="lgI">${G_LOGO}</span>${T('Accedi con Google')}</button></div>`) + `<p class="pfLine" id="profLine"></p>`;
     renderProfLine();
   }
-  $('profBox').addEventListener('change', async ev => {               /* la propria foto */
-    if (ev.target.id !== 'pfFile' || !ev.target.files || !ev.target.files[0]) return;
-    try { P.pic = await photoFrom(ev.target.files[0]); save(); snd('acquisto'); pushPic(); if (P.name) { pushRow(); pushWeek(); } renderProf(); }
-    catch (e) { toast(T('Foto non letta: provane un\'altra')); }
-  });
   $('profBox').addEventListener('click', async ev => {
     const ic = ev.target.closest('[data-ic]');
     if (ic) { snd('tasto'); $('profBox').dataset.icon = ic.dataset.ic; if (P.name) { P.icon = ic.dataset.ic; save(); pushRow(); pushWeek(); } renderProf(); return; }
@@ -3013,8 +3016,6 @@
       snd('tasto'); P.frame = k; save(); if (P.name) { pushRow(); pushWeek(); } renderProf(); return; }
     const mb = ev.target.closest('[data-ms]');
     if (mb) { snd('tasto'); P.masc = mb.dataset.ms; save(); if (P.name) { pushRow(); pushWeek(); } renderProf(); return; }
-    if (ev.target.closest('#pfPic')) { $('pfFile').click(); return; }
-    if (ev.target.closest('#pfPicX')) { snd('tasto'); P.pic = ''; save(); pushPic(); if (P.name) { pushRow(); pushWeek(); } renderProf(); return; }
     if (ev.target.closest('#pfGoogle')) { snd('tasto'); googleLogin(); return; }
     if (ev.target.closest('#pfApple')) { snd('tasto'); nativeLogin('apple'); return; }
     if (!ev.target.closest('#pfSave') || claiming) return;
@@ -3155,6 +3156,7 @@
       if (document.querySelectorAll('#pcLay .piece:not(.aim):not(.ghost):not(.vase):not(.ant):not(.spfly)').length !== pcs.size) bad.push(T('elementi in più'));
       return bad;
     } };
+  if (P.pic) { P.pic = ''; P.picDel = 1; save(); }                   /* 6/12 sera: foto del profilo tolte */
   regen(); goHome(); iapInit();
   /* Android: tasto Indietro di sistema (6/12). Chiude le Impostazioni, esce dal livello come la freccia, dalle altre schermate torna alla Home;
      sulla Home mette il gioco in secondo piano. Con una finestra aperta non fa nulla (sono scelte da fare col dito). */

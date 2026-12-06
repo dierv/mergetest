@@ -82,11 +82,6 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<!-- 6/12: AdMob (video premio +1 vita e +5 mosse). App ID dell'utente; SKAdNetwork: Google e acquirenti terzi, dalla guida di Google -->
-	<!-- 6/12: foto del profilo (scelta dalla libreria o scattata) -->
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Per scegliere la foto del tuo profilo in classifica.</string>
-	<key>NSCameraUsageDescription</key>
-	<string>Per scattare la foto del tuo profilo in classifica.</string>
 	<key>GADApplicationIdentifier</key>
 	<string>ca-app-pub-2017539960623897~9786145549</string>
 	<key>NSUserTrackingUsageDescription</key>
