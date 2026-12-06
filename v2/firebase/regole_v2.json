@@ -83,6 +83,13 @@
           }
         }
       }
+    },
+    "pics": {
+      "$uid": {
+        ".read": true,
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.isString() && newData.val().beginsWith('data:image/') && newData.val().length < 20000"
+      }
     }
   }
 }

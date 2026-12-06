@@ -280,29 +280,20 @@ const MIN_BRAVO = 10;
 const okMoves = (L, m) => L.hard ? m >= 18 && m <= 46 : L.easy || easyAfter(L.n) ? m >= 10 && m <= 30 : m >= 12 && m <= 40;
 /* livello troppo corto: più pezzi da fare (o un obiettivo di pezzi in più se non ce n'erano) */
 function rinforza(L, n, bmed) {
-  const top = 5 + Math.floor((n - 1) / 100), k = Math.max(1.5, MIN_BRAVO / Math.max(1, bmed));
+  const top = 5 + Math.floor((n - 1) / 100), k = Math.min(2.2, Math.max(1.3, MIN_BRAVO / Math.max(1, bmed)));   /* a passi, per non allungare troppo */
   const mk = L.goals.filter(g => g.make);
-  if (mk.length) mk.forEach(g => { g.n = Math.min(24, Math.ceil(g.n * k)); });
-  else L.goals.push({ make: top - 1, n: Math.max(2, Math.ceil(2 * k / 1.5)) });
+  if (mk.length) mk.forEach(g => { g.n = Math.min(24, Math.max(g.n + 1, Math.round(g.n * k))); });
+  else L.goals.push({ make: top - 1, n: 2 });
   capGoal(L);
 }
 
-if (require.main !== module) { module.exports = { nameOf, make, capGoal, hasPairs, tune, okMoves, rinforza, MIN_BRAVO }; return; }
-if (process.argv.includes('--unisci')) {                              /* scrive i pezzi già fatti, in ordine */
-  const parts = process.argv.slice(process.argv.indexOf('--unisci') + 1).filter(x => x.endsWith('.json'));
-  writeLevels([].concat(...parts.map(f => JSON.parse(fs.readFileSync(f, 'utf8')))));
-  return;
-}
-const out = [];
-const t0 = Date.now();
 const gk = g => g.bush ? 'b' : g.vase ? 'v' : g.ant ? 'f' : g.rovo ? 'r' : g.palude ? 's' : g.make;
 const sameKind = (a, b) => JSON.stringify(a.goals.map(gk)) === JSON.stringify(b.goals.map(gk));
-for (let n = FIRST; n <= LAST; n++) {
+function gen(n, prev, prev2) {                                      /* un livello: prova i semi finché uno va bene */
   let best = null, best2 = null;
   for (let tr = 0; tr < 14; tr++) {
     const L = make(n, n * 1000 + tr);
     L.seed = 1000 + n * 7919;                                         /* 6/12: si tara con la stessa sequenza di pezzi del gioco */
-    const prev = out[out.length - 1], prev2 = out[out.length - 2];
     if (prev && prev2 && sameKind(L, prev) && sameKind(L, prev2)) continue;   /* mai tre di fila uguali */
     if (hasPairs(L)) continue;                                        /* niente coppie già pronte nella mappa */
     let qb;                                                           /* prima, di corsa: quante mosse servono al bravo */
@@ -320,8 +311,21 @@ for (let n = FIRST; n <= LAST; n++) {
     if (!best2 || Math.abs(r.m - 27) < Math.abs(best2.r.m - 27)) best2 = { L, r };
   }
   if (!best && best2 && best2.r.bravo >= 0.7) { best = best2; console.log('   (livello ' + n + ': il migliore fra quelli provati)'); }
-  if (!best) throw new Error('livello ' + n + ': nessuna prova va bene');
+  if (!best) return null;
   best.L.moves = Math.max(10, best.r.m); delete best.L.n; delete best.L.seed;
+  return best;
+}
+if (require.main !== module) { module.exports = { nameOf, make, capGoal, hasPairs, tune, okMoves, rinforza, MIN_BRAVO, gen }; return; }
+if (process.argv.includes('--unisci')) {                              /* scrive i pezzi già fatti, in ordine */
+  const parts = process.argv.slice(process.argv.indexOf('--unisci') + 1).filter(x => x.endsWith('.json'));
+  writeLevels([].concat(...parts.map(f => JSON.parse(fs.readFileSync(f, 'utf8')))));
+  return;
+}
+const out = [];
+const t0 = Date.now();
+for (let n = FIRST; n <= LAST; n++) {
+  const best = gen(n, out[out.length - 1], out[out.length - 2]);
+  if (!best) throw new Error('livello ' + n + ': nessuna prova va bene');
   out.push(best.L);
   const g = best.L.goals.map(x => x.bush ? 'cespugli' : x.vase ? 'vasi' : x.ant ? 'formiche' : x.rovo ? 'rovi' : x.palude ? 'palude' : x.n + '×' + x.make).join(' + ');
   console.log(String(n).padStart(3), (best.L.hard ? '★ ' : '  ') + best.L.name.padEnd(26), 'mosse', String(best.r.m).padStart(2),

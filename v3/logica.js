@@ -198,11 +198,12 @@
       const x = s.grid[i]; if (!x || !x.rovo || x.bush !== 1 || !x.hide) continue;
       const r = Math.floor(i / s.C), c = i % s.C;
       if (!NB.some(([dr, dc]) => { const y = at(s, r + dr, c + dc); return isPiece(y) && y.g === x.hide; })) continue;
-      const np = { id: s.nid++, g: x.hide, freed: true }; s.grid[i] = np; if (act) act.add(np.id); s.rovoHit = true;   /* freed: la fusione avviene qui */
-      const bg = s.goals.find(g => g.type === 'rovo'); if (bg) bg.got++;
-      hits.push({ id: x.id, r, c, hp: 0, hide: x.hide, rovo: true, free: np.id });
+      /* 6/12, l'utente: "nei leggeri, prima si uniscono gli oggetti dentro il leggero e avviene la fusione e poi il leggero sparisce":
+         qui il pezzo esce (il rovo resta intorno), la fusione avviene nella sua casella, poi il rovo sparisce (resolve) */
+      const np = { id: s.nid++, g: x.hide, freed: true, rovoId: x.id, rovoAt: [r, c] }; s.grid[i] = np; if (act) act.add(np.id); s.rovoHit = true;
+      hits.push({ id: x.id, r, c, pid: np.id, g: x.hide });
     }
-    if (hits.length) steps.push({ t: 'bush', hits });
+    if (hits.length) steps.push({ t: 'rovofree', items: hits });
     return hits.length;
   }
   function resolve(s, active, steps, combo0) {
@@ -242,7 +243,8 @@
          avviene nella casella del rovo leggero, così colpisce i rovi accanto a lui */
       const fr = [p].concat(nb).find(([r, c]) => { const x = at(s, r, c); return x && x.freed; });
       if (fr) L = fr;
-      [p].concat(nb).forEach(([r, c]) => { const x = at(s, r, c); if (x) delete x.freed; });
+      const gone = [];                                                /* rovi leggeri da togliere dopo la fusione */
+      [p].concat(nb).forEach(([r, c]) => { const x = at(s, r, c); if (x && x.rovoId) gone.push({ id: x.rovoId, at: x.rovoAt }); if (x) { delete x.freed; delete x.rovoId; delete x.rovoAt; } });
       const from = nb.map(([r, c]) => { const x = at(s, r, c); s.grid[r * s.C + c] = null; act.delete(x.id); return { id: x.id, r, c, g: x.g }; });
       s.grid[p[0] * s.C + p[1]] = null; s.grid[L[0] * s.C + L[1]] = me;   /* il pezzo che resta va nella casella della fusione */
       combo++;
@@ -258,6 +260,7 @@
         if (apes > 0 && s.earn) { st.special = 'ape'; st.apes = apes; for (let k = 0; k < apes; k++) s.earn.push({ kind: 'ape', r: L[0], c: L[1], id: me.id }); }
         steps.push(st);
       }
+      if (gone.length) rovoGone(s, steps, gone);
       const li = L[0] * s.C + L[1];
       if (s.sw && s.sw[li]) {                                         /* una fusione sopra la palude la pulisce */
         s.sw[li] = 0; const pg = s.goals.find(g => g.type === 'palude'); if (pg) pg.got++;
@@ -267,7 +270,14 @@
       collect(s, steps, act);
       settle(s, steps, act);
     }
+    /* pezzo uscito da un rovo leggero che alla fine non si è unito: il rovo sparisce lo stesso */
+    const left = []; s.grid.forEach(x => { if (x && x.rovoId) { left.push({ id: x.rovoId, at: x.rovoAt }); delete x.freed; delete x.rovoId; delete x.rovoAt; } });
+    if (left.length) rovoGone(s, steps, left);
     return combo;
+  }
+  function rovoGone(s, steps, list) {
+    const bg = s.goals.find(g => g.type === 'rovo');
+    steps.push({ t: 'bush', hits: list.map(o => { if (bg) bg.got++; return { id: o.id, r: o.at[0], c: o.at[1], hp: 0, rovo: true }; }) });
   }
 
   /* il cespuglio (e il vaso) accanto alla casella della fusione (sopra, sotto, ai lati) prende un colpo */
@@ -422,7 +432,7 @@
       settle(s, steps, act0);
       return { steps, combo: resolve(s, [...act0], steps, 0) };
     }
-    const res = blast(s, [t], Infinity);
+    const res = blast(s, [t], x && x.rovo ? 1 : Infinity);            /* 6/12, l'utente: "l'ape non toglie il rovo spesso. toglie quello leggero o fa diventare il pesante leggero" */
     res.steps.unshift({ t: 'ape', from, to: t });
     return res;
   }

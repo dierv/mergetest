@@ -536,7 +536,7 @@ with sync_playwright() as pw:
     ok(P(pg, 'P.pw.jolly') == j0 + 1 and P(pg, 'P.inf') > pg.evaluate('__v3.now()'), 'pacchetto: monete, poteri, vite infinite')
     pg.locator('#tabs [data-tab="rankScr"]').click()
     t = pg.locator('#rankBody').inner_text()
-    ok('Settimana' in t and 'Sempre' in t and 'Finisce tra' in t and pg.locator('.rkTabs button.on').inner_text() == 'Settimana', 'classifica: si apre sul torneo della settimana: ' + t[:80])
+    ok('Settimana' in t and 'Sempre' in t and '⏱' in t and pg.locator('.rkTabs button.on').inner_text() == 'Settimana', 'classifica: si apre sul torneo della settimana: ' + t[:80])
     ok(P(pg, 'P.wkPts') >= 1 and P(pg, 'P.wk').startswith('w'), 'le stelle prese contano per la settimana: ' + str(P(pg, 'P.wkPts')))
     pg.screenshot(path=f'{SHOTS}/b4_settimana.png')
     pg.locator('.rkTabs [data-rk="all"]').click()

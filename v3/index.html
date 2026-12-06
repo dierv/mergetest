@@ -128,6 +128,7 @@
   /* nuovi ostacoli (6/12): rovi (col pezzo inglobato che si vede in mezzo), fuoco col conto alla rovescia, palude sul fondo della casella */
   .bush.rovo .bs.rp { display: block; } .bush.rovo .bs.rl, .bush.rovo .hid { display: none; }      /* pieno: copre tutto */
   .bush.rovo.leggero .bs.rp { display: none; } .bush.rovo.leggero .bs.rl, .bush.rovo.leggero .hid { display: block; }   /* leggero: si vede il pezzo dentro */
+  .bush.rovo.vuoto .hid { display: none !important; }                /* il pezzo è uscito per unirsi: la cornice resta sopra finché finisce la fusione */
   .fire { position: absolute; left: 0; top: 0; width: var(--cs); height: var(--cs); }
   /* animati (6/12, l'utente: "il fuoco deve essere animato, o creiamo una gif o particelle", "anche la formica la farei animata",
      "e la palude magari con le bolle che gorgoglia") */
@@ -273,7 +274,7 @@
   @keyframes starin { from { transform: scale(0) rotate(-120deg); } }
   .pwnew { position: relative; display: inline-block; } .pwnew .lko { position: absolute; right: -14px; top: -8px; width: 56px; height: 56px; animation: starin .6s .25s cubic-bezier(.2,1.6,.4,1) both; }
   .card .bigpic { width: 130px; height: 130px; animation: starin .6s cubic-bezier(.2,1.6,.4,1); }
-  .card .miss, .card .gifts { display: flex; justify-content: center; gap: 14px; margin: 4px 0 12px; }
+  .card .miss, .card .gifts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 14px; margin: 4px 0 12px; }
   .card .gifts span { display: flex; align-items: center; gap: 4px; font-weight: 900; font-size: 20px; }
   .card .gifts img { width: 40px; height: 40px; }
   .card .miss .gl .n { font-size: 22px; }
@@ -334,7 +335,44 @@
   /* classifica */
   .rk { display: flex; align-items: center; gap: 8px; background: #efe9dd; border-radius: 14px; padding: 8px 10px; margin-top: 6px; font-weight: 800; }
   .rk.me { background: #e1f1d2; box-shadow: 0 0 0 2px #3fae45; }
-  .rk .pos { width: 26px; text-align: center; color: #7a6a5c; } .rk .ic { font-size: 24px; } .rk .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rk .pos { width: 26px; text-align: center; color: #7a6a5c; } .rk .ic { font-size: 24px; }
+  /* 6/12: avatar con cornice (mascotte, animaletto o foto), podio con gli scrigni, monete dal 4° al 10° */
+  .av { --av: 44px; position: relative; display: inline-flex; flex: none; width: var(--av); height: var(--av); border-radius: 50%; padding: calc(var(--av) * .085); box-sizing: border-box;
+    background: #e3d7c1; box-shadow: 0 2px 0 rgba(0,0,0,.12); }
+  .av > img, .av > i { width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #fffdf6, #f3e8d2); object-fit: contain; display: flex; align-items: center; justify-content: center;
+    font-style: normal; font-size: calc(var(--av) * .5); line-height: 1; overflow: hidden; }
+  .av > img.ph { object-fit: cover; }
+  .av.f1 { background: linear-gradient(135deg, #c48a4a, #7a4f22 55%, #b07a3c); }
+  .av.f2 { background: conic-gradient(#fff3b0, #f5b21c, #fff8d6, #d48a00, #ffe27a, #fff3b0); box-shadow: 0 0 0 2px #b5790d, 0 2px 0 rgba(0,0,0,.15); }
+  .av.f3 { background: conic-gradient(#ffffff, #b9c3cc, #f4f7fa, #8d99a6, #e6ebf0, #ffffff); box-shadow: 0 0 0 2px #7b8794, 0 2px 0 rgba(0,0,0,.15); }
+  .av.f4 { background: conic-gradient(#f6c08a, #b8682e, #f8d2a8, #8f4a1a, #e9a66a, #f6c08a); box-shadow: 0 0 0 2px #7a3e14, 0 2px 0 rgba(0,0,0,.15); }
+  .av.f5 { background: repeating-conic-gradient(#ff8fbd 0 18deg, #ffd3e6 18deg 36deg); box-shadow: 0 0 0 2px #e05a93, 0 2px 0 rgba(0,0,0,.15); }
+  .av.f6 { background: repeating-conic-gradient(#4fb33f 0 15deg, #a5e486 15deg 30deg); box-shadow: 0 0 0 2px #2f7d24, 0 2px 0 rgba(0,0,0,.15); }
+  .av.f7 { background: conic-gradient(#ff5a5a, #ffb02e, #ffe94a, #63d64a, #3ec7ff, #6b6bff, #d15cff, #ff5a5a); }
+  .av.f8 { background: radial-gradient(circle, #ffe680 0 1.4px, transparent 2px) 0 0 / 9px 9px, radial-gradient(circle, #fff6c0 0 1px, transparent 1.5px) 4px 5px / 9px 9px, #243a7e;
+    box-shadow: 0 0 0 2px #121a3d, 0 2px 0 rgba(0,0,0,.15); }
+  .rk .av { margin: -2px 0; }
+  .wkTime { text-align: center; font-weight: 900; color: #7a6a5c; font-size: 15px; margin: 2px 0 2px; }
+  .podium { display: flex; align-items: flex-end; gap: 6px; margin: 16px 0 6px; }
+  .pd { flex: 1; min-width: 0; position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 14px 4px 8px; border-radius: 18px 18px 12px 12px; font-weight: 900; }
+  .pd1 { background: linear-gradient(#fff6cf, #ffd86a); padding-top: 18px; } .pd2 { background: linear-gradient(#ffffff, #d9e1e8); } .pd3 { background: linear-gradient(#fff0e2, #f0bf92); }
+  .pd.me { box-shadow: 0 0 0 3px #f2a900; } .pd.vuoto { opacity: .55; }
+  .pd .nm { font-size: 14px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pd .st { display: flex; align-items: center; gap: 2px; font-size: 15px; } .pd .st img { width: 18px; height: 18px; } .pd .lv { font-size: 12px; color: #7a6a5c; }
+  .pdPos { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 15px; color: #fff; text-shadow: 0 1px 0 rgba(0,0,0,.35); box-shadow: 0 2px 0 rgba(0,0,0,.2); }
+  .pd1 .pdPos { background: linear-gradient(#ffd54a, #e09a00); width: 30px; height: 30px; top: -15px; } .pd2 .pdPos { background: linear-gradient(#dfe6ec, #8d99a6); } .pd3 .pdPos { background: linear-gradient(#f2b07a, #a85a22); }
+  .chest { background: none; border: 0; padding: 0; margin-top: 2px; cursor: pointer; } .chest img { width: 54px; height: 54px; object-fit: contain; display: block; }
+  .pd1 .chest img { width: 66px; height: 66px; animation: chestBob 1.6s ease-in-out infinite; }
+  .chest.c2 img { filter: grayscale(.9) brightness(1.18) contrast(1.05); } .chest.c3 img { filter: sepia(.6) hue-rotate(-28deg) saturate(1.5) brightness(.92); }
+  @keyframes chestBob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-3px) rotate(-3deg); } }
+  .coinP { display: flex; align-items: center; gap: 2px; font: inherit; font-size: 14px; font-weight: 900; color: #9a6a00; background: #fff3c4; border: 0; border-radius: 10px; padding: 2px 6px; }
+  .coinP img { width: 18px; height: 18px; }
+  .pfTop .av { margin-right: 2px; } .pfPh { display: flex; gap: 6px; margin-top: 6px; }
+  .pfMasc { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 12px 0 0; } .pfMasc button { background: #f3ead9; border-radius: 10px; padding: 3px; border: 0; }
+  .pfMasc button img { width: 100%; aspect-ratio: 1; object-fit: contain; display: block; } .pfMasc button.on { background: #ffe08a; box-shadow: 0 0 0 2px #f2a900; }
+  .pfFrames { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 8px 0 12px; justify-items: center; }
+  .pfFrames button { background: none; border: 0; padding: 2px; border-radius: 50%; display: flex; } .pfFrames button.on { box-shadow: 0 0 0 3px #f2a900; } .rk .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .rk .lv { font-size: 13px; color: #7a6a5c; white-space: nowrap; } .rk .st { display: flex; align-items: center; gap: 2px; min-width: 46px; justify-content: flex-end; } .rk .st img { width: 20px; height: 20px; }
   .rkTabs { display: flex; gap: 6px; margin: 2px 0 8px; }
   .rkTabs button { flex: 1; font: inherit; font-weight: 900; font-size: 15px; padding: 7px 0; border-radius: 12px; border: 2px solid #c9b48a; background: #fff8e6; color: #6b5030; }
@@ -707,7 +745,7 @@
       <div><img src="../v2/art/mondo1/minigioco/frutto1.webp" alt="">gratis ogni 2 ore · 10 punti = 1 <img src="../v2/art/ui/fulmine.webp" alt=""></div>
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
-    <p class="ver" id="ver">versione 20261206-1312</p>
+    <p class="ver" id="ver">versione 20261206-1351</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -740,12 +778,12 @@
   }
 </script>
 <script src="../v2/suoni.js"></script>
-<script src="logica.js?v=20261206-1312"></script>
-<script src="livelli.js?v=20261206-1312"></script>
-<script src="serra.js?v=20261206-1312"></script>
-<script src="puzzle.js?v=20261206-1312"></script>
-<script src="mondo.js?v=20261206-1312"></script>
-<script src="minigioco.js?v=20261206-1312"></script>
+<script src="logica.js?v=20261206-1351"></script>
+<script src="livelli.js?v=20261206-1351"></script>
+<script src="serra.js?v=20261206-1351"></script>
+<script src="puzzle.js?v=20261206-1351"></script>
+<script src="mondo.js?v=20261206-1351"></script>
+<script src="minigioco.js?v=20261206-1351"></script>
 <script>
 (function () {
   'use strict';
@@ -1026,13 +1064,13 @@
   function wkAdd(n) { wkRoll(); P.wkPts += n; pushWeek(); }
   async function pushWeek() {
     if (!authUser || !P.name || !P.wk || !P.wkPts) return;
-    try { await db(`weeks/${P.wk}/${authUser.uid}`, 'PUT', { name: P.name, icon: P.icon || ICONS[0], pts: P.wkPts, updated: now() }); wkErr = ''; }
+    try { await db(`weeks/${P.wk}/${authUser.uid}`, 'PUT', { name: P.name, icon: iconCode(), pts: P.wkPts, updated: now() }); wkErr = ''; }
     catch (e) { wkErr = errText(e); }
   }
   async function loadWeek(w) {
     const d = (await db(`weeks/${w}`, 'GET', undefined, { pub: true, q: 'orderBy=%22pts%22&limitToLast=50' })) || {};
-    return Object.entries(d).filter(([, v]) => v && typeof v.name === 'string' && +v.pts > 0).map(([uid, v]) => ({ uid, name: String(v.name).slice(0, 16),
-      icon: ICONS.includes(v.icon) ? v.icon : '❔', pts: Math.floor(+v.pts), at: +v.updated || 0 })).sort((a, b) => b.pts - a.pts || a.at - b.at);
+    return Object.entries(d).filter(([, v]) => v && typeof v.name === 'string' && +v.pts > 0).map(([uid, v]) => Object.assign({ uid, name: String(v.name).slice(0, 16),
+      pts: Math.floor(+v.pts), at: +v.updated || 0 }, parseIc(v.icon))).sort((a, b) => b.pts - a.pts || a.at - b.at);
   }
   async function wkClaim() {
     wkRoll(); const pv = P.wkPrev;
@@ -1495,6 +1533,11 @@
       } else if (st.t === 'rovowarn') {                               /* una mossa a vuoto: i rovi tremano, alla prossima crescono */
         bushes.forEach(e => { if (e.classList.contains('rovo')) e.animate([{ transform: e.style.transform }, { transform: e.style.transform + ' rotate(-6deg) scale(1.05)' }, { transform: e.style.transform + ' rotate(5deg) scale(1.05)' }, { transform: e.style.transform + ' rotate(-3deg)' }, { transform: e.style.transform }], { duration: 420 }); });
         await wait(200);
+      } else if (st.t === 'rovofree') {                               /* il pezzo nel rovo leggero si unisce: il rovo resta intorno, sopra i pezzi */
+        st.items.forEach(it => {
+          makePiece(it.pid, it.g, it.r, it.c);
+          const b = bushes.get(it.id); if (b) { b.classList.add('vuoto'); $('pcLay').appendChild(b); }
+        });
       } else if (st.t === 'thick') {                                  /* il rovo leggero non colpito torna spesso */
         snd('cespuglio');
         const el = bushes.get(st.id), [x, y] = cellXY(st.r, st.c);
@@ -1906,15 +1949,16 @@
 
   /* ---------- shop: soldi veri per monete e pacchetti (nella prova finti e gratis), monete per le cariche ---------- */
   const IC = { coins: ART + 'ui/moneta.webp', hammer: ART + 'ui/martello.webp', broom: MY + 'scopa.webp', jolly: MY + 'jolly.webp', inf: MY + 'vite_infinite.webp', ch: ART + 'ui/fulmine.webp' };
+  /* 6/12, l'utente: "lo shop, prima le cose che si pagano con le monete, poi con i soldi veri" */
   const SHOP = [
+    { sec: 'Vite', id: 'v5', name: '5', img: MY + 'vita.webp', coins: LIFE_REFILL, gain: { lives: true }, ok: () => !infinite() && P.lives < LIVES_MAX },
+    { sec: 'Kit energia', id: 'e1', name: '+10', img: ART + 'ui/fulmine.webp', coins: 300, gain: { ch: 10 } },
+    { sec: 'Kit energia', id: 'e2', name: '+30', img: ART + 'ui/cassetta_fulmini.webp', coins: 750, gain: { ch: 30 } },
     { sec: 'Pacchetti', id: 'b1', name: 'Pacchetto piccolo', img: ART + 'ui/kit1.webp', eur: '2,99 €', gain: { coins: 1500, pw: 1, infMin: 60, ch: 10 } },
     { sec: 'Pacchetti', id: 'b2', name: 'Pacchetto grande', img: ART + 'ui/kit2.webp', eur: '9,99 €', gain: { coins: 6000, pw: 3, infMin: 180, ch: 30 } },
     { sec: 'Monete', id: 'm1', name: '1.000', img: ART + 'ui/monete1.webp', eur: '1,99 €', gain: { coins: 1000 } },
     { sec: 'Monete', id: 'm2', name: '2.750', img: ART + 'ui/monete2.webp', eur: '4,99 €', gain: { coins: 2750 } },
-    { sec: 'Monete', id: 'm3', name: '6.000', img: ART + 'ui/monete3.webp', eur: '9,99 €', gain: { coins: 6000 } },
-    { sec: 'Vite', id: 'v5', name: '5', img: MY + 'vita.webp', coins: LIFE_REFILL, gain: { lives: true }, ok: () => !infinite() && P.lives < LIVES_MAX },
-    { sec: 'Kit energia', id: 'e1', name: '+10', img: ART + 'ui/fulmine.webp', coins: 300, gain: { ch: 10 } },
-    { sec: 'Kit energia', id: 'e2', name: '+30', img: ART + 'ui/cassetta_fulmini.webp', coins: 750, gain: { ch: 30 } }];
+    { sec: 'Monete', id: 'm3', name: '6.000', img: ART + 'ui/monete3.webp', eur: '9,99 €', gain: { coins: 6000 } }];
   /* contenuto del pacchetto: icone e numeri */
   const icRow = g => '<span class="icrow">' + [g.coins && g.pw ? [IC.coins, fmt(g.coins)] : null, g.pw ? [IC.hammer, g.pw] : null, g.pw ? [IC.broom, g.pw] : null, g.pw ? [IC.jolly, g.pw] : null,
     g.infMin && g.pw ? [IC.inf, g.infMin / 60 + 'h'] : null, g.ch && g.pw ? [IC.ch, g.ch] : null].filter(Boolean).map(([im, n]) => `<span><img src="${im}" alt="">${n}</span>`).join('') + '</span>';
@@ -1970,6 +2014,52 @@
      Il nome della v2 sullo stesso telefono si riprende da solo (stesso account). */
   const DB = 'https://mergetest-65a4e-default-rtdb.europe-west1.firebasedatabase.app';
   const ICONS = ['🦊', '🐼', '🐸', '🐯', '🦁', '🐨', '🐙', '🦄', '🐲', '🐢', '🦉', '🐧', '🐝', '🦋', '🐬', '🐳', '🦖', '🐞', '🐱', '🐶'];
+  /* 6/12, l'utente: "sarebbe opportuno mettere anche la mascotte, il nome e le cornici personalizzate. la foto più grande perché si può
+     mettere anche la propria (o in futuro da facebook)". Mascotte = disegni del gioco; cornici in CSS; foto propria (128 px) in v2/pics/{uid}.
+     Nella riga della classifica l'icona porta anche la cornice e se c'è la foto: "ape:3p" (le regole tengono icon ≤ 8 caratteri). */
+  const MASCOTS = [{ id: 'ape', img: MY + 'ape.webp' }, { id: 'frm', img: MY + 'formica.webp' }].concat([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(g => ({ id: 'p' + g, img: pic(g) })));
+  const FRAMES = ['Semplice', 'Legno', 'Oro', 'Argento', 'Bronzo', 'Fiori', 'Foglie', 'Arcobaleno', 'Stelle'];
+  const mascotOf = id => MASCOTS.find(m => m.id === id);
+  const icOk = ic => ICONS.includes(ic) || !!mascotOf(ic);
+  const iconCode = () => (icOk(P.icon) ? P.icon : ICONS[0]) + ':' + (P.frame || 0) + (P.pic ? 'p' : '');
+  function parseIc(v) {
+    const [ic, rest = ''] = String(v || '').split(':');
+    return { icon: icOk(ic) ? ic : '❔', frame: Math.min(FRAMES.length - 1, Math.max(0, parseInt(rest, 10) || 0)), hasPic: rest.endsWith('p') };
+  }
+  const picCache = {};
+  function avHtml(icon, frame, photo, size, uid) {
+    const m = mascotOf(icon), inner = photo ? `<img class="ph" src="${photo}" alt="">` : m ? `<img src="${m.img}" alt="">` : `<i>${ICONS.includes(icon) ? icon : '❔'}</i>`;
+    return `<span class="av f${frame || 0}" style="--av:${size}px"${uid ? ` data-pu="${uid}"` : ''}>${inner}</span>`;
+  }
+  const rowAv = (r, size, me) => me ? avHtml(P.icon || ICONS[0], P.frame || 0, P.pic, size) : avHtml(r.icon, r.frame, r.hasPic ? (picCache[r.uid] || null) : null, size, r.hasPic ? r.uid : null);
+  function loadPics(list) {                                           /* foto dei giocatori in classifica: si caricano dopo, una volta */
+    list.filter(r => r.hasPic && !(r.uid in picCache)).slice(0, 30).forEach(r => {
+      picCache[r.uid] = null;
+      db(`pics/${r.uid}`, 'GET', undefined, { pub: true }).then(v => {
+        if (typeof v !== 'string' || !v.startsWith('data:image/')) return;
+        picCache[r.uid] = v;
+        document.querySelectorAll(`[data-pu="${r.uid}"]`).forEach(e => { e.innerHTML = `<img class="ph" src="${v}" alt="">`; });
+      }).catch(() => { });
+    });
+  }
+  async function pushPic() {
+    if (!authUser) return;
+    try { if (P.pic) await db(`pics/${authUser.uid}`, 'PUT', P.pic); else await db(`pics/${authUser.uid}`, 'DELETE'); } catch (e) { /* regole non ancora messe: la foto si vede solo qui */ }
+  }
+  function photoFrom(file) {                                         /* foto scelta: quadrata 128×128, JPEG leggero */
+    return new Promise((ok, ko) => {
+      const im = new Image(), u = URL.createObjectURL(file);
+      im.onload = () => {
+        const S = 128, c = document.createElement('canvas'); c.width = c.height = S;
+        const k = Math.min(im.naturalWidth, im.naturalHeight), sx = (im.naturalWidth - k) / 2, sy = (im.naturalHeight - k) / 2;
+        c.getContext('2d').drawImage(im, sx, sy, k, k, 0, 0, S, S); URL.revokeObjectURL(u);
+        let d = c.toDataURL('image/jpeg', .8); if (d.length > 19000) d = c.toDataURL('image/jpeg', .55);
+        ok(d);
+      };
+      im.onerror = () => { URL.revokeObjectURL(u); ko(new Error('foto')); };
+      im.src = u;
+    });
+  }
   const RANK_N = 100, RANK_BASE = 1e13;
   const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());   /* dentro l'app di TestFlight */
 
@@ -2103,7 +2193,7 @@
     try { localStorage.setItem(KEY, JSON.stringify(o)); sessionStorage.setItem('semeV3.restored', '1'); } catch (e) { /* niente spazio */ }
     location.reload();
   }
-  const plRow = () => ({ name: P.name, icon: P.icon || ICONS[0], world: 1, score: P.lvl || 0, rank: RANK_BASE + (P.lvl || 0) * 1e6 + (P.st || 0), top: P.st || 0, updated: P.updated || now() });
+  const plRow = () => ({ name: P.name, icon: iconCode(), world: 1, score: P.lvl || 0, rank: RANK_BASE + (P.lvl || 0) * 1e6 + (P.st || 0), top: P.st || 0, updated: P.updated || now() });
   function pushSoon() { if (!pushT) pushT = setTimeout(() => { pushT = 0; pushCloud(); }, 4000); }
   async function pushRow(keep, force) {
     if (!authUser || !P.name) return false;
@@ -2166,18 +2256,30 @@
   }
   function renderProf() {
     const box = $('profBox'); if (!box) return;
-    const linked = !!(authUser && !authUser.isAnonymous), pick = box.dataset.icon || P.icon || ICONS[0], typed = $('pfName') ? $('pfName').value : null;
+    const linked = !!(authUser && !authUser.isAnonymous), pick = box.dataset.icon || P.icon || ICONS[0], typed = $('pfName') ? $('pfName').value : null, fr = P.frame || 0;
     box.dataset.icon = pick;
-    box.innerHTML = `<div class="pfTop"><span class="pfIc">${pick}</span><span><b>${P.name ? esc(P.name) : 'Senza nome'}</b><small>Livello ${lvReached(P)} · ${P.st || 0} ★</small></span></div>` +
+    box.innerHTML = `<div class="pfTop">${avHtml(pick, fr, P.pic, 96)}<span><b>${P.name ? esc(P.name) : 'Senza nome'}</b><small>Livello ${lvReached(P)} · ${P.st || 0} ★</small>` +
+      `<span class="pfPh"><button class="sbtn" id="pfPic">📷 Foto</button>${P.pic ? '<button class="sbtn lite" id="pfPicX">Togli</button>' : ''}</span><input type="file" accept="image/*" id="pfFile" hidden></span></div>` +
       `<label class="pfLbl" for="pfName">Il tuo nome (unico, da 3 a 16 lettere)</label><div class="pfRow"><input id="pfName" maxlength="16" autocomplete="nickname" placeholder="Es. Marco" value="${esc(typed != null ? typed : P.name || P.nameAgain || '')}"><button class="sbtn" id="pfSave">${claiming ? '…' : 'Salva'}</button></div>` +
+      `<div class="pfMasc">${MASCOTS.map(m => `<button data-ic="${m.id}" class="${m.id === pick ? 'on' : ''}"><img src="${m.img}" alt=""></button>`).join('')}</div>` +
       `<div class="pfIcons">${ICONS.map(i => `<button data-ic="${i}" class="${i === pick ? 'on' : ''}">${i}</button>`).join('')}</div>` +
+      `<div class="pfFrames">${FRAMES.map((n, k) => `<button data-fr="${k}" class="${k === fr ? 'on' : ''}" title="${n}">${avHtml(pick, k, P.pic, 44)}</button>`).join('')}</div>` +
       `<p class="pfAcc">${linked ? `Progressi salvati con Google (${esc(authUser.email || authUser.displayName || 'account')}).` : 'Progressi salvati solo su questo telefono. Collega Google per ritrovarli se cambi telefono.'}</p>` +
       (linked || NATIVE ? '' : `<p><button class="sbtn lite" id="pfGoogle">Collega Google</button></p>`) + `<p class="pfLine" id="profLine"></p>`;   /* nell'app (iPhone/iPad) la finestra di Google non si apre: per ora niente collegamento */
     renderProfLine();
   }
+  $('profBox').addEventListener('change', async ev => {               /* la propria foto */
+    if (ev.target.id !== 'pfFile' || !ev.target.files || !ev.target.files[0]) return;
+    try { P.pic = await photoFrom(ev.target.files[0]); save(); snd('acquisto'); pushPic(); if (P.name) { pushRow(); pushWeek(); } renderProf(); }
+    catch (e) { toast('Foto non letta: provane un\'altra'); }
+  });
   $('profBox').addEventListener('click', async ev => {
     const ic = ev.target.closest('[data-ic]');
-    if (ic) { $('profBox').dataset.icon = ic.dataset.ic; if (P.name) { P.icon = ic.dataset.ic; save(); pushRow(); } renderProf(); return; }
+    if (ic) { snd('tasto'); $('profBox').dataset.icon = ic.dataset.ic; if (P.name) { P.icon = ic.dataset.ic; save(); pushRow(); pushWeek(); } renderProf(); return; }
+    const fb = ev.target.closest('[data-fr]');
+    if (fb) { snd('tasto'); P.frame = +fb.dataset.fr; save(); if (P.name) { pushRow(); pushWeek(); } renderProf(); return; }
+    if (ev.target.closest('#pfPic')) { $('pfFile').click(); return; }
+    if (ev.target.closest('#pfPicX')) { snd('tasto'); P.pic = ''; save(); pushPic(); if (P.name) { pushRow(); pushWeek(); } renderProf(); return; }
     if (ev.target.closest('#pfGoogle')) { googleLogin(); return; }
     if (!ev.target.closest('#pfSave') || claiming) return;
     const name = $('pfName').value.normalize('NFC').trim().replace(/\s+/g, ' '), icon = $('profBox').dataset.icon || ICONS[0];
@@ -2197,58 +2299,80 @@
   async function loadRank() {
     try {
       const d = (await db('players', 'GET', undefined, { pub: true, q: `orderBy=%22rank%22&limitToLast=${RANK_N}` })) || {};
-      rankRows = Object.entries(d).filter(([, v]) => v && typeof v.name === 'string' && +v.rank >= RANK_BASE).map(([uid, v]) => ({ uid, name: String(v.name).slice(0, 16),
-        icon: ICONS.includes(v.icon) ? v.icon : '❔', lvl: Math.max(0, Math.floor(+v.score || 0)), st: Math.max(0, Math.floor(+v.top || 0)) })).sort(rkSort);
+      rankRows = Object.entries(d).filter(([, v]) => v && typeof v.name === 'string' && +v.rank >= RANK_BASE).map(([uid, v]) => Object.assign({ uid, name: String(v.name).slice(0, 16),
+        lvl: Math.max(0, Math.floor(+v.score || 0)), st: Math.max(0, Math.floor(+v.top || 0)) }, parseIc(v.icon))).sort(rkSort);
       rankErr = ''; rankAt = now();
     } catch (e) { rankErr = errText(e); }
   }
   function dhm(ms) { const m = Math.max(0, Math.floor(ms / 60e3)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60); return d ? `${d} g ${h} h` : `${h} h ${m % 60} min`; }
+  /* 6/12, l'utente: "classifica settimanale e totale… poche scritte, ma mostra. quindi 3 scrigni per il podio e le monete per gli altri" */
+  function podium(list, mine, wk) {
+    return '<div class="podium">' + [1, 0, 2].map(k => {
+      const r = list[k], pos = k + 1;
+      if (!r) return `<div class="pd pd${pos} vuoto"><span class="pdPos">${pos}</span>${avHtml('❔', 0, null, k ? 62 : 80)}<b class="nm">—</b>${wk ? `<button class="chest c${pos}" data-gift="${pos}"><img src="${ART}ui/forziere.webp" alt=""></button>` : ''}</div>`;
+      return `<div class="pd pd${pos}${k === mine ? ' me' : ''}"><span class="pdPos">${pos}</span>${rowAv(r, k ? 62 : 80, k === mine)}<b class="nm">${esc(r.name)}</b>` +
+        `<span class="st">${wk ? r.pts : r.st}<img src="${ART}ui/stella.webp" alt=""></span>` +
+        (wk ? `<button class="chest c${pos}" data-gift="${pos}"><img src="${ART}ui/forziere.webp" alt=""></button>` : `<span class="lv">Liv. ${Math.min(L.length, r.lvl + 1)}</span>`) + '</div>';
+    }).join('') + '</div>';
+  }
+  function rkRows(list, mine, wk) {
+    return list.slice(3).map((r, j) => {
+      const k = j + 3, pos = k + 1;
+      return `<div class="rk${k === mine ? ' me' : ''}"><b class="pos">${pos}</b>${rowAv(r, 46, k === mine)}<span class="nm">${esc(r.name)}</span>` +
+        (wk ? (wkPrize(pos) ? `<button class="coinP" data-gift="${pos}"><img src="${ART}ui/moneta.webp" alt="">+${fmt(wkPrize(pos))}</button>` : '') : `<span class="lv">Liv. ${Math.min(L.length, r.lvl + 1)}</span>`) +
+        `<span class="st">${wk ? r.pts : r.st}<img src="${ART}ui/stella.webp" alt=""></span></div>`;
+    }).join('');
+  }
   async function renderWeek(force) {
     const el = $('rankBody'), me = authUser && authUser.uid; wkRoll();
     const head = `<div class="rkTabs"><button class="on" data-rk="wk">Settimana</button><button data-rk="all">Sempre</button></div>` +
-      `<div class="wkInfo">Stelle prese da lunedì. Finisce tra ${dhm(weekEnd(now()) - now())}.<br>Premi: 1° 1.000 monete + 3 di ogni potere + 1 h di vite infinite · 2° 700 + 2 di ogni potere + 15 min · 3° 500 + 1 di ogni potere · 4°–10° 100 monete</div>` +
+      `<div class="wkTime">⏱ ${dhm(weekEnd(now()) - now())}</div>` +
       (P.name ? '' : `<div class="rkName"><span>Il tuo nome?</span><button class="sbtn" data-rk="name">Scegli</button></div>`);
+    let shown = [];
     const rows = () => {
-      if (!wkRows) return `<p class="rkMsg">${wkErr ? (/40[13]/.test(wkErr) ? 'Il torneo non è ancora attivo online.' : 'Senza internet') : authFailed ? 'Senza internet' : '…'}</p>`;
+      if (!wkRows) return podium([], -1, true) + `<p class="rkMsg">${wkErr ? (/40[13]/.test(wkErr) ? 'Il torneo non è ancora attivo online.' : 'Senza internet') : authFailed ? 'Senza internet' : '…'}</p>`;
       const list = wkRows.slice(); let mine = list.findIndex(r => r.uid === me);
-      if (P.name && me && P.wkPts > 0) { const r = { uid: me, name: P.name, icon: P.icon || ICONS[0], pts: P.wkPts, at: 0 };
-        if (mine >= 0) list[mine] = Object.assign(list[mine], { pts: r.pts, name: r.name, icon: r.icon }); else list.push(r);
+      if (P.name && me && P.wkPts > 0) { const r = { uid: me, name: P.name, pts: P.wkPts, at: 0 };
+        if (mine >= 0) list[mine] = Object.assign(list[mine], r); else list.push(r);
         list.sort((a, b) => b.pts - a.pts || a.at - b.at); mine = list.findIndex(x => x.uid === me); }
-      if (!list.length) return '<p class="rkMsg">Ancora nessuno questa settimana: vinci un livello e sei primo!</p>';
-      return list.map((r, k) => `<div class="rk${k === mine ? ' me' : ''}"><b class="pos">${k + 1}</b><span class="ic">${r.icon}</span><span class="nm">${esc(r.name)}</span>` +
-        `<span class="lv">${wkPrize(k + 1) ? '+' + fmt(wkPrize(k + 1)) : ''}</span><span class="st">${r.pts}<img src="${ART}ui/stella.webp" alt=""></span></div>`).join('');
+      shown = list;
+      return podium(list, mine, true) + rkRows(list, mine, true) + (list.length ? '' : '<p class="rkMsg">Vinci un livello e sei primo!</p>');
     };
-    el.innerHTML = '<div class="pane">' + head + rows() + '</div>';
+    el.innerHTML = '<div class="pane">' + head + rows() + '</div>'; loadPics(shown);
     nameRetry();
     if (AUTH && (force || !wkAt || now() - wkAt > 30e3)) {
       try { if (P.wkPts > 0) await pushWeek(); wkRows = await loadWeek(P.wk); wkErr = ''; } catch (e) { wkErr = errText(e); }
       wkAt = now();
-      if ($('rankScr').classList.contains('on') && rkMode === 'wk') el.innerHTML = '<div class="pane">' + head + rows() + '</div>';
+      if ($('rankScr').classList.contains('on') && rkMode === 'wk') { el.innerHTML = '<div class="pane">' + head + rows() + '</div>'; loadPics(shown); }
     }
   }
   async function renderRank(force) {
     if (rkMode === 'wk') return renderWeek(force);
     const el = $('rankBody'), me = authUser && authUser.uid;
     const head = `<div class="rkTabs"><button data-rk="wk">Settimana</button><button class="on" data-rk="all">Sempre</button></div>` + (P.name ? '' : `<div class="rkName"><span>Il tuo nome?</span><button class="sbtn" data-rk="name">Scegli</button></div>`);
+    let shown = [];
     const rows = () => {
-      if (!rankRows) return `<p class="rkMsg">${rankErr || authFailed ? 'Senza internet' : '…'}</p>`;
+      if (!rankRows) return podium([], -1, false) + `<p class="rkMsg">${rankErr || authFailed ? 'Senza internet' : '…'}</p>`;
       const list = rankRows.slice(); let mine = list.findIndex(r => r.uid === me);
-      if (P.name && me) { const r = { uid: me, name: P.name, icon: P.icon || ICONS[0], lvl: P.lvl || 0, st: P.st || 0 };
-        if (mine >= 0) list[mine] = r; else list.push(r); list.sort(rkSort); mine = list.findIndex(x => x.uid === me); }
-      if (!list.length) return '<p class="rkMsg">—</p>';
-      return list.map((r, k) => `<div class="rk${k === mine ? ' me' : ''}"><b class="pos">${k + 1}</b><span class="ic">${r.icon}</span><span class="nm">${esc(r.name)}</span>` +
-        `<span class="lv">Liv. ${Math.min(L.length, r.lvl + 1)}</span><span class="st">${r.st}<img src="${ART}ui/stella.webp" alt=""></span></div>`).join('') + (rankErr ? `<p class="rkMsg">Ultimo aggiornamento non riuscito: ${rankErr}</p>` : '');
+      if (P.name && me) { const r = { uid: me, name: P.name, lvl: P.lvl || 0, st: P.st || 0 };
+        if (mine >= 0) list[mine] = Object.assign(list[mine], r); else list.push(r); list.sort(rkSort); mine = list.findIndex(x => x.uid === me); }
+      shown = list;
+      return podium(list, mine, false) + rkRows(list, mine, false) + (rankErr ? `<p class="rkMsg">Ultimo aggiornamento non riuscito: ${rankErr}</p>` : '');
     };
-    el.innerHTML = '<div class="pane">' + head + rows() + '</div>';
+    el.innerHTML = '<div class="pane">' + head + rows() + '</div>'; loadPics(shown);
     nameRetry();
     if (AUTH && (force || !rankAt || now() - rankAt > 30e3)) {
       await loadRank();
       if (P.name && me && rankRows && !rankErr) { const r = rankRows.find(x => x.uid === me); if ((!r || r.name !== P.name) && await pushRow(false, true)) await loadRank(); }
-      if ($('rankScr').classList.contains('on') && rkMode === 'all') el.innerHTML = '<div class="pane">' + head + rows() + '</div>';
+      if ($('rankScr').classList.contains('on') && rkMode === 'all') { el.innerHTML = '<div class="pane">' + head + rows() + '</div>'; loadPics(shown); }
     }
   }
   $('rankBody').addEventListener('click', ev => {
     if (ev.target.closest('[data-rk="name"]')) openSet('prof');
+    const gf = ev.target.closest('[data-gift]');                     /* premio del posto: lo scrigno (o le monete) mostra cosa c'è dentro */
+    if (gf) { const pos = +gf.dataset.gift, g = wkGift(pos); snd('tasto'); if (!g) return;
+      const c = ov(`<h2>${pos}°</h2><img class="bigpic" src="${ART}ui/${pos <= 3 ? 'forziere_aperto' : 'sacchetto_monete'}.webp" alt=""><div class="gifts">${giftHtml(g)}</div><button class="bt" id="okBtn">OK</button>`);
+      c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); }; return; }
     const t = ev.target.closest('[data-rk="wk"],[data-rk="all"]'); if (t && t.dataset.rk !== rkMode) { snd('tasto'); rkMode = t.dataset.rk; renderRank(); }
   });
   document.addEventListener('visibilitychange', () => { if (!authUser) return; if (document.hidden) pushCloud(true); else pullCloud().then(() => pushCloud()); });
@@ -2268,6 +2392,7 @@
     redraw: () => { drawAll(); drawGoals(); showAim(); },
     custom: lv => { lvI = 0; s = V.newGame(Object.assign({ moves: 30, spawn: [1] }, lv), 7); busy = false; pwMode = null; show('game'); renderPowers(); fit(); drawAll(); drawGoals(); drawMoves(); drawNext(); showAim(); },
     isSp: () => V.isSpecial(s.cur),
+    fakeRank: (wk, all) => { wkRows = wk; rankRows = all; wkAt = rankAt = now(); renderRank(); },   /* prove: classifica finta */
     pz: { st: pzState, open: () => PZ.openPack(), place: id => PZ.place(id), fill: n => PZ.fill(n), busy: () => PZ.busy(), cell: () => PZ.cell(), layout: () => PZ.layout(true), star: n => PZ.flyStar($('playBtn'), n) },
     serra: { get: getSerra, open: openSerra, tap: () => $('genBtn').click(), move: serraMove, cash: cashPrize },
     tab: showTab, buy: id => buy(id, null), daily: (id, k) => daily(id, k), dailyState, set: openSet,

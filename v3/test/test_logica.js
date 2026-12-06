@@ -312,7 +312,8 @@ ok(s.goals[0].got === 1 && !s.grid.some(x => x && x.rovo) && V.won(s), 'rovi: il
 s = game(['. . . . .', '. . . . .', '. r3 . . .'], [{ rovo: true }, { make: 12, n: 1 }]);
 s.grid[31].bush = 1;                         /* rovo leggero col 3 dentro */
 s.cur = 3; r = V.drop(s, 2);                 /* un 3 accanto: il 3 esce dal rovo e si unisce */
-ok(s.goals[0].got === 1 && !s.grid.some(x => x && x.rovo) && s.grid.some(x => x && x.g === 4) && r.steps.some(x => x.t === 'bush' && x.hits[0].free), 'rovi: nel rovo leggero il pezzo dentro si unisce (il rovo sparisce e conta)');
+ok(s.goals[0].got === 1 && !s.grid.some(x => x && x.rovo) && s.grid.some(x => x && x.g === 4), 'rovi: nel rovo leggero il pezzo dentro si unisce (il rovo sparisce e conta)');
+{ const k = r.steps.map(x => x.t); ok(k.indexOf('rovofree') >= 0 && k.indexOf('rovofree') < k.indexOf('merge') && k.lastIndexOf('bush') > k.indexOf('merge') && !s.grid.some(x => x && (x.rovoId || x.freed)), 'rovi: prima la fusione dentro il rovo leggero, poi il rovo sparisce: ' + k.join(' ')); }
 /* 6/12, l'utente: "se merge dentro il leggero, quel leggero sparisce e gli eventuali vicini pesanti diventano leggeri" */
 s = game(['. . . . .', 'r r3 . . .', '2 3 4 . .'], [{ rovo: true }, { make: 12, n: 1 }]);
 s.grid[26].bush = 1;                         /* rovo leggero col 3 dentro, sopra a un 3; accanto un rovo spesso che il 3 di sotto non tocca */
@@ -338,5 +339,11 @@ ok(s.goals[0].got === 1 && s.sw[30] === 0 && r.steps.some(x => x.t === 'swclean'
 s = game(['. . . . .', '. . . . .', 's . 2 . .'], [{ palude: true }, { make: 12, n: 1 }], { sp: 1 });
 s.cur = 2; s.grid[31] = null; s.grid[33] = { id: 990, g: 2 }; r = V.drop(s, 2);   /* 2 _ 2 2: tre insieme → l'Ape pulisce la palude */
 ok(s.goals[0].got === 1 && s.sw[30] === 0, 'palude: l\'Ape la pulisce');
+/* 6/12, l'utente: "l'ape non toglie il rovo spesso. toglie quello leggero o fa diventare il pesante leggero" */
+s = game(['. . . . .', '. . . . .', '. . r3 . .'], [{ rovo: true }]);
+r = V.apeFly(s, [0, 0]);
+ok(s.grid[32] && s.grid[32].rovo && s.grid[32].bush === 1, 'Ape: il rovo spesso diventa leggero');
+r = V.apeFly(s, [0, 0]);
+ok(!s.grid.some(x => x && x.rovo) && s.goals[0].got === 1 && s.grid[32] && s.grid[32].g === 3, 'Ape: il rovo leggero sparisce (resta il pezzo)');
 console.log(bad ? `${bad} su ${n} NON vanno` : `tutte ${n} le prove vanno`);
 process.exit(bad ? 1 : 0);
