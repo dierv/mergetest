@@ -357,7 +357,7 @@
   /* 6/12: carte, scrigni e medaglie disegnati dall'utente (art/podio), neutri per tutti i mondi */
   .pd { --bb: 54px; flex: 1; min-width: 0; position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; font-weight: 900;
     border-style: solid; border-width: 16px 14px var(--bb); border-image-slice: 40 36 125 36 fill; border-image-width: 16px 14px var(--bb); border-image-repeat: stretch; }
-  .pd .avm { margin-top: -46px; margin-bottom: 12px; }
+  .pd .avm { margin-top: -46px; margin-bottom: 12px; position: relative; z-index: 2; }
   .pd1 { border-image-source: url(art/podio/carta_oro.webp); min-height: 214px; } .pd2 { border-image-source: url(art/podio/carta_argento.webp); min-height: 190px; }
   .pd3 { border-image-source: url(art/podio/carta_bronzo.webp); min-height: 178px; }
   .pd.me::after { content: ''; position: absolute; inset: -18px -16px calc(var(--bb) * -1 - 2px); border-radius: 20px; box-shadow: 0 0 0 3px #4fbf3a; pointer-events: none; } .pd.vuoto { opacity: .55; }
@@ -758,7 +758,7 @@
       <div><img src="../v2/art/mondo1/minigioco/frutto1.webp" alt="">gratis ogni 2 ore · 10 punti = 1 <img src="../v2/art/ui/fulmine.webp" alt=""></div>
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
-    <p class="ver" id="ver">versione 20261206-1435</p>
+    <p class="ver" id="ver">versione 20261206-1442</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -791,13 +791,13 @@
   }
 </script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261206-1435"></script>
-<script src="logica.js?v=20261206-1435"></script>
-<script src="livelli.js?v=20261206-1435"></script>
-<script src="serra.js?v=20261206-1435"></script>
-<script src="puzzle.js?v=20261206-1435"></script>
-<script src="mondo.js?v=20261206-1435"></script>
-<script src="minigioco.js?v=20261206-1435"></script>
+<script src="musica.js?v=20261206-1442"></script>
+<script src="logica.js?v=20261206-1442"></script>
+<script src="livelli.js?v=20261206-1442"></script>
+<script src="serra.js?v=20261206-1442"></script>
+<script src="puzzle.js?v=20261206-1442"></script>
+<script src="mondo.js?v=20261206-1442"></script>
+<script src="minigioco.js?v=20261206-1442"></script>
 <script>
 (function () {
   'use strict';
@@ -2067,7 +2067,7 @@
   const AVATARS = [['🦊', 'volpe'], ['🐼', 'panda'], ['🐸', 'rana'], ['🐯', 'tigre'], ['🦁', 'leone'], ['🐨', 'koala'], ['🐙', 'polpo'], ['🦄', 'unicorno'],
     ['🐲', 'drago'], ['🐢', 'tartaruga'], ['🦉', 'gufo'], ['🐧', 'pinguino'], ['🐱', 'gatto'], ['🐶', 'cane']].map(([id, f]) => ({ id, img: MY + 'avatar/' + f + '.webp' }));
   const FRAMES = [{ n: 'Semplice' }, { n: 'Legno', f: 'legno', r: .324 }, { n: 'Oro', f: 'oro', r: .251 }, { n: 'Argento', f: 'argento', r: .255 }, { n: 'Rame', f: 'rame', r: .315 },
-    { n: 'Fiori', f: 'fiori', r: .265 }, { n: 'Foglie', f: 'foglie', r: .299 }, { n: 'Arcobaleno', f: 'arcobaleno', r: .306 }, { n: 'Notte', f: 'notte', r: .316 }, { n: 'Rovi', f: 'rovi', r: .282 }];
+    { n: 'Fiori', f: 'fiori', r: .265 }, { n: 'Foglie', f: 'foglie', r: .297 }, { n: 'Arcobaleno', f: 'arcobaleno', r: .292 }, { n: 'Notte', f: 'notte', r: .28 }, { n: 'Rovi', f: 'rovi', r: .28 }];
   const FRAMES_FREE = [0, 1];
   const MASC = [['A', 'Riccio', 'riccio'], ['B', 'Coniglio', 'coniglio'], ['C', 'Pettirosso', 'pettirosso'], ['D', 'Lumaca', 'lumaca'], ['E', 'Rana', 'rana'],
     ['F', 'Coccinella', 'coccinella'], ['G', 'Scoiattolo', 'scoiattolo'], ['H', 'Talpa', 'talpa']].map(([id, n, f]) => ({ id, n, img: MY + 'mascotte/' + f + '.webp' }));
