@@ -682,7 +682,7 @@
       <div><img src="../v2/art/mondo1/minigioco/frutto1.webp" alt="">gratis ogni 2 ore · 10 punti = 1 <img src="../v2/art/ui/fulmine.webp" alt=""></div>
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
-    <p class="ver" id="ver">versione 20261206-1018</p>
+    <p class="ver" id="ver">versione 20261206-1025</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -715,12 +715,12 @@
   }
 </script>
 <script src="../v2/suoni.js"></script>
-<script src="logica.js?v=20261206-1018"></script>
-<script src="livelli.js?v=20261206-1018"></script>
-<script src="serra.js?v=20261206-1018"></script>
-<script src="puzzle.js?v=20261206-1018"></script>
-<script src="mondo.js?v=20261206-1018"></script>
-<script src="minigioco.js?v=20261206-1018"></script>
+<script src="logica.js?v=20261206-1025"></script>
+<script src="livelli.js?v=20261206-1025"></script>
+<script src="serra.js?v=20261206-1025"></script>
+<script src="puzzle.js?v=20261206-1025"></script>
+<script src="mondo.js?v=20261206-1025"></script>
+<script src="minigioco.js?v=20261206-1025"></script>
 <script>
 (function () {
   'use strict';
@@ -968,8 +968,9 @@
   const WEEK_D = 7, weekN = t => Math.floor((t / 864e5 + 3) / WEEK_D), weekOf = t => 'w' + weekN(t);
   const weekEnd = t => ((weekN(t) + 1) * WEEK_D - 3) * 864e5;
   /* 6/12, l'utente: "nel podio settimanale metti consegna anche poteri, monete e vite a tempo" */
-  const WK_PRIZES = [null, { coins: 1000, pw: 3, inf: 180 }, { coins: 700, pw: 2, inf: 120 }, { coins: 500, pw: 1, inf: 60 }];
-  const wkGift = pos => pos >= 1 && pos <= 3 ? WK_PRIZES[pos] : pos <= 10 && pos > 0 ? { coins: 200, pw: 0, inf: 30 } : pos <= 50 && pos > 0 ? { coins: 50, pw: 0, inf: 0 } : null;
+  /* premi decisi dall'utente il 6/12: "1. 1000 3 1ora · 2. 700 2 15min · 3. 500 · 4.10. 100 · oltre nulla" */
+  const WK_PRIZES = [null, { coins: 1000, pw: 3, inf: 60 }, { coins: 700, pw: 2, inf: 15 }, { coins: 500, pw: 0, inf: 0 }];
+  const wkGift = pos => pos >= 1 && pos <= 3 ? WK_PRIZES[pos] : pos >= 4 && pos <= 10 ? { coins: 100, pw: 0, inf: 0 } : null;
   const wkPrize = pos => { const g = wkGift(pos); return g ? g.coins : 0; };
   const giftHtml = g => `<span><img src="${ART}ui/moneta.webp" alt="">+${fmt(g.coins)}</span>` + (g.pw ? POWERS.map(p => `<span><img src="${p.img}" alt="">+${g.pw}</span>`).join('') : '') +
     (g.inf ? `<span><img src="${MY}vite_infinite.webp" alt="">${g.inf >= 60 ? g.inf / 60 + ' h' : g.inf + ' min'}</span>` : '');
@@ -2097,7 +2098,7 @@
   async function renderWeek(force) {
     const el = $('rankBody'), me = authUser && authUser.uid; wkRoll();
     const head = `<div class="rkTabs"><button class="on" data-rk="wk">Settimana</button><button data-rk="all">Sempre</button></div>` +
-      `<div class="wkInfo">Stelle prese da lunedì. Finisce tra ${dhm(weekEnd(now()) - now())}.<br>Podio: monete, poteri e vite infinite (1° 1.000 + 3 poteri di ogni tipo + 3 h · 2° 700 + 2 + 2 h · 3° 500 + 1 + 1 h) · 4°–10° 200 monete + 30 min · fino al 50° 50 monete</div>` +
+      `<div class="wkInfo">Stelle prese da lunedì. Finisce tra ${dhm(weekEnd(now()) - now())}.<br>Premi: 1° 1.000 monete + 3 di ogni potere + 1 h di vite infinite · 2° 700 + 2 di ogni potere + 15 min · 3° 500 · 4°–10° 100 monete</div>` +
       (P.name ? '' : `<div class="rkName"><span>Il tuo nome?</span><button class="sbtn" data-rk="name">Scegli</button></div>`);
     const rows = () => {
       if (!wkRows) return `<p class="rkMsg">${wkErr ? (/40[13]/.test(wkErr) ? 'Il torneo non è ancora attivo online.' : 'Senza internet') : authFailed ? 'Senza internet' : '…'}</p>`;
