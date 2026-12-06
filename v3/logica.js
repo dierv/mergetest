@@ -49,7 +49,7 @@
        RAGNATELE "w"/"w3" (601): stanno su una casella (s.web) e fermano quello che cade lì, anche se sotto è vuoto; una fusione nella
        casella o accanto, o un pezzo preso nella ragnatela che si unisce, la strappa (obiettivo { ragnatela: true });
        BUIO e LANTERNE "l" (701): L.dark = righe dall'alto con "#" dove è buio (si vede poco, solo il disegno della pagina); la lanterna
-       sta ferma come il fuoco; una fusione accanto la accende: sparisce e illumina le caselle fino a 2 passi (obiettivo { lanterna: true }).
+       sta ferma come il fuoco; una fusione accanto (sopra, sotto, ai lati: 6/12, l'utente: "i merge devono aver effetto solo a + non a x") la accende: sparisce e illumina le caselle fino a 2 passi (obiettivo { lanterna: true }).
    La stessa logica serve alla pagina (window.V3) e al simulatore (node). */
 (function (root) {
   'use strict';
@@ -374,7 +374,6 @@
     const hits = [], vases = [], lamps = [], webs = [[r0, c0]];
     NB.forEach(([dr, dc]) => { const r = r0 + dr, c = c0 + dc, x = at(s, r, c); if (x && x.bush) hits.push([r, c, x]); if (x && x.vase) vases.push([r, c, x]); if (x && x.lamp) lamps.push([r, c, x]);
       if (r >= 0 && c >= 0 && r < s.R && c < s.C) webs.push([r, c]); });
-    [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(([dr, dc]) => { const x = at(s, r0 + dr, c0 + dc); if (x && x.lamp) lamps.push([r0 + dr, c0 + dc, x]); });   /* la lanterna si accende anche in diagonale */
     hitVases(s, vases, 1, steps);
     tearWebs(s, webs.filter(([r, c]) => s.web && s.web[r * s.C + c]), steps);   /* la fusione nella casella o accanto strappa la ragnatela */
     lightLamps(s, lamps, steps);

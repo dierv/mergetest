@@ -15,7 +15,7 @@ def ok(c,m):
     if not c: BAD+=1; print('NO  ',m)
 with sync_playwright() as p:
     br=p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
-    ctx=br.new_context(viewport={'width':400,'height':860})
+    ctx=br.new_context(locale='it-IT', viewport={'width':400,'height':860})
     pg=ctx.new_page(); errs=[]
     pg.on('pageerror',lambda e: errs.append(str(e)))
     pg.goto(BASE+'index.html'); pg.wait_for_timeout(1500)

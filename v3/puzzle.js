@@ -195,10 +195,10 @@
       const w = $('packWrap'), h = $('pzHead');
       w.classList.toggle('ready', ready);
       w.style.display = has ? '' : 'none';
-      $('packTag').textContent = ready ? 'Apri!' : `⭐ ${Math.max(0, stars)}/${COST}`;
+      $('packTag').textContent = ready ? T('Apri!') : `⭐ ${Math.max(0, stars)}/${COST}`;
       if (h) {                                                          /* fascia sopra il puzzle: nome, barra delle stelle */
         h.classList.toggle('ready', ready); h.classList.toggle('nobar', !has);
-        $('pzName').textContent = pic() ? pic().name || '' : 'Nuovo puzzle in arrivo!';
+        $('pzName').textContent = pic() ? pic().name || '' : T('Nuovo puzzle in arrivo!');
         $('pzFill').style.width = Math.min(100, Math.max(0, stars) / COST * 100) + '%';
       }
       const nEl = $('packN'); if (nEl && S.order.length) nEl.textContent = '×' + packSize(S.order.length);   /* pezzi nel pacchetto */
@@ -207,7 +207,7 @@
       if (busy || (cfg.blocked && cfg.blocked())) return;
       const S = st(), pk = $('pack');
       if (!pic() || !S.order.length) return;
-      if (cfg.stars() < COST) { popCls(pk, 'wiggle'); SFX.nope(); cfg.toast(`Ancora ${COST - cfg.stars()} ⭐ · vinci livelli!`); return; }
+      if (cfg.stars() < COST) { popCls(pk, 'wiggle'); SFX.nope(); cfg.toast(tl`Ancora ${COST - cfg.stars()} ⭐ · vinci livelli!`); return; }
       busy = true;
       cfg.spend(COST);
       /* i posti nel vassoio si scelgono prima del volo (ognuno vede quelli dei pezzi già scelti) e tutto va subito nel salvataggio:
@@ -271,7 +271,7 @@
       await anim(650, tt => { const u = 1 - tt, qx = x0 - 120, qy = (y0 + y1) / 2; put(s, u * u * x0 + 2 * u * tt * qx + tt * tt * x1, u * u * y0 + 2 * u * tt * qy + tt * tt * y1, 1 - .4 * tt, 360 * tt); }, E.inOut);
       s.remove(); burst(x1, y1, 12, { v: 4, g: .1, kind: 'star', color: '#ffe066', size: 8 });
       const was = cfg.stars() - pend >= COST; pend = Math.max(0, pend - n); packUI(); popCls($('pzBar') || $('packTag'));
-      if (!was && cfg.stars() >= COST && st().order.length) { SFX.ready(); cfg.toast('Pacchetto pronto!'); }
+      if (!was && cfg.stars() >= COST && st().order.length) { SFX.ready(); cfg.toast(T('Pacchetto pronto!')); }
     }
 
     /* ---------- pezzi nel vassoio e trascinamento ---------- */
@@ -303,7 +303,7 @@
       });
       t.classList.toggle('empty', !S.pile.length || !pic());
       const ic = cfg.pieceImg ? `<img src="${cfg.pieceImg}" alt="">` : '🧩';   /* icona del pezzo disegnata dall'utente (5/12) */
-      $('trayHint').innerHTML = !pic() ? `<b>${ic}</b>Nuovo puzzle in arrivo!` : doneAll() ? '<b>🏆</b>Completato!' : '<b>⭐</b>Vinci livelli per i pacchetti';
+      $('trayHint').innerHTML = !pic() ? tl`<b>${ic}</b>Nuovo puzzle in arrivo!` : doneAll() ? '<b>🏆</b>Completato!' : T('<b>⭐</b>Vinci livelli per i pacchetti');
       $('pzCnt').innerHTML = pic() ? `${ic}${S.placed.length}/${N}` : '';
     }
     function place(id) {                                                /* il pezzo va al suo posto (anche dalle prove) */

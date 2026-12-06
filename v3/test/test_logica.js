@@ -365,11 +365,13 @@ ok(!s.grid.some(x => x && x.rovo) && s.goals[0].got === 1 && s.grid[32] && s.gri
 { const s = V.newGame({ moves: 20, spawn: [1], goals: [{ ragnatela: true }], map: ['w 2 . . .', '. 3 . . .'] }, 5);
   s.cur = 2; const r = V.drop(s, 1); ok(s.goals[0].got === 1, 'fusione accanto strappa la ragnatela'); }
 // lanterna e buio
-{ const s = V.newGame({ moves: 20, spawn: [1], goals: [{ lanterna: true }], map: ['. l . . .', '2 3 . . .'], dark: ['#####', '#####', '#####', '#####', '#####', '#####', '#####'] }, 5);
-  const d0 = s.dark.reduce((a, b) => a + b, 0); s.cur = 2; const r = V.drop(s, 0);
+{ const s0 = V.newGame({ moves: 20, spawn: [1], goals: [{ lanterna: true }], map: ['. l . . .', '2 3 . . .'] }, 5);
+  s0.cur = 2; V.drop(s0, 0); ok(s0.goals[0].got === 0, 'lanterna: una fusione in diagonale non la accende (solo a croce)');
+  const s = V.newGame({ moves: 20, spawn: [1], goals: [{ lanterna: true }], map: ['. 1 l . .', '2 4 3 4 2'], dark: ['#####', '#####', '#####', '#####', '#####', '#####', '#####'] }, 5);
+  const d0 = s.dark.reduce((a, b) => a + b, 0); s.cur = 1; const r = V.drop(s, 1);
   const d1 = s.dark.reduce((a, b) => a + b, 0);
   ok(s.goals[0].got === 1 && r.steps.some(x => x.t === 'lamp') && d1 < d0, 'lanterna accesa con la fusione accanto (buio ' + d0 + ' → ' + d1 + ')');
-  ok(!V.at(s, 5, 1) || !V.at(s, 5, 1).lamp, 'la lanterna sparisce'); }
+  ok(!V.at(s, 5, 2) || !V.at(s, 5, 2).lamp, 'la lanterna sparisce'); }
 // lanterna non cade
 { const s = V.newGame({ moves: 20, spawn: [1], goals: [{ lanterna: true }], map: ['. l . . .', '. . . . .', '1 . . . .'] }, 5);
   s.cur = 3; V.drop(s, 4); ok(V.at(s, 4, 1) && V.at(s, 4, 1).lamp, 'la lanterna resta ferma'); }

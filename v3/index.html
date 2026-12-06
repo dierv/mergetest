@@ -118,18 +118,16 @@
   #colhl.bad { background: rgba(220,60,40,.25); }
   #rowhl { position: absolute; left: 0; width: 100%; height: var(--cs); background: rgba(255,214,60,.45); border-radius: 8px; display: none; pointer-events: none; }
   .lay { position: absolute; inset: 0; pointer-events: none; }
-  /* 6/12: farfalle, ragnatele, buio e lanterne (disegni provvisori in SVG, art/farfalla.svg ecc.) */
+  /* 6/12: farfalle, ragnatele, buio e lanterne (disegni dell utente: farfalla_anim, ragnatela, ragn_p1-5, lanterna, lanterna_accesa) */
   .piece .bfly { position: absolute; width: 54%; height: 54%; right: -8%; top: -10%; background: url(art/farfalla_anim.webp) 0 0 / 400% 100% no-repeat; pointer-events: none;
     filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); animation: spr4 .42s steps(4) infinite; transform: rotate(12deg); }   /* 6/12: disegno dell'utente, 4 fotogrammi */
-  .webc { position: absolute; left: 0; top: 0; width: var(--cs); height: var(--cs); background: url(art/ragnatela.svg) center / 106% no-repeat; opacity: .95; }
-  .dkc { position: absolute; left: 0; top: 0; width: calc(var(--cs) + 1px); height: calc(var(--cs) + 1px);
-    background: radial-gradient(1.6px 1.6px at 22% 28%, rgba(255,255,240,.85), transparent 70%), radial-gradient(1.2px 1.2px at 71% 64%, rgba(255,255,240,.7), transparent 70%),
-      radial-gradient(1px 1px at 48% 84%, rgba(255,255,240,.55), transparent 70%), rgba(11,16,44,.87); }
-  .dkc:nth-child(3n) { background-position: 12px 9px, -6px 4px, 3px -8px, 0 0; }
+  .webc { position: absolute; left: 0; top: 0; width: var(--cs); height: var(--cs); background: url(art/ragnatela.webp) center / 104% no-repeat; filter: drop-shadow(0 0 1.2px rgba(30,40,70,.75)); }   /* disegno dell'utente (6/12) */
+  .dkc { position: absolute; left: 0; top: 0; width: calc(var(--cs) + 1px); height: calc(var(--cs) + 1px); opacity: .9;
+    background: url(art/buio.webp) 0 0 / calc(var(--cs) * 5) calc(var(--cs) * 5) repeat; }   /* cielo di notte dell'utente (6/12): un solo cielo su tutto il buio */
   .lamp { position: absolute; left: 0; top: 0; width: var(--cs); height: var(--cs); }
   .lamp img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 5px rgba(255,214,120,.45)); animation: lampsw 2.6s ease-in-out infinite; transform-origin: 50% 8%; }
   @keyframes lampsw { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
-  .thread { position: absolute; width: 14px; height: 2px; margin: -1px 0 0 -7px; border-radius: 2px; background: #fff; box-shadow: 0 0 2px rgba(60,70,90,.6); }
+  .rgp { position: absolute; width: calc(var(--cs) * .42); height: auto; pointer-events: none; filter: drop-shadow(0 0 1px rgba(30,40,70,.7)); }
   .bush { position: absolute; left: 0; top: 0; width: var(--cs); height: var(--cs); }
   /* cespugli dei livelli (3/12, disegni dell'utente art/cesp_*.webp): 2 colpi = spesso (sotto non si vede niente), 1 colpo = rado
      (l'oggetto nascosto si intravede fra i rametti); 3 varianti, vicine sempre diverse */
@@ -426,6 +424,7 @@
   .sw::after { content: ''; position: absolute; top: 4px; left: 4px; width: 30px; height: 30px; border-radius: 50%; background: #fff; box-shadow: 0 2px 0 rgba(0,0,0,.22); transition: transform .15s; }
   .sw[aria-checked="true"] { background: #3fae45; } .sw[aria-checked="true"]::after { transform: translateX(28px); }
   .sw:focus-visible { outline: 3px solid #2a6b1d; outline-offset: 2px; }
+  .setSec .langs { display: flex; gap: 6px; } .setSec .langs .on { background: #3f9b2c; color: #fff; box-shadow: 0 3px 0 #2a6b1d; }
   .setSec .links { margin: 16px 0 0; text-align: center; font-weight: 800; } .setSec .links a { color: var(--navy); }
   .setSec .danger { margin-top: 26px; text-align: center; } .setSec .danger.del { margin-top: 10px; } #delAccBtn.sbtn.alt { border-color: #8e2219; background: linear-gradient(#ff8a7a, #e8493c 55%, #c9342a); box-shadow: inset 0 3px 0 rgba(255,255,255,.45), inset 0 -3px 0 rgba(0,0,0,.1), 0 4px 0 #8e2219; --o: #8e2219; }
   .ver { color: #8a7a6c; font-size: 12.5px !important; }
@@ -816,7 +815,8 @@
   <div class="setSec on" data-sec="prof"><div id="profBox"></div><p class="danger"><button class="sbtn alt" id="resetBtn">Ricomincia da capo</button></p><p class="danger del"><button class="sbtn alt" id="delAccBtn">Elimina account</button></p></div>
   <div class="setSec" data-sec="snd"><div class="setRow"><span class="lbl"><i>🔊</i>Suoni</span><button class="sw" id="sndBtn" role="switch" aria-checked="true" aria-label="Suoni"></button></div>
     <div class="setRow"><span class="lbl"><i>🎵</i>Musiche</span><button class="sw" id="musBtn" role="switch" aria-checked="true" aria-label="Musiche"></button></div>
-    <div class="setRow" id="notiRow" hidden><span class="lbl"><i>🔔</i>Notifiche</span><button class="sw" id="notiBtn" role="switch" aria-checked="true" aria-label="Notifiche"></button></div></div>
+    <div class="setRow" id="notiRow" hidden><span class="lbl"><i>🔔</i>Notifiche</span><button class="sw" id="notiBtn" role="switch" aria-checked="true" aria-label="Notifiche"></button></div>
+    <div class="setRow"><span class="lbl"><i>🌍</i>Lingua</span><span class="langs"><button class="sbtn lite" data-lang="it">Italiano</button><button class="sbtn lite" data-lang="en">English</button></span></div></div>
   <div class="setSec" data-sec="info">
     <div class="infoList">
       <div><img src="art/vita.webp" alt="">5 · +1 ogni 30 min</div>
@@ -827,7 +827,7 @@
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261206-1640</p>
+    <p class="ver" id="ver">versione 20261206-1656</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -859,25 +859,34 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
+<script src="lingua_en.js?v=20261206-1656"></script>
+<script src="lingua.js?v=20261206-1656"></script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261206-1640"></script>
-<script src="logica.js?v=20261206-1640"></script>
-<script src="livelli.js?v=20261206-1640"></script>
-<script src="serra.js?v=20261206-1640"></script>
-<script src="puzzle.js?v=20261206-1640"></script>
-<script src="mondo.js?v=20261206-1640"></script>
-<script src="minigioco.js?v=20261206-1640"></script>
+<script src="musica.js?v=20261206-1656"></script>
+<script src="logica.js?v=20261206-1656"></script>
+<script src="livelli.js?v=20261206-1656"></script>
+<script src="serra.js?v=20261206-1656"></script>
+<script src="puzzle.js?v=20261206-1656"></script>
+<script src="mondo.js?v=20261206-1656"></script>
+<script src="minigioco.js?v=20261206-1656"></script>
 <script>
 (function () {
   'use strict';
+  trDom(document.body);                                               /* 6/12: testi fissi in inglese, se serve (lingua.js) */
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-lang]').forEach(b => { b.classList.toggle('on', b.dataset.lang === LANG); b.onclick = () => { if (b.dataset.lang === LANG) return; setLang(b.dataset.lang); location.reload(); }; });
   const Q = new URLSearchParams(location.search);
   const SPD = Q.has('fast') ? 0.05 : 1;                               /* prove automatiche: animazioni quasi istantanee */
   const ART = '../v2/art/', MY = 'art/';
   const pic = g => ART + 'mondo1/A' + g + '.webp';
   const JOLLY = MY + 'jolly.webp';
-  const NAMES = ['Seme', 'Germoglio', 'Piantina', 'Fiore', 'Pianta fiorita', 'Cespuglietto fiorito', 'Cespuglio fiorito', 'Alberello in fiore', 'Albero in fiore', 'Grande albero in fiore', 'Casetta sull\'albero', 'Albero delle stelle'];
+  const NAMES = [T('Seme'), T('Germoglio'), T('Piantina'), T('Fiore'), T('Pianta fiorita'), T('Cespuglietto fiorito'), T('Cespuglio fiorito'), T('Alberello in fiore'), T('Albero in fiore'), T('Grande albero in fiore'), T('Casetta sull\'albero'), T('Albero delle stelle')];
   const ART_F = ['la', 'il', 'la', 'il', 'la', 'il', 'il', "l'", "l'", 'il', 'la', "l'"];   /* articoli: "Hai scoperto la Pianta fiorita" */
   const L = window.V3_LEVELS, V = window.V3, S = window.SERRA, W = window.V3_WORLD;
+  if (LANG === 'en') {                                                /* nomi dei livelli, suggerimenti, mondo e puzzle in inglese (lingua.js) */
+    L.forEach(l => { l.name = enLevelName(l.name); if (l.hint) l.hint = enHint(l.hint); });
+    W.name = T(W.name); W.puzzles.forEach(q => { q.name = T(q.name); });
+  }
   const $ = id => document.getElementById(id);
   const wait = ms => new Promise(r => setTimeout(r, ms * SPD));
 
@@ -890,24 +899,24 @@
      Scelte di Claude sulla stessa scala (900 = un "salvataggio"): poteri 3 per 900, livello difficile 100, partenza 1.000 monete. */
   const COINS_START = 1000, WIN_COINS = 50, WIN_HARD = 100, PLUS5 = 900, PLUS5_STEP = 1000, LIFE_REFILL = 900, PW_PRICE = 900, PW_PACK = 3, PW_GIFT = 2;
   const SEC_GIFT = { coins: 500, infMin: 30 };                          /* puzzle finito (prima: sezione finita): 500 monete e 30 minuti di vite infinite */
-  const fmt = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');   /* 1.000, 1.800 (l'italiano del telefono non mette il punto sotto 10.000) */
+  const fmt = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, LANG === 'en' ? ',' : '.');   /* 1.000, 1.800 (l'italiano del telefono non mette il punto sotto 10.000) */
   /* cariche della Serra (3/12, l'utente: "massimo 10 cariche"): 1 per oggetto; ne torna 1 ogni 12 minuti fino a 10 (tempo scelto da Claude).
      Premi e minigioco le danno tutte, anche oltre 10 ("il punteggio del minigioco si divide per dieci (52 frutte diventano 5 energie)").
      Minigioco «Taglia la frutta» (dalla v2): un giro gratis ogni 2 ore. */
   const chMax = () => PRO_ON ? 15 : 10, CH_MS = 12 * 60e3, MG_WAIT = 2 * 3600e3, MG_PRICE = 150;   /* MG_PRICE: rigiocare subito al minigioco (3/12, l'utente: "monete per rigiocare al minigioco subito") */
   const POWERS = [
     /* 6/12, l'utente: "se fai un pezzo più grande dell'oggetto richiesto, non deve andare in missione, aggiungerei quindi il potere cesoie per dividerlo" (dal livello 4) */
-    { id: 'cesoie', name: 'Cesoie', img: ART + 'ui/cesoie.webp', at: 3, desc: 'Taglia un pezzo in due: lui scende di un gradino, l\'altra metà ti va in mano e lasciarla non costa mosse', hint: 'Tocca il pezzo da tagliare' },
+    { id: 'cesoie', name: T('Cesoie'), img: ART + 'ui/cesoie.webp', at: 3, desc: T('Taglia un pezzo in due: lui scende di un gradino, l\'altra metà ti va in mano e lasciarla non costa mosse'), hint: T('Tocca il pezzo da tagliare') },
     /* 5/12, l'utente: "anche i poteri devono veramente servire e dare aiuto, non devono essere facoltativi": più forti, e arrivano ai livelli 8, 16 e 24 */
-    { id: 'hammer', name: 'Martello', img: ART + 'ui/martello.webp', at: 7, desc: 'Rompe un quadrato 3×3: pezzi, cespugli e vasi', hint: 'Tocca il centro del quadrato da rompere' },
-    { id: 'broom', name: 'Scopa', img: MY + 'scopa.webp', at: 15, desc: 'Pulisce 2 righe intere', hint: 'Tocca la riga più bassa delle due' },
-    { id: 'jolly', name: 'Jolly', img: JOLLY, at: 23, desc: 'Si unisce a tutto e sale di un gradino in più', hint: '' }];
+    { id: 'hammer', name: T('Martello'), img: ART + 'ui/martello.webp', at: 7, desc: T('Rompe un quadrato 3×3: pezzi, cespugli e vasi'), hint: T('Tocca il centro del quadrato da rompere') },
+    { id: 'broom', name: T('Scopa'), img: MY + 'scopa.webp', at: 15, desc: T('Pulisce 2 righe intere'), hint: T('Tocca la riga più bassa delle due') },
+    { id: 'jolly', name: T('Jolly'), img: JOLLY, at: 23, desc: T('Si unisce a tutto e sale di un gradino in più'), hint: '' }];
   /* oggetti speciali: dal 6/12 nascono unendo più pezzi insieme: 3 → 1 Ape, 4 → 2 Api, che partono da sole (la Bomba è stata tolta il 6/12);
      l'Arcobaleno (5 insieme) è stato tolto il 6/12: "se arcobaleno é impossibile togliamolo". Disegni dell'utente */
-  const SPI = { ape: 'art/ape.webp' }, SPN = { ape: 'Ape' };
+  const SPI = { ape: 'art/ape.webp' }, SPN = { ape: T('Ape') };
   const vasoImg = hp => 'art/vaso' + Math.max(1, Math.min(3, hp)) + '.webp?v=2';   /* ?v=2: vaso vuoto (6/12) */   /* 3 intero, 2 crepato, 1 quasi rotto: si vede quanti colpi mancano */
   const prizeImg = (rw, t) => rw === 'C' ? MY + 'cuori' + S.RW.C[t - 1] + '.webp' : ART + 'ui/premio_' + (rw === 'E' ? 'e' : 'm') + t + '.webp';
-  const RWN = { E: ['carica', 'cariche'], C: ['vita', 'vite'], M: ['moneta', 'monete'] }, RWBAR = { E: 'cCh', C: 'cLives', M: 'cCoins' };
+  const RWN = { E: [T('carica'), T('cariche')], C: [T('vita'), T('vite')], M: [T('moneta'), T('monete')] }, RWBAR = { E: 'cCh', C: 'cLives', M: 'cCoins' };
   const rwTxt = (rw, n) => n + ' ' + RWN[rw][n === 1 ? 0 : 1];
 
   /* ---------- tempo (le prove lo possono spostare avanti) ----------
@@ -956,7 +965,7 @@
   MUS.silent(SILENT); MUS.setOn(!P.muteMus);
   $('musBtn').onclick = () => { P.muteMus = !P.muteMus; save(); swSet('musBtn', !P.muteMus); MUS.setOn(!P.muteMus); snd('tasto'); };
   swSet('musBtn', !P.muteMus);
-  function musFor(id) { try { MUS.want(id === 'game' ? (L[lvI] && L[lvI].hard ? 'difficile' : 'gioco') : 'menu'); } catch (e) { MUS.want('menu'); } }
+  function musFor(id) { try { MUS.want(id === 'game' ? (L[lvI] && L[lvI].hard ? T('difficile') : 'gioco') : 'menu'); } catch (e) { MUS.want('menu'); } }
   musFor('home');
 
   /* ---------- vite e cariche che tornano col tempo ---------- */
@@ -974,14 +983,14 @@
   function renderBar() {
     regen();
     const inf = infinite();
-    { const li = MY + (inf ? 'vite_infinite' : 'vita') + '.webp'; if ($('livesImg').getAttribute('src') !== li) $('livesImg').setAttribute('src', li); }
+    { const li = MY + (inf ? 'vite_infinite' : T('vita')) + '.webp'; if ($('livesImg').getAttribute('src') !== li) $('livesImg').setAttribute('src', li); }
     $('livesN').textContent = inf ? '∞' : P.lives;
-    $('livesT').textContent = inf ? mmss(P.inf - now()) : P.lives >= livesMax() ? 'piene' : '+1 · ' + mmss(LIFE_MS - (now() - P.livesAt));
+    $('livesT').textContent = inf ? mmss(P.inf - now()) : P.lives >= livesMax() ? T('piene') : '+1 · ' + mmss(LIFE_MS - (now() - P.livesAt));
     $('coinsN').textContent = fmt(P.coins); $('starsN').textContent = P.stars;
-    $('chN').textContent = P.ch; $('chT').textContent = P.ch >= chMax() ? 'piene' : '+1 · ' + mmss(CH_MS - (now() - P.chAt));
+    $('chN').textContent = P.ch; $('chT').textContent = P.ch >= chMax() ? T('piene') : '+1 · ' + mmss(CH_MS - (now() - P.chAt));
     $('genN').textContent = P.ch; $('genBtn').classList.toggle('empty', P.ch <= 0);
     const mr = !!SRV && mgFree(); $('mgBtn').classList.toggle('ready', mr); $('mgBtn').classList.toggle('net', !SRV); $('serraDot').classList.toggle('on', mr);
-    $('mgSt').textContent = !SRV ? (srvFail ? 'offline' : '…') : mr ? 'GRATIS' : hmmss(P.mgAt - now());
+    $('mgSt').textContent = !SRV ? (srvFail ? T('offline') : '…') : mr ? T('GRATIS') : hmmss(P.mgAt - now());
     fitBar();
   }
   /* i contatori in alto non si stringono più del loro testo: se non ci stanno (monete a 5–6 cifre, due timer insieme, telefono stretto)
@@ -1043,7 +1052,7 @@
     renderBar();
     const k = serraK(), sd = (P.sk || 0) > k;
     setSrc($('serraIc'), sd ? pic(S.BOARDS[k].goal) : MY + 'uovo.webp');
-    $('serraSub').textContent = sd ? '✓' : P.sbSeen === k ? '' : 'Nuovo!';   /* tavola nuova non ancora aperta */
+    $('serraSub').textContent = sd ? '✓' : P.sbSeen === k ? '' : T('Nuovo!');   /* tavola nuova non ancora aperta */
     renderPlay();
     PZ.layout();
     pager();
@@ -1126,9 +1135,9 @@
     if (past) {
       pageEl(v); preload(W.puzzles[v].img).then(() => { if (hv === v) pageEl(v); });   /* misure giuste appena l'immagine è pronta */
       $('pzPastName').textContent = W.puzzles[v].name;
-      $('pzPastSub').textContent = lk ? '🔒 Si apre quando finisci il puzzle in corso' : `✓ ${W.name} · ${v + 1} di ${W.count}`;
+      $('pzPastSub').textContent = lk ? T('🔒 Si apre quando finisci il puzzle in corso') : tl`✓ ${W.name} · ${v + 1} di ${W.count}`;
       $('pzPast').classList.toggle('lk', lk);
-      $('trayBack').textContent = lk ? '‹ Torna al puzzle in corso' : 'Torna al puzzle in corso ›';
+      $('trayBack').textContent = lk ? T('‹ Torna al puzzle in corso') : T('Torna al puzzle in corso ›');
     }
     $('pgPrev').classList.toggle('on', v > 0);
     $('pgNext').classList.toggle('on', v < m);
@@ -1191,9 +1200,9 @@
     P.coins += SEC_GIFT.coins; P.inf = Math.max(P.inf, now()) + SEC_GIFT.infMin * 60e3;
     save(); snd('stelle'); renderBar();
     const nx = W.puzzles[k + 1];
-    const c = ov(`<h2>Puzzle completato!</h2><img class="bigpz" src="${W.puzzles[k].img}" alt="">
+    const c = ov(tl`<h2>Puzzle completato!</h2><img class="bigpz" src="${W.puzzles[k].img}" alt="">
       <div class="gifts"><span><img src="${MY}vite_infinite.webp" alt="">${SEC_GIFT.infMin} min</span><span><img src="${ART}ui/moneta.webp" alt="">+${fmt(SEC_GIFT.coins)}</span></div>
-      <p>${nx ? 'Lo trovi nella Collezione.<br>Ecco il prossimo puzzle!' : 'Lo trovi nella Collezione.<br>Nuovo puzzle in arrivo!'}</p>
+      <p>${nx ? T('Lo trovi nella Collezione.<br>Ecco il prossimo puzzle!') : T('Lo trovi nella Collezione.<br>Nuovo puzzle in arrivo!')}</p>
       <button class="bt" id="okBtn">Evviva!</button>`);
     const b = $('ov').getBoundingClientRect(); sparks(b.width / 2, b.height / 2 - 60, 30, 160);
     c.querySelector('#okBtn').onclick = () => { snd('tasto'); P.pz = PUZZLE.fresh(k + 1); save(); closeOv(); renderHome(); PZ.layout(true); };
@@ -1208,10 +1217,10 @@
     const b = $('playBtn'), st = levelState();
     b.classList.toggle('off', st !== 'play');
     b.classList.toggle('hard', st === 'play' && !!(L[P.lvl] && L[P.lvl].hard));
-    setHTML(b, st === 'play' ? 'Livello ' + (P.lvl + 1) + (L[P.lvl].hard ? '<small>Difficile</small>' : '')
-      : st === 'end' ? 'Fine ✓'
-      : st === 'locked' ? 'Livello ' + (P.lvl + 1) + `<small><img src="${MY}lucchetto.webp" alt=""></small>`
-      : 'Livello ' + (P.lvl + 1) + `<small><img src="${MY}vita.webp" alt="">0 · <span class="tm"></span></small>`);
+    setHTML(b, st === 'play' ? T('Livello ') + (P.lvl + 1) + (L[P.lvl].hard ? T('<small>Difficile</small>') : '')
+      : st === 'end' ? T('Fine ✓')
+      : st === 'locked' ? T('Livello ') + (P.lvl + 1) + `<small><img src="${MY}lucchetto.webp" alt=""></small>`
+      : T('Livello ') + (P.lvl + 1) + `<small><img src="${MY}vita.webp" alt="">0 · <span class="tm"></span></small>`);
     const tm = b.querySelector('.tm'); if (tm) tm.textContent = mmss(LIFE_MS - (now() - P.livesAt));   /* ogni secondo cambia solo l'ora */
   }
   $('playBtn').onclick = () => {
@@ -1221,12 +1230,12 @@
     snd('errore');
     if (st === 'locked') needPiece();
     else if (st === 'nolives') noLives();
-    else toast('Nuovi livelli in arrivo!');
+    else toast(T('Nuovi livelli in arrivo!'));
   };
   /* il livello usa un pezzo non ancora scoperto: si va alla Scacchiera */
   function needPiece() {
     const g = L[P.lvl].sec + 3;
-    const c = ov(`<h2>Livello ${P.lvl + 1}</h2><img class="bigpic" src="${MY}uovo.webp" alt="">
+    const c = ov(tl`<h2>Livello ${P.lvl + 1}</h2><img class="bigpic" src="${MY}uovo.webp" alt="">
       <p>Serve ${ART_F[g - 1] === "l'" ? "l'" : ART_F[g - 1] + ' '}${NAMES[g - 1]}:<br>scopri${FEM.includes(g) ? 'la' : 'lo'} nella Scacchiera!</p>
       <button class="bt" id="goSerra">Scacchiera</button><button class="bt lite" id="okBtn">OK</button>`);
     c.querySelector('#goSerra').onclick = () => { snd('tasto'); openSerra(); };
@@ -1256,26 +1265,26 @@
     const A = NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
     if (A) {
       try {
-        if (!(await adStart(A))) { toast('Video non disponibili senza consenso'); return false; }
+        if (!(await adStart(A))) { toast(T('Video non disponibili senza consenso')); return false; }
         await A.prepareRewardVideoAd({ adId: Q.has('adtest') ? ADMOB_TEST : ADMOB_UNITS[kind] || ADMOB_UNITS.vita });
         const rw = await A.showRewardVideoAd();
         return !!rw;
-      } catch (e) { toast('Video non disponibile ora, riprova tra poco'); return false; }
+      } catch (e) { toast(T('Video non disponibile ora, riprova tra poco')); return false; }
     }
     return new Promise(done => {
       let left = Q.has('fast') ? 1 : 5;
-      const c = ov(`<h2>Pubblicità</h2><div class="adFake">📺<small>video di prova</small></div><div class="tm" id="adT">${left}</div><button class="bt lite" id="adX" disabled>Aspetta…</button>`);
+      const c = ov(tl`<h2>Pubblicità</h2><div class="adFake">📺<small>video di prova</small></div><div class="tm" id="adT">${left}</div><button class="bt lite" id="adX" disabled>Aspetta…</button>`);
       const t = setInterval(() => {
         left--; const e = c.querySelector('#adT'); if (e) e.textContent = left > 0 ? left : '✓';
-        if (left <= 0) { clearInterval(t); const b = c.querySelector('#adX'); if (b) { b.disabled = false; b.textContent = 'Prendi il premio'; } }
+        if (left <= 0) { clearInterval(t); const b = c.querySelector('#adX'); if (b) { b.disabled = false; b.textContent = T('Prendi il premio'); } }
       }, 1000);
       c.querySelector('#adX').onclick = () => { if (left > 0) return; snd('tasto'); closeOv(); done(true); };
     });
   }
   async function adLife() {
-    if (!(await watchAd('vita'))) { noLives(); return; }
+    if (!(await watchAd(T('vita')))) { noLives(); return; }
     regen(); P.lives = Math.min(livesMax(), P.lives + 1); if (P.lives >= livesMax()) P.livesAt = now();
-    save(); snd('acquisto'); renderBar(); bumpBar('cLives'); renderHome(); toast('+1 vita');
+    save(); snd('acquisto'); renderBar(); bumpBar('cLives'); renderHome(); toast(T('+1 vita'));
   }
 
   /* ---------- torneo della settimana (6/12, l'utente: "ok" alla classifica settimanale) ----------
@@ -1315,15 +1324,15 @@
     if (g) { P.coins += g.coins; if (g.pw) POWERS.forEach(p => P.pw[p.id] = (P.pw[p.id] || 0) + g.pw); if (g.inf) P.inf = Math.max(P.inf || 0, now()) + g.inf * 60e3; }
     save(); renderBar();
     if (!g) return;
-    if ($('ov').classList.contains('on') || document.body.dataset.scr !== 'home') { toast(`Torneo della settimana: ${pos}° posto, premio ricevuto`); return; }
+    if ($('ov').classList.contains('on') || document.body.dataset.scr !== 'home') { toast(tl`Torneo della settimana: ${pos}° posto, premio ricevuto`); return; }
     snd('fine');
-    const c = ov(`<h2>Torneo della settimana</h2><img class="bigpic" src="../v2/art/ui/coppa.webp" alt=""><p>Sei arrivato <b>${pos}°</b> con ${pv.pts} <img src="${ART}ui/stella.webp" alt="" style="width:20px;vertical-align:-3px"></p>
+    const c = ov(tl`<h2>Torneo della settimana</h2><img class="bigpic" src="../v2/art/ui/coppa.webp" alt=""><p>Sei arrivato <b>${pos}°</b> con ${pv.pts} <img src="${ART}ui/stella.webp" alt="" style="width:20px;vertical-align:-3px"></p>
       <div class="gifts">${giftHtml(g)}</div><button class="bt" id="okBtn">Grazie!</button>`);
     c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); bumpBar('cCoins'); };
   }
 
   function noLives() {
-    const c = ov(`<h2>Vite finite</h2><img class="bigpic" src="${MY}vita.webp" alt=""><div class="tm">+1 · ${mmss(LIFE_MS - (now() - P.livesAt))}</div>
+    const c = ov(tl`<h2>Vite finite</h2><img class="bigpic" src="${MY}vita.webp" alt=""><div class="tm">+1 · ${mmss(LIFE_MS - (now() - P.livesAt))}</div>
       <button class="bt alt" id="refBtn"${P.coins >= LIFE_REFILL ? '' : ' disabled'}><img src="${MY}vita.webp" alt="">5 · ${fmt(LIFE_REFILL)} <img src="${ART}ui/moneta.webp" alt=""></button>
       <button class="bt alt" id="adLife"><span class="tv">📺</span> Guarda un video · +1 <img src="${MY}vita.webp" alt=""></button>
       <button class="bt" id="goSerra">Scacchiera</button><button class="bt lite" id="okBtn">OK</button>`);
@@ -1333,7 +1342,7 @@
     c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); };
   }
   $('resetBtn').onclick = () => {
-    const c = ov('<h2>Ricominciare da capo?</h2><p>Livelli, stelle, puzzle, monete e Scacchiera tornano all\'inizio (anche online). Nome e icona restano.</p><button class="bt alt" id="yBtn">Sì, ricomincia</button><button class="bt lite" id="nBtn">No</button>');
+    const c = ov(T('<h2>Ricominciare da capo?</h2><p>Livelli, stelle, puzzle, monete e Scacchiera tornano all\'inizio (anche online). Nome e icona restano.</p><button class="bt alt" id="yBtn">Sì, ricomincia</button><button class="bt lite" id="nBtn">No</button>'));
     c.querySelector('#yBtn').onclick = () => { const k = { mute: P.mute, muteMus: P.muteMus, name: P.name, nameKey: P.nameKey, icon: P.icon }; P = Object.assign(fresh(), k, { epoch: now() }); SB = null; save(); pushCloud(); closeOv(); closeSet(); renderHome(); PZ.layout(true); };
     c.querySelector('#nBtn').onclick = () => closeOv();
   };
@@ -1341,11 +1350,11 @@
      online si cancellano, poi l'utente di Firebase; sul telefono si riparte da zero (senza riprendere il nome della v2) */
   $('delAccBtn').onclick = () => {
     snd('tasto');
-    const c = ov('<h2>Eliminare l\'account?</h2><p>Si cancellano per sempre nome, foto, classifiche e progressi, anche online. Gli acquisti fatti non tornano.</p><button class="bt alt" id="yBtn">Sì, elimina</button><button class="bt lite" id="nBtn">No</button>');
+    const c = ov(T('<h2>Eliminare l\'account?</h2><p>Si cancellano per sempre nome, foto, classifiche e progressi, anche online. Gli acquisti fatti non tornano.</p><button class="bt alt" id="yBtn">Sì, elimina</button><button class="bt lite" id="nBtn">No</button>'));
     c.querySelector('#nBtn').onclick = () => closeOv();
     c.querySelector('#yBtn').onclick = async () => {
       const b = c.querySelector('#yBtn'); b.disabled = true; b.textContent = '…';
-      if (!(await deleteAccount())) { b.disabled = false; b.textContent = 'Sì, elimina'; toast('Serve internet per eliminare l\'account'); return; }
+      if (!(await deleteAccount())) { b.disabled = false; b.textContent = T('Sì, elimina'); toast(T('Serve internet per eliminare l\'account')); return; }
       RESTORING = true;
       try { localStorage.setItem(KEY, JSON.stringify(Object.assign(fresh(), { noV2: true, mute: P.mute, muteMus: P.muteMus, epoch: now() }))); localStorage.removeItem(KEY + '.cloud'); } catch (e) { /* niente spazio */ }
       location.reload();
@@ -1397,7 +1406,7 @@
     if (!dbgRun) loseLife();                                                        /* 6/12, l'utente: "ogni livello giocato é una vita che scende, non scende solo quando perdi" */
     lvI = i; tries++; s = V.newGame(L[i], Q.has('seed') ? +Q.get('seed') + tries * 101 : L[i].seed);   /* stessi pezzi a ogni tentativo (6/12) */
     show('game');
-    $('lvName').innerHTML = 'Livello ' + (i + 1) + ' · ' + L[i].name + (L[i].hard ? '<span class="lvhard">Difficile</span>' : '');
+    $('lvName').innerHTML = T('Livello ') + (i + 1) + ' · ' + L[i].name + (L[i].hard ? T('<span class="lvhard">Difficile</span>') : '');
     busy = false; aimCol = Math.floor(s.C / 2); pwMode = null;
     renderPowers(); fit(); drawAll(); drawGoals(); drawMoves(); drawNext(); showAim();
     if (L[i].hard) hardBanner();
@@ -1407,14 +1416,14 @@
     else maybeHint(i);
   }
   function hardBanner() {
-    const d = document.createElement('div'); d.className = 'hardban'; d.textContent = 'Livello difficile!'; $('fx').appendChild(d); snd('muro');
+    const d = document.createElement('div'); d.className = 'hardban'; d.textContent = T('Livello difficile!'); $('fx').appendChild(d); snd('muro');
     anim(d, [{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1.12)', opacity: 1, offset: .15 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: .25 },
       { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: .8 }, { transform: 'translate(-50%,-50%) scale(.85)', opacity: 0 }], 1700, 'ease-out').then(() => d.remove());
   }
   function maybeHint(i) { if (L[i].hint && !P.hints[i]) { P.hints[i] = 1; save(); showHint(L[i].hint); } }
   function newPower(p, then) {
     snd('potere');
-    const c = ov(`<h2>Nuovo potere: ${p.name}!</h2><div class="pwnew"><img class="bigpic" src="${p.img}" alt=""><img class="lko" src="${MY}lucchetto_aperto.webp" alt=""></div><p>${p.desc}</p><div class="gifts"><span><img src="${p.img}" alt="">+${PW_GIFT}</span></div><button class="bt" id="okBtn">OK</button>`);
+    const c = ov(tl`<h2>Nuovo potere: ${p.name}!</h2><div class="pwnew"><img class="bigpic" src="${p.img}" alt=""><img class="lko" src="${MY}lucchetto_aperto.webp" alt=""></div><p>${p.desc}</p><div class="gifts"><span><img src="${p.img}" alt="">+${PW_GIFT}</span></div><button class="bt" id="okBtn">OK</button>`);
     c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); if (then) then(); };
   }
 
@@ -1440,16 +1449,17 @@
   const picX = x => V.isSpecial(x) ? SPI[x] : pic(x);
   const curSrc = () => s.jolly ? JOLLY : picX(s.cur);
   const vaseM = new Map(), antM = new Map(), fireM = new Map(), lampM = new Map(), webM = new Map(), darkM = new Map();
-  const FLY_IMG = 'art/farfalla.webp', WEB_IMG = 'art/ragnatela.svg', LAMP_IMG = 'art/lanterna.svg', LAMP_ON = 'art/lanterna_accesa.svg';   /* provvisori (6/12) */
+  const FLY_IMG = 'art/farfalla.webp', WEB_IMG = 'art/ragnatela.webp', LAMP_IMG = 'art/lanterna.webp', LAMP_ON = 'art/lanterna_accesa.webp';   /* disegni dell'utente (6/12) */   /* provvisori (6/12) */
   function addFly(el) { if (el && !el.querySelector('.bfly')) { const b = document.createElement('i'); b.className = 'bfly'; el.appendChild(b); } }
   function makeLamp(x, r, c) { const el = document.createElement('div'); el.className = 'lamp'; el.style.transform = tf(r, c); el.innerHTML = `<img src="${LAMP_IMG}" alt="">`; $('lampLay').appendChild(el); lampM.set(x.id, el); return el; }
   function makeWeb(i) { const el = document.createElement('div'); el.className = 'webc'; el.style.transform = tf(Math.floor(i / s.C), i % s.C); $('webLay').appendChild(el); webM.set(i, el); return el; }
-  function makeDark(i) { const el = document.createElement('div'); el.className = 'dkc'; el.style.transform = tf(Math.floor(i / s.C), i % s.C); $('darkLay').appendChild(el); darkM.set(i, el); return el; }
-  function threads(x, y, n) {                                         /* fili della ragnatela strappata */
+  function makeDark(i) { const r = Math.floor(i / s.C), c = i % s.C, el = document.createElement('div'); el.className = 'dkc'; el.style.transform = tf(r, c); el.style.backgroundPosition = `${-c * cs}px ${-r * cs}px`; $('darkLay').appendChild(el); darkM.set(i, el); return el; }
+  function threads(x, y, n) {                                         /* pezzetti della ragnatela strappata (disegni dell'utente, 6/12) */
     for (let k = 0; k < n; k++) {
-      const d = document.createElement('div'); d.className = 'thread'; d.style.left = x + 'px'; d.style.top = y + 'px'; $('fx').appendChild(d);
-      const a = Math.random() * Math.PI * 2, R = cs * (.5 + Math.random() * .5), rot = a * 180 / Math.PI;
-      anim(d, [{ transform: `translate(0,0) rotate(${rot}deg) scaleX(.6)`, opacity: 1 }, { transform: `translate(${Math.cos(a) * R}px, ${Math.sin(a) * R + cs * .3}px) rotate(${rot + 90}deg) scaleX(1)`, opacity: 0 }], 520 + Math.random() * 200, 'ease-out').then(() => d.remove());
+      const d = document.createElement('img'); d.className = 'rgp'; d.src = MY + 'ragn_p' + (1 + k % 5) + '.webp'; d.style.left = x + 'px'; d.style.top = y + 'px'; $('fx').appendChild(d);
+      const a = Math.random() * Math.PI * 2, R = cs * (.45 + Math.random() * .5), rot = (Math.random() - .5) * 360;
+      anim(d, [{ transform: `translate(-50%,-50%) rotate(0) scale(.5)`, opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(a) * R * .6}px), calc(-50% + ${Math.sin(a) * R * .6 - cs * .2}px)) rotate(${rot * .5}deg) scale(1)`, opacity: 1, offset: .35 },
+        { transform: `translate(calc(-50% + ${Math.cos(a) * R}px), calc(-50% + ${Math.sin(a) * R + cs * .6}px)) rotate(${rot}deg) scale(.8)`, opacity: 0 }], 700 + Math.random() * 300, 'ease-out').then(() => d.remove());
     }
   }
   function flyArc(src, x0, y0, x1, y1, size) {                        /* farfalla che cambia pezzo */
@@ -1511,7 +1521,7 @@
   /* ---------- poteri ---------- */
   function renderPowers() {
     patch($('pws'), POWERS.map(p => {
-      if (!P.pwOn[p.id]) return `<button class="pw lock" data-p="${p.id}"><img class="i" src="${p.img}" alt=""><img class="lk" src="${MY}lucchetto.webp" alt=""><b>liv. ${p.at + 1}</b></button>`;
+      if (!P.pwOn[p.id]) return tl`<button class="pw lock" data-p="${p.id}"><img class="i" src="${p.img}" alt=""><img class="lk" src="${MY}lucchetto.webp" alt=""><b>liv. ${p.at + 1}</b></button>`;
       const n = P.pw[p.id] || 0;
       return `<button class="pw${pwMode === p.id || (p.id === 'jolly' && s && s.jolly) ? ' on' : ''}" data-p="${p.id}"><img class="i" src="${p.img}" alt="">${n > 0 ? `<b>${n}</b>` : '<b class="buy">+</b>'}</button>`;
     }));
@@ -1523,15 +1533,15 @@
   function tapPower(id) {
     const p = POWERS.find(x => x.id === id);
     if (busy || !s || (s.done && s.done !== 'full')) return;
-    if (!P.pwOn[id]) { snd('errore'); toast(p.name + ': si sblocca al livello ' + (p.at + 1) + '.'); return; }
+    if (!P.pwOn[id]) { snd('errore'); toast(p.name + T(': si sblocca al livello ') + (p.at + 1) + '.'); return; }
     if (id === 'jolly' && s.jolly) { s.jolly = false; P.pw.jolly++; save(); aimEl.firstChild.src = curSrc(); renderPowers(); return; }
     if (pwMode === id) { pwMode = null; renderPowers(); return; }
     if (!(P.pw[id] > 0)) { buyPower(p); return; }
     snd('tasto');
     if (id === 'jolly') {
-      if (s.done) { toast('Niente posto'); return; }
-      if (V.isSpecial(s.cur)) { snd('errore'); toast('Prima usa ' + (s.cur === 'ape' ? 'l\'' : 'la ') + SPN[s.cur] + '!'); return; }
-      if (s.free) { snd('errore'); toast('Prima lascia la metà tagliata'); return; }
+      if (s.done) { toast(T('Niente posto')); return; }
+      if (V.isSpecial(s.cur)) { snd('errore'); toast(T('Prima usa l\'Ape!')); return; }
+      if (s.free) { snd('errore'); toast(T('Prima lascia la metà tagliata')); return; }
       if (V.useJolly(s)) { P.pw.jolly--; daily('power'); save(); aimEl.firstChild.src = curSrc(); pop(aimEl.firstChild, 1.5); snd('potere'); }
       renderPowers(); return;
     }
@@ -1548,7 +1558,7 @@
   async function usePower(r, c) {
     const id = pwMode; if (!id) return;
     const res = id === 'hammer' ? V.hammer(s, r, c) : id === 'cesoie' ? V.cesoie(s, r, c) : V.broom(s, r);
-    if (!res) { snd('errore'); toast(id === 'hammer' ? 'Tocca un pezzo, un cespuglio o un vaso.' : id === 'cesoie' ? (s.free ? 'Prima lascia la metà tagliata.' : 'Tocca un pezzo da tagliare (non un seme).') : 'In queste righe non c\'è niente.'); return; }
+    if (!res) { snd('errore'); toast(id === 'hammer' ? T('Tocca un pezzo, un cespuglio o un vaso.') : id === 'cesoie' ? (s.free ? T('Prima lascia la metà tagliata.') : T('Tocca un pezzo da tagliare (non un seme).')) : T('In queste righe non c\'è niente.')); return; }
     busy = true; P.pw[id]--; pwMode = null; daily('power'); save(); renderPowers(); snd('potere');
     if (id === 'hammer') flashBox(r - 1, c - 1, r + 1, c + 1); else if (id === 'broom') flashBox(r - 1, 0, r, s.C - 1);
     await play(res.steps);
@@ -1615,12 +1625,12 @@
   }
 
   const SP_TXT = {
-    ape: 'Hai unito <b>3 pezzi uguali insieme</b>: è arrivata l\'<b>Ape</b>!<br>Vola da sola e toglie l\'ostacolo più duro, cespuglio o vaso.<br>Se non ci sono ostacoli, fa crescere di un gradino un pezzo rimasto da solo.<br>Con <b>4 pezzi insieme</b> arrivano <b>2 Api</b>!'
+    ape: T('Hai unito <b>3 pezzi uguali insieme</b>: è arrivata l\'<b>Ape</b>!<br>Vola da sola e toglie l\'ostacolo più duro, cespuglio o vaso.<br>Se non ci sono ostacoli, fa crescere di un gradino un pezzo rimasto da solo.<br>Con <b>4 pezzi insieme</b> arrivano <b>2 Api</b>!')
   };
   function spExplain(kind) {
     return new Promise(done => {
       snd('potere');
-      const c = ov(`<h2>L'Ape!</h2><i class="bigpic spr ape"></i><p>${SP_TXT[kind]}</p><button class="bt" id="okBtn" data-sp="1">Ho capito!</button>`);
+      const c = ov(tl`<h2>L'Ape!</h2><i class="bigpic spr ape"></i><p>${SP_TXT[kind]}</p><button class="bt" id="okBtn" data-sp="1">Ho capito!</button>`);
       c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); done(); };
     });
   }
@@ -1728,7 +1738,7 @@
       { transform: `translate(${x0 + dx}px, ${y0 + dy}px) scale(.45)` }], 620, 'ease-in-out').then(() => { f.remove(); if (then) then(); });
   }
 
-  const COMBO_W = ['', '', '', 'Bello!', 'Super!', 'Fantastico!'];
+  const COMBO_W = ['', '', '', T('Bello!'), T('Super!'), T('Fantastico!')];
   async function play(steps) {
     for (let i = 0; i < steps.length; i++) {
       const st = steps[i];
@@ -1758,10 +1768,10 @@
         const [x, y] = cellXY(st.r, st.c);
         sparks(x, y, st.k >= 3 ? 16 : 9);
         snd('merge', { g: st.g });
-        if (st.k >= 3) { ftxt(x, y - cs * .3, st.k === 3 ? 'Doppio!' : 'Triplo!', true); snd('nuovo'); }
+        if (st.k >= 3) { ftxt(x, y - cs * .3, st.k === 3 ? T('Doppio!') : T('Triplo!'), true); snd('nuovo'); }
         if (st.combo >= 2) {                                          /* 5/12, l'utente: "le combo non mi soddisfano ancora": la scritta cresce con la catena */
           const b = $('stage').getBoundingClientRect(), w = COMBO_W[Math.min(st.combo, 5)];
-          ftxt(b.left + b.width / 2, b.top + cs * 2.2, (w ? w + ' ' : 'Combo ') + '×' + st.combo, st.combo >= 3); snd('combo', { k: st.combo });
+          ftxt(b.left + b.width / 2, b.top + cs * 2.2, (w ? w + ' ' : T('Combo ')) + '×' + st.combo, st.combo >= 3); snd('combo', { k: st.combo });
           /* 6/12, l'utente: "le combo invece danno 1 moneta ogni combo, che vola alla topbar" */
           P.coins += 1; save(); const [mx, my] = cellXY(st.r, st.c);
           flyTo(ART + 'ui/moneta.webp', mx, my, cs * .6, $('cCoins'), () => { renderBar(); bumpBar('cCoins'); });
@@ -1904,7 +1914,7 @@
         snd('vespa');
         const [fr, fc] = st.from || [-1, st.c];
         const el = makePiece(null, 0, fr, fc, 'spfly', 'spr:ape'), t = st.to;
-        if (st.from) { const [x, y] = cellXY(fr, fc); ftxt(x, y - cs * .5, 'Ape!', true); sparks(x, y, 14, cs); await anim(el.firstChild, [{ transform: 'scale(.2)' }, { transform: 'scale(1.35)', offset: .6 }, { transform: 'scale(1)' }], 260, 'ease-out'); }
+        if (st.from) { const [x, y] = cellXY(fr, fc); ftxt(x, y - cs * .5, T('Ape!'), true); sparks(x, y, 14, cs); await anim(el.firstChild, [{ transform: 'scale(.2)' }, { transform: 'scale(1.35)', offset: .6 }, { transform: 'scale(1)' }], 260, 'ease-out'); }
         if (!t) { await anim(el, [{ transform: tf(fr, fc) }, { transform: tf(-2, fc) + ' scale(.6)', opacity: 0 }], 400); el.remove(); continue; }
         const x0 = fc * cs, y0 = (fr + 1) * cs, x1 = t[1] * cs, y1 = (t[0] + 1) * cs, mx = (x0 + x1) / 2 + (x1 >= x0 ? -1 : 1) * cs, my = Math.min(y0, y1) - cs * .6;
         const tr = (x, y, k, a) => `translate(${x}px, ${y}px) scale(${k}) rotate(${a}deg)`;
@@ -1948,7 +1958,7 @@
       } else if (st.t === 'stars') {
         const [x, y] = cellXY(st.r, st.c);
         [st.id].concat(st.from.map(f => f.id)).forEach(id => { const e = pcs.get(id); if (e) { e.remove(); pcs.delete(id); } });
-        sparks(x, y, 40, cs * 3); ftxt(x, y, 'Stelle!', true); snd('stelle'); shakeStage(8);
+        sparks(x, y, 40, cs * 3); ftxt(x, y, T('Stelle!'), true); snd('stelle'); shakeStage(8);
         await wait(500);
       }
     }
@@ -1967,7 +1977,7 @@
   function ov(html) { $('ov').innerHTML = `<div class="card">${html}</div>`; $('ov').classList.add('on'); return $('ov').firstChild; }
   function closeOv() { $('ov').classList.remove('on'); $('ov').innerHTML = ''; }
   function showHint(h) {
-    const c = ov(`<h2>Livello ${lvI + 1}</h2><p>${h}</p><button class="bt" id="okBtn">Ho capito!</button>`);
+    const c = ov(tl`<h2>Livello ${lvI + 1}</h2><p>${h}</p><button class="bt" id="okBtn">Ho capito!</button>`);
     c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); };
   }
   function missHtml() {
@@ -1980,9 +1990,9 @@
     await wait(350);
     if (s.done === 'win') {
       const coins = L[lvI].hard ? WIN_HARD : WIN_COINS;
-      if (dbgRun) { snd('fine'); const c = ov(`<h2>Livello ${lvI + 1} superato!</h2><p>Livello di prova: niente stella, niente progressi.</p><button class="bt" id="okBtn">Continua</button>`); c.querySelector('#okBtn').onclick = () => { snd('tasto'); goHome(); }; return; }
+      if (dbgRun) { snd('fine'); const c = ov(tl`<h2>Livello ${lvI + 1} superato!</h2><p>Livello di prova: niente stella, niente progressi.</p><button class="bt" id="okBtn">Continua</button>`); c.querySelector('#okBtn').onclick = () => { snd('tasto'); goHome(); }; return; }
       P.stars++; P.st = (P.st || 0) + 1; P.coins += coins; P.lvl = Math.max(P.lvl, lvI + 1); daily('win'); wkAdd(1); save(); snd('fine'); starFly++;
-      const c = ov(`<h2>Livello superato!</h2><img class="bigstar" src="${ART}ui/stella.webp" alt="">
+      const c = ov(tl`<h2>Livello superato!</h2><img class="bigstar" src="${ART}ui/stella.webp" alt="">
         <div class="gifts"><span><img src="${ART}ui/stella.webp" alt="">+1</span><span><img src="${ART}ui/moneta.webp" alt="">+${fmt(coins)}</span></div>
         <button class="bt" id="okBtn">Continua</button>`);
       const b = $('ov').getBoundingClientRect(); sparks(b.width / 2, b.height / 2 - 60, 30, 160);
@@ -1993,31 +2003,31 @@
     const full = s.done === 'full';
     const canPw = full && ['hammer', 'broom'].some(id => P.pwOn[id] && P.pw[id] > 0);
     const more = PLUS5 + PLUS5_STEP * (s.extra || 0);                  /* +5 mosse come Royal Match: 900, 1.900, 2.900… (3/12, l'utente: "+5 mosse usa i livelli delle monete royal match") */
-    const c = ov(`<h2>${full ? 'Non c\'è più posto!' : 'Mosse finite!'}</h2>
+    const c = ov(tl`<h2>${full ? T('Non c\'è più posto!') : T('Mosse finite!')}</h2>
       ${missHtml()}
-      ${!full ? `<button class="bt alt" id="moreBtn"${P.coins >= more ? '' : ' disabled'}>+5 mosse · ${fmt(more)} <img src="${ART}ui/moneta.webp" alt=""></button>` : ''}
-      ${!full && !s.adMoves ? '<button class="bt alt" id="adMoves"><span class="tv">📺</span> Guarda un video · +5 mosse</button>' : ''}
+      ${!full ? tl`<button class="bt alt" id="moreBtn"${P.coins >= more ? '' : ' disabled'}>+5 mosse · ${fmt(more)} <img src="${ART}ui/moneta.webp" alt=""></button>` : ''}
+      ${!full && !s.adMoves ? T('<button class="bt alt" id="adMoves"><span class="tv">📺</span> Guarda un video · +5 mosse</button>') : ''}
       ${canPw ? `<button class="bt alt" id="pwBtn"><img src="${ART}ui/martello.webp" alt=""><img src="${MY}scopa.webp" alt=""></button>` : ''}
       <button class="bt lite" id="giveBtn">Rinuncia</button>`);
     const m = c.querySelector('#moreBtn');
     if (m) m.onclick = () => { if (P.coins < more) return; P.coins -= more; save(); snd('acquisto'); if (V.addMoves(s, 5)) { closeOv(); drawMoves(true); if (s.done) finish(); } };
     const am = c.querySelector('#adMoves');
-    if (am) am.onclick = async () => { snd('tasto'); if (!(await watchAd('mosse'))) { finish(); return; } s.adMoves = true; if (V.addMoves(s, 5)) { drawMoves(true); if (s.done) finish(); } };
-    const pb = c.querySelector('#pwBtn'); if (pb) pb.onclick = () => { closeOv(); toast('Martello o Scopa ↓'); };
+    if (am) am.onclick = async () => { snd('tasto'); if (!(await watchAd(T('mosse')))) { finish(); return; } s.adMoves = true; if (V.addMoves(s, 5)) { drawMoves(true); if (s.done) finish(); } };
+    const pb = c.querySelector('#pwBtn'); if (pb) pb.onclick = () => { closeOv(); toast(T('Martello o Scopa ↓')); };
     c.querySelector('#giveBtn').onclick = () => { snd('tasto'); lost(); };
   }
   function lost() {
     snd('errore');                                                     /* la vita è già scesa all'inizio del livello */
     const inf = infinite();
-    const c = ov(`<h2>Livello perso</h2><div class="gifts"><span><img src="${MY}${inf ? 'vite_infinite' : 'vita'}.webp" alt="">${inf ? '∞' : '−1'}</span></div>
-      ${canPlay() ? '<button class="bt" id="againBtn">Riprova</button>' : ''}<button class="bt lite" id="homeBtn">Home</button>`);
+    const c = ov(tl`<h2>Livello perso</h2><div class="gifts"><span><img src="${MY}${inf ? 'vite_infinite' : T('vita')}.webp" alt="">${inf ? '∞' : '−1'}</span></div>
+      ${canPlay() ? T('<button class="bt" id="againBtn">Riprova</button>') : ''}<button class="bt lite" id="homeBtn">Home</button>`);
     const a = c.querySelector('#againBtn'); if (a) a.onclick = () => { snd('tasto'); start(lvI); };
     c.querySelector('#homeBtn').onclick = () => { snd('tasto'); goHome(); };
   }
   $('backBtn').onclick = () => {
     if (busy) return; snd('tasto');
     if (s && s.done === 'win') { goHome(); return; }
-    const c = ov(`<h2>Uscire?</h2><p>La vita di questo livello è già usata.</p><button class="bt alt" id="yBtn">Esci</button><button class="bt lite" id="nBtn">Resta</button>`);
+    const c = ov(tl`<h2>Uscire?</h2><p>La vita di questo livello è già usata.</p><button class="bt alt" id="yBtn">Esci</button><button class="bt lite" id="nBtn">Resta</button>`);
     c.querySelector('#yBtn').onclick = () => { goHome(); };
     c.querySelector('#nBtn').onclick = () => closeOv();
   };
@@ -2055,9 +2065,9 @@
        escono i premi se rifai l'obiettivo"): si dice che rifare il pezzo dà un premio e a che livello arriva l'obiettivo dopo */
     const nextLv = (g.k + 1) * BLOCK + 1;
     setHTML(gl, g.done
-      ? `<span class="gpz"><img src="${pic(g.goal)}" alt=""><b>✓</b></span><span class="tx done">Rifall${FEM.includes(g.goal) ? 'a' : 'o'} e vinci <span class="nw"><img class="mini" src="${prizeImg('C', 1)}" alt=""><img class="mini" src="${prizeImg('M', 1)}" alt=""></span>
-          <small>${g.k + 1 < S.BOARDS.length ? `Nuovo obiettivo: livello ${nextLv} <img class="mini" src="${MY}lucchetto.webp" alt="">` : 'Hai scoperto tutti i pezzi!'}</small></span>`
-      : `<img src="${MY}uovo.webp" alt=""><span class="tx">Obiettivo: unisci i pezzi per trovare il nuovo oggetto!</span>`);
+      ? tl`<span class="gpz"><img src="${pic(g.goal)}" alt=""><b>✓</b></span><span class="tx done">Rifall${FEM.includes(g.goal) ? 'a' : 'o'} e vinci <span class="nw"><img class="mini" src="${prizeImg('C', 1)}" alt=""><img class="mini" src="${prizeImg('M', 1)}" alt=""></span>
+          <small>${g.k + 1 < S.BOARDS.length ? tl`Nuovo obiettivo: livello ${nextLv} <img class="mini" src="${MY}lucchetto.webp" alt="">` : T('Hai scoperto tutti i pezzi!')}</small></span>`
+      : tl`<img src="${MY}uovo.webp" alt=""><span class="tx">Obiettivo: unisci i pezzi per trovare il nuovo oggetto!</span>`);
     patch($('sboard'), g.grid.map((x, i) => {
       const r = Math.floor(i / S.C), c = i % S.C;
       let inner = '', cls = 'scl';
@@ -2112,7 +2122,7 @@
     if (x && x.rw) {
       const t = now();
       if (lastTap.i === i && t - lastTap.t < 450) { lastTap = { i: -1, t: 0 }; cashPrize(i); return; }
-      lastTap = { i, t }; toast('Tocca 2 volte per prenderlo');
+      lastTap = { i, t }; toast(T('Tocca 2 volte per prenderlo'));
     }
   }
   function cashPrize(i) {
@@ -2137,20 +2147,20 @@
       snd('merge', { g: res.x.g || 3 });
     }
     if (res.popped && res.popped.length) res.popped.forEach(i => { const e2 = cellEl(i); if (e2) { const r = e2.getBoundingClientRect(); sparks(r.left + r.width / 2, r.top + r.height / 2, 12, sc); leaves(r.left + r.width / 2, r.top + r.height / 2, 5, sc); const p = e2.querySelector('img.p'); if (p) pop(p, 1.5); } });
-    if (res.popped && res.popped.length) { snd('cespuglio'); toast('Un premio! Tocca 2 volte'); }
-    if (res.x.rw && res.x.t >= S.RW[res.x.rw].length && !P.hints.rwMax) { P.hints.rwMax = 1; save(); toast('Premio al massimo! Tocca 2 volte'); }
+    if (res.popped && res.popped.length) { snd('cespuglio'); toast(T('Un premio! Tocca 2 volte')); }
+    if (res.x.rw && res.x.t >= S.RW[res.x.rw].length && !P.hints.rwMax) { P.hints.rwMax = 1; save(); toast(T('Premio al massimo! Tocca 2 volte')); }
     if (res.goal) setTimeout(serraGoal, 450 * Math.max(SPD, .05));
     if (res.bonus && ce) {
       const r = ce.getBoundingClientRect(); sparks(r.left + r.width / 2, r.top + r.height / 2, 18, sc); snd('monete');
       ftxt(r.left + r.width / 2, r.top, NAMES[g.goal - 1] + ' → ' + rwTxt(res.bonus, 1));
-      if (!res.goal && !P.hints.bonus) { P.hints.bonus = 1; save(); toast(NAMES[g.goal - 1] + ' = premio'); }
+      if (!res.goal && !P.hints.bonus) { P.hints.bonus = 1; save(); toast(NAMES[g.goal - 1] + T(' = premio')); }
     }
   }
   function serraGoal() {
     const g = getSerra(); snd('tabellone');
     P.sk = Math.max(P.sk || 0, g.k + 1); P.hints.bonus = 1; save();   /* pezzo scoperto: i livelli che lo usano si sbloccano */
     /* solo «OK», che porta alla Home (4/12, l'utente: "rimuovi «=cuore/moneta», sotto metti solo il pulsante OK e vai in automatico sulla mappa") */
-    const c = ov(`<h2>Hai scoperto ${ART_F[g.goal - 1]} ${NAMES[g.goal - 1]}!</h2><img class="bigpic" src="${pic(g.goal)}" alt="">
+    const c = ov(tl`<h2>Hai scoperto ${ART_F[g.goal - 1]} ${NAMES[g.goal - 1]}!</h2><img class="bigpic" src="${pic(g.goal)}" alt="">
       <button class="bt" id="okBtn">OK</button>`);
     const b = $('ov').getBoundingClientRect(); sparks(b.width / 2, b.height / 2 - 60, 30, 160);
     c.querySelector('#okBtn').onclick = () => { snd('tasto'); goHome(); };
@@ -2159,10 +2169,10 @@
     if (busy) return;
     regen(); if (P.ch <= 0) { snd('errore'); noCharges(); return; }
     const g = getSerra(), i = S.tap(g);
-    if (i < 0) { snd('errore'); toast('Pieno! Unisci qualcosa'); return; }
+    if (i < 0) { snd('errore'); toast(T('Pieno! Unisci qualcosa')); return; }
     if (P.ch >= chMax()) P.chAt = now();
     P.ch--; daily('spawn'); save(); renderSerra(); snd('spawn');
-    if (g.grid[i].rw && !P.hints.spawnRw) { P.hints.spawnRw = 1; save(); toast('Un premio! Tocca 2 volte'); }
+    if (g.grid[i].rw && !P.hints.spawnRw) { P.hints.spawnRw = 1; save(); toast(T('Un premio! Tocca 2 volte')); }
     const ce = cellEl(i), im = ce && ce.querySelector('img.p');
     if (ce && im) {
       const bb = $('genBtn').getBoundingClientRect(), r = ce.getBoundingClientRect();
@@ -2174,8 +2184,8 @@
   $('sBack').onclick = () => { snd('tasto'); goHome(); };
   function noCharges() {
     const free = mgFree();
-    const c = ov(`<h2>Cariche finite</h2><img class="bigpic" src="${ART}ui/fulmine.webp" alt=""><div class="tm">+1 · ${mmss(CH_MS - (now() - P.chAt))}</div>` +
-      (free ? `<button class="bt" id="mgGo"><img src="${ART}mondo1/minigioco/frutto1.webp" alt="">GRATIS</button>` : '') +
+    const c = ov(tl`<h2>Cariche finite</h2><img class="bigpic" src="${ART}ui/fulmine.webp" alt=""><div class="tm">+1 · ${mmss(CH_MS - (now() - P.chAt))}</div>` +
+      (free ? tl`<button class="bt" id="mgGo"><img src="${ART}mondo1/minigioco/frutto1.webp" alt="">GRATIS</button>` : '') +
       `<button class="bt alt" id="kitBtn"${P.coins >= KIT().coins ? '' : ' disabled'}>+10 <img src="${ART}ui/fulmine.webp" alt=""> · ${fmt(KIT().coins)} <img src="${ART}ui/moneta.webp" alt=""></button>` + '<button class="bt lite" id="okBtn">OK</button>');
     c.querySelector('#kitBtn').onclick = () => { if (P.coins < KIT().coins) return; closeOv(); buy('e1', $('genBtn')); renderSerra(); };
     const g2 = c.querySelector('#mgGo'); if (g2) g2.onclick = () => { snd('tasto'); closeOv(); openMg(); };
@@ -2183,10 +2193,10 @@
   }
   /* il minigioco «Taglia la frutta»: le cariche arrivano tutte, anche oltre il massimo */
   function openMg() {
-    if (!SRV) { snd('errore'); toast(srvFail ? '📡 Serve internet' : '⏳'); syncTime(); return; }
+    if (!SRV) { snd('errore'); toast(srvFail ? T('📡 Serve internet') : '⏳'); syncTime(); return; }
     MINIGIOCO.open({ free: mgFree(), wait: hmmss(P.mgAt - now()), dur: Q.has('fast') ? 2 : 30,
       onPlay: paid => { if (!paid) P.mgAt = now() + MG_WAIT; daily('mg'); save(); renderBar(); },
-      price: MG_PRICE, onPay: () => { if (P.coins < MG_PRICE) { toast('Monete: ' + fmt(P.coins) + ' / ' + MG_PRICE); return false; } P.coins -= MG_PRICE; save(); renderBar(); return true; },
+      price: MG_PRICE, onPay: () => { if (P.coins < MG_PRICE) { toast(T('Monete: ') + fmt(P.coins) + ' / ' + MG_PRICE); return false; } P.coins -= MG_PRICE; save(); renderBar(); return true; },
       onTake: n => {
         if (n > 0) { P.ch += n; save(); renderBar(); bumpBar('cCh'); snd('monete'); const b = $('cCh').getBoundingClientRect(); ftxt(b.left + b.width / 2, b.bottom + 24, '+' + rwTxt('E', n)); }
       },
@@ -2208,13 +2218,13 @@
 
   /* ---------- missioni del giorno (come la v2: 3 a caso ogni giorno, premio a parte se le fai tutte) ---------- */
   const DAILY = [
-    { id: 'win', t: n => n === 1 ? 'Vinci 1 livello' : `Vinci ${n} livelli`, ns: [1, 2, 3], r: [['coins', 50], ['coins', 75], ['coins', 100]] },
-    { id: 'merge', t: n => `${n} fusioni`, ns: [15, 30, 45], r: [['coins', 40], ['coins', 60], ['coins', 80]] },
-    { id: 'bush', t: n => `Rompi ${n} cespugli`, ns: [4, 8, 12], r: [['coins', 40], ['coins', 60], ['coins', 80]] },
-    { id: 'spawn', t: n => `${n} volte il fulmine`, ns: [10, 20], r: [['coins', 30], ['coins', 50]] },
-    { id: 'cash', t: n => n === 1 ? 'Prendi 1 premio' : `Prendi ${n} premi`, ns: [1, 3], r: [['ch', 3], ['ch', 6]] },
-    { id: 'mg', t: () => 'Taglia la frutta', ns: [1], r: [['ch', 5]] },
-    { id: 'power', t: () => 'Usa 1 potere', ns: [1], r: [['coins', 40]], ok: () => POWERS.some(p => P.pwOn[p.id]) }];
+    { id: 'win', t: n => n === 1 ? T('Vinci 1 livello') : tl`Vinci ${n} livelli`, ns: [1, 2, 3], r: [['coins', 50], ['coins', 75], ['coins', 100]] },
+    { id: 'merge', t: n => tl`${n} fusioni`, ns: [15, 30, 45], r: [['coins', 40], ['coins', 60], ['coins', 80]] },
+    { id: 'bush', t: n => tl`Rompi ${n} cespugli`, ns: [4, 8, 12], r: [['coins', 40], ['coins', 60], ['coins', 80]] },
+    { id: 'spawn', t: n => tl`${n} volte il fulmine`, ns: [10, 20], r: [['coins', 30], ['coins', 50]] },
+    { id: 'cash', t: n => n === 1 ? T('Prendi 1 premio') : tl`Prendi ${n} premi`, ns: [1, 3], r: [['ch', 3], ['ch', 6]] },
+    { id: 'mg', t: () => T('Taglia la frutta'), ns: [1], r: [['ch', 5]] },
+    { id: 'power', t: () => T('Usa 1 potere'), ns: [1], r: [['coins', 40]], ok: () => POWERS.some(p => P.pwOn[p.id]) }];
   const DAILY_BONUS = { coins: 100, ch: 5 };
   const dayKey = () => { const d = new Date(now()); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   function dailyState() {
@@ -2231,7 +2241,7 @@
     if (!SRV) return;                                                 /* senza l'ora del server le missioni del giorno non vanno avanti */
     const D = dailyState(); let done = false;
     D.tasks.forEach(t => { if (t.id === id && t.have < t.n) { t.have = Math.min(t.n, t.have + k); if (t.have >= t.n) done = true; } });
-    if (done) toast('Missione fatta! ✓');
+    if (done) toast(T('Missione fatta! ✓'));
     dailyBadge();
   }
   function dailyBadge() {
@@ -2243,19 +2253,19 @@
   const give = (k, n) => { if (k === 'coins') P.coins += n; else if (k === 'ch') P.ch += n; };
   function renderQuest() {
     if (!SRV) {
-      $('questBody').innerHTML = `<div class="pane"><h3>Missioni del giorno</h3><div class="qnet"><b>${srvFail ? '📡' : '⏳'}</b>${srvFail ? '<span>Serve internet</span><button class="go" id="qRetry">Riprova</button>' : ''}</div></div>`;
+      $('questBody').innerHTML = tl`<div class="pane"><h3>Missioni del giorno</h3><div class="qnet"><b>${srvFail ? '📡' : '⏳'}</b>${srvFail ? T('<span>Serve internet</span><button class="go" id="qRetry">Riprova</button>') : ''}</div></div>`;
       const rb = $('qRetry'); if (rb) rb.onclick = () => { snd('tasto'); if (!window.semeAuth) location.reload(); else { srvFail = false; renderQuest(); renderBar(); syncTime(); srvWatch(12e3); } };
       dailyBadge(); return;
     }
     const D = dailyState(), d0 = new Date(now()), left = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 1) - d0;
-    $('questBody').innerHTML = `<div class="pane"><h3>Missioni del giorno</h3><p class="sub">⏱ ${hmmss(left)}</p>` +
+    $('questBody').innerHTML = tl`<div class="pane"><h3>Missioni del giorno</h3><p class="sub">⏱ ${hmmss(left)}</p>` +
       D.tasks.map((t, i) => { const d = dDef(t), r = d.r[t.j], ok = t.have >= t.n;
         return `<div class="qt${t.got ? ' got' : ''}"><div class="tx">${d.t(t.n)}<div class="bar"><i style="width:${Math.round(100 * t.have / t.n)}%"></i></div><small>${t.have} / ${t.n}</small></div>` +
-          (t.got ? '<span class="rw">✓</span>' : ok ? `<button class="go" data-q="${i}">Prendi ${rwHtml(r)}</button>` : `<span class="rw">${rwHtml(r)}</span>`) + '</div>'; }).join('') +
+          (t.got ? '<span class="rw">✓</span>' : ok ? tl`<button class="go" data-q="${i}">Prendi ${rwHtml(r)}</button>` : `<span class="rw">${rwHtml(r)}</span>`) + '</div>'; }).join('') +
       /* il forziere del giorno come nella v2 (3/12, l'utente: "non mi piace tutte e 3, preferivo la vecchia versione con lo scrigno") */
       `<div class="qt bonus${D.bonus ? ' got' : ''}${!D.bonus && D.tasks.every(t => t.got) ? ' ready' : ''}"><img class="chest" src="${ART}ui/${D.bonus ? 'forziere_aperto' : 'forziere'}.webp" alt="">` +
-      `<div class="tx">Il forziere del giorno<span class="rw">${rwHtml(['coins', DAILY_BONUS.coins])} ${rwHtml(['ch', DAILY_BONUS.ch])}</span></div>` +
-      (D.bonus ? '<span class="rw">✓</span>' : D.tasks.every(t => t.got) ? '<button class="go" data-q="b">Apri</button>' : '<button class="go off" disabled>Apri</button>') + '</div></div>';
+      tl`<div class="tx">Il forziere del giorno<span class="rw">${rwHtml(['coins', DAILY_BONUS.coins])} ${rwHtml(['ch', DAILY_BONUS.ch])}</span></div>` +
+      (D.bonus ? '<span class="rw">✓</span>' : D.tasks.every(t => t.got) ? T('<button class="go" data-q="b">Apri</button>') : T('<button class="go off" disabled>Apri</button>')) + '</div></div>';
     $('questBody').querySelectorAll('[data-q]').forEach(b => b.onclick = () => takeQuest(b.dataset.q, b));
     dailyBadge();
   }
@@ -2270,7 +2280,7 @@
     /* 6/12, l'utente: "le monete o fulmini ottenuti devono volare come nei tabelloni verso la topbar" */
     got.forEach(([k, n], j) => setTimeout(() => {
       const bar = k === 'coins' ? 'cCoins' : 'cCh';
-      flyTo(ART + 'ui/' + (k === 'coins' ? 'moneta' : 'fulmine') + '.webp', x, y, 48, $(bar), () => { renderBar(); bumpBar(bar); });
+      flyTo(ART + 'ui/' + (k === 'coins' ? T('moneta') : 'fulmine') + '.webp', x, y, 48, $(bar), () => { renderBar(); bumpBar(bar); });
       ftxt(Math.min(Math.max(x, 100), innerWidth - 100), b.top - j * 36, '+' + rwTxt(k === 'coins' ? 'M' : 'E', n));   /* due premi: uno sopra l'altro, dentro lo schermo */
     }, j * 200 * SPD));
     renderBar(); renderQuest();
@@ -2281,14 +2291,14 @@
      mondo. cliccando su un puzzle mi porta nella home alla posizione del puzzle selezionato") ---------- */
   let collTab = 'obj';
   function renderColl() {
-    const head = `<div class="collTabs">${[['obj', 'Oggetti'], ['sp', 'Speciali'], ['mondi', 'Mondi']].map(([k, n]) => `<button data-ct="${k}"${collTab === k ? ' class="on"' : ''}>${n}</button>`).join('')}</div>`;
+    const head = `<div class="collTabs">${[['obj', T('Oggetti')], ['sp', T('Speciali')], ['mondi', T('Mondi')]].map(([k, n]) => `<button data-ct="${k}"${collTab === k ? ' class="on"' : ''}>${n}</button>`).join('')}</div>`;
     let body;
     if (collTab === 'obj') {                                           /* la catena dei pezzi dei livelli, mondo per mondo */
       const top = Math.max(1, P.top || 1);
       const pieces = NAMES.map((n, k) => { const ok = k + 1 <= top; return `<div class="${ok ? '' : 'no'}"><img src="${pic(k + 1)}" alt="">${ok ? n : '?'}</div>`; }).join('');
       body = `<div class="pane"><h3>${W.name}</h3><p class="sub">${top} / ${NAMES.length}</p><div class="cg">${pieces}</div></div>`;
     } else if (collTab === 'sp') {                                     /* le catene dei premi della Scacchiera */
-      body = [['C', 'Cuori'], ['E', 'Fulmini'], ['M', 'Monete']].map(([k, nm]) => {
+      body = [['C', T('Cuori')], ['E', T('Fulmini')], ['M', T('Monete')]].map(([k, nm]) => {
         const seen = S.RW[k].filter((v, j) => P.rws && P.rws[k + (j + 1)]).length;
         return `<div class="pane"><h3>${nm}</h3><p class="sub">${seen} / ${S.RW[k].length}</p><div class="cg">` +
           S.RW[k].map((v, j) => { const ok = P.rws && P.rws[k + (j + 1)]; return `<div class="${ok ? '' : 'no'}"><img src="${prizeImg(k, j + 1)}" alt="">${ok ? rwTxt(k, v) : '?'}</div>`; }).join('') + '</div></div>';
@@ -2310,14 +2320,14 @@
   const IC = { coins: ART + 'ui/moneta.webp', hammer: ART + 'ui/martello.webp', broom: MY + 'scopa.webp', jolly: MY + 'jolly.webp', inf: MY + 'vite_infinite.webp', ch: ART + 'ui/fulmine.webp' };
   /* 6/12, l'utente: "lo shop, prima le cose che si pagano con le monete, poi con i soldi veri" */
   const SHOP = [
-    { sec: 'Vite', id: 'v5', name: '5', img: MY + 'vita.webp', coins: LIFE_REFILL, gain: { lives: true }, ok: () => !infinite() && P.lives < livesMax() },
-    { sec: 'Kit energia', id: 'e1', name: '+10', img: ART + 'ui/fulmine.webp', coins: 300, gain: { ch: 10 } },
-    { sec: 'Kit energia', id: 'e2', name: '+30', img: ART + 'ui/cassetta_fulmini.webp', coins: 750, gain: { ch: 30 } },
-    { sec: 'Pacchetti', id: 'b1', name: 'Pacchetto piccolo', img: ART + 'ui/kit1.webp', eur: '2,99 €', gain: { coins: 1500, pw: 1, infMin: 60, ch: 10 } },
-    { sec: 'Pacchetti', id: 'b2', name: 'Pacchetto grande', img: ART + 'ui/kit2.webp', eur: '9,99 €', gain: { coins: 6000, pw: 3, infMin: 180, ch: 30 } },
-    { sec: 'Monete', id: 'm1', name: '1.000', img: ART + 'ui/monete1.webp', eur: '1,99 €', gain: { coins: 1000 } },
-    { sec: 'Monete', id: 'm2', name: '2.750', img: ART + 'ui/monete2.webp', eur: '4,99 €', gain: { coins: 2750 } },
-    { sec: 'Monete', id: 'm3', name: '6.000', img: ART + 'ui/monete3.webp', eur: '9,99 €', gain: { coins: 6000 } }];
+    { sec: T('Vite'), id: 'v5', name: '5', img: MY + 'vita.webp', coins: LIFE_REFILL, gain: { lives: true }, ok: () => !infinite() && P.lives < livesMax() },
+    { sec: T('Kit energia'), id: 'e1', name: '+10', img: ART + 'ui/fulmine.webp', coins: 300, gain: { ch: 10 } },
+    { sec: T('Kit energia'), id: 'e2', name: '+30', img: ART + 'ui/cassetta_fulmini.webp', coins: 750, gain: { ch: 30 } },
+    { sec: T('Pacchetti'), id: 'b1', name: T('Pacchetto piccolo'), img: ART + 'ui/kit1.webp', eur: '2,99 €', gain: { coins: 1500, pw: 1, infMin: 60, ch: 10 } },
+    { sec: T('Pacchetti'), id: 'b2', name: T('Pacchetto grande'), img: ART + 'ui/kit2.webp', eur: '9,99 €', gain: { coins: 6000, pw: 3, infMin: 180, ch: 30 } },
+    { sec: T('Monete'), id: 'm1', name: '1.000', img: ART + 'ui/monete1.webp', eur: '1,99 €', gain: { coins: 1000 } },
+    { sec: T('Monete'), id: 'm2', name: '2.750', img: ART + 'ui/monete2.webp', eur: '4,99 €', gain: { coins: 2750 } },
+    { sec: T('Monete'), id: 'm3', name: '6.000', img: ART + 'ui/monete3.webp', eur: '9,99 €', gain: { coins: 6000 } }];
   /* contenuto del pacchetto: icone e numeri */
   const icRow = g => '<span class="icrow">' + [g.coins && g.pw ? [IC.coins, fmt(g.coins)] : null, g.pw ? [IC.hammer, g.pw] : null, g.pw ? [IC.broom, g.pw] : null, g.pw ? [IC.jolly, g.pw] : null,
     g.infMin && g.pw ? [IC.inf, g.infMin / 60 + 'h'] : null, g.ch && g.pw ? [IC.ch, g.ch] : null].filter(Boolean).map(([im, n]) => `<span><img src="${im}" alt="">${n}</span>`).join('') + '</span>';
@@ -2326,14 +2336,14 @@
     let sec0 = '';
     $('shopBody').innerHTML = SHOP.map(it => {
       const h = it.sec !== sec0 ? `${sec0 ? '</div>' : ''}<div class="pane"><h3>${it.sec}</h3>` : ''; sec0 = it.sec;
-      const btn = it.coins ? `<button class="buy c" data-s="${it.id}"${P.coins >= it.coins && (!it.ok || it.ok()) ? '' : ' disabled'}>${fmt(it.coins)} ${coinIc}</button>` : `<button class="buy" data-s="${it.id}">${priceOf(it.id, it.eur)}${IAPP ? '' : '<small>prova</small>'}</button>`;
+      const btn = it.coins ? `<button class="buy c" data-s="${it.id}"${P.coins >= it.coins && (!it.ok || it.ok()) ? '' : ' disabled'}>${fmt(it.coins)} ${coinIc}</button>` : `<button class="buy" data-s="${it.id}">${priceOf(it.id, it.eur)}${IAPP ? '' : T('<small>prova</small>')}</button>`;
       return h + `<div class="si"><img class="p" src="${it.img}" alt=""><span class="tx"><b>${it.name}</b>${it.gain.pw ? icRow(it.gain) : ''}</span>${btn}</div>`;
     }).join('') + '</div>';
     $('shopBody').querySelectorAll('[data-s]').forEach(b => b.onclick = () => buy(b.dataset.s, b));
   }
   function buy(id, btn) {
     const it = SHOP.find(x => x.id === id); if (!it || (it.ok && !it.ok())) return;
-    if (it.coins) { if (P.coins < it.coins) { snd('errore'); toast('Monete: ' + fmt(P.coins) + ' / ' + fmt(it.coins)); return; } P.coins -= it.coins; }
+    if (it.coins) { if (P.coins < it.coins) { snd('errore'); toast(T('Monete: ') + fmt(P.coins) + ' / ' + fmt(it.coins)); return; } P.coins -= it.coins; }
     else if (IAPP) { iapBuy(id, btn); return; }                       /* nell'app: acquisto vero (App Store / Google Play) */
     grantShop(it, btn);
   }
@@ -2379,10 +2389,10 @@
     if (btn) btn.disabled = true;
     try {
       const t = await IAPP.purchaseProduct({ productIdentifier: IAP_IDS[id], productType: 'inapp', quantity: 1 });
-      if (!iapGrant(t, btn) && !t) toast('Acquisto in attesa');
+      if (!iapGrant(t, btn) && !t) toast(T('Acquisto in attesa'));
     } catch (e) {
       const m = String(e && (e.message || e.code) || '');
-      if (!/cancel/i.test(m)) { snd('errore'); toast('Acquisto non riuscito'); }
+      if (!/cancel/i.test(m)) { snd('errore'); toast(T('Acquisto non riuscito')); }
     }
     if (btn) btn.disabled = false;
   }
@@ -2401,7 +2411,7 @@
     ['coins', 300], ['ch', 20], ['pw', 'cesoie'], ['coins', 350], ['stars', 5], ['inf', 90], ['coins', 400], ['pw', 'all'], ['ch', 25], ['coins', 450],
     ['inf', 120], ['pw', 'jolly'], ['coins', 500], ['stars', 8], ['ch', 30], ['coins', 600], ['pw', 'all'], ['inf', 180], ['coins', 800], ['chest', 2]];
   const PCHEST = { 1: { coins: 500, pw: 1 }, 2: { coins: 1500, pw: 2, inf: 180 } };
-  const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+  const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'].map(m => T(m));
   const monthKey = () => { const d = new Date(now()); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0'); };
   const monthEnd = () => { const d = new Date(now()); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1); };
   function passState() {
@@ -2430,7 +2440,7 @@
     else if (k === 'ch') { P.ch += v; fly(IC.ch, 'cCh'); }
     else if (k === 'inf') { P.inf = Math.max(P.inf, now()) + v * 60e3; fly(IC.inf, 'cLives'); }
     else if (k === 'stars') { P.stars += v; fly(ART + 'ui/stella.webp', 'cStars'); }
-    else if (k === 'pw') { if (v === 'all') pws(1); else P.pw[v] = (P.pw[v] || 0) + 1; toast(v === 'all' ? '+1 a ogni potere' : '+1 ' + POWERS.find(p => p.id === v).name); }
+    else if (k === 'pw') { if (v === 'all') pws(1); else P.pw[v] = (P.pw[v] || 0) + 1; toast(v === 'all' ? T('+1 a ogni potere') : '+1 ' + POWERS.find(p => p.id === v).name); }
     else if (k === 'chest') { const c = PCHEST[v]; P.coins += c.coins; pws(c.pw); if (c.inf) P.inf = Math.max(P.inf, now()) + c.inf * 60e3; fly(IC.coins, 'cCoins'); snd('forziere'); }
     snd('monete'); sparks(x, y, 14, 50);
   }
@@ -2445,16 +2455,16 @@
     let rows = '';
     for (let k = 0; k < PASS_N; k++) rows += card(PASS_FREE[k], k, false) + `<div class="psN${k < t ? ' on' : ''}" id="psN${k}">${k + 1}</div>` + card(PASS_PRO[k], k, true);
     const keep = $('passBody').scrollTop;
-    $('passHead').innerHTML = `<div class="psHead"><button class="sbtn lite back" id="psBack">‹</button><h3>Scalata di ${MESI[d.getUTCMonth()]}</h3><span class="pst">⏱ ${days}g ${hrs}h</span></div>` +
-      `<div class="psBar"><i style="width:${pct.toFixed(1)}%"></i><span>${t < PASS_N ? `Gradino ${t + 1}: ${p.pts - lo}/${hi - lo} fusioni` : 'Scalata completata!'}</span></div>` +
-      (p.pro ? '' : `<div class="psPro"><div class="tx"><b>Scalata Pro</b>Tutti i premi Pro e per tutto il mese:<div class="perk"><span><img src="${MY}vita.webp" alt="">8</span><span><img src="${IC.ch}" alt="">15</span><span>${avHtml(P.icon || ICONS[0], GOLD_FRAME, P.pic, 28)}</span></div></div><button class="sbtn" id="psBuy">${priceOf('pro', PASS_EUR)}</button></div>`);
-    $('passBody').innerHTML = `<div class="pane"><div class="psCols"><div class="h">Base</div><div></div><div class="h pro">Pro ${p.pro ? '✓' : ''}</div>${rows}</div></div>`;
+    $('passHead').innerHTML = tl`<div class="psHead"><button class="sbtn lite back" id="psBack">‹</button><h3>Scalata di ${MESI[d.getUTCMonth()]}</h3><span class="pst">⏱ ${days}g ${hrs}h</span></div>` +
+      `<div class="psBar"><i style="width:${pct.toFixed(1)}%"></i><span>${t < PASS_N ? tl`Gradino ${t + 1}: ${p.pts - lo}/${hi - lo} fusioni` : T('Scalata completata!')}</span></div>` +
+      (p.pro ? '' : tl`<div class="psPro"><div class="tx"><b>Scalata Pro</b>Tutti i premi Pro e per tutto il mese:<div class="perk"><span><img src="${MY}vita.webp" alt="">8</span><span><img src="${IC.ch}" alt="">15</span><span>${avHtml(P.icon || ICONS[0], GOLD_FRAME, P.pic, 28)}</span></div></div><button class="sbtn" id="psBuy">${priceOf('pro', PASS_EUR)}</button></div>`);
+    $('passBody').innerHTML = tl`<div class="pane"><div class="psCols"><div class="h">Base</div><div></div><div class="h pro">Pro ${p.pro ? '✓' : ''}</div>${rows}</div></div>`;
     $('passBody').scrollTop = keep;
     $('psBack').onclick = () => { snd('tasto'); goHome(); };
     const bb = $('psBuy'); if (bb) bb.onclick = () => buyPro();
     $('passBody').querySelectorAll('.psR').forEach(e => e.onclick = () => {
       const k = +e.dataset.k, pro = e.dataset.pro === '1', p2 = passState();
-      if (!e.classList.contains('ok')) { if (pro && !p2.pro) { snd('errore'); toast('Premio della Scalata Pro'); } else if (k >= passTier(p2.pts)) { snd('errore'); toast('Mancano ' + (passAt(k + 1) - p2.pts) + ' fusioni'); } return; }
+      if (!e.classList.contains('ok')) { if (pro && !p2.pro) { snd('errore'); toast(T('Premio della Scalata Pro')); } else if (k >= passTier(p2.pts)) { snd('errore'); toast(T('Mancano ') + (passAt(k + 1) - p2.pts) + T(' fusioni')); } return; }
       (pro ? p2.gotP : p2.got).push(k); passGive((pro ? PASS_PRO : PASS_FREE)[k], e); save(); renderBar(); renderPass();
     });
     if (scrollNow) { const n = $('psN' + Math.max(0, Math.min(PASS_N - 1, t - 1))); if (n) n.scrollIntoView({ block: 'center' }); }
@@ -2468,7 +2478,7 @@
   function proOn() {
     const p = passState(); if (p.pro) return;
     p.pro = true; PRO_ON = true; P.lives = Math.max(P.lives, livesMax()); P.livesAt = now(); P.ch = Math.max(P.ch, chMax()); save(); snd('acquisto'); renderBar();
-    const c = ov(`<h2>Scalata Pro!</h2><div class="unl">${avHtml(P.icon || ICONS[0], GOLD_FRAME, P.pic, 120)}</div><p>Fino alla fine del mese: <b>8 vite</b>, <b>15 cariche</b> e la cornice d'oro. E tutti i premi Pro!</p><button class="bt" id="useBtn">Usa la cornice d'oro</button><button class="bt lite" id="okBtn">OK</button>`);
+    const c = ov(tl`<h2>Scalata Pro!</h2><div class="unl">${avHtml(P.icon || ICONS[0], GOLD_FRAME, P.pic, 120)}</div><p>Fino alla fine del mese: <b>8 vite</b>, <b>15 cariche</b> e la cornice d'oro. E tutti i premi Pro!</p><button class="bt" id="useBtn">Usa la cornice d'oro</button><button class="bt lite" id="okBtn">OK</button>`);
     c.querySelector('#useBtn').onclick = () => { snd('tasto'); P.frame = GOLD_FRAME; save(); if (P.name) { pushRow(); pushWeek(); } closeOv(); renderPass(); };
     c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); renderPass(); };
   }
@@ -2487,17 +2497,17 @@
   const closeSet = () => $('set').classList.remove('on');
   /* menu Debug: solo sul web */
   if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) $('dbgTab').hidden = true;
-  const DBG_QUICK = [[1, 'Inizio'], [8, 'Martello'], [20, 'Ape'], [25, 'Vasi'], [101, 'Formiche'], [201, 'Rovi'], [301, 'Palude'], [401, 'Fuoco'], [501, 'Farfalle'], [601, 'Ragnatele'], [701, 'Buio'], [800, 'Ultimo']];
+  const DBG_QUICK = [[1, 'Inizio'], [8, T('Martello')], [20, T('Ape')], [25, 'Vasi'], [101, 'Formiche'], [201, 'Rovi'], [301, 'Palude'], [401, 'Fuoco'], [501, 'Farfalle'], [601, 'Ragnatele'], [701, 'Buio'], [800, 'Ultimo']];
   $('dbgQuick').innerHTML = DBG_QUICK.map(([n, t]) => `<button data-l="${n}">${n}${t ? ' · ' + t : ''}</button>`).join('');
   const dbgN = () => Math.max(1, Math.min(L.length, Math.floor(+$('dbgN').value || 1)));
   function dbgPlay(n) { closeSet(); dbgNext = true; start(n - 1); }
   $('dbgGo').onclick = () => { snd('tasto'); dbgPlay(dbgN()); };
   $('dbgQuick').addEventListener('click', ev => { const b = ev.target.closest('[data-l]'); if (b) { snd('tasto'); $('dbgN').value = b.dataset.l; dbgPlay(+b.dataset.l); } });
-  $('dbgSet').onclick = () => { snd('tasto'); P.lvl = dbgN() - 1; save(); renderHome(); toast('Livello raggiunto: ' + dbgN()); };
-  $('dbgLives').onclick = () => { snd('acquisto'); P.lives = livesMax(); P.livesAt = now(); save(); renderBar(); toast('Vite piene'); };
-  $('dbgCoins').onclick = () => { snd('acquisto'); P.coins += 5000; save(); renderBar(); toast('+5.000 monete'); };
-  $('dbgUnl').onclick = () => { snd('acquisto'); FRAMES.forEach((f, k) => unlockItem('frame', k, true)); MASC.forEach(m => unlockItem('masc', m.id, true)); toast('Tutte le cornici e le mascotte'); renderProf(); };
-  $('dbgPw').onclick = () => { snd('acquisto'); POWERS.forEach(p => { P.pwOn[p.id] = true; P.pw[p.id] = (P.pw[p.id] || 0) + 5; }); save(); toast('+5 di ogni potere'); };
+  $('dbgSet').onclick = () => { snd('tasto'); P.lvl = dbgN() - 1; save(); renderHome(); toast(T('Livello raggiunto: ') + dbgN()); };
+  $('dbgLives').onclick = () => { snd('acquisto'); P.lives = livesMax(); P.livesAt = now(); save(); renderBar(); toast(T('Vite piene')); };
+  $('dbgCoins').onclick = () => { snd('acquisto'); P.coins += 5000; save(); renderBar(); toast(T('+5.000 monete')); };
+  $('dbgUnl').onclick = () => { snd('acquisto'); FRAMES.forEach((f, k) => unlockItem('frame', k, true)); MASC.forEach(m => unlockItem('masc', m.id, true)); toast(T('Tutte le cornici e le mascotte')); renderProf(); };
+  $('dbgPw').onclick = () => { snd('acquisto'); POWERS.forEach(p => { P.pwOn[p.id] = true; P.pw[p.id] = (P.pw[p.id] || 0) + 5; }); save(); toast(T('+5 di ogni potere')); };
   $('gear').onclick = () => { snd('tasto'); openSet('prof'); };
   $('cCoins').onclick = () => { if (document.body.dataset.scr === 'game' || busy) return; snd('tasto'); showTab('shopScr'); };
   $('setX').onclick = () => { snd('tasto'); closeSet(); };
@@ -2563,7 +2573,7 @@
     save(); if (quiet) return true;
     snd('nuovo');
     const big = kind === 'frame' ? avHtml(P.icon || ICONS[0], id, P.pic, 120) : `<img class="bigpic" src="${mascOf(id).img}" alt="">`;
-    const c = ov(`<h2>${kind === 'frame' ? 'Nuova cornice!' : 'Nuova mascotte!'}</h2><div class="unl">${big}</div><button class="bt" id="useBtn">Usala</button><button class="bt lite" id="okBtn">Più tardi</button>`);
+    const c = ov(tl`<h2>${kind === 'frame' ? T('Nuova cornice!') : T('Nuova mascotte!')}</h2><div class="unl">${big}</div><button class="bt" id="useBtn">Usala</button><button class="bt lite" id="okBtn">Più tardi</button>`);
     c.querySelector('#useBtn').onclick = () => { snd('tasto'); if (kind === 'frame') P.frame = id; else P.masc = id; save(); if (P.name) { pushRow(); pushWeek(); } closeOv(); renderProf(); };
     c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); };
     return true;
@@ -2598,9 +2608,9 @@
   function notiList() {
     regen();
     const t = now(), at = g => new Date(Date.now() + (g - t)), L = [];   /* ora del gioco (server) → ora del telefono */
-    if (P.lives < livesMax()) L.push({ id: 1, title: '❤️ Vite piene!', body: 'Torna a giocare', schedule: { at: at(P.livesAt + (livesMax() - P.lives) * LIFE_MS) } });
-    if (P.ch < chMax()) L.push({ id: 2, title: '⚡ Cariche piene!', body: 'La Scacchiera ti aspetta', schedule: { at: at(P.chAt + (chMax() - P.ch) * CH_MS) } });
-    if (P.mgAt > t) L.push({ id: 3, title: '🍑 Taglia la frutta', body: 'Di nuovo gratis!', schedule: { at: at(P.mgAt) } });
+    if (P.lives < livesMax()) L.push({ id: 1, title: T('❤️ Vite piene!'), body: T('Torna a giocare'), schedule: { at: at(P.livesAt + (livesMax() - P.lives) * LIFE_MS) } });
+    if (P.ch < chMax()) L.push({ id: 2, title: T('⚡ Cariche piene!'), body: T('La Scacchiera ti aspetta'), schedule: { at: at(P.chAt + (chMax() - P.ch) * CH_MS) } });
+    if (P.mgAt > t) L.push({ id: 3, title: T('🍑 Taglia la frutta'), body: T('Di nuovo gratis!'), schedule: { at: at(P.mgAt) } });
     return L;
   }
   function notiClear() { if (NOTI) return NOTI('cancel', { notifications: NOTI_IDS }).catch(() => {}); }
@@ -2619,7 +2629,7 @@
     $('notiRow').hidden = false; notiBtn();
     $('notiBtn').onclick = async () => {
       snd('tasto'); P.noti = P.noti === false; save(); notiBtn();
-      if (P.noti !== false) { const st = await notiAsk(true); if (st && st !== 'granted') toast('Attivale in Impostazioni › Mergeheim'); }
+      if (P.noti !== false) { const st = await notiAsk(true); if (st && st !== 'granted') toast(T('Attivale in Impostazioni › Mergeheim')); }
     };
     notiClear();
   }
@@ -2628,7 +2638,7 @@
   const nameKey = n => n.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
   const nameOk = n => /^[\p{L}\p{N} _-]{3,16}$/u.test(n);
   const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const errText = e => !e ? 'errore' : e.status === 401 || e.status === 403 ? 'il database ha rifiutato (regole)' : e.status ? `errore ${e.status}` : e.message === 'noauth' ? 'accesso in corso' : 'nessun collegamento';
+  const errText = e => !e ? T('errore') : e.status === 401 || e.status === 403 ? T('il database ha rifiutato (regole)') : e.status ? tl`errore ${e.status}` : e.message === 'noauth' ? T('accesso in corso') : T('nessun collegamento');
   const lvReached = p => Math.min(L.length, (p.lvl || 0) + 1);
   /* 5/12 sera: senza più le missioni della mappa (un salvataggio di prima nel cloud le contava ancora: sembrava sempre più avanti, si
      riprendeva e la pagina si ricaricava all'infinito — l'utente: "su quello di mia moglie sbarbella") */
@@ -2679,7 +2689,7 @@
       afterAuth();
     });
   }
-  function signInAnon() { if (AUTH && !authUser) AUTH.A.signInAnonymously(AUTH.auth).catch(e => { netErr = (e && e.code || 'errore').replace(/^auth\//, ''); renderProf(); }); }
+  function signInAnon() { if (AUTH && !authUser) AUTH.A.signInAnonymously(AUTH.auth).catch(e => { netErr = (e && e.code || T('errore')).replace(/^auth\//, ''); renderProf(); }); }
   addEventListener('seme-auth-ready', initAuth);
   srvWatch(15e3);                                                    /* se in 15 s l'ora del server non arriva: «Serve internet» e «Riprova» */
   addEventListener('seme-auth-failed', () => { authFailed = true; srvFail = true; srvRender(); renderProf(); });
@@ -2742,7 +2752,7 @@
     if ($('set').classList.contains('on')) renderProfLine();
   }
   async function claimName(name) {
-    if (!authUser) return 'offline';
+    if (!authUser) return T('offline');
     const key = nameKey(name), path = 'names/' + encodeURIComponent(key);
     try {
       let owner = await db(path, 'GET', undefined, { pub: true });
@@ -2750,15 +2760,15 @@
       if (!owner) { try { await db(path, 'PUT', authUser.uid); } catch (e) { owner = await db(path, 'GET', undefined, { pub: true }); if (owner && owner !== authUser.uid) return 'taken'; throw e; } }
       if (P.nameKey && P.nameKey !== key) await db('names/' + encodeURIComponent(P.nameKey), 'DELETE').catch(() => {});
       return 'ok';
-    } catch (e) { netErr = errText(e); return 'offline'; }
+    } catch (e) { netErr = errText(e); return T('offline'); }
   }
   /* Google: dall'account anonimo si collega (stesso uid); se l'account Google esiste già si entra in quello e si riprende la sua partita se è più avanti */
   async function googleLogin() {
-    if (!AUTH) { toast('Serve internet per collegare Google'); return; }
+    if (!AUTH) { toast(T('Serve internet per collegare Google')); return; }
     const { auth, A } = AUTH, provider = new A.GoogleAuthProvider();
     try {
       if (auth.currentUser && auth.currentUser.isAnonymous) {
-        try { await A.linkWithPopup(auth.currentUser, provider); authUser = auth.currentUser; toast('Account Google collegato: progressi al sicuro'); renderProf(); pushCloud(); }
+        try { await A.linkWithPopup(auth.currentUser, provider); authUser = auth.currentUser; toast(T('Account Google collegato: progressi al sicuro')); renderProf(); pushCloud(); }
         catch (e) {
           if (e.code !== 'auth/credential-already-in-use' && e.code !== 'auth/email-already-in-use') throw e;
           const cred = A.GoogleAuthProvider.credentialFromError(e); if (!cred) throw e;
@@ -2766,46 +2776,46 @@
           await db('players/' + auth.currentUser.uid, 'DELETE').catch(() => {});
           if (P.name) P.nameAgain = P.name; P.name = ''; P.nameKey = ''; save();
           await A.signInWithCredential(auth, cred);
-          toast('Bentornato! Cerco il tuo salvataggio…');
+          toast(T('Bentornato! Cerco il tuo salvataggio…'));
         }
       } else await A.signInWithPopup(auth, provider);
     } catch (e) {
       if (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request') return;
-      toast(e.code === 'auth/popup-blocked' ? 'La finestra di accesso è stata bloccata: riprova' : e.code === 'auth/network-request-failed' ? 'Serve internet per accedere' : 'Accesso non riuscito (' + (e.code || 'errore') + ')');
+      toast(e.code === 'auth/popup-blocked' ? T('La finestra di accesso è stata bloccata: riprova') : e.code === 'auth/network-request-failed' ? T('Serve internet per accedere') : T('Accesso non riuscito (') + (e.code || T('errore')) + ')');
       nameRetry();
     }
   }
   function renderProfLine() {
     const el = $('profLine'); if (!el) return;
     const at = +(localStorage.getItem(KEY + '.cloud') || 0), when = at ? new Date(at).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'mai';
-    el.textContent = !AUTH ? (authFailed ? 'Online non disponibile: apri il gioco con internet.' : 'Collegamento in corso…') : `Salvataggio online: ${when}.` + (netErr ? ` Ultimo tentativo non riuscito: ${netErr}.` : '') + (rowErr ? ` Classifica non aggiornata: ${rowErr}.` : '');
+    el.textContent = !AUTH ? (authFailed ? T('Online non disponibile: apri il gioco con internet.') : T('Collegamento in corso…')) : tl`Salvataggio online: ${when}.` + (netErr ? tl` Ultimo tentativo non riuscito: ${netErr}.` : '') + (rowErr ? tl` Classifica non aggiornata: ${rowErr}.` : '');
   }
   function renderProf() {
     const box = $('profBox'); if (!box) return;
     if (P.icon && !icOk(P.icon)) P.icon = ICONS[0];                 /* avatar tolti (oggetti del gioco, 6/12) */
     const linked = !!(authUser && !authUser.isAnonymous), pick = icOk(box.dataset.icon) ? box.dataset.icon : P.icon || ICONS[0], typed = $('pfName') ? $('pfName').value : null, fr = myFrame(), mc = myMasc();
     box.dataset.icon = pick;
-    box.innerHTML = `<div class="pfTop"><span class="avm">${avHtml(pick, fr, P.pic, 92)}${mascHtml(mc, 56)}</span><span><b>${P.name ? esc(P.name) : 'Senza nome'}</b><small>Livello ${lvReached(P)} · ${P.st || 0} ★</small>` +
-      `<span class="pfPh"><button class="sbtn" id="pfPic">📷 Foto</button>${P.pic ? '<button class="sbtn lite" id="pfPicX">Togli</button>' : ''}</span><input type="file" accept="image/*" id="pfFile" hidden></span></div>` +
-      `<label class="pfLbl" for="pfName">Il tuo nome (unico, da 3 a 16 lettere)</label><div class="pfRow"><input id="pfName" maxlength="16" autocomplete="nickname" placeholder="Es. Marco" value="${esc(typed != null ? typed : P.name || P.nameAgain || '')}"><button class="sbtn" id="pfSave">${claiming ? '…' : 'Salva'}</button></div>` +
+    box.innerHTML = tl`<div class="pfTop"><span class="avm">${avHtml(pick, fr, P.pic, 92)}${mascHtml(mc, 56)}</span><span><b>${P.name ? esc(P.name) : T('Senza nome')}</b><small>Livello ${lvReached(P)} · ${P.st || 0} ★</small>` +
+      tl`<span class="pfPh"><button class="sbtn" id="pfPic">📷 Foto</button>${P.pic ? T('<button class="sbtn lite" id="pfPicX">Togli</button>') : ''}</span><input type="file" accept="image/*" id="pfFile" hidden></span></div>` +
+      tl`<label class="pfLbl" for="pfName">Il tuo nome (unico, da 3 a 16 lettere)</label><div class="pfRow"><input id="pfName" maxlength="16" autocomplete="nickname" placeholder="Es. Marco" value="${esc(typed != null ? typed : P.name || P.nameAgain || '')}"><button class="sbtn" id="pfSave">${claiming ? '…' : T('Salva')}</button></div>` +
       `<h4 class="pfH">Avatar</h4>` + (AVATARS.length ? `<div class="pfAv">${AVATARS.map(m => `<button data-ic="${m.id}" class="${m.id === pick ? 'on' : ''}"><img src="${m.img}" alt=""></button>`).join('')}</div>` : '') +
-      `<h4 class="pfH">Cornici</h4><div class="pfFrames">${FRAMES.map((f, k) => { const own = ownFrames().includes(k);
+      tl`<h4 class="pfH">Cornici</h4><div class="pfFrames">${FRAMES.map((f, k) => { const own = ownFrames().includes(k);
         return `<button data-fr="${k}" class="${k === fr ? 'on' : ''}${own ? '' : ' lock'}" title="${f.n}">${avHtml(pick, k, P.pic, 44)}${own ? '' : '<b class="lk">🔒</b>'}</button>`; }).join('')}</div>` +
-      (ownMasc().length ? `<h4 class="pfH">Mascotte</h4><div class="pfMs"><button data-ms="" class="${mc ? '' : 'on'}">✕</button>${ownMasc().map(id => `<button data-ms="${id}" class="${id === mc ? 'on' : ''}"><img src="${mascOf(id).img}" alt=""></button>`).join('')}</div>` : '') +
-      `<p class="pfAcc">${linked ? `Progressi salvati con Google (${esc(authUser.email || authUser.displayName || 'account')}).` : 'Progressi salvati solo su questo telefono. Collega Google per ritrovarli se cambi telefono.'}</p>` +
-      (linked || NATIVE ? '' : `<p><button class="sbtn lite" id="pfGoogle">Collega Google</button></p>`) + `<p class="pfLine" id="profLine"></p>`;   /* nell'app (iPhone/iPad) la finestra di Google non si apre: per ora niente collegamento */
+      (ownMasc().length ? tl`<h4 class="pfH">Mascotte</h4><div class="pfMs"><button data-ms="" class="${mc ? '' : 'on'}">✕</button>${ownMasc().map(id => `<button data-ms="${id}" class="${id === mc ? 'on' : ''}"><img src="${mascOf(id).img}" alt=""></button>`).join('')}</div>` : '') +
+      `<p class="pfAcc">${linked ? tl`Progressi salvati con Google (${esc(authUser.email || authUser.displayName || 'account')}).` : T('Progressi salvati solo su questo telefono. Collega Google per ritrovarli se cambi telefono.')}</p>` +
+      (linked || NATIVE ? '' : tl`<p><button class="sbtn lite" id="pfGoogle">Collega Google</button></p>`) + `<p class="pfLine" id="profLine"></p>`;   /* nell'app (iPhone/iPad) la finestra di Google non si apre: per ora niente collegamento */
     renderProfLine();
   }
   $('profBox').addEventListener('change', async ev => {               /* la propria foto */
     if (ev.target.id !== 'pfFile' || !ev.target.files || !ev.target.files[0]) return;
     try { P.pic = await photoFrom(ev.target.files[0]); save(); snd('acquisto'); pushPic(); if (P.name) { pushRow(); pushWeek(); } renderProf(); }
-    catch (e) { toast('Foto non letta: provane un\'altra'); }
+    catch (e) { toast(T('Foto non letta: provane un\'altra')); }
   });
   $('profBox').addEventListener('click', async ev => {
     const ic = ev.target.closest('[data-ic]');
     if (ic) { snd('tasto'); $('profBox').dataset.icon = ic.dataset.ic; if (P.name) { P.icon = ic.dataset.ic; save(); pushRow(); pushWeek(); } renderProf(); return; }
     const fb = ev.target.closest('[data-fr]');
-    if (fb) { const k = +fb.dataset.fr; if (!ownFrames().includes(k)) { snd('errore'); toast('Si sblocca con un evento speciale'); return; }
+    if (fb) { const k = +fb.dataset.fr; if (!ownFrames().includes(k)) { snd('errore'); toast(T('Si sblocca con un evento speciale')); return; }
       snd('tasto'); P.frame = k; save(); if (P.name) { pushRow(); pushWeek(); } renderProf(); return; }
     const mb = ev.target.closest('[data-ms]');
     if (mb) { snd('tasto'); P.masc = mb.dataset.ms; save(); if (P.name) { pushRow(); pushWeek(); } renderProf(); return; }
@@ -2814,16 +2824,16 @@
     if (ev.target.closest('#pfGoogle')) { googleLogin(); return; }
     if (!ev.target.closest('#pfSave') || claiming) return;
     const name = $('pfName').value.normalize('NFC').trim().replace(/\s+/g, ' '), icon = $('profBox').dataset.icon || ICONS[0];
-    if (!nameOk(name)) { toast('Il nome va da 3 a 16 lettere o numeri (anche spazi, _ e -)'); return; }
-    if (name === P.name && icon === P.icon) { toast('Nome già salvato'); return; }
-    if (!authUser) { toast(authFailed ? 'Serve internet per scegliere il nome' : 'Collegamento in corso, riprova tra un attimo'); return; }
+    if (!nameOk(name)) { toast(T('Il nome va da 3 a 16 lettere o numeri (anche spazi, _ e -)')); return; }
+    if (name === P.name && icon === P.icon) { toast(T('Nome già salvato')); return; }
+    if (!authUser) { toast(authFailed ? T('Serve internet per scegliere il nome') : T('Collegamento in corso, riprova tra un attimo')); return; }
     claiming = true; renderProf();
     const res = nameKey(name) === P.nameKey ? 'ok' : await claimName(name);
     claiming = false;
-    if (res === 'taken') { renderProf(); toast(`«${name}» è già usato da un altro giocatore: scegline un altro`); return; }
-    if (res !== 'ok') { renderProf(); toast('Nome non salvato: ' + (netErr || 'nessun collegamento')); return; }
+    if (res === 'taken') { renderProf(); toast(tl`«${name}» è già usato da un altro giocatore: scegline un altro`); return; }
+    if (res !== 'ok') { renderProf(); toast(T('Nome non salvato: ') + (netErr || T('nessun collegamento'))); return; }
     P.name = name; P.nameKey = nameKey(name); P.icon = icon; delete P.nameAgain; save(); rankAt = 0;
-    $('pfName').value = name; renderProf(); toast(`Ciao ${name}! Sei in classifica`); pushRow(); pushCloud(); pushWeek();
+    $('pfName').value = name; renderProf(); toast(tl`Ciao ${name}! Sei in classifica`); pushRow(); pushCloud(); pushWeek();
   });
   /* classifica: prima il livello raggiunto, poi le stelle */
   const rkSort = (a, b) => b.lvl - a.lvl || b.st - a.st || a.name.localeCompare(b.name);
@@ -2850,24 +2860,24 @@
     return list.slice(wk ? 3 : 0).map((r, j) => {
       const k = j + (wk ? 3 : 0), pos = k + 1, me = k === mine;
       return `<div class="rk${me ? ' me' : ''}">${pos <= 3 ? `<b class="medal m${pos}">${pos}</b>` : `<b class="pos">${pos}</b>`}${rowAv(r, 48, me)}${rowMasc(r, 34, me)}<span class="nm">${esc(r.name)}</span>` +
-        (wk ? (wkPrize(pos) ? `<button class="coinP" data-gift="${pos}"><img src="${ART}ui/moneta.webp" alt="">+${fmt(wkPrize(pos))}</button>` : '') + `<span class="big"><small>Punti</small>${r.pts}</span>`
-          : `<span class="st">${r.st}<img src="${ART}ui/stella.webp" alt=""></span><span class="big"><small>Livello</small>${Math.min(L.length, r.lvl + 1)}</span>`) + '</div>';
+        (wk ? (wkPrize(pos) ? `<button class="coinP" data-gift="${pos}"><img src="${ART}ui/moneta.webp" alt="">+${fmt(wkPrize(pos))}</button>` : '') + tl`<span class="big"><small>Punti</small>${r.pts}</span>`
+          : tl`<span class="st">${r.st}<img src="${ART}ui/stella.webp" alt=""></span><span class="big"><small>Livello</small>${Math.min(L.length, r.lvl + 1)}</span>`) + '</div>';
     }).join('');
   }
   async function renderWeek(force) {
     const el = $('rankBody'), me = authUser && authUser.uid; wkRoll();
-    const head = `<div class="rkTabs"><button class="on" data-rk="wk">Settimana</button><button data-rk="all">Sempre</button></div>` +
+    const head = tl`<div class="rkTabs"><button class="on" data-rk="wk">Settimana</button><button data-rk="all">Sempre</button></div>` +
       `<div class="wkTime">⏱ ${dhm(weekEnd(now()) - now())}</div>` +
-      (P.name ? '' : `<div class="rkName"><span>Il tuo nome?</span><button class="sbtn" data-rk="name">Scegli</button></div>`);
+      (P.name ? '' : tl`<div class="rkName"><span>Il tuo nome?</span><button class="sbtn" data-rk="name">Scegli</button></div>`);
     let shown = [];
     const rows = () => {
-      if (!wkRows) return podium([], -1) + `<p class="rkMsg">${wkErr ? (/40[13]/.test(wkErr) ? 'Il torneo non è ancora attivo online.' : 'Senza internet') : authFailed ? 'Senza internet' : '…'}</p>`;
+      if (!wkRows) return podium([], -1) + `<p class="rkMsg">${wkErr ? (/40[13]/.test(wkErr) ? T('Il torneo non è ancora attivo online.') : T('Senza internet')) : authFailed ? T('Senza internet') : '…'}</p>`;
       const list = wkRows.slice(); let mine = list.findIndex(r => r.uid === me);
       if (P.name && me && P.wkPts > 0) { const r = { uid: me, name: P.name, pts: P.wkPts, at: 0 };
         if (mine >= 0) list[mine] = Object.assign(list[mine], r); else list.push(r);
         list.sort((a, b) => b.pts - a.pts || a.at - b.at); mine = list.findIndex(x => x.uid === me); }
       shown = list;
-      return podium(list, mine) + rkRows(list, mine, true) + (list.length ? '' : '<p class="rkMsg">Vinci un livello e sei primo!</p>');
+      return podium(list, mine) + rkRows(list, mine, true) + (list.length ? '' : T('<p class="rkMsg">Vinci un livello e sei primo!</p>'));
     };
     el.innerHTML = '<div class="pane">' + head + rows() + '</div>'; loadPics(shown);
     nameRetry();
@@ -2880,15 +2890,15 @@
   async function renderRank(force) {
     if (rkMode === 'wk') return renderWeek(force);
     const el = $('rankBody'), me = authUser && authUser.uid;
-    const head = `<div class="rkTabs"><button data-rk="wk">Settimana</button><button class="on" data-rk="all">Sempre</button></div>` + (P.name ? '' : `<div class="rkName"><span>Il tuo nome?</span><button class="sbtn" data-rk="name">Scegli</button></div>`);
+    const head = tl`<div class="rkTabs"><button data-rk="wk">Settimana</button><button class="on" data-rk="all">Sempre</button></div>` + (P.name ? '' : tl`<div class="rkName"><span>Il tuo nome?</span><button class="sbtn" data-rk="name">Scegli</button></div>`);
     let shown = [];
     const rows = () => {
-      if (!rankRows) return `<p class="rkMsg">${rankErr || authFailed ? 'Senza internet' : '…'}</p>`;
+      if (!rankRows) return `<p class="rkMsg">${rankErr || authFailed ? T('Senza internet') : '…'}</p>`;
       const list = rankRows.slice(); let mine = list.findIndex(r => r.uid === me);
       if (P.name && me) { const r = { uid: me, name: P.name, lvl: P.lvl || 0, st: P.st || 0 };
         if (mine >= 0) list[mine] = Object.assign(list[mine], r); else list.push(r); list.sort(rkSort); mine = list.findIndex(x => x.uid === me); }
       shown = list;
-      return rkRows(list, mine, false) + (rankErr ? `<p class="rkMsg">Ultimo aggiornamento non riuscito: ${rankErr}</p>` : '');
+      return rkRows(list, mine, false) + (rankErr ? tl`<p class="rkMsg">Ultimo aggiornamento non riuscito: ${rankErr}</p>` : '');
     };
     el.innerHTML = '<div class="pane">' + head + rows() + '</div>'; loadPics(shown);
     nameRetry();
@@ -2910,7 +2920,7 @@
   setInterval(() => { if (!document.hidden && authUser) { if (!cloudOk) { pushRow(); pullCloud(); } else { nameRetry(); pushCloud(); } } if (AUTH && !authUser && !document.hidden) signInAnon(); }, 30e3);
   /* il nome della v2 su questo telefono (stesso account): si riprende da solo appena c'è l'accesso */
   if (!P.name && !P.nameAgain && !P.noV2) try { const o = JSON.parse(localStorage.getItem('semeV2.save') || 'null'); if (o && o.name) { P.nameAgain = o.name; if (ICONS.includes(o.icon)) P.icon = o.icon; } } catch (e) { /* niente */ }
-  try { if (sessionStorage.getItem('semeV3.restored')) { sessionStorage.removeItem('semeV3.restored'); setTimeout(() => toast('Ripreso il salvataggio dal cloud'), 600); } } catch (e) { /* niente */ }
+  try { if (sessionStorage.getItem('semeV3.restored')) { sessionStorage.removeItem('semeV3.restored'); setTimeout(() => toast(T('Ripreso il salvataggio dal cloud')), 600); } } catch (e) { /* niente */ }
   if (window.semeAuth) initAuth();
   dailyBadge();
 
@@ -2934,20 +2944,20 @@
       s.grid.forEach((x, i) => {
         if (!x) return; const r = Math.floor(i / s.C), c = i % s.C, el = x.bush ? bushes.get(x.id) : x.vase ? vaseM.get(x.id) : x.ant ? antM.get(x.id) : x.fire ? fireM.get(x.id) : x.lamp ? lampM.get(x.id) : pcs.get(x.id);
         if (!el) { bad.push('manca ' + r + ',' + c); return; }
-        if (el.style.transform !== tf(r, c)) bad.push('posto ' + r + ',' + c + ' ' + el.style.transform);
+        if (el.style.transform !== tf(r, c)) bad.push(T('posto ') + r + ',' + c + ' ' + el.style.transform);
         if (x.g && +el.dataset.g !== x.g) bad.push('gradino ' + r + ',' + c);
         if (x.bush && !x.rovo && el.classList.contains('rado') !== (x.bush === 1)) bad.push('cespuglio ' + r + ',' + c);
         if (x.rovo && el.classList.contains('leggero') !== (x.bush === 1)) bad.push('rovo ' + r + ',' + c);
         if (x.fire && el.querySelector('b').textContent !== String(x.fire)) bad.push('fuoco ' + r + ',' + c);
         if (x.vase && !el.firstChild.src.endsWith(vasoImg(x.vase))) bad.push('vaso ' + r + ',' + c);
       });
-      if (pcs.size !== s.grid.filter(x => x && x.g).length) bad.push('pezzi in più: ' + pcs.size);
-      if (vaseM.size !== s.grid.filter(x => x && x.vase).length) bad.push('vasi in più: ' + vaseM.size);
-      if (antM.size !== s.grid.filter(x => x && x.ant).length) bad.push('formiche in più: ' + antM.size);
-      if (fireM.size !== s.grid.filter(x => x && x.fire).length) bad.push('fuochi in più: ' + fireM.size);
-      if (bushes.size !== s.grid.filter(x => x && x.bush).length) bad.push('cespugli/rovi in più: ' + bushes.size);
+      if (pcs.size !== s.grid.filter(x => x && x.g).length) bad.push(T('pezzi in più: ') + pcs.size);
+      if (vaseM.size !== s.grid.filter(x => x && x.vase).length) bad.push(T('vasi in più: ') + vaseM.size);
+      if (antM.size !== s.grid.filter(x => x && x.ant).length) bad.push(T('formiche in più: ') + antM.size);
+      if (fireM.size !== s.grid.filter(x => x && x.fire).length) bad.push(T('fuochi in più: ') + fireM.size);
+      if (bushes.size !== s.grid.filter(x => x && x.bush).length) bad.push(T('cespugli/rovi in più: ') + bushes.size);
       [...$('cells').children].forEach((d, i) => { if (d.classList.contains('sw') !== !!(s.sw && s.sw[i])) bad.push('palude ' + i); });
-      if (document.querySelectorAll('#pcLay .piece:not(.aim):not(.ghost):not(.vase):not(.ant):not(.spfly)').length !== pcs.size) bad.push('elementi in più');
+      if (document.querySelectorAll('#pcLay .piece:not(.aim):not(.ghost):not(.vase):not(.ant):not(.spfly)').length !== pcs.size) bad.push(T('elementi in più'));
       return bad;
     } };
   regen(); goHome(); iapInit();

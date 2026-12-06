@@ -53,7 +53,7 @@ localStorage.setItem('semeV2.save', JSON.stringify({ v: 6, name: 'Giulia', icon:
 
 with sync_playwright() as p:
     br = p.chromium.launch()
-    ctx = br.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
+    ctx = br.new_context(locale='it-IT', viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
     ctx.add_init_script(AUTH)
     ctx.route(HOST + '/**', route)
     pg = ctx.new_page(); errs = []
@@ -126,7 +126,7 @@ with sync_playwright() as p:
         js = FAKE_AUTH if r.request.url.endswith('firebase-auth.js') else FAKE_APP
         r.fulfill(status=200, headers={'content-type': 'text/javascript', 'access-control-allow-origin': '*'}, body=js)
     for native in (True, False):
-        ctx = br.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
+        ctx = br.new_context(locale='it-IT', viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
         if native: ctx.add_init_script("""window.Capacitor = { isNativePlatform: () => true, nativePromise: (p, m, o) => {
             (window.__noti = window.__noti || []).push([p, m, JSON.parse(JSON.stringify(o))]);
             return Promise.resolve(m === 'requestPermissions' ? { display: 'granted' } : {}); } };""")

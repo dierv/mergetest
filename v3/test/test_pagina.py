@@ -110,7 +110,7 @@ def play_level(pg, name, tries=10):
 with sync_playwright() as pw:
     br = pw.chromium.launch()
     # ---------- percorso intero su un telefono ----------
-    ctx = br.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
+    ctx = br.new_context(locale='it-IT', viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
     pg = ctx.new_page()
     errs = []
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'Failed to load resource' not in m.text else None)
@@ -448,7 +448,7 @@ with sync_playwright() as pw:
     NEW = {
       'farfalle': ("{ spawn: [6, 3, 1], goals: [{ farfalla: true }], map: ['. . . . .', '2 3y 1 . 2', '1 2 3 2y 3'] }", '.piece .bfly', 2),
       'ragnatele': ("{ spawn: [6, 3, 1], goals: [{ ragnatela: true }], map: ['. w . w3 .', '. . . . .', '. . . . .', '2 1 3 . 1'] }", '#webLay .webc', 2),
-      'buio': ("{ spawn: [1], goals: [{ lanterna: true }], map: ['. . l . .', '2 1 3 1 2'], dark: ['#####', '#####', '#####', '#####', '#####', '.....', '.....'] }", '#lampLay .lamp', 1)}
+      'buio': ("{ spawn: [1], goals: [{ lanterna: true }], map: ['. 1 l . .', '2 4 3 4 2'], dark: ['#####', '#####', '#####', '#####', '#####', '.....', '.....'] }", '#lampLay .lamp', 1)}
     for k, (lv, sel, n) in NEW.items():
         pg.evaluate(f'__v3.custom({lv})'); pg.wait_for_timeout(300)
         ok(pg.locator(sel).count() == n and pg.evaluate('__v3.check()') == [], f'{k}: si vedono ({pg.locator(sel).count()}) e il disegno è a posto')
@@ -623,7 +623,7 @@ with sync_playwright() as pw:
     ctx.close()
 
     # ---------- salvataggio di prima del puzzle (mappa a sezioni): pezzi scoperti e stelle tornano ----------
-    ctx = br.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=1, is_mobile=True, has_touch=True)
+    ctx = br.new_context(locale='it-IT', viewport={'width': 390, 'height': 844}, device_scale_factor=1, is_mobile=True, has_touch=True)
     pg = ctx.new_page()
     errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
@@ -662,7 +662,7 @@ with sync_playwright() as pw:
     # ---------- misure di altri schermi ----------
     # iPad in orizzontale: barra in colonna a sinistra, schede in colonna a destra, niente sopra al puzzle né al livello
     for (w, h, name) in [(1180, 820, 'ipad_oriz'), (1024, 768, 'ipad_oriz_piccolo')]:
-        ctx = br.new_context(viewport={'width': w, 'height': h}, device_scale_factor=1, is_mobile=True, has_touch=True)
+        ctx = br.new_context(locale='it-IT', viewport={'width': w, 'height': h}, device_scale_factor=1, is_mobile=True, has_touch=True)
         pg = ctx.new_page()
         pg.goto(BASE + '?fast=1&seed=3')
         pg.wait_for_selector('#home.on')
@@ -691,7 +691,7 @@ with sync_playwright() as pw:
         ctx.close()
     for (w, h, name) in [(320, 568, 'se1'), (375, 667, 'iphone8'), (430, 932, 'promax'), (768, 1024, 'ipad')]:
         mobile = w < 1000
-        ctx = br.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2, is_mobile=mobile, has_touch=mobile)
+        ctx = br.new_context(locale='it-IT', viewport={'width': w, 'height': h}, device_scale_factor=2, is_mobile=mobile, has_touch=mobile)
         pg = ctx.new_page()
         errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
