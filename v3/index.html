@@ -706,7 +706,7 @@
       <div><img src="../v2/art/mondo1/minigioco/frutto1.webp" alt="">gratis ogni 2 ore · 10 punti = 1 <img src="../v2/art/ui/fulmine.webp" alt=""></div>
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
-    <p class="ver" id="ver">versione 20261206-1215</p>
+    <p class="ver" id="ver">versione 20261206-1241</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -739,12 +739,12 @@
   }
 </script>
 <script src="../v2/suoni.js"></script>
-<script src="logica.js?v=20261206-1215"></script>
-<script src="livelli.js?v=20261206-1215"></script>
-<script src="serra.js?v=20261206-1215"></script>
-<script src="puzzle.js?v=20261206-1215"></script>
-<script src="mondo.js?v=20261206-1215"></script>
-<script src="minigioco.js?v=20261206-1215"></script>
+<script src="logica.js?v=20261206-1241"></script>
+<script src="livelli.js?v=20261206-1241"></script>
+<script src="serra.js?v=20261206-1241"></script>
+<script src="puzzle.js?v=20261206-1241"></script>
+<script src="mondo.js?v=20261206-1241"></script>
+<script src="minigioco.js?v=20261206-1241"></script>
 <script>
 (function () {
   'use strict';
@@ -1493,10 +1493,16 @@
       } else if (st.t === 'rovowarn') {                               /* una mossa a vuoto: i rovi tremano, alla prossima crescono */
         bushes.forEach(e => { if (e.classList.contains('rovo')) e.animate([{ transform: e.style.transform }, { transform: e.style.transform + ' rotate(-6deg) scale(1.05)' }, { transform: e.style.transform + ' rotate(5deg) scale(1.05)' }, { transform: e.style.transform + ' rotate(-3deg)' }, { transform: e.style.transform }], { duration: 420 }); });
         await wait(200);
+      } else if (st.t === 'thick') {                                  /* il rovo leggero non colpito torna spesso */
+        snd('cespuglio');
+        const el = bushes.get(st.id), [x, y] = cellXY(st.r, st.c);
+        leaves(x, y, 6, cs * .8, true);
+        if (el) { el.classList.remove('leggero'); anim(el, [{ transform: el.style.transform + ' scale(.85)' }, { transform: el.style.transform + ' scale(1.15)', offset: .5 }, { transform: el.style.transform }], 320, 'ease-out'); }
+        await wait(320);
       } else if (st.t === 'grow') {                                   /* i rovi crescono e inglobano il pezzo */
         snd('cespuglio');
         const old = st.pid ? pcs.get(st.pid) : null; if (old) { pcs.delete(st.pid); old.remove(); }
-        const e = makeBush({ id: st.id, bush: 2, rovo: true, hide: st.hide }, st.r, st.c);
+        const e = makeBush({ id: st.id, bush: st.bush || 2, rovo: true, hide: st.hide }, st.r, st.c);
         { const [x, y] = cellXY(st.r, st.c); setTimeout(() => leaves(x, y, 7, cs * .8, true), 220 * SPD); }
         anim(e, [{ transform: tf(st.from[0], st.from[1]) + ' scale(.4)', opacity: .3 }, { transform: tf(st.r, st.c) + ' scale(1.1)', opacity: 1, offset: .7 }, { transform: tf(st.r, st.c) }], 380, 'ease-out');
         const rg = s.goals.findIndex(g => g.type === 'rovo'); if (rg >= 0) drawGoals();

@@ -198,7 +198,7 @@
       const x = s.grid[i]; if (!x || !x.rovo || x.bush !== 1 || !x.hide) continue;
       const r = Math.floor(i / s.C), c = i % s.C;
       if (!NB.some(([dr, dc]) => { const y = at(s, r + dr, c + dc); return isPiece(y) && y.g === x.hide; })) continue;
-      const np = { id: s.nid++, g: x.hide }; s.grid[i] = np; if (act) act.add(np.id); s.rovoHit = true;
+      const np = { id: s.nid++, g: x.hide, freed: true }; s.grid[i] = np; if (act) act.add(np.id); s.rovoHit = true;   /* freed: la fusione avviene qui */
       const bg = s.goals.find(g => g.type === 'rovo'); if (bg) bg.got++;
       hits.push({ id: x.id, r, c, hp: 0, hide: x.hide, rovo: true, free: np.id });
     }
@@ -238,6 +238,11 @@
          3/12, l'utente: il cespuglio si rompe "vicino a dove avviene la fusione, non anche da dove proviene il pezzo" */
       let L = p;
       nb.forEach(q2 => { if (q2[0] > L[0] || (q2[0] === L[0] && L !== p && Math.abs(q2[1] - p[1]) < Math.abs(L[1] - p[1]))) L = q2; });
+      /* 6/12, l'utente: "se merge dentro il leggero, quel leggero sparisce e gli eventuali vicini pesanti diventano leggeri": la fusione
+         avviene nella casella del rovo leggero, così colpisce i rovi accanto a lui */
+      const fr = [p].concat(nb).find(([r, c]) => { const x = at(s, r, c); return x && x.freed; });
+      if (fr) L = fr;
+      [p].concat(nb).forEach(([r, c]) => { const x = at(s, r, c); if (x) delete x.freed; });
       const from = nb.map(([r, c]) => { const x = at(s, r, c); s.grid[r * s.C + c] = null; act.delete(x.id); return { id: x.id, r, c, g: x.g }; });
       s.grid[p[0] * s.C + p[1]] = null; s.grid[L[0] * s.C + L[1]] = me;   /* il pezzo che resta va nella casella della fusione */
       combo++;
@@ -437,24 +442,33 @@
     if (fires.length) steps.push({ t: 'fire', items: fires });
     /* i rovi crescono quando per ROVO_MISS mosse di fila non ne colpisci nessuno (o non ne liberi uno) */
     if (s.rovoHit) s.rovoMiss = 0; else s.rovoMiss = (s.rovoMiss || 0) + 1;
-    if (s.rovoMiss >= ROVO_MISS) {
-      const opts = [];
-      s.grid.forEach((x, i) => {
-        if (!x || !x.rovo) return;
-        const r = Math.floor(i / s.C), c = i % s.C;
-        NB.forEach(([dr, dc]) => {
-          const rr = r + dr, cc = c + dc; if (rr < 0 || cc < 0 || rr >= s.R || cc >= s.C) return;
-          const y = at(s, rr, cc);
-          if (isPiece(y) && !(y.t >= s.used - 1)) opts.push({ from: [r, c], r: rr, c: cc });   /* inglobano solo un pezzo che li tocca da almeno una mossa */
+    /* 6/12, l'utente: "pesante / nessuna mossa / leggero cresce in parte al pesante" e "leggero / nessuna mossa / leggero diventa pesante":
+       se c'è un rovo leggero, torna spesso; se sono tutti spessi, accanto a uno spesso ne spunta uno leggero (ingloba un pezzo) */
+    if (s.rovoMiss >= ROVO_MISS && s.grid.some(x => x && x.rovo)) {
+      const lights = []; s.grid.forEach((x, i) => { if (x && x.rovo && x.bush === 1) lights.push(i); });
+      if (lights.length) {
+        const i = lights[Math.floor(s.rng2() * lights.length)], x = s.grid[i];
+        x.bush = 2; s.rovoMiss = 0;
+        steps.push({ t: 'thick', id: x.id, r: Math.floor(i / s.C), c: i % s.C });
+      } else {
+        const opts = [];
+        s.grid.forEach((x, i) => {
+          if (!x || !x.rovo) return;
+          const r = Math.floor(i / s.C), c = i % s.C;
+          NB.forEach(([dr, dc]) => {
+            const rr = r + dr, cc = c + dc; if (rr < 0 || cc < 0 || rr >= s.R || cc >= s.C) return;
+            const y = at(s, rr, cc);
+            if (isPiece(y) && !(y.t >= s.used - 1)) opts.push({ from: [r, c], r: rr, c: cc });   /* inglobano solo un pezzo che li tocca da almeno una mossa */
+          });
         });
-      });
-      if (opts.length) {
-        s.rovoMiss = 0;
-        const o = opts[Math.floor(s.rng2() * opts.length)], y = at(s, o.r, o.c);
-        const nr = { id: s.nid++, bush: 2, rovo: true, hide: isPiece(y) ? y.g : 0 };   /* il rovo nuovo è pieno */
-        s.grid[o.r * s.C + o.c] = nr;
-        const rg = s.goals.find(g => g.type === 'rovo'); if (rg) rg.n++;
-        steps.push({ t: 'grow', id: nr.id, r: o.r, c: o.c, from: o.from, pid: isPiece(y) ? y.id : null, hide: nr.hide });
+        if (opts.length) {
+          s.rovoMiss = 0;
+          const o = opts[Math.floor(s.rng2() * opts.length)], y = at(s, o.r, o.c);
+          const nr = { id: s.nid++, bush: 1, rovo: true, hide: y.g };    /* il rovo nuovo è leggero: il pezzo dentro si può ancora unire */
+          s.grid[o.r * s.C + o.c] = nr;
+          const rg = s.goals.find(g => g.type === 'rovo'); if (rg) rg.n++;
+          steps.push({ t: 'grow', id: nr.id, r: o.r, c: o.c, from: o.from, pid: y.id, hide: nr.hide, bush: 1 });
+        }
       }
     }
     if (ROVO_MISS > 1 && s.rovoMiss === ROVO_MISS - 1 && s.grid.some(x => x && x.rovo)) steps.push({ t: 'rovowarn' });   /* alla prossima mossa a vuoto crescono */

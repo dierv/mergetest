@@ -84,7 +84,7 @@ const ROWS = {
 const OBS = ['F', 'R', 'S', 'X'];                                     /* blocco 1 formiche, 2 rovi, 3 palude, 4 fuoco */
 const OBS_HINT = {
   F: 'Novità: le <b>formiche</b>! Portale a terra: quando toccano il fondo sono salve.',
-  R: 'Novità: i <b>rovi</b>! Una fusione accanto li sfoltisce, la seconda li toglie.<br>Nel rovo sfoltito il pezzo dentro si unisce con uno uguale.<br>Se in una mossa non ne colpisci nessuno, crescono e inglobano un pezzo.',
+  R: 'Novità: i <b>rovi</b>! Una fusione accanto li sfoltisce, la seconda li toglie.<br>Nel rovo sfoltito il pezzo dentro si unisce con uno uguale.<br>Se in una mossa non ne colpisci nessuno, crescono: il rovo sfoltito torna fitto, o accanto a uno fitto ne spunta uno nuovo.',
   S: 'Novità: la <b>palude</b>! A ogni mossa il pezzo sopra scende di un gradino.<br>Puliscila con una fusione sopra o con l\'Ape.',
   X: 'Novità: il <b>fuoco</b>! Brucia subito i pezzi che lo toccano.<br>Si spegne da solo: il numero dice tra quante mosse.'
 };

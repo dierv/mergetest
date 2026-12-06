@@ -293,7 +293,9 @@ s.cur = 1; r = V.drop(s, 4);                 /* lontano: nessun rovo colpito →
 ok(r.steps.some(x => x.t === 'grow') && s.grid.filter(x => x && x.rovo).length === 2 && s.goals[0].n === 2, 'rovi: senza colpi crescono (obiettivo ora 2)');
 let gr = r.steps.find(x => x.t === 'grow');
 ok(gr.pid && gr.hide >= 3, 'rovi: preferiscono inglobare un pezzo (dentro resta come regalo): ' + gr.hide);
-ok(s.grid.find(x => x && x.id === gr.id).bush === 2, 'rovi: quello che cresce è pieno');
+ok(s.grid.find(x => x && x.id === gr.id).bush === 1, 'rovi: tutti spessi → accanto a uno spesso ne spunta uno leggero');
+s.cur = 5; r = V.drop(s, 4);                 /* un'altra mossa a vuoto: c'è un leggero → torna spesso, niente rovi nuovi */
+ok(r.steps.some(x => x.t === 'thick') && !r.steps.some(x => x.t === 'grow') && s.grid.find(x => x && x.id === gr.id).bush === 2 && s.goals[0].n === 2, 'rovi: c\'è un leggero → diventa spesso (nessun rovo nuovo)');
 V.setRovoMiss(2);
 s = game(['. . . . .', '3 r 4 . .'], [{ rovo: true }]);
 s.cur = 1; r = V.drop(s, 4);
@@ -311,6 +313,12 @@ s = game(['. . . . .', '. . . . .', '. r3 . . .'], [{ rovo: true }, { make: 12, 
 s.grid[31].bush = 1;                         /* rovo leggero col 3 dentro */
 s.cur = 3; r = V.drop(s, 2);                 /* un 3 accanto: il 3 esce dal rovo e si unisce */
 ok(s.goals[0].got === 1 && !s.grid.some(x => x && x.rovo) && s.grid.some(x => x && x.g === 4) && r.steps.some(x => x.t === 'bush' && x.hits[0].free), 'rovi: nel rovo leggero il pezzo dentro si unisce (il rovo sparisce e conta)');
+/* 6/12, l'utente: "se merge dentro il leggero, quel leggero sparisce e gli eventuali vicini pesanti diventano leggeri" */
+s = game(['. . . . .', 'r r3 . . .', '2 3 4 . .'], [{ rovo: true }, { make: 12, n: 1 }]);
+s.grid[26].bush = 1;                         /* rovo leggero col 3 dentro, sopra a un 3; accanto un rovo spesso che il 3 di sotto non tocca */
+s.cur = 1; r = V.drop(s, 4);
+ok(!s.grid.some(x => x && x.rovo && x.hide === 3), 'rovi: il rovo leggero col pezzo unito sparisce');
+ok(s.grid[25] && s.grid[25].rovo && s.grid[25].bush === 1, 'rovi: il rovo spesso accanto al leggero diventa leggero (la fusione avviene nel rovo leggero)');
 s = game(['. . . . .', '. . . . .', '. r3 . . .'], [{ rovo: true }, { make: 12, n: 1 }]);
 s.cur = 3; r = V.drop(s, 2);                 /* rovo pieno: il 3 accanto non si unisce col 3 dentro */
 ok(s.goals[0].got === 0 && s.grid[31].rovo && s.grid[31].bush === 2 && s.grid[32].g === 3, 'rovi: il rovo pieno blocca, il pezzo dentro non si unisce');
