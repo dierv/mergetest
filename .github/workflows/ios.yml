@@ -5,7 +5,7 @@
 # Il gioco è la cartella v3 del sito (con i disegni e i suoni della v2 che usa): tools/app_www.py la copia in app/www.
 # Senza il segreto ASC_KEY_P8_BASE64: compila senza firma, solo per controllare che il progetto sia a posto.
 # Con ASC_KEY_P8_BASE64 (file AuthKey_BL99N42GV4.p8 in base64: chiave API "GitHub Mergeheim" del team, ruolo Admin, creata il 3/12/2026):
-# firma l'app con i certificati gestiti da Apple e la invia a TestFlight (serve l'app «Mergeheim», bundle
+# firma l'app con i certificati gestiti da Apple e la invia a TestFlight (serve l'app «Stelladrop», bundle
 # com.diervsoft.mergeheim, creata in App Store Connect). ID chiave, Issuer ID e Team ID non sono segreti.
 name: iOS
 

@@ -1,4 +1,4 @@
-"""Scheda di Mergeheim su App Store Connect (6/12/2026): testi in italiano e inglese, categorie, copyright e schermate.
+"""Scheda di Stelladrop su App Store Connect (6/12/2026): testi in italiano e inglese, categorie, copyright e schermate.
 
 Lo usa il workflow .github/workflows/asc.yml. Testi in tools/scheda.json, schermate in tools/asc/scheda/
 (iphone_<lingua>_<n>.jpg 1290×2796 e ipad_<lingua>_<n>.jpg 2048×2732). Le schermate già caricate vengono sostituite.

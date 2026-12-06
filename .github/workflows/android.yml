@@ -64,13 +64,13 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon bundleRelease assembleDebug
           mkdir -p "$RUNNER_TEMP/out"
-          cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/out/Mergeheim-${VERSION_CODE}.aab"
-          cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/out/Mergeheim-${VERSION_CODE}-prova.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/out/Stelladrop-${VERSION_CODE}.aab"
+          cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/out/Stelladrop-${VERSION_CODE}-prova.apk"
           ls -la "$RUNNER_TEMP/out"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Mergeheim-android-${{ github.run_number }}
+          name: Stelladrop-android-${{ github.run_number }}
           path: ${{ runner.temp }}/out/*
           retention-days: 30
 
@@ -80,7 +80,7 @@ jobs:
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: com.diervsoft.mergeheim
-          releaseFiles: ${{ runner.temp }}/out/Mergeheim-${{ github.run_number }}.aab
+          releaseFiles: ${{ runner.temp }}/out/Stelladrop-${{ github.run_number }}.aab
           track: internal
           status: draft
 

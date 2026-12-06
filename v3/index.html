@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#4f9a3a">
-<title>Mergeheim</title>
-<meta name="apple-mobile-web-app-title" content="Mergeheim">
+<title>Stelladrop</title>
+<meta name="apple-mobile-web-app-title" content="Stelladrop">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="icon" href="../icon-192.png">
@@ -891,7 +891,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261206-2039</p>
+    <p class="ver" id="ver">versione 20261206-2048</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -923,16 +923,16 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261206-2039"></script>
-<script src="lingua.js?v=20261206-2039"></script>
+<script src="lingua_en.js?v=20261206-2048"></script>
+<script src="lingua.js?v=20261206-2048"></script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261206-2039"></script>
-<script src="logica.js?v=20261206-2039"></script>
-<script src="livelli.js?v=20261206-2039"></script>
-<script src="serra.js?v=20261206-2039"></script>
-<script src="puzzle.js?v=20261206-2039"></script>
-<script src="mondo.js?v=20261206-2039"></script>
-<script src="minigioco.js?v=20261206-2039"></script>
+<script src="musica.js?v=20261206-2048"></script>
+<script src="logica.js?v=20261206-2048"></script>
+<script src="livelli.js?v=20261206-2048"></script>
+<script src="serra.js?v=20261206-2048"></script>
+<script src="puzzle.js?v=20261206-2048"></script>
+<script src="mondo.js?v=20261206-2048"></script>
+<script src="minigioco.js?v=20261206-2048"></script>
 <script>
 (function () {
   'use strict';
@@ -2762,7 +2762,7 @@
     $('notiRow').hidden = false; notiBtn();
     $('notiBtn').onclick = async () => {
       snd('tasto'); P.noti = P.noti === false; save(); notiBtn();
-      if (P.noti !== false) { const st = await notiAsk(true); if (st && st !== 'granted') toast(T('Attivale in Impostazioni › Mergeheim')); }
+      if (P.noti !== false) { const st = await notiAsk(true); if (st && st !== 'granted') toast(T('Attivale in Impostazioni › Stelladrop')); }
     };
     notiClear();
   }

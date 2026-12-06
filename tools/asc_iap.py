@@ -1,4 +1,4 @@
-"""Acquisti in-app di Mergeheim in App Store Connect (6/12/2026): li crea (o li completa) con la chiave API del team.
+"""Acquisti in-app di Stelladrop in App Store Connect (6/12/2026): li crea (o li completa) con la chiave API del team.
 
 Lo usa il workflow .github/workflows/asc.yml (ramo «asc»). Per ogni prodotto: acquisto consumabile, nome e descrizione in
 italiano e inglese, prezzo (base Italia, in euro), disponibile in tutti i paesi, screenshot per la revisione di Apple.

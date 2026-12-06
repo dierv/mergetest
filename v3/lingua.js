@@ -1,4 +1,4 @@
-/* Mergeheim — lingue (6/12/2026, l'utente: "prepara anche la versione inglese"). Italiano per chi ha il telefono in italiano,
+/* Stelladrop — lingue (6/12/2026, l'utente: "prepara anche la versione inglese"). Italiano per chi ha il telefono in italiano,
    inglese per tutti gli altri; si cambia in Impostazioni (salvato in localStorage 'semeV3.lingua'), o con ?lang=en / ?lang=it.
    Nel codice: T('testo') per le stringhe, tl`testo ${x}` per i modelli (la chiave è il testo con {0}, {1} al posto dei valori).
    Il vocabolario inglese è in lingua_en.js (V3_EN_DICT); qui ci sono anche i nomi dei livelli e i suggerimenti. */

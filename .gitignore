@@ -12,3 +12,6 @@ ios/App/App/config.xml
 *.p12
 *.mobileprovision
 *.cer
+
+# python
+__pycache__/

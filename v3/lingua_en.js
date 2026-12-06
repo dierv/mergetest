@@ -1,4 +1,4 @@
-/* Mergeheim — vocabolario inglese (6/12/2026). Chiave = testo italiano esatto (con {0}, {1} al posto dei valori). Lo usa lingua.js. */
+/* Stelladrop — vocabolario inglese (6/12/2026). Chiave = testo italiano esatto (con {0}, {1} al posto dei valori). Lo usa lingua.js. */
 window.V3_EN_DICT = {
 "Seme": "Seed",
 "Germoglio": "Sprout",
@@ -154,7 +154,7 @@ window.V3_EN_DICT = {
 "⚡ Cariche piene!": "⚡ Charges full!",
 "La Scacchiera ti aspetta": "The Board is waiting for you",
 "🍑 Taglia la frutta": "🍑 Slice the fruit",
-"Attivale in Impostazioni › Mergeheim": "Turn them on in Settings › Mergeheim",
+"Attivale in Impostazioni › Stelladrop": "Turn them on in Settings › Stelladrop",
 "errore": "error",
 "errore {0}": "error {0}",
 "accesso in corso": "signing in",

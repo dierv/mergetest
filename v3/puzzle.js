@@ -1,4 +1,4 @@
-/* Mergeheim V3 — il puzzle della Home (5/12/2026), portato dalla demo v3/demo/puzzle.html (l'utente: "perfetto. sviluppa il gioco vero cosi").
+/* Stelladrop V3 — il puzzle della Home (5/12/2026), portato dalla demo v3/demo/puzzle.html (l'utente: "perfetto. sviluppa il gioco vero cosi").
    Struttura (4–5/12): mondo = 800 livelli, un puzzle ogni 100 livelli, un pacchetto ogni 10 stelle. Dal 5/12 sera 4 × 6 = 24 pezzi
    (l'utente: "i puzzle fammeli 6x4 cosi risultano piu grandi", poi fra 24 e 32 sceglie 24; pacchetti "2-3 pezzi ogni 10 stelle": 6 da 2
    e gli ultimi 4 da 3); immagine intera, il puzzle ne prende le proporzioni (1024×1536 → pezzi quadrati, 1536×2048 → quasi quadrati);
