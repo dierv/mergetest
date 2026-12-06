@@ -49,7 +49,8 @@
     return h.split('<br>').map(seg => {
       if (H[seg]) return H[seg];
       let m = /^Nuovo pezzo: (?:la |il |lo |l')?<b>(.+)<\/b>!$/.exec(seg); if (m && PC[m[1]]) return 'New piece: the <b>' + PC[m[1]] + '</b>!';
-      m = /^Due (.+) che si toccano l[ao] fanno nascere\.$/.exec(seg); if (m && PLU[m[1]]) return 'Two ' + PLU[m[1]] + ' that touch make it.';
+      m = /^Per ottenerl[ao], unisci due (.+)\.$/.exec(seg); const pu = m && m[1][0].toUpperCase() + m[1].slice(1);
+      if (m && PLU[pu]) return 'To get it, merge two ' + PLU[pu].toLowerCase() + '.';
       if (seg && looksIt(seg)) MISS.add(seg);
       return seg;
     }).join('<br>');

@@ -290,6 +290,7 @@
   .card .miss .gl .n { font-size: 22px; }
   .card .bt { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 8px; padding: 13px; border-radius: 16px; font-size: 19px; font-weight: 900; color: #fff; background: #3f9b2c; box-shadow: 0 4px 0 #2a6b1d; }
   .card .bt img { width: 26px; height: 26px; }
+  .card .bt .b2 { display: flex; flex-direction: column; align-items: center; line-height: 1.05; } .card .bt .b2 small { display: flex; align-items: center; gap: 4px; font-size: .78em; }   /* «Ricarica 5 vite» e sotto il prezzo */
   .card .bt.alt { background: #f0a020; box-shadow: 0 4px 0 #b06e08; }
   .card .bt.lite { background: #e9e3d8; color: var(--ink); box-shadow: 0 4px 0 #c8bfae; }
   .card .bt[disabled] { opacity: .5; }
@@ -812,7 +813,7 @@
   </div>
   <div id="boardBox"><div id="boardWrap"><canvas id="board"></canvas><div class="sweep"></div></div>
     <button id="passBtn" aria-label="Scalata del mese"><img src="art/podio/medaglia_oro.webp" alt=""><b id="passN">0</b><small>Scalata</small><span class="dot" id="passDot"></span></button>
-    <button class="pgArr" id="pgPrev" aria-label="Puzzle prima">‹</button><button class="pgArr" id="pgNext" aria-label="Puzzle dopo">›</button></div>
+    <button class="pgArr" id="pgPrev" aria-label="Puzzle precedente">‹</button><button class="pgArr" id="pgNext" aria-label="Puzzle successivo">›</button></div>
   <div id="tray"><div id="trayHint"></div><div id="pile"></div><button id="trayBack">Torna al puzzle in corso ›</button></div>
   <div class="btns" id="hBtns">
     <button id="serraBtn"><span class="sb"><img src="art/tappa_oro.webp" alt=""><img class="in" id="serraIc" src="art/uovo.webp" alt=""></span>
@@ -855,7 +856,7 @@
   <div id="swrap">
     <div id="sboard"></div>
     <div class="sfoot"><div class="srow"><button id="mgBtn" aria-label="Taglia la frutta"><img src="../v2/art/mondo1/minigioco/frutto1.webp" alt=""><b id="mgSt">GRATIS</b><span class="dot"></span></button>
-      <button id="genBtn" aria-label="Fai uscire un oggetto (1 carica)"><img src="../v2/art/ui/fulmine.webp" alt=""><span id="genN">10</span></button><span></span></div>
+      <button id="genBtn" aria-label="Genera un pezzo o un premio (1 carica)"><img src="../v2/art/ui/fulmine.webp" alt=""><span id="genN">10</span></button><span></span></div>
     </div>
   </div>
 </section>
@@ -870,27 +871,27 @@
   <button data-tab="collScr"><img src="../v2/art/ui/libro.webp" alt="">Collezione</button>
   <button class="home" data-tab="home"><img src="../v2/art/ui/cartello.webp" alt="">Home</button>
   <button data-tab="rankScr"><img src="../v2/art/ui/coppa.webp" alt="">Classifica</button>
-  <button data-tab="shopScr"><img src="../v2/art/ui/borsa.webp" alt="">Shop</button>
+  <button data-tab="shopScr"><img src="../v2/art/ui/borsa.webp" alt="">Negozio</button>
 </nav>
 <div id="set"><div class="setBox">
   <div class="setHead"><b>Impostazioni</b><button id="setX" aria-label="Chiudi">✕</button></div>
   <div class="setTabs"><button data-st="prof" class="on">Profilo</button><button data-st="snd">Suoni</button><button data-st="info">Info</button><button data-st="dbg" id="dbgTab">Debug</button></div>
   <div class="setSec on" data-sec="prof"><div id="profBox"></div><p class="danger"><button class="sbtn alt" id="resetBtn">Ricomincia da capo</button></p><p class="danger del"><button class="sbtn alt" id="delAccBtn">Elimina account</button></p></div>
   <div class="setSec" data-sec="snd"><div class="setRow"><span class="lbl"><i>🔊</i>Suoni</span><button class="sw" id="sndBtn" role="switch" aria-checked="true" aria-label="Suoni"></button></div>
-    <div class="setRow"><span class="lbl"><i>🎵</i>Musiche</span><button class="sw" id="musBtn" role="switch" aria-checked="true" aria-label="Musiche"></button></div>
+    <div class="setRow"><span class="lbl"><i>🎵</i>Musica</span><button class="sw" id="musBtn" role="switch" aria-checked="true" aria-label="Musica"></button></div>
     <div class="setRow" id="notiRow" hidden><span class="lbl"><i>🔔</i>Notifiche</span><button class="sw" id="notiBtn" role="switch" aria-checked="true" aria-label="Notifiche"></button></div>
     <div class="setRow"><span class="lbl"><i>🌍</i>Lingua</span><span class="langs"><button class="sbtn lite" data-lang="it">Italiano</button><button class="sbtn lite" data-lang="en">English</button></span></div></div>
   <div class="setSec" data-sec="info">
     <div class="infoList">
-      <div><img src="art/vita.webp" alt="">5 · +1 ogni 30 min</div>
-      <div><img src="../v2/art/ui/fulmine.webp" alt="">10 · +1 ogni 12 min</div>
+      <div><img src="art/vita.webp" alt=""><span id="infLives"></span></div>
+      <div><img src="../v2/art/ui/fulmine.webp" alt=""><span id="infCh"></span></div>
       <div><img src="../v2/art/ui/stella.webp" alt="">1 livello = 1 stella</div>
-      <div><img src="../v2/art/ui/moneta.webp" alt="">+5 mosse 900 · poi ×2</div>
+      <div><img src="../v2/art/ui/moneta.webp" alt=""><span id="infMoves"></span></div>
       <div><img src="../v2/art/mondo1/minigioco/frutto1.webp" alt="">gratis ogni 2 ore · 10 punti = 1 <img src="../v2/art/ui/fulmine.webp" alt=""></div>
-      <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
+      <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261206-1903</p>
+    <p class="ver" id="ver">versione 20261206-2039</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -922,16 +923,16 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261206-1903"></script>
-<script src="lingua.js?v=20261206-1903"></script>
+<script src="lingua_en.js?v=20261206-2039"></script>
+<script src="lingua.js?v=20261206-2039"></script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261206-1903"></script>
-<script src="logica.js?v=20261206-1903"></script>
-<script src="livelli.js?v=20261206-1903"></script>
-<script src="serra.js?v=20261206-1903"></script>
-<script src="puzzle.js?v=20261206-1903"></script>
-<script src="mondo.js?v=20261206-1903"></script>
-<script src="minigioco.js?v=20261206-1903"></script>
+<script src="musica.js?v=20261206-2039"></script>
+<script src="logica.js?v=20261206-2039"></script>
+<script src="livelli.js?v=20261206-2039"></script>
+<script src="serra.js?v=20261206-2039"></script>
+<script src="puzzle.js?v=20261206-2039"></script>
+<script src="mondo.js?v=20261206-2039"></script>
+<script src="minigioco.js?v=20261206-2039"></script>
 <script>
 (function () {
   'use strict';
@@ -944,7 +945,7 @@
   const pic = g => ART + 'mondo1/A' + g + '.webp';
   const JOLLY = MY + 'jolly.webp';
   const NAMES = [T('Seme'), T('Germoglio'), T('Piantina'), T('Fiore'), T('Pianta fiorita'), T('Cespuglietto fiorito'), T('Cespuglio fiorito'), T('Alberello in fiore'), T('Albero in fiore'), T('Grande albero in fiore'), T('Casetta sull\'albero'), T('Albero delle stelle')];
-  const ART_F = ['la', 'il', 'la', 'il', 'la', 'il', 'il', "l'", "l'", 'il', 'la', "l'"];   /* articoli: "Hai scoperto la Pianta fiorita" */
+  const ART_F = ['il', 'il', 'la', 'il', 'la', 'il', 'il', "l'", "l'", 'il', 'la', "l'"];   /* articoli: "Hai scoperto la Pianta fiorita" */
   const L = window.V3_LEVELS, V = window.V3, S = window.SERRA, W = window.V3_WORLD;
   if (LANG === 'en') {                                                /* nomi dei livelli, suggerimenti, mondo e puzzle in inglese (lingua.js) */
     L.forEach(l => { l.name = enLevelName(l.name); if (l.hint) l.hint = enHint(l.hint); });
@@ -969,11 +970,11 @@
   const chMax = () => PRO_ON ? 15 : 10, CH_MS = 12 * 60e3, MG_WAIT = 2 * 3600e3, MG_PRICE = 150;   /* MG_PRICE: rigiocare subito al minigioco (3/12, l'utente: "monete per rigiocare al minigioco subito") */
   const POWERS = [
     /* 6/12, l'utente: "se fai un pezzo più grande dell'oggetto richiesto, non deve andare in missione, aggiungerei quindi il potere cesoie per dividerlo" (dal livello 4) */
-    { id: 'cesoie', name: T('Cesoie'), img: ART + 'ui/cesoie.webp', at: 3, desc: T('Taglia un pezzo in due: lui scende di un gradino, l\'altra metà ti va in mano e lasciarla non costa mosse'), hint: T('Tocca il pezzo da tagliare') },
+    { id: 'cesoie', name: T('Cesoie'), img: ART + 'ui/cesoie.webp', at: 3, desc: T('Dividono un pezzo in due pezzi di un gradino inferiore. Uno resta sul tabellone, l\'altro puoi posarlo senza usare mosse.'), hint: T('Tocca il pezzo da tagliare') },
     /* 5/12, l'utente: "anche i poteri devono veramente servire e dare aiuto, non devono essere facoltativi": più forti, e arrivano ai livelli 8, 16 e 24 */
-    { id: 'hammer', name: T('Martello'), img: ART + 'ui/martello.webp', at: 7, desc: T('Rompe un quadrato 3×3: pezzi, cespugli e vasi'), hint: T('Tocca il centro del quadrato da rompere') },
-    { id: 'broom', name: T('Scopa'), img: MY + 'scopa.webp', at: 15, desc: T('Pulisce 2 righe intere'), hint: T('Tocca la riga più bassa delle due') },
-    { id: 'jolly', name: T('Jolly'), img: JOLLY, at: 23, desc: T('Si unisce a tutto e sale di un gradino in più'), hint: '' }];
+    { id: 'hammer', name: T('Martello'), img: ART + 'ui/martello.webp', at: 7, desc: T('Rompe pezzi, cespugli e vasi in un\'area di 3×3 caselle.'), hint: T('Tocca la casella al centro dell\'area da colpire.') },
+    { id: 'broom', name: T('Scopa'), img: MY + 'scopa.webp', at: 15, desc: T('Colpisce due righe: quella che tocchi e quella sopra.'), hint: T('Tocca la riga inferiore.') },
+    { id: 'jolly', name: T('Jolly'), img: JOLLY, at: 23, desc: T('Si abbina al pezzo che tocca e può salire di un gradino in più.'), hint: '' }];
   /* oggetti speciali: dal 6/12 nascono unendo più pezzi insieme: 3 → 1 Ape, 4 → 2 Api, che partono da sole (la Bomba è stata tolta il 6/12);
      l'Arcobaleno (5 insieme) è stato tolto il 6/12: "se arcobaleno é impossibile togliamolo". Disegni dell'utente */
   const SPI = { ape: 'art/ape.webp' }, SPN = { ape: T('Ape') };
@@ -1299,7 +1300,7 @@
   function needPiece() {
     const g = L[P.lvl].sec + 3;
     const c = ov(tl`<h2>Livello ${P.lvl + 1}</h2><img class="bigpic" src="${MY}uovo.webp" alt="">
-      <p>Serve ${ART_F[g - 1] === "l'" ? "l'" : ART_F[g - 1] + ' '}${NAMES[g - 1]}:<br>scopri${FEM.includes(g) ? 'la' : 'lo'} nella Scacchiera!</p>
+      <p>Serve ${ART_F[g - 1] === "l'" ? "l'" : ART_F[g - 1] + ' '}${NAMES[g - 1]}:<br>scopri${FEM.includes(g) ? 'la' : 'lo'} sulla Scacchiera!</p>
       <button class="bt" id="goSerra">Scacchiera</button><button class="bt lite" id="okBtn">OK</button>`);
     c.querySelector('#goSerra').onclick = () => { snd('tasto'); openSerra(); };
     c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); };
@@ -1335,7 +1336,7 @@
         await A.prepareRewardVideoAd({ adId: adTest(kind) ? ADMOB_TEST : ADMOB_UNITS[kind] });
         const rw = await A.showRewardVideoAd();
         return !!rw;
-      } catch (e) { toast(T('Video non disponibile ora, riprova tra poco')); return false; }
+      } catch (e) { toast(T('Il video non è disponibile. Riprova tra poco.')); return false; }
     }
     return new Promise(done => {
       let left = Q.has('fast') ? 1 : 5;
@@ -1392,14 +1393,14 @@
     if (!g) return;
     if ($('ov').classList.contains('on') || document.body.dataset.scr !== 'home') { toast(tl`Torneo della settimana: ${pos}° posto, premio ricevuto`); return; }
     snd('fine');
-    const c = ov(tl`<h2>Torneo della settimana</h2><img class="bigpic" src="../v2/art/ui/coppa.webp" alt=""><p>Sei arrivato <b>${pos}°</b> con ${pv.pts} <img src="${ART}ui/stella.webp" alt="" style="width:20px;vertical-align:-3px"></p>
+    const c = ov(tl`<h2>Torneo della settimana</h2><img class="bigpic" src="../v2/art/ui/coppa.webp" alt=""><p>Hai chiuso al <b>${pos}°</b> posto con ${pv.pts} <img src="${ART}ui/stella.webp" alt="" style="width:20px;vertical-align:-3px">.</p>
       <div class="gifts">${giftHtml(g)}</div><button class="bt" id="okBtn">Grazie!</button>`);
     c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); bumpBar('cCoins'); };
   }
 
   function noLives() {
     const c = ov(tl`<h2>Vite finite</h2><img class="bigpic" src="${MY}vita.webp" alt=""><div class="tm">+1 · ${mmss(LIFE_MS - (now() - P.livesAt))}</div>
-      <button class="bt alt" id="refBtn"${P.coins >= LIFE_REFILL ? '' : ' disabled'}><img src="${MY}vita.webp" alt="">5 · ${fmt(LIFE_REFILL)} <img src="${ART}ui/moneta.webp" alt=""></button>
+      <button class="bt alt" id="refBtn"${P.coins >= LIFE_REFILL ? '' : ' disabled'}><img src="${MY}vita.webp" alt=""><span class="b2">${tl`Ricarica ${livesMax()} vite`}<small>${fmt(LIFE_REFILL)} <img src="${ART}ui/moneta.webp" alt=""></small></span></button>
       <button class="bt alt" id="adLife"><span class="tv">📺</span> Guarda un video · +1 <img src="${MY}vita.webp" alt=""></button>
       <button class="bt" id="goSerra">Scacchiera</button><button class="bt lite" id="okBtn">OK</button>`);
     c.querySelector('#adLife').onclick = () => { snd('tasto'); adLife(); };
@@ -1408,7 +1409,7 @@
     c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); };
   }
   $('resetBtn').onclick = () => {
-    const c = ov(T('<h2>Ricominciare da capo?</h2><p>Livelli, stelle, puzzle, monete e Scacchiera tornano all\'inizio (anche online). Nome e icona restano.</p><button class="bt alt" id="yBtn">Sì, ricomincia</button><button class="bt lite" id="nBtn">No</button>'));
+    const c = ov(T('<h2>Ricominciare da capo?</h2><p>Ricomincerai da zero con livelli, stelle, puzzle, monete e Scacchiera, anche online. Manterrai il nome e l\'icona.</p><button class="bt alt" id="yBtn">Sì, ricomincia</button><button class="bt lite" id="nBtn">No</button>'));
     c.querySelector('#yBtn').onclick = () => { const k = { mute: P.mute, muteMus: P.muteMus, name: P.name, nameKey: P.nameKey, icon: P.icon }; P = Object.assign(fresh(), k, { epoch: now() }); SB = null; save(); pushCloud(); closeOv(); closeSet(); renderHome(); PZ.layout(true); };
     c.querySelector('#nBtn').onclick = () => closeOv();
   };
@@ -1416,7 +1417,7 @@
      online si cancellano, poi l'utente di Firebase; sul telefono si riparte da zero (senza riprendere il nome della v2) */
   $('delAccBtn').onclick = () => {
     snd('tasto');
-    const c = ov(T('<h2>Eliminare l\'account?</h2><p>Si cancellano per sempre nome, foto, classifiche e progressi, anche online. Gli acquisti fatti non tornano.</p><button class="bt alt" id="yBtn">Sì, elimina</button><button class="bt lite" id="nBtn">No</button>'));
+    const c = ov(T('<h2>Eliminare l\'account?</h2><p>Perderai il nome, i tuoi risultati in classifica e i progressi, anche online. Gli acquisti già fatti non vengono rimborsati.</p><button class="bt alt" id="yBtn">Sì, elimina</button><button class="bt lite" id="nBtn">No</button>'));
     c.querySelector('#nBtn').onclick = () => closeOv();
     c.querySelector('#yBtn').onclick = async () => {
       const b = c.querySelector('#yBtn'); b.disabled = true; b.textContent = '…';
@@ -1465,10 +1466,11 @@
   const pcs = new Map(), bushes = new Map();
   let aimEl = null, ghostEl = null;
 
-  var dbgNext = false, dbgRun = false;                                /* livello di prova dal menu Debug (solo sul web) */
+  var dbgNext = false, dbgRun = false, lifeUsed = false;              /* livello di prova dal menu Debug (solo sul web); lifeUsed: il livello è costato una vita */
   function start(i) {
     dbgRun = dbgNext; dbgNext = false;
     if (!dbgRun && !canPlay()) { noLives(); return; }
+    lifeUsed = !dbgRun && !infinite();
     if (!dbgRun) loseLife();                                                        /* 6/12, l'utente: "ogni livello giocato é una vita che scende, non scende solo quando perdi" */
     lvI = i; tries++; s = V.newGame(L[i], Q.has('seed') ? +Q.get('seed') + tries * 101 : L[i].seed);   /* stessi pezzi a ogni tentativo (6/12) */
     show('game');
@@ -1607,7 +1609,7 @@
     if (id === 'jolly') {
       if (s.done) { toast(T('Niente posto')); return; }
       if (V.isSpecial(s.cur)) { snd('errore'); toast(T('Prima usa l\'Ape!')); return; }
-      if (s.free) { snd('errore'); toast(T('Prima lascia la metà tagliata')); return; }
+      if (s.free) { snd('errore'); toast(T('Prima posa la metà che hai in mano.')); return; }
       if (V.useJolly(s)) { P.pw.jolly--; daily('power'); save(); aimEl.firstChild.src = curSrc(); pop(aimEl.firstChild, 1.5); snd('potere'); }
       renderPowers(); return;
     }
@@ -1624,7 +1626,7 @@
   async function usePower(r, c) {
     const id = pwMode; if (!id) return;
     const res = id === 'hammer' ? V.hammer(s, r, c) : id === 'cesoie' ? V.cesoie(s, r, c) : V.broom(s, r);
-    if (!res) { snd('errore'); toast(id === 'hammer' ? T('Tocca un pezzo, un cespuglio o un vaso.') : id === 'cesoie' ? (s.free ? T('Prima lascia la metà tagliata.') : T('Tocca un pezzo da tagliare (non un seme).')) : T('In queste righe non c\'è niente.')); return; }
+    if (!res) { snd('errore'); toast(id === 'hammer' ? T('Tocca un pezzo, un cespuglio o un vaso.') : id === 'cesoie' ? (s.free ? T('Prima posa la metà che hai in mano.') : T('Tocca un pezzo da tagliare (non un seme).')) : T('In queste righe non c\'è niente.')); return; }
     busy = true; P.pw[id]--; pwMode = null; daily('power'); save(); renderPowers(); snd('potere');
     if (id === 'hammer') flashBox(r - 1, c - 1, r + 1, c + 1); else if (id === 'broom') flashBox(r - 1, 0, r, s.C - 1);
     await play(res.steps);
@@ -1691,7 +1693,7 @@
   }
 
   const SP_TXT = {
-    ape: T('Hai unito <b>3 pezzi uguali insieme</b>: è arrivata l\'<b>Ape</b>!<br>Vola da sola e toglie l\'ostacolo più duro, cespuglio o vaso.<br>Se non ci sono ostacoli, fa crescere di un gradino un pezzo rimasto da solo.<br>Con <b>4 pezzi insieme</b> arrivano <b>2 Api</b>!')
+    ape: T('Hai unito <b>3 pezzi uguali</b> ed è arrivata un\'<b>Ape</b>!<br>Vola da sola e dà la precedenza agli obiettivi.<br>Può rompere un ostacolo o, se non trova un bersaglio, far crescere un pezzo.<br>Unisci <b>4 pezzi</b> in una sola fusione per ottenere <b>2 Api</b>!')
   };
   function spExplain(kind) {
     return new Promise(done => {
@@ -2093,7 +2095,7 @@
   $('backBtn').onclick = () => {
     if (busy) return; snd('tasto');
     if (s && s.done === 'win') { goHome(); return; }
-    const c = ov(tl`<h2>Uscire?</h2><p>La vita di questo livello è già usata.</p><button class="bt alt" id="yBtn">Esci</button><button class="bt lite" id="nBtn">Resta</button>`);
+    const c = ov(tl`<h2>Vuoi uscire dal livello?</h2>${lifeUsed ? T('<p>Hai già usato una vita per iniziare.</p>') : ''}<button class="bt alt" id="yBtn">Esci</button><button class="bt lite" id="nBtn">Resta</button>`);
     c.querySelector('#yBtn').onclick = () => { goHome(); };
     c.querySelector('#nBtn').onclick = () => closeOv();
   };
@@ -2131,9 +2133,9 @@
        escono i premi se rifai l'obiettivo"): si dice che rifare il pezzo dà un premio e a che livello arriva l'obiettivo dopo */
     const nextLv = (g.k + 1) * BLOCK + 1;
     setHTML(gl, g.done
-      ? tl`<span class="gpz"><img src="${pic(g.goal)}" alt=""><b>✓</b></span><span class="tx done">Rifall${FEM.includes(g.goal) ? 'a' : 'o'} e vinci <span class="nw"><img class="mini" src="${prizeImg('C', 1)}" alt=""><img class="mini" src="${prizeImg('M', 1)}" alt=""></span>
-          <small>${g.k + 1 < S.BOARDS.length ? tl`Nuovo obiettivo: livello ${nextLv} <img class="mini" src="${MY}lucchetto.webp" alt="">` : T('Hai scoperto tutti i pezzi!')}</small></span>`
-      : tl`<img src="${MY}uovo.webp" alt=""><span class="tx">Obiettivo: unisci i pezzi per trovare il nuovo oggetto!</span>`);
+      ? tl`<span class="gpz"><img src="${pic(g.goal)}" alt=""><b>✓</b></span><span class="tx done">${FEM.includes(g.goal) ? T('Creane un\'altra per ottenere un premio') : T('Creane un altro per ottenere un premio')} <span class="nw"><img class="mini" src="${prizeImg('C', 1)}" alt=""><img class="mini" src="${prizeImg('M', 1)}" alt=""></span>
+          <small>${g.k + 1 < S.BOARDS.length ? tl`Prossimo obiettivo al livello ${nextLv} <img class="mini" src="${MY}lucchetto.webp" alt="">` : T('Hai scoperto tutti i pezzi!')}</small></span>`
+      : tl`<img src="${MY}uovo.webp" alt=""><span class="tx">Unisci i pezzi per scoprire il prossimo!</span>`);
     patch($('sboard'), g.grid.map((x, i) => {
       const r = Math.floor(i / S.C), c = i % S.C;
       let inner = '', cls = 'scl';
@@ -2188,7 +2190,7 @@
     if (x && x.rw) {
       const t = now();
       if (lastTap.i === i && t - lastTap.t < 450) { lastTap = { i: -1, t: 0 }; cashPrize(i); return; }
-      lastTap = { i, t }; toast(T('Tocca 2 volte per prenderlo'));
+      lastTap = { i, t }; toast(T('Tocca due volte per raccoglierlo.'));
     }
   }
   function cashPrize(i) {
@@ -2213,8 +2215,8 @@
       snd('merge', { g: res.x.g || 3 });
     }
     if (res.popped && res.popped.length) res.popped.forEach(i => { const e2 = cellEl(i); if (e2) { const r = e2.getBoundingClientRect(); sparks(r.left + r.width / 2, r.top + r.height / 2, 12, sc); leaves(r.left + r.width / 2, r.top + r.height / 2, 5, sc); const p = e2.querySelector('img.p'); if (p) pop(p, 1.5); } });
-    if (res.popped && res.popped.length) { snd('cespuglio'); toast(T('Un premio! Tocca 2 volte')); }
-    if (res.x.rw && res.x.t >= S.RW[res.x.rw].length && !P.hints.rwMax) { P.hints.rwMax = 1; save(); toast(T('Premio al massimo! Tocca 2 volte')); }
+    if (res.popped && res.popped.length) { snd('cespuglio'); toast(T('Un premio! Toccalo due volte.')); }
+    if (res.x.rw && res.x.t >= S.RW[res.x.rw].length && !P.hints.rwMax) { P.hints.rwMax = 1; save(); toast(T('Premio al massimo livello! Toccalo due volte.')); }
     if (res.goal) setTimeout(serraGoal, 450 * Math.max(SPD, .05));
     if (res.bonus && ce) {
       const r = ce.getBoundingClientRect(); sparks(r.left + r.width / 2, r.top + r.height / 2, 18, sc); snd('monete');
@@ -2226,7 +2228,7 @@
     const g = getSerra(); snd('tabellone');
     P.sk = Math.max(P.sk || 0, g.k + 1); P.hints.bonus = 1; save();   /* pezzo scoperto: i livelli che lo usano si sbloccano */
     /* solo «OK», che porta alla Home (4/12, l'utente: "rimuovi «=cuore/moneta», sotto metti solo il pulsante OK e vai in automatico sulla mappa") */
-    const c = ov(tl`<h2>Hai scoperto ${ART_F[g.goal - 1]} ${NAMES[g.goal - 1]}!</h2><img class="bigpic" src="${pic(g.goal)}" alt="">
+    const c = ov(tl`<h2>Hai scoperto ${ART_F[g.goal - 1] === "l'" ? "l'" : ART_F[g.goal - 1] + ' '}${NAMES[g.goal - 1]}!</h2><img class="bigpic" src="${pic(g.goal)}" alt="">
       <button class="bt" id="okBtn">OK</button>`);
     const b = $('ov').getBoundingClientRect(); sparks(b.width / 2, b.height / 2 - 60, 30, 160);
     c.querySelector('#okBtn').onclick = () => { snd('tasto'); goHome(); };
@@ -2235,10 +2237,10 @@
     if (busy) return;
     regen(); if (P.ch <= 0) { snd('errore'); noCharges(); return; }
     const g = getSerra(), i = S.tap(g);
-    if (i < 0) { snd('errore'); toast(T('Pieno! Unisci qualcosa')); return; }
+    if (i < 0) { snd('errore'); toast(T('Scacchiera piena! Unisci due pezzi.')); return; }
     if (P.ch >= chMax()) P.chAt = now();
     P.ch--; daily('spawn'); save(); renderSerra(); snd('spawn');
-    if (g.grid[i].rw && !P.hints.spawnRw) { P.hints.spawnRw = 1; save(); toast(T('Un premio! Tocca 2 volte')); }
+    if (g.grid[i].rw && !P.hints.spawnRw) { P.hints.spawnRw = 1; save(); toast(T('Un premio! Toccalo due volte.')); }
     const ce = cellEl(i), im = ce && ce.querySelector('img.p');
     if (ce && im) {
       const bb = $('genBtn').getBoundingClientRect(), r = ce.getBoundingClientRect();
@@ -2284,12 +2286,12 @@
 
   /* ---------- missioni del giorno (come la v2: 3 a caso ogni giorno, premio a parte se le fai tutte) ---------- */
   const DAILY = [
-    { id: 'win', t: n => n === 1 ? T('Vinci 1 livello') : tl`Vinci ${n} livelli`, ns: [1, 2, 3], r: [['coins', 50], ['coins', 75], ['coins', 100]] },
-    { id: 'merge', t: n => tl`${n} fusioni`, ns: [15, 30, 45], r: [['coins', 40], ['coins', 60], ['coins', 80]] },
+    { id: 'win', t: n => n === 1 ? T('Supera un livello') : tl`Supera ${n} livelli`, ns: [1, 2, 3], r: [['coins', 50], ['coins', 75], ['coins', 100]] },
+    { id: 'merge', t: n => tl`Fai ${n} fusioni`, ns: [15, 30, 45], r: [['coins', 40], ['coins', 60], ['coins', 80]] },
     { id: 'bush', t: n => tl`Rompi ${n} cespugli`, ns: [4, 8, 12], r: [['coins', 40], ['coins', 60], ['coins', 80]] },
-    { id: 'spawn', t: n => tl`${n} volte il fulmine`, ns: [10, 20], r: [['coins', 30], ['coins', 50]] },
-    { id: 'cash', t: n => n === 1 ? T('Prendi 1 premio') : tl`Prendi ${n} premi`, ns: [1, 3], r: [['ch', 3], ['ch', 6]] },
-    { id: 'mg', t: () => T('Taglia la frutta'), ns: [1], r: [['ch', 5]] },
+    { id: 'spawn', t: n => tl`Tocca il fulmine ${n} volte`, ns: [10, 20], r: [['coins', 30], ['coins', 50]] },
+    { id: 'cash', t: n => n === 1 ? T('Raccogli un premio') : tl`Raccogli ${n} premi`, ns: [1, 3], r: [['ch', 3], ['ch', 6]] },
+    { id: 'mg', t: () => T('Gioca a "Taglia la frutta"'), ns: [1], r: [['ch', 5]] },
     { id: 'power', t: () => T('Usa 1 potere'), ns: [1], r: [['coins', 40]], ok: () => POWERS.some(p => P.pwOn[p.id]) }];
   const DAILY_BONUS = { coins: 100, ch: 5 };
   const dayKey = () => { const d = new Date(now()); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -2307,7 +2309,7 @@
     if (!SRV) return;                                                 /* senza l'ora del server le missioni del giorno non vanno avanti */
     const D = dailyState(); let done = false;
     D.tasks.forEach(t => { if (t.id === id && t.have < t.n) { t.have = Math.min(t.n, t.have + k); if (t.have >= t.n) done = true; } });
-    if (done) toast(T('Missione fatta! ✓'));
+    if (done) toast(T('Missione completata! ✓'));
     dailyBadge();
   }
   function dailyBadge() {
@@ -2386,9 +2388,9 @@
   const IC = { coins: ART + 'ui/moneta.webp', hammer: ART + 'ui/martello.webp', broom: MY + 'scopa.webp', jolly: MY + 'jolly.webp', inf: MY + 'vite_infinite.webp', ch: ART + 'ui/fulmine.webp' };
   /* 6/12, l'utente: "lo shop, prima le cose che si pagano con le monete, poi con i soldi veri" */
   const SHOP = [
-    { sec: T('Vite'), id: 'v5', name: '5', img: MY + 'vita.webp', coins: LIFE_REFILL, gain: { lives: true }, ok: () => !infinite() && P.lives < livesMax() },
-    { sec: T('Kit energia'), id: 'e1', name: '+10', img: ART + 'ui/fulmine.webp', coins: 300, gain: { ch: 10 } },
-    { sec: T('Kit energia'), id: 'e2', name: '+30', img: ART + 'ui/cassetta_fulmini.webp', coins: 750, gain: { ch: 30 } },
+    { sec: T('Vite'), id: 'v5', name: T('Ricarica completa'), img: MY + 'vita.webp', coins: LIFE_REFILL, gain: { lives: true }, ok: () => !infinite() && P.lives < livesMax() },
+    { sec: T('Cariche'), id: 'e1', name: '+10', img: ART + 'ui/fulmine.webp', coins: 300, gain: { ch: 10 } },
+    { sec: T('Cariche'), id: 'e2', name: '+30', img: ART + 'ui/cassetta_fulmini.webp', coins: 750, gain: { ch: 30 } },
     { sec: T('Pacchetti'), id: 'b1', name: T('Pacchetto piccolo'), img: ART + 'ui/kit1.webp', eur: '2,99 €', gain: { coins: 1500, pw: 1, infMin: 60, ch: 10 } },
     { sec: T('Pacchetti'), id: 'b2', name: T('Pacchetto grande'), img: ART + 'ui/kit2.webp', eur: '9,99 €', gain: { coins: 6000, pw: 3, infMin: 180, ch: 30 } },
     { sec: T('Monete'), id: 'm1', name: '1.000', img: ART + 'ui/monete1.webp', eur: '1,99 €', gain: { coins: 1000 } },
@@ -2550,7 +2552,7 @@
       const k = +e.dataset.k, pro = e.dataset.pro === '1', p2 = passState();
       if (!e.classList.contains('ok')) {
         if (e.classList.contains('got')) return;
-        if (pro && !p2.pro) { snd('tasto'); proAsk(); } else if (k >= passTier(p2.pts)) { snd('errore'); toast(T('Mancano ') + (passAt(k + 1) - p2.pts) + T(' fusioni')); }
+        if (pro && !p2.pro) { snd('tasto'); proAsk(); } else if (k >= passTier(p2.pts)) { snd('errore'); const m = passAt(k + 1) - p2.pts; toast(m === 1 ? T('Manca 1 fusione') : tl`Mancano ${m} fusioni`); }
         return;
       }
       (pro ? p2.gotP : p2.got).push(k); passGive((pro ? PASS_PRO : PASS_FREE)[k], e); save(); renderBar(); renderPass();
@@ -2564,10 +2566,10 @@
       `<path d="M8 10 C38 4 58 18 58 42" fill="none" stroke="#ffd23a" stroke-width="10" stroke-linecap="round"/><path d="M40 38 L76 38 L58 64 Z" fill="#ffd23a" stroke="#a5540a" stroke-width="4" stroke-linejoin="round"/></svg>`;
     const el = $('psInfo');
     el.innerHTML = `<div class="piIn"><h2>${T('Scalata!')}</h2>` +
-      `<div class="piSt piS1"><div class="piBoard">${pcs}</div><b>${T('Fai fusioni!')}</b></div>${arrow('piA1')}` +
-      `<div class="piSt piS2"><div class="psProg"><img class="md" src="${MY}podio/medaglia_oro.webp" alt=""><div class="bar"><i style="width:80%"></i><span>4/5</span></div><div class="hx"><b>5</b></div></div><b>${T('Sali di gradino!')}</b></div>${arrow('piA2')}` +
+      `<div class="piSt piS1"><div class="piBoard">${pcs}</div><b>${T('Unisci i pezzi')}</b></div>${arrow('piA1')}` +
+      `<div class="piSt piS2"><div class="psProg"><img class="md" src="${MY}podio/medaglia_oro.webp" alt=""><div class="bar"><i style="width:80%"></i><span>4/5</span></div><div class="hx"><b>5</b></div></div><b>${T('Sali di un gradino')}</b></div>${arrow('piA2')}` +
       `<div class="piSt piS3"><div class="piTre"><img class="t1" src="${ART}ui/monete3.webp" alt=""><img class="t2" src="${ART}ui/forziere_aperto.webp" alt=""><img class="t3" src="${ART}ui/premio_e4.webp" alt="">` +
-      `<span class="piAv">${avHtml(P.icon || ICONS[0], GOLD_FRAME, P.pic, 58)}</span><span class="hv"><img src="${MY}vita.webp" alt=""><b>8</b></span></div><b>${T('Prendi i premi!')}</b></div>` +
+      `<span class="piAv">${avHtml(P.icon || ICONS[0], GOLD_FRAME, P.pic, 58)}</span><span class="hv"><img src="${MY}vita.webp" alt=""><b>8</b></span></div><b>${T('Raccogli i premi')}</b></div>` +
       `<div class="piPro"><div class="piTk">PRO</div><p>${T('Attiva la <em>Scalata Pro</em> per altri premi!')}</p></div>` +
       `<div class="piTap">${T('Tocca per continuare')}</div></div>`;
     el.classList.add('on');
@@ -2596,7 +2598,7 @@
   function proOn() {
     const p = passState(); if (p.pro) return;
     p.pro = true; PRO_ON = true; P.lives = Math.max(P.lives, livesMax()); P.livesAt = now(); P.ch = Math.max(P.ch, chMax()); save(); snd('acquisto'); renderBar();
-    const c = ov(tl`<h2>Scalata Pro!</h2><div class="unl">${avHtml(P.icon || ICONS[0], GOLD_FRAME, P.pic, 120)}</div><p>Fino alla fine del mese: <b>8 vite</b>, <b>15 cariche</b> e la cornice d'oro. E tutti i premi Pro!</p><button class="bt" id="useBtn">Usa la cornice d'oro</button><button class="bt lite" id="okBtn">OK</button>`);
+    const c = ov(tl`<h2>Scalata Pro!</h2><div class="unl">${avHtml(P.icon || ICONS[0], GOLD_FRAME, P.pic, 120)}</div><p>Fino a fine mese avrai una riserva di <b>8 vite</b> e <b>15 cariche</b>, la cornice d'oro e l'accesso ai premi Pro.</p><button class="bt" id="useBtn">Usa la cornice d'oro</button><button class="bt lite" id="okBtn">OK</button>`);
     c.querySelector('#useBtn').onclick = () => { snd('tasto'); P.frame = GOLD_FRAME; save(); if (P.name) { pushRow(); pushWeek(); } closeOv(); renderPass(); };
     c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); renderPass(); };
   }
@@ -2608,7 +2610,12 @@
   $('passBtn').onclick = e => { e.stopPropagation(); if (PZ.busy()) return; snd('tasto'); openPass(); };
 
   /* ---------- impostazioni ---------- */
+  function infoFill() {                                              /* Info: i numeri veri (con la Pro 8 vite e 15 cariche) */
+    $('infLives').textContent = tl`${livesMax()} vite · +1 ogni 30 min`; $('infCh').textContent = tl`${chMax()} cariche · +1 ogni 12 min`;
+    $('infMoves').textContent = tl`5 mosse extra: ${fmt(PLUS5)} monete, poi ${fmt(PLUS5_STEP)} in più ogni volta`;
+  }
   function openSet(sec) {
+    infoFill();
     $('set').classList.add('on'); document.querySelectorAll('.setTabs button').forEach(b => b.classList.toggle('on', b.dataset.st === sec));
     document.querySelectorAll('.setSec').forEach(x => x.classList.toggle('on', x.dataset.sec === sec)); if (sec === 'prof') renderProf();
   }
@@ -2736,7 +2743,7 @@
     const t = now(), at = g => new Date(Date.now() + (g - t)), L = [];   /* ora del gioco (server) → ora del telefono */
     if (P.lives < livesMax()) L.push({ id: 1, title: T('❤️ Vite piene!'), body: T('Torna a giocare'), schedule: { at: at(P.livesAt + (livesMax() - P.lives) * LIFE_MS) } });
     if (P.ch < chMax()) L.push({ id: 2, title: T('⚡ Cariche piene!'), body: T('La Scacchiera ti aspetta'), schedule: { at: at(P.chAt + (chMax() - P.ch) * CH_MS) } });
-    if (P.mgAt > t) L.push({ id: 3, title: T('🍑 Taglia la frutta'), body: T('Di nuovo gratis!'), schedule: { at: at(P.mgAt) } });
+    if (P.mgAt > t) L.push({ id: 3, title: T('🍑 Taglia la frutta'), body: T('Puoi giocare di nuovo gratis!'), schedule: { at: at(P.mgAt) } });
     return L;
   }
   function notiClear() { if (NOTI) return NOTI('cancel', { notifications: NOTI_IDS }).catch(() => {}); }
@@ -2764,7 +2771,8 @@
   const nameKey = n => n.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
   const nameOk = n => /^[\p{L}\p{N} _-]{3,16}$/u.test(n);
   const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const errText = e => !e ? T('errore') : e.status === 401 || e.status === 403 ? T('il database ha rifiutato (regole)') : e.status ? tl`errore ${e.status}` : e.message === 'noauth' ? T('accesso in corso') : T('nessun collegamento');
+  const errText = e => (e && console.warn('[online]', e.status || '', e.message || e),   /* il dettaglio tecnico resta nel log */
+    !e ? T('errore') : e.status === 401 || e.status === 403 ? T('accesso ai dati negato') : e.status ? tl`errore ${e.status}` : e.message === 'noauth' ? T('accesso in corso') : T('nessun collegamento'));
   const lvReached = p => Math.min(L.length, (p.lvl || 0) + 1);
   /* 5/12 sera: senza più le missioni della mappa (un salvataggio di prima nel cloud le contava ancora: sembrava sempre più avanti, si
      riprendeva e la pagina si ricaricava all'infinito — l'utente: "su quello di mia moglie sbarbella") */
@@ -2956,7 +2964,7 @@
     } catch (e) {
       const m = String(e && (e.code || e.message) || e || '');
       if (/cancel|1001|12501/i.test(m)) return;                          /* chiuso dal giocatore */
-      toast(e.code === 'auth/network-request-failed' ? T('Serve internet per accedere') : e.code === 'auth/account-exists-with-different-credential' ? T('Questa email è già collegata con un altro accesso') : T('Accesso non riuscito (') + (e.code || m.slice(0, 40) || T('errore')) + ')');
+      toast(e.code === 'auth/network-request-failed' ? T('Serve internet per accedere') : e.code === 'auth/account-exists-with-different-credential' ? T('Per questa email hai già usato un altro metodo di accesso.') : T('Accesso non riuscito (') + (e.code || m.slice(0, 40) || T('errore')) + ')');
       nameRetry();
     }
   }
@@ -2989,7 +2997,7 @@
   function renderProfLine() {
     const el = $('profLine'); if (!el) return;
     const at = +(localStorage.getItem(KEY + '.cloud') || 0), when = at ? new Date(at).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'mai';
-    el.textContent = !AUTH ? (authFailed ? T('Online non disponibile: apri il gioco con internet.') : T('Collegamento in corso…')) : tl`Salvataggio online: ${when}.` + (netErr ? tl` Ultimo tentativo non riuscito: ${netErr}.` : '') + (rowErr ? tl` Classifica non aggiornata: ${rowErr}.` : '');
+    el.textContent = !AUTH ? (authFailed ? T('Servizi online non disponibili. Controlla la connessione e riapri il gioco.') : T('Collegamento in corso…')) : tl`Salvataggio online: ${when}.` + (netErr ? tl` Ultimo tentativo non riuscito: ${netErr}.` : '') + (rowErr ? tl` Classifica non aggiornata: ${rowErr}.` : '');
   }
   function renderProf() {
     const box = $('profBox'); if (!box) return;
@@ -2998,12 +3006,12 @@
     box.dataset.icon = pick;
     box.innerHTML = tl`<div class="pfTop"><span class="avm">${avHtml(pick, fr, P.pic, 92)}${mascHtml(mc, 56)}</span><span><b>${P.name ? esc(P.name) : T('Senza nome')}</b><small>Livello ${lvReached(P)} · ${P.st || 0} ★</small>` +
       `</span></div>` +
-      tl`<label class="pfLbl" for="pfName">Il tuo nome (unico, da 3 a 16 lettere)</label><div class="pfRow"><input id="pfName" maxlength="16" autocomplete="nickname" placeholder="Es. Marco" value="${esc(typed != null ? typed : P.name || P.nameAgain || '')}"><button class="sbtn" id="pfSave">${claiming ? '…' : T('Salva')}</button></div>` +
+      tl`<label class="pfLbl" for="pfName">Nome giocatore (da 3 a 16 caratteri)</label><div class="pfRow"><input id="pfName" maxlength="16" autocomplete="nickname" placeholder="Es. Marco" value="${esc(typed != null ? typed : P.name || P.nameAgain || '')}"><button class="sbtn" id="pfSave">${claiming ? '…' : T('Salva')}</button></div>` +
       `<h4 class="pfH">Avatar</h4>` + (AVATARS.length ? `<div class="pfAv">${AVATARS.map(m => `<button data-ic="${m.id}" class="${m.id === pick ? 'on' : ''}"><img src="${m.img}" alt=""></button>`).join('')}</div>` : '') +
       tl`<h4 class="pfH">Cornici</h4><div class="pfFrames">${FRAMES.map((f, k) => { const own = ownFrames().includes(k);
         return `<button data-fr="${k}" class="${k === fr ? 'on' : ''}${own ? '' : ' lock'}" title="${f.n}">${avHtml(pick, k, P.pic, 44)}${own ? '' : '<b class="lk">🔒</b>'}</button>`; }).join('')}</div>` +
       (ownMasc().length ? tl`<h4 class="pfH">Mascotte</h4><div class="pfMs"><button data-ms="" class="${mc ? '' : 'on'}">✕</button>${ownMasc().map(id => `<button data-ms="${id}" class="${id === mc ? 'on' : ''}"><img src="${mascOf(id).img}" alt=""></button>`).join('')}</div>` : '') +
-      `<p class="pfAcc">${linked ? tl`Progressi salvati con ${provName()} (${esc(authUser.email || authUser.displayName || 'account')}).` : T('Progressi salvati solo su questo telefono. Collega un account per ritrovarli se cambi telefono.')}</p>` +
+      `<p class="pfAcc">${linked ? tl`Progressi salvati con ${provName()} (${esc(authUser.email || authUser.displayName || 'account')}).` : T('I tuoi progressi sono salvati su questo telefono. Collega un account per ritrovarli anche su un altro dispositivo.')}</p>` +
       (linked ? '' : `<div class="lgBtns">${IS_IOS ? `<button class="lgBtn apple" id="pfApple"><span class="lgI"></span>${T('Accedi con Apple')}</button>` : ''}` +
         `<button class="lgBtn google" id="pfGoogle"><span class="lgI">${G_LOGO}</span>${T('Accedi con Google')}</button></div>`) + `<p class="pfLine" id="profLine"></p>`;
     renderProfLine();
@@ -3020,16 +3028,16 @@
     if (ev.target.closest('#pfApple')) { snd('tasto'); nativeLogin('apple'); return; }
     if (!ev.target.closest('#pfSave') || claiming) return;
     const name = $('pfName').value.normalize('NFC').trim().replace(/\s+/g, ' '), icon = $('profBox').dataset.icon || ICONS[0];
-    if (!nameOk(name)) { toast(T('Il nome va da 3 a 16 lettere o numeri (anche spazi, _ e -)')); return; }
+    if (!nameOk(name)) { toast(T('Usa da 3 a 16 caratteri. Sono ammessi lettere, numeri, spazi, trattini e trattini bassi.')); return; }
     if (name === P.name && icon === P.icon) { toast(T('Nome già salvato')); return; }
     if (!authUser) { toast(authFailed ? T('Serve internet per scegliere il nome') : T('Collegamento in corso, riprova tra un attimo')); return; }
     claiming = true; renderProf();
     const res = nameKey(name) === P.nameKey ? 'ok' : await claimName(name);
     claiming = false;
-    if (res === 'taken') { renderProf(); toast(tl`«${name}» è già usato da un altro giocatore: scegline un altro`); return; }
+    if (res === 'taken') { renderProf(); toast(tl`Il nome "${name}" è già in uso. Scegline un altro.`); return; }
     if (res !== 'ok') { renderProf(); toast(T('Nome non salvato: ') + (netErr || T('nessun collegamento'))); return; }
     P.name = name; P.nameKey = nameKey(name); P.icon = icon; delete P.nameAgain; save(); rankAt = 0;
-    $('pfName').value = name; renderProf(); toast(tl`Ciao ${name}! Sei in classifica`); pushRow(); pushCloud(); pushWeek(); nameShown();
+    $('pfName').value = name; renderProf(); toast(tl`Ciao, ${name}! Ora sei in classifica.`); pushRow(); pushCloud(); pushWeek(); nameShown();
   });
   /* classifica: prima il livello raggiunto, poi le stelle */
   const rkSort = (a, b) => b.lvl - a.lvl || b.st - a.st || a.name.localeCompare(b.name);
@@ -3062,7 +3070,7 @@
   }
   async function renderWeek(force) {
     const el = $('rankBody'), me = authUser && authUser.uid; wkRoll();
-    const head = () => tl`<div class="rkTabs"><button class="on" data-rk="wk">Settimana</button><button data-rk="all">Sempre</button></div>` +
+    const head = () => tl`<div class="rkTabs"><button class="on" data-rk="wk">Settimanale</button><button data-rk="all">Generale</button></div>` +
       `<div class="wkTime">⏱ ${dhm(weekEnd(now()) - now())}</div>` +
       (askName() ? tl`<div class="rkName"><span>Il tuo nome?</span><button class="sbtn" data-rk="name">Scegli</button></div>` : '');
     let shown = [];
@@ -3073,7 +3081,7 @@
         if (mine >= 0) list[mine] = Object.assign(list[mine], r); else list.push(r);
         list.sort((a, b) => b.pts - a.pts || a.at - b.at); mine = list.findIndex(x => x.uid === me); }
       shown = list;
-      return podium(list, mine) + rkRows(list, mine, true) + (list.length ? '' : T('<p class="rkMsg">Vinci un livello e sei primo!</p>'));
+      return podium(list, mine) + rkRows(list, mine, true) + (list.length ? '' : T('<p class="rkMsg">Supera un livello per entrare in classifica!</p>'));
     };
     el.innerHTML = '<div class="pane">' + head() + rows() + '</div>'; loadPics(shown);
     nameRetry();
@@ -3086,7 +3094,7 @@
   async function renderRank(force) {
     if (rkMode === 'wk') return renderWeek(force);
     const el = $('rankBody'), me = authUser && authUser.uid;
-    const head = () => tl`<div class="rkTabs"><button data-rk="wk">Settimana</button><button class="on" data-rk="all">Sempre</button></div>` + (askName() ? tl`<div class="rkName"><span>Il tuo nome?</span><button class="sbtn" data-rk="name">Scegli</button></div>` : '');
+    const head = () => tl`<div class="rkTabs"><button data-rk="wk">Settimanale</button><button class="on" data-rk="all">Generale</button></div>` + (askName() ? tl`<div class="rkName"><span>Il tuo nome?</span><button class="sbtn" data-rk="name">Scegli</button></div>` : '');
     let shown = [];
     const rows = () => {
       if (!rankRows) return `<p class="rkMsg">${rankErr || authFailed ? T('Senza internet') : '…'}</p>`;
@@ -3116,7 +3124,7 @@
   setInterval(() => { if (!document.hidden && authUser) { if (!cloudOk) { pushRow(); pullCloud(); } else { nameRetry(); pushCloud(); } } if (AUTH && !authUser && !document.hidden) signInAnon(); }, 30e3);
   /* il nome della v2 su questo telefono (stesso account): si riprende da solo appena c'è l'accesso */
   if (!P.name && !P.nameAgain && !P.noV2) try { const o = JSON.parse(localStorage.getItem('semeV2.save') || 'null'); if (o && o.name) { P.nameAgain = o.name; if (ICONS.includes(o.icon)) P.icon = o.icon; } } catch (e) { /* niente */ }
-  try { if (sessionStorage.getItem('semeV3.restored')) { sessionStorage.removeItem('semeV3.restored'); setTimeout(() => toast(T('Ripreso il salvataggio dal cloud')), 600); } } catch (e) { /* niente */ }
+  try { if (sessionStorage.getItem('semeV3.restored')) { sessionStorage.removeItem('semeV3.restored'); setTimeout(() => toast(T('Salvataggio online ripristinato.')), 600); } } catch (e) { /* niente */ }
   if (window.semeAuth) initAuth();
   dailyBadge();
 

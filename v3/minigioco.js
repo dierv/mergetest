@@ -155,7 +155,7 @@
   function finish() {
     if (!mg) return; comboEnd(); if (O.music) O.music(false); snd('fine');
     const n = mg.n, cuts = mg.cut; mg = null; score = n; prize = Math.floor(n / DIV);
-    card(tl`<img class="bigImg" src="${D}${n ? 'cesto' : 'frutto1'}.webp" alt=""><h3>${n} punti</h3>
+    card(tl`<img class="bigImg" src="${D}${n ? 'cesto' : 'frutto1'}.webp" alt=""><h3>${n === 1 ? T('1 punto') : tl`${n} punti`}</h3>
       <div class="gift">+${prize} <img src="../v2/art/ui/fulmine.webp" alt=""></div>` +
       `<button class="btn go" data-mg="take">${prize ? T('Prendi') : 'OK'}</button>`);
   }

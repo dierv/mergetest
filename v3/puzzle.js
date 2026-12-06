@@ -207,7 +207,7 @@
       if (busy || (cfg.blocked && cfg.blocked())) return;
       const S = st(), pk = $('pack');
       if (!pic() || !S.order.length) return;
-      if (cfg.stars() < COST) { popCls(pk, 'wiggle'); SFX.nope(); cfg.toast(tl`Ancora ${COST - cfg.stars()} ⭐ · vinci livelli!`); return; }
+      if (cfg.stars() < COST) { popCls(pk, 'wiggle'); SFX.nope(); { const k = COST - cfg.stars(); cfg.toast(k === 1 ? T('Serve ancora 1 ⭐.') : tl`Servono ancora ${k} ⭐. Supera i livelli!`); }; return; }
       busy = true;
       cfg.spend(COST);
       /* i posti nel vassoio si scelgono prima del volo (ognuno vede quelli dei pezzi già scelti) e tutto va subito nel salvataggio:
@@ -303,7 +303,7 @@
       });
       t.classList.toggle('empty', !S.pile.length || !pic());
       const ic = cfg.pieceImg ? `<img src="${cfg.pieceImg}" alt="">` : '🧩';   /* icona del pezzo disegnata dall'utente (5/12) */
-      $('trayHint').innerHTML = !pic() ? tl`<b>${ic}</b>Nuovo puzzle in arrivo!` : doneAll() ? '<b>🏆</b>Completato!' : T('<b>⭐</b>Vinci livelli per i pacchetti');
+      $('trayHint').innerHTML = !pic() ? tl`<b>${ic}</b>Nuovo puzzle in arrivo!` : doneAll() ? '<b>🏆</b>Completato!' : T('<b>⭐</b>Supera i livelli per aprire i pacchetti.');
       $('pzCnt').innerHTML = pic() ? `${ic}${S.placed.length}/${N}` : '';
     }
     function place(id) {                                                /* il pezzo va al suo posto (anche dalle prove) */

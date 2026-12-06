@@ -21,7 +21,7 @@ const OLD = require('../livelli.js').slice(0, 24);
 const NAMES1 = ['Il sentiero dei sassi', 'Il vaso rotto', 'Le margherite', 'La siepe alta', 'Il ponticello', 'La fontana',
   'I tulipani', 'Il nido', 'La serra', 'Le lucciole', "L'aiuola tonda", 'Il labirinto',
   'I girasoli', 'Il roseto', 'La panchina', "L'orto", 'Le fragole', 'Il pozzo',
-  'Le lavande', 'Il gazebo', 'Le ninfee', 'Il melo', 'Le farfalle', 'Il cancelletto',
+  'La lavanda in fiore', 'Il gazebo', 'Le ninfee', 'Il melo', 'Le farfalle', 'Il cancelletto',
   'La carriola', 'Il pergolato', 'Le zucche', 'Il vialetto fiorito', 'Le api', "Il muro d'edera",
   'La casetta degli attrezzi', 'Le peonie', 'Il laghetto', "L'altalena", 'I mirtilli', 'La grande aiuola',
   'Lo gnomo', 'I papaveri', 'La meridiana', 'Le ortensie', 'Il ciliegio', 'Il bosco di bambù',
@@ -44,7 +44,10 @@ const THEMES = [null,
   ['delle farfalle', 'delle orchidee', 'dei pesci rossi', 'delle felci', 'del pappagallo', 'delle palme', 'delle liane', 'dei cactus'],
   ['delle fate', 'del cerbiatto', 'del ruscello', 'delle querce', 'del muschio', 'del tramonto', 'delle more', 'dei mirtilli'],
   ['delle stelle', 'dei gufi', 'della luna', 'delle casette', 'delle comete', 'dei sogni', 'della notte', 'delle scalette']];
+/* 6/12 sera: nomi corretti dall'utente (dove posto + tema non suonava bene) */
+const RENAME = { 103: "Lo stagno vicino all'orto", 112: "La fontana dell'ortolano", 121: "Il ponticello tra gli orti", 158: "Il cesto di lattuga", 195: "L'orto in riva allo stagno", 234: "Il cesto tra le siepi", 243: "Le statuine nel cesto", 285: "La siepe del labirinto", 308: "L'aiuola accanto allo stagno", 314: "Il ponticello di bambù", 368: "Il nido della gru", 437: "Gli scoiattoli tra i vasi", 547: "Il prato in riva allo stagno", 556: "La siepe lungo lo stagno", 642: "Il giaciglio del cerbiatto", 684: "Il cesto di ghiande", 701: "Il vaso sui gradini", 729: "Il cesto sulla scala", 800: "L'aiuola in cima alla scala" };
 function nameOf(n) {
+  if (RENAME[n]) return RENAME[n];
   if (n <= 100) return NAMES1[n - 25];
   const b = Math.floor((n - 1) / 100), k = (n - 1) % 100;
   const all = []; PLACES.forEach(p => THEMES[b].forEach(t => all.push(p + ' ' + t)));
@@ -53,7 +56,7 @@ function nameOf(n) {
 }
 const PIECES = ['Seme', 'Germoglio', 'Piantina', 'Fiore', 'Pianta fiorita', 'Cespuglietto fiorito', 'Cespuglio fiorito', 'Alberello in fiore',
   'Albero in fiore', 'Grande albero in fiore', "Casetta sull'albero", 'Albero delle stelle'];
-const ART_F = ['la', 'il', 'la', 'il', 'la', 'il', 'il', "l'", "l'", 'il', 'la', "l'"];
+const ART_F = ['il', 'il', 'la', 'il', 'la', 'il', 'il', "l'", "l'", 'il', 'la', "l'"];
 const PLUR = ['Semi', 'Germogli', 'Piantine', 'Fiori', 'Piante fiorite', 'Cespuglietti fioriti', 'Cespugli fioriti', 'Alberelli in fiore',
   'Alberi in fiore', 'Grandi alberi in fiore', "Casette sull'albero"];
 const FEM = [3, 5, 11];                                               /* gradini femminili: Piantina, Pianta fiorita, Casetta */
@@ -86,13 +89,13 @@ const ROWS = {
 };
 const OBS = ['F', 'R', 'S', 'X', 'Y', 'W', 'L'];                      /* blocco 1 formiche, 2 rovi, 3 palude, 4 fuoco, 5 farfalle, 6 ragnatele, 7 buio e lanterne */
 const OBS_HINT = {
-  F: 'Novità: le <b>formiche</b>! Portale a terra: quando toccano il fondo sono salve.',
-  R: 'Novità: i <b>rovi</b>! Una fusione accanto lo sfoltisce.<br>Nel rovo sfoltito unisci il pezzo dentro con uno uguale: così il rovo sparisce.<br>Se in una mossa non ne colpisci nessuno, crescono: il rovo sfoltito torna fitto, o accanto a uno fitto ne spunta uno nuovo.',
-  S: 'Novità: la <b>palude</b>! A ogni mossa il pezzo sopra scende di un gradino.<br>Puliscila con una fusione sopra o con l\'Ape.',
-  X: 'Novità: il <b>fuoco</b>! Brucia subito i pezzi che lo toccano.<br>Si spegne da solo: il numero dice tra quante mosse.',
-  Y: 'Novità: le <b>farfalle</b>! Unisci il pezzo su cui è posata: vola via libera.<br>Se non la prendi, dopo 2 mosse cambia pezzo.',
-  W: 'Novità: le <b>ragnatele</b>! Fermano i pezzi che cadono, anche se sotto è vuoto.<br>Una fusione lì o accanto la strappa.',
-  L: 'Novità: il <b>buio</b>! Al buio i pezzi si vedono appena.<br>Fai una fusione vicino a una <b>lanterna</b>: si accende e illumina intorno.'
+  F: 'Novità: le <b>formiche</b>! Falle scendere fino in fondo al tabellone per salvarle.',
+  R: 'Novità: i <b>rovi</b>! Per sfoltire un rovo, fai una fusione nella casella accanto.<br>Quando il rovo è sfoltito, unisci il pezzo che nasconde a uno uguale. Il rovo sparirà.<br>Se non colpisci rovi per una mossa, uno di quelli sfoltiti torna fitto. Se sono già tutti fitti, può spuntarne uno accanto.',
+  S: 'Novità: la <b>palude</b>! A fine mossa, il pezzo sulla palude perde un gradino.<br>Per ripulirla, fai una fusione su quella casella o usa l\'Ape.',
+  X: 'Novità: il <b>fuoco</b>! Brucia subito i pezzi che lo toccano.<br>Il numero indica quante mosse mancano prima che il fuoco si spenga.',
+  Y: 'Novità: le <b>farfalle</b>! Per liberarne una, unisci il pezzo su cui si è posata.<br>Ogni due mosse si sposta su un altro pezzo.',
+  W: 'Novità: le <b>ragnatele</b>! Trattengono i pezzi anche se sotto c\'è spazio.<br>Per strapparne una, fai una fusione sulla sua casella o in quella accanto.',
+  L: 'Novità: il <b>buio</b>! Al buio i pezzi si vedono appena.<br>Fai una fusione accanto a una <b>lanterna</b> per accenderla e illuminare le caselle vicine.'
 };
 function stack(rows) {
   /* toglie le caselle sospese: una casella piena deve avere sotto una casella piena */
@@ -207,7 +210,7 @@ function make(n, seed) {
   capGoal(L);
   darkOf(L);
   if (newObs) L.hint = OBS_HINT[newObs] + '<br>';
-  if (first) L.hint = (L.hint || '') + `Nuovo pezzo: ${ART_F[top - 1] === "l'" ? "l'" : ART_F[top - 1] + ' '}<b>${PIECES[top - 1]}</b>!<br>Due ${PLUR[top - 2]} che si toccano ${FEM.includes(top) ? 'la' : 'lo'} fanno nascere.`;
+  if (first) L.hint = (L.hint || '') + `Nuovo pezzo: ${ART_F[top - 1] === "l'" ? "l'" : ART_F[top - 1] + ' '}<b>${PIECES[top - 1]}</b>!<br>Per ottener${FEM.includes(top) ? 'la' : 'lo'}, unisci due ${PLUR[top - 2][0].toLowerCase() + PLUR[top - 2].slice(1)}.`;
   return L;
 }
 
