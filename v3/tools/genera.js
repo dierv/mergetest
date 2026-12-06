@@ -77,14 +77,14 @@ const ROWS = {
   v: ['v . v . v', '. v . v .', 'v v . v v', 'v2 . v . v2', '. v2 . v2 .', 'v . v2 . v'],   /* vasi (dal 25): cadono, 1–3 strati */
   /* 6/12: ostacoli nuovi, uno per blocco: formiche (101), rovi (201), palude (301), fuoco (401) */
   q: ['1 2 3 2 1', '3 1 2 1 3', '2 3 1 3 2', '1 3 2 3 1', '3 2 1 2 3', '2 1 3 1 2'],          /* file piene (sotto le formiche) */
-  r: ['r . r . r', '. r . r .', 'r . . . r', '. . r . .', 'r r . r r', '. r r r .'],
+  r: ['r . r . r', '. r . r .', 'r . . . r', '. . r . .', '. r . . .', '. . . r .'],   /* 6/12: al massimo 3 (ora servono 2 colpi) */
   s: ['s . s . s', 's s . s s', '. s s s .', 's . . . s', 's s s s s', '. s . s .'],
   x: ['x . . . x', '. . x . .', 'x . . . .', '. . . . x', '. x . x .']
 };
 const OBS = ['F', 'R', 'S', 'X'];                                     /* blocco 1 formiche, 2 rovi, 3 palude, 4 fuoco */
 const OBS_HINT = {
   F: 'Novità: le <b>formiche</b>! Portale a terra: quando toccano il fondo sono salve.',
-  R: 'Novità: i <b>rovi</b>! Si rompono con una fusione accanto.<br>Se in una mossa non ne colpisci nessuno, crescono e inglobano un pezzo.',
+  R: 'Novità: i <b>rovi</b>! Una fusione accanto li sfoltisce, la seconda li toglie.<br>Se per 2 mosse di fila non ne colpisci nessuno, crescono e inglobano un pezzo.',
   S: 'Novità: la <b>palude</b>! A ogni mossa il pezzo sopra scende di un gradino.<br>Puliscila con una fusione sopra o con l\'Ape.',
   X: 'Novità: il <b>fuoco</b>! Brucia subito i pezzi che lo toccano.<br>Si spegne da solo: il numero dice tra quante mosse.'
 };
@@ -166,14 +166,101 @@ function make(n, seed) {
   if (kind === 'M4' || kind === 'BM4' || kind === 'VM') goals.push({ make: top - 1, n: (kind === 'M4' ? 3 : 1) + Math.ceil(lvl * 0.8) });
   if (kind === 'M5' || kind === 'BM5') goals.push({ make: top, n: first ? 1 : 1 + Math.floor(lvl / (kind === 'M5' ? 1.4 : 2.5)) });
   if (kind === 'MM') { goals.push({ make: top - 1, n: 1 + Math.floor(lvl / 2) }); goals.push({ make: top, n: 1 + Math.floor(lvl / 3) }); }
+  /* 6/12: livelli misti (l'utente: "i livelli successivi al nuovo ostacolo possono contenere anche gli altri ostacoli") */
+  if (b > 0 && !first && !intro(n) && rnd() < Math.min(0.6, 0.3 + 0.07 * b)) rows = mix(rows, goals, obs, sh, lvl, rnd);
   L.goals = goals;
   rows = stack(rows);
   if (rows.length) L.map = rows.slice().reverse();                     /* in livelli.js le righe vanno dall'alto */
+  capGoal(L);
   if (newObs) L.hint = OBS_HINT[newObs] + '<br>';
   if (first) L.hint = (L.hint || '') + `Nuovo pezzo: ${ART_F[top - 1] === "l'" ? "l'" : ART_F[top - 1] + ' '}<b>${PIECES[top - 1]}</b>!<br>Due ${PLUR[top - 2]} che si toccano ${FEM.includes(top) ? 'la' : 'lo'} fanno nascere.`;
   return L;
 }
 
+/* ---- livelli misti (6/12) ---- righe dal basso, 5 colonne. Aggiunge un secondo ostacolo diverso da quelli che ci sono già:
+   cespugli e rovi in una fila sopra a tutto (stanno fermi), vasi e formiche in cima alle colonne (cadono), palude come nuovo fondo,
+   fuoco dove non tocca pezzi. */
+const isPc = t => /^\d+$/.test(t) || /^s\d+$/.test(t);
+function famsOf(g, goals) {
+  const f = new Set();
+  goals.forEach(q => { if (q.bush) f.add('B'); if (q.vase) f.add('V'); if (q.ant) f.add('F'); if (q.rovo) f.add('R'); if (q.palude) f.add('S'); });
+  g.forEach(r => r.forEach(t => { if (/^x/.test(t)) f.add('X'); if (/^[bB]/.test(t)) f.add('B'); if (/^r/.test(t)) f.add('R'); }));
+  return f;
+}
+function mix(rows, goals, obs, sh, lvl, rnd) {
+  const g = rows.map(r => r.split(' ')), fam = famsOf(g, goals);
+  const pool = ['B', 'V'].concat(obs, obs).filter(k => !fam.has(k));
+  if (!pool.length) return rows;
+  const k = pick(pool, rnd), C = 5;
+  const blank = () => ['.', '.', '.', '.', '.'];
+  const height = c => { let h = 0; g.forEach((r, i) => { if (r[c] !== '.' && r[c] !== 's') h = i + 1; }); return h; };
+  const put = (i, c, t) => { while (g.length <= i) g.push(blank()); g[i][c] = t; };
+  const pc = () => String(1 + Math.floor(rnd() * 3) + sh);
+  if ((k === 'B' || k === 'R') && g.length >= 4) return rows;
+  if (k === 'B') { g.push(hide(pick(ROWS.b, rnd), rnd, 0.22, 4).split(' ').map(t => t.replace(/\d+/, d => +d + sh))); goals.push({ bush: true }); }
+  if (k === 'R') { g.push(pick(ROWS.r, rnd).split(' ').map(t => t === 'r' && rnd() < 0.25 ? 'r' + (2 + Math.floor(rnd() * 3) + sh) : t)); goals.push({ rovo: true }); }
+  if (k === 'V') {
+    const pat = pick(ROWS.v, rnd).split(' '); let any = 0;
+    pat.forEach((t, c) => { if (t === '.') return; const h = height(c); if (h >= 5 || (g[h] && g[h][c] === 's')) return; put(h, c, t); any++; });
+    if (!any) return rows;
+    goals.push({ vase: true });
+  }
+  if (k === 'F') {
+    const cols = [0, 1, 2, 3, 4].filter(c => height(c) >= 1 && height(c) < 5).sort(() => rnd() - 0.5).slice(0, 1 + (lvl >= 2 ? 1 : 0) + (rnd() < 0.3 ? 1 : 0));
+    if (!cols.length) return rows;
+    cols.forEach(c => put(height(c), c, 'f'));
+    goals.push({ ant: true });
+  }
+  if (k === 'S') {
+    if (g.length >= 5) return rows;
+    const pat = pick(ROWS.s, rnd).split(' '), above = g[0] || blank();
+    g.unshift(pat.map((t, c) => { const full = above[c] !== '.' && above[c] !== 's' && !/^x/.test(above[c]);
+      return t === 's' ? (full || rnd() < 0.35 ? 's' + pc() : 's') : full ? pc() : '.'; }));
+    goals.push({ palude: true });
+  }
+  if (k === 'X') {
+    const life = 4 + Math.floor(lvl * 1.5) + Math.floor(rnd() * 3), want = 1 + (rnd() < 0.4 ? 1 : 0);
+    const free = [];
+    for (let c = 0; c < C; c++) { const h = height(c); if (h < 5) free.push([h, c]); }
+    free.sort(() => rnd() - 0.5);
+    let n = 0;
+    for (const [i, c] of free) {
+      if (n >= want) break;
+      const nb = [[i - 1, c], [i + 1, c], [i, c - 1], [i, c + 1]].map(([a, b2]) => g[a] && g[a][b2]).filter(Boolean);
+      if (nb.some(isPc)) continue;
+      put(i, c, 'x' + life); n++;
+    }
+    if (!n) return rows;
+  }
+  /* nessun pezzo tocca il fuoco: brucerebbe alla prima mossa */
+  for (let i = 0; i < g.length; i++) for (let c = 0; c < C; c++) if (/^x/.test(g[i][c]))
+    [[i - 1, c], [i + 1, c], [i, c - 1], [i, c + 1]].forEach(([a, b2]) => { if (g[a] && isPc(g[a][b2] || '')) g[a][b2] = /^s/.test(g[a][b2]) ? 's' : '.'; });
+  return g.map(r => r.join(' '));
+}
+/* 6/12, l'utente: "solo pezzi minori di quelli che chiede" — né i pezzi che cadono né quelli sul tabellone (anche nascosti)
+   arrivano al gradino della missione: il pezzo della missione si fa solo con le fusioni */
+function capGoal(L) {
+  const mk = L.goals.filter(q => q.make).map(q => q.make);
+  if (!mk.length) return;
+  const m = Math.min(...mk);
+  const sp = (L.spawn || [1]).slice(0, m - 1);
+  if (sp.some(x => x > 0)) L.spawn = sp;
+  if (!L.map) return;
+  const g = L.map.map(r => r.split(' ')), R = g.length;
+  const val = t => /^\d+$/.test(t) ? +t : /^s\d+$/.test(t) ? +t.slice(1) : 0;
+  for (let r = 0; r < R; r++) for (let c = 0; c < 5; c++) {
+    const t = g[r][c];
+    const hid = /^([bBr])(\d+)$/.exec(t);
+    if (hid && +hid[2] >= m) { g[r][c] = hid[1] + (m - 1 >= 2 ? m - 1 : ''); continue; }
+    const v = val(t);
+    if (!v || v < m) continue;
+    const nb = [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].map(([a, b2]) => g[a] && val(g[a][b2] || '')).filter(Boolean);
+    let w = m - 1; while (w >= 1 && nb.includes(w)) w--;
+    const nv = w >= 1 ? w : m - 1;
+    g[r][c] = (/^s/.test(t) ? 's' : '') + nv;
+  }
+  L.map = g.map(r => r.join(' '));
+}
 function hasPairs(L) {
   const VV = require('../logica.js'), t = VV.newGame(Object.assign({}, L, { moves: 9 }), 3);
   for (let r = 0; r < t.R; r++) for (let c = 0; c < t.C; c++) { const x = VV.at(t, r, c); if (!x || !x.g) continue;
@@ -189,7 +276,7 @@ function tune(L) {
 }
 const okMoves = (L, m) => L.hard ? m >= 18 && m <= 46 : L.easy || easyAfter(L.n) ? m >= 8 && m <= 30 : m >= 12 && m <= 40;
 
-if (require.main !== module) { module.exports = { nameOf }; return; }
+if (require.main !== module) { module.exports = { nameOf, make, capGoal, hasPairs }; return; }
 if (process.argv.includes('--unisci')) {                              /* scrive i pezzi già fatti, in ordine */
   const parts = process.argv.slice(process.argv.indexOf('--unisci') + 1).filter(x => x.endsWith('.json'));
   writeLevels([].concat(...parts.map(f => JSON.parse(fs.readFileSync(f, 'utf8')))));

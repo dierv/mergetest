@@ -178,6 +178,14 @@ LEVELS.forEach((L, i) => {
   for (let rr = 0; rr < t.R; rr++) for (let c = 0; c < t.C; c++) { const x = V.at(t, rr, c); if (!x || !x.g) continue; [[0, 1], [1, 0]].forEach(([a, b]) => { const y = V.at(t, rr + a, c + b); if (y && y.g === x.g) pairs++; }); }
   ok(pairs === 0, 'livello ' + (i + 1) + ': nessuna coppia già pronta');
   const fl = V.gravity(t); ok(fl.length === 0, 'livello ' + (i + 1) + ': niente pezzi sospesi');
+  /* 6/12, l'utente: "solo pezzi minori di quelli che chiede": il pezzo della missione non cade e non è già sul tabellone (nemmeno nascosto) */
+  const mk = L.goals.filter(g => g.make).map(g => g.make);
+  if (mk.length) {
+    const m = Math.min(...mk);
+    ok((L.spawn || [1]).length < m, 'livello ' + (i + 1) + ': i pezzi che cadono sono più piccoli della missione (' + m + ')');
+    ok(!t.grid.some(x => x && ((x.g || 0) >= m || (x.hide || 0) >= m)), 'livello ' + (i + 1) + ': sul tabellone niente pezzi grandi come la missione');
+  }
+  ok(!t.grid.some((x, k) => x && x.g && [[1, 0], [0, -1], [0, 1], [-1, 0]].some(([a, b]) => { const y = V.at(t, Math.floor(k / t.C) + a, k % t.C + b); return y && y.fire; })), 'livello ' + (i + 1) + ': nessun pezzo tocca il fuoco all\'inizio');
 });
 
 /* mille partite a caso: lo stato resta coerente */
@@ -279,13 +287,18 @@ s.cur = 1; V.drop(s, 0);                     /* fine mossa: il 2 sopra il fuoco 
 ok(!s.grid[27] || !s.grid[27].g, 'fuoco: anche il pezzo sopra brucia');
 /* rovi: crescono solo se nessuno è stato colpito, inglobano il pezzo accanto */
 s = game(['. . . . .', '3 r 4 . .'], [{ rovo: true }]);
-s.cur = 1; r = V.drop(s, 4);                 /* lontano: nessun rovo colpito → ne cresce uno */
-ok(r.steps.some(x => x.t === 'grow') && s.grid.filter(x => x && x.rovo).length === 2 && s.goals[0].n === 2, 'rovi: senza colpi crescono (obiettivo ora 2)');
+s.cur = 1; r = V.drop(s, 4);                 /* lontano: prima mossa a vuoto → i rovi tremano, non crescono ancora */
+ok(!r.steps.some(x => x.t === 'grow') && r.steps.some(x => x.t === 'rovowarn') && s.grid.filter(x => x && x.rovo).length === 1, 'rovi: una mossa a vuoto: tremano (avviso), non crescono');
+s.cur = 2; r = V.drop(s, 4);                 /* seconda mossa a vuoto di fila → ne cresce uno */
+ok(r.steps.some(x => x.t === 'grow') && s.grid.filter(x => x && x.rovo).length === 2 && s.goals[0].n === 2, 'rovi: due mosse a vuoto di fila: crescono (obiettivo ora 2)');
 const gr = r.steps.find(x => x.t === 'grow');
 ok(gr.pid && gr.hide >= 3, 'rovi: preferiscono inglobare un pezzo (dentro resta come regalo): ' + gr.hide);
-s = game(['. . . . .', '1 r . . .'], [{ rovo: true }]);
-s.cur = 1; r = V.drop(s, 0);                 /* l'1 sopra l'1 accanto al rovo: fusione accanto → rovo rotto, niente crescita */
-ok(s.goals[0].got === 1 && !s.grid.some(x => x && x.rovo) && !r.steps.some(x => x.t === 'grow') && V.won(s), 'rovi: si rompono come il cespuglio e non crescono se colpiti');
+ok(s.grid.find(x => x && x.id === gr.id).bush === 1, 'rovi: quello che cresce nasce leggero (un colpo)');
+s = game(['. . . . .', '. . . . .', '1 r . . .'], [{ rovo: true }]);
+s.cur = 1; r = V.drop(s, 0);                 /* l'1 sopra l'1 accanto al rovo: fusione accanto → il rovo pieno diventa leggero, niente crescita */
+ok(s.goals[0].got === 0 && s.grid[31].rovo && s.grid[31].bush === 1 && !r.steps.some(x => x.t === 'grow'), 'rovi: un colpo e il rovo pieno diventa leggero (6/12), non cresce se colpito');
+s.cur = 2; r = V.drop(s, 0);                 /* 2 sul 2: altra fusione accanto → il rovo leggero sparisce */
+ok(s.goals[0].got === 1 && !s.grid.some(x => x && x.rovo) && V.won(s), 'rovi: il secondo colpo lo toglie');
 /* palude: affonda il pezzo sopra a ogni mossa, si pulisce con una fusione sopra */
 s = game(['. . . . .', 's3 . . . s'], [{ palude: true }]);
 ok(s.goals[0].n === 2 && s.sw[30] === 1 && s.sw[34] === 1 && s.grid[30].g === 3, 'palude: 2 caselle, una col 3 sopra');

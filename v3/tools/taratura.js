@@ -13,6 +13,7 @@ function score(s, c) {
   const g0 = t.goals.map(g => g.got);
   const hp = g => g.reduce((a, x) => a + (x && x.bush ? x.bush : x && x.vase ? x.vase : 0), 0);   /* cespugli e vasi */
   const hp0 = hp(t.grid);
+  t.rovoHit = false;
   const { steps, combo } = V.act(t, c, s.cur);   /* anche gli speciali (5/12 sera) */
   let v = 0;
   t.goals.forEach((g, k) => { v += (Math.min(g.got, g.n) - Math.min(g0[k], g.n)) * (g.type === 'make' ? 120 : 45); });
@@ -29,6 +30,7 @@ function score(s, c) {
     if (!x || !x.g) return; const r = Math.floor(i / t.C), c = i % t.C;
     if ([[1, 0], [0, -1], [0, 1], [-1, 0]].some(([a, b]) => { const y = V.at(t, r + a, c + b); return y && y.rovo; })) v -= 6;
   });
+  if (!t.rovoHit && t.grid.some(x => x && x.rovo)) v -= 25;           /* 6/12: se non colpisci un rovo, cresce */
   steps.forEach(st => { if (st.t === 'merge' && st.k >= 3 && s.sp) v += 30 * (st.k - 2); });   /* 3+ pezzi insieme danno uno speciale (6/12) */
   /* altezza: colonne alte = pericolo */
   for (let cc = 0; cc < t.C; cc++) {

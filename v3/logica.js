@@ -37,7 +37,8 @@
        terra per liberarsi. il fuoco che non ci si puo avvicinare, chi lo toccca viene bruciato all'istante"; sue scelte: palude tolta da
        «fusione o ape», rovi che crescono «se non li colpisci», fuoco che «si spegne da solo», «uno per blocco»):
        FORMICHE "f" cadono come i vasi e si salvano toccando il fondo (obiettivo { ant: true });
-       ROVI "r"/"r3" sono cespugli (1 colpo, pezzo nascosto) con obiettivo loro { rovo: true }; a fine mossa, se nessuno è stato colpito,
+       ROVI "r"/"r3" sono cespugli da 2 colpi (pieno → leggero → via; 6/12, l'utente: "il rovo pieno non deve distruggersi, deve
+       diventare un rovo leggero e poi sparire"), pezzo nascosto, obiettivo loro { rovo: true }; a fine mossa, se nessuno è stato colpito,
        uno cresce in una casella accanto e ingloba il pezzo che c'è;
        PALUDE "s"/"s3" è il fondo della casella (s.sw): a fine mossa il pezzo sopra scende di un gradino (il seme sparisce); una fusione
        sopra o l'Ape la puliscono (obiettivo { palude: true });
@@ -68,7 +69,7 @@
         if (v) { cells[i] = { vase: v[1] ? +v[1] : 1 }; return; }
         if (tok === 'f') { cells[i] = { ant: true }; return; }           /* formica */
         const ro = /^r(\d*)$/.exec(tok);                                /* rovo, col pezzo nascosto */
-        if (ro) { cells[i] = { bush: 1, rovo: true, hide: ro[1] ? +ro[1] : 0 }; return; }
+        if (ro) { cells[i] = { bush: 2, rovo: true, hide: ro[1] ? +ro[1] : 0 }; return; }
         const sw = /^s(\d*)$/.exec(tok);                                /* palude, col pezzo sopra */
         if (sw) { cells.sw[i] = 1; if (sw[1]) cells[i] = { g: +sw[1] }; return; }
         const fi = /^x(\d*)$/.exec(tok);                                /* fuoco: mosse prima di spegnersi */
@@ -413,11 +414,14 @@
     return { steps: [], combo: 0 };                                    /* (la Bomba è stata tolta il 6/12) */
   }
   /* fine di una mossa vera: il fuoco cala (e a zero si spegne), i rovi crescono se nessuno è stato colpito, la palude affonda i pezzi */
+  let ROVO_MISS = 2;
   function turnEnd(s, steps) {
     const fires = [];
     s.grid.forEach((x, i) => { if (x && x.fire) { x.fire--; fires.push({ id: x.id, r: Math.floor(i / s.C), c: i % s.C, n: x.fire }); if (x.fire <= 0) s.grid[i] = null; } });
     if (fires.length) steps.push({ t: 'fire', items: fires });
-    if (!s.rovoHit) {
+    /* 6/12: i rovi crescono quando per ROVO_MISS mosse di fila non ne colpisci nessuno (a ogni mossa erano troppo veloci) */
+    if (s.rovoHit) s.rovoMiss = 0; else s.rovoMiss = (s.rovoMiss || 0) + 1;
+    if (s.rovoMiss >= ROVO_MISS) {
       const opts = [];
       s.grid.forEach((x, i) => {
         if (!x || !x.rovo) return;
@@ -429,13 +433,15 @@
         });
       });
       if (opts.length) {
+        s.rovoMiss = 0;
         const o = opts[Math.floor(s.rng2() * opts.length)], y = at(s, o.r, o.c);
-        const nr = { id: s.nid++, bush: 1, rovo: true, hide: isPiece(y) ? y.g : 0 };
+        const nr = { id: s.nid++, bush: 1, rovo: true, hide: isPiece(y) ? y.g : 0 };   /* il rovo che cresce nasce leggero: un colpo e sparisce (6/12) */
         s.grid[o.r * s.C + o.c] = nr;
         const rg = s.goals.find(g => g.type === 'rovo'); if (rg) rg.n++;
         steps.push({ t: 'grow', id: nr.id, r: o.r, c: o.c, from: o.from, pid: isPiece(y) ? y.id : null, hide: nr.hide });
       }
     }
+    if (s.rovoMiss === ROVO_MISS - 1 && s.grid.some(x => x && x.rovo)) steps.push({ t: 'rovowarn' });   /* alla prossima mossa a vuoto crescono */
     const sink = [];
     if (s.sw) s.sw.forEach((w, i) => {
       const x = s.grid[i]; if (!w || !isPiece(x)) return;
@@ -523,7 +529,7 @@
     return t;
   }
 
-  const api = { rngOf, parseMap, newGame, spawn, at, landRow, canDrop, anyDrop, gravity, place, drop, act, special, isSpecial, SPECIALS, apeTarget, apeFly, resolve, addMoves, clone, won, posOf, hammer, broom, cesoie, useJolly, jollyG, endCheck, turnEnd };
+  const api = { rngOf, parseMap, newGame, spawn, at, landRow, canDrop, anyDrop, gravity, place, drop, act, special, isSpecial, SPECIALS, apeTarget, apeFly, resolve, addMoves, clone, won, posOf, hammer, broom, cesoie, useJolly, jollyG, endCheck, turnEnd, setRovoMiss: n => { ROVO_MISS = n; } };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.V3 = api;
 })(typeof window !== 'undefined' ? window : globalThis);
