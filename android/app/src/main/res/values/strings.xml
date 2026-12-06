@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Mergeheim</string>
+    <string name="title_activity_main">Mergeheim</string>
+    <string name="package_name">com.diervsoft.mergeheim</string>
+    <string name="custom_url_scheme">com.diervsoft.mergeheim</string>
+</resources>

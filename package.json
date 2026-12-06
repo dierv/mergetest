@@ -2,13 +2,16 @@
   "name": "mergeheim",
   "private": true,
   "version": "1.0.0",
-  "description": "Mergeheim: il gioco (cartella v3) anche come app per iPhone e iPad con Capacitor",
+  "description": "Mergeheim: il gioco (cartella v3) anche come app per iPhone, iPad e Android con Capacitor",
   "scripts": {
     "www": "python3 tools/app_www.py",
-    "ios:sync": "python3 tools/app_www.py && cap sync ios"
+    "ios:sync": "python3 tools/app_www.py && cap sync ios",
+    "android:sync": "python3 tools/app_www.py && cap sync android"
   },
   "dependencies": {
     "@capacitor-community/admob": "8.5.1",
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
     "@capacitor/core": "^8.6.2",
     "@capacitor/ios": "^8.6.2",
     "@capacitor/local-notifications": "^8.3.1",

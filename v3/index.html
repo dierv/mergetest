@@ -827,7 +827,7 @@
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261206-1656</p>
+    <p class="ver" id="ver">versione 20261206-1704</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -859,16 +859,16 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261206-1656"></script>
-<script src="lingua.js?v=20261206-1656"></script>
+<script src="lingua_en.js?v=20261206-1704"></script>
+<script src="lingua.js?v=20261206-1704"></script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261206-1656"></script>
-<script src="logica.js?v=20261206-1656"></script>
-<script src="livelli.js?v=20261206-1656"></script>
-<script src="serra.js?v=20261206-1656"></script>
-<script src="puzzle.js?v=20261206-1656"></script>
-<script src="mondo.js?v=20261206-1656"></script>
-<script src="minigioco.js?v=20261206-1656"></script>
+<script src="musica.js?v=20261206-1704"></script>
+<script src="logica.js?v=20261206-1704"></script>
+<script src="livelli.js?v=20261206-1704"></script>
+<script src="serra.js?v=20261206-1704"></script>
+<script src="puzzle.js?v=20261206-1704"></script>
+<script src="mondo.js?v=20261206-1704"></script>
+<script src="minigioco.js?v=20261206-1704"></script>
 <script>
 (function () {
   'use strict';
@@ -1246,8 +1246,11 @@
      Sul sito, e finché il plugin manca: un video di prova di 5 secondi, così il giro si prova già. +5 mosse: una volta a tentativo. */
   /* 6/12: codici AdMob dell'utente (app ca-app-pub-2017539960623897~9786145549, in Info.plist), uno per premio.
      Con ?adtest nell'indirizzo, o nelle build di prova, si usa il codice di prova di Google per i video premio. */
-  const ADMOB_UNITS = { vita: 'ca-app-pub-2017539960623897/7423046949', mosse: 'ca-app-pub-2017539960623897/8738008944' };
-  const ADMOB_TEST = 'ca-app-pub-3940256099942544/1712485313';
+  const AD_AND = !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'android');
+  /* Android: app AdMob a parte (codice dell'app in AndroidManifest.xml); finché mancano i suoi codici, video di prova di Google */
+  const ADMOB_UNITS = AD_AND ? { vita: '', mosse: '' } : { vita: 'ca-app-pub-2017539960623897/7423046949', mosse: 'ca-app-pub-2017539960623897/8738008944' };
+  const ADMOB_TEST = AD_AND ? 'ca-app-pub-3940256099942544/5224354917' : 'ca-app-pub-3940256099942544/1712485313';
+  const adTest = kind => Q.has('adtest') || !ADMOB_UNITS[kind];
   let adInit = null;
   function adStart(A) {                                               /* una volta: consenso (GDPR, messaggio di AdMob), tracciamento, avvio */
     if (!adInit) adInit = (async () => {
@@ -1255,7 +1258,7 @@
         let ci = await A.requestConsentInfo();
         if (ci.isConsentFormAvailable && ci.status === 'REQUIRED') ci = await A.showConsentForm();
         try { const tr = await A.trackingAuthorizationStatus(); if (tr && tr.status === 'notDetermined') await A.requestTrackingAuthorization(); } catch (e) { }
-        await A.initialize({ initializeForTesting: Q.has('adtest') });
+        await A.initialize({ initializeForTesting: adTest('vita') });
         return ci.canRequestAds !== false;
       } catch (e) { adInit = null; throw e; }
     })();
@@ -1266,7 +1269,7 @@
     if (A) {
       try {
         if (!(await adStart(A))) { toast(T('Video non disponibili senza consenso')); return false; }
-        await A.prepareRewardVideoAd({ adId: Q.has('adtest') ? ADMOB_TEST : ADMOB_UNITS[kind] || ADMOB_UNITS.vita });
+        await A.prepareRewardVideoAd({ adId: adTest(kind) ? ADMOB_TEST : ADMOB_UNITS[kind] });
         const rw = await A.showRewardVideoAd();
         return !!rw;
       } catch (e) { toast(T('Video non disponibile ora, riprova tra poco')); return false; }
@@ -1282,7 +1285,7 @@
     });
   }
   async function adLife() {
-    if (!(await watchAd(T('vita')))) { noLives(); return; }
+    if (!(await watchAd('vita'))) { noLives(); return; }
     regen(); P.lives = Math.min(livesMax(), P.lives + 1); if (P.lives >= livesMax()) P.livesAt = now();
     save(); snd('acquisto'); renderBar(); bumpBar('cLives'); renderHome(); toast(T('+1 vita'));
   }
@@ -2012,7 +2015,7 @@
     const m = c.querySelector('#moreBtn');
     if (m) m.onclick = () => { if (P.coins < more) return; P.coins -= more; save(); snd('acquisto'); if (V.addMoves(s, 5)) { closeOv(); drawMoves(true); if (s.done) finish(); } };
     const am = c.querySelector('#adMoves');
-    if (am) am.onclick = async () => { snd('tasto'); if (!(await watchAd(T('mosse')))) { finish(); return; } s.adMoves = true; if (V.addMoves(s, 5)) { drawMoves(true); if (s.done) finish(); } };
+    if (am) am.onclick = async () => { snd('tasto'); if (!(await watchAd('mosse'))) { finish(); return; } s.adMoves = true; if (V.addMoves(s, 5)) { drawMoves(true); if (s.done) finish(); } };
     const pb = c.querySelector('#pwBtn'); if (pb) pb.onclick = () => { closeOv(); toast(T('Martello o Scopa ↓')); };
     c.querySelector('#giveBtn').onclick = () => { snd('tasto'); lost(); };
   }
@@ -2361,6 +2364,7 @@
      Tutti «consumabili»: monete, pacchetti e la Scalata Pro del mese. Ogni transazione si dà una volta sola (P.iap). Sul sito restano finti. ---------- */
   const IAP_IDS = { m1: 'mergeheim.monete.1000', m2: 'mergeheim.monete.2750', m3: 'mergeheim.monete.6000', b1: 'mergeheim.pacchetto.piccolo', b2: 'mergeheim.pacchetto.grande', pro: 'mergeheim.scalata.pro' };
   const IAPP = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins && window.Capacitor.Plugins.NativePurchases || null;
+  const IS_AND = !!(IAPP && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'android');
   const PRICES = {};                                                   /* prezzi del negozio (nella valuta del giocatore) */
   const priceOf = (id, eur) => PRICES[id] || eur;
   const idOfProduct = pid => Object.keys(IAP_IDS).find(k => IAP_IDS[k] === pid);
@@ -2371,17 +2375,22 @@
       (r.products || []).forEach(p => { const k = idOfProduct(p.identifier || p.productIdentifier); if (k && p.priceString) PRICES[k] = p.priceString; });
     } catch (e) { /* negozio non raggiungibile: restano i prezzi in euro */ }
     try { IAPP.addListener('transactionUpdated', t => iapGrant(t, null)); } catch (e) { /* vecchie versioni */ }
+    if (IS_AND) try {                                                  /* Android: acquisti pagati ma non ancora consegnati (app chiusa a metà) */
+      const r = await IAPP.getPurchases({ productType: 'inapp' });
+      (r.purchases || []).forEach(t => iapGrant(t, null));
+    } catch (e) { }
   }
   function iapGrant(t, btn) {                                          /* dà quello che è stato pagato, una volta sola */
     if (!t) return false;
     const pid = t.productIdentifier || t.productId, tid = String(t.transactionId || t.orderId || t.purchaseToken || ''), k = idOfProduct(pid);
     if (!k) return false;
+    if (IS_AND && t.purchaseState != null && String(t.purchaseState) !== '1') return false;   /* Android: pagamento in attesa (es. contanti) */
     P.iap = P.iap || [];
     if (tid && P.iap.includes(tid)) return false;
     if (tid) { P.iap.push(tid); if (P.iap.length > 200) P.iap = P.iap.slice(-200); }
     if (k === 'pro') proOn(); else grantShop(SHOP.find(x => x.id === k), btn);
     save(); pushCloud();
-    if (t.purchaseToken && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'android') IAPP.consumePurchase({ purchaseToken: t.purchaseToken }).catch(() => {});   /* Android: si può ricomprare */
+    if (t.purchaseToken && IS_AND) IAPP.consumePurchase({ purchaseToken: t.purchaseToken }).catch(() => {});   /* Android: si può ricomprare */
     return true;
   }
   async function iapBuy(id, btn) {
@@ -2389,7 +2398,7 @@
     if (btn) btn.disabled = true;
     try {
       const t = await IAPP.purchaseProduct({ productIdentifier: IAP_IDS[id], productType: 'inapp', quantity: 1 });
-      if (!iapGrant(t, btn) && !t) toast(T('Acquisto in attesa'));
+      if (!iapGrant(t, btn) && (!t || IS_AND && String(t.purchaseState) === '0')) toast(T('Acquisto in attesa'));
     } catch (e) {
       const m = String(e && (e.message || e.code) || '');
       if (!/cancel/i.test(m)) { snd('errore'); toast(T('Acquisto non riuscito')); }
@@ -2961,6 +2970,18 @@
       return bad;
     } };
   regen(); goHome(); iapInit();
+  /* Android: tasto Indietro di sistema (6/12). Chiude le Impostazioni, esce dal livello come la freccia, dalle altre schermate torna alla Home;
+     sulla Home mette il gioco in secondo piano. Con una finestra aperta non fa nulla (sono scelte da fare col dito). */
+  const APP = window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'android' && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+  if (APP) APP.addListener('backButton', () => {
+    if ($('set').classList.contains('on')) { closeSet(); return; }
+    if ($('ov').classList.contains('on') || busy) return;
+    const scr = document.body.dataset.scr;
+    if (scr === 'game') $('backBtn').click();
+    else if (scr === 'serraScr') $('sBack').click();
+    else if (scr && scr !== 'home') { snd('tasto'); goHome(); }
+    else APP.minimizeApp();
+  });
 })();
 </script>
 </body>

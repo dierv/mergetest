@@ -1,0 +1,89 @@
+# App Android (Capacitor) compilata su GitHub: AAB per Google Play e APK di prova da installare a mano.
+# Si avvia a mano (Actions > Android > Run workflow) oppure mandando il ramo android (git push -f origin HEAD:android),
+# come per l'iPhone: solo quando lo chiede l'utente.
+#
+# Senza il segreto ANDROID_UPLOAD_KEY: l'AAB esce non firmato (serve solo a controllare che il progetto sia a posto).
+# Con ANDROID_UPLOAD_KEY (testo «password:chiave.p12 in base64», creato sul computer dell'utente, mai nel repository né in chat):
+# l'AAB è firmato con la chiave di caricamento e si può caricare su Google Play Console (la firma finale la mette Google).
+# Con PLAY_SERVICE_ACCOUNT_JSON (facoltativo, account di servizio con accesso all'app in Play Console): l'AAB va da solo
+# nel test interno. La prima volta l'AAB va caricato a mano da Play Console (Google non permette altrimenti).
+name: Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [android]
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    env:
+      HAS_KEY: ${{ secrets.ANDROID_UPLOAD_KEY != '' }}
+      HAS_PLAY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
+      VERSION_CODE: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Gioco (cartella v3) e progetto Capacitor
+        run: |
+          npm ci
+          python3 tools/app_www.py
+          npx cap sync android
+
+      - name: Chiave di caricamento
+        if: env.HAS_KEY == 'true'
+        env:
+          KEY: ${{ secrets.ANDROID_UPLOAD_KEY }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          K=$(printf '%s' "$KEY" | tr -d ' \r\n\t')
+          PASS="${K%%:*}"; B64="${K#*:}"
+          if [ -z "$PASS" ] || [ "$PASS" = "$K" ]; then echo "::error::ANDROID_UPLOAD_KEY va scritto come password:base64"; exit 1; fi
+          echo "::add-mask::$PASS"
+          printf '%s' "$B64" | base64 --decode > "$RUNNER_TEMP/keys/upload.p12" || { echo "::error::ANDROID_UPLOAD_KEY: base64 non valido"; exit 1; }
+          echo "KEYSTORE_FILE=$RUNNER_TEMP/keys/upload.p12" >> "$GITHUB_ENV"
+          echo "KEYSTORE_PASSWORD=$PASS" >> "$GITHUB_ENV"
+          ALIAS=$(keytool -list -storetype pkcs12 -keystore "$RUNNER_TEMP/keys/upload.p12" -storepass "$PASS" | awk -F, '/PrivateKeyEntry/{print $1; exit}')
+          echo "KEY_ALIAS=${ALIAS:-upload}" >> "$GITHUB_ENV"
+          # impronte del certificato (pubbliche, non segrete): servono per l'accesso con Google
+          keytool -list -v -storetype pkcs12 -keystore "$RUNNER_TEMP/keys/upload.p12" -storepass "$PASS" | grep -E 'SHA1:|SHA256:' | head -2
+
+      - name: Compilazione (AAB per Google Play e APK di prova)
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon bundleRelease assembleDebug
+          mkdir -p "$RUNNER_TEMP/out"
+          cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/out/Mergeheim-${VERSION_CODE}.aab"
+          cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/out/Mergeheim-${VERSION_CODE}-prova.apk"
+          ls -la "$RUNNER_TEMP/out"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mergeheim-android-${{ github.run_number }}
+          path: ${{ runner.temp }}/out/*
+          retention-days: 30
+
+      - name: Invio al test interno di Google Play
+        if: env.HAS_KEY == 'true' && env.HAS_PLAY == 'true'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.diervsoft.mergeheim
+          releaseFiles: ${{ runner.temp }}/out/Mergeheim-${{ github.run_number }}.aab
+          track: internal
+          status: draft
+
+      - name: Pulizia della chiave
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/keys"
