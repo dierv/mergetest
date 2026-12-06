@@ -19,7 +19,8 @@ function score(s, c) {
   const hp1 = hp(t.grid);
   v += (hp0 - hp1) * 15;
   steps.forEach(st => { if (st.t === 'merge') v += 6 + st.g * 2; });
-  v += combo * 3 + (combo >= 3 ? 25 : 0);   /* le catene lunghe danno uno speciale */
+  v += combo * 3;
+  steps.forEach(st => { if (st.t === 'merge' && st.k >= 3 && s.sp) v += 30 * (st.k - 2); });   /* 3+ pezzi insieme danno uno speciale (6/12) */
   /* altezza: colonne alte = pericolo */
   for (let cc = 0; cc < t.C; cc++) {
     const h = t.R - 1 - V.landRow(t, cc);
@@ -83,7 +84,7 @@ const winRate = (arr, m) => arr.filter(x => x <= m).length / arr.length;
 /* 5/12 sera, l'utente: "rendi tutti i livelli leggermente più difficili rispetto ad ora": il medio vince ~62% (prima 70%), ~42% i difficili (prima 50%) */
 const T_NORM = 0.62, T_HARD = 0.42, T_EASY = 0.85;               /* easy: livelli che presentano una novità */
 const targetOf = L => L.easy ? T_EASY : L.hard ? T_HARD : T_NORM;
-module.exports = { need, winRate, play, T_NORM, T_HARD, T_EASY, targetOf };
+module.exports = { need, winRate, play, choose, T_NORM, T_HARD, T_EASY, targetOf };
 if (require.main !== module) return;
 const games = +(process.argv.find(a => /^\d+$/.test(a)) || 400);
 const write = process.argv.includes('--scrivi');

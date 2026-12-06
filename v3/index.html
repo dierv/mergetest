@@ -647,7 +647,7 @@
       <div><img src="../v2/art/mondo1/minigioco/frutto1.webp" alt="">gratis ogni 2 ore · 10 punti = 1 <img src="../v2/art/ui/fulmine.webp" alt=""></div>
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
-    <p class="ver" id="ver">versione 20261205-2202</p>
+    <p class="ver" id="ver">versione 20261206-0738</p>
   </div>
 </div></div>
 <div id="fx"></div>
@@ -672,12 +672,12 @@
   }
 </script>
 <script src="../v2/suoni.js"></script>
-<script src="logica.js?v=20261205-2202"></script>
-<script src="livelli.js?v=20261205-2202"></script>
-<script src="serra.js?v=20261205-2202"></script>
-<script src="puzzle.js?v=20261205-2202"></script>
-<script src="mondo.js?v=20261205-2202"></script>
-<script src="minigioco.js?v=20261205-2202"></script>
+<script src="logica.js?v=20261206-0738"></script>
+<script src="livelli.js?v=20261206-0738"></script>
+<script src="serra.js?v=20261206-0738"></script>
+<script src="puzzle.js?v=20261206-0738"></script>
+<script src="mondo.js?v=20261206-0738"></script>
+<script src="minigioco.js?v=20261206-0738"></script>
 <script>
 (function () {
   'use strict';
@@ -710,7 +710,7 @@
     { id: 'hammer', name: 'Martello', img: ART + 'ui/martello.webp', at: 7, desc: 'Rompe un quadrato 3×3: pezzi, cespugli e vasi', hint: 'Tocca il centro del quadrato da rompere' },
     { id: 'broom', name: 'Scopa', img: MY + 'scopa.webp', at: 15, desc: 'Pulisce 2 righe intere', hint: 'Tocca la riga più bassa delle due' },
     { id: 'jolly', name: 'Jolly', img: JOLLY, at: 23, desc: 'Si unisce a tutto e sale di un gradino in più', hint: '' }];
-  /* oggetti speciali (5/12): arrivano in mano con le fusioni di fila (×3 Ape, ×4 Bomba, ×5 Arcobaleno); disegni dell'utente */
+  /* oggetti speciali: dal 6/12 nascono unendo più pezzi insieme (3 Ape, che parte da sola; 4 Bomba e 5 Arcobaleno in mano); disegni dell'utente */
   const SPI = { ape: 'art/ape.webp', bomba: 'art/bomba.webp', arco: 'art/arcobaleno.webp?v=2' }   /* ?v=2: arco con le nuvole al posto della sfera (5/12, troppo simile al Jolly) */, SPN = { ape: 'Ape', bomba: 'Bomba', arco: 'Arcobaleno' };
   const vasoImg = hp => 'art/vaso' + Math.max(1, Math.min(3, hp)) + '.webp';   /* 3 intero, 2 crepato, 1 quasi rotto: si vede quanti colpi mancano */
   const prizeImg = (rw, t) => rw === 'C' ? MY + 'cuori' + S.RW.C[t - 1] + '.webp' : ART + 'ui/premio_' + (rw === 'E' ? 'e' : 'm') + t + '.webp';
@@ -1093,7 +1093,7 @@
     const res = V.drop(s, c);
     drawMoves(true); renderPowers();
     await play(res.steps);
-    if (res.special) await gotSpecial(res.special);
+    if (res.special) await gotSpecial(res.special, res.specialAt);
     aimEl.firstChild.src = curSrc(); aimEl.style.transform = tf(-1, aimCol); aimEl.style.visibility = ''; markSp(aimEl);
     pop(aimEl.firstChild, res.special ? 1.6 : 1.25); drawNext();
     busy = false;
@@ -1101,9 +1101,10 @@
     if (s.done) finish();
   }
 
-  /* fusioni di fila: lo speciale nasce in mezzo al tabellone e vola in mano */
-  async function gotSpecial(kind) {
-    const b = $('stage').getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height * .45;
+  /* 4 o 5 pezzi insieme: lo speciale nasce nella casella della fusione e vola in mano */
+  async function gotSpecial(kind, rc) {
+    const b = $('stage').getBoundingClientRect();
+    const [x, y] = rc ? cellXY(rc[0], rc[1]) : [b.left + b.width / 2, b.top + b.height * .45];
     ftxt(x, y - cs * .9, SPN[kind] + '!', true); sparks(x, y, 24, cs * 2); snd('nuovo');
     aimEl.style.transform = tf(-1, aimCol);
     await flyTo(SPI[kind], x, y, cs * 1.3, aimEl);

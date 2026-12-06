@@ -13,10 +13,14 @@
      il cespuglio". Vinci quando li hai fatti tutti; perdi se finiscono le mosse o se il pezzo non entra in nessuna colonna.
    - 5/12 sera (l'utente: "le combo non mi soddisfano ancora… dobbiamo inserire gli oggetti speciali con le loro funzionalità ogni tot
      livelli"; proposta di Claude accettata: "va bene, procedi così"):
-     · le catene creano uno SPECIALE, che diventa il pezzo da lasciare subito dopo (il prossimo resta quello di prima): da 4 fusioni
-       → Bomba di semi (esplode a croce: riga e colonna intere), da 5 → Arcobaleno (tutti i pezzi del tipo su cui cade salgono di un
+     · 6/12, l'utente: "é molto difficile fare l'ape. più combo sono praticamente impossibili. inoltre io toglierei le fusioni di più
+       oggetti, o genererei lì i poteri, con 2 merge, con 3 merge più ape, con 4 bomba e con 5 (ma credo sia impossibile) arcobaleno":
+       gli SPECIALI non nascono più dalle catene ma dalle fusioni di più pezzi insieme, e il pezzo sale sempre di UN solo gradino.
+       3 pezzi insieme → Ape, 4 → Bomba di semi, 5 → Arcobaleno (se il livello li ha; altrimenti il più forte che ha).
+       Bomba e Arcobaleno diventano il pezzo da lasciare subito dopo (il prossimo resta quello di prima):
+       Bomba di semi (esplode a croce: riga e colonna intere), da 5 → Arcobaleno (tutti i pezzi del tipo su cui cade salgono di un
        gradino, e partono le fusioni). Quali speciali escono lo decide il livello (L.sp: 0 nessuno, 1 Ape, 2 anche Bomba, 3 tutti);
-     · l'APE (catena da 3) invece parte da sola, senza mossa (5/12, l'utente: "dovrebbe crearsi in automatico dalla combo e andare a
+     · l'APE invece parte da sola, senza mossa (5/12, l'utente: "dovrebbe crearsi in automatico dalla combo e andare a
        rimuovere il pezzo più difficile e lungo da rimuovere"): toglie del tutto l'ostacolo più duro (quello degli obiettivi, con più
        colpi, più in basso). Senza ostacoli non toglie niente (l'utente: "se non ho pezzi da rimuovere, l'ape mi toglie pezzi che mi
        servirebbero per la fusione" → scelta: "Fa crescere un pezzo"): il pezzo rimasto da solo più in basso sale di un gradino;
@@ -147,9 +151,13 @@
         s.grid[L[0] * s.C + L[1]] = null; act.delete(me.id);
         steps.push({ t: 'stars', id: me.id, r: L[0], c: L[1], fr: p[0], fc: p[1], from, combo });
       } else {
-        const g0 = me.g; me.g = Math.min(12, me.g + from.length + (me.boost || 0)); me.boost = 0;   /* il Jolly sale di un gradino in più */
+        /* sempre un gradino (6/12: niente salti con più pezzi insieme); il Jolly sale di un gradino in più */
+        const g0 = me.g; me.g = Math.min(12, me.g + 1 + (me.boost || 0)); me.boost = 0;
         if (me.g > s.best) s.best = me.g;
-        steps.push({ t: 'merge', id: me.id, r: L[0], c: L[1], fr: p[0], fc: p[1], g0, g: me.g, k: from.length + 1, from, combo });
+        const st = { t: 'merge', id: me.id, r: L[0], c: L[1], fr: p[0], fc: p[1], g0, g: me.g, k: from.length + 1, from, combo };
+        const tier = Math.min(from.length - 1, s.sp || 0);              /* 3 pezzi → Ape, 4 → Bomba, 5 → Arcobaleno */
+        if (tier > 0 && s.earn) { st.special = SPECIALS[Math.min(tier, 3) - 1]; s.earn.push({ kind: st.special, r: L[0], c: L[1], id: me.id }); }
+        steps.push(st);
       }
       hitBush(s, L[0], L[1], steps, act);
       collect(s, steps, act);
@@ -240,21 +248,20 @@
   /* una mossa vera: pezzo in colonna, fusioni, mossa contata, pezzo dopo, vinto o perso */
   function drop(s, c) {
     if (s.done || !canDrop(s, c)) return null;
+    s.earn = [];                                                       /* speciali guadagnati in questa mossa (li riempie resolve) */
     const res = act(s, c, s.cur);
     s.jolly = false;
     s.used++; s.moves--;
-    /* catena lunga → speciale. Da 3: l'Ape parte da sola dalla casella dell'ultima fusione; da 4 e 5: Bomba o Arcobaleno in mano,
-       da lasciare subito (il prossimo resta quello di prima) */
-    const tier = Math.min(res.combo >= 5 ? 3 : res.combo >= 4 ? 2 : res.combo >= 3 ? 1 : 0, s.sp || 0);
-    if (tier >= 2) { s.cur = SPECIALS[tier - 1]; res.special = s.cur; }
-    else {
-      if (tier === 1 && !won(s)) {
-        const lm = res.steps.filter(x => x.t === 'merge').pop();
-        const ap = apeFly(s, lm ? [lm.r, lm.c] : null, lm ? lm.id : null);
-        res.steps.push(...ap.steps); res.ape = true;
-      }
-      s.cur = s.next; s.next = spawn(s);
+    /* le Api partono subito, ognuna dalla casella della sua fusione; Bomba o Arcobaleno vanno in mano (il più forte) */
+    let hand = null;
+    for (let k = 0; k < s.earn.length && k < 30; k++) {
+      const e = s.earn[k];
+      if (e.kind === 'ape') { if (won(s)) continue; const ap = apeFly(s, [e.r, e.c], e.id); res.steps.push(...ap.steps); res.ape = (res.ape || 0) + 1; }
+      else if (!hand || SPECIALS.indexOf(e.kind) > SPECIALS.indexOf(hand)) { hand = e.kind; res.specialAt = [e.r, e.c]; }
     }
+    delete s.earn;
+    if (hand) { s.cur = hand; res.special = hand; }
+    else { s.cur = s.next; s.next = spawn(s); }
     endCheck(s);
     res.done = s.done;
     return res;

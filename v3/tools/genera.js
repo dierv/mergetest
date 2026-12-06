@@ -128,7 +128,6 @@ function make(n, seed) {
   L.goals = goals;
   rows = stack(rows);
   if (rows.length) L.map = rows.slice().reverse();                     /* in livelli.js le righe vanno dall'alto */
-  if (n === 60) L.hint = '<b>5 fusioni di fila</b>: arriva l\'<b>Arcobaleno</b>!<br>Tutti i pezzi del tipo su cui cade salgono di un gradino.';
   if (first) L.hint = `Nuovo pezzo: ${ART_F[top - 1] === "l'" ? "l'" : ART_F[top - 1] + ' '}<b>${PIECES[top - 1]}</b>!<br>Due ${PLUR[top - 2]} che si toccano ${FEM.includes(top) ? 'la' : 'lo'} fanno nascere.`;
   return L;
 }
