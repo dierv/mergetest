@@ -380,9 +380,9 @@
   .pfFrames button.lock .av { filter: grayscale(1) brightness(.85); opacity: .55; } .pfFrames .lk { position: absolute; right: -2px; bottom: -2px; font-size: 16px; }
   .unl { display: flex; justify-content: center; margin: 22px 0 18px; }
   .rk .lv { font-size: 13px; color: #7a6a5c; white-space: nowrap; } .rk .st { display: flex; align-items: center; gap: 2px; min-width: 46px; justify-content: flex-end; } .rk .st img { width: 20px; height: 20px; }
-  .rkTabs { display: flex; gap: 6px; margin: 2px 0 8px; }
-  .rkTabs button { flex: 1; font: inherit; font-weight: 900; font-size: 15px; padding: 7px 0; border-radius: 12px; border: 2px solid #c9b48a; background: #fff8e6; color: #6b5030; }
-  .rkTabs button.on { background: linear-gradient(#ffd85c, #f5b21c); border-color: #b5790d; color: #5a3500; }
+  .rkTabs, .collTabs { display: flex; gap: 6px; margin: 2px 0 8px; }
+  .rkTabs button, .collTabs button { flex: 1; font: inherit; font-weight: 900; font-size: 15px; padding: 7px 0; border-radius: 12px; border: 2px solid #c9b48a; background: #fff8e6; color: #6b5030; }
+  .rkTabs button.on, .collTabs button.on { background: linear-gradient(#ffd85c, #f5b21c); border-color: #b5790d; color: #5a3500; }
   .wkInfo { font-size: 13px; font-weight: 800; color: #6b5030; background: #fff4cf; border-radius: 12px; padding: 7px 10px; margin-bottom: 8px; line-height: 1.35; }
   .adFake { font-size: 64px; line-height: 1; margin: 6px 0; display: flex; flex-direction: column; align-items: center; }
   .adFake small { font-size: 14px; font-weight: 800; color: #8a7458; }
@@ -577,7 +577,22 @@
   .qt .go.off { background: linear-gradient(#dcdcdc, #a9a9a9); border-color: #8a8a8a; box-shadow: 0 3px 0 #7d7d7d; animation: none; --o: #6d6d6d; }
   /* ---------- Home col puzzle (5/12, dalla demo v3/demo/puzzle.html: "perfetto. sviluppa il gioco vero cosi") ---------- */
   #home.scr { justify-content: flex-start; gap: 8px; }
-  #boardBox { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
+  #boardBox { position: relative; flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; touch-action: none; }
+  /* 6/12, l'utente: "nell home poi posso scorrere a destra e sinistra": i puzzle finiti stanno a sinistra di quello in corso */
+  .pzPage { position: absolute; left: 0; top: 0; padding: 6px; border-radius: 16px; background: linear-gradient(#2f6fd6, #1d4fa8); border: 3px solid #10305e;
+    box-shadow: 0 5px 0 rgba(0,0,0,.25); visibility: hidden; pointer-events: none; }
+  .pzPage img { display: block; border-radius: 10px; }
+  .pgArr { position: absolute; top: 50%; z-index: 3; width: 34px; height: 50px; margin-top: -25px; border-radius: 12px; background: rgba(255,255,255,.78); border: 2px solid rgba(255,255,255,.9);
+    box-shadow: 0 3px 0 rgba(0,0,0,.15); color: var(--navy); font: 900 30px/42px var(--fd); display: none; }
+  .pgArr.on { display: block; } #pgPrev { left: 2px; } #pgNext { right: 2px; }
+  #pzPast { display: none; flex: 1; min-width: 0; padding-left: 10px; }
+  #pzPastName { display: block; font: 900 17px/1.2 var(--fd); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #pzPastSub { display: block; margin-top: 3px; font-size: 13px; font-weight: 800; color: #3d8a26; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #home.past #packWrap, #home.past #pzHead .nm, #home.past #pzCnt, #home.past #pile, #home.past #trayHint { display: none !important; }
+  #home.past #pzPast { display: block; } #home.past #pzHead { cursor: default; }
+  #trayBack { display: none; margin: auto; padding: 11px 20px; border-radius: 16px; background: linear-gradient(#7de04f, #3fb51f); border: 3px solid #1c6e0e; box-shadow: 0 4px 0 #1c6e0e;
+    color: #fff; font: 900 18px var(--fd); --o: #1c6e0e; text-shadow: 0 1.5px 0 var(--o), 1.5px 0 0 var(--o), -1.5px 0 0 var(--o), 0 -1.5px 0 var(--o); }
+  #home.past #trayBack { display: block; }
   #boardWrap { position: relative; padding: 6px; border-radius: 16px; background: linear-gradient(#2f6fd6, #1d4fa8); border: 3px solid #10305e; box-shadow: 0 5px 0 rgba(0,0,0,.25); }
   #boardWrap.bump { animation: pzbump .25s ease-out; }
   @keyframes pzbump { 40% { transform: scale(1.015); } }
@@ -659,6 +674,9 @@
   .pzg div { aspect-ratio: 2 / 3; border-radius: 10px; background: rgba(255,255,255,.88) center / cover no-repeat; border: 3px solid #fff; display: grid; place-items: center;
     font: 900 26px var(--fd); color: #9bb6d6; box-shadow: 0 2px 0 rgba(0,0,0,.12); }
   .pzg div.on { color: transparent; }
+  .pzg div.cur { position: relative; color: var(--navy); font-size: 15px; } .pzg div.cur::before { content: ''; position: absolute; inset: 0; border-radius: 7px; background: rgba(255,255,255,.55); }
+  .pzg div.cur span { position: relative; background: #fff; border-radius: 9px; padding: 1px 6px; }
+  .pzg .lk { width: 26px; height: 26px; opacity: .45; }
   @media (max-height: 700px) { #pzHead { height: 56px; } #pzName { font-size: 15px; } #pzBar { height: 20px; } #packTag { font-size: 13px; line-height: 16px; }
     #packWrap { width: 52px; top: -8px; } #pack { width: 38px; } #rope { height: 10px; } #tray { height: 84px; } #home.scr { gap: 6px; } }
   @media (max-width: 360px) { #pzName { font-size: 14px; } #pzCnt { font-size: 15px; } #pzHead { gap: 6px; padding-right: 8px; } }
@@ -685,9 +703,11 @@
     </div>
     <div class="nm"><b id="pzName"></b><div id="pzBar"><i id="pzFill"></i><span id="packTag"></span></div></div>
     <span id="pzCnt"></span>
+    <div id="pzPast"><b id="pzPastName"></b><small id="pzPastSub"></small></div>   <!-- puzzle già finito (si scorre a destra e sinistra) -->
   </div>
-  <div id="boardBox"><div id="boardWrap"><canvas id="board"></canvas><div class="sweep"></div></div></div>
-  <div id="tray"><div id="trayHint"></div><div id="pile"></div></div>
+  <div id="boardBox"><div id="boardWrap"><canvas id="board"></canvas><div class="sweep"></div></div>
+    <button class="pgArr" id="pgPrev" aria-label="Puzzle prima">‹</button><button class="pgArr" id="pgNext" aria-label="Puzzle dopo">›</button></div>
+  <div id="tray"><div id="trayHint"></div><div id="pile"></div><button id="trayBack">Torna al puzzle in corso ›</button></div>
   <div class="btns" id="hBtns">
     <button id="serraBtn"><span class="sb"><img src="art/tappa_oro.webp" alt=""><img class="in" id="serraIc" src="art/uovo.webp" alt=""></span>
       <span class="st">Scacchiera<small id="serraSub"></small></span><span class="dot" id="serraDot"></span></button>
@@ -758,7 +778,7 @@
       <div><img src="../v2/art/mondo1/minigioco/frutto1.webp" alt="">gratis ogni 2 ore · 10 punti = 1 <img src="../v2/art/ui/fulmine.webp" alt=""></div>
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
-    <p class="ver" id="ver">versione 20261206-1503</p>
+    <p class="ver" id="ver">versione 20261206-1518</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -791,13 +811,13 @@
   }
 </script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261206-1503"></script>
-<script src="logica.js?v=20261206-1503"></script>
-<script src="livelli.js?v=20261206-1503"></script>
-<script src="serra.js?v=20261206-1503"></script>
-<script src="puzzle.js?v=20261206-1503"></script>
-<script src="mondo.js?v=20261206-1503"></script>
-<script src="minigioco.js?v=20261206-1503"></script>
+<script src="musica.js?v=20261206-1518"></script>
+<script src="logica.js?v=20261206-1518"></script>
+<script src="livelli.js?v=20261206-1518"></script>
+<script src="serra.js?v=20261206-1518"></script>
+<script src="puzzle.js?v=20261206-1518"></script>
+<script src="mondo.js?v=20261206-1518"></script>
+<script src="minigioco.js?v=20261206-1518"></script>
 <script>
 (function () {
   'use strict';
@@ -968,7 +988,7 @@
   let starFly = 0;
   const PZ = PUZZLE({
     state: pzState, puzzles: W.puzzles, stars: () => P.stars, save, muted: () => P.mute, spd: SPD, toast, starImg: ART + 'ui/stella.webp', pieceImg: MY + 'pezzo.webp',
-    spend: n => { P.stars -= n; save(); renderBar(); bumpBar('cStars'); }, blocked: () => busy || $('ov').classList.contains('on'), onDone: puzzleDone });
+    spend: n => { P.stars -= n; save(); renderBar(); bumpBar('cStars'); }, blocked: () => busy || $('ov').classList.contains('on') || hv >= 0, onDone: puzzleDone });
   function renderHome() {
     renderBar();
     const k = serraK(), sd = (P.sk || 0) > k;
@@ -976,6 +996,114 @@
     $('serraSub').textContent = sd ? '✓' : P.sbSeen === k ? '' : 'Nuovo!';   /* tavola nuova non ancora aperta */
     renderPlay();
     PZ.layout();
+    pager();
+  }
+
+  /* ---------- Home a pagine (6/12, l'utente: "cliccando su un puzzle mi porta nella home alla posizione del puzzle selezionato. nella home
+     poi posso scorrere a destra e sinistra per scorrere i mondi. royal match credo precarichi la grafica al cambiare del mondo per non
+     rallentare la grafica, possiamo far così anche noi?"). Come le aree di Royal Match: a sinistra di quello in corso ci sono i puzzle finiti
+     (del mondo e, quando ci saranno, dei mondi prima); quelli dopo non si vedono. Il puzzle in corso è quello di sempre (puzzle.js); gli
+     altri sono l'immagine intera nella stessa cornice. Si scorre col dito o con le frecce; tornando alla Home si riparte da quello in corso. */
+  let hv = -1;                                                         /* pagina guardata: -1 = il puzzle in corso */
+  const curPage = () => Math.min(pzState().k, W.count - 1);
+  const viewP = () => hv < 0 ? curPage() : hv;
+  /* grafica pronta prima di servire: si scaricano e si decodificano le immagini dei puzzle accanto (e, alla fine di un mondo, quelle del
+     mondo dopo), e si tengono solo quelle vicine, così il telefono non si riempie */
+  const PRE = new Map();
+  function preload(u) {
+    if (!u) return Promise.resolve(null);
+    if (!PRE.has(u)) {
+      const im = new Image(); im.decoding = 'async'; im.src = u;
+      PRE.set(u, { im, ok: (im.decode ? im.decode() : new Promise((r, j) => { im.onload = r; im.onerror = j; })).then(() => im, () => null) });
+    }
+    return PRE.get(u).ok;
+  }
+  function preloadNear() {
+    const v = viewP(), c = curPage(), keep = new Set([v - 1, v, v + 1, c].filter(j => j >= 0 && j <= c && W.puzzles[j]).map(j => W.puzzles[j].img));
+    keep.forEach(preload);
+    if (window.V3_NEXT_WORLD && c >= W.count - 1) (window.V3_NEXT_WORLD.preload || []).forEach(u => { keep.add(u); preload(u); });   /* mondo dopo: quando ci sarà */
+    [...PRE.keys()].forEach(u => { if (!keep.has(u)) PRE.delete(u); });
+  }
+  const pages = {};
+  function pageEl(j) {                                                 /* cornice con l'immagine del puzzle finito j */
+    if (j === curPage()) return $('boardWrap');
+    let e = pages[j];
+    if (!e) { e = pages[j] = document.createElement('div'); e.className = 'pzPage'; e.innerHTML = '<img alt="">'; $('boardBox').appendChild(e); }
+    const q = W.puzzles[j], im = e.firstChild; setSrc(im, q.img);
+    const box = $('boardBox'), bw = box.clientWidth, bh = box.clientHeight, r = PRE.has(q.img) && PRE.get(q.img).im;
+    const A = q.crop ? q.crop[2] / q.crop[3] : r && r.naturalWidth ? r.naturalWidth / r.naturalHeight : 3 / 4;
+    const BW = Math.max(40, Math.floor(Math.min(Math.min(bw, 540) - 18, (bh - 18) * A))), BH = Math.round(BW / A);   /* come il puzzle in corso */
+    im.style.width = BW + 'px'; im.style.height = BH + 'px';
+    e.style.left = (bw - BW - 18) / 2 + 'px'; e.style.top = (bh - BH - 18) / 2 + 'px';
+    return e;
+  }
+  function pager() {
+    const c = curPage(); if (hv >= c) hv = -1;
+    const v = viewP(), past = hv >= 0;
+    $('home').classList.toggle('past', past);
+    $('boardWrap').style.visibility = past ? 'hidden' : '';
+    $('boardWrap').style.transform = '';
+    if (past) pageEl(v);                                               /* la prima volta si crea */
+    Object.keys(pages).forEach(j => { const e = pages[j]; e.style.transform = ''; e.style.visibility = +j === v && past ? 'visible' : 'hidden'; });
+    if (past) {
+      pageEl(v); preload(W.puzzles[v].img).then(() => { if (hv === v) pageEl(v); });   /* misure giuste appena l'immagine è pronta */
+      $('pzPastName').textContent = W.puzzles[v].name;
+      $('pzPastSub').textContent = `✓ ${W.name} · ${v + 1} di ${W.count}`;
+    }
+    $('pgPrev').classList.toggle('on', v > 0);
+    $('pgNext').classList.toggle('on', v < c);
+    preloadNear();
+  }
+  let pgBusy = false;
+  async function slideTo(to, dx = 0) {                                 /* dx: dove l'ha lasciata il dito */
+    const c = curPage(), v = viewP(); to = Math.max(0, Math.min(c, to));
+    const SW = $('boardBox').clientWidth + 24, dir = Math.sign(to - v), a = pageEl(v), b = to !== v ? pageEl(to) : null;
+    pgBusy = true;
+    if (b) { await Promise.race([preload(W.puzzles[to].img), new Promise(r => setTimeout(r, 400))]); if (b !== $('boardWrap')) pageEl(to); b.style.visibility = 'visible'; }
+    const ms = 260 * SPD, ease = 'cubic-bezier(.2,.8,.3,1)', go = (el, x0, x1) => el && el.animate([{ transform: `translateX(${x0}px)` }, { transform: `translateX(${x1}px)` }], { duration: ms, easing: ease, fill: 'forwards' });
+    const anims = [go(a, dx, b ? -dir * SW : 0), b && go(b, dx + dir * SW, 0)];
+    if (!b) [v - 1, v + 1].forEach(j => { if (j >= 0 && j <= c && j !== v) { const e = pageEl(j); if (e.style.visibility === 'visible' || e === $('boardWrap')) anims.push(go(e, dx + (j - v) * SW, (j - v) * SW)); } });
+    await Promise.all(anims.filter(Boolean).map(x => x.finished.catch(() => 0)));
+    anims.filter(Boolean).forEach(x => x.cancel());
+    if (to !== v) { hv = to === c ? -1 : to; snd('tasto'); }
+    pgBusy = false; pager();
+    if (hv < 0) PZ.layout();
+  }
+  $('pgPrev').onclick = e => { e.stopPropagation(); if (!pgBusy && !PZ.busy()) slideTo(viewP() - 1); };
+  $('pgNext').onclick = e => { e.stopPropagation(); if (!pgBusy && !PZ.busy()) slideTo(viewP() + 1); };
+  $('trayBack').onclick = () => { if (!pgBusy) slideTo(curPage()); };
+  {
+    let d = null;                                                      /* scorrere col dito */
+    const SW = () => $('boardBox').clientWidth + 24;
+    function place(dx) {
+      const v = viewP(), c = curPage(), w = SW();
+      if ((dx > 0 && v === 0) || (dx < 0 && v === c)) dx *= .3;       /* in fondo: si tira ma torna */
+      [v - 1, v, v + 1].forEach(j => { if (j < 0 || j > c) return; const e = pageEl(j); e.style.transform = `translateX(${dx + (j - v) * w}px)`; if (j !== v) e.style.visibility = 'visible'; });
+      return dx;
+    }
+    $('boardBox').addEventListener('pointerdown', e => {
+      if (pgBusy || PZ.busy() || busy || curPage() < 1 || e.target.closest('.pgArr')) return;
+      d = { id: e.pointerId, x0: e.clientX, y0: e.clientY, on: false, t: performance.now(), dx: 0 };
+    });
+    addEventListener('pointermove', e => {
+      if (!d || e.pointerId !== d.id) return;
+      const dx = e.clientX - d.x0, dy = e.clientY - d.y0;
+      if (!d.on) {
+        if (Math.abs(dy) > 16 && Math.abs(dy) > Math.abs(dx)) { d = null; return; }
+        if (Math.abs(dx) < 10) return;
+        d.on = true; [viewP() - 1, viewP() + 1].forEach(j => { if (j >= 0 && j <= curPage() && W.puzzles[j]) preload(W.puzzles[j].img); });
+      }
+      d.dx = place(dx); d.vx = dx / Math.max(1, performance.now() - d.t);
+    });
+    const end = e => {
+      if (!d || (e && e.pointerId !== d.id)) return;
+      const x = d; d = null; if (!x.on) return;
+      const v = viewP(), w = SW(), fast = Math.abs(x.vx || 0) > .45 && Math.abs(x.dx) > 30;
+      const to = x.dx < 0 && (x.dx < -w * .22 || fast) ? v + 1 : x.dx > 0 && (x.dx > w * .22 || fast) ? v - 1 : v;
+      slideTo(to, x.dx);
+    };
+    addEventListener('pointerup', end); addEventListener('pointercancel', end);
+    if (window.ResizeObserver) new ResizeObserver(() => { if (hv >= 0 && !pgBusy && !d) pageEl(hv); }).observe($('boardBox'));
   }
   /* puzzle finito: premio (come la sezione di prima: monete e vite infinite), poi il puzzle dopo */
   function puzzleDone(k) {
@@ -1734,7 +1862,7 @@
     c.querySelector('#yBtn').onclick = () => { goHome(); };
     c.querySelector('#nBtn').onclick = () => closeOv();
   };
-  function goHome() { show('home'); renderHome(); if (starFly) { const n = starFly; starFly = 0; PZ.flyStar($('playBtn'), n); } if (P.lvl >= 1) notiAsk(); }   /* la stella del livello vinto vola nel pacchetto */
+  function goHome(page) { show('home'); hv = page >= 0 && page < curPage() ? page : -1; renderHome(); if (starFly) { const n = starFly; starFly = 0; PZ.flyStar($('playBtn'), n); } if (P.lvl >= 1) notiAsk(); }   /* la stella del livello vinto vola nel pacchetto */
 
   /* ================= la Serra ================= */
   let SB = null, sc = 60, drag = null, lastTap = { i: -1, t: 0 };
@@ -1988,22 +2116,33 @@
     renderBar(); renderQuest();
   }
 
-  /* ---------- collezione: i pezzi del Giardino scoperti e i premi visti ---------- */
+  /* ---------- collezione: tre capitoli (6/12, l'utente: "dividi l'interno di collezione nei capitoli oggetti, speciali e mondi. nella sezione
+     oggetti si vedranno le liste delle catene dei livelli. negli speciali le catene dei cuori e fulmini. nei mondi si vedranno gli 8 puzzle per
+     mondo. cliccando su un puzzle mi porta nella home alla posizione del puzzle selezionato") ---------- */
+  let collTab = 'obj';
   function renderColl() {
-    const top = Math.max(1, P.top || 1);
-    const pieces = NAMES.map((n, k) => { const ok = k + 1 <= top; return `<div class="${ok ? '' : 'no'}"><img src="${pic(k + 1)}" alt="">${ok ? n : '?'}</div>`; }).join('');
-    const prs = [['E', 'Cariche'], ['C', 'Cuori'], ['M', 'Monete']].map(([k, nm]) => `<p class="sub">${nm}</p><div class="cg">` +
-      S.RW[k].map((v, j) => { const ok = P.rws && P.rws[k + (j + 1)]; return `<div class="${ok ? '' : 'no'}"><img src="${prizeImg(k, j + 1)}" alt="">${ok ? rwTxt(k, v) : '?'}</div>`; }).join('') + '</div>').join('');
-    /* i puzzle finiti del mondo (5/12): toccandone uno si vede grande */
-    const pz = pzState(), nDone = Math.min(W.count, pz.k + (pz.placed.length >= PUZZLE.N ? 1 : 0));
-    const pzs = Array.from({ length: W.count }, (_, j) => j < nDone && W.puzzles[j] ? `<div class="on" data-pz="${j}" style="background-image:url('${W.puzzles[j].img}')"></div>` : '<div>?</div>').join('');
-    $('collBody').innerHTML = `<div class="pane"><h3>Puzzle</h3><p class="sub">${nDone} / ${W.count}</p><div class="pzg">${pzs}</div></div><div class="pane"><h3>Il Giardino</h3><p class="sub">${top} / ${NAMES.length}</p><div class="cg">${pieces}</div></div>` +
-      `<div class="pane"><h3>Premi</h3>${prs}</div>`;
-    $('collBody').querySelectorAll('[data-pz]').forEach(e => e.onclick = () => {
-      const q = W.puzzles[+e.dataset.pz]; snd('tasto');
-      const c = ov(`<h2>${q.name}</h2><img class="bigpz big" src="${q.img}" alt=""><button class="bt" id="okBtn">OK</button>`);
-      c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); };
-    });
+    const head = `<div class="collTabs">${[['obj', 'Oggetti'], ['sp', 'Speciali'], ['mondi', 'Mondi']].map(([k, n]) => `<button data-ct="${k}"${collTab === k ? ' class="on"' : ''}>${n}</button>`).join('')}</div>`;
+    let body;
+    if (collTab === 'obj') {                                           /* la catena dei pezzi dei livelli, mondo per mondo */
+      const top = Math.max(1, P.top || 1);
+      const pieces = NAMES.map((n, k) => { const ok = k + 1 <= top; return `<div class="${ok ? '' : 'no'}"><img src="${pic(k + 1)}" alt="">${ok ? n : '?'}</div>`; }).join('');
+      body = `<div class="pane"><h3>${W.name}</h3><p class="sub">${top} / ${NAMES.length}</p><div class="cg">${pieces}</div></div>`;
+    } else if (collTab === 'sp') {                                     /* le catene dei premi della Scacchiera */
+      body = [['C', 'Cuori'], ['E', 'Fulmini'], ['M', 'Monete']].map(([k, nm]) => {
+        const seen = S.RW[k].filter((v, j) => P.rws && P.rws[k + (j + 1)]).length;
+        return `<div class="pane"><h3>${nm}</h3><p class="sub">${seen} / ${S.RW[k].length}</p><div class="cg">` +
+          S.RW[k].map((v, j) => { const ok = P.rws && P.rws[k + (j + 1)]; return `<div class="${ok ? '' : 'no'}"><img src="${prizeImg(k, j + 1)}" alt="">${ok ? rwTxt(k, v) : '?'}</div>`; }).join('') + '</div></div>';
+      }).join('');
+    } else {                                                           /* gli 8 puzzle del mondo: finiti, quello in corso, poi chiusi */
+      const pz = pzState(), c = curPage(), nDone = Math.min(W.count, pz.k + (pz.placed.length >= PUZZLE.N ? 1 : 0));
+      const pzs = Array.from({ length: W.count }, (_, j) => !W.puzzles[j] || j > c ? `<div><img class="lk" src="${MY}lucchetto.webp" alt=""></div>`
+        : j < nDone ? `<div class="on" data-pz="${j}" style="background-image:url('${W.puzzles[j].img}')"></div>`
+        : `<div class="on cur" data-pz="${j}" style="background-image:url('${W.puzzles[j].img}')"><span>${pz.placed.length}/${PUZZLE.N}</span></div>`).join('');
+      body = `<div class="pane"><h3>${W.name}</h3><p class="sub">${nDone} / ${W.count}</p><div class="pzg">${pzs}</div></div>`;
+    }
+    $('collBody').innerHTML = head + body;
+    $('collBody').querySelectorAll('[data-ct]').forEach(b => b.onclick = () => { if (collTab === b.dataset.ct) return; snd('tasto'); collTab = b.dataset.ct; renderColl(); });
+    $('collBody').querySelectorAll('[data-pz]').forEach(e => e.onclick = () => { snd('tasto'); goHome(+e.dataset.pz); });   /* nella Home, su quel puzzle */
   }
   const seeTop = g => { if (g > (P.top || 1)) P.top = g; };
 
