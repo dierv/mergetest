@@ -1,0 +1,60 @@
+"""Prove delle musiche di fondo (v3/musica.js) e dei due interruttori Suoni / Musiche (6/12/2026).
+Audio vero (senza ?fast): menu nella Home, «gioco» nei livelli, «difficile» nei livelli difficili, un solo brano decodificato,
+ripresa dal punto lasciato, interruttori separati e salvati, pausa uscendo dall'app, salvataggi col vecchio interruttore unico.
+Uso: python3 v3/test/test_musica.py"""
+import functools, http.server, os, threading
+from playwright.sync_api import sync_playwright
+ROOT=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+class Q(http.server.SimpleHTTPRequestHandler):
+    def log_message(self,*a): pass
+srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Q,directory=ROOT)); threading.Thread(target=srv.serve_forever,daemon=True).start()
+BASE=f'http://127.0.0.1:{srv.server_port}/v3/'
+N=BAD=0
+def ok(c,m):
+    global N,BAD; N+=1
+    if not c: BAD+=1; print('NO  ',m)
+with sync_playwright() as p:
+    br=p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
+    ctx=br.new_context(viewport={'width':400,'height':860})
+    pg=ctx.new_page(); errs=[]
+    pg.on('pageerror',lambda e: errs.append(str(e)))
+    pg.goto(BASE+'index.html'); pg.wait_for_timeout(1500)
+    pg.mouse.click(200,300); 
+    pg.wait_for_function("__v3.mus().playing === 'menu'", timeout=15000)
+    st=pg.evaluate('__v3.mus()'); ok(st['want']=='menu' and st['ctx']=='running', f'Home: suona il menu {st}')
+    pg.evaluate("__v3.start(0)"); pg.wait_for_function("__v3.mus().playing === 'gioco'", timeout=15000)
+    ok(True,'livello normale: musica «gioco»')
+    hard=pg.evaluate("window.V3_LEVELS.findIndex(l => l.hard)")
+    pg.evaluate("__v3.home()"); pg.wait_for_function("__v3.mus().playing === 'menu'", timeout=15000); ok(True,'tornando alla Home: di nuovo il menu')
+    pg.evaluate(f"__v3.P().lives = 5; __v3.start({hard})"); pg.wait_for_function("__v3.mus().playing === 'difficile'", timeout=15000)
+    ok(True,f'livello difficile ({hard+1}): musica «difficile»')
+    ok(pg.evaluate("__v3.mus().decoded") == 'difficile', 'decodificato solo il brano che suona')
+    pg.evaluate("__v3.home()"); pg.wait_for_function("__v3.mus().playing === 'menu'", timeout=15000)
+    pos=pg.evaluate("__v3.mus().pos"); ok(pos is not None and pos>0, f'il menu riprende da dove era ({pos:.1f}s)')
+    # switches
+    pg.evaluate("(() => { document.getElementById('gear').click(); document.querySelector('[data-st=\"snd\"]').click(); })()"); pg.wait_for_timeout(300)
+    ok(pg.locator('#sndBtn').get_attribute('aria-checked')=='true' and pg.locator('#musBtn').get_attribute('aria-checked')=='true','due interruttori accesi')
+    pg.locator('#musBtn').click(); pg.wait_for_timeout(1200)
+    st=pg.evaluate('__v3.mus()'); P=pg.evaluate('__v3.P()')
+    ok(st['playing'] is None and P['muteMus'] is True and P['mute'] is False, f'spengo le musiche: silenzio, suoni ancora accesi {st}')
+    ok(pg.locator('#musBtn').get_attribute('aria-checked')=='false','interruttore musiche spento')
+    pg.locator('#sndBtn').click(); pg.wait_for_timeout(200)
+    ok(pg.evaluate('__v3.P().mute') is True and pg.evaluate('__v3.P().muteMus') is True,'spengo anche i suoni')
+    pg.locator('#sndBtn').click(); pg.wait_for_timeout(200)
+    ok(pg.evaluate('__v3.P().mute') is False and pg.evaluate('__v3.P().muteMus') is True,'riaccendo i suoni: le musiche restano spente')
+    pg.reload(); pg.wait_for_timeout(1500); pg.mouse.click(200,300); pg.wait_for_timeout(1500)
+    ok(pg.evaluate('__v3.mus().playing') is None and pg.evaluate('__v3.P().muteMus') is True,'dopo la ricarica le musiche restano spente')
+    pg.evaluate("(() => { document.getElementById('gear').click(); document.querySelector('[data-st=\"snd\"]').click(); })()"); pg.wait_for_timeout(300)
+    pg.locator('#musBtn').click(); pg.wait_for_function("__v3.mus().playing === 'menu'", timeout=15000); ok(True,'riaccendo le musiche: torna il menu')
+    # hidden page
+    pg.evaluate("Object.defineProperty(document,'hidden',{configurable:true,get:()=>true}); document.dispatchEvent(new Event('visibilitychange'))"); pg.wait_for_timeout(300)
+    ok(pg.evaluate('__v3.mus().playing') is None,'uscendo dall\'app la musica si ferma')
+    pg.evaluate("Object.defineProperty(document,'hidden',{configurable:true,get:()=>false}); document.dispatchEvent(new Event('visibilitychange'))")
+    pg.wait_for_function("__v3.mus().playing === 'menu'", timeout=15000); ok(True,'tornando riparte')
+    # old save with single switch off
+    pg.evaluate("(() => { const o = JSON.parse(localStorage.getItem('semeV3.gioco')); o.mute = true; delete o.muteMus; localStorage.setItem('semeV3.gioco', JSON.stringify(o)); })()")
+    pg.reload(); pg.wait_for_timeout(1500)
+    ok(pg.evaluate('__v3.P().muteMus') is True and pg.evaluate('__v3.P().mute') is True,'salvataggio di prima con «Suoni e musica» spento: restano spenti entrambi')
+    ok(not errs, f'nessun errore {errs}')
+    print(f'tutte {N} le prove vanno' if not BAD else f'{BAD} prove su {N} NON vanno')
+    br.close()

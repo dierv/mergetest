@@ -13,7 +13,7 @@
 <!-- V3 (3/12/2026): livelli a caduta + Scacchiera; dal 5/12 al posto della mappa il puzzle (puzzle.js): mondo Giardino da 800 livelli,
      un puzzle da 24 pezzi ogni 100 livelli, un pacchetto ogni 10 stelle. Logica dei livelli in logica.js, livelli in livelli.js
      (fatti da tools/genera.js e tarati con tools/taratura.js), Scacchiera in serra.js, puzzle del mondo in mondo.js; disegni e suoni
-     del gioco v2 (../v2/) e nuovi in art/. -->
+     del gioco v2 (../v2/) e nuovi in art/. Dal 6/12 le musiche di fondo (musica.js, file in musica/): menu, livelli, livelli difficili. -->
 <style>
   :root { --ink: #2b1d14; --card: #fffdf7; --field: #e3e5e4; --gold: #f4b400; --cs: 64px; --sc: 64px; --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); --barH: 50px; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -410,7 +410,13 @@
   .setSec { display: none; flex: 1; overflow-y: auto; padding: 4px 14px 16px; -webkit-overflow-scrolling: touch; } .setSec.on { display: block; }
   .setSec p { font-size: 15px; line-height: 1.4; margin: 6px 2px 10px; }
   .setRow { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 800; font-size: 16px; padding: 8px 2px; }
-  #sndBtn { width: 52px; height: 40px; border-radius: 12px; background: #efe6d6; font-size: 20px; }
+  /* 6/12, l'utente: "in impostazioni metti due interruttori, uno per i suoni e uno per le musiche" */
+  .setRow .lbl { display: flex; align-items: center; gap: 10px; } .setRow .lbl i { font-style: normal; font-size: 22px; width: 28px; text-align: center; }
+  .setRow[hidden] { display: none; }                                   /* «Notifiche» solo nell'app */
+  .sw { position: relative; flex: none; width: 66px; height: 38px; border-radius: 19px; background: #cfc5b3; box-shadow: inset 0 2px 0 rgba(0,0,0,.14); transition: background .15s; }
+  .sw::after { content: ''; position: absolute; top: 4px; left: 4px; width: 30px; height: 30px; border-radius: 50%; background: #fff; box-shadow: 0 2px 0 rgba(0,0,0,.22); transition: transform .15s; }
+  .sw[aria-checked="true"] { background: #3fae45; } .sw[aria-checked="true"]::after { transform: translateX(28px); }
+  .sw:focus-visible { outline: 3px solid #2a6b1d; outline-offset: 2px; }
   .setSec .danger { margin-top: 26px; text-align: center; }
   .ver { color: #8a7a6c; font-size: 12.5px !important; }
   .pfTop { display: flex; align-items: center; gap: 12px; margin: 4px 0 12px; } .pfIc { font-size: 46px; line-height: 1; }
@@ -743,8 +749,9 @@
   <div class="setHead"><b>Impostazioni</b><button id="setX" aria-label="Chiudi">✕</button></div>
   <div class="setTabs"><button data-st="prof" class="on">Profilo</button><button data-st="snd">Suoni</button><button data-st="info">Info</button><button data-st="dbg" id="dbgTab">Debug</button></div>
   <div class="setSec on" data-sec="prof"><div id="profBox"></div><p class="danger"><button class="sbtn alt" id="resetBtn">Ricomincia da capo</button></p></div>
-  <div class="setSec" data-sec="snd"><div class="setRow"><span>Suoni e musica</span><button id="sndBtn" aria-label="Suoni">🔊</button></div>
-    <div class="setRow" id="notiRow" hidden><span>Notifiche</span><button id="notiBtn" aria-label="Notifiche">🔔</button></div></div>
+  <div class="setSec" data-sec="snd"><div class="setRow"><span class="lbl"><i>🔊</i>Suoni</span><button class="sw" id="sndBtn" role="switch" aria-checked="true" aria-label="Suoni"></button></div>
+    <div class="setRow"><span class="lbl"><i>🎵</i>Musiche</span><button class="sw" id="musBtn" role="switch" aria-checked="true" aria-label="Musiche"></button></div>
+    <div class="setRow" id="notiRow" hidden><span class="lbl"><i>🔔</i>Notifiche</span><button class="sw" id="notiBtn" role="switch" aria-checked="true" aria-label="Notifiche"></button></div></div>
   <div class="setSec" data-sec="info">
     <div class="infoList">
       <div><img src="art/vita.webp" alt="">5 · +1 ogni 30 min</div>
@@ -754,7 +761,7 @@
       <div><img src="../v2/art/mondo1/minigioco/frutto1.webp" alt="">gratis ogni 2 ore · 10 punti = 1 <img src="../v2/art/ui/fulmine.webp" alt=""></div>
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
-    <p class="ver" id="ver">versione 20261206-1413</p>
+    <p class="ver" id="ver">versione 20261206-1421</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -787,12 +794,13 @@
   }
 </script>
 <script src="../v2/suoni.js"></script>
-<script src="logica.js?v=20261206-1413"></script>
-<script src="livelli.js?v=20261206-1413"></script>
-<script src="serra.js?v=20261206-1413"></script>
-<script src="puzzle.js?v=20261206-1413"></script>
-<script src="mondo.js?v=20261206-1413"></script>
-<script src="minigioco.js?v=20261206-1413"></script>
+<script src="musica.js?v=20261206-1421"></script>
+<script src="logica.js?v=20261206-1421"></script>
+<script src="livelli.js?v=20261206-1421"></script>
+<script src="serra.js?v=20261206-1421"></script>
+<script src="puzzle.js?v=20261206-1421"></script>
+<script src="mondo.js?v=20261206-1421"></script>
+<script src="minigioco.js?v=20261206-1421"></script>
 <script>
 (function () {
   'use strict';
@@ -849,13 +857,14 @@
   /* ---------- salvataggio (solo su questo telefono) ---------- */
   const KEY = 'semeV3.gioco';
   const fresh = () => ({ v: 1, lvl: 0, stars: 0, coins: COINS_START, lives: LIVES_MAX, livesAt: now(), inf: 0, ch: CH_MAX, chAt: now(), mgAt: 0,
-    sk: 0, pz: null, serra: null, pw: { cesoie: 0, hammer: 0, broom: 0, jolly: 0 }, pwOn: {}, hints: {}, mute: false,
+    sk: 0, pz: null, serra: null, pw: { cesoie: 0, hammer: 0, broom: 0, jolly: 0 }, pwOn: {}, hints: {}, mute: false, muteMus: false,
     g: 'V3', st: 0, top: 1, rws: {}, daily: null, name: '', nameKey: '', icon: '', epoch: 0, updated: 0 });   /* st = stelle vinte in tutto, top = pezzo più alto fatto (collezione) */
   let P = fresh();
   try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o && o.v === 1) P = Object.assign(fresh(), upgrade(o)); } catch (e) { /* salvataggio rovinato: si riparte */ }
   /* salvataggi di prima del puzzle (mappa a sezioni, fino al 4/12): tavole della Scacchiera completate = pezzi scoperti (sk); le stelle
      vinte finora tornano tutte, per i pacchetti (le missioni della mappa non ci sono più) */
   function upgrade(o) {
+    if (o.muteMus === undefined) o.muteMus = !!o.mute;                 /* fino al 6/12 un solo interruttore «Suoni e musica» */
     if (o.pz === undefined && o.sk === undefined) {
       let sk = 0; while (o['found' + sk] || (o.serra && o.serra.k === sk && o.serra.done)) sk++;
       o.sk = sk; o.stars = Math.max(o.stars || 0, o.st || 0);
@@ -872,8 +881,16 @@
   const SILENT = SPD < 1;
   const snd = (ev, p) => { if (!P.mute && window.SUONI && !SILENT) SUONI.play(ev, SND[ev] || 'A', p); };
   document.addEventListener('pointerdown', () => { if (window.SUONI && !P.mute) SUONI.unlock(); }, { capture: true });
-  $('sndBtn').onclick = () => { P.mute = !P.mute; save(); $('sndBtn').textContent = P.mute ? '🔇' : '🔊'; };
-  $('sndBtn').textContent = P.mute ? '🔇' : '🔊';
+  const swSet = (id, v) => $(id).setAttribute('aria-checked', v ? 'true' : 'false');
+  $('sndBtn').onclick = () => { P.mute = !P.mute; save(); swSet('sndBtn', !P.mute); snd('tasto'); };
+  swSet('sndBtn', !P.mute);
+  /* musiche di fondo (musica.js): menu nella Home e nelle schede, «gioco» nei livelli, «difficile» nei livelli difficili */
+  const MUS = window.MUSICA || { want() {}, setOn() {}, hold() {}, silent() {}, state: () => ({}) };
+  MUS.silent(SILENT); MUS.setOn(!P.muteMus);
+  $('musBtn').onclick = () => { P.muteMus = !P.muteMus; save(); swSet('musBtn', !P.muteMus); MUS.setOn(!P.muteMus); snd('tasto'); };
+  swSet('musBtn', !P.muteMus);
+  function musFor(id) { try { MUS.want(id === 'game' ? (L[lvI] && L[lvI].hard ? 'difficile' : 'gioco') : 'menu'); } catch (e) { MUS.want('menu'); } }
+  musFor('home');
 
   /* ---------- vite e cariche che tornano col tempo ---------- */
   const infinite = () => P.inf > now();
@@ -918,6 +935,7 @@
   /* ---------- schermate ---------- */
   function show(id) {
     ['home', 'game', 'serraScr', 'questScr', 'collScr', 'rankScr', 'shopScr'].forEach(x => $(x).classList.toggle('on', x === id)); document.body.dataset.scr = id;
+    musFor(id);
     document.body.classList.add('top');
     document.body.classList.toggle('tabsOn', ['home', 'questScr', 'collScr', 'rankScr', 'shopScr'].includes(id));   /* schede in basso: mappa e schede, non nei livelli né nella Scacchiera */
     document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === id));
@@ -1109,7 +1127,7 @@
   }
   $('resetBtn').onclick = () => {
     const c = ov('<h2>Ricominciare da capo?</h2><p>Livelli, stelle, puzzle, monete e Scacchiera tornano all\'inizio (anche online). Nome e icona restano.</p><button class="bt alt" id="yBtn">Sì, ricomincia</button><button class="bt lite" id="nBtn">No</button>');
-    c.querySelector('#yBtn').onclick = () => { const k = { mute: P.mute, name: P.name, nameKey: P.nameKey, icon: P.icon }; P = Object.assign(fresh(), k, { epoch: now() }); SB = null; save(); pushCloud(); closeOv(); closeSet(); renderHome(); PZ.layout(true); };
+    c.querySelector('#yBtn').onclick = () => { const k = { mute: P.mute, muteMus: P.muteMus, name: P.name, nameKey: P.nameKey, icon: P.icon }; P = Object.assign(fresh(), k, { epoch: now() }); SB = null; save(); pushCloud(); closeOv(); closeSet(); renderHome(); PZ.layout(true); };
     c.querySelector('#nBtn').onclick = () => closeOv();
   };
   $('serraBtn').onclick = () => { if (PZ.busy()) return; snd('tasto'); openSerra(); };
@@ -1862,7 +1880,7 @@
       },
       onClose: () => renderSerra(),
       snd: (e, p) => snd(e, p),
-      music: (on, dur) => { if (!window.SUONI || !SUONI.music) return; if (on && !P.mute && !SILENT) SUONI.music.start('B', { dur, hold: true }); else SUONI.music.stop(); } });
+      music: (on, dur) => { MUS.hold(on); if (!window.SUONI || !SUONI.music) return; if (on && !P.muteMus && !SILENT) SUONI.music.start('B', { dur, hold: true }); else SUONI.music.stop(); } });
   }
   $('mgBtn').onclick = () => { snd('tasto'); openMg(); };
 
@@ -2125,7 +2143,7 @@
     P.notiAsked = true; save();
     try { const r = await NOTI('requestPermissions'); return r && r.display; } catch (e) { return null; }
   }
-  function notiBtn() { $('notiBtn').textContent = P.noti === false ? '🔕' : '🔔'; }
+  function notiBtn() { swSet('notiBtn', P.noti !== false); }
   if (NOTI) {
     $('notiRow').hidden = false; notiBtn();
     $('notiBtn').onclick = async () => {
@@ -2425,7 +2443,7 @@
   dailyBadge();
 
   /* ---------- per le prove automatiche ---------- */
-  window.__v3 = { state: () => s, busy: () => busy, start, drop: c => { doDrop(c); }, P: () => P, home: goHome, save,
+  window.__v3 = { state: () => s, busy: () => busy, start, mus: () => MUS.state(), drop: c => { doDrop(c); }, P: () => P, home: goHome, save,
     ov: () => $('ov').classList.contains('on') ? $('ov').textContent.replace(/\s+/g, ' ').trim() : '',
     scr: () => ['home', 'game', 'serraScr'].find(x => $(x).classList.contains('on')),
     time: ms => { TOFF += ms; renderBar(); }, now, notiList: () => notiList().map(n => ({ id: n.id, title: n.title, at: +n.schedule.at })), srv: ms => { SRV = ms == null ? null : { s: Date.now() + ms, m: performance.now() }; srvFail = ms == null; srvRender(); }, playBtn: () => $('playBtn').textContent,
