@@ -414,7 +414,8 @@
   .sw::after { content: ''; position: absolute; top: 4px; left: 4px; width: 30px; height: 30px; border-radius: 50%; background: #fff; box-shadow: 0 2px 0 rgba(0,0,0,.22); transition: transform .15s; }
   .sw[aria-checked="true"] { background: #3fae45; } .sw[aria-checked="true"]::after { transform: translateX(28px); }
   .sw:focus-visible { outline: 3px solid #2a6b1d; outline-offset: 2px; }
-  .setSec .danger { margin-top: 26px; text-align: center; }
+  .setSec .links { margin: 16px 0 0; text-align: center; font-weight: 800; } .setSec .links a { color: var(--navy); }
+  .setSec .danger { margin-top: 26px; text-align: center; } .setSec .danger.del { margin-top: 10px; } #delAccBtn.sbtn.alt { border-color: #8e2219; background: linear-gradient(#ff8a7a, #e8493c 55%, #c9342a); box-shadow: inset 0 3px 0 rgba(255,255,255,.45), inset 0 -3px 0 rgba(0,0,0,.1), 0 4px 0 #8e2219; --o: #8e2219; }
   .ver { color: #8a7a6c; font-size: 12.5px !important; }
   .pfTop { display: flex; align-items: center; gap: 12px; margin: 4px 0 12px; } .pfIc { font-size: 46px; line-height: 1; }
   .pfTop b { display: block; font-size: 20px; } .pfTop small { color: #7a6a5c; font-weight: 700; }
@@ -768,7 +769,7 @@
 <div id="set"><div class="setBox">
   <div class="setHead"><b>Impostazioni</b><button id="setX" aria-label="Chiudi">✕</button></div>
   <div class="setTabs"><button data-st="prof" class="on">Profilo</button><button data-st="snd">Suoni</button><button data-st="info">Info</button><button data-st="dbg" id="dbgTab">Debug</button></div>
-  <div class="setSec on" data-sec="prof"><div id="profBox"></div><p class="danger"><button class="sbtn alt" id="resetBtn">Ricomincia da capo</button></p></div>
+  <div class="setSec on" data-sec="prof"><div id="profBox"></div><p class="danger"><button class="sbtn alt" id="resetBtn">Ricomincia da capo</button></p><p class="danger del"><button class="sbtn alt" id="delAccBtn">Elimina account</button></p></div>
   <div class="setSec" data-sec="snd"><div class="setRow"><span class="lbl"><i>🔊</i>Suoni</span><button class="sw" id="sndBtn" role="switch" aria-checked="true" aria-label="Suoni"></button></div>
     <div class="setRow"><span class="lbl"><i>🎵</i>Musiche</span><button class="sw" id="musBtn" role="switch" aria-checked="true" aria-label="Musiche"></button></div>
     <div class="setRow" id="notiRow" hidden><span class="lbl"><i>🔔</i>Notifiche</span><button class="sw" id="notiBtn" role="switch" aria-checked="true" aria-label="Notifiche"></button></div></div>
@@ -781,7 +782,8 @@
       <div><img src="../v2/art/mondo1/minigioco/frutto1.webp" alt="">gratis ogni 2 ore · 10 punti = 1 <img src="../v2/art/ui/fulmine.webp" alt=""></div>
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
-    <p class="ver" id="ver">versione 20261206-1602</p>
+    <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
+    <p class="ver" id="ver">versione 20261206-1606</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -814,13 +816,13 @@
   }
 </script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261206-1602"></script>
-<script src="logica.js?v=20261206-1602"></script>
-<script src="livelli.js?v=20261206-1602"></script>
-<script src="serra.js?v=20261206-1602"></script>
-<script src="puzzle.js?v=20261206-1602"></script>
-<script src="mondo.js?v=20261206-1602"></script>
-<script src="minigioco.js?v=20261206-1602"></script>
+<script src="musica.js?v=20261206-1606"></script>
+<script src="logica.js?v=20261206-1606"></script>
+<script src="livelli.js?v=20261206-1606"></script>
+<script src="serra.js?v=20261206-1606"></script>
+<script src="puzzle.js?v=20261206-1606"></script>
+<script src="mondo.js?v=20261206-1606"></script>
+<script src="minigioco.js?v=20261206-1606"></script>
 <script>
 (function () {
   'use strict';
@@ -1289,6 +1291,32 @@
     c.querySelector('#yBtn').onclick = () => { const k = { mute: P.mute, muteMus: P.muteMus, name: P.name, nameKey: P.nameKey, icon: P.icon }; P = Object.assign(fresh(), k, { epoch: now() }); SB = null; save(); pushCloud(); closeOv(); closeSet(); renderHome(); PZ.layout(true); };
     c.querySelector('#nBtn').onclick = () => closeOv();
   };
+  /* Elimina account (6/12, per Apple: chi crea un account nell'app deve poterlo cancellare dall'app): nome, classifiche, foto e salvataggio
+     online si cancellano, poi l'utente di Firebase; sul telefono si riparte da zero (senza riprendere il nome della v2) */
+  $('delAccBtn').onclick = () => {
+    snd('tasto');
+    const c = ov('<h2>Eliminare l\'account?</h2><p>Si cancellano per sempre nome, foto, classifiche e progressi, anche online. Gli acquisti fatti non tornano.</p><button class="bt alt" id="yBtn">Sì, elimina</button><button class="bt lite" id="nBtn">No</button>');
+    c.querySelector('#nBtn').onclick = () => closeOv();
+    c.querySelector('#yBtn').onclick = async () => {
+      const b = c.querySelector('#yBtn'); b.disabled = true; b.textContent = '…';
+      if (!(await deleteAccount())) { b.disabled = false; b.textContent = 'Sì, elimina'; toast('Serve internet per eliminare l\'account'); return; }
+      RESTORING = true;
+      try { localStorage.setItem(KEY, JSON.stringify(Object.assign(fresh(), { noV2: true, mute: P.mute, muteMus: P.muteMus, epoch: now() }))); localStorage.removeItem(KEY + '.cloud'); } catch (e) { /* niente spazio */ }
+      location.reload();
+    };
+  };
+  async function deleteAccount() {
+    if (!AUTH || !authUser) return !P.name;                            /* mai andato online: c'è solo il telefono */
+    const uid = authUser.uid, gone = p => db(p, 'DELETE').catch(e => { if (e.status !== 401 && e.status !== 403) throw e; });
+    try {
+      if (P.nameKey) await gone('names/' + encodeURIComponent(P.nameKey));
+      await gone(`players/${uid}`); await gone(`saves/${uid}`); await gone(`pics/${uid}`);
+      const wks = await db('weeks', 'GET', undefined, { pub: true, q: 'shallow=true' }).catch(() => null);
+      for (const w of Object.keys(wks || {})) await gone(`weeks/${w}/${uid}`);
+    } catch (e) { return false; }
+    try { await AUTH.A.deleteUser(authUser); } catch (e) { try { await AUTH.A.signOut(AUTH.auth); } catch (e2) { /* già fuori */ } }   /* Google da poco non collegato: si esce */
+    return true;
+  }
   $('serraBtn').onclick = () => { if (PZ.busy()) return; snd('tasto'); openSerra(); };
   /* la pagina non si scorre mai: se la tastiera (nome nel Profilo) la lascia spostata, la barra in alto finisce sotto il notch
      (3/12, l'utente: "su iphone la barra alta ad un certo punto è andata sotto il notch") → si rimette a posto */
@@ -2646,7 +2674,7 @@
   document.addEventListener('visibilitychange', () => { if (!authUser) return; if (document.hidden) pushCloud(true); else pullCloud().then(() => pushCloud()); });
   setInterval(() => { if (!document.hidden && authUser) { if (!cloudOk) { pushRow(); pullCloud(); } else { nameRetry(); pushCloud(); } } if (AUTH && !authUser && !document.hidden) signInAnon(); }, 30e3);
   /* il nome della v2 su questo telefono (stesso account): si riprende da solo appena c'è l'accesso */
-  if (!P.name && !P.nameAgain) try { const o = JSON.parse(localStorage.getItem('semeV2.save') || 'null'); if (o && o.name) { P.nameAgain = o.name; if (ICONS.includes(o.icon)) P.icon = o.icon; } } catch (e) { /* niente */ }
+  if (!P.name && !P.nameAgain && !P.noV2) try { const o = JSON.parse(localStorage.getItem('semeV2.save') || 'null'); if (o && o.name) { P.nameAgain = o.name; if (ICONS.includes(o.icon)) P.icon = o.icon; } } catch (e) { /* niente */ }
   try { if (sessionStorage.getItem('semeV3.restored')) { sessionStorage.removeItem('semeV3.restored'); setTimeout(() => toast('Ripreso il salvataggio dal cloud'), 600); } } catch (e) { /* niente */ }
   if (window.semeAuth) initAuth();
   dailyBadge();
