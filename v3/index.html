@@ -608,7 +608,7 @@
   /* Scalata del mese (6/12) */
   #passBtn { position: absolute; left: 0; top: 0; z-index: 4; width: 58px; display: grid; justify-items: center; }
   #passBtn img { width: 50px; height: 50px; filter: drop-shadow(0 3px 2px rgba(0,0,0,.3)); }
-  #passBtn b { position: absolute; top: 12px; left: 0; right: 0; text-align: center; font: 900 18px/26px var(--fd); color: #fff; --o: #8a5a00; text-shadow: 0 1.5px 0 var(--o), 1.5px 0 0 var(--o), -1.5px 0 0 var(--o), 0 -1.5px 0 var(--o); }
+  #passBtn b { position: absolute; top: 5px; left: 0; right: 0; text-align: center; font: 900 18px/26px var(--fd); color: #fff; --o: #8a5a00; text-shadow: 0 1.5px 0 var(--o), 1.5px 0 0 var(--o), -1.5px 0 0 var(--o), 0 -1.5px 0 var(--o); }
   #passBtn small { margin-top: -4px; padding: 1px 6px; border-radius: 8px; background: #fff; color: var(--navy); font: 900 11px/15px var(--fd); box-shadow: 0 2px 0 rgba(0,0,0,.15); }
   #passBtn .dot { position: absolute; top: 0; right: 2px; width: 14px; height: 14px; border-radius: 50%; background: #e33; border: 2px solid #fff; display: none; } #passBtn .dot.on { display: block; }
   #passBtn.bump { animation: pzbump .35s ease-out; }
@@ -886,7 +886,7 @@
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261206-1733</p>
+    <p class="ver" id="ver">versione 20261206-1754</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -918,16 +918,16 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261206-1733"></script>
-<script src="lingua.js?v=20261206-1733"></script>
+<script src="lingua_en.js?v=20261206-1754"></script>
+<script src="lingua.js?v=20261206-1754"></script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261206-1733"></script>
-<script src="logica.js?v=20261206-1733"></script>
-<script src="livelli.js?v=20261206-1733"></script>
-<script src="serra.js?v=20261206-1733"></script>
-<script src="puzzle.js?v=20261206-1733"></script>
-<script src="mondo.js?v=20261206-1733"></script>
-<script src="minigioco.js?v=20261206-1733"></script>
+<script src="musica.js?v=20261206-1754"></script>
+<script src="logica.js?v=20261206-1754"></script>
+<script src="livelli.js?v=20261206-1754"></script>
+<script src="serra.js?v=20261206-1754"></script>
+<script src="puzzle.js?v=20261206-1754"></script>
+<script src="mondo.js?v=20261206-1754"></script>
+<script src="minigioco.js?v=20261206-1754"></script>
 <script>
 (function () {
   'use strict';
@@ -2608,7 +2608,7 @@
     $('set').classList.add('on'); document.querySelectorAll('.setTabs button').forEach(b => b.classList.toggle('on', b.dataset.st === sec));
     document.querySelectorAll('.setSec').forEach(x => x.classList.toggle('on', x.dataset.sec === sec)); if (sec === 'prof') renderProf();
   }
-  const closeSet = () => $('set').classList.remove('on');
+  const closeSet = () => { $('set').classList.remove('on'); nameShown(); };
   /* menu Debug: solo sul web */
   if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) $('dbgTab').hidden = true;
   const DBG_QUICK = [[1, 'Inizio'], [8, T('Martello')], [20, T('Ape')], [25, 'Vasi'], [101, 'Formiche'], [201, 'Rovi'], [301, 'Palude'], [401, 'Fuoco'], [501, 'Farfalle'], [601, 'Ragnatele'], [701, 'Buio'], [800, 'Ultimo']];
@@ -2808,10 +2808,15 @@
   srvWatch(15e3);                                                    /* se in 15 s l'ora del server non arriva: «Serve internet» e «Riprova» */
   addEventListener('seme-auth-failed', () => { authFailed = true; srvFail = true; srvRender(); renderProf(); });
   async function afterAuth() { renderProf(); syncTime(); await pullCloud(); await nameRetry(); pushCloud(); pushWeek(); wkClaim(); if ($('rankScr').classList.contains('on')) renderRank(true); }
+  /* 6/12, l'utente: "non chiedermi il nome se l'ho già messo… la schermata deve aggiornarsi subito": appena il nome c'è (o si riprende) la classifica si rifà */
+  let nameFail = false;
+  const askName = () => !P.name && (!P.nameAgain || nameFail);
+  function nameShown() { if ($('rankScr').classList.contains('on')) renderRank(); }
   async function nameRetry() {
     if (nameBusy || !authUser || !cloudOk || P.name || !P.nameAgain) return false;
     nameBusy = true;
-    try { const n = P.nameAgain; if (await claimName(n) === 'ok' && !P.name && P.nameAgain === n) { P.name = n; P.nameKey = nameKey(n); delete P.nameAgain; save(); renderProf(); pushRow(); rankAt = 0; return true; } }
+    try { const n = P.nameAgain, r = await claimName(n); if (r === 'ok' && !P.name && P.nameAgain === n) { P.name = n; P.nameKey = nameKey(n); delete P.nameAgain; save(); renderProf(); pushRow(); rankAt = 0; nameShown(); return true; }
+      if (r === 'taken') { nameFail = true; nameShown(); } }
     finally { nameBusy = false; }
     return false;
   }
@@ -2947,7 +2952,7 @@
     if (res === 'taken') { renderProf(); toast(tl`«${name}» è già usato da un altro giocatore: scegline un altro`); return; }
     if (res !== 'ok') { renderProf(); toast(T('Nome non salvato: ') + (netErr || T('nessun collegamento'))); return; }
     P.name = name; P.nameKey = nameKey(name); P.icon = icon; delete P.nameAgain; save(); rankAt = 0;
-    $('pfName').value = name; renderProf(); toast(tl`Ciao ${name}! Sei in classifica`); pushRow(); pushCloud(); pushWeek();
+    $('pfName').value = name; renderProf(); toast(tl`Ciao ${name}! Sei in classifica`); pushRow(); pushCloud(); pushWeek(); nameShown();
   });
   /* classifica: prima il livello raggiunto, poi le stelle */
   const rkSort = (a, b) => b.lvl - a.lvl || b.st - a.st || a.name.localeCompare(b.name);
@@ -2980,9 +2985,9 @@
   }
   async function renderWeek(force) {
     const el = $('rankBody'), me = authUser && authUser.uid; wkRoll();
-    const head = tl`<div class="rkTabs"><button class="on" data-rk="wk">Settimana</button><button data-rk="all">Sempre</button></div>` +
+    const head = () => tl`<div class="rkTabs"><button class="on" data-rk="wk">Settimana</button><button data-rk="all">Sempre</button></div>` +
       `<div class="wkTime">⏱ ${dhm(weekEnd(now()) - now())}</div>` +
-      (P.name ? '' : tl`<div class="rkName"><span>Il tuo nome?</span><button class="sbtn" data-rk="name">Scegli</button></div>`);
+      (askName() ? tl`<div class="rkName"><span>Il tuo nome?</span><button class="sbtn" data-rk="name">Scegli</button></div>` : '');
     let shown = [];
     const rows = () => {
       if (!wkRows) return podium([], -1) + `<p class="rkMsg">${wkErr ? (/40[13]/.test(wkErr) ? T('Il torneo non è ancora attivo online.') : T('Senza internet')) : authFailed ? T('Senza internet') : '…'}</p>`;
@@ -2993,18 +2998,18 @@
       shown = list;
       return podium(list, mine) + rkRows(list, mine, true) + (list.length ? '' : T('<p class="rkMsg">Vinci un livello e sei primo!</p>'));
     };
-    el.innerHTML = '<div class="pane">' + head + rows() + '</div>'; loadPics(shown);
+    el.innerHTML = '<div class="pane">' + head() + rows() + '</div>'; loadPics(shown);
     nameRetry();
     if (AUTH && (force || !wkAt || now() - wkAt > 30e3)) {
       try { if (P.wkPts > 0) await pushWeek(); wkRows = await loadWeek(P.wk); wkErr = ''; } catch (e) { wkErr = errText(e); }
       wkAt = now();
-      if ($('rankScr').classList.contains('on') && rkMode === 'wk') { el.innerHTML = '<div class="pane">' + head + rows() + '</div>'; loadPics(shown); }
+      if ($('rankScr').classList.contains('on') && rkMode === 'wk') { el.innerHTML = '<div class="pane">' + head() + rows() + '</div>'; loadPics(shown); }
     }
   }
   async function renderRank(force) {
     if (rkMode === 'wk') return renderWeek(force);
     const el = $('rankBody'), me = authUser && authUser.uid;
-    const head = tl`<div class="rkTabs"><button data-rk="wk">Settimana</button><button class="on" data-rk="all">Sempre</button></div>` + (P.name ? '' : tl`<div class="rkName"><span>Il tuo nome?</span><button class="sbtn" data-rk="name">Scegli</button></div>`);
+    const head = () => tl`<div class="rkTabs"><button data-rk="wk">Settimana</button><button class="on" data-rk="all">Sempre</button></div>` + (askName() ? tl`<div class="rkName"><span>Il tuo nome?</span><button class="sbtn" data-rk="name">Scegli</button></div>` : '');
     let shown = [];
     const rows = () => {
       if (!rankRows) return `<p class="rkMsg">${rankErr || authFailed ? T('Senza internet') : '…'}</p>`;
@@ -3014,12 +3019,12 @@
       shown = list;
       return rkRows(list, mine, false) + (rankErr ? tl`<p class="rkMsg">Ultimo aggiornamento non riuscito: ${rankErr}</p>` : '');
     };
-    el.innerHTML = '<div class="pane">' + head + rows() + '</div>'; loadPics(shown);
+    el.innerHTML = '<div class="pane">' + head() + rows() + '</div>'; loadPics(shown);
     nameRetry();
     if (AUTH && (force || !rankAt || now() - rankAt > 30e3)) {
       await loadRank();
       if (P.name && me && rankRows && !rankErr) { const r = rankRows.find(x => x.uid === me); if ((!r || r.name !== P.name) && await pushRow(false, true)) await loadRank(); }
-      if ($('rankScr').classList.contains('on') && rkMode === 'all') { el.innerHTML = '<div class="pane">' + head + rows() + '</div>'; loadPics(shown); }
+      if ($('rankScr').classList.contains('on') && rkMode === 'all') { el.innerHTML = '<div class="pane">' + head() + rows() + '</div>'; loadPics(shown); }
     }
   }
   $('rankBody').addEventListener('click', ev => {
