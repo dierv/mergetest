@@ -828,7 +828,7 @@
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261206-1630</p>
+    <p class="ver" id="ver">versione 20261206-1635</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -861,13 +861,13 @@
   }
 </script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261206-1630"></script>
-<script src="logica.js?v=20261206-1630"></script>
-<script src="livelli.js?v=20261206-1630"></script>
-<script src="serra.js?v=20261206-1630"></script>
-<script src="puzzle.js?v=20261206-1630"></script>
-<script src="mondo.js?v=20261206-1630"></script>
-<script src="minigioco.js?v=20261206-1630"></script>
+<script src="musica.js?v=20261206-1635"></script>
+<script src="logica.js?v=20261206-1635"></script>
+<script src="livelli.js?v=20261206-1635"></script>
+<script src="serra.js?v=20261206-1635"></script>
+<script src="puzzle.js?v=20261206-1635"></script>
+<script src="mondo.js?v=20261206-1635"></script>
+<script src="minigioco.js?v=20261206-1635"></script>
 <script>
 (function () {
   'use strict';
@@ -2327,7 +2327,7 @@
     let sec0 = '';
     $('shopBody').innerHTML = SHOP.map(it => {
       const h = it.sec !== sec0 ? `${sec0 ? '</div>' : ''}<div class="pane"><h3>${it.sec}</h3>` : ''; sec0 = it.sec;
-      const btn = it.coins ? `<button class="buy c" data-s="${it.id}"${P.coins >= it.coins && (!it.ok || it.ok()) ? '' : ' disabled'}>${fmt(it.coins)} ${coinIc}</button>` : `<button class="buy" data-s="${it.id}">${it.eur}<small>prova</small></button>`;
+      const btn = it.coins ? `<button class="buy c" data-s="${it.id}"${P.coins >= it.coins && (!it.ok || it.ok()) ? '' : ' disabled'}>${fmt(it.coins)} ${coinIc}</button>` : `<button class="buy" data-s="${it.id}">${priceOf(it.id, it.eur)}${IAPP ? '' : '<small>prova</small>'}</button>`;
       return h + `<div class="si"><img class="p" src="${it.img}" alt=""><span class="tx"><b>${it.name}</b>${it.gain.pw ? icRow(it.gain) : ''}</span>${btn}</div>`;
     }).join('') + '</div>';
     $('shopBody').querySelectorAll('[data-s]').forEach(b => b.onclick = () => buy(b.dataset.s, b));
@@ -2335,13 +2335,57 @@
   function buy(id, btn) {
     const it = SHOP.find(x => x.id === id); if (!it || (it.ok && !it.ok())) return;
     if (it.coins) { if (P.coins < it.coins) { snd('errore'); toast('Monete: ' + fmt(P.coins) + ' / ' + fmt(it.coins)); return; } P.coins -= it.coins; }
+    else if (IAPP) { iapBuy(id, btn); return; }                       /* nell'app: acquisto vero (App Store / Google Play) */
+    grantShop(it, btn);
+  }
+  function grantShop(it, btn) {
     const g = it.gain;
     if (g.coins) P.coins += g.coins; if (g.ch) P.ch += g.ch; if (g.pw) POWERS.forEach(p => P.pw[p.id] = (P.pw[p.id] || 0) + g.pw);
     if (g.infMin) P.inf = Math.max(P.inf, now()) + g.infMin * 60e3;
     if (g.lives) { P.lives = livesMax(); P.livesAt = now(); }
     save(); snd('acquisto'); renderBar(); if (g.coins) bumpBar('cCoins'); if (g.infMin) bumpBar('cLives');
     if (btn) { const b = btn.getBoundingClientRect(); sparks(b.left + b.width / 2, b.top + b.height / 2, 14, 50); }
-    toast('✓ ' + it.name); renderShop();
+    toast('✓ ' + it.name); if ($('shopScr').classList.contains('on')) renderShop();
+  }
+
+  /* ---------- acquisti veri (6/12): plugin @capgo/native-purchases (StoreKit 2 su iPhone, Google Play Billing su Android).
+     Tutti «consumabili»: monete, pacchetti e la Scalata Pro del mese. Ogni transazione si dà una volta sola (P.iap). Sul sito restano finti. ---------- */
+  const IAP_IDS = { m1: 'mergeheim.monete.1000', m2: 'mergeheim.monete.2750', m3: 'mergeheim.monete.6000', b1: 'mergeheim.pacchetto.piccolo', b2: 'mergeheim.pacchetto.grande', pro: 'mergeheim.scalata.pro' };
+  const IAPP = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins && window.Capacitor.Plugins.NativePurchases || null;
+  const PRICES = {};                                                   /* prezzi del negozio (nella valuta del giocatore) */
+  const priceOf = (id, eur) => PRICES[id] || eur;
+  const idOfProduct = pid => Object.keys(IAP_IDS).find(k => IAP_IDS[k] === pid);
+  async function iapInit() {
+    if (!IAPP) return;
+    try {
+      const r = await IAPP.getProducts({ productIdentifiers: Object.values(IAP_IDS), productType: 'inapp' });
+      (r.products || []).forEach(p => { const k = idOfProduct(p.identifier || p.productIdentifier); if (k && p.priceString) PRICES[k] = p.priceString; });
+    } catch (e) { /* negozio non raggiungibile: restano i prezzi in euro */ }
+    try { IAPP.addListener('transactionUpdated', t => iapGrant(t, null)); } catch (e) { /* vecchie versioni */ }
+  }
+  function iapGrant(t, btn) {                                          /* dà quello che è stato pagato, una volta sola */
+    if (!t) return false;
+    const pid = t.productIdentifier || t.productId, tid = String(t.transactionId || t.orderId || t.purchaseToken || ''), k = idOfProduct(pid);
+    if (!k) return false;
+    P.iap = P.iap || [];
+    if (tid && P.iap.includes(tid)) return false;
+    if (tid) { P.iap.push(tid); if (P.iap.length > 200) P.iap = P.iap.slice(-200); }
+    if (k === 'pro') proOn(); else grantShop(SHOP.find(x => x.id === k), btn);
+    save(); pushCloud();
+    if (t.purchaseToken && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'android') IAPP.consumePurchase({ purchaseToken: t.purchaseToken }).catch(() => {});   /* Android: si può ricomprare */
+    return true;
+  }
+  async function iapBuy(id, btn) {
+    if (!IAPP || !IAP_IDS[id]) return;
+    if (btn) btn.disabled = true;
+    try {
+      const t = await IAPP.purchaseProduct({ productIdentifier: IAP_IDS[id], productType: 'inapp', quantity: 1 });
+      if (!iapGrant(t, btn) && !t) toast('Acquisto in attesa');
+    } catch (e) {
+      const m = String(e && (e.message || e.code) || '');
+      if (!/cancel/i.test(m)) { snd('errore'); toast('Acquisto non riuscito'); }
+    }
+    if (btn) btn.disabled = false;
   }
 
   /* ---------- Scalata del mese (6/12, l'utente: "facciamo anche una scaletta, che ogni merge che facciamo viene conteggiato per salire
@@ -2404,7 +2448,7 @@
     const keep = $('passBody').scrollTop;
     $('passHead').innerHTML = `<div class="psHead"><button class="sbtn lite back" id="psBack">‹</button><h3>Scalata di ${MESI[d.getUTCMonth()]}</h3><span class="pst">⏱ ${days}g ${hrs}h</span></div>` +
       `<div class="psBar"><i style="width:${pct.toFixed(1)}%"></i><span>${t < PASS_N ? `Gradino ${t + 1}: ${p.pts - lo}/${hi - lo} fusioni` : 'Scalata completata!'}</span></div>` +
-      (p.pro ? '' : `<div class="psPro"><div class="tx"><b>Scalata Pro</b>Tutti i premi Pro e per tutto il mese:<div class="perk"><span><img src="${MY}vita.webp" alt="">8</span><span><img src="${IC.ch}" alt="">15</span><span>${avHtml(P.icon || ICONS[0], GOLD_FRAME, P.pic, 28)}</span></div></div><button class="sbtn" id="psBuy">${PASS_EUR}</button></div>`);
+      (p.pro ? '' : `<div class="psPro"><div class="tx"><b>Scalata Pro</b>Tutti i premi Pro e per tutto il mese:<div class="perk"><span><img src="${MY}vita.webp" alt="">8</span><span><img src="${IC.ch}" alt="">15</span><span>${avHtml(P.icon || ICONS[0], GOLD_FRAME, P.pic, 28)}</span></div></div><button class="sbtn" id="psBuy">${priceOf('pro', PASS_EUR)}</button></div>`);
     $('passBody').innerHTML = `<div class="pane"><div class="psCols"><div class="h">Base</div><div></div><div class="h pro">Pro ${p.pro ? '✓' : ''}</div>${rows}</div></div>`;
     $('passBody').scrollTop = keep;
     $('psBack').onclick = () => { snd('tasto'); goHome(); };
@@ -2417,7 +2461,12 @@
     if (scrollNow) { const n = $('psN' + Math.max(0, Math.min(PASS_N - 1, t - 1))); if (n) n.scrollIntoView({ block: 'center' }); }
   }
   function openPass() { show('passScr'); renderPass(true); }
-  function buyPro() {                                                 /* soldi veri: nella prova finti e gratis, come lo shop (poi acquisti in-app) */
+  function buyPro() {                                                 /* nell'app acquisto vero; sul sito finto e gratis, come lo shop */
+    const p = passState(); if (p.pro) return;
+    if (IAPP) { iapBuy('pro', $('psBuy')); return; }
+    proOn();
+  }
+  function proOn() {
     const p = passState(); if (p.pro) return;
     p.pro = true; PRO_ON = true; P.lives = Math.max(P.lives, livesMax()); P.livesAt = now(); P.ch = Math.max(P.ch, chMax()); save(); snd('acquisto'); renderBar();
     const c = ov(`<h2>Scalata Pro!</h2><div class="unl">${avHtml(P.icon || ICONS[0], GOLD_FRAME, P.pic, 120)}</div><p>Fino alla fine del mese: <b>8 vite</b>, <b>15 cariche</b> e la cornice d'oro. E tutti i premi Pro!</p><button class="bt" id="useBtn">Usa la cornice d'oro</button><button class="bt lite" id="okBtn">OK</button>`);
@@ -2902,7 +2951,7 @@
       if (document.querySelectorAll('#pcLay .piece:not(.aim):not(.ghost):not(.vase):not(.ant):not(.spfly)').length !== pcs.size) bad.push('elementi in più');
       return bad;
     } };
-  regen(); goHome();
+  regen(); goHome(); iapInit();
 })();
 </script>
 </body>
