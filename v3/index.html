@@ -124,7 +124,29 @@
   .bush .bs { position: absolute; left: -2%; top: -2%; width: 104%; height: 104%; }
   .bush .hid { position: absolute; left: 14%; top: 14%; width: 72%; height: 72%; display: none; }
   .bush .bs.th, .bush.rado .bs.tk { display: none; }
-  .bush.rado .bs.th, .bush.rado .hid { display: block; }   /* l'oggetto sta sotto i rametti: si vede che c'è qualcosa, non cosa (3/12, l'utente) */
+  .bush.rado .bs.th, .bush.rado .hid { display: block; }
+  /* nuovi ostacoli (6/12): rovi (col pezzo inglobato che si vede in mezzo), fuoco col conto alla rovescia, palude sul fondo della casella */
+  .bush.rovo .bs.ro { display: block; position: absolute; inset: -2%; width: 104%; height: 104%; }
+  .bush.rovo .hid { display: block; }
+  .fire { position: absolute; left: 0; top: 0; width: var(--cs); height: var(--cs); }
+  /* animati (6/12, l'utente: "il fuoco deve essere animato, o creiamo una gif o particelle", "anche la formica la farei animata",
+     "e la palude magari con le bolle che gorgoglia") */
+  .fire img { position: absolute; inset: 4%; width: 92%; height: 92%; animation: flick .45s ease-in-out infinite alternate; transform-origin: 50% 90%; }
+  .fire i { position: absolute; bottom: 30%; width: 7%; height: 7%; border-radius: 50%; background: radial-gradient(#fff7b0, #ffb020 60%, #ff5a12); opacity: 0; animation: ember 1.3s ease-out infinite; }
+  .fire i:nth-of-type(1) { left: 30%; animation-delay: 0s; } .fire i:nth-of-type(2) { left: 55%; animation-delay: .45s; width: 5%; height: 5%; }
+  .fire i:nth-of-type(3) { left: 44%; animation-delay: .8s; } .fire i:nth-of-type(4) { left: 66%; animation-delay: 1.1s; width: 5%; height: 5%; }
+  @keyframes ember { 0% { transform: translate(0, 0) scale(1); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(6px, calc(var(--cs) * -.75)) scale(.3); opacity: 0; } }
+  .piece.ant img { animation: antwave 1.4s ease-in-out infinite; transform-origin: 50% 85%; }
+  @keyframes antwave { 0%, 100% { transform: rotate(-5deg) translateY(0); } 25% { transform: rotate(4deg) translateY(-6%); } 50% { transform: rotate(-3deg) translateY(0); } 75% { transform: rotate(6deg) translateY(-4%); } }
+  #cells div.sw { position: relative; overflow: hidden; background: url(art/palude.webp) center / cover; }
+  #cells div.sw::before, #cells div.sw::after { content: ''; position: absolute; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f4ffc0, #b8e84a 55%, rgba(150,210,40,.2)); opacity: 0; animation: bubble 2.4s ease-in infinite; }
+  #cells div.sw::before { left: 22%; bottom: 20%; width: 18%; height: 18%; }
+  #cells div.sw::after { left: 60%; bottom: 38%; width: 13%; height: 13%; animation-delay: 1.2s; animation-duration: 2s; }
+  #cells div.sw:nth-child(odd)::before { animation-delay: .7s; left: 48%; } #cells div.sw:nth-child(3n)::after { animation-delay: .3s; left: 28%; }
+  @keyframes bubble { 0% { transform: translateY(0) scale(.3); opacity: 0; } 20% { opacity: .95; } 75% { transform: translateY(-40%) scale(1.15); opacity: .95; } 85% { transform: translateY(-45%) scale(1.5); opacity: 0; } 100% { opacity: 0; } }
+  .fire b { position: absolute; right: 2px; bottom: 2px; min-width: 22px; height: 22px; border-radius: 11px; background: #c8261b; border: 2px solid #fff; color: #fff; font-weight: 900; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+  @keyframes flick { from { transform: scale(.96, 1) } to { transform: scale(1.03, 1.06) } }
+  .swic { width: 34px; height: 34px; border-radius: 9px; display: inline-block; background: url(art/palude.webp) center / cover; }   /* l'oggetto sta sotto i rametti: si vede che c'è qualcosa, non cosa (3/12, l'utente) */
   .piece { position: absolute; left: 0; top: 0; width: var(--cs); height: var(--cs); will-change: transform; }
   .piece img { position: absolute; left: 3%; top: 3%; width: 94%; height: 94%; transform-origin: 50% 85%; }
   .piece.aim { transition: transform .07s ease-out; }
@@ -309,6 +331,10 @@
   #setX { width: 36px; height: 36px; border-radius: 50%; background: #efe6d6; font-size: 18px; font-weight: 900; }
   .setTabs { display: flex; gap: 6px; padding: 4px 12px 8px; } .setTabs button { flex: 1; border-radius: 12px; padding: 9px 4px; font-weight: 800; font-size: 14px; background: #efe6d6; color: #7a6a5c; }
   .setTabs button.on { background: #3fae45; color: #fff; }
+  #dbgN { width: 80px; font: inherit; font-weight: 900; font-size: 18px; padding: 6px 8px; border-radius: 10px; border: 2px solid #c9b48a; text-align: center; }
+  .dbgQuick { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 12px 8px; }
+  .dbgQuick button { font: inherit; font-weight: 800; font-size: 13px; padding: 6px 9px; border-radius: 10px; background: #fff4cf; border: 2px solid #e0c98a; color: #6b5030; }
+  .dbgNote { font-size: 12.5px; color: #8a7458; padding: 0 12px; margin: 0 0 6px; } .dbgBtns { flex-wrap: wrap; gap: 6px; justify-content: flex-start; }
   .setSec { display: none; flex: 1; overflow-y: auto; padding: 4px 14px 16px; -webkit-overflow-scrolling: touch; } .setSec.on { display: block; }
   .setSec p { font-size: 15px; line-height: 1.4; margin: 6px 2px 10px; }
   .setRow { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 800; font-size: 16px; padding: 8px 2px; }
@@ -643,7 +669,7 @@
 </nav>
 <div id="set"><div class="setBox">
   <div class="setHead"><b>Impostazioni</b><button id="setX" aria-label="Chiudi">✕</button></div>
-  <div class="setTabs"><button data-st="prof" class="on">Profilo</button><button data-st="snd">Suoni</button><button data-st="info">Info</button></div>
+  <div class="setTabs"><button data-st="prof" class="on">Profilo</button><button data-st="snd">Suoni</button><button data-st="info">Info</button><button data-st="dbg" id="dbgTab">Debug</button></div>
   <div class="setSec on" data-sec="prof"><div id="profBox"></div><p class="danger"><button class="sbtn alt" id="resetBtn">Ricomincia da capo</button></p></div>
   <div class="setSec" data-sec="snd"><div class="setRow"><span>Suoni e musica</span><button id="sndBtn" aria-label="Suoni">🔊</button></div>
     <div class="setRow" id="notiRow" hidden><span>Notifiche</span><button id="notiBtn" aria-label="Notifiche">🔔</button></div></div>
@@ -656,7 +682,15 @@
       <div><img src="../v2/art/mondo1/minigioco/frutto1.webp" alt="">gratis ogni 2 ore · 10 punti = 1 <img src="../v2/art/ui/fulmine.webp" alt=""></div>
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
-    <p class="ver" id="ver">versione 20261206-0914</p>
+    <p class="ver" id="ver">versione 20261206-1018</p>
+  </div>
+  <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
+  <div class="setSec" data-sec="dbg">
+    <div class="setRow"><span>Livello</span><input id="dbgN" type="number" min="1" max="800" value="1" inputmode="numeric"><button class="sbtn" id="dbgGo">Gioca</button></div>
+    <div class="dbgQuick" id="dbgQuick"></div>
+    <p class="dbgNote">Nei livelli di prova non si usano vite e non cambiano livello raggiunto, classifica e torneo.</p>
+    <div class="setRow"><span>Porta il livello raggiunto qui</span><button class="sbtn" id="dbgSet">Porta</button></div>
+    <div class="setRow dbgBtns"><button class="sbtn" id="dbgLives">Vite piene</button><button class="sbtn" id="dbgCoins">+5.000 monete</button><button class="sbtn" id="dbgPw">+5 poteri</button></div>
   </div>
 </div></div>
 <div id="fx"></div>
@@ -681,12 +715,12 @@
   }
 </script>
 <script src="../v2/suoni.js"></script>
-<script src="logica.js?v=20261206-0914"></script>
-<script src="livelli.js?v=20261206-0914"></script>
-<script src="serra.js?v=20261206-0914"></script>
-<script src="puzzle.js?v=20261206-0914"></script>
-<script src="mondo.js?v=20261206-0914"></script>
-<script src="minigioco.js?v=20261206-0914"></script>
+<script src="logica.js?v=20261206-1018"></script>
+<script src="livelli.js?v=20261206-1018"></script>
+<script src="serra.js?v=20261206-1018"></script>
+<script src="puzzle.js?v=20261206-1018"></script>
+<script src="mondo.js?v=20261206-1018"></script>
+<script src="minigioco.js?v=20261206-1018"></script>
 <script>
 (function () {
   'use strict';
@@ -933,7 +967,12 @@
      Aprendo il gioco la settimana dopo arriva il premio in monete secondo il posto. */
   const WEEK_D = 7, weekN = t => Math.floor((t / 864e5 + 3) / WEEK_D), weekOf = t => 'w' + weekN(t);
   const weekEnd = t => ((weekN(t) + 1) * WEEK_D - 3) * 864e5;
-  const wkPrize = pos => pos === 1 ? 1000 : pos === 2 ? 700 : pos === 3 ? 500 : pos <= 10 ? 200 : pos <= 50 ? 50 : 0;
+  /* 6/12, l'utente: "nel podio settimanale metti consegna anche poteri, monete e vite a tempo" */
+  const WK_PRIZES = [null, { coins: 1000, pw: 3, inf: 180 }, { coins: 700, pw: 2, inf: 120 }, { coins: 500, pw: 1, inf: 60 }];
+  const wkGift = pos => pos >= 1 && pos <= 3 ? WK_PRIZES[pos] : pos <= 10 && pos > 0 ? { coins: 200, pw: 0, inf: 30 } : pos <= 50 && pos > 0 ? { coins: 50, pw: 0, inf: 0 } : null;
+  const wkPrize = pos => { const g = wkGift(pos); return g ? g.coins : 0; };
+  const giftHtml = g => `<span><img src="${ART}ui/moneta.webp" alt="">+${fmt(g.coins)}</span>` + (g.pw ? POWERS.map(p => `<span><img src="${p.img}" alt="">+${g.pw}</span>`).join('') : '') +
+    (g.inf ? `<span><img src="${MY}vite_infinite.webp" alt="">${g.inf >= 60 ? g.inf / 60 + ' h' : g.inf + ' min'}</span>` : '');
   var wkRows = null, wkErr = '', wkAt = 0, rkMode = 'wk';
   function wkRoll() {
     const w = weekOf(now());
@@ -954,13 +993,15 @@
     wkRoll(); const pv = P.wkPrev;
     if (!pv || pv.claimed || !authUser) return;
     let rows; try { rows = await loadWeek(pv.wk); } catch (e) { return; }      /* senza rete o regole non ancora messe: si riprova dopo */
-    const pos = rows.findIndex(r => r.uid === authUser.uid) + 1, prize = pos ? wkPrize(pos) : 0;
-    pv.claimed = true; pv.pos = pos; if (prize) P.coins += prize; save(); renderBar();
-    if (!prize) return;
-    if ($('ov').classList.contains('on') || document.body.dataset.scr !== 'home') { toast(`Torneo della settimana: ${pos}° posto, +${fmt(prize)} monete`); return; }
+    const pos = rows.findIndex(r => r.uid === authUser.uid) + 1, g = pos ? wkGift(pos) : null;
+    pv.claimed = true; pv.pos = pos;
+    if (g) { P.coins += g.coins; if (g.pw) POWERS.forEach(p => P.pw[p.id] = (P.pw[p.id] || 0) + g.pw); if (g.inf) P.inf = Math.max(P.inf || 0, now()) + g.inf * 60e3; }
+    save(); renderBar();
+    if (!g) return;
+    if ($('ov').classList.contains('on') || document.body.dataset.scr !== 'home') { toast(`Torneo della settimana: ${pos}° posto, premio ricevuto`); return; }
     snd('fine');
     const c = ov(`<h2>Torneo della settimana</h2><img class="bigpic" src="../v2/art/ui/coppa.webp" alt=""><p>Sei arrivato <b>${pos}°</b> con ${pv.pts} <img src="${ART}ui/stella.webp" alt="" style="width:20px;vertical-align:-3px"></p>
-      <div class="gifts"><span><img src="${ART}ui/moneta.webp" alt="">+${fmt(prize)}</span></div><button class="bt" id="okBtn">Grazie!</button>`);
+      <div class="gifts">${giftHtml(g)}</div><button class="bt" id="okBtn">Grazie!</button>`);
     c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); bumpBar('cCoins'); };
   }
 
@@ -1001,8 +1042,11 @@
   const pcs = new Map(), bushes = new Map();
   let aimEl = null, ghostEl = null;
 
+  var dbgNext = false, dbgRun = false;                                /* livello di prova dal menu Debug (solo sul web) */
   function start(i) {
-    if (!canPlay()) { noLives(); return; }
+    dbgRun = dbgNext; dbgNext = false;
+    if (!dbgRun && !canPlay()) { noLives(); return; }
+    if (!dbgRun) loseLife();                                                        /* 6/12, l'utente: "ogni livello giocato é una vita che scende, non scende solo quando perdi" */
     lvI = i; tries++; s = V.newGame(L[i], Q.has('seed') ? +Q.get('seed') + tries * 101 : L[i].seed);   /* stessi pezzi a ogni tentativo (6/12) */
     show('game');
     $('lvName').innerHTML = 'Livello ' + (i + 1) + ' · ' + L[i].name + (L[i].hard ? '<span class="lvhard">Difficile</span>' : '');
@@ -1045,10 +1089,21 @@
   const setG = (el, g) => { el.dataset.g = g; el.firstChild.src = pic(g); };
   const picX = x => V.isSpecial(x) ? SPI[x] : pic(x);
   const curSrc = () => s.jolly ? JOLLY : picX(s.cur);
-  const vaseM = new Map();
+  const vaseM = new Map(), antM = new Map(), fireM = new Map();
+  const ANT_IMG = MY + 'formica.webp', ROVI_IMG = MY + 'rovi.webp', ROVI_F = MY + 'rovi_cornice.webp', FIRE_IMG = MY + 'fuoco.webp';   /* disegni dell'utente (6/12) */
   function makeVase(x, r, c) { const el = makePiece(null, 0, r, c, 'vase', vasoImg(x.vase)); vaseM.set(x.id, el); return el; }
+  function makeAnt(x, r, c) { const el = makePiece(null, 0, r, c, 'ant', ANT_IMG); antM.set(x.id, el); return el; }
+  function makeFire(x, r, c) {
+    const el = document.createElement('div'); el.className = 'fire'; el.style.transform = tf(r, c);
+    el.innerHTML = `<img src="${FIRE_IMG}" alt=""><i></i><i></i><i></i><i></i><b>${x.fire}</b>`; $('bushLay').appendChild(el); fireM.set(x.id, el); return el;
+  }
   const bushV = (r, c) => 1 + (c + 2 * r) % 3;                        /* variante del cespuglio: le vicine sono diverse */
   function makeBush(x, r, c) {
+    if (x.rovo) {                                                      /* rovo: il pezzo inglobato si vede in mezzo */
+      const e = document.createElement('div'); e.className = 'bush rovo'; e.style.transform = tf(r, c);
+      e.innerHTML = `${x.hide ? `<img class="hid" src="${pic(x.hide)}" alt="">` : ''}<img class="bs ro" src="${x.hide ? ROVI_F : ROVI_IMG}" alt="">`;
+      $('bushLay').appendChild(e); bushes.set(x.id, e); return e;
+    }
     const el = document.createElement('div'); el.className = 'bush' + (x.bush === 1 ? ' rado' : '');
     el.style.transform = tf(r, c);
     const v = bushV(r, c);
@@ -1056,12 +1111,14 @@
     $('bushLay').appendChild(el); bushes.set(x.id, el); return el;
   }
   function drawAll() {
-    pcs.clear(); bushes.clear(); vaseM.clear(); $('pcLay').innerHTML = ''; $('bushLay').innerHTML = '';
-    s.grid.forEach((x, i) => { if (!x) return; const r = Math.floor(i / s.C), c = i % s.C; if (x.bush) makeBush(x, r, c); else if (x.vase) makeVase(x, r, c); else makePiece(x.id, x.g, r, c); });
+    pcs.clear(); bushes.clear(); vaseM.clear(); antM.clear(); fireM.clear(); $('pcLay').innerHTML = ''; $('bushLay').innerHTML = '';
+    s.grid.forEach((x, i) => { if (!x) return; const r = Math.floor(i / s.C), c = i % s.C; if (x.bush) makeBush(x, r, c); else if (x.vase) makeVase(x, r, c); else if (x.ant) makeAnt(x, r, c); else if (x.fire) makeFire(x, r, c); else makePiece(x.id, x.g, r, c); });
+    [...$('cells').children].forEach((d, i) => d.classList.toggle('sw', !!(s.sw && s.sw[i])));
     aimEl = makePiece(null, s.cur, -1, aimCol, 'aim', curSrc());
     ghostEl = makePiece(null, s.cur, 0, 0, 'ghost', curSrc()); ghostEl.style.display = 'none';
   }
-  const goalIc = g => g.type === 'make' ? `<img src="${pic(g.g)}" alt="">` : g.type === 'vase' ? '<span class="vaseic"></span>' : '<span class="bushic"></span>';
+  const goalIc = g => g.type === 'make' ? `<img src="${pic(g.g)}" alt="">` : g.type === 'vase' ? '<span class="vaseic"></span>' : g.type === 'ant' ? `<img src="${ANT_IMG}" alt="">`
+    : g.type === 'rovo' ? `<img src="${ROVI_IMG}" alt="">` : g.type === 'palude' ? '<span class="swic"></span>' : '<span class="bushic"></span>';
   function drawGoals() {
     $('goals').innerHTML = s.goals.map((g, k) => {
       const left = Math.max(0, g.n - g.got);
@@ -1302,7 +1359,7 @@
           else if (h.hp <= 0) {
             bushes.delete(h.id); daily('bush');
             anim(el, [{ transform: el.style.transform, opacity: 1 }, { transform: el.style.transform + ' scale(1.35)', opacity: 0 }], 300, 'ease-out').then(() => el.remove());
-            const bg = s.goals.findIndex(g => g.type === 'bush'); if (bg >= 0) bumpGoal(bg);
+            const bg = s.goals.findIndex(g => g.type === (h.rovo ? 'rovo' : 'bush')); if (bg >= 0) bumpGoal(bg);
             if (h.free) { const p = makePiece(h.free, h.hide, h.r, h.c); pop(p.firstChild, 1.4); sparks(x, y, 8); }
           }
         });
@@ -1320,6 +1377,48 @@
             () => { bumpGoal(st.goal); if (!k) snd('missione'); }), k * 90 * SPD);
         }
         await wait(260);
+      } else if (st.t === 'ant') {                                    /* formica arrivata a terra: salva, vola all'obiettivo */
+        const el = antM.get(st.id); antM.delete(st.id); const [x, y] = cellXY(st.r, st.c); snd('nuovo'); sparks(x, y, 14);
+        if (el) el.remove();
+        const gEl = $('goals').querySelector(`[data-k="${st.goal}"] .ic`);
+        if (gEl) flyTo(ANT_IMG, x, y, cs * .8, gEl, () => bumpGoal(st.goal)); else if (st.goal >= 0) bumpGoal(st.goal);
+        await wait(200);
+      } else if (st.t === 'burn') {                                   /* chi tocca il fuoco brucia */
+        snd('taglio');
+        const gone = [];
+        st.items.forEach(it => {
+          const el = pcs.get(it.id); pcs.delete(it.id); const [x, y] = cellXY(it.r, it.c); sparks(x, y, 10);
+          if (el) gone.push(anim(el.firstChild, [{ filter: 'none', transform: 'scale(1)', opacity: 1 }, { filter: 'brightness(.2) sepia(1)', transform: 'scale(.9)', opacity: 1, offset: .4 }, { filter: 'brightness(0)', transform: 'scale(.2)', opacity: 0 }], 420).then(() => el.remove()));
+        });
+        await Promise.all(gone.concat(wait(360)));
+      } else if (st.t === 'fire') {                                   /* il fuoco cala; a zero si spegne */
+        st.items.forEach(it => {
+          const el = fireM.get(it.id); if (!el) return;
+          if (it.n > 0) { el.querySelector('b').textContent = it.n; pop(el.querySelector('b'), 1.4); }
+          else { fireM.delete(it.id); const [x, y] = cellXY(it.r, it.c); leaves(x, y, 4); anim(el, [{ opacity: 1 }, { opacity: 0, transform: el.style.transform + ' scale(.4)' }], 420).then(() => el.remove()); }
+        });
+        await wait(120);
+      } else if (st.t === 'grow') {                                   /* i rovi crescono e inglobano il pezzo */
+        snd('cespuglio');
+        const old = st.pid ? pcs.get(st.pid) : null; if (old) { pcs.delete(st.pid); old.remove(); }
+        const e = makeBush({ id: st.id, bush: 1, rovo: true, hide: st.hide }, st.r, st.c);
+        anim(e, [{ transform: tf(st.from[0], st.from[1]) + ' scale(.4)', opacity: .3 }, { transform: tf(st.r, st.c) + ' scale(1.1)', opacity: 1, offset: .7 }, { transform: tf(st.r, st.c) }], 380, 'ease-out');
+        const rg = s.goals.findIndex(g => g.type === 'rovo'); if (rg >= 0) drawGoals();
+        await wait(380);
+      } else if (st.t === 'sink') {                                   /* la palude affonda il pezzo di un gradino */
+        snd('vaso');
+        const gone = [];
+        st.items.forEach(it => {
+          const el = pcs.get(it.id); if (!el) return;
+          if (it.g > 0) { setG(el, it.g); anim(el.firstChild, [{ transform: 'translateY(0) scale(1)' }, { transform: 'translateY(18%) scale(.85)', offset: .5 }, { transform: 'translateY(0) scale(1)' }], 380); }
+          else { pcs.delete(it.id); gone.push(anim(el.firstChild, [{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(40%) scale(.5)', opacity: 0 }], 420).then(() => el.remove())); }
+        });
+        await Promise.all(gone.concat(wait(380)));
+      } else if (st.t === 'swclean') {                                /* una fusione (o l'Ape) pulisce la palude */
+        const d = $('cells').children[st.r * s.C + st.c]; if (d) d.classList.remove('sw');
+        const [x, y] = cellXY(st.r, st.c); sparks(x, y, 14); leaves(x, y, 5); snd('cespuglio');
+        if (st.goal >= 0) bumpGoal(st.goal);
+        await wait(150);
       } else if (st.t === 'cut') {                                    /* Cesoie: il pezzo scende di un gradino, l'altra metà vola in mano */
         snd('cesoie');
         const e = pcs.get(st.id), [x, y] = cellXY(st.r, st.c);
@@ -1357,7 +1456,7 @@
         anim(el, [{ transform: tf(t[0], t[1]) + ' scale(1.1)', opacity: 1 }, { transform: tf(t[0], t[1]) + ' scale(.3)', opacity: 0 }], 220).then(() => el.remove());
         await wait(120);
       } else if (st.t === 'fall') {
-        await Promise.all(st.moves.map(m => { const e = pcs.get(m.id) || vaseM.get(m.id); return e ? moveTo(e, m.tr, m.c, 60 + 40 * (m.tr - m.fr), 'cubic-bezier(.5,0,.9,.6)').then(() => squash(e.firstChild)) : null; }));
+        await Promise.all(st.moves.map(m => { const e = pcs.get(m.id) || vaseM.get(m.id) || antM.get(m.id); return e ? moveTo(e, m.tr, m.c, 60 + 40 * (m.tr - m.fr), 'cubic-bezier(.5,0,.9,.6)').then(() => squash(e.firstChild)) : null; }));
         await wait(30);
       } else if (st.t === 'stars') {
         const [x, y] = cellXY(st.r, st.c);
@@ -1368,8 +1467,10 @@
     }
     /* sicurezza: il disegno combacia con lo stato */
     let ok = true;
-    s.grid.forEach(x => { if (x && x.g && (!pcs.has(x.id) || +pcs.get(x.id).dataset.g !== x.g)) ok = false; if (x && x.bush && !bushes.has(x.id)) ok = false; if (x && x.vase && !vaseM.has(x.id)) ok = false; });
-    if (vaseM.size !== s.grid.filter(x => x && x.vase).length) ok = false;
+    s.grid.forEach(x => { if (x && x.g && (!pcs.has(x.id) || +pcs.get(x.id).dataset.g !== x.g)) ok = false; if (x && x.bush && !bushes.has(x.id)) ok = false; if (x && x.vase && !vaseM.has(x.id)) ok = false;
+      if (x && x.ant && !antM.has(x.id)) ok = false; if (x && x.fire && !fireM.has(x.id)) ok = false; });
+    if (vaseM.size !== s.grid.filter(x => x && x.vase).length || antM.size !== s.grid.filter(x => x && x.ant).length || fireM.size !== s.grid.filter(x => x && x.fire).length) ok = false;
+    if (bushes.size !== s.grid.filter(x => x && x.bush).length) ok = false;
     if (!ok || pcs.size !== s.grid.filter(x => x && x.g).length) { const keep = aimEl && aimEl.style.visibility; drawAll(); if (aimEl) aimEl.style.visibility = keep; }
   }
 
@@ -1390,6 +1491,7 @@
     await wait(350);
     if (s.done === 'win') {
       const coins = L[lvI].hard ? WIN_HARD : WIN_COINS;
+      if (dbgRun) { snd('fine'); const c = ov(`<h2>Livello ${lvI + 1} superato!</h2><p>Livello di prova: niente stella, niente progressi.</p><button class="bt" id="okBtn">Continua</button>`); c.querySelector('#okBtn').onclick = () => { snd('tasto'); goHome(); }; return; }
       P.stars++; P.st = (P.st || 0) + 1; P.coins += coins; P.lvl = Math.max(P.lvl, lvI + 1); daily('win'); wkAdd(1); save(); snd('fine'); starFly++;
       const c = ov(`<h2>Livello superato!</h2><img class="bigstar" src="${ART}ui/stella.webp" alt="">
         <div class="gifts"><span><img src="${ART}ui/stella.webp" alt="">+1</span><span><img src="${ART}ui/moneta.webp" alt="">+${fmt(coins)}</span></div>
@@ -1416,7 +1518,7 @@
     c.querySelector('#giveBtn').onclick = () => { snd('tasto'); lost(); };
   }
   function lost() {
-    loseLife(); snd('errore');
+    snd('errore');                                                     /* la vita è già scesa all'inizio del livello */
     const inf = infinite();
     const c = ov(`<h2>Livello perso</h2><div class="gifts"><span><img src="${MY}${inf ? 'vite_infinite' : 'vita'}.webp" alt="">${inf ? '∞' : '−1'}</span></div>
       ${canPlay() ? '<button class="bt" id="againBtn">Riprova</button>' : ''}<button class="bt lite" id="homeBtn">Home</button>`);
@@ -1426,8 +1528,8 @@
   $('backBtn').onclick = () => {
     if (busy) return; snd('tasto');
     if (s && s.done === 'win') { goHome(); return; }
-    const c = ov(`<h2>Uscire?</h2><div class="gifts"><span><img src="${MY}${infinite() ? 'vite_infinite' : 'vita'}.webp" alt="">${infinite() ? '∞' : '−1'}</span></div><button class="bt alt" id="yBtn">Esci</button><button class="bt lite" id="nBtn">Resta</button>`);
-    c.querySelector('#yBtn').onclick = () => { loseLife(); goHome(); };
+    const c = ov(`<h2>Uscire?</h2><p>La vita di questo livello è già usata.</p><button class="bt alt" id="yBtn">Esci</button><button class="bt lite" id="nBtn">Resta</button>`);
+    c.querySelector('#yBtn').onclick = () => { goHome(); };
     c.querySelector('#nBtn').onclick = () => closeOv();
   };
   function goHome() { show('home'); renderHome(); if (starFly) { const n = starFly; starFly = 0; PZ.flyStar($('playBtn'), n); } if (P.lvl >= 1) notiAsk(); }   /* la stella del livello vinto vola nel pacchetto */
@@ -1735,6 +1837,18 @@
     document.querySelectorAll('.setSec').forEach(x => x.classList.toggle('on', x.dataset.sec === sec)); if (sec === 'prof') renderProf();
   }
   const closeSet = () => $('set').classList.remove('on');
+  /* menu Debug: solo sul web */
+  if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) $('dbgTab').hidden = true;
+  const DBG_QUICK = [[1, 'Inizio'], [8, 'Martello'], [20, 'Ape'], [25, 'Vasi'], [101, 'Formiche'], [201, 'Rovi'], [301, 'Palude'], [401, 'Fuoco'], [500, ''], [800, 'Ultimo']];
+  $('dbgQuick').innerHTML = DBG_QUICK.map(([n, t]) => `<button data-l="${n}">${n}${t ? ' · ' + t : ''}</button>`).join('');
+  const dbgN = () => Math.max(1, Math.min(L.length, Math.floor(+$('dbgN').value || 1)));
+  function dbgPlay(n) { closeSet(); dbgNext = true; start(n - 1); }
+  $('dbgGo').onclick = () => { snd('tasto'); dbgPlay(dbgN()); };
+  $('dbgQuick').addEventListener('click', ev => { const b = ev.target.closest('[data-l]'); if (b) { snd('tasto'); $('dbgN').value = b.dataset.l; dbgPlay(+b.dataset.l); } });
+  $('dbgSet').onclick = () => { snd('tasto'); P.lvl = dbgN() - 1; save(); renderHome(); toast('Livello raggiunto: ' + dbgN()); };
+  $('dbgLives').onclick = () => { snd('acquisto'); P.lives = LIVES_MAX; P.livesAt = now(); save(); renderBar(); toast('Vite piene'); };
+  $('dbgCoins').onclick = () => { snd('acquisto'); P.coins += 5000; save(); renderBar(); toast('+5.000 monete'); };
+  $('dbgPw').onclick = () => { snd('acquisto'); POWERS.forEach(p => { P.pwOn[p.id] = true; P.pw[p.id] = (P.pw[p.id] || 0) + 5; }); save(); toast('+5 di ogni potere'); };
   $('gear').onclick = () => { snd('tasto'); openSet('prof'); };
   $('cCoins').onclick = () => { if (document.body.dataset.scr === 'game' || busy) return; snd('tasto'); showTab('shopScr'); };
   $('setX').onclick = () => { snd('tasto'); closeSet(); };
@@ -1983,7 +2097,7 @@
   async function renderWeek(force) {
     const el = $('rankBody'), me = authUser && authUser.uid; wkRoll();
     const head = `<div class="rkTabs"><button class="on" data-rk="wk">Settimana</button><button data-rk="all">Sempre</button></div>` +
-      `<div class="wkInfo">Stelle prese da lunedì. Finisce tra ${dhm(weekEnd(now()) - now())}.<br>Premi: 1° 1.000 · 2° 700 · 3° 500 · 4°–10° 200 · fino al 50° 50 monete</div>` +
+      `<div class="wkInfo">Stelle prese da lunedì. Finisce tra ${dhm(weekEnd(now()) - now())}.<br>Podio: monete, poteri e vite infinite (1° 1.000 + 3 poteri di ogni tipo + 3 h · 2° 700 + 2 + 2 h · 3° 500 + 1 + 1 h) · 4°–10° 200 monete + 30 min · fino al 50° 50 monete</div>` +
       (P.name ? '' : `<div class="rkName"><span>Il tuo nome?</span><button class="sbtn" data-rk="name">Scegli</button></div>`);
     const rows = () => {
       if (!wkRows) return `<p class="rkMsg">${wkErr ? (/40[13]/.test(wkErr) ? 'Il torneo non è ancora attivo online.' : 'Senza internet') : authFailed ? 'Senza internet' : '…'}</p>`;
@@ -2043,6 +2157,7 @@
     time: ms => { TOFF += ms; renderBar(); }, now, notiList: () => notiList().map(n => ({ id: n.id, title: n.title, at: +n.schedule.at })), srv: ms => { SRV = ms == null ? null : { s: Date.now() + ms, m: performance.now() }; srvFail = ms == null; srvRender(); }, playBtn: () => $('playBtn').textContent,
     power: { pick: tapPower, at: (r, c) => usePower(r, c) },
     redraw: () => { drawAll(); drawGoals(); showAim(); },
+    custom: lv => { lvI = 0; s = V.newGame(Object.assign({ moves: 30, spawn: [1] }, lv), 7); busy = false; pwMode = null; show('game'); renderPowers(); fit(); drawAll(); drawGoals(); drawMoves(); drawNext(); showAim(); },
     isSp: () => V.isSpecial(s.cur),
     pz: { st: pzState, open: () => PZ.openPack(), place: id => PZ.place(id), fill: n => PZ.fill(n), busy: () => PZ.busy(), cell: () => PZ.cell(), layout: () => PZ.layout(true), star: n => PZ.flyStar($('playBtn'), n) },
     serra: { get: getSerra, open: openSerra, tap: () => $('genBtn').click(), move: serraMove, cash: cashPrize },
@@ -2051,16 +2166,21 @@
     check: () => {
       const bad = [];
       s.grid.forEach((x, i) => {
-        if (!x) return; const r = Math.floor(i / s.C), c = i % s.C, el = x.bush ? bushes.get(x.id) : x.vase ? vaseM.get(x.id) : pcs.get(x.id);
+        if (!x) return; const r = Math.floor(i / s.C), c = i % s.C, el = x.bush ? bushes.get(x.id) : x.vase ? vaseM.get(x.id) : x.ant ? antM.get(x.id) : x.fire ? fireM.get(x.id) : pcs.get(x.id);
         if (!el) { bad.push('manca ' + r + ',' + c); return; }
         if (el.style.transform !== tf(r, c)) bad.push('posto ' + r + ',' + c + ' ' + el.style.transform);
         if (x.g && +el.dataset.g !== x.g) bad.push('gradino ' + r + ',' + c);
-        if (x.bush && el.classList.contains('rado') !== (x.bush === 1)) bad.push('cespuglio ' + r + ',' + c);
+        if (x.bush && !x.rovo && el.classList.contains('rado') !== (x.bush === 1)) bad.push('cespuglio ' + r + ',' + c);
+        if (x.fire && el.querySelector('b').textContent !== String(x.fire)) bad.push('fuoco ' + r + ',' + c);
         if (x.vase && !el.firstChild.src.endsWith(vasoImg(x.vase))) bad.push('vaso ' + r + ',' + c);
       });
       if (pcs.size !== s.grid.filter(x => x && x.g).length) bad.push('pezzi in più: ' + pcs.size);
       if (vaseM.size !== s.grid.filter(x => x && x.vase).length) bad.push('vasi in più: ' + vaseM.size);
-      if (document.querySelectorAll('#pcLay .piece:not(.aim):not(.ghost):not(.vase):not(.spfly)').length !== pcs.size) bad.push('elementi in più');
+      if (antM.size !== s.grid.filter(x => x && x.ant).length) bad.push('formiche in più: ' + antM.size);
+      if (fireM.size !== s.grid.filter(x => x && x.fire).length) bad.push('fuochi in più: ' + fireM.size);
+      if (bushes.size !== s.grid.filter(x => x && x.bush).length) bad.push('cespugli/rovi in più: ' + bushes.size);
+      [...$('cells').children].forEach((d, i) => { if (d.classList.contains('sw') !== !!(s.sw && s.sw[i])) bad.push('palude ' + i); });
+      if (document.querySelectorAll('#pcLay .piece:not(.aim):not(.ghost):not(.vase):not(.ant):not(.spfly)').length !== pcs.size) bad.push('elementi in più');
       return bad;
     } };
   regen(); goHome();

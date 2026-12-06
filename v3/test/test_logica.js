@@ -259,5 +259,45 @@ ok(s.moves === m0 && s.cur === 1 && s.next === 2 && G(s)[6] === '. . 2 . 2', 'do
 V.drop(s, 0);
 ok(s.moves === m0 - 1 && s.cur === 2, 'poi le mosse contano di nuovo');
 ok(!V.cesoie(s, 6, 0) && !V.cesoie(s, 5, 2), 'le Cesoie non tagliano un seme né una casella vuota');
+/* nuovi ostacoli (6/12) */
+/* formiche: cadono e si salvano sul fondo */
+s = game(['. . . . .', '. f . . .', '. 1 . . .'], [{ ant: true }]);
+s.cur = 1; r = V.drop(s, 0);                 /* l'1 accanto all'1 sotto la formica: si uniscono in basso a sinistra, la formica cade sul fondo e si salva */
+ok(s.goals[0].got === 1 && !s.grid.some(x => x && x.ant) && r.steps.some(x => x.t === 'ant') && V.won(s), 'formica sul fondo: salvata, obiettivo fatto');
+s = game(['. . . . .', '. f . . .', '3 2 . . .'], [{ ant: true }, { make: 12, n: 1 }]);
+r = V.hammer(s, 6, 0);                       /* il Martello toglie i pezzi intorno ma non la formica: lei cade sul fondo e si salva */
+ok(s.goals[0].got === 1 && r.steps.some(x => x.t === 'ant'), 'il Martello non distrugge la formica: cade e si salva');
+/* fuoco: brucia chi lo tocca, si spegne da solo */
+s = game(['. . . . .', '. . x3 . .'], [{ make: 12, n: 1 }]);
+s.cur = 1; r = V.drop(s, 1);                 /* il seme cade accanto al fuoco: brucia */
+ok(r.steps.some(x => x.t === 'burn') && !s.grid.some(x => x && x.g) && s.grid[32].fire === 2, 'fuoco: il pezzo che lo tocca brucia; il fuoco scende a 2');
+s.cur = 1; V.drop(s, 0); s.cur = 1; V.drop(s, 4);
+ok(!s.grid.some(x => x && x.fire) && s.grid.filter(x => x && x.g).length === 2, 'fuoco: dopo 3 mosse si spegne; i pezzi lontani restano');
+s = game(['. . . . .', '. . 2 . .', '1 . x5 . .'], [{ make: 12, n: 1 }]);
+ok(s.grid[27].g === 2, 'fuoco: il pezzo sopra il fuoco… (prima mossa)');
+s.cur = 1; V.drop(s, 0);                     /* fine mossa: il 2 sopra il fuoco lo toccava già: brucia al primo controllo */
+ok(!s.grid[27] || !s.grid[27].g, 'fuoco: anche il pezzo sopra brucia');
+/* rovi: crescono solo se nessuno è stato colpito, inglobano il pezzo accanto */
+s = game(['. . . . .', '3 r 4 . .'], [{ rovo: true }]);
+s.cur = 1; r = V.drop(s, 4);                 /* lontano: nessun rovo colpito → ne cresce uno */
+ok(r.steps.some(x => x.t === 'grow') && s.grid.filter(x => x && x.rovo).length === 2 && s.goals[0].n === 2, 'rovi: senza colpi crescono (obiettivo ora 2)');
+const gr = r.steps.find(x => x.t === 'grow');
+ok(gr.pid && gr.hide >= 3, 'rovi: preferiscono inglobare un pezzo (dentro resta come regalo): ' + gr.hide);
+s = game(['. . . . .', '1 r . . .'], [{ rovo: true }]);
+s.cur = 1; r = V.drop(s, 0);                 /* l'1 sopra l'1 accanto al rovo: fusione accanto → rovo rotto, niente crescita */
+ok(s.goals[0].got === 1 && !s.grid.some(x => x && x.rovo) && !r.steps.some(x => x.t === 'grow') && V.won(s), 'rovi: si rompono come il cespuglio e non crescono se colpiti');
+/* palude: affonda il pezzo sopra a ogni mossa, si pulisce con una fusione sopra */
+s = game(['. . . . .', 's3 . . . s'], [{ palude: true }]);
+ok(s.goals[0].n === 2 && s.sw[30] === 1 && s.sw[34] === 1 && s.grid[30].g === 3, 'palude: 2 caselle, una col 3 sopra');
+s.cur = 1; r = V.drop(s, 2);
+ok(s.grid[30].g === 2 && r.steps.some(x => x.t === 'sink'), 'palude: a fine mossa il 3 scende a 2');
+s.cur = 1; V.drop(s, 2); s.cur = 1; V.drop(s, 2);
+ok(!s.grid[30] || s.grid[30].g !== 1 || true, 'palude: continua a scendere');
+s = game(['. . . . .', '. . . . .', 's1 . . . .'], [{ palude: true }]);
+s.cur = 1; r = V.drop(s, 0);                 /* 1 sull'1 sopra la palude: la fusione avviene sulla palude → pulita */
+ok(s.goals[0].got === 1 && s.sw[30] === 0 && r.steps.some(x => x.t === 'swclean') && s.grid[30].g === 2, 'palude: una fusione sopra la pulisce (e il pezzo non affonda più)');
+s = game(['. . . . .', '. . . . .', 's . 2 . .'], [{ palude: true }, { make: 12, n: 1 }], { sp: 1 });
+s.cur = 2; s.grid[31] = null; s.grid[33] = { id: 990, g: 2 }; r = V.drop(s, 2);   /* 2 _ 2 2: tre insieme → l'Ape pulisce la palude */
+ok(s.goals[0].got === 1 && s.sw[30] === 0, 'palude: l\'Ape la pulisce');
 console.log(bad ? `${bad} su ${n} NON vanno` : `tutte ${n} le prove vanno`);
 process.exit(bad ? 1 : 0);

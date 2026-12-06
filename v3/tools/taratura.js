@@ -20,6 +20,15 @@ function score(s, c) {
   v += (hp0 - hp1) * 15;
   steps.forEach(st => { if (st.t === 'merge') v += 6 + st.g * 2; });
   v += combo * 3;
+  /* ostacoli del 6/12: formiche più giù, niente pezzi bruciati, niente pezzi sulla palude */
+  const antD = g => g.reduce((a, x, i) => a + (x && x.ant ? Math.floor(i / t.C) : 0), 0);
+  v += (antD(t.grid) - antD(s.grid)) * 10;
+  steps.forEach(st => { if (st.t === 'burn') v -= 14 * st.items.length; if (st.t === 'ant') v += 30; });
+  if (t.sw) t.grid.forEach((x, i) => { if (t.sw[i] && x && x.g) v -= 5; });
+  t.grid.forEach((x, i) => {                                          /* un pezzo fermo accanto a un rovo verrà inglobato */
+    if (!x || !x.g) return; const r = Math.floor(i / t.C), c = i % t.C;
+    if ([[1, 0], [0, -1], [0, 1], [-1, 0]].some(([a, b]) => { const y = V.at(t, r + a, c + b); return y && y.rovo; })) v -= 6;
+  });
   steps.forEach(st => { if (st.t === 'merge' && st.k >= 3 && s.sp) v += 30 * (st.k - 2); });   /* 3+ pezzi insieme danno uno speciale (6/12) */
   /* altezza: colonne alte = pericolo */
   for (let cc = 0; cc < t.C; cc++) {
@@ -96,6 +105,7 @@ LEVELS.forEach((L, i) => {
   const med = need(L, games, 'medio'), bra = fast ? med : need(L, games, 'bravo'), cas = fast ? med : need(L, games, 'caso');
   const target = targetOf(L);
   let m = 1; while (m < 200 && winRate(med, m) < target) m++;
+  m = Math.max(m, 8);                                                  /* mai meno di 8 mosse, anche se basta 1 (6/12: il 201 ne aveva 1) */
   chosen.push(m);
   const pct = a => Math.round(winRate(a, m) * 100) + '%';
   const stuck = med.filter(x => x === Infinity).length;

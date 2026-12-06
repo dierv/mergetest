@@ -406,6 +406,20 @@ with sync_playwright() as pw:
         idle(pg)
         ok(pg.evaluate('__v3.check()') == [] and pg.evaluate('__v3.state().cur') != k, msg + ', disegno a posto')
 
+    # ostacoli nuovi (6/12): formiche, rovi, palude, fuoco, insieme in un livello di prova
+    pg.evaluate("""__v3.custom({ spawn: [6, 3, 1], sp: 1, goals: [{ ant: true }, { rovo: true }, { palude: true }],
+      map: ['. f . . .', '. 2 . . .', 'r3 1 . x6 .', 's2 3 s . s1'] })""")
+    pg.wait_for_timeout(500)
+    ok(pg.locator('#pcLay .piece.ant').count() == 1 and pg.locator('#bushLay .bush.rovo').count() == 1 and pg.locator('#bushLay .fire').count() == 1 and pg.locator('#cells div.sw').count() == 3, 'ostacoli nuovi disegnati: formica, rovo, fuoco, 3 caselle di palude')
+    ok(pg.locator('#goals .gl').count() == 3 and pg.evaluate('__v3.check()') == [], 'obiettivi formiche, rovi, palude; disegno a posto: ' + str(pg.evaluate('__v3.check()')))
+    pg.screenshot(path=f'{SHOTS}/a11e_ostacoli.png')
+    for _ in range(8):
+        if pg.evaluate('__v3.state().done'): break
+        pg.evaluate(f'__v3.drop({pg.evaluate(GREEDY)})')
+        idle(pg)
+        ok(pg.evaluate('__v3.check()') == [], 'ostacoli nuovi: disegno a posto dopo una mossa ' + str(pg.evaluate('__v3.check()')))
+    close_ov(pg); close_ov(pg, '#giveBtn'); close_ov(pg, '#homeBtn')
+
     # vasi (livello 25): sulla lastra di pietra, crepe a ogni colpo, obiettivo in alto
     pg.evaluate('__v3.start(24)')
     close_ov(pg)
@@ -461,10 +475,10 @@ with sync_playwright() as pw:
         ok(pg.locator('#ov.on #adMoves').count() == 0, 'il video per le mosse vale una volta a tentativo')
         l0 = P(pg, 'P.lives')
         pg.locator('#giveBtn').click()
-        ok(P(pg, 'P.lives') == l0 - 1, 'rinunciare costa una vita')
+        ok(P(pg, 'P.lives') == l0, 'rinunciare non toglie un\'altra vita (6/12: la vita scende all\'inizio di ogni livello)')
         pg.locator('#homeBtn').click()
         pg.evaluate('__v3.time(30 * 60e3 + 2000)')
-        ok(P(pg, 'P.lives') == (l0 if l0 <= 5 else l0 - 1), 'la vita torna dopo 30 minuti (fino a 5)')
+        ok(P(pg, 'P.lives') == (l0 if l0 >= 5 else l0 + 1), 'la vita torna dopo 30 minuti (fino a 5): ' + str(P(pg, 'P.lives')))
     # vite finite
     pg.evaluate('(() => { const P = __v3.P(); P.lives = 0; P.livesAt = __v3.now(); __v3.home(); })()')
     pg.evaluate('__v3.time(0)')

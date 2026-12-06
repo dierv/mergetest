@@ -32,6 +32,16 @@
        servirebbero per la fusione" → scelta: "Fa crescere un pezzo"): il pezzo rimasto da solo più in basso sale di un gradino;
      · il VASO: cade come un pezzo ma non si unisce, ha 1–3 strati, le fusioni accanto lo colpiscono (obiettivo «rompi i vasi»);
      · poteri più forti ("i poteri devono veramente servire e dare aiuto"): Martello 3×3, Scopa due righe, Jolly un gradino in più.
+     · 6/12, nuovi ostacoli (l'utente: "la palude velenosa che ogni turno se c'é sopra una pianta scende di livello, i rovi che ogni
+       livello crescono e funzionano come il cespuglio, inglobando ciô che gli sta intorno. le formiche da salvare che devono arrivare a
+       terra per liberarsi. il fuoco che non ci si puo avvicinare, chi lo toccca viene bruciato all'istante"; sue scelte: palude tolta da
+       «fusione o ape», rovi che crescono «se non li colpisci», fuoco che «si spegne da solo», «uno per blocco»):
+       FORMICHE "f" cadono come i vasi e si salvano toccando il fondo (obiettivo { ant: true });
+       ROVI "r"/"r3" sono cespugli (1 colpo, pezzo nascosto) con obiettivo loro { rovo: true }; a fine mossa, se nessuno è stato colpito,
+       uno cresce in una casella accanto e ingloba il pezzo che c'è;
+       PALUDE "s"/"s3" è il fondo della casella (s.sw): a fine mossa il pezzo sopra scende di un gradino (il seme sparisce); una fusione
+       sopra o l'Ape la puliscono (obiettivo { palude: true });
+       FUOCO "x5" non cade, brucia subito i pezzi che lo toccano e si spegne dopo 5 mosse (il numero è il conto alla rovescia).
    La stessa logica serve alla pagina (window.V3) e al simulatore (node). */
 (function (root) {
   'use strict';
@@ -45,6 +55,7 @@
      "b2"/"B4" cespuglio con un pezzo nascosto. Le righe che mancano in alto sono vuote. */
   function parseMap(map, R, C) {
     const cells = Array(R * C).fill(null);
+    cells.sw = Array(R * C).fill(0);                                   /* la palude è il fondo della casella */
     const rows = (map || []).slice();
     const off = R - rows.length;
     rows.forEach((row, k) => {
@@ -55,6 +66,13 @@
         if (tok === '.') return;
         const v = /^v(\d?)$/.exec(tok);                                 /* vaso: "v", "v2", "v3" = strati */
         if (v) { cells[i] = { vase: v[1] ? +v[1] : 1 }; return; }
+        if (tok === 'f') { cells[i] = { ant: true }; return; }           /* formica */
+        const ro = /^r(\d*)$/.exec(tok);                                /* rovo, col pezzo nascosto */
+        if (ro) { cells[i] = { bush: 1, rovo: true, hide: ro[1] ? +ro[1] : 0 }; return; }
+        const sw = /^s(\d*)$/.exec(tok);                                /* palude, col pezzo sopra */
+        if (sw) { cells.sw[i] = 1; if (sw[1]) cells[i] = { g: +sw[1] }; return; }
+        const fi = /^x(\d*)$/.exec(tok);                                /* fuoco: mosse prima di spegnersi */
+        if (fi) { cells[i] = { fire: fi[1] ? +fi[1] : 5 }; return; }
         const m = /^([bB]?)(\d*)$/.exec(tok);
         if (!m) throw new Error('gettone sconosciuto: ' + tok);
         if (m[1]) cells[i] = { bush: m[1] === 'B' ? 2 : 1, hide: m[2] ? +m[2] : 0 };
@@ -66,14 +84,21 @@
 
   function newGame(L, seed) {
     const R = L.rows || 7, C = L.cols || 5;
-    const s = { L, R, C, rng: rngOf(seed == null ? (Math.random() * 2 ** 31) | 0 : seed), nid: 1, grid: null,
+    const sd = seed == null ? (Math.random() * 2 ** 31) | 0 : seed;
+    const s = { L, R, C, rng: rngOf(sd), rng2: rngOf(sd + 99991), nid: 1, grid: null,   /* rng2: dove crescono i rovi (i pezzi restano gli stessi) */
       moves: L.moves, used: 0, extra: 0, goals: [], done: null, cur: 0, next: 0, best: 0 };
-    s.grid = parseMap(L.map, R, C).map(x => x ? Object.assign({ id: s.nid++ }, x) : null);
-    let bushN = 0, vaseN = 0; s.grid.forEach(x => { if (x && x.bush) bushN++; if (x && x.vase) vaseN++; });
+    const cells = parseMap(L.map, R, C);
+    s.grid = cells.map(x => x ? Object.assign({ id: s.nid++ }, x) : null);
+    s.sw = cells.sw;
+    let bushN = 0, vaseN = 0, rovoN = 0, antN = 0;
+    s.grid.forEach(x => { if (x && x.bush && !x.rovo) bushN++; if (x && x.rovo) rovoN++; if (x && x.vase) vaseN++; if (x && x.ant) antN++; });
     (L.goals || []).forEach(g => {
       if (g.make) s.goals.push({ type: 'make', g: g.make, n: g.n || 1, got: 0 });
       if (g.bush) s.goals.push({ type: 'bush', n: bushN, got: 0 });
       if (g.vase) s.goals.push({ type: 'vase', n: vaseN, got: 0 });
+      if (g.ant) s.goals.push({ type: 'ant', n: antN, got: 0 });
+      if (g.rovo) s.goals.push({ type: 'rovo', n: rovoN, got: 0 });
+      if (g.palude) s.goals.push({ type: 'palude', n: s.sw.reduce((a, b) => a + b, 0), got: 0 });
     });
     s.sp = L.sp || 0;
     s.grid.forEach(x => { if (x && x.g) s.best = Math.max(s.best, x.g); });
@@ -120,8 +145,8 @@
       for (let r = s.R - 1; r >= 0; r--) {
         const x = at(s, r, c);
         if (!x) continue;
-        if (x.bush) { target = r - 1; continue; }
-        if (r !== target) { s.grid[target * s.C + c] = x; s.grid[r * s.C + c] = null; moves.push({ id: x.id, g: x.g, vase: x.vase, fr: r, tr: target, c }); }
+        if (x.bush || x.fire) { target = r - 1; continue; }              /* cespugli, rovi e fuoco restano fermi */
+        if (r !== target) { s.grid[target * s.C + c] = x; s.grid[r * s.C + c] = null; moves.push({ id: x.id, g: x.g, vase: x.vase, ant: x.ant, fr: r, tr: target, c }); }
         target--;
       }
     }
@@ -130,11 +155,45 @@
 
   function makeGoal(s) { return s.goals.find(g => g.type === 'make' && g.got < g.n); }
 
+  /* dopo ogni caduta: le formiche sul fondo si salvano, i pezzi che toccano il fuoco bruciano; si ripete finché tutto è fermo */
+  function saveAnts(s, steps) {
+    let n = 0;
+    for (let c = 0; c < s.C; c++) {
+      const x = at(s, s.R - 1, c);
+      if (!x || !x.ant) continue;
+      s.grid[(s.R - 1) * s.C + c] = null; n++;
+      const ag = s.goals.find(g => g.type === 'ant'); if (ag) ag.got++;
+      steps.push({ t: 'ant', id: x.id, r: s.R - 1, c, goal: s.goals.indexOf(ag) });
+    }
+    return n;
+  }
+  function burn(s, steps) {
+    const items = [];
+    s.grid.forEach((x, i) => {
+      if (!isPiece(x)) return;
+      const r = Math.floor(i / s.C), c = i % s.C;
+      if (NB.some(([dr, dc]) => { const y = at(s, r + dr, c + dc); return y && y.fire; })) items.push({ id: x.id, r, c, g: x.g });
+    });
+    items.forEach(it => { s.grid[it.r * s.C + it.c] = null; });
+    if (items.length) steps.push({ t: 'burn', items });
+    return items.length;
+  }
+  function settle(s, steps, act) {
+    for (let guard = 0; guard < 60; guard++) {
+      const mv = gravity(s);
+      if (mv.length) { steps.push({ t: 'fall', moves: mv }); if (act) mv.forEach(m => act.add(m.id)); }
+      const saved = saveAnts(s, steps), burned = burn(s, steps);
+      if (!saved && !burned) return;
+    }
+  }
+  const isObstacle = x => !!(x && (x.bush || x.vase));
+
   /* fusioni a catena a partire dai pezzi "attivi" (appena arrivati o mossi). Restituisce i passi da animare. */
   function resolve(s, active, steps, combo0) {
     let combo = combo0 || 0;
     const act = new Set(active);
     for (let guard = 0; guard < 500; guard++) {
+      if (burn(s, steps)) settle(s, steps, act);                        /* chi tocca il fuoco brucia prima di unirsi */
       /* il pezzo attivo più in basso (poi più a sinistra) che tocca un uguale */
       let pick = null;
       act.forEach(id => {
@@ -177,10 +236,14 @@
         if (apes > 0 && s.earn) { st.special = 'ape'; st.apes = apes; for (let k = 0; k < apes; k++) s.earn.push({ kind: 'ape', r: L[0], c: L[1], id: me.id }); }
         steps.push(st);
       }
+      const li = L[0] * s.C + L[1];
+      if (s.sw && s.sw[li]) {                                         /* una fusione sopra la palude la pulisce */
+        s.sw[li] = 0; const pg = s.goals.find(g => g.type === 'palude'); if (pg) pg.got++;
+        steps.push({ t: 'swclean', r: L[0], c: L[1], goal: s.goals.indexOf(pg) });
+      }
       hitBush(s, L[0], L[1], steps, act);
       collect(s, steps, act);
-      const mv = gravity(s);
-      if (mv.length) { steps.push({ t: 'fall', moves: mv }); mv.forEach(m => act.add(m.id)); }
+      settle(s, steps, act);
     }
     return combo;
   }
@@ -203,10 +266,10 @@
     if (!hits.length) return;
     const st = { t: 'bush', hits: [] };
     hits.forEach(([r, c, x]) => {
-      x.bush--;
-      const h = { id: x.id, r, c, hp: x.bush, hide: x.hide };
+      x.bush--; if (x.rovo) s.rovoHit = true;
+      const h = { id: x.id, r, c, hp: x.bush, hide: x.hide, rovo: !!x.rovo };
       if (x.bush <= 0) {
-        const bg = s.goals.find(g => g.type === 'bush'); if (bg) bg.got++;
+        const bg = s.goals.find(g => g.type === (x.rovo ? 'rovo' : 'bush')); if (bg) bg.got++;
         if (x.hide) { const np = { id: s.nid++, g: x.hide }; s.grid[r * s.C + c] = np; h.free = np.id; if (act) act.add(np.id); if (np.g > s.best) s.best = np.g; }
         else s.grid[r * s.C + c] = null;
       }
@@ -241,7 +304,7 @@
     const r = landRow(s, c);
     if (r >= 0) {
       if (jolly) g = jollyG(s, r, c);
-      const x = { id: s.nid++, g }; if (jolly) x.boost = 1; s.grid[r * s.C + c] = x;
+      const x = { id: s.nid++, g, t: s.used }; if (jolly) x.boost = 1; s.grid[r * s.C + c] = x;   /* t: mossa in cui è arrivato (i rovi aspettano una mossa) */
       steps.push({ t: 'drop', id: x.id, r, c, g, jolly: !!jolly });
       combo = resolve(s, [x.id], steps, 0);
     } else {
@@ -255,10 +318,10 @@
       const act = new Set([top.id]);
       hitBush(s, 0, c, steps, act);
       collect(s, steps, act);
-      const mv = gravity(s); if (mv.length) steps.push({ t: 'fall', moves: mv });
-      combo = resolve(s, [...act].concat(mv.map(m => m.id)), steps, 1);
+      settle(s, steps, act);
+      combo = resolve(s, [...act], steps, 1);
     }
-    if (!combo) { collect(s, steps, null); const mv = gravity(s); if (mv.length) { steps.push({ t: 'fall', moves: mv }); combo = resolve(s, mv.map(m => m.id), steps, 0); } }   /* un pezzo dell'obiettivo lasciato giù (la metà delle Cesoie) vola via */
+    if (!combo) { collect(s, steps, null); const a2 = new Set(); settle(s, steps, a2); if (a2.size) combo = resolve(s, [...a2], steps, 0); }   /* un pezzo dell'obiettivo lasciato giù (la metà delle Cesoie) vola via */
     return { steps, combo };
   }
 
@@ -269,6 +332,7 @@
     if (s.done || !canDrop(s, c)) return null;
     s.earn = [];                                                       /* speciali guadagnati in questa mossa (li riempie resolve) */
     const free = !!s.free; s.free = false;                             /* la metà tagliata con le Cesoie non costa una mossa */
+    s.rovoHit = false;
     const res = act(s, c, s.cur);
     s.jolly = false;
     if (!free) { s.used++; s.moves--; }
@@ -280,6 +344,7 @@
       const ap = apeFly(s, [e.r, e.c], e.id); res.steps.push(...ap.steps); res.ape = (res.ape || 0) + 1;
     }
     delete s.earn;
+    if (!free && !won(s)) turnEnd(s, res.steps);                       /* fine mossa: fuoco, rovi, palude */
     if (free) { s.cur = s.next; s.next = s.back; delete s.back; }      /* torna il pezzo che avevi in mano, e il prossimo di prima */
     else { s.cur = s.next; s.next = spawn(s); }
     endCheck(s);
@@ -297,8 +362,13 @@
     let best = -1, bv = -1;
     s.grid.forEach((x, i) => {
       if (!x) return; let v = -1; const r = Math.floor(i / s.C);
-      if (x.bush) v = (want('bush') ? 10000 : 5000) + x.bush * 1000 + r * 10 + (x.hide ? 5 : 0);
+      if (x.bush) v = (want(x.rovo ? 'rovo' : 'bush') ? 10000 : 5000) + x.bush * 1000 + r * 10 + (x.hide ? 5 : 0);
       else if (x.vase) v = (want('vase') ? 10000 : 5000) + x.vase * 1000 + r * 10;
+      if (v > bv) { bv = v; best = i; }
+    });
+    if (s.sw) s.sw.forEach((w, i) => {                                 /* la palude conta come un ostacolo da un colpo */
+      if (!w || isObstacle(s.grid[i])) return;
+      const v = (want('palude') ? 10000 : 5000) + 1000 + Math.floor(i / s.C) * 10;
       if (v > bv) { bv = v; best = i; }
     });
     if (best < 0) s.grid.forEach((x, i) => {
@@ -314,14 +384,18 @@
   function apeFly(s, from, keep) {
     const t = apeTarget(s, keep);
     if (!t) return { steps: [{ t: 'ape', from, to: null }], combo: 0 };
-    const x = at(s, t[0], t[1]);
+    const x = at(s, t[0], t[1]), ti = t[0] * s.C + t[1];
+    if (!isObstacle(x) && s.sw && s.sw[ti]) {                          /* l'Ape pulisce la palude (il pezzo sopra resta) */
+      s.sw[ti] = 0; const pg = s.goals.find(g => g.type === 'palude'); if (pg) pg.got++;
+      return { steps: [{ t: 'ape', from, to: t }, { t: 'swclean', r: t[0], c: t[1], goal: s.goals.indexOf(pg) }], combo: 0 };
+    }
     if (isPiece(x)) {
       const st = { t: 'ape', from, to: t, grow: true, id: x.id, g0: x.g };
       x.g = Math.min(12, x.g + 1); st.g = x.g; if (x.g > s.best) s.best = x.g;
       const steps = [st], act0 = new Set([x.id]);
       collect(s, steps, act0);
-      const mv = gravity(s); if (mv.length) steps.push({ t: 'fall', moves: mv });
-      return { steps, combo: resolve(s, [...act0].concat(mv.map(m => m.id)), steps, 0) };
+      settle(s, steps, act0);
+      return { steps, combo: resolve(s, [...act0], steps, 0) };
     }
     const res = blast(s, [t], Infinity);
     res.steps.unshift({ t: 'ape', from, to: t });
@@ -338,6 +412,42 @@
     }
     return { steps: [], combo: 0 };                                    /* (la Bomba è stata tolta il 6/12) */
   }
+  /* fine di una mossa vera: il fuoco cala (e a zero si spegne), i rovi crescono se nessuno è stato colpito, la palude affonda i pezzi */
+  function turnEnd(s, steps) {
+    const fires = [];
+    s.grid.forEach((x, i) => { if (x && x.fire) { x.fire--; fires.push({ id: x.id, r: Math.floor(i / s.C), c: i % s.C, n: x.fire }); if (x.fire <= 0) s.grid[i] = null; } });
+    if (fires.length) steps.push({ t: 'fire', items: fires });
+    if (!s.rovoHit) {
+      const opts = [];
+      s.grid.forEach((x, i) => {
+        if (!x || !x.rovo) return;
+        const r = Math.floor(i / s.C), c = i % s.C;
+        NB.forEach(([dr, dc]) => {
+          const rr = r + dr, cc = c + dc; if (rr < 0 || cc < 0 || rr >= s.R || cc >= s.C) return;
+          const y = at(s, rr, cc);
+          if (isPiece(y) && !(y.t >= s.used - 1)) opts.push({ from: [r, c], r: rr, c: cc });   /* inglobano solo un pezzo che li tocca da almeno una mossa */
+        });
+      });
+      if (opts.length) {
+        const o = opts[Math.floor(s.rng2() * opts.length)], y = at(s, o.r, o.c);
+        const nr = { id: s.nid++, bush: 1, rovo: true, hide: isPiece(y) ? y.g : 0 };
+        s.grid[o.r * s.C + o.c] = nr;
+        const rg = s.goals.find(g => g.type === 'rovo'); if (rg) rg.n++;
+        steps.push({ t: 'grow', id: nr.id, r: o.r, c: o.c, from: o.from, pid: isPiece(y) ? y.id : null, hide: nr.hide });
+      }
+    }
+    const sink = [];
+    if (s.sw) s.sw.forEach((w, i) => {
+      const x = s.grid[i]; if (!w || !isPiece(x)) return;
+      x.g--; sink.push({ id: x.id, r: Math.floor(i / s.C), c: i % s.C, g: x.g });
+      if (x.g <= 0) s.grid[i] = null;
+    });
+    if (sink.length) { steps.push({ t: 'sink', items: sink }); collect(s, steps, null); }
+    const act = new Set(sink.filter(it => it.g > 0).map(it => it.id));  /* il pezzo affondato che ora tocca un uguale si unisce */
+    settle(s, steps, act);
+    if (act.size) resolve(s, [...act], steps, 0);
+  }
+
   /* Cesoie (6/12, l'utente: "aggiungerei il potere cesoie per dividerlo"; scelta: "in mano, ma non contarlo come mossa quando viene
      riposizionato"): il pezzo toccato scende di un gradino e resta lì (se è quello dell'obiettivo vola via); l'altra metà diventa il pezzo
      in mano e lasciarla non costa una mossa. Il pezzo che avevi in mano diventa il prossimo; il prossimo di prima aspetta e torna dopo. */
@@ -367,10 +477,11 @@
       const x = at(s, r, c); if (!x) return;
       if (x.g) { s.grid[r * s.C + c] = null; zap.push({ id: x.id, r, c, g: x.g }); return; }
       if (x.vase) { vases.push([r, c, x]); return; }
-      x.bush = Math.max(0, x.bush - hit);
-      const h = { id: x.id, r, c, hp: x.bush, hide: x.hide };
+      if (!x.bush) return;                                              /* formiche e fuoco: i poteri non li toccano */
+      x.bush = Math.max(0, x.bush - hit); if (x.rovo) s.rovoHit = true;
+      const h = { id: x.id, r, c, hp: x.bush, hide: x.hide, rovo: !!x.rovo };
       if (x.bush <= 0) {
-        const bg = s.goals.find(g => g.type === 'bush'); if (bg) bg.got++;
+        const bg = s.goals.find(g => g.type === (x.rovo ? 'rovo' : 'bush')); if (bg) bg.got++;
         if (x.hide) { const np = { id: s.nid++, g: x.hide }; s.grid[r * s.C + c] = np; h.free = np.id; act.push(np.id); if (np.g > s.best) s.best = np.g; }
         else s.grid[r * s.C + c] = null;
       }
@@ -380,8 +491,8 @@
     if (st.hits.length) steps.push(st);
     hitVases(s, vases, hit, steps);
     collect(s, steps, null);
-    const mv = gravity(s); if (mv.length) steps.push({ t: 'fall', moves: mv });
-    const combo = resolve(s, act.concat(mv.map(m => m.id)), steps, 0);
+    const a2 = new Set(act); settle(s, steps, a2);
+    const combo = resolve(s, [...a2], steps, 0);
     if (!s.done && won(s)) s.done = 'win';
     else if (s.done === 'full' && anyDrop(s, s.cur)) s.done = null;
     return { steps, done: s.done, combo };
@@ -408,10 +519,11 @@
     const t = Object.assign({}, s);
     t.grid = s.grid.map(x => x ? Object.assign({}, x) : null);
     t.goals = s.goals.map(g => Object.assign({}, g));
+    t.sw = s.sw ? s.sw.slice() : s.sw;
     return t;
   }
 
-  const api = { rngOf, parseMap, newGame, spawn, at, landRow, canDrop, anyDrop, gravity, place, drop, act, special, isSpecial, SPECIALS, apeTarget, apeFly, resolve, addMoves, clone, won, posOf, hammer, broom, cesoie, useJolly, jollyG, endCheck };
+  const api = { rngOf, parseMap, newGame, spawn, at, landRow, canDrop, anyDrop, gravity, place, drop, act, special, isSpecial, SPECIALS, apeTarget, apeFly, resolve, addMoves, clone, won, posOf, hammer, broom, cesoie, useJolly, jollyG, endCheck, turnEnd };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.V3 = api;
 })(typeof window !== 'undefined' ? window : globalThis);
