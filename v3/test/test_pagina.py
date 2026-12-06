@@ -204,7 +204,9 @@ with sync_playwright() as pw:
     ok(pg.locator('#sboard .scl.fitto').count() + pg.locator('#sboard .scl.rado').count() > 4, 'Serra: c\'è il cespuglio')
     ok(pg.locator('#cCh').is_visible() and txt('chN') == '10' and txt('genN') == '10', 'nella Serra: 10 cariche nella barra e sul pulsante')
     n0 = pg.evaluate('__v3.serra.get().grid.filter(x => x).length')
+    k0 = pg.evaluate("[...document.querySelectorAll('#sboard img')].map(e => (e._old = 1)).length")
     pg.locator('#genBtn').click()
+    ok(pg.evaluate("[...document.querySelectorAll('#sboard img')].filter(e => e._old).length") == k0, 'Serra: col fulmine le immagini già sulla tavola restano (su iPhone rifarle lampeggia)')
     ok(pg.evaluate('__v3.serra.get().grid.filter(x => x).length') == n0 + 1 and P(pg, 'P.ch') == 9 and txt('genN') == '9', 'il pulsante costa 1 carica e mette un oggetto')
     ok(txt('chT').startswith('+1'), 'barra: tempo della prossima carica ' + txt('chT'))
     pg.evaluate('(() => { const P = __v3.P(); P.ch = 0; __v3.time(0); })()')
@@ -413,6 +415,10 @@ with sync_playwright() as pw:
     ok(pg.locator('#pcLay .piece.ant').count() == 1 and pg.locator('#bushLay .bush.rovo').count() == 1 and pg.locator('#bushLay .fire').count() == 1 and pg.locator('#cells div.sw').count() == 3, 'ostacoli nuovi disegnati: formica, rovo, fuoco, 3 caselle di palude')
     ok(pg.locator('#goals .gl').count() == 3 and pg.evaluate('__v3.check()') == [], 'obiettivi formiche, rovi, palude; disegno a posto: ' + str(pg.evaluate('__v3.check()')))
     pg.screenshot(path=f'{SHOTS}/a11e_ostacoli.png')
+    k0 = pg.evaluate("[...document.querySelectorAll('#pws img, #goals img')].map(e => (e._old = 1)).length")
+    pg.evaluate(f'__v3.drop({pg.evaluate(GREEDY)})')
+    idle(pg)
+    ok(pg.evaluate("[...document.querySelectorAll('#pws img, #goals img')].every(e => e._old)"), 'dopo una mossa poteri e obiettivi non si rifanno (su iPhone lampeggiavano)')
     for _ in range(8):
         if pg.evaluate('__v3.state().done'): break
         pg.evaluate(f'__v3.drop({pg.evaluate(GREEDY)})')
@@ -430,7 +436,7 @@ with sync_playwright() as pw:
         pg.evaluate(f'__v3.drop({pg.evaluate(GREEDY)})')
         idle(pg)
         ok(pg.evaluate('__v3.check()') == [], 'vasi: disegno a posto dopo una mossa')
-    if not pg.evaluate('__v3.state().done'):
+    if not pg.evaluate('__v3.state().done') and pg.evaluate('__v3.state().grid.some(x => x && x.vase)'):   # a volte le mosse li hanno già rotti tutti
         cell = pg.evaluate("(() => { const s = __v3.state(); const i = s.grid.findIndex(x => x && x.vase); return [Math.floor(i / s.C), i % s.C]; })()")
         v0 = pg.evaluate("__v3.state().goals[0].got")
         pg.evaluate('__v3.P().pw.hammer = 1')

@@ -758,7 +758,7 @@
       <div><img src="../v2/art/mondo1/minigioco/frutto1.webp" alt="">gratis ogni 2 ore · 10 punti = 1 <img src="../v2/art/ui/fulmine.webp" alt=""></div>
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
-    <p class="ver" id="ver">versione 20261206-1442</p>
+    <p class="ver" id="ver">versione 20261206-1500</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -791,13 +791,13 @@
   }
 </script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261206-1442"></script>
-<script src="logica.js?v=20261206-1442"></script>
-<script src="livelli.js?v=20261206-1442"></script>
-<script src="serra.js?v=20261206-1442"></script>
-<script src="puzzle.js?v=20261206-1442"></script>
-<script src="mondo.js?v=20261206-1442"></script>
-<script src="minigioco.js?v=20261206-1442"></script>
+<script src="musica.js?v=20261206-1500"></script>
+<script src="logica.js?v=20261206-1500"></script>
+<script src="livelli.js?v=20261206-1500"></script>
+<script src="serra.js?v=20261206-1500"></script>
+<script src="puzzle.js?v=20261206-1500"></script>
+<script src="mondo.js?v=20261206-1500"></script>
+<script src="minigioco.js?v=20261206-1500"></script>
 <script>
 (function () {
   'use strict';
@@ -972,7 +972,7 @@
   function renderHome() {
     renderBar();
     const k = serraK(), sd = (P.sk || 0) > k;
-    $('serraIc').src = sd ? pic(S.BOARDS[k].goal) : MY + 'uovo.webp';
+    setSrc($('serraIc'), sd ? pic(S.BOARDS[k].goal) : MY + 'uovo.webp');
     $('serraSub').textContent = sd ? '✓' : P.sbSeen === k ? '' : 'Nuovo!';   /* tavola nuova non ancora aperta */
     renderPlay();
     PZ.layout();
@@ -999,10 +999,11 @@
     const b = $('playBtn'), st = levelState();
     b.classList.toggle('off', st !== 'play');
     b.classList.toggle('hard', st === 'play' && !!(L[P.lvl] && L[P.lvl].hard));
-    b.innerHTML = st === 'play' ? 'Livello ' + (P.lvl + 1) + (L[P.lvl].hard ? '<small>Difficile</small>' : '')
+    setHTML(b, st === 'play' ? 'Livello ' + (P.lvl + 1) + (L[P.lvl].hard ? '<small>Difficile</small>' : '')
       : st === 'end' ? 'Fine ✓'
       : st === 'locked' ? 'Livello ' + (P.lvl + 1) + `<small><img src="${MY}lucchetto.webp" alt=""></small>`
-      : 'Livello ' + (P.lvl + 1) + `<small><img src="${MY}vita.webp" alt="">0 · ${mmss(LIFE_MS - (now() - P.livesAt))}</small>`;
+      : 'Livello ' + (P.lvl + 1) + `<small><img src="${MY}vita.webp" alt="">0 · <span class="tm"></span></small>`);
+    const tm = b.querySelector('.tm'); if (tm) tm.textContent = mmss(LIFE_MS - (now() - P.livesAt));   /* ogni secondo cambia solo l'ora */
   }
   $('playBtn').onclick = () => {
     if (PZ.busy()) return;
@@ -1235,27 +1236,27 @@
   const goalIc = g => g.type === 'make' ? `<img src="${pic(g.g)}" alt="">` : g.type === 'vase' ? '<span class="vaseic"></span>' : g.type === 'ant' ? `<img src="${ANT_IMG}" alt="">`
     : g.type === 'rovo' ? `<img src="${ROVI_IMG}" alt="">` : g.type === 'palude' ? '<span class="swic"></span>' : '<span class="bushic"></span>';
   function drawGoals() {
-    $('goals').innerHTML = s.goals.map((g, k) => {
-      const left = Math.max(0, g.n - g.got);
-      const ic = goalIc(g);
-      return `<div class="gl${left ? '' : ' ok'}" data-k="${k}"><span class="ic">${ic}</span><span class="n">${left ? left : '✓'}</span></div>`;
-    }).join('');
+    const el = $('goals'), ics = s.goals.map(goalIc), key = ics.join('|');
+    if (el._ics !== key || el.children.length !== ics.length) {           /* icone nuove (altro livello): si rifà; se no cambia solo il numero */
+      el.innerHTML = ics.map((ic, k) => `<div class="gl" data-k="${k}"><span class="ic">${ic}</span><span class="n"></span></div>`).join(''); el._ics = key; }
+    s.goals.forEach((g, k) => { const left = Math.max(0, g.n - g.got), d = el.children[k];
+      d.classList.toggle('ok', !left); const t = left ? String(left) : '✓', n = d.querySelector('.n'); if (n.textContent !== t) n.textContent = t; });
   }
-  function bumpGoal(k) { drawGoals(); const el = $('goals').querySelector(`[data-k="${k}"]`); if (el) el.classList.add('bump'); }
+  function bumpGoal(k) { drawGoals(); const el = $('goals').querySelector(`[data-k="${k}"]`); if (el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); } }
   function drawMoves(tick) {
     $('moves').textContent = s.moves;
     const b = $('movesBox'); b.classList.toggle('low', s.moves <= 5);   /* rosse da 5 in giù fino alla fine (3/12, l'utente: "perché tornano blu?") */
     if (tick) { b.classList.remove('tick'); void b.offsetWidth; b.classList.add('tick'); }
   }
-  function drawNext() { $('nextImg').src = pic(s.next); }
+  function drawNext() { setSrc($('nextImg'), pic(s.next)); }
 
   /* ---------- poteri ---------- */
   function renderPowers() {
-    $('pws').innerHTML = POWERS.map(p => {
+    patch($('pws'), POWERS.map(p => {
       if (!P.pwOn[p.id]) return `<button class="pw lock" data-p="${p.id}"><img class="i" src="${p.img}" alt=""><img class="lk" src="${MY}lucchetto.webp" alt=""><b>liv. ${p.at + 1}</b></button>`;
       const n = P.pw[p.id] || 0;
       return `<button class="pw${pwMode === p.id || (p.id === 'jolly' && s && s.jolly) ? ' on' : ''}" data-p="${p.id}"><img class="i" src="${p.img}" alt="">${n > 0 ? `<b>${n}</b>` : '<b class="buy">+</b>'}</button>`;
-    }).join('');
+    }));
     $('pws').querySelectorAll('.pw').forEach(b => b.onclick = () => tapPower(b.dataset.p));
     const h = $('pwHint'), pm = POWERS.find(p => p.id === pwMode);
     h.style.display = pm && pm.hint ? 'block' : 'none'; if (pm) h.textContent = pm.hint;
@@ -1311,12 +1312,12 @@
   const rowAt = y => { const r = $('stage').getBoundingClientRect(); return Math.floor((y - r.top) / cs) - 1; };
   function showAim() {
     if (!aimEl) return;
-    aimEl.style.transform = tf(-1, aimCol); aimEl.firstChild.src = curSrc(); markSp(aimEl); aimEl.classList.toggle('free', !!s.free);
+    aimEl.style.transform = tf(-1, aimCol); setSrc(aimEl.firstChild, curSrc()); markSp(aimEl); aimEl.classList.toggle('free', !!s.free);
     const hl = $('colhl'); hl.style.left = aimCol * cs + 'px';
     if (!pressing) { hl.style.display = 'none'; ghostEl.style.display = 'none'; return; }
     const ok = V.canDrop(s, aimCol); hl.style.display = 'block'; hl.classList.toggle('bad', !ok);
     const r = V.landRow(s, aimCol);
-    if (ok) { ghostEl.style.display = 'block'; ghostEl.firstChild.src = curSrc(); markSp(ghostEl); ghostEl.style.transform = tf(Math.max(0, r), aimCol); ghostEl.classList.toggle('top', r < 0); }
+    if (ok) { ghostEl.style.display = 'block'; setSrc(ghostEl.firstChild, curSrc()); markSp(ghostEl); ghostEl.style.transform = tf(Math.max(0, r), aimCol); ghostEl.classList.toggle('top', r < 0); }
     else ghostEl.style.display = 'none';
   }
   $('stage').addEventListener('pointerdown', e => {
@@ -1344,7 +1345,7 @@
     drawMoves(true); renderPowers();
     await play(res.steps);
     if (res.special) await gotSpecial(res.special, res.specialAt);
-    aimEl.firstChild.src = curSrc(); aimEl.style.transform = tf(-1, aimCol); aimEl.style.visibility = ''; markSp(aimEl); aimEl.classList.toggle('free', !!s.free);
+    setSrc(aimEl.firstChild, curSrc()); aimEl.style.transform = tf(-1, aimCol); aimEl.style.visibility = ''; markSp(aimEl); aimEl.classList.toggle('free', !!s.free);
     pop(aimEl.firstChild, res.special ? 1.6 : 1.25); drawNext();
     /* la prima volta che compare uno speciale, la spiegazione (6/12, l'utente: "appena compaiono c'é la spiegazione") */
     const seen = P.spSeen || (P.spSeen = {});
@@ -1376,6 +1377,16 @@
   }
 
   /* ---------- animazioni ---------- */
+  /* 6/12, l'utente: "si blinka ancora quando clicco veloce… succede anche quando faccio i merge… anche nei livelli quando c'è un merge
+     sbarbellano i poteri in basso": rifare un pezzo di pagina con innerHTML ricrea tutte le sue immagini, e su iPhone (Safari e app, stesso
+     motore) restano vuote un attimo finché non sono ridisegnate. Ora si tocca solo quello che cambia davvero. */
+  function setHTML(el, h) { if (el._h !== h) { el.innerHTML = h; el._h = h; } }
+  function patch(el, parts) {                                         /* lista di figli: si rifà solo il figlio diverso */
+    const ch = el.children, old = el._pk;
+    if (!old || old.length !== parts.length || ch.length !== parts.length) { el.innerHTML = parts.join(''); el._pk = parts.slice(); return; }
+    parts.forEach((h, i) => { if (old[i] === h) return; const t = document.createElement('template'); t.innerHTML = h; ch[i].replaceWith(t.content.firstElementChild); old[i] = h; });
+  }
+  function setSrc(im, u) { if (im && im.getAttribute('src') !== u) im.setAttribute('src', u); }   /* stessa immagine: non si ricarica */
   function anim(el, frames, ms, easing) {
     return new Promise(res => {
       if (!el) return res();
@@ -1756,11 +1767,11 @@
     /* tavola finita (5/12, l'utente: "il tabellone libero non si capisce a cosa serve e non è chiaro quando c'è un altro obiettivo o che
        escono i premi se rifai l'obiettivo"): si dice che rifare il pezzo dà un premio e a che livello arriva l'obiettivo dopo */
     const nextLv = (g.k + 1) * BLOCK + 1;
-    gl.innerHTML = g.done
+    setHTML(gl, g.done
       ? `<span class="gpz"><img src="${pic(g.goal)}" alt=""><b>✓</b></span><span class="tx done">Rifall${FEM.includes(g.goal) ? 'a' : 'o'} e vinci <span class="nw"><img class="mini" src="${prizeImg('C', 1)}" alt=""><img class="mini" src="${prizeImg('M', 1)}" alt=""></span>
           <small>${g.k + 1 < S.BOARDS.length ? `Nuovo obiettivo: livello ${nextLv} <img class="mini" src="${MY}lucchetto.webp" alt="">` : 'Hai scoperto tutti i pezzi!'}</small></span>`
-      : `<img src="${MY}uovo.webp" alt=""><span class="tx">Obiettivo: unisci i pezzi per trovare il nuovo oggetto!</span>`;
-    $('sboard').innerHTML = g.grid.map((x, i) => {
+      : `<img src="${MY}uovo.webp" alt=""><span class="tx">Obiettivo: unisci i pezzi per trovare il nuovo oggetto!</span>`);
+    patch($('sboard'), g.grid.map((x, i) => {
       const r = Math.floor(i / S.C), c = i % S.C;
       let inner = '', cls = 'scl';
       if (x && x.bush) {
@@ -1769,7 +1780,8 @@
       } else if (x && x.g) inner = `<img class="p" src="${pic(x.g)}" alt="">`;
       else if (x && x.rw) { inner = `<img class="p rw${x.t >= S.RW[x.rw].length ? ' max' : ''}" src="${prizeImg(x.rw, x.t)}" alt="">`; if (P.rws) P.rws[x.rw + x.t] = 1; }   /* collezione: premi visti; all'ultimo gradino pulsa */
       return `<div class="${cls}" data-i="${i}">${inner}</div>`;
-    }).join('');
+    }));
+    $('sboard').querySelectorAll('.drag, .tgt').forEach(e => e.classList.remove('drag', 'tgt'));   /* le caselle rimaste uguali tengono le classi */
     renderBar();
   }
   const cellEl = i => $('sboard').querySelector(`[data-i="${i}"]`);
