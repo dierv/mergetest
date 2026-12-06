@@ -77,7 +77,6 @@ window.V3_EN_DICT = {
 "mosse": "moves",
 "Martello o Scopa ↓": "Hammer or Broom ↓",
 "<button class=\"bt\" id=\"againBtn\">Riprova</button>": "<button class=\"bt\" id=\"againBtn\">Try again</button>",
-"<h2>Livello perso</h2><div class=\"gifts\"><span><img src=\"{0}{1}.webp\" alt=\"\">{2}</span></div>\n      {3}<button class=\"bt lite\" id=\"homeBtn\">Home</button>": "<h2>Level failed</h2><div class=\"gifts\"><span><img src=\"{0}{1}.webp\" alt=\"\">{2}</span></div>\n      {3}<button class=\"bt lite\" id=\"homeBtn\">Home</button>",
 "Hai scoperto tutti i pezzi!": "You discovered every piece!",
 " = premio": " = reward",
 "<h2>Cariche finite</h2><img class=\"bigpic\" src=\"{0}ui/fulmine.webp\" alt=\"\"><div class=\"tm\">+1 · {1}</div>": "<h2>Out of charges</h2><img class=\"bigpic\" src=\"{0}ui/fulmine.webp\" alt=\"\"><div class=\"tm\">+1 · {1}</div>",
@@ -338,7 +337,8 @@ window.V3_EN_DICT = {
 "Forziere reale": "Royal chest",
 "Tesoro delle stelle": "Star treasure",
 "g": "d",
-"<p>Perderai una vita.</p>": "<p>You will lose a life.</p>"
+"<p>Perderai una vita.</p>": "<p>You will lose a life.</p>",
+"<h2>Livello perso</h2>{0}\n      {1}<button class=\"bt lite\" id=\"homeBtn\">Home</button>": "<h2>Level failed</h2>{0}\n      {1}<button class=\"bt lite\" id=\"homeBtn\">Home</button>"
 };
 window.V3_EN_HINTS = {
 "Il cespuglio <b>fitto</b> va colpito due volte.": "The <b>thick</b> bush must be hit twice.",
