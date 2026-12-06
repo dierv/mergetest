@@ -790,12 +790,11 @@
 </style>
 <style>
   /* avvio (6/12 sera, l'utente: "uno splashscreen iniziale all'apertura dell'app che carica le risorse con questo logo, tempo minimo di
-     visione 2 secondi"; lo sfondo l'ha lasciato scegliere a Claude: il cielo dell'icona col prato in basso). Lo stesso disegno, fermo e
+     visione 2 secondi"; sfondo: il cielo dell'icona; il prato tolto, l'utente: "non mi piace l'erba"). Lo stesso disegno, fermo e
      senza barra, è l'avvio nativo di iPhone e Android (tools/avvio.py lo fotografa da qui con ?avvio). */
   #splash { position: fixed; inset: 0; z-index: 9999; overflow: hidden; display: flex; align-items: center; justify-content: center;
-    background: linear-gradient(180deg, #4a3bd4 0%, #4f6ef0 34%, #6fb0fb 62%, #a9ddff 80%, #bfe9ff 84%); transition: opacity .45s ease; }
+    background: linear-gradient(180deg, #4a3bd4 0%, #4f6ef0 36%, #6aa8f8 68%, #9fd3ff 100%); transition: opacity .45s ease; }
   #splash.out { opacity: 0; pointer-events: none; }
-  #splash .hill { position: absolute; left: -10%; right: -10%; bottom: 0; height: 18%; background: radial-gradient(120% 140% at 50% 100%, #4f9e34 40%, #7ccf5a 62%, rgba(124,207,90,0) 63%); }
   #splash .rays { position: absolute; left: 50%; top: 50%; width: 170vmax; height: 170vmax; margin: -85vmax 0 0 -85vmax;
     background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.10) 0 9deg, rgba(255,255,255,0) 9deg 22.5deg);
     -webkit-mask: radial-gradient(circle, #000 0, rgba(0,0,0,.6) 22%, transparent 55%); mask: radial-gradient(circle, #000 0, rgba(0,0,0,.6) 22%, transparent 55%); animation: spRot 24s linear infinite; }
@@ -817,7 +816,7 @@
 <div id="splash"><div class="rays"></div><div class="glow"></div>
   <span class="sp" style="left:14%;top:22%">✦</span><span class="sp" style="left:80%;top:17%;animation-delay:.5s">✦</span><span class="sp" style="left:72%;top:66%;animation-delay:1s;font-size:18px">✦</span>
   <span class="sp" style="left:20%;top:70%;animation-delay:1.3s;font-size:20px">✦</span><span class="sp" style="left:50%;top:12%;animation-delay:.8s;font-size:16px">✦</span>
-  <div class="hill"></div><div class="logo"><img src="art/logo.webp" alt="Stelladrop"></div><div class="bar"><i id="splashBar"></i></div></div>
+  <div class="logo"><img src="art/logo.webp" alt="Stelladrop"></div><div class="bar"><i id="splashBar"></i></div></div>
 <script>window.__splashT0 = performance.now(); if (/[?&]avvio\b/.test(location.search)) document.getElementById('splash').classList.add('still');</script>
 
 <div id="bar">
@@ -920,7 +919,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261206-2102</p>
+    <p class="ver" id="ver">versione 20261206-2103</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -952,16 +951,16 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261206-2102"></script>
-<script src="lingua.js?v=20261206-2102"></script>
+<script src="lingua_en.js?v=20261206-2103"></script>
+<script src="lingua.js?v=20261206-2103"></script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261206-2102"></script>
-<script src="logica.js?v=20261206-2102"></script>
-<script src="livelli.js?v=20261206-2102"></script>
-<script src="serra.js?v=20261206-2102"></script>
-<script src="puzzle.js?v=20261206-2102"></script>
-<script src="mondo.js?v=20261206-2102"></script>
-<script src="minigioco.js?v=20261206-2102"></script>
+<script src="musica.js?v=20261206-2103"></script>
+<script src="logica.js?v=20261206-2103"></script>
+<script src="livelli.js?v=20261206-2103"></script>
+<script src="serra.js?v=20261206-2103"></script>
+<script src="puzzle.js?v=20261206-2103"></script>
+<script src="mondo.js?v=20261206-2103"></script>
+<script src="minigioco.js?v=20261206-2103"></script>
 <script>
 (function () {
   'use strict';
