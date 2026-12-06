@@ -252,5 +252,9 @@ s = game(['. . . . .', '1 b 3 . 5', 'v B 4 2 1'], [{ bush: true }, { vase: true 
 s.cur = 'bomba'; r = V.drop(s, 3);           /* colonna 3: lì c'è solo il 2 → cade in riga 5: nella riga 5 ci sono il cespuglio rado (via) e i pezzi (restano) */
 ok(!s.grid[26] && s.grid[31].bush === 2 && s.grid[30].vase === 1 && s.grid.filter(x => x && x.g).length === 6, 'Bomba di semi: toglie gli ostacoli della sua riga, i pezzi restano');
 ok(V.canDrop(s, 0, 'ape') && V.canDrop(s, 4, 'bomba'), 'gli speciali entrano in qualunque colonna');
+/* 6/12, l'utente: "i merge a 3 piatti, si uniscono solo i due a sinistra e il destro rimane non unito": tre in fila arrivati insieme */
+s = game(['. . . . .', '2 . 2 . .', 'v 2 v . .'], [{ vase: true }]);
+s.cur = 'bomba'; r = V.drop(s, 3);           /* la Bomba in riga 6 toglie i due vasi: i 2 sopra cadono ai lati del 2 → tre 2 in fila */
+ok(s.grid.filter(x => x && x.g).length === 1 && s.grid.some(x => x && x.g === 3) && r.steps.some(x => x.t === 'merge' && x.k === 3), 'tre in fila arrivati insieme: si uniscono tutti e tre: ' + G(s)[6]);
 console.log(bad ? `${bad} su ${n} NON vanno` : `tutte ${n} le prove vanno`);
 process.exit(bad ? 1 : 0);

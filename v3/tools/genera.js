@@ -100,7 +100,7 @@ function make(n, seed) {
   const L = { sec: b + 2, name: nameOf(n), moves: 0 };
   if (hard) L.hard = true;
   if (intro(n)) L.easy = true;
-  L.sp = n >= 30 ? 2 : n >= 20 ? 1 : 0;                            /* stessa regola di livelli.js */
+  L.sp = 2;                                                         /* Ape e Bomba da subito (6/12) */
   L.spawn = Array(sh).fill(0).concat(rnd() < 0.25 + 0.2 * t ? [6, 3, 1] : [8, 4, 2, 1]);
   const up = tok => /^v/.test(tok) ? tok : tok.replace(/\d+/, d => +d + sh);   /* i vasi non salgono: il numero sono gli strati */
   const upRow = row => row.split(' ').map(up).join(' ');

@@ -141,11 +141,23 @@
         if (!pick || p[0] > pick.p[0] || (p[0] === pick.p[0] && p[1] < pick.p[1])) pick = { id, p, me, nb };
       });
       if (!pick) break;
-      const { p, me, nb } = pick;
-      /* la fusione avviene nella casella più bassa del gruppo (il pezzo "cade dentro" quello sotto); a pari altezza dove è arrivato il pezzo.
+      const { p, me } = pick;
+      /* il GRUPPO: tutti gli uguali collegati, anche quelli che toccano solo un altro del gruppo (6/12, l'utente: "i merge a 3 piatti,
+         si uniscono solo i due a sinistra e il destro rimane non unito": tre in fila arrivati insieme si uniscono tutti e tre) */
+      const nb = [], seen = new Set([p[0] * s.C + p[1]]), q = [p];
+      while (q.length) {
+        const [r0, c0] = q.shift();
+        NB.forEach(([dr, dc]) => {
+          const r = r0 + dr, c = c0 + dc, x = at(s, r, c);
+          if (!isPiece(x) || x.g !== me.g || seen.has(r * s.C + c)) return;
+          seen.add(r * s.C + c); nb.push([r, c]); q.push([r, c]);
+        });
+      }
+      /* la fusione avviene nella casella più bassa del gruppo (il pezzo "cade dentro" quello sotto); a pari altezza dove è arrivato il pezzo
+         (o, se lui è più in alto, la casella più bassa più vicina alla sua colonna).
          3/12, l'utente: il cespuglio si rompe "vicino a dove avviene la fusione, non anche da dove proviene il pezzo" */
       let L = p;
-      nb.forEach(q => { if (q[0] > L[0]) L = q; });
+      nb.forEach(q2 => { if (q2[0] > L[0] || (q2[0] === L[0] && L !== p && Math.abs(q2[1] - p[1]) < Math.abs(L[1] - p[1]))) L = q2; });
       const from = nb.map(([r, c]) => { const x = at(s, r, c); s.grid[r * s.C + c] = null; act.delete(x.id); return { id: x.id, r, c, g: x.g }; });
       s.grid[p[0] * s.C + p[1]] = null; s.grid[L[0] * s.C + L[1]] = me;   /* il pezzo che resta va nella casella della fusione */
       combo++;

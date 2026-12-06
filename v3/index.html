@@ -644,7 +644,7 @@
       <div><img src="../v2/art/mondo1/minigioco/frutto1.webp" alt="">gratis ogni 2 ore · 10 punti = 1 <img src="../v2/art/ui/fulmine.webp" alt=""></div>
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
-    <p class="ver" id="ver">versione 20261206-0801</p>
+    <p class="ver" id="ver">versione 20261206-0844</p>
   </div>
 </div></div>
 <div id="fx"></div>
@@ -669,12 +669,12 @@
   }
 </script>
 <script src="../v2/suoni.js"></script>
-<script src="logica.js?v=20261206-0801"></script>
-<script src="livelli.js?v=20261206-0801"></script>
-<script src="serra.js?v=20261206-0801"></script>
-<script src="puzzle.js?v=20261206-0801"></script>
-<script src="mondo.js?v=20261206-0801"></script>
-<script src="minigioco.js?v=20261206-0801"></script>
+<script src="logica.js?v=20261206-0844"></script>
+<script src="livelli.js?v=20261206-0844"></script>
+<script src="serra.js?v=20261206-0844"></script>
+<script src="puzzle.js?v=20261206-0844"></script>
+<script src="mondo.js?v=20261206-0844"></script>
+<script src="minigioco.js?v=20261206-0844"></script>
 <script>
 (function () {
   'use strict';
@@ -1094,9 +1094,25 @@
     if (res.special) await gotSpecial(res.special, res.specialAt);
     aimEl.firstChild.src = curSrc(); aimEl.style.transform = tf(-1, aimCol); aimEl.style.visibility = ''; markSp(aimEl);
     pop(aimEl.firstChild, res.special ? 1.6 : 1.25); drawNext();
+    /* la prima volta che compare uno speciale, la spiegazione (6/12, l'utente: "appena compaiono c'é la spiegazione") */
+    const seen = P.spSeen || (P.spSeen = {});
+    const nk = res.ape && !seen.ape ? 'ape' : res.special && !seen[res.special] ? res.special : null;
+    if (nk) { seen[nk] = 1; save(); await spExplain(nk); }
     busy = false;
     drawMoves();
     if (s.done) finish();
+  }
+
+  const SP_TXT = {
+    ape: 'Hai unito <b>3 pezzi uguali insieme</b>: è arrivata l\'<b>Ape</b>!<br>Vola da sola e toglie l\'ostacolo più duro, cespuglio o vaso.<br>Se non ci sono ostacoli, fa crescere di un gradino un pezzo rimasto da solo.',
+    bomba: 'Hai unito <b>4 pezzi uguali insieme</b>: la <b>Bomba di semi</b> è il tuo pezzo in mano!<br>Lasciala in una colonna: toglie tutti i cespugli e i vasi della sua riga e della sua colonna.<br>I tuoi pezzi restano dove sono.'
+  };
+  function spExplain(kind) {
+    return new Promise(done => {
+      snd('potere');
+      const c = ov(`<h2>${kind === 'ape' ? 'L\'Ape!' : 'La Bomba di semi!'}</h2><img class="bigpic" src="${SPI[kind]}" alt=""><p>${SP_TXT[kind]}</p><button class="bt" id="okBtn" data-sp="1">Ho capito!</button>`);
+      c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); done(); };
+    });
   }
 
   /* 4 pezzi insieme: la Bomba nasce nella casella della fusione e vola in mano */
@@ -1913,7 +1929,7 @@
   dailyBadge();
 
   /* ---------- per le prove automatiche ---------- */
-  window.__v3 = { state: () => s, busy: () => busy, start, drop: doDrop, P: () => P, home: goHome, save,
+  window.__v3 = { state: () => s, busy: () => busy, start, drop: c => { doDrop(c); }, P: () => P, home: goHome, save,
     ov: () => $('ov').classList.contains('on') ? $('ov').textContent.replace(/\s+/g, ' ').trim() : '',
     scr: () => ['home', 'game', 'serraScr'].find(x => $(x).classList.contains('on')),
     time: ms => { TOFF += ms; renderBar(); }, now, notiList: () => notiList().map(n => ({ id: n.id, title: n.title, at: +n.schedule.at })), srv: ms => { SRV = ms == null ? null : { s: Date.now() + ms, m: performance.now() }; srvFail = ms == null; srvRender(); }, playBtn: () => $('playBtn').textContent,

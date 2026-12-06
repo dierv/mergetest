@@ -44,8 +44,17 @@ SOLVE_SERRA = """() => {
   __v3.serra.tap(); return 'tap'; }"""
 
 
+SPIEGATI = []                                                         # spiegazioni degli speciali comparse (la prima volta)
+
+
 def idle(pg):
-    pg.wait_for_function('() => !__v3.busy()', timeout=20000)
+    for _ in range(5):
+        pg.wait_for_function("() => !__v3.busy() || document.querySelector('#ov.on #okBtn[data-sp]')", timeout=20000)
+        b = pg.locator('#ov.on #okBtn[data-sp]')
+        if not b.count():
+            return
+        SPIEGATI.append(pg.evaluate("document.querySelector('#ov.on h2').textContent"))
+        b.click()
 
 
 def close_ov(pg, btn='#okBtn'):
@@ -361,6 +370,7 @@ with sync_playwright() as pw:
     pg.evaluate('__v3.drop(1)')
     idle(pg)
     ok(pg.evaluate('__v3.state().grid.every(x => !x || !x.bush)') and pg.evaluate('__v3.state().moves') == m0 - 1, '3 pezzi insieme: l\'Ape parte da sola e toglie il cespuglio (1 mossa sola)')
+    ok('L\'Ape!' in SPIEGATI, 'la prima Ape ha la sua spiegazione: ' + str(SPIEGATI))
     ok(pg.evaluate('__v3.state().grid[6 * 5 + 1].g') == 3, '3 pezzi insieme: un gradino solo')
     ok(not pg.evaluate('__v3.isSp()') and pg.evaluate('__v3.check()') == [], 'dopo l\'Ape: in mano un pezzo normale, disegno a posto')
     pg.evaluate("(() => { const s = __v3.state(); s.cur = 'bomba'; __v3.redraw(); })()")
