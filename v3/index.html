@@ -345,7 +345,6 @@
   .si .buy[disabled] { opacity: .45; }
   .si.tagd { position: relative; overflow: hidden; } .si .rib { position: absolute; left: -36px; top: 15px; width: 132px; transform: rotate(-38deg); padding: 2px 0; text-align: center; white-space: nowrap;
     background: linear-gradient(#8b5cf6, #5b21b6); color: #fff; font: 900 9.5px/1.2 var(--fd); box-shadow: 0 2px 0 rgba(0,0,0,.25); z-index: 1; }
-  .si img.p.glow { filter: drop-shadow(0 0 5px #fff6a0) drop-shadow(0 0 10px rgba(255,200,40,.95)); }
   /* classifica */
   .rk { display: flex; align-items: center; gap: 8px; background: #efe9dd; border-radius: 14px; padding: 8px 10px; margin-top: 6px; font-weight: 800; }
   .rk.me { background: #e1f1d2; box-shadow: 0 0 0 2px #3fae45; }
@@ -676,9 +675,9 @@
   .psPerks { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 8px 0 4px; font: 900 22px var(--fd); color: var(--navy); }
   .psPerks span { display: flex; align-items: center; gap: 2px; } .psPerks img { width: 40px; height: 40px; }
   .psPerks2 { display: grid; gap: 6px; margin: 8px 0 4px; text-align: left; }
-  .psPerks2 .pk { display: grid; grid-template-columns: 92px 1fr; align-items: center; gap: 10px; padding: 4px 10px; border-radius: 12px; background: #fff3c8; }
+  .psPerks2 .pk { display: grid; grid-template-columns: 104px 1fr; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 12px; background: #fff3c8; }
   .psPerks2 .pi { display: flex; align-items: center; justify-content: center; gap: 2px; }
-  .psPerks2 .pk img { width: 36px; height: 36px; vertical-align: middle; } .psPerks2 .pk b { font: 900 22px var(--fd); color: var(--navy); margin-left: 3px; vertical-align: middle; }
+  .psPerks2 .pk img { width: 36px; height: 36px; vertical-align: middle; } .psPerks2 .pk b { font: 900 21px var(--fd); color: var(--navy); margin-left: 3px; vertical-align: middle; }
   .psPerks2 .pk span { font: 800 16px/1.2 var(--fd); color: var(--navy); }
   .psVault { position: relative; display: flex; align-items: center; gap: 12px; margin: 14px 0 6px; padding: 10px 14px; border-radius: 18px; cursor: pointer;
     background: linear-gradient(#5b74a8, #34477a); border: 3px solid #ffd85c; box-shadow: 0 4px 0 #1d2a4f; color: #fff; }
@@ -690,7 +689,6 @@
   .psVault .vbar em { position: relative; display: flex; align-items: center; justify-content: center; gap: 3px; height: 100%; font: 900 14px var(--fd); font-style: normal; }
   .psVault .vbar em img { width: 16px; height: 16px; }
   .psVault .lk { position: absolute; right: -8px; bottom: -8px; width: 38px; height: 38px; filter: drop-shadow(0 2px 1px rgba(0,0,0,.4)); }
-  .psR.pro.chest .ic, img.chPro { filter: drop-shadow(0 0 5px #fff6a0) drop-shadow(0 0 10px rgba(255,200,40,.95)); }   /* scrigno Pro (provvisorio: con il bagliore d'oro) */
   .chGifts span { font-size: 22px !important; } .chGifts img { width: 34px !important; height: 34px !important; }
   .psTill { margin: 6px 0 10px; font-weight: 900; color: #b0163f; }
   /* spiegazione della Scalata, a tutto schermo */
@@ -939,7 +937,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261206-2140</p>
+    <p class="ver" id="ver">versione 20261206-2154</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -971,16 +969,16 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261206-2140"></script>
-<script src="lingua.js?v=20261206-2140"></script>
+<script src="lingua_en.js?v=20261206-2154"></script>
+<script src="lingua.js?v=20261206-2154"></script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261206-2140"></script>
-<script src="logica.js?v=20261206-2140"></script>
-<script src="livelli.js?v=20261206-2140"></script>
-<script src="serra.js?v=20261206-2140"></script>
-<script src="puzzle.js?v=20261206-2140"></script>
-<script src="mondo.js?v=20261206-2140"></script>
-<script src="minigioco.js?v=20261206-2140"></script>
+<script src="musica.js?v=20261206-2154"></script>
+<script src="logica.js?v=20261206-2154"></script>
+<script src="livelli.js?v=20261206-2154"></script>
+<script src="serra.js?v=20261206-2154"></script>
+<script src="puzzle.js?v=20261206-2154"></script>
+<script src="mondo.js?v=20261206-2154"></script>
+<script src="minigioco.js?v=20261206-2154"></script>
 <script>
 (function () {
   'use strict';
@@ -2456,13 +2454,13 @@
     /* 6/12 notte, l'utente: "prepara pacchetti shop più corposi anche" (con le foto del negozio di Royal Match, fino a 99,99 €) */
     { sec: T('Pacchetti'), id: 'b3', name: T('Pacchetto gigante'), img: ART + 'ui/kit3.webp', eur: '19,99 €', gain: { coins: 14000, pw: 6, infMin: 360, ch: 60 } },
     { sec: T('Pacchetti'), id: 'b4', name: T('Forziere reale'), img: ART + 'ui/forziere_aperto.webp', eur: '49,99 €', gain: { coins: 38000, pw: 15, infMin: 1440, ch: 150 } },
-    { sec: T('Pacchetti'), id: 'b5', name: T('Tesoro delle stelle'), img: ART + 'ui/forziere_aperto.webp', eur: '99,99 €', gain: { coins: 80000, pw: 30, infMin: 4320, ch: 300 }, tag: T('Miglior valore'), glow: true },
+    { sec: T('Pacchetti'), id: 'b5', name: T('Tesoro delle stelle'), img: MY + 'tesoro_stelle.webp', eur: '99,99 €', gain: { coins: 80000, pw: 30, infMin: 4320, ch: 300 }, tag: T('Miglior valore') },
     { sec: T('Monete'), id: 'm1', name: fmt(1000), img: ART + 'ui/monete1.webp', eur: '1,99 €', gain: { coins: 1000 } },
     { sec: T('Monete'), id: 'm2', name: fmt(2750), img: ART + 'ui/monete2.webp', eur: '4,99 €', gain: { coins: 2750 } },
     { sec: T('Monete'), id: 'm3', name: fmt(6000), img: ART + 'ui/monete3.webp', eur: '9,99 €', gain: { coins: 6000 } },
-    { sec: T('Monete'), id: 'm4', name: fmt(13000), img: ART + 'ui/sacchetto_monete.webp', eur: '19,99 €', gain: { coins: 13000 } },
-    { sec: T('Monete'), id: 'm5', name: fmt(35000), img: ART + 'ui/sacchetto_monete.webp', eur: '49,99 €', gain: { coins: 35000 } },
-    { sec: T('Monete'), id: 'm6', name: fmt(75000), img: ART + 'ui/sacchetto_monete.webp', eur: '99,99 €', gain: { coins: 75000 }, glow: true }];
+    { sec: T('Monete'), id: 'm4', name: fmt(13000), img: MY + 'monete13000.webp', eur: '19,99 €', gain: { coins: 13000 } },
+    { sec: T('Monete'), id: 'm5', name: fmt(35000), img: MY + 'monete35000.webp', eur: '49,99 €', gain: { coins: 35000 } },
+    { sec: T('Monete'), id: 'm6', name: fmt(75000), img: MY + 'monete75000.webp', eur: '99,99 €', gain: { coins: 75000 } }];
   /* contenuto del pacchetto: icone e numeri */
   const icRow = g => '<span class="icrow">' + [g.coins && g.pw ? [IC.coins, fmt(g.coins)] : null, g.pw ? [IC.hammer, g.pw] : null, g.pw ? [IC.broom, g.pw] : null, g.pw ? [IC.jolly, g.pw] : null,
     g.infMin && g.pw ? [IC.inf, g.infMin >= 1440 ? g.infMin / 1440 + T('g') : g.infMin / 60 + 'h'] : null, g.ch && g.pw ? [IC.ch, g.ch] : null].filter(Boolean).map(([im, n]) => `<span><img src="${im}" alt="">${n}</span>`).join('') + '</span>';
@@ -2472,7 +2470,7 @@
     $('shopBody').innerHTML = SHOP.map(it => {
       const h = it.sec !== sec0 ? `${sec0 ? '</div>' : ''}<div class="pane"><h3>${it.sec}</h3>` : ''; sec0 = it.sec;
       const btn = it.coins ? `<button class="buy c" data-s="${it.id}"${P.coins >= it.coins && (!it.ok || it.ok()) ? '' : ' disabled'}>${fmt(it.coins)} ${coinIc}</button>` : `<button class="buy" data-s="${it.id}">${priceOf(it.id, it.eur)}${IAPP ? '' : T('<small>prova</small>')}</button>`;
-      return h + `<div class="si${it.tag ? ' tagd' : ''}">${it.tag ? `<span class="rib">${it.tag}</span>` : ''}<img class="p${it.glow ? ' glow' : ''}" src="${it.img}" alt=""><span class="tx"><b>${it.name}</b>${it.gain.pw ? icRow(it.gain) : ''}</span>${btn}</div>`;
+      return h + `<div class="si${it.tag ? ' tagd' : ''}">${it.tag ? `<span class="rib">${it.tag}</span>` : ''}<img class="p" src="${it.img}" alt=""><span class="tx"><b>${it.name}</b>${it.gain.pw ? icRow(it.gain) : ''}</span>${btn}</div>`;
     }).join('') + '</div>';
     $('shopBody').querySelectorAll('[data-s]').forEach(b => b.onclick = () => buy(b.dataset.s, b));
   }
@@ -2551,7 +2549,7 @@
   /* cassaforte (6/12 notte, l'utente: "a fine scalata bisogna mettere la cassaforte, 100 monete per step aggiuntivo, per un massimo di 3000 monete.
      si prendono solo a fine evento se eravamo pro"): dopo l'ultimo gradino ogni VAULT_STEP fusioni mettono 100 monete; a fine mese, con la Pro,
      arrivano da sole (P.vaultPay per la finestra). Gli scrigni dell'ultimo gradino si aprono toccandoli: prima si vede cosa c'è dentro. */
-  const VAULT_STEP = 88, VAULT_COIN = 100, VAULT_MAX = 3000, VAULT_IMG = MY + 'cassaforte.svg', CHEST_IMG = ART + 'ui/forziere.webp';
+  const VAULT_STEP = 88, VAULT_COIN = 100, VAULT_MAX = 3000, VAULT_IMG = MY + 'cassaforte.webp', CHEST_IMG = MY + 'scrigno.webp', CHEST_PRO = MY + 'scrigno_pro.webp';   /* disegni dell'utente, 6/12 notte */
   const vaultOf = pts => Math.min(VAULT_MAX, VAULT_COIN * Math.floor(Math.max(0, pts - passAt(PASS_N - 1)) / VAULT_STEP));
   const PASS_FREE = [['coins', 50], ['ch', 5], ['pw', 'cesoie'], ['coins', 75], ['inf', 15], ['ch', 8], ['coins', 100], ['pw', 'hammer'], ['stars', 2], ['coins', 120],
     ['ch', 10], ['pw', 'broom'], ['coins', 150], ['inf', 30], ['ch', 12], ['coins', 175], ['pw', 'jolly'], ['stars', 3], ['coins', 200], ['ch', 15],
@@ -2579,7 +2577,7 @@
   function passIcon(r) {
     const [k, v] = r;
     if (k === 'coins') return [IC.coins, fmt(v)]; if (k === 'ch') return [IC.ch, v]; if (k === 'inf') return [IC.inf, v >= 60 ? v / 60 + 'h' : v + '′'];
-    if (k === 'stars') return [ART + 'ui/stella.webp', v]; if (k === 'chest') return [ART + 'ui/forziere.webp', ''];
+    if (k === 'stars') return [ART + 'ui/stella.webp', v]; if (k === 'chest') return [CHEST_IMG, ''];
     if (v === 'all') return [IC.hammer, '×4'];
     const pw = POWERS.find(x => x.id === v); return [pw ? pw.img : IC.hammer, 1];
   }
@@ -2600,7 +2598,7 @@
     const lo = passAt(t - 1), hi = t < PASS_N ? passAt(t) : lo, pct = t < PASS_N ? (p.pts - lo) / (hi - lo) * 100 : 100;
     const days = Math.floor(left / 864e5), hrs = Math.floor(left % 864e5 / 36e5);
     const card = (r, k, pro) => {
-      const [im0, n] = passIcon(r), im = r[0] === 'chest' ? CHEST_IMG : im0, reached = k < t, got = (pro ? p.gotP : p.got).includes(k), can = reached && !got && (!pro || p.pro);
+      const [im0, n] = passIcon(r), im = r[0] === 'chest' ? (pro ? CHEST_PRO : CHEST_IMG) : im0, reached = k < t, got = (pro ? p.gotP : p.got).includes(k), can = reached && !got && (!pro || p.pro);
       return `<div class="psR${pro ? ' pro' : ''}${can ? ' ok' : ''}${got ? ' got' : ''}${r[0] === 'chest' ? ' chest' : ''}" data-k="${k}" data-pro="${pro ? 1 : 0}"><img class="ic" src="${im}" alt="">` +
         (n !== '' ? `<span class="n">${n}</span>` : '') + (got ? '<span class="ck">✔</span>' : pro && !p.pro ? `<img class="lk" src="${MY}lucchetto.webp" alt="">` : '') + '</div>';
     };
@@ -2647,7 +2645,7 @@
     const p = passState(), r = (pro ? PASS_PRO : PASS_FREE)[k], c = PCHEST[r[1]], reached = k < passTier(p.pts), can = reached && (!pro || p.pro);
     const items = [[IC.coins, fmt(c.coins)], ...POWERS.map(x => [x.img, '×' + c.pw]), ...(c.inf ? [[IC.inf, c.inf / 60 + 'h']] : [])];
     const note = can ? '' : pro && !p.pro ? T('Si apre con la Scalata Pro.') : (n => n === 1 ? T('Manca 1 fusione') : tl`Mancano ${n} fusioni`)(passAt(k) - p.pts);
-    const c2 = ov(`<h2>${pro ? T('Scrigno Pro') : T('Scrigno')}</h2><img class="bigpic${pro ? ' chPro' : ''}" src="${CHEST_IMG}" alt="">` +
+    const c2 = ov(`<h2>${pro ? T('Scrigno Pro') : T('Scrigno')}</h2><img class="bigpic" src="${pro ? CHEST_PRO : CHEST_IMG}" alt="">` +
       `<div class="gifts chGifts">${items.map(([im, n]) => `<span><img src="${im}" alt="">${n}</span>`).join('')}</div>` + (note ? `<p>${note}</p>` : '') +
       (can ? `<button class="bt" id="chOpen">${T('Apri')}</button>` : pro && !p.pro ? `<button class="bt alt" id="chPro">${T('Attiva')}</button>` : '') + `<button class="bt lite" id="okBtn">OK</button>`);
     const o = c2.querySelector('#chOpen'); if (o) o.onclick = () => { closeOv(); (pro ? p.gotP : p.got).push(k); EV('ps', k + 1, pro ? 1 : 0); passGive(r, el); save(); renderBar(); renderPass(); };
@@ -2693,7 +2691,7 @@
     const perk = (im, t) => `<div class="pk"><div class="pi">${im}</div><span>${t}</span></div>`;
     const c = ov(`<h2>${T('Scalata Pro')}</h2><div class="psPerks2">` +
       perk(`<img src="${MY}vita.webp" alt=""><b>8</b>`, T('vite al massimo')) + perk(`<img src="${IC.ch}" alt=""><b>15</b>`, T('cariche al massimo')) +
-      perk(avHtml(P.icon || ICONS[0], GOLD_FRAME, P.pic, 40), T('cornice d\'oro')) + perk(`<img src="${ART}ui/forziere_aperto.webp" alt=""><b>${PASS_N}</b>`, T('premi in più, uno per gradino')) +
+      perk(avHtml(P.icon || ICONS[0], GOLD_FRAME, P.pic, 40), T('cornice d\'oro')) + perk(`<img src="${CHEST_PRO}" alt=""><b>${PASS_N}</b>`, T('premi in più, uno per gradino')) +
       perk(`<img src="${VAULT_IMG}" alt=""><b>${fmt(VAULT_MAX)}</b>`, T('monete nella cassaforte')) + `</div><p class="psTill">⏱ ${T('Fino alla fine del mese')}</p>` +
       `<button class="bt" id="psPay">${priceOf('pro', PASS_EUR)}</button><button class="bt lite" id="okBtn">${T('Non ora')}</button>`);
     c.querySelector('#psPay').onclick = () => buyPro(c.querySelector('#psPay'));
