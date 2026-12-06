@@ -56,8 +56,13 @@
 
   function rngOf(seed) {                                              /* mulberry32: numeri a caso ripetibili */
     let a = seed >>> 0;
-    return function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const f = function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    f.st = v => { if (v !== undefined) a = v >>> 0; return a; };      /* lo stato, per salvare e riprendere la partita */
+    return f;
   }
+  /* partita salvata e ripresa (6/12 notte, l'utente: "royal match se chiudi l'app, torna esattamente dov'eri rimasto") */
+  function snap(s) { const o = Object.assign({}, s); delete o.L; o.rng = s.rng.st(); o.rng2 = s.rng2.st(); return JSON.parse(JSON.stringify(o)); }
+  function unsnap(L, o) { const s = Object.assign({}, o, { L }); s.rng = rngOf(o.rng); s.rng2 = rngOf(o.rng2); return s; }
 
   /* map: righe dall'alto, gettoni separati da spazi: "." vuoto, "3" pezzo del 3º gradino, "b" cespuglio rado, "B" fitto,
      "b2"/"B4" cespuglio con un pezzo nascosto. Le righe che mancano in alto sono vuote. */
@@ -678,7 +683,7 @@
     return t;
   }
 
-  const api = { rngOf, parseMap, newGame, spawn, at, landRow, canDrop, anyDrop, gravity, place, drop, act, special, isSpecial, SPECIALS, apeTarget, apeFly, resolve, addMoves, clone, won, posOf, hammer, broom, cesoie, useJolly, jollyG, endCheck, turnEnd, setRovoMiss: n => { ROVO_MISS = n; } };
+  const api = { rngOf, snap, unsnap, parseMap, newGame, spawn, at, landRow, canDrop, anyDrop, gravity, place, drop, act, special, isSpecial, SPECIALS, apeTarget, apeFly, resolve, addMoves, clone, won, posOf, hammer, broom, cesoie, useJolly, jollyG, endCheck, turnEnd, setRovoMiss: n => { ROVO_MISS = n; } };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.V3 = api;
 })(typeof window !== 'undefined' ? window : globalThis);

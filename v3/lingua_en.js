@@ -338,6 +338,7 @@ window.V3_EN_DICT = {
 "Tesoro delle stelle": "Star treasure",
 "g": "d",
 "<p>Perderai una vita.</p>": "<p>You will lose a life.</p>",
+"Riprendi da dove eri rimasto": "Picking up where you left off",
 "<h2>Livello perso</h2>{0}\n      {1}<button class=\"bt lite\" id=\"homeBtn\">Home</button>": "<h2>Level failed</h2>{0}\n      {1}<button class=\"bt lite\" id=\"homeBtn\">Home</button>"
 };
 window.V3_EN_HINTS = {

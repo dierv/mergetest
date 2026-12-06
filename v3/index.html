@@ -937,7 +937,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261206-2224</p>
+    <p class="ver" id="ver">versione 20261206-2237</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -969,16 +969,16 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261206-2224"></script>
-<script src="lingua.js?v=20261206-2224"></script>
+<script src="lingua_en.js?v=20261206-2237"></script>
+<script src="lingua.js?v=20261206-2237"></script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261206-2224"></script>
-<script src="logica.js?v=20261206-2224"></script>
-<script src="livelli.js?v=20261206-2224"></script>
-<script src="serra.js?v=20261206-2224"></script>
-<script src="puzzle.js?v=20261206-2224"></script>
-<script src="mondo.js?v=20261206-2224"></script>
-<script src="minigioco.js?v=20261206-2224"></script>
+<script src="musica.js?v=20261206-2237"></script>
+<script src="logica.js?v=20261206-2237"></script>
+<script src="livelli.js?v=20261206-2237"></script>
+<script src="serra.js?v=20261206-2237"></script>
+<script src="puzzle.js?v=20261206-2237"></script>
+<script src="mondo.js?v=20261206-2237"></script>
+<script src="minigioco.js?v=20261206-2237"></script>
 <script>
 (function () {
   'use strict';
@@ -1438,7 +1438,7 @@
   async function wkClaim() {
     wkRoll(); const pv = P.wkPrev;
     if (!pv || pv.claimed || !authUser) return;
-    let rows; try { rows = await loadWeek(pv.wk); } catch (e) { return; }      /* senza rete o regole non ancora messe: si riprova dopo */
+    let rows; try { rows = rkOne(await loadWeek(pv.wk), authUser.uid); } catch (e) { return; }      /* senza rete o regole non ancora messe: si riprova dopo; un nome una volta sola */
     const pos = rows.findIndex(r => r.uid === authUser.uid) + 1, g = pos ? wkGift(pos) : null;
     pv.claimed = true; pv.pos = pos;
     if (g) { P.coins += g.coins; if (g.pw) POWERS.forEach(p => P.pw[p.id] = (P.pw[p.id] || 0) + g.pw); if (g.inf) P.inf = Math.max(P.inf || 0, now()) + g.inf * 60e3; }
@@ -1530,15 +1530,34 @@
     P.inLv = !dbgRun && !infinite() ? i + 1 : 0; save();
     if (!dbgRun) { if (P.trL !== i) { P.trL = i; P.trN = 0; } P.trN++; EV('ls', i + 1, P.trN, L[i].hard ? 1 : 0, infinite() ? 1 : 0); }   /* registro: tentativo n° sul livello */
     lvI = i; tries++; lvT0 = now(); s = V.newGame(L[i], Q.has('seed') ? +Q.get('seed') + tries * 101 : L[i].seed);   /* stessi pezzi a ogni tentativo (6/12) */
-    show('game');
-    $('lvName').innerHTML = T('Livello ') + (i + 1) + ' · ' + L[i].name + (L[i].hard ? T('<span class="lvhard">Difficile</span>') : '');
-    busy = false; aimCol = Math.floor(s.C / 2); pwMode = null;
-    renderPowers(); fit(); drawAll(); drawGoals(); drawMoves(); drawNext(); showAim();
+    enterGame(i); lvLive = !dbgRun; lvSave();
     if (L[i].hard) hardBanner();
     /* poteri nuovi, poi la scritta della prima volta */
     const nu = POWERS.find(p => i >= p.at && !P.pwOn[p.id]);
     if (nu) { P.pwOn[nu.id] = true; P.pw[nu.id] = (P.pw[nu.id] || 0) + PW_GIFT; save(); renderPowers(); newPower(nu, () => maybeHint(i)); }
     else maybeHint(i);
+  }
+  function enterGame(i) {
+    show('game');
+    $('lvName').innerHTML = T('Livello ') + (i + 1) + ' · ' + L[i].name + (L[i].hard ? T('<span class="lvhard">Difficile</span>') : '');
+    busy = false; aimCol = Math.floor(s.C / 2); pwMode = null;
+    renderPowers(); fit(); drawAll(); drawGoals(); drawMoves(); drawNext(); showAim();
+  }
+  /* 6/12 notte, l'utente: "royal match se chiudi l'app, torna esattamente dov'eri rimasto". La partita si salva a ogni mossa (solo su questo
+     telefono) e, riaprendo, si riprende da lì senza perdere la vita. Si cancella quando il livello finisce: vinto, perso o lasciato. */
+  const LVK = 'semeV3.lv', lvKey = i => JSON.stringify([L[i].map, L[i].spawn, L[i].goals, L[i].rows, L[i].cols, L[i].moves]);
+  let lvLive = false;
+  function lvSave() { if (!lvLive || !s) return; try { localStorage.setItem(LVK, JSON.stringify({ i: lvI, k: lvKey(lvI), sec: lvSec(), s: V.snap(s) })); } catch (e) { /* pieno: pazienza */ } }
+  function lvDrop() { lvLive = false; try { localStorage.removeItem(LVK); } catch (e) { /* niente */ } }
+  function lvLoad() {                                                 /* la partita lasciata a metà, se vale ancora (stesso livello, non già superato altrove) */
+    let o = null; try { o = JSON.parse(localStorage.getItem(LVK) || 'null'); } catch (e) { /* rovinata */ }
+    if (o && L[o.i] && o.i <= (P.lvl || 0) && o.k === lvKey(o.i) && o.s && o.s.grid) return o;
+    if (o) lvDrop(); return null;
+  }
+  function lvResume(o) {
+    dbgRun = false; lvI = o.i; s = V.unsnap(L[o.i], o.s); lvT0 = now() - (o.sec || 0) * 1000; lvLive = true;
+    closeOv(); enterGame(o.i); EV('lr', o.i + 1, s.moves); toast(T('Riprendi da dove eri rimasto'));
+    if (s.done) finish();                                             /* chiusa con la finestra di fine livello aperta: si riapre */
   }
   function hardBanner() {
     const d = document.createElement('div'); d.className = 'hardban'; d.textContent = T('Livello difficile!'); $('fx').appendChild(d); snd('muro');
@@ -1659,7 +1678,7 @@
     const p = POWERS.find(x => x.id === id);
     if (busy || !s || (s.done && s.done !== 'full')) return;
     if (!P.pwOn[id]) { snd('errore'); toast(p.name + T(': si sblocca al livello ') + (p.at + 1) + '.'); return; }
-    if (id === 'jolly' && s.jolly) { s.jolly = false; P.pw.jolly++; save(); aimEl.firstChild.src = curSrc(); renderPowers(); return; }
+    if (id === 'jolly' && s.jolly) { s.jolly = false; P.pw.jolly++; save(); lvSave(); aimEl.firstChild.src = curSrc(); renderPowers(); return; }
     if (pwMode === id) { pwMode = null; renderPowers(); return; }
     if (!(P.pw[id] > 0)) { buyPower(p); return; }
     snd('tasto');
@@ -1667,7 +1686,7 @@
       if (s.done) { toast(T('Niente posto')); return; }
       if (V.isSpecial(s.cur)) { snd('errore'); toast(T('Prima usa l\'Ape!')); return; }
       if (s.free) { snd('errore'); toast(T('Prima posa la metà che hai in mano.')); return; }
-      if (V.useJolly(s)) { P.pw.jolly--; daily('power'); s.pwN = (s.pwN || 0) + 1; EV('pw', 'jolly', lvI + 1); save(); aimEl.firstChild.src = curSrc(); pop(aimEl.firstChild, 1.5); snd('potere'); }
+      if (V.useJolly(s)) { P.pw.jolly--; daily('power'); s.pwN = (s.pwN || 0) + 1; EV('pw', 'jolly', lvI + 1); save(); lvSave(); aimEl.firstChild.src = curSrc(); pop(aimEl.firstChild, 1.5); snd('potere'); }
       renderPowers(); return;
     }
     pwMode = id; renderPowers();
@@ -1684,7 +1703,7 @@
     const id = pwMode; if (!id) return;
     const res = id === 'hammer' ? V.hammer(s, r, c) : id === 'cesoie' ? V.cesoie(s, r, c) : V.broom(s, r);
     if (!res) { snd('errore'); toast(id === 'hammer' ? T('Tocca un pezzo, un cespuglio o un vaso.') : id === 'cesoie' ? (s.free ? T('Prima posa la metà che hai in mano.') : T('Tocca un pezzo da tagliare (non un seme).')) : T('In queste righe non c\'è niente.')); return; }
-    busy = true; P.pw[id]--; pwMode = null; daily('power'); s.pwN = (s.pwN || 0) + 1; EV('pw', id, lvI + 1); save(); renderPowers(); snd('potere');
+    busy = true; P.pw[id]--; pwMode = null; daily('power'); s.pwN = (s.pwN || 0) + 1; EV('pw', id, lvI + 1); save(); lvSave(); renderPowers(); snd('potere');
     if (id === 'hammer') flashBox(r - 1, c - 1, r + 1, c + 1); else if (id === 'broom') flashBox(r - 1, 0, r, s.C - 1);
     await play(res.steps);
     drawGoals(); busy = false; drawMoves(); showAim(); drawNext();
@@ -1734,7 +1753,7 @@
     if (!V.canDrop(s, c)) { aimEl.classList.remove('shake'); void aimEl.offsetWidth; aimEl.classList.add('shake'); snd('errore'); return; }
     busy = true;
     aimEl.style.visibility = 'hidden';
-    const res = V.drop(s, c);
+    const res = V.drop(s, c); lvSave();
     drawMoves(true); renderPowers();
     await play(res.steps);
     if (res.special) await gotSpecial(res.special, res.specialAt);
@@ -1744,7 +1763,7 @@
     const seen = P.spSeen || (P.spSeen = {});
     const nk = res.ape && !seen.ape ? 'ape' : res.special && !seen[res.special] ? res.special : null;
     if (nk) { seen[nk] = 1; save(); await spExplain(nk); }
-    busy = false;
+    busy = false; lvSave();
     drawMoves();
     if (s.done) finish();
   }
@@ -2117,7 +2136,7 @@
       const coins = L[lvI].hard ? WIN_HARD : WIN_COINS;
       if (dbgRun) { snd('fine'); const c = ov(tl`<h2>Livello ${lvI + 1} superato!</h2><p>Livello di prova: niente stella, niente progressi.</p><button class="bt" id="okBtn">Continua</button>`); c.querySelector('#okBtn').onclick = () => { snd('tasto'); goHome(); }; return; }
       EV('lw', lvI + 1, s.moves, lvSec(), s.extra || 0, s.adMoves ? 1 : 0, s.pwN || 0, P.trN || 1);
-      P.inLv = 0; P.stars++; P.st = (P.st || 0) + 1; P.coins += coins; P.lvl = Math.max(P.lvl, lvI + 1); daily('win'); wkAdd(1); save(); snd('fine'); starFly++;
+      P.inLv = 0; lvDrop(); P.stars++; P.st = (P.st || 0) + 1; P.coins += coins; P.lvl = Math.max(P.lvl, lvI + 1); daily('win'); wkAdd(1); save(); snd('fine'); starFly++;
       const c = ov(tl`<h2>Livello superato!</h2><img class="bigstar" src="${ART}ui/stella.webp" alt="">
         <div class="gifts"><span><img src="${ART}ui/stella.webp" alt="">+1</span><span><img src="${ART}ui/moneta.webp" alt="">+${fmt(coins)}</span></div>
         <button class="bt" id="okBtn">Continua</button>`);
@@ -2136,9 +2155,9 @@
       ${canPw ? `<button class="bt alt" id="pwBtn"><img src="${ART}ui/martello.webp" alt=""><img src="${MY}scopa.webp" alt=""></button>` : ''}
       <button class="bt lite" id="giveBtn">Rinuncia</button>`);
     const m = c.querySelector('#moreBtn');
-    if (m) m.onclick = () => { if (P.coins < more) return; P.coins -= more; EV('m5', lvI + 1, more); save(); snd('acquisto'); if (V.addMoves(s, 5)) { closeOv(); drawMoves(true); if (s.done) finish(); } };
+    if (m) m.onclick = () => { if (P.coins < more) return; P.coins -= more; EV('m5', lvI + 1, more); save(); snd('acquisto'); if (V.addMoves(s, 5)) { lvSave(); closeOv(); drawMoves(true); if (s.done) finish(); } };
     const am = c.querySelector('#adMoves');
-    if (am) am.onclick = async () => { snd('tasto'); if (!(await watchAd('mosse'))) { finish(); return; } s.adMoves = true; if (V.addMoves(s, 5)) { drawMoves(true); if (s.done) finish(); } };
+    if (am) am.onclick = async () => { snd('tasto'); if (!(await watchAd('mosse'))) { finish(); return; } s.adMoves = true; if (V.addMoves(s, 5)) { lvSave(); drawMoves(true); if (s.done) finish(); } };
     const pb = c.querySelector('#pwBtn'); if (pb) pb.onclick = () => { closeOv(); toast(T('Martello o Scopa ↓')); };
     c.querySelector('#giveBtn').onclick = () => { snd('tasto'); lost(); };
   }
@@ -2147,7 +2166,7 @@
   function lost() {
     if (!dbgRun) EV('lf', lvI + 1, lvSec(), s.extra || 0, s.adMoves ? 1 : 0, goalPct(), s.done === 'full' ? 1 : 0);
     snd('errore');
-    const paid = payLife(), inf = infinite();                          /* la vita scende qui, quando perdi */
+    const paid = payLife(), inf = infinite(); lvDrop();                /* la vita scende qui, quando perdi */
     const c = ov(tl`<h2>Livello perso</h2>${paid || inf ? `<div class="gifts"><span><img src="${MY}${paid ? 'vita' : 'vite_infinite'}.webp" alt="">${paid ? '−1' : '∞'}</span></div>` : ''}
       ${canPlay() ? T('<button class="bt" id="againBtn">Riprova</button>') : ''}<button class="bt lite" id="homeBtn">Home</button>`);
     const a = c.querySelector('#againBtn'); if (a) a.onclick = () => { snd('tasto'); start(lvI); };
@@ -2157,10 +2176,10 @@
     if (busy) return; snd('tasto');
     if (s && s.done === 'win') { goHome(); return; }
     const c = ov(tl`<h2>Vuoi uscire dal livello?</h2>${P.inLv ? T('<p>Perderai una vita.</p>') : ''}<button class="bt alt" id="yBtn">Esci</button><button class="bt lite" id="nBtn">Resta</button>`);
-    c.querySelector('#yBtn').onclick = () => { if (!dbgRun) EV('lq', lvI + 1, lvSec(), s.moves, goalPct()); payLife(); goHome(); };
+    c.querySelector('#yBtn').onclick = () => { if (!dbgRun) EV('lq', lvI + 1, lvSec(), s.moves, goalPct()); payLife(); lvDrop(); goHome(); };
     c.querySelector('#nBtn').onclick = () => closeOv();
   };
-  function goHome(page) { show('home'); hv = page >= 0 && page <= maxPage() && page !== curPage() ? page : -1; renderHome(); if (starFly) { const n = starFly; starFly = 0; PZ.flyStar($('playBtn'), n); } if (P.lvl >= 1) notiAsk(); }   /* la stella del livello vinto vola nel pacchetto */
+  function goHome(page) { show('home'); hv = page >= 0 && page <= maxPage() && page !== curPage() ? page : -1; renderHome(); if (starFly) { const n = starFly; starFly = 0; PZ.flyStar($('playBtn'), n); } if (P.lvl >= 1) notiAsk(); if (P.vaultPay) setTimeout(vaultNotice, 1200); }   /* la stella del livello vinto vola nel pacchetto; la cassaforte rimasta in sospeso (partita ripresa) */
 
   /* ================= la Serra ================= */
   let SB = null, sc = 60, drag = null, lastTap = { i: -1, t: 0 };
@@ -2666,7 +2685,7 @@
     c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); };
   }
   function vaultNotice() {                                            /* il mese è finito: la cassaforte della Pro è arrivata */
-    passState(); const vp = P.vaultPay; if (!vp || $('ov').classList.contains('on')) return;
+    passState(); const vp = P.vaultPay; if (!vp || $('ov').classList.contains('on') || $('game').classList.contains('on')) return;
     P.vaultPay = null; save(); renderBar(); snd('forziere');
     const mi = +String(vp.m).slice(5, 7) - 1, c = ov(`<h2>${T('Cassaforte')}</h2><img class="bigpic" src="${VAULT_IMG}" alt="">` +
       `<p>${tl`La cassaforte della Scalata di ${MESI[mi] || ''} è tua!`}</p><div class="gifts"><span><img src="${IC.coins}" alt="">+${fmt(vp.v)}</span></div><button class="bt" id="okBtn">${T('Prendi')}</button>`);
@@ -2919,7 +2938,8 @@
     return srvBusy;
   }
   function srvRender() { renderBar(); dailyBadge(); if ($('questScr').classList.contains('on')) renderQuest(); }
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { notiPlan(); SRV = null; save(); } else { notiClear(); syncTime(); } });   /* in pausa l'orologio interno si può fermare */
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { notiPlan(); SRV = null; save(); lvSave(); } else { notiClear(); syncTime(); } });
+  window.addEventListener('pagehide', () => lvSave());   /* in pausa l'orologio interno si può fermare */
   addEventListener('online', () => syncTime());
   setInterval(() => { if (!SRV && !srvBusy && authUser && Date.now() - srvTry > 30e3) syncTime(); }, 5000);
   /* ---------- registro delle partite (6/12 notte, l'utente: "abbiamo messo l'analisi per capire quando gli utenti son fermi? quanti utenti son
@@ -2930,8 +2950,8 @@
        v2/an/pl/{uid} = riassunto del giocatore: livello, stelle, monete, primo e ultimo giorno, giorni di gioco, aperture, acquisti veri,
                         video, Pro, piattaforma, lingua, versione, ultima schermata e ultima azione.
      Lo legge solo la pagina analisi.html, con gli account dell'utente (regole in v3/firebase/regole_analisi.json).
-     Codici: open/back/bye (apertura, ritorno, uscita), scr (schermata), set (impostazioni), ls/lw/lf/lq/lx (livello iniziato, vinto, perso,
-     lasciato, app chiusa dentro il livello), m5 (+5 mosse con monete), adv (video premio), pw/pwb (potere usato/comprato), buy (negozio con monete o prova sul sito),
+     Codici: open/back/bye (apertura, ritorno, uscita), scr (schermata), set (impostazioni), ls/lw/lf/lq/lx/lr (livello iniziato, vinto, perso,
+     lasciato, app chiusa dentro il livello, ripreso dopo la chiusura), m5 (+5 mosse con monete), adv (video premio), pw/pwb (potere usato/comprato), buy (negozio con monete o prova sul sito),
      iap (acquisto vero), nl (vite finite), mg/mgs (minigioco giocato/punti), pk/pz (pacchetto del puzzle/puzzle finito), ps/pro (premio
      della Scalata/Scalata Pro), q (missione del giorno), nm (nome scelto), acc (account collegato).
      Nelle prove (?fast) non va in rete (eventi in window.__reg); i livelli di prova del debug non si annotano. */
@@ -3124,6 +3144,7 @@
     }
     if (P.nameKey) await db('names/' + encodeURIComponent(P.nameKey), 'DELETE').catch(() => {});
     await db('players/' + auth.currentUser.uid, 'DELETE').catch(() => {});
+    if (P.wk) await db(`weeks/${P.wk}/${auth.currentUser.uid}`, 'DELETE').catch(() => {});   /* 6/12 notte: la riga del torneo restava, il nome compariva due volte */
     if (P.name) P.nameAgain = P.name; P.name = ''; P.nameKey = ''; save();
     await A.signInWithCredential(auth, cred);
     toast(T('Bentornato! Cerco il tuo salvataggio…'));
@@ -3166,6 +3187,7 @@
           const cred = A.GoogleAuthProvider.credentialFromError(e); if (!cred) throw e;
           if (P.nameKey) await db('names/' + encodeURIComponent(P.nameKey), 'DELETE').catch(() => {});
           await db('players/' + auth.currentUser.uid, 'DELETE').catch(() => {});
+          if (P.wk) await db(`weeks/${P.wk}/${auth.currentUser.uid}`, 'DELETE').catch(() => {});
           if (P.name) P.nameAgain = P.name; P.name = ''; P.nameKey = ''; save();
           await A.signInWithCredential(auth, cred);
           toast(T('Bentornato! Cerco il tuo salvataggio…'));
@@ -3226,6 +3248,9 @@
   });
   /* classifica: prima il livello raggiunto, poi le stelle */
   const rkSort = (a, b) => b.lvl - a.lvl || b.st - a.st || a.name.localeCompare(b.name);
+  /* 6/12 notte, l'utente: "come faccio ad essere sia al 2° che al 4° posto?". Ogni nome è di una persona sola: una seconda riga con lo stesso nome
+     è di un suo vecchio account (prima di entrare con Apple o Google). Resta la riga di chi gioca, se è lui, se no la più in alto. */
+  function rkOne(list, me) { const keep = new Map(); list.forEach(r => { const k = nameKey(r.name); if (!keep.has(k) || r.uid === me) keep.set(k, r); }); return list.filter(r => keep.get(nameKey(r.name)) === r); }
   async function loadRank() {
     try {
       const d = (await db('players', 'GET', undefined, { pub: true, q: `orderBy=%22rank%22&limitToLast=${RANK_N}` })) || {};
@@ -3261,10 +3286,11 @@
     let shown = [];
     const rows = () => {
       if (!wkRows) return podium([], -1) + `<p class="rkMsg">${wkErr ? (/40[13]/.test(wkErr) ? T('Il torneo non è ancora attivo online.') : T('Senza internet')) : authFailed ? T('Senza internet') : '…'}</p>`;
-      const list = wkRows.slice(); let mine = list.findIndex(r => r.uid === me);
+      let list = wkRows.slice(), mine = list.findIndex(r => r.uid === me);
       if (P.name && me && P.wkPts > 0) { const r = { uid: me, name: P.name, pts: P.wkPts, at: 0 };
         if (mine >= 0) list[mine] = Object.assign(list[mine], r); else list.push(r);
-        list.sort((a, b) => b.pts - a.pts || a.at - b.at); mine = list.findIndex(x => x.uid === me); }
+        list.sort((a, b) => b.pts - a.pts || a.at - b.at); }
+      list = rkOne(list, me); mine = list.findIndex(x => x.uid === me);
       shown = list;
       return podium(list, mine) + rkRows(list, mine, true) + (list.length ? '' : T('<p class="rkMsg">Supera un livello per entrare in classifica!</p>'));
     };
@@ -3283,9 +3309,10 @@
     let shown = [];
     const rows = () => {
       if (!rankRows) return `<p class="rkMsg">${rankErr || authFailed ? T('Senza internet') : '…'}</p>`;
-      const list = rankRows.slice(); let mine = list.findIndex(r => r.uid === me);
+      let list = rankRows.slice(), mine = list.findIndex(r => r.uid === me);
       if (P.name && me) { const r = { uid: me, name: P.name, lvl: P.lvl || 0, st: P.st || 0 };
-        if (mine >= 0) list[mine] = Object.assign(list[mine], r); else list.push(r); list.sort(rkSort); mine = list.findIndex(x => x.uid === me); }
+        if (mine >= 0) list[mine] = Object.assign(list[mine], r); else list.push(r); list.sort(rkSort); }
+      list = rkOne(list, me); mine = list.findIndex(x => x.uid === me);
       shown = list;
       return rkRows(list, mine, false) + (rankErr ? tl`<p class="rkMsg">Ultimo aggiornamento non riuscito: ${rankErr}</p>` : '');
     };
@@ -3314,13 +3341,13 @@
   dailyBadge();
 
   /* ---------- per le prove automatiche ---------- */
-  window.__v3 = { state: () => s, busy: () => busy, start, mus: () => MUS.state(), drop: c => { doDrop(c); }, P: () => P, home: goHome, save,
+  window.__v3 = { state: () => s, busy: () => busy, start, lvI: () => lvI, mus: () => MUS.state(), drop: c => { doDrop(c); }, P: () => P, home: goHome, save,
     ov: () => $('ov').classList.contains('on') ? $('ov').textContent.replace(/\s+/g, ' ').trim() : '',
     scr: () => ['home', 'game', 'serraScr'].find(x => $(x).classList.contains('on')),
     time: ms => { TOFF += ms; renderBar(); }, now, notiList: () => notiList().map(n => ({ id: n.id, title: n.title, at: +n.schedule.at })), srv: ms => { SRV = ms == null ? null : { s: Date.now() + ms, m: performance.now() }; srvFail = ms == null; srvRender(); }, playBtn: () => $('playBtn').textContent,
     power: { pick: tapPower, at: (r, c) => usePower(r, c) },
     redraw: () => { drawAll(); drawGoals(); showAim(); },
-    custom: lv => { lvI = 0; s = V.newGame(Object.assign({ moves: 30, spawn: [1] }, lv), 7); busy = false; pwMode = null; show('game'); renderPowers(); fit(); drawAll(); drawGoals(); drawMoves(); drawNext(); showAim(); },
+    custom: lv => { lvI = 0; lvLive = false; s = V.newGame(Object.assign({ moves: 30, spawn: [1] }, lv), 7); busy = false; pwMode = null; show('game'); renderPowers(); fit(); drawAll(); drawGoals(); drawMoves(); drawNext(); showAim(); },
     isSp: () => V.isSpecial(s.cur),
     unlock: (k, id) => unlockItem(k, id),
     fakeRank: (wk, all) => { wkRows = wk; rankRows = all; wkAt = rankAt = now(); renderRank(); },   /* prove: classifica finta */
@@ -3350,8 +3377,8 @@
       return bad;
     } };
   if (P.pic) { P.pic = ''; P.picDel = 1; save(); }                   /* 6/12 sera: foto del profilo tolte */
-  const lx = payLife();                                              /* l'app si era chiusa a metà livello: come uscire, la vita scende */
-  regen(); goHome(); iapInit(); regOpen('open'); if (lx) EV('lx', lx); setTimeout(vaultNotice, Q.has('fast') ? 0 : 2600);
+  const RES = lvLoad(), lx = RES ? 0 : payLife();                   /* app chiusa a metà livello: si riprende da lì; senza partita salvata la vita scende */
+  regen(); goHome(); iapInit(); regOpen('open'); if (lx) EV('lx', lx); if (RES) lvResume(RES); setTimeout(vaultNotice, Q.has('fast') ? 0 : 2600);
   /* avvio: il logo resta almeno 2 secondi e finché non sono caricate le immagini della Home e quelle principali del gioco (pezzi, poteri,
      icone); la barra va avanti con le immagini e col tempo. Al massimo 12 secondi (rete lenta: si entra lo stesso). Nelle prove (?fast) no. */
   (function splash() {

@@ -383,5 +383,17 @@ ok(!s.grid.some(x => x && x.rovo) && s.goals[0].got === 1 && s.grid[32] && s.gri
 // martello
 { const s = V.newGame({ moves: 20, spawn: [1], goals: [{ ragnatela: true }, { lanterna: true }], map: ['w . . . .', 'l 2 . . .'] }, 5);
   V.hammer(s, 6, 1); ok(s.goals[0].got === 1 && s.goals[1].got === 1, 'martello: ragnatela e lanterna'); }
+// partita salvata e ripresa (6/12 notte: chiudendo l'app si riprende da dov'eri): stessa partita, stessi pezzi dopo
+{ const LL = Array.isArray(LEVELS) ? LEVELS : (LEVELS.L || LEVELS.LEVELS); let diff = 0, cnt = 0;
+  for (let i = 0; i < LL.length; i += 7) {
+    const a = V.newGame(LL[i], LL[i].seed || 7); let rs = 99 + i, b = null; const rnd = () => (rs = (rs * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+    for (let m = 0; m < 30 && !a.done; m++) {
+      if (m === 3 + i % 7) { b = V.unsnap(LL[i], JSON.parse(JSON.stringify(V.snap(a)))); cnt++; }
+      const cols = [...Array(a.C).keys()].filter(c => V.canDrop(a, c)); if (!cols.length) break;
+      const c = cols[Math.floor(rnd() * cols.length)]; V.drop(a, c); if (b) V.drop(b, c);
+    }
+    if (b && JSON.stringify(V.snap(a)) !== JSON.stringify(V.snap(b))) diff++;
+  }
+  ok(cnt > 50 && diff === 0, 'partita ripresa: va avanti uguale (' + cnt + ' livelli, ' + diff + ' diversi)'); }
 console.log(bad ? `${bad} su ${n} NON vanno` : `tutte ${n} le prove vanno`);
 process.exit(bad ? 1 : 0);
