@@ -40,3 +40,5 @@ jobs:
         run: python3 tools/asc_caps.py
       - name: Acquisti in-app
         run: python3 tools/asc_iap.py
+      - name: Scheda dell'App Store (testi, categorie, età, schermate)
+        run: python3 tools/asc_listing.py
