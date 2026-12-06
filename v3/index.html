@@ -119,9 +119,8 @@
   #rowhl { position: absolute; left: 0; width: 100%; height: var(--cs); background: rgba(255,214,60,.45); border-radius: 8px; display: none; pointer-events: none; }
   .lay { position: absolute; inset: 0; pointer-events: none; }
   /* 6/12: farfalle, ragnatele, buio e lanterne (disegni provvisori in SVG, art/farfalla.svg ecc.) */
-  .piece .bfly { position: absolute; width: 50%; height: 50%; right: -6%; top: -8%; background: url(art/farfalla.svg) center / contain no-repeat; pointer-events: none;
-    filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); animation: bflap .3s ease-in-out infinite alternate; transform-origin: 50% 60%; }
-  @keyframes bflap { from { transform: rotate(10deg) scaleX(1); } to { transform: rotate(10deg) scaleX(.3); } }
+  .piece .bfly { position: absolute; width: 54%; height: 54%; right: -8%; top: -10%; background: url(art/farfalla_anim.webp) 0 0 / 400% 100% no-repeat; pointer-events: none;
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); animation: spr4 .42s steps(4) infinite; transform: rotate(12deg); }   /* 6/12: disegno dell'utente, 4 fotogrammi */
   .webc { position: absolute; left: 0; top: 0; width: var(--cs); height: var(--cs); background: url(art/ragnatela.svg) center / 106% no-repeat; opacity: .95; }
   .dkc { position: absolute; left: 0; top: 0; width: calc(var(--cs) + 1px); height: calc(var(--cs) + 1px);
     background: radial-gradient(1.6px 1.6px at 22% 28%, rgba(255,255,240,.85), transparent 70%), radial-gradient(1.2px 1.2px at 71% 64%, rgba(255,255,240,.7), transparent 70%),
@@ -828,7 +827,7 @@
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261206-1635</p>
+    <p class="ver" id="ver">versione 20261206-1640</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -861,13 +860,13 @@
   }
 </script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261206-1635"></script>
-<script src="logica.js?v=20261206-1635"></script>
-<script src="livelli.js?v=20261206-1635"></script>
-<script src="serra.js?v=20261206-1635"></script>
-<script src="puzzle.js?v=20261206-1635"></script>
-<script src="mondo.js?v=20261206-1635"></script>
-<script src="minigioco.js?v=20261206-1635"></script>
+<script src="musica.js?v=20261206-1640"></script>
+<script src="logica.js?v=20261206-1640"></script>
+<script src="livelli.js?v=20261206-1640"></script>
+<script src="serra.js?v=20261206-1640"></script>
+<script src="puzzle.js?v=20261206-1640"></script>
+<script src="mondo.js?v=20261206-1640"></script>
+<script src="minigioco.js?v=20261206-1640"></script>
 <script>
 (function () {
   'use strict';
@@ -1441,7 +1440,7 @@
   const picX = x => V.isSpecial(x) ? SPI[x] : pic(x);
   const curSrc = () => s.jolly ? JOLLY : picX(s.cur);
   const vaseM = new Map(), antM = new Map(), fireM = new Map(), lampM = new Map(), webM = new Map(), darkM = new Map();
-  const FLY_IMG = 'art/farfalla.svg', WEB_IMG = 'art/ragnatela.svg', LAMP_IMG = 'art/lanterna.svg', LAMP_ON = 'art/lanterna_accesa.svg';   /* provvisori (6/12) */
+  const FLY_IMG = 'art/farfalla.webp', WEB_IMG = 'art/ragnatela.svg', LAMP_IMG = 'art/lanterna.svg', LAMP_ON = 'art/lanterna_accesa.svg';   /* provvisori (6/12) */
   function addFly(el) { if (el && !el.querySelector('.bfly')) { const b = document.createElement('i'); b.className = 'bfly'; el.appendChild(b); } }
   function makeLamp(x, r, c) { const el = document.createElement('div'); el.className = 'lamp'; el.style.transform = tf(r, c); el.innerHTML = `<img src="${LAMP_IMG}" alt="">`; $('lampLay').appendChild(el); lampM.set(x.id, el); return el; }
   function makeWeb(i) { const el = document.createElement('div'); el.className = 'webc'; el.style.transform = tf(Math.floor(i / s.C), i % s.C); $('webLay').appendChild(el); webM.set(i, el); return el; }
