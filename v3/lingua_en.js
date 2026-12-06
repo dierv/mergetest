@@ -337,7 +337,8 @@ window.V3_EN_DICT = {
 "Pacchetto gigante": "Giant pack",
 "Forziere reale": "Royal chest",
 "Tesoro delle stelle": "Star treasure",
-"g": "d"
+"g": "d",
+"<p>Perderai una vita.</p>": "<p>You will lose a life.</p>"
 };
 window.V3_EN_HINTS = {
 "Il cespuglio <b>fitto</b> va colpito due volte.": "The <b>thick</b> bush must be hit twice.",

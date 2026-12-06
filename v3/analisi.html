@@ -88,7 +88,7 @@
   const SHOP = { v5: 'Ricarica vite', e1: 'Cariche +10', e2: 'Cariche +30', b1: 'Pacchetto piccolo', b2: 'Pacchetto grande', m1: 'Monete 1.000', m2: 'Monete 2.750', m3: 'Monete 6.000', pro: 'Scalata Pro' };
   const PLATS = { ios: 'iPhone/iPad', android: 'Android', web: 'Sito' };
   const ACT = { open: 'Ha aperto il gioco', back: 'È tornato nel gioco', bye: 'È uscito', scr: 'Ha cambiato schermata', set: 'Ha aperto le Impostazioni', ls: 'Ha iniziato un livello',
-    lw: 'Ha vinto un livello', lf: 'Ha perso un livello', lq: 'Ha lasciato un livello', m5: 'Ha comprato +5 mosse', adv: 'Ha guardato un video', pw: 'Ha usato un potere',
+    lw: 'Ha vinto un livello', lf: 'Ha perso un livello', lq: 'Ha lasciato un livello', lx: "Ha chiuso l'app dentro un livello", m5: 'Ha comprato +5 mosse', adv: 'Ha guardato un video', pw: 'Ha usato un potere',
     pwb: 'Ha comprato poteri', buy: 'Ha comprato nel negozio', iap: 'Ha fatto un acquisto vero', nl: 'Ha finito le vite', mg: 'Ha giocato al minigioco', mgs: 'Ha finito il minigioco',
     pk: 'Ha aperto un pacchetto', pz: 'Ha finito un puzzle', ps: 'Ha preso un premio della Scalata', pro: 'Ha attivato la Scalata Pro', q: 'Ha preso una missione', nm: 'Ha scelto il nome', acc: 'Ha collegato un account' };
   const actLabel = a => { if (!a) return '—'; const [c, x, y] = String(a).split(' '); let l = ACT[c] || c;
@@ -202,7 +202,7 @@
     const L = new Map(), lv = n => { if (!L.has(n)) L.set(n, { n, ls: 0, lw: 0, lf: 0, lq: 0, m5: 0, adm: 0, mv: 0, pl: new Set(), tr: 0 }); return L.get(n); };
     ls.forEach(e => { const x = lv(e.a[0]); x.ls++; x.pl.add(e.uid); });
     lw.forEach(e => { const x = lv(e.a[0]); x.lw++; x.mv += +e.a[1] || 0; x.tr += +e.a[6] || 1; });
-    lf.forEach(e => lv(e.a[0]).lf++); lq.forEach(e => lv(e.a[0]).lq++); ev('m5').forEach(e => lv(e.a[0]).m5++);
+    lf.forEach(e => lv(e.a[0]).lf++); lq.forEach(e => lv(e.a[0]).lq++); ev('lx').forEach(e => lv(e.a[0]).lq++); ev('m5').forEach(e => lv(e.a[0]).m5++);
     adv.filter(e => e.a[0] === 'mosse' && e.a[2]).forEach(e => lv(e.a[2]).adm++);
     const lrows = [...L.values()].filter(x => x.ls).sort((a, b) => a.n - b.n);
     h += `<section><h2>Livelli</h2><p class="sub">In rosso i livelli vinti meno di 4 volte su 10. «Tentativi per vincere»: in media, quante volte lo provano prima di superarlo.</p><div class="scroll"><table id="lvT"><thead><tr>` +

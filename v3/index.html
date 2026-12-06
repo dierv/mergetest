@@ -937,7 +937,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261206-2154</p>
+    <p class="ver" id="ver">versione 20261206-2223</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -969,16 +969,16 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261206-2154"></script>
-<script src="lingua.js?v=20261206-2154"></script>
+<script src="lingua_en.js?v=20261206-2223"></script>
+<script src="lingua.js?v=20261206-2223"></script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261206-2154"></script>
-<script src="logica.js?v=20261206-2154"></script>
-<script src="livelli.js?v=20261206-2154"></script>
-<script src="serra.js?v=20261206-2154"></script>
-<script src="puzzle.js?v=20261206-2154"></script>
-<script src="mondo.js?v=20261206-2154"></script>
-<script src="minigioco.js?v=20261206-2154"></script>
+<script src="musica.js?v=20261206-2223"></script>
+<script src="logica.js?v=20261206-2223"></script>
+<script src="livelli.js?v=20261206-2223"></script>
+<script src="serra.js?v=20261206-2223"></script>
+<script src="puzzle.js?v=20261206-2223"></script>
+<script src="mondo.js?v=20261206-2223"></script>
+<script src="minigioco.js?v=20261206-2223"></script>
 <script>
 (function () {
   'use strict';
@@ -1088,7 +1088,11 @@
     if (P.ch >= chMax()) P.chAt = t;
     else { while (P.ch < chMax() && t - P.chAt >= CH_MS) { P.ch++; P.chAt += CH_MS; } if (P.ch >= chMax()) P.chAt = t; }
   }
-  function loseLife() { if (infinite()) return; if (P.lives >= livesMax()) P.livesAt = now(); P.lives = Math.max(0, P.lives - 1); save(); }
+  function payLife() {                                               /* la vita in gioco si perde (se nel frattempo non hai preso le vite infinite) */
+    const n = P.inLv; if (!n) return 0; P.inLv = 0;
+    if (!infinite()) { if (P.lives >= livesMax()) P.livesAt = now(); P.lives = Math.max(0, P.lives - 1); }
+    save(); return infinite() ? 0 : n;
+  }
   const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   function renderBar() {
     regen();
@@ -1517,13 +1521,14 @@
   const pcs = new Map(), bushes = new Map();
   let aimEl = null, ghostEl = null;
 
-  var dbgNext = false, dbgRun = false, lifeUsed = false, lvT0 = 0;              /* livello di prova dal menu Debug (solo sul web); lifeUsed: il livello è costato una vita */
+  var dbgNext = false, dbgRun = false, lvT0 = 0;              /* livello di prova dal menu Debug (solo sul web) */
   function start(i) {
     dbgRun = dbgNext; dbgNext = false;
     if (!dbgRun && !canPlay()) { noLives(); return; }
-    lifeUsed = !dbgRun && !infinite();
-    if (!dbgRun) loseLife();
-    if (!dbgRun) { if (P.trL !== i) { P.trL = i; P.trN = 0; } P.trN++; EV('ls', i + 1, P.trN, L[i].hard ? 1 : 0, infinite() ? 1 : 0); }   /* registro: tentativo n° sul livello */                                                        /* 6/12, l'utente: "ogni livello giocato é una vita che scende, non scende solo quando perdi" */
+    /* 6/12 notte, l'utente: "le vite in royal match scendono solo se perdi, fai lo stesso anche da noi" (prima scendeva a ogni livello).
+       Iniziare non costa: la vita resta in gioco (P.inLv = livello) e scende solo se perdi, se esci o se l'app si chiude a metà livello. */
+    P.inLv = !dbgRun && !infinite() ? i + 1 : 0; save();
+    if (!dbgRun) { if (P.trL !== i) { P.trL = i; P.trN = 0; } P.trN++; EV('ls', i + 1, P.trN, L[i].hard ? 1 : 0, infinite() ? 1 : 0); }   /* registro: tentativo n° sul livello */
     lvI = i; tries++; lvT0 = now(); s = V.newGame(L[i], Q.has('seed') ? +Q.get('seed') + tries * 101 : L[i].seed);   /* stessi pezzi a ogni tentativo (6/12) */
     show('game');
     $('lvName').innerHTML = T('Livello ') + (i + 1) + ' · ' + L[i].name + (L[i].hard ? T('<span class="lvhard">Difficile</span>') : '');
@@ -2112,7 +2117,7 @@
       const coins = L[lvI].hard ? WIN_HARD : WIN_COINS;
       if (dbgRun) { snd('fine'); const c = ov(tl`<h2>Livello ${lvI + 1} superato!</h2><p>Livello di prova: niente stella, niente progressi.</p><button class="bt" id="okBtn">Continua</button>`); c.querySelector('#okBtn').onclick = () => { snd('tasto'); goHome(); }; return; }
       EV('lw', lvI + 1, s.moves, lvSec(), s.extra || 0, s.adMoves ? 1 : 0, s.pwN || 0, P.trN || 1);
-      P.stars++; P.st = (P.st || 0) + 1; P.coins += coins; P.lvl = Math.max(P.lvl, lvI + 1); daily('win'); wkAdd(1); save(); snd('fine'); starFly++;
+      P.inLv = 0; P.stars++; P.st = (P.st || 0) + 1; P.coins += coins; P.lvl = Math.max(P.lvl, lvI + 1); daily('win'); wkAdd(1); save(); snd('fine'); starFly++;
       const c = ov(tl`<h2>Livello superato!</h2><img class="bigstar" src="${ART}ui/stella.webp" alt="">
         <div class="gifts"><span><img src="${ART}ui/stella.webp" alt="">+1</span><span><img src="${ART}ui/moneta.webp" alt="">+${fmt(coins)}</span></div>
         <button class="bt" id="okBtn">Continua</button>`);
@@ -2141,9 +2146,9 @@
   const goalPct = () => { const g = (s && s.goals) || []; let a = 0, b = 0; g.forEach(x => { const n = +x.n || 1; b += n; a += Math.min(n, +x.got || 0); }); return b ? Math.round(a / b * 100) : 0; };
   function lost() {
     if (!dbgRun) EV('lf', lvI + 1, lvSec(), s.extra || 0, s.adMoves ? 1 : 0, goalPct(), s.done === 'full' ? 1 : 0);
-    snd('errore');                                                     /* la vita è già scesa all'inizio del livello */
-    const inf = infinite();
-    const c = ov(tl`<h2>Livello perso</h2><div class="gifts"><span><img src="${MY}${inf ? 'vite_infinite' : 'vita'}.webp" alt="">${inf ? '∞' : '−1'}</span></div>
+    snd('errore');
+    const paid = payLife(), inf = infinite();                          /* la vita scende qui, quando perdi */
+    const c = ov(tl`<h2>Livello perso</h2>${paid || inf ? `<div class="gifts"><span><img src="${MY}${paid ? 'vita' : 'vite_infinite'}.webp" alt="">${paid ? '−1' : '∞'}</span></div>` : ''}
       ${canPlay() ? T('<button class="bt" id="againBtn">Riprova</button>') : ''}<button class="bt lite" id="homeBtn">Home</button>`);
     const a = c.querySelector('#againBtn'); if (a) a.onclick = () => { snd('tasto'); start(lvI); };
     c.querySelector('#homeBtn').onclick = () => { snd('tasto'); goHome(); };
@@ -2151,8 +2156,8 @@
   $('backBtn').onclick = () => {
     if (busy) return; snd('tasto');
     if (s && s.done === 'win') { goHome(); return; }
-    const c = ov(tl`<h2>Vuoi uscire dal livello?</h2>${lifeUsed ? T('<p>Hai già usato una vita per iniziare.</p>') : ''}<button class="bt alt" id="yBtn">Esci</button><button class="bt lite" id="nBtn">Resta</button>`);
-    c.querySelector('#yBtn').onclick = () => { if (!dbgRun) EV('lq', lvI + 1, lvSec(), s.moves, goalPct()); goHome(); };
+    const c = ov(tl`<h2>Vuoi uscire dal livello?</h2>${P.inLv ? T('<p>Perderai una vita.</p>') : ''}<button class="bt alt" id="yBtn">Esci</button><button class="bt lite" id="nBtn">Resta</button>`);
+    c.querySelector('#yBtn').onclick = () => { if (!dbgRun) EV('lq', lvI + 1, lvSec(), s.moves, goalPct()); payLife(); goHome(); };
     c.querySelector('#nBtn').onclick = () => closeOv();
   };
   function goHome(page) { show('home'); hv = page >= 0 && page <= maxPage() && page !== curPage() ? page : -1; renderHome(); if (starFly) { const n = starFly; starFly = 0; PZ.flyStar($('playBtn'), n); } if (P.lvl >= 1) notiAsk(); }   /* la stella del livello vinto vola nel pacchetto */
@@ -2925,8 +2930,8 @@
        v2/an/pl/{uid} = riassunto del giocatore: livello, stelle, monete, primo e ultimo giorno, giorni di gioco, aperture, acquisti veri,
                         video, Pro, piattaforma, lingua, versione, ultima schermata e ultima azione.
      Lo legge solo la pagina analisi.html, con gli account dell'utente (regole in v3/firebase/regole_analisi.json).
-     Codici: open/back/bye (apertura, ritorno, uscita), scr (schermata), set (impostazioni), ls/lw/lf/lq (livello iniziato, vinto, perso,
-     lasciato), m5 (+5 mosse con monete), adv (video premio), pw/pwb (potere usato/comprato), buy (negozio con monete o prova sul sito),
+     Codici: open/back/bye (apertura, ritorno, uscita), scr (schermata), set (impostazioni), ls/lw/lf/lq/lx (livello iniziato, vinto, perso,
+     lasciato, app chiusa dentro il livello), m5 (+5 mosse con monete), adv (video premio), pw/pwb (potere usato/comprato), buy (negozio con monete o prova sul sito),
      iap (acquisto vero), nl (vite finite), mg/mgs (minigioco giocato/punti), pk/pz (pacchetto del puzzle/puzzle finito), ps/pro (premio
      della Scalata/Scalata Pro), q (missione del giorno), nm (nome scelto), acc (account collegato).
      Nelle prove (?fast) non va in rete (eventi in window.__reg); i livelli di prova del debug non si annotano. */
@@ -3345,7 +3350,8 @@
       return bad;
     } };
   if (P.pic) { P.pic = ''; P.picDel = 1; save(); }                   /* 6/12 sera: foto del profilo tolte */
-  regen(); goHome(); iapInit(); regOpen('open'); setTimeout(vaultNotice, Q.has('fast') ? 0 : 2600);
+  const lx = payLife();                                              /* l'app si era chiusa a metà livello: come uscire, la vita scende */
+  regen(); goHome(); iapInit(); regOpen('open'); if (lx) EV('lx', lx); setTimeout(vaultNotice, Q.has('fast') ? 0 : 2600);
   /* avvio: il logo resta almeno 2 secondi e finché non sono caricate le immagini della Home e quelle principali del gioco (pezzi, poteri,
      icone); la barra va avanti con le immagini e col tempo. Al massimo 12 secondi (rete lenta: si entra lo stesso). Nelle prove (?fast) no. */
   (function splash() {
