@@ -20,12 +20,12 @@ PRODUCTS = [
     ('mergeheim.monete.6000', 'Monete 6000', '9.99', ('6.000 monete', 'Monete per poteri, vite e mosse'), ('6,000 coins', 'Coins for boosters, lives and moves'), 'shop.png'),
     ('mergeheim.pacchetto.piccolo', 'Pacchetto piccolo', '2.99', ('Pacchetto piccolo', '1.500 monete, poteri, vite e cariche'), ('Small pack', '1,500 coins, boosters, lives, charges'), 'shop.png'),
     ('mergeheim.pacchetto.grande', 'Pacchetto grande', '9.99', ('Pacchetto grande', '6.000 monete, poteri, vite e cariche'), ('Big pack', '6,000 coins, boosters, lives, charges'), 'shop.png'),
-    ('mergeheim.monete.13000', 'Monete 13000', '19.99', ('13.000 monete', 'Monete per poteri, vite e mosse'), ('13,000 coins', 'Coins for boosters, lives and moves'), 'shop.png'),
-    ('mergeheim.monete.35000', 'Monete 35000', '49.99', ('35.000 monete', 'Monete per poteri, vite e mosse'), ('35,000 coins', 'Coins for boosters, lives and moves'), 'shop.png'),
-    ('mergeheim.monete.75000', 'Monete 75000', '99.99', ('75.000 monete', 'Monete per poteri, vite e mosse'), ('75,000 coins', 'Coins for boosters, lives and moves'), 'shop.png'),
-    ('mergeheim.pacchetto.gigante', 'Pacchetto gigante', '19.99', ('Pacchetto gigante', '14.000 monete, poteri, vite e cariche'), ('Giant pack', '14,000 coins, boosters, lives, charges'), 'shop.png'),
-    ('mergeheim.pacchetto.reale', 'Forziere reale', '49.99', ('Forziere reale', '38.000 monete, poteri, vite e cariche'), ('Royal chest', '38,000 coins, boosters, lives, charges'), 'shop.png'),
-    ('mergeheim.pacchetto.stelle', 'Tesoro delle stelle', '99.99', ('Tesoro delle stelle', '80.000 monete, poteri, vite e cariche'), ('Star treasure', '80,000 coins, boosters, lives, charges'), 'shop.png'),
+    ('mergeheim.monete.13000', 'Monete 13000', '19.99', ('13.000 monete', 'Monete per poteri, vite e mosse'), ('13,000 coins', 'Coins for boosters, lives and moves'), 'shop_monete.png'),
+    ('mergeheim.monete.35000', 'Monete 35000', '49.99', ('35.000 monete', 'Monete per poteri, vite e mosse'), ('35,000 coins', 'Coins for boosters, lives and moves'), 'shop_monete.png'),
+    ('mergeheim.monete.75000', 'Monete 75000', '99.99', ('75.000 monete', 'Monete per poteri, vite e mosse'), ('75,000 coins', 'Coins for boosters, lives and moves'), 'shop_monete.png'),
+    ('mergeheim.pacchetto.gigante', 'Pacchetto gigante', '19.99', ('Pacchetto gigante', '14.000 monete, poteri, vite e cariche'), ('Giant pack', '14,000 coins, boosters, lives, charges'), 'shop_pacchetti.png'),
+    ('mergeheim.pacchetto.reale', 'Forziere reale', '49.99', ('Forziere reale', '38.000 monete, poteri, vite e cariche'), ('Royal chest', '38,000 coins, boosters, lives, charges'), 'shop_pacchetti.png'),
+    ('mergeheim.pacchetto.stelle', 'Tesoro delle stelle', '99.99', ('Tesoro delle stelle', '80.000 monete, poteri, vite e cariche'), ('Star treasure', '80,000 coins, boosters, lives, charges'), 'shop_pacchetti.png'),
     ('mergeheim.scalata.pro', 'Scalata Pro', '9.99', ('Scalata Pro', 'Premi Pro e 8 vite fino a fine mese'), ('Climb Pro', 'Pro rewards and 8 lives until month end'), 'scalata.png'),
 ]
 NOTE = ('Consumable in-game item. Shop: tab "Shop" at the bottom. Scalata Pro: tap the gold medal at the top left of the Home '
