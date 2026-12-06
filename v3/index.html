@@ -758,7 +758,7 @@
       <div><img src="../v2/art/mondo1/minigioco/frutto1.webp" alt="">gratis ogni 2 ore · 10 punti = 1 <img src="../v2/art/ui/fulmine.webp" alt=""></div>
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
-    <p class="ver" id="ver">versione 20261206-1500</p>
+    <p class="ver" id="ver">versione 20261206-1503</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -791,13 +791,13 @@
   }
 </script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261206-1500"></script>
-<script src="logica.js?v=20261206-1500"></script>
-<script src="livelli.js?v=20261206-1500"></script>
-<script src="serra.js?v=20261206-1500"></script>
-<script src="puzzle.js?v=20261206-1500"></script>
-<script src="mondo.js?v=20261206-1500"></script>
-<script src="minigioco.js?v=20261206-1500"></script>
+<script src="musica.js?v=20261206-1503"></script>
+<script src="logica.js?v=20261206-1503"></script>
+<script src="livelli.js?v=20261206-1503"></script>
+<script src="serra.js?v=20261206-1503"></script>
+<script src="puzzle.js?v=20261206-1503"></script>
+<script src="mondo.js?v=20261206-1503"></script>
+<script src="minigioco.js?v=20261206-1503"></script>
 <script>
 (function () {
   'use strict';
@@ -1974,9 +1974,18 @@
   function takeQuest(q, btn) {
     if (!SRV) return;
     const D = dailyState();
-    if (q === 'b') { if (D.bonus || !D.tasks.every(t => t.got)) return; D.bonus = true; give('coins', DAILY_BONUS.coins); give('ch', DAILY_BONUS.ch); snd('forziere'); bumpBar('cCh'); }
-    else { const t = D.tasks[+q]; if (!t || t.got || t.have < t.n) return; t.got = true; const r = dDef(t).r[t.j]; give(r[0], r[1]); }
-    save(); snd('monete'); const b = btn.getBoundingClientRect(); sparks(b.left + b.width / 2, b.top + b.height / 2, 14, 50); bumpBar('cCoins'); renderBar(); renderQuest();
+    let got;
+    if (q === 'b') { if (D.bonus || !D.tasks.every(t => t.got)) return; D.bonus = true; got = [['coins', DAILY_BONUS.coins], ['ch', DAILY_BONUS.ch]]; snd('forziere'); }
+    else { const t = D.tasks[+q]; if (!t || t.got || t.have < t.n) return; t.got = true; got = [dDef(t).r[t.j]]; }
+    got.forEach(([k, n]) => give(k, n));
+    save(); snd('monete'); const b = btn.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2; sparks(x, y, 14, 50);
+    /* 6/12, l'utente: "le monete o fulmini ottenuti devono volare come nei tabelloni verso la topbar" */
+    got.forEach(([k, n], j) => setTimeout(() => {
+      const bar = k === 'coins' ? 'cCoins' : 'cCh';
+      flyTo(ART + 'ui/' + (k === 'coins' ? 'moneta' : 'fulmine') + '.webp', x, y, 48, $(bar), () => { renderBar(); bumpBar(bar); });
+      ftxt(Math.min(Math.max(x, 100), innerWidth - 100), b.top - j * 36, '+' + rwTxt(k === 'coins' ? 'M' : 'E', n));   /* due premi: uno sopra l'altro, dentro lo schermo */
+    }, j * 200 * SPD));
+    renderBar(); renderQuest();
   }
 
   /* ---------- collezione: i pezzi del Giardino scoperti e i premi visti ---------- */
