@@ -919,7 +919,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261206-2103</p>
+    <p class="ver" id="ver">versione 20261206-2126</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -951,16 +951,16 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261206-2103"></script>
-<script src="lingua.js?v=20261206-2103"></script>
+<script src="lingua_en.js?v=20261206-2126"></script>
+<script src="lingua.js?v=20261206-2126"></script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261206-2103"></script>
-<script src="logica.js?v=20261206-2103"></script>
-<script src="livelli.js?v=20261206-2103"></script>
-<script src="serra.js?v=20261206-2103"></script>
-<script src="puzzle.js?v=20261206-2103"></script>
-<script src="mondo.js?v=20261206-2103"></script>
-<script src="minigioco.js?v=20261206-2103"></script>
+<script src="musica.js?v=20261206-2126"></script>
+<script src="logica.js?v=20261206-2126"></script>
+<script src="livelli.js?v=20261206-2126"></script>
+<script src="serra.js?v=20261206-2126"></script>
+<script src="puzzle.js?v=20261206-2126"></script>
+<script src="mondo.js?v=20261206-2126"></script>
+<script src="minigioco.js?v=20261206-2126"></script>
 <script>
 (function () {
   'use strict';
@@ -1102,6 +1102,7 @@
 
   /* ---------- schermate ---------- */
   function show(id) {
+    if (document.body.dataset.scr !== id) EV('scr', id);
     ['home', 'game', 'serraScr', 'questScr', 'collScr', 'rankScr', 'shopScr', 'passScr'].forEach(x => $(x).classList.toggle('on', x === id)); document.body.dataset.scr = id;
     musFor(id);
     document.body.classList.add('top');
@@ -1139,7 +1140,7 @@
   let starFly = 0;
   const PZ = PUZZLE({
     state: pzState, puzzles: W.puzzles, stars: () => P.stars, save, muted: () => P.mute, spd: SPD, toast, starImg: ART + 'ui/stella.webp', pieceImg: MY + 'pezzo.webp',
-    spend: n => { P.stars -= n; save(); renderBar(); bumpBar('cStars'); }, blocked: () => busy || $('ov').classList.contains('on') || hv >= 0, onDone: puzzleDone });
+    spend: n => { P.stars -= n; EV('pk', P.stars); save(); renderBar(); bumpBar('cStars'); }, blocked: () => busy || $('ov').classList.contains('on') || hv >= 0, onDone: puzzleDone });
   function renderHome() {
     renderBar();
     const k = serraK(), sd = (P.sk || 0) > k;
@@ -1289,6 +1290,7 @@
   }
   /* puzzle finito: premio (come la sezione di prima: monete e vite infinite), poi il puzzle dopo */
   function puzzleDone(k) {
+    EV('pz', k);
     P.coins += SEC_GIFT.coins; P.inf = Math.max(P.inf, now()) + SEC_GIFT.infMin * 60e3;
     save(); snd('stelle'); renderBar();
     const nx = W.puzzles[k + 1];
@@ -1356,6 +1358,7 @@
     })();
     return adInit;
   }
+  function adLog(kind, ok) { if (ok) { P.an = P.an || {}; P.an.ads = (P.an.ads || 0) + 1; } EV('adv', kind, ok ? 1 : 0, (s && lvI + 1) || 0); }
   async function watchAd(kind) {
     const A = NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
     if (A) {
@@ -1363,7 +1366,7 @@
         if (!(await adStart(A))) { toast(T('Video non disponibili senza consenso')); return false; }
         await A.prepareRewardVideoAd({ adId: adTest(kind) ? ADMOB_TEST : ADMOB_UNITS[kind] });
         const rw = await A.showRewardVideoAd();
-        return !!rw;
+        adLog(kind, !!rw); return !!rw;
       } catch (e) { toast(T('Il video non è disponibile. Riprova tra poco.')); return false; }
     }
     return new Promise(done => {
@@ -1373,7 +1376,7 @@
         left--; const e = c.querySelector('#adT'); if (e) e.textContent = left > 0 ? left : '✓';
         if (left <= 0) { clearInterval(t); const b = c.querySelector('#adX'); if (b) { b.disabled = false; b.textContent = T('Prendi il premio'); } }
       }, 1000);
-      c.querySelector('#adX').onclick = () => { if (left > 0) return; snd('tasto'); closeOv(); done(true); };
+      c.querySelector('#adX').onclick = () => { if (left > 0) return; snd('tasto'); closeOv(); adLog(kind, true); done(true); };
     });
   }
   async function adLife() {
@@ -1427,6 +1430,7 @@
   }
 
   function noLives() {
+    EV('nl', (P.lvl || 0) + 1, P.coins || 0);
     const c = ov(tl`<h2>Vite finite</h2><img class="bigpic" src="${MY}vita.webp" alt=""><div class="tm">+1 · ${mmss(LIFE_MS - (now() - P.livesAt))}</div>
       <button class="bt alt" id="refBtn"${P.coins >= LIFE_REFILL ? '' : ' disabled'}><img src="${MY}vita.webp" alt=""><span class="b2">${tl`Ricarica ${livesMax()} vite`}<small>${fmt(LIFE_REFILL)} <img src="${ART}ui/moneta.webp" alt=""></small></span></button>
       <button class="bt alt" id="adLife"><span class="tv">📺</span> Guarda un video · +1 <img src="${MY}vita.webp" alt=""></button>
@@ -1438,7 +1442,7 @@
   }
   $('resetBtn').onclick = () => {
     const c = ov(T('<h2>Ricominciare da capo?</h2><p>Ricomincerai da zero con livelli, stelle, puzzle, monete e Scacchiera, anche online. Manterrai il nome e l\'icona.</p><button class="bt alt" id="yBtn">Sì, ricomincia</button><button class="bt lite" id="nBtn">No</button>'));
-    c.querySelector('#yBtn').onclick = () => { const k = { mute: P.mute, muteMus: P.muteMus, name: P.name, nameKey: P.nameKey, icon: P.icon }; P = Object.assign(fresh(), k, { epoch: now() }); SB = null; save(); pushCloud(); closeOv(); closeSet(); renderHome(); PZ.layout(true); };
+    c.querySelector('#yBtn').onclick = () => { const k = { an: P.an, mute: P.mute, muteMus: P.muteMus, name: P.name, nameKey: P.nameKey, icon: P.icon }; P = Object.assign(fresh(), k, { epoch: now() }); SB = null; save(); pushCloud(); closeOv(); closeSet(); renderHome(); PZ.layout(true); };
     c.querySelector('#nBtn').onclick = () => closeOv();
   };
   /* Elimina account (6/12, per Apple: chi crea un account nell'app deve poterlo cancellare dall'app): nome, classifiche, foto e salvataggio
@@ -1461,6 +1465,7 @@
     try {
       if (P.nameKey) await gone('names/' + encodeURIComponent(P.nameKey));
       await gone(`players/${uid}`); await gone(`saves/${uid}`); await gone(`pics/${uid}`);
+      await fetch(`${DB}/v2/an/pl/${uid}.json?auth=${encodeURIComponent(await token())}`, { method: 'DELETE' }).catch(() => {});
       const wks = await db('weeks', 'GET', undefined, { pub: true, q: 'shallow=true' }).catch(() => null);
       for (const w of Object.keys(wks || {})) await gone(`weeks/${w}/${uid}`);
     } catch (e) { return false; }
@@ -1494,13 +1499,14 @@
   const pcs = new Map(), bushes = new Map();
   let aimEl = null, ghostEl = null;
 
-  var dbgNext = false, dbgRun = false, lifeUsed = false;              /* livello di prova dal menu Debug (solo sul web); lifeUsed: il livello è costato una vita */
+  var dbgNext = false, dbgRun = false, lifeUsed = false, lvT0 = 0;              /* livello di prova dal menu Debug (solo sul web); lifeUsed: il livello è costato una vita */
   function start(i) {
     dbgRun = dbgNext; dbgNext = false;
     if (!dbgRun && !canPlay()) { noLives(); return; }
     lifeUsed = !dbgRun && !infinite();
-    if (!dbgRun) loseLife();                                                        /* 6/12, l'utente: "ogni livello giocato é una vita che scende, non scende solo quando perdi" */
-    lvI = i; tries++; s = V.newGame(L[i], Q.has('seed') ? +Q.get('seed') + tries * 101 : L[i].seed);   /* stessi pezzi a ogni tentativo (6/12) */
+    if (!dbgRun) loseLife();
+    if (!dbgRun) { if (P.trL !== i) { P.trL = i; P.trN = 0; } P.trN++; EV('ls', i + 1, P.trN, L[i].hard ? 1 : 0, infinite() ? 1 : 0); }   /* registro: tentativo n° sul livello */                                                        /* 6/12, l'utente: "ogni livello giocato é una vita che scende, non scende solo quando perdi" */
+    lvI = i; tries++; lvT0 = now(); s = V.newGame(L[i], Q.has('seed') ? +Q.get('seed') + tries * 101 : L[i].seed);   /* stessi pezzi a ogni tentativo (6/12) */
     show('game');
     $('lvName').innerHTML = T('Livello ') + (i + 1) + ' · ' + L[i].name + (L[i].hard ? T('<span class="lvhard">Difficile</span>') : '');
     busy = false; aimCol = Math.floor(s.C / 2); pwMode = null;
@@ -1638,7 +1644,7 @@
       if (s.done) { toast(T('Niente posto')); return; }
       if (V.isSpecial(s.cur)) { snd('errore'); toast(T('Prima usa l\'Ape!')); return; }
       if (s.free) { snd('errore'); toast(T('Prima posa la metà che hai in mano.')); return; }
-      if (V.useJolly(s)) { P.pw.jolly--; daily('power'); save(); aimEl.firstChild.src = curSrc(); pop(aimEl.firstChild, 1.5); snd('potere'); }
+      if (V.useJolly(s)) { P.pw.jolly--; daily('power'); s.pwN = (s.pwN || 0) + 1; EV('pw', 'jolly', lvI + 1); save(); aimEl.firstChild.src = curSrc(); pop(aimEl.firstChild, 1.5); snd('potere'); }
       renderPowers(); return;
     }
     pwMode = id; renderPowers();
@@ -1648,14 +1654,14 @@
     const c = ov(`<h2>${p.name}</h2><img class="bigpic" src="${p.img}" alt=""><p>${p.desc}</p>
       <button class="bt alt" id="buyBtn"${ok ? '' : ' disabled'}>${PW_PACK} · ${fmt(PW_PRICE)} <img src="${ART}ui/moneta.webp" alt=""></button>
       <button class="bt lite" id="nBtn">No</button>`);
-    c.querySelector('#buyBtn').onclick = () => { if (P.coins < PW_PRICE) return; P.coins -= PW_PRICE; P.pw[p.id] = (P.pw[p.id] || 0) + PW_PACK; save(); snd('acquisto'); closeOv(); renderPowers(); };
+    c.querySelector('#buyBtn').onclick = () => { if (P.coins < PW_PRICE) return; P.coins -= PW_PRICE; P.pw[p.id] = (P.pw[p.id] || 0) + PW_PACK; EV('pwb', p.id, lvI + 1); save(); snd('acquisto'); closeOv(); renderPowers(); };
     c.querySelector('#nBtn').onclick = () => closeOv();
   }
   async function usePower(r, c) {
     const id = pwMode; if (!id) return;
     const res = id === 'hammer' ? V.hammer(s, r, c) : id === 'cesoie' ? V.cesoie(s, r, c) : V.broom(s, r);
     if (!res) { snd('errore'); toast(id === 'hammer' ? T('Tocca un pezzo, un cespuglio o un vaso.') : id === 'cesoie' ? (s.free ? T('Prima posa la metà che hai in mano.') : T('Tocca un pezzo da tagliare (non un seme).')) : T('In queste righe non c\'è niente.')); return; }
-    busy = true; P.pw[id]--; pwMode = null; daily('power'); save(); renderPowers(); snd('potere');
+    busy = true; P.pw[id]--; pwMode = null; daily('power'); s.pwN = (s.pwN || 0) + 1; EV('pw', id, lvI + 1); save(); renderPowers(); snd('potere');
     if (id === 'hammer') flashBox(r - 1, c - 1, r + 1, c + 1); else if (id === 'broom') flashBox(r - 1, 0, r, s.C - 1);
     await play(res.steps);
     drawGoals(); busy = false; drawMoves(); showAim(); drawNext();
@@ -2087,6 +2093,7 @@
     if (s.done === 'win') {
       const coins = L[lvI].hard ? WIN_HARD : WIN_COINS;
       if (dbgRun) { snd('fine'); const c = ov(tl`<h2>Livello ${lvI + 1} superato!</h2><p>Livello di prova: niente stella, niente progressi.</p><button class="bt" id="okBtn">Continua</button>`); c.querySelector('#okBtn').onclick = () => { snd('tasto'); goHome(); }; return; }
+      EV('lw', lvI + 1, s.moves, lvSec(), s.extra || 0, s.adMoves ? 1 : 0, s.pwN || 0, P.trN || 1);
       P.stars++; P.st = (P.st || 0) + 1; P.coins += coins; P.lvl = Math.max(P.lvl, lvI + 1); daily('win'); wkAdd(1); save(); snd('fine'); starFly++;
       const c = ov(tl`<h2>Livello superato!</h2><img class="bigstar" src="${ART}ui/stella.webp" alt="">
         <div class="gifts"><span><img src="${ART}ui/stella.webp" alt="">+1</span><span><img src="${ART}ui/moneta.webp" alt="">+${fmt(coins)}</span></div>
@@ -2106,13 +2113,16 @@
       ${canPw ? `<button class="bt alt" id="pwBtn"><img src="${ART}ui/martello.webp" alt=""><img src="${MY}scopa.webp" alt=""></button>` : ''}
       <button class="bt lite" id="giveBtn">Rinuncia</button>`);
     const m = c.querySelector('#moreBtn');
-    if (m) m.onclick = () => { if (P.coins < more) return; P.coins -= more; save(); snd('acquisto'); if (V.addMoves(s, 5)) { closeOv(); drawMoves(true); if (s.done) finish(); } };
+    if (m) m.onclick = () => { if (P.coins < more) return; P.coins -= more; EV('m5', lvI + 1, more); save(); snd('acquisto'); if (V.addMoves(s, 5)) { closeOv(); drawMoves(true); if (s.done) finish(); } };
     const am = c.querySelector('#adMoves');
     if (am) am.onclick = async () => { snd('tasto'); if (!(await watchAd('mosse'))) { finish(); return; } s.adMoves = true; if (V.addMoves(s, 5)) { drawMoves(true); if (s.done) finish(); } };
     const pb = c.querySelector('#pwBtn'); if (pb) pb.onclick = () => { closeOv(); toast(T('Martello o Scopa ↓')); };
     c.querySelector('#giveBtn').onclick = () => { snd('tasto'); lost(); };
   }
+  const lvSec = () => Math.round((now() - lvT0) / 1000);
+  const goalPct = () => { const g = (s && s.goals) || []; let a = 0, b = 0; g.forEach(x => { const n = +x.n || 1; b += n; a += Math.min(n, +x.got || 0); }); return b ? Math.round(a / b * 100) : 0; };
   function lost() {
+    if (!dbgRun) EV('lf', lvI + 1, lvSec(), s.extra || 0, s.adMoves ? 1 : 0, goalPct(), s.done === 'full' ? 1 : 0);
     snd('errore');                                                     /* la vita è già scesa all'inizio del livello */
     const inf = infinite();
     const c = ov(tl`<h2>Livello perso</h2><div class="gifts"><span><img src="${MY}${inf ? 'vite_infinite' : 'vita'}.webp" alt="">${inf ? '∞' : '−1'}</span></div>
@@ -2124,7 +2134,7 @@
     if (busy) return; snd('tasto');
     if (s && s.done === 'win') { goHome(); return; }
     const c = ov(tl`<h2>Vuoi uscire dal livello?</h2>${lifeUsed ? T('<p>Hai già usato una vita per iniziare.</p>') : ''}<button class="bt alt" id="yBtn">Esci</button><button class="bt lite" id="nBtn">Resta</button>`);
-    c.querySelector('#yBtn').onclick = () => { goHome(); };
+    c.querySelector('#yBtn').onclick = () => { if (!dbgRun) EV('lq', lvI + 1, lvSec(), s.moves, goalPct()); goHome(); };
     c.querySelector('#nBtn').onclick = () => closeOv();
   };
   function goHome(page) { show('home'); hv = page >= 0 && page <= maxPage() && page !== curPage() ? page : -1; renderHome(); if (starFly) { const n = starFly; starFly = 0; PZ.flyStar($('playBtn'), n); } if (P.lvl >= 1) notiAsk(); }   /* la stella del livello vinto vola nel pacchetto */
@@ -2226,7 +2236,7 @@
     const src = prizeImg(x.rw, x.t);
     const c = S.cash(g, i); if (!c) return;
     if (c.rw === 'C') P.lives += c.val; else if (c.rw === 'E') P.ch += c.val; else P.coins += c.val;
-    daily('cash'); save(); renderSerra(); snd('monete');
+    daily('cash'); regLoad().c.ca++; save(); renderSerra(); snd('monete');
     if (b) { flyTo(src, b.left + b.width / 2, b.top + b.height / 2, sc, $(RWBAR[c.rw]), () => { renderBar(); bumpBar(RWBAR[c.rw]); }); ftxt(b.left + b.width / 2, b.top, '+' + rwTxt(c.rw, c.val)); }
   }
   function serraMove(a, b) {
@@ -2267,7 +2277,7 @@
     const g = getSerra(), i = S.tap(g);
     if (i < 0) { snd('errore'); toast(T('Scacchiera piena! Unisci due pezzi.')); return; }
     if (P.ch >= chMax()) P.chAt = now();
-    P.ch--; daily('spawn'); save(); renderSerra(); snd('spawn');
+    P.ch--; daily('spawn'); regLoad().c.sp++; save(); renderSerra(); snd('spawn');
     if (g.grid[i].rw && !P.hints.spawnRw) { P.hints.spawnRw = 1; save(); toast(T('Un premio! Toccalo due volte.')); }
     const ce = cellEl(i), im = ce && ce.querySelector('img.p');
     if (ce && im) {
@@ -2291,9 +2301,10 @@
   function openMg() {
     if (!SRV) { snd('errore'); toast(srvFail ? T('📡 Serve internet') : '⏳'); syncTime(); return; }
     MINIGIOCO.open({ free: mgFree(), wait: hmmss(P.mgAt - now()), dur: Q.has('fast') ? 2 : 30,
-      onPlay: paid => { if (!paid) P.mgAt = now() + MG_WAIT; daily('mg'); save(); renderBar(); },
+      onPlay: paid => { if (!paid) P.mgAt = now() + MG_WAIT; daily('mg'); EV('mg', paid ? 1 : 0); save(); renderBar(); },
       price: MG_PRICE, onPay: () => { if (P.coins < MG_PRICE) { toast(T('Monete: ') + fmt(P.coins) + ' / ' + MG_PRICE); return false; } P.coins -= MG_PRICE; save(); renderBar(); return true; },
       onTake: n => {
+        EV('mgs', n);
         if (n > 0) { P.ch += n; save(); renderBar(); bumpBar('cCh'); snd('monete'); const b = $('cCh').getBoundingClientRect(); ftxt(b.left + b.width / 2, b.bottom + 24, '+' + rwTxt('E', n)); }
       },
       onClose: () => renderSerra(),
@@ -2367,6 +2378,7 @@
   }
   function takeQuest(q, btn) {
     if (!SRV) return;
+    EV('q', q);
     const D = dailyState();
     let got;
     if (q === 'b') { if (D.bonus || !D.tasks.every(t => t.got)) return; D.bonus = true; got = [['coins', DAILY_BONUS.coins], ['ch', DAILY_BONUS.ch]]; snd('forziere'); }
@@ -2439,8 +2451,9 @@
   }
   function buy(id, btn) {
     const it = SHOP.find(x => x.id === id); if (!it || (it.ok && !it.ok())) return;
-    if (it.coins) { if (P.coins < it.coins) { snd('errore'); toast(T('Monete: ') + fmt(P.coins) + ' / ' + fmt(it.coins)); return; } P.coins -= it.coins; }
+    if (it.coins) { if (P.coins < it.coins) { snd('errore'); toast(T('Monete: ') + fmt(P.coins) + ' / ' + fmt(it.coins)); return; } P.coins -= it.coins; EV('buy', id, it.coins); }
     else if (IAPP) { iapBuy(id, btn); return; }                       /* nell'app: acquisto vero (App Store / Google Play) */
+    if (!it.coins) EV('buy', id, 'prova');                            /* sul sito gli acquisti veri sono finti */
     grantShop(it, btn);
   }
   function grantShop(it, btn) {
@@ -2481,6 +2494,7 @@
     P.iap = P.iap || [];
     if (tid && P.iap.includes(tid)) return false;
     if (tid) { P.iap.push(tid); if (P.iap.length > 200) P.iap = P.iap.slice(-200); }
+    P.an = P.an || {}; P.an.buy = (P.an.buy || 0) + 1; EV('iap', k, PRICES[k] || '');
     if (k === 'pro') proOn(); else grantShop(SHOP.find(x => x.id === k), btn);
     save(); pushCloud();
     if (t.purchaseToken && IS_AND) IAPP.consumePurchase({ purchaseToken: t.purchaseToken }).catch(() => {});   /* Android: si può ricomprare */
@@ -2583,7 +2597,7 @@
         if (pro && !p2.pro) { snd('tasto'); proAsk(); } else if (k >= passTier(p2.pts)) { snd('errore'); const m = passAt(k + 1) - p2.pts; toast(m === 1 ? T('Manca 1 fusione') : tl`Mancano ${m} fusioni`); }
         return;
       }
-      (pro ? p2.gotP : p2.got).push(k); passGive((pro ? PASS_PRO : PASS_FREE)[k], e); save(); renderBar(); renderPass();
+      (pro ? p2.gotP : p2.got).push(k); EV('ps', k + 1, pro ? 1 : 0); passGive((pro ? PASS_PRO : PASS_FREE)[k], e); save(); renderBar(); renderPass();
     });
     if (scrollNow) { const n = $('psN' + Math.max(0, Math.min(PASS_N - 1, t - 1))); if (n) n.scrollIntoView({ block: 'center' }); }
   }
@@ -2625,6 +2639,7 @@
   }
   function proOn() {
     const p = passState(); if (p.pro) return;
+    EV('pro', passTier(p.pts));
     p.pro = true; PRO_ON = true; P.lives = Math.max(P.lives, livesMax()); P.livesAt = now(); P.ch = Math.max(P.ch, chMax()); save(); snd('acquisto'); renderBar();
     const c = ov(tl`<h2>Scalata Pro!</h2><div class="unl">${avHtml(P.icon || ICONS[0], GOLD_FRAME, P.pic, 120)}</div><p>Fino a fine mese avrai una riserva di <b>8 vite</b> e <b>15 cariche</b>, la cornice d'oro e l'accesso ai premi Pro.</p><button class="bt" id="useBtn">Usa la cornice d'oro</button><button class="bt lite" id="okBtn">OK</button>`);
     c.querySelector('#useBtn').onclick = () => { snd('tasto'); P.frame = GOLD_FRAME; save(); if (P.name) { pushRow(); pushWeek(); } closeOv(); renderPass(); };
@@ -2644,7 +2659,7 @@
   }
   function openSet(sec) {
     infoFill();
-    $('set').classList.add('on'); document.querySelectorAll('.setTabs button').forEach(b => b.classList.toggle('on', b.dataset.st === sec));
+    EV('set', sec); $('set').classList.add('on'); document.querySelectorAll('.setTabs button').forEach(b => b.classList.toggle('on', b.dataset.st === sec));
     document.querySelectorAll('.setSec').forEach(x => x.classList.toggle('on', x.dataset.sec === sec)); if (sec === 'prof') renderProf();
   }
   const closeSet = () => { $('set').classList.remove('on'); nameShown(); };
@@ -2805,7 +2820,7 @@
   /* 5/12 sera: senza più le missioni della mappa (un salvataggio di prima nel cloud le contava ancora: sembrava sempre più avanti, si
      riprendeva e la pagina si ricaricava all'infinito — l'utente: "su quello di mia moglie sbarbella") */
   const progress = p => (p.lvl || 0) * 1000 + (p.st || 0) * 10;
-  async function token() { try { return authUser ? await authUser.getIdToken() : ''; } catch (e) { return ''; } }
+  async function token() { try { const t = authUser ? await authUser.getIdToken() : ''; if (t) TOK = t; return t; } catch (e) { return ''; } }
   /* ora del server: un gettone d'accesso nuovo porta l'ora (in secondi) a cui Firebase l'ha firmato; da lì si va avanti con l'orologio
      interno. Si rifà all'apertura, tornando nell'app e, se non riesce, ogni 30 s. */
   var srvBusy = null, srvFail = false, srvTry = 0;
@@ -2833,6 +2848,74 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) { notiPlan(); SRV = null; save(); } else { notiClear(); syncTime(); } });   /* in pausa l'orologio interno si può fermare */
   addEventListener('online', () => syncTime());
   setInterval(() => { if (!SRV && !srvBusy && authUser && Date.now() - srvTry > 30e3) syncTime(); }, 5000);
+  /* ---------- registro delle partite (6/12 notte, l'utente: "abbiamo messo l'analisi per capire quando gli utenti son fermi? quanti utenti son
+     fermi a che livello, cosa compra, cos'è l'ultima cosa che fanno prima di chiudere l'app" → "fai il registro nostro").
+     Il gioco annota quello che succede in una coda (salvata anche sul telefono, così non si perde se l'app viene chiusa) e la manda a
+     pacchetti nel database ogni 25 eventi, ogni 2 minuti e quando si esce dall'app:
+       v2/an/ev/{giorno UTC aaaammgg}/{uid}/{auto} = { t0, v, e: [[secondi da t0, codice, ...dati], …] }
+       v2/an/pl/{uid} = riassunto del giocatore: livello, stelle, monete, primo e ultimo giorno, giorni di gioco, aperture, acquisti veri,
+                        video, Pro, piattaforma, lingua, versione, ultima schermata e ultima azione.
+     Lo legge solo la pagina analisi.html, con gli account dell'utente (regole in v3/firebase/regole_analisi.json).
+     Codici: open/back/bye (apertura, ritorno, uscita), scr (schermata), set (impostazioni), ls/lw/lf/lq (livello iniziato, vinto, perso,
+     lasciato), m5 (+5 mosse con monete), adv (video premio), pw/pwb (potere usato/comprato), buy (negozio con monete o prova sul sito),
+     iap (acquisto vero), nl (vite finite), mg/mgs (minigioco giocato/punti), pk/pz (pacchetto del puzzle/puzzle finito), ps/pro (premio
+     della Scalata/Scalata Pro), q (missione del giorno), nm (nome scelto), acc (account collegato).
+     Nelle prove (?fast) non va in rete (eventi in window.__reg); i livelli di prova del debug non si annotano. */
+  var REG = null, TOK = '';
+  const REG_K = 'semeV3.reg', REG_MAX = 600;
+  const PLAT = window.Capacitor && window.Capacitor.getPlatform ? window.Capacitor.getPlatform() : 'web';
+  const VER = (($('ver') && $('ver').textContent) || '').replace(/[^0-9-]/g, '');
+  const dayOf = t => new Date(t).toISOString().slice(0, 10).replace(/-/g, '');
+  function regLoad() {
+    if (REG) return REG;
+    try { REG = JSON.parse(localStorage.getItem(REG_K) || 'null'); } catch (e) { REG = null; }
+    if (!REG || !Array.isArray(REG.q)) REG = { q: [] };
+    REG.busy = false; REG.c = REG.c || { sp: 0, ca: 0 };
+    return REG;
+  }
+  function regSave() { try { localStorage.setItem(REG_K, JSON.stringify({ q: REG.q.slice(-REG_MAX), last: REG.last, c: REG.c })); } catch (e) { /* pieno */ } }
+  function EV(code, ...a) {
+    const R = regLoad(), t = now();
+    R.q.push([t, code, ...a]); if (R.q.length > REG_MAX) R.q.splice(0, R.q.length - REG_MAX);
+    if (!['scr', 'back'].includes(code)) R.last = [code, ...a].join(' ').slice(0, 60);
+    if (Q.has('fast')) (window.__reg = window.__reg || []).push([code, ...a]);
+    regSave();
+    if (R.q.length >= 25) regFlush();
+  }
+  function regSum() {
+    const a = P.an || {};
+    return { lvl: P.lvl || 0, st: P.stars || 0, co: P.coins || 0, d0: a.d0 || '', d1: a.d1 || '', nd: a.nd || 0, ns: a.ns || 0, buy: a.buy || 0,
+      ads: a.ads || 0, pro: P.pass && P.pass.pro ? 1 : 0, p: PLAT, l: LANG, v: VER, scr: document.body.dataset.scr || '', act: (REG && REG.last) || '', at: now() };
+  }
+  async function regFlush(keep) {
+    const R = regLoad();
+    if (R.busy || Q.has('fast') || !authUser) return;
+    const q = R.q.slice(); R.q = []; R.busy = true; regSave();
+    try {
+      const tok = keep && TOK ? TOK : await token(); if (!tok) throw new Error('noauth');
+      const url = path => `${DB}/v2/an/${path}.json?auth=${encodeURIComponent(tok)}`, uid = authUser.uid;
+      const send = async (path, method, body) => { const r = await fetch(url(path), { method, keepalive: !!keep, body: JSON.stringify(body) }); if (!keep && !r.ok) throw new Error('HTTP ' + r.status); };
+      for (const [day, part] of Object.entries(q.reduce((m, x) => { (m[dayOf(x[0])] = m[dayOf(x[0])] || []).push(x); return m; }, {}))) {
+        const t0 = part[0][0];
+        await send(`ev/${day}/${uid}`, 'POST', { t0, v: VER, e: part.map(x => [Math.round((x[0] - t0) / 1000), ...x.slice(1)]) });
+      }
+      await send(`pl/${uid}`, 'PUT', regSum());
+    } catch (e) { R.q = q.concat(R.q).slice(-REG_MAX); }             /* senza rete o regole: si riprova dopo */
+    R.busy = false; regSave();
+  }
+  function regOpen(kind) {                                            /* apertura (o ritorno dopo più di 30 minuti): giorni e aperture */
+    P.an = P.an || {}; const a = P.an, d = dayOf(now());
+    if (!a.d0) a.d0 = d; if (a.d1 !== d) { a.d1 = d; a.nd = (a.nd || 0) + 1; } a.ns = (a.ns || 0) + 1; save();
+    EV(kind, PLAT, LANG, VER, P.lvl || 0, P.coins || 0);
+  }
+  var regHid = 0;
+  document.addEventListener('visibilitychange', () => {
+    const R = regLoad();
+    if (document.hidden) { regHid = now(); EV('bye', document.body.dataset.scr || '', R.c.sp, R.c.ca); R.c = { sp: 0, ca: 0 }; regFlush(true); }
+    else if (regHid) { const away = Math.round((now() - regHid) / 1000); regHid = 0; if (away > 1800) regOpen('open'); else EV('back', away); }
+  });
+  window.addEventListener('pagehide', () => { if (!document.hidden) { EV('bye', document.body.dataset.scr || '', regLoad().c.sp, regLoad().c.ca); regFlush(true); } });
+  setInterval(() => { if (REG && REG.q.length) regFlush(); }, 120e3);
   async function db(path, method = 'GET', body, opt = {}) {
     const t = opt.pub ? '' : await token();
     if (!opt.pub && !t) throw new Error('noauth');
@@ -2960,7 +3043,7 @@
   async function linkCred(cred, kind) {
     const { auth, A } = AUTH, P2 = kind === 'apple' ? A.OAuthProvider : A.GoogleAuthProvider, who = kind === 'apple' ? 'Apple' : 'Google';
     if (!(auth.currentUser && auth.currentUser.isAnonymous)) { await A.signInWithCredential(auth, cred); return; }
-    try { await A.linkWithCredential(auth.currentUser, cred); authUser = auth.currentUser; toast(tl`Account ${who} collegato: progressi al sicuro`); renderProf(); pushCloud(); return; }
+    try { await A.linkWithCredential(auth.currentUser, cred); authUser = auth.currentUser; EV('acc', kind); toast(tl`Account ${who} collegato: progressi al sicuro`); renderProf(); pushCloud(); return; }
     catch (e) {
       if (e.code !== 'auth/credential-already-in-use' && e.code !== 'auth/email-already-in-use') throw e;
       cred = P2.credentialFromError(e) || cred;
@@ -3065,7 +3148,7 @@
     if (res === 'taken') { renderProf(); toast(tl`Il nome "${name}" è già in uso. Scegline un altro.`); return; }
     if (res !== 'ok') { renderProf(); toast(T('Nome non salvato: ') + (netErr || T('nessun collegamento'))); return; }
     P.name = name; P.nameKey = nameKey(name); P.icon = icon; delete P.nameAgain; save(); rankAt = 0;
-    $('pfName').value = name; renderProf(); toast(tl`Ciao, ${name}! Ora sei in classifica.`); pushRow(); pushCloud(); pushWeek(); nameShown();
+    EV('nm'); $('pfName').value = name; renderProf(); toast(tl`Ciao, ${name}! Ora sei in classifica.`); pushRow(); pushCloud(); pushWeek(); nameShown();
   });
   /* classifica: prima il livello raggiunto, poi le stelle */
   const rkSort = (a, b) => b.lvl - a.lvl || b.st - a.st || a.name.localeCompare(b.name);
@@ -3193,7 +3276,7 @@
       return bad;
     } };
   if (P.pic) { P.pic = ''; P.picDel = 1; save(); }                   /* 6/12 sera: foto del profilo tolte */
-  regen(); goHome(); iapInit();
+  regen(); goHome(); iapInit(); regOpen('open');
   /* avvio: il logo resta almeno 2 secondi e finché non sono caricate le immagini della Home e quelle principali del gioco (pezzi, poteri,
      icone); la barra va avanti con le immagini e col tempo. Al massimo 12 secondi (rete lenta: si entra lo stesso). Nelle prove (?fast) no. */
   (function splash() {

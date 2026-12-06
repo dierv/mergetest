@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Stelladrop · Statistiche</title>
+<link rel="icon" href="../icon-192.png">
+<!-- Statistiche del gioco (6/12/2026 notte, l'utente: "quanti utenti son fermi a che livello, cosa compra, cos'é l'ultima cosa che fanno prima
+     di chiudere l'app"). Legge il registro delle partite (v2/an nel Realtime Database, lo scrive v3/index.html). Si entra con Google: i dati
+     li danno solo agli account dell'utente (regole in v3/firebase/regole_analisi.json). Non è collegata dal gioco. -->
+<style>
+  :root { --navy: #173f7a; --ink: #1f2b3d; --mute: #66758a; --line: #e3e8f0; --gold: #f4b400; --blue: #3a6ff0; --red: #e0483e; --green: #2f9e44; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.4 ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: var(--ink); background: #f4f7fb; }
+  header { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px 16px; padding-top: max(12px, env(safe-area-inset-top));
+    background: linear-gradient(180deg, #4a3bd4, #4f6ef0); color: #fff; }
+  header img { height: 34px; }
+  header h1 { margin: 0 auto 0 0; font-size: 18px; font-weight: 900; }
+  header select, header button { font: inherit; font-weight: 800; border: 0; border-radius: 10px; padding: 7px 12px; background: #fff; color: var(--navy); }
+  header button.lite { background: rgba(255,255,255,.2); color: #fff; }
+  main { max-width: 1100px; margin: 0 auto; padding: 14px; display: grid; gap: 14px; }
+  .msg { padding: 18px; background: #fff; border-radius: 14px; text-align: center; color: var(--mute); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .card { background: #fff; border-radius: 14px; padding: 12px 14px; box-shadow: 0 1px 0 var(--line); }
+  .card b { display: block; font-size: 26px; font-weight: 900; color: var(--navy); line-height: 1.1; }
+  .card small { color: var(--mute); }
+  section { background: #fff; border-radius: 14px; padding: 14px 16px; box-shadow: 0 1px 0 var(--line); overflow: hidden; }
+  section h2 { margin: 0 0 4px; font-size: 17px; font-weight: 900; color: var(--navy); }
+  section p.sub { margin: 0 0 10px; color: var(--mute); font-size: 13px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+  .bars { display: grid; gap: 4px; }
+  .bar { display: grid; grid-template-columns: minmax(90px, 34%) 1fr 54px; gap: 8px; align-items: center; font-size: 13.5px; }
+  .bar .l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar .t { height: 16px; background: #eef2f8; border-radius: 8px; overflow: hidden; }
+  .bar .t i { display: block; height: 100%; border-radius: 8px; background: var(--blue); }
+  .bar .t i.g { background: var(--gold); } .bar .t i.r { background: var(--red); } .bar .t i.v { background: var(--green); }
+  .bar .n { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .cols { display: flex; align-items: flex-end; gap: 3px; height: 140px; padding-top: 8px; }
+  .cols div { flex: 1; min-width: 4px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; font-size: 10px; color: var(--mute); }
+  .cols i { width: 100%; background: var(--blue); border-radius: 4px 4px 0 0; min-height: 1px; }
+  .cols i.n2 { background: var(--gold); }
+  .colx { display: flex; gap: 3px; font-size: 10px; color: var(--mute); } .colx span { flex: 1; text-align: center; overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--mute); font-weight: 800; position: sticky; top: 0; background: #fff; cursor: pointer; }
+  tr.hot td { background: #fff4f2; }
+  .scroll { max-height: 460px; overflow: auto; }
+  .tag { display: inline-block; padding: 1px 7px; border-radius: 8px; font-size: 12px; font-weight: 800; background: #fde8e6; color: var(--red); }
+  .leg { display: flex; gap: 14px; font-size: 12.5px; color: var(--mute); margin-bottom: 6px; } .leg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+</style>
+</head>
+<body>
+<header>
+  <img src="art/logo.webp" alt="Stelladrop"><h1>Statistiche</h1>
+  <select id="days"><option value="7">Ultimi 7 giorni</option><option value="30" selected>Ultimi 30 giorni</option><option value="90">Ultimi 90 giorni</option></select>
+  <button id="reload" class="lite">Aggiorna</button><button id="login">Accedi con Google</button>
+</header>
+<main id="out"><div class="msg">Accedi con il tuo account Google per vedere le statistiche.</div></main>
+<script type="module">
+  const V = '10.12.2';
+  const config = { apiKey: 'AIzaSyBiGuAiOFYgyUo_jYwwMqDd9wtxobIZSmQ', authDomain: 'mergetest-65a4e.firebaseapp.com',
+    databaseURL: 'https://mergetest-65a4e-default-rtdb.europe-west1.firebasedatabase.app', projectId: 'mergetest-65a4e', appId: '1:337657993290:web:cd8e94fd163b0dff2a2eb3' };
+  const DB = config.databaseURL, DEMO = new URLSearchParams(location.search).has('demo');   /* ?demo: dati finti, per provare la pagina */
+  const $ = id => document.getElementById(id), out = $('out');
+  let A = null, auth = null;
+  if (!DEMO) {
+    const [{ initializeApp }, A2] = await Promise.all([import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`), import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`)]);
+    A = A2; auth = A.getAuth(initializeApp(config));
+  }
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const fmt = n => Number(n || 0).toLocaleString('it-IT');
+  const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+  let user = null;
+  if (A) A.onAuthStateChanged(auth, u => { user = u && !u.isAnonymous ? u : null; $('login').textContent = user ? (user.email || 'Esci') : 'Accedi con Google'; if (user) load(); });
+  $('login').onclick = async () => {
+    if (user) { await A.signOut(auth); out.innerHTML = '<div class="msg">Sei uscito.</div>'; return; }
+    try { await A.signInWithPopup(auth, new A.GoogleAuthProvider()); } catch (e) { out.innerHTML = `<div class="msg">Accesso non riuscito: ${esc(e.code || e.message)}</div>`; }
+  };
+  $('reload').onclick = () => (user || DEMO) && load();
+  $('days').onchange = () => (user || DEMO) && load();
+  if (DEMO) { $('login').textContent = 'Dati finti'; setTimeout(() => load(), 0); }
+
+  /* nomi in italiano */
+  const SCR = { home: 'Home', game: 'Livello', serraScr: 'Scacchiera', questScr: 'Missioni', collScr: 'Collezione', rankScr: 'Classifica', shopScr: 'Negozio', passScr: 'Scalata' };
+  const POW = { cesoie: 'Cesoie', hammer: 'Martello', broom: 'Scopa', jolly: 'Jolly' };
+  const SHOP = { v5: 'Ricarica vite', e1: 'Cariche +10', e2: 'Cariche +30', b1: 'Pacchetto piccolo', b2: 'Pacchetto grande', m1: 'Monete 1.000', m2: 'Monete 2.750', m3: 'Monete 6.000', pro: 'Scalata Pro' };
+  const PLATS = { ios: 'iPhone/iPad', android: 'Android', web: 'Sito' };
+  const ACT = { open: 'Ha aperto il gioco', back: 'È tornato nel gioco', bye: 'È uscito', scr: 'Ha cambiato schermata', set: 'Ha aperto le Impostazioni', ls: 'Ha iniziato un livello',
+    lw: 'Ha vinto un livello', lf: 'Ha perso un livello', lq: 'Ha lasciato un livello', m5: 'Ha comprato +5 mosse', adv: 'Ha guardato un video', pw: 'Ha usato un potere',
+    pwb: 'Ha comprato poteri', buy: 'Ha comprato nel negozio', iap: 'Ha fatto un acquisto vero', nl: 'Ha finito le vite', mg: 'Ha giocato al minigioco', mgs: 'Ha finito il minigioco',
+    pk: 'Ha aperto un pacchetto', pz: 'Ha finito un puzzle', ps: 'Ha preso un premio della Scalata', pro: 'Ha attivato la Scalata Pro', q: 'Ha preso una missione', nm: 'Ha scelto il nome', acc: 'Ha collegato un account' };
+  const actLabel = a => { if (!a) return '—'; const [c, x, y] = String(a).split(' '); let l = ACT[c] || c;
+    if (/^l[swfq]$/.test(c) && x) l += ' (' + x + ')'; else if (c === 'set' && x) l += ' › ' + x; else if ((c === 'buy' || c === 'iap') && x) l += ': ' + (SHOP[x] || x); else if (c === 'pw' && x) l += ': ' + (POW[x] || x);
+    else if (c === 'adv' && x) l += ' (' + (x === 'vita' ? 'vita' : '+5 mosse') + ')'; return l; };
+
+  const today = () => new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  const dayN = n => { const d = new Date(); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10).replace(/-/g, ''); };
+  const dayLabel = d => d.slice(6, 8) + '/' + d.slice(4, 6);
+  async function get(path, q = '') {
+    const tok = await user.getIdToken();
+    const r = await fetch(`${DB}/v2/an/${path}.json?auth=${encodeURIComponent(tok)}${q}`, { cache: 'no-store' });
+    if (r.status === 401 || r.status === 403) throw new Error('regole');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }
+
+  async function load() {
+    const N = +$('days').value, days = [...Array(N)].map((_, i) => dayN(N - 1 - i));
+    out.innerHTML = '<div class="msg">Carico i dati…</div>';
+    let pl, evd;
+    if (DEMO) { [pl, evd] = fake(days); render(N, days, pl, ...order(evd)); return; }
+    try {
+      pl = (await get('pl')) || {};
+      evd = await Promise.all(days.map(d => get('ev/' + d).then(x => [d, x || {}])));
+    } catch (e) {
+      out.innerHTML = `<div class="msg">${e.message === 'regole' ? 'Il database non dà i dati a questo account (regole del registro non ancora pubblicate, o account diverso).' : 'Errore: ' + esc(e.message)}</div>`;
+      return;
+    }
+    render(N, days, pl, ...order(evd));
+  }
+  function order(evd) {                                               /* eventi in ordine per giocatore */
+    const byU = {};
+    for (const [d, users] of evd) for (const [uid, batches] of Object.entries(users)) for (const b of Object.values(batches || {})) {
+      if (!b || !Array.isArray(b.e)) continue;
+      for (const x of b.e) if (Array.isArray(x)) (byU[uid] = byU[uid] || []).push({ d, t: (+b.t0 || 0) + (+x[0] || 0) * 1000, c: x[1], a: x.slice(2) });
+    }
+    Object.values(byU).forEach(l => l.sort((a, b) => a.t - b.t));
+    const all = Object.entries(byU).flatMap(([uid, l]) => l.map(e => Object.assign({ uid }, e)));
+    return [byU, all];
+  }
+  /* dati finti (?demo): 60 giocatori che giocano qualche giorno e si fermano a livelli diversi */
+  function fake(days) {
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, pick = a => a[Math.floor(rnd() * a.length)];
+    const pl = {}, ev = Object.fromEntries(days.map(d => [d, {}]));
+    for (let u = 0; u < 60; u++) {
+      const uid = 'u' + u, start = Math.floor(rnd() * days.length), len = 1 + Math.floor(rnd() * 6); let lvl = 0, last = '', buy = 0;
+      for (let k = start; k < Math.min(days.length, start + len); k++) {
+        const d = days[k], t0 = Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8), 18), e = [[0, 'open', pick(['ios', 'android', 'web']), 'it', 'x', lvl, 1000]];
+        let t = 5;
+        for (let g = 0; g < 4 + rnd() * 8; g++) {
+          const n = lvl + 1, hard = n % 6 === 0; e.push([t += 2, 'scr', 'game'], [t += 1, 'ls', n, 1, hard ? 1 : 0, 0]);
+          if (rnd() < (hard ? 0.35 : 0.7)) { e.push([t += 60, 'lw', n, Math.floor(rnd() * 6), 60, 0, 0, Math.floor(rnd() * 2), 1]); lvl = n; }
+          else if (rnd() < 0.3) e.push([t += 40, 'lq', n, 40, 3, 50]);
+          else { if (rnd() < 0.3) e.push([t += 50, 'm5', n, 900]); e.push([t += 60, 'lf', n, 60, 0, 0, 70, 0]); }
+          if (rnd() < 0.1) e.push([t += 5, 'adv', pick(['vita', 'mosse']), 1, n]);
+          if (rnd() < 0.05) { e.push([t += 5, 'iap', pick(['m1', 'b1', 'pro']), '1,99 €']); buy++; }
+          e.push([t += 2, 'scr', 'home']);
+        }
+        if (rnd() < 0.4) e.push([t += 3, 'scr', pick(['serraScr', 'shopScr', 'passScr', 'questScr'])]);
+        if (rnd() < 0.3) e.push([t += 3, 'nl', lvl + 1, 300]);
+        e.push([t += 4, 'bye', pick(['home', 'game', 'serraScr', 'shopScr'])]);
+        last = e[e.length - 2].slice(1).join(' ');
+        ev[d][uid] = { a: { t0, v: 'x', e } };
+      }
+      pl[uid] = { lvl, st: lvl, co: 1000, d0: days[start], d1: days[Math.min(days.length, start + len) - 1], nd: len, ns: len, buy, ads: 0, pro: 0, p: pick(['ios', 'android', 'web']), l: pick(['it', 'it', 'en']), act: last };
+    }
+    return [pl, Object.entries(ev)];
+  }
+
+  /* pezzi di pagina */
+  const card = (n, l) => `<div class="card"><b>${n}</b><small>${l}</small></div>`;
+  function bars(rows, cls = '', max) {
+    const m = max || Math.max(1, ...rows.map(r => r[1]));
+    return '<div class="bars">' + (rows.length ? rows.map(([l, n, extra]) => `<div class="bar"><span class="l" title="${esc(l)}">${esc(l)}</span><span class="t"><i class="${cls}" style="width:${Math.max(1, n / m * 100)}%"></i></span><span class="n">${extra != null ? extra : fmt(n)}</span></div>`).join('') : '<p class="sub">Ancora niente.</p>') + '</div>';
+  }
+  function cols(vals, labels, vals2) {
+    const m = Math.max(1, ...vals, ...(vals2 || []));
+    return `<div class="cols">${vals.map((v, i) => `<div title="${labels[i]}: ${v}${vals2 ? ' / ' + vals2[i] : ''}">${v || ''}<i style="height:${v / m * 100}%"></i>${vals2 ? `<i class="n2" style="height:${vals2[i] / m * 100}%"></i>` : ''}</div>`).join('')}</div>` +
+      `<div class="colx">${labels.map((l, i) => `<span>${vals.length > 16 && i % Math.ceil(vals.length / 12) ? '' : l}</span>`).join('')}</div>`;
+  }
+  const count = (arr, key) => { const m = new Map(); arr.forEach(x => { const k = key(x); if (k == null) return; m.set(k, (m.get(k) || 0) + 1); }); return [...m.entries()].sort((a, b) => b[1] - a[1]); };
+
+  function render(N, days, pl, byU, all) {
+    const P = Object.entries(pl).map(([uid, x]) => Object.assign({ uid }, x || {}));
+    const d0 = days[0], d3 = dayN(3), d7 = dayN(6), t = today();
+    const active7 = P.filter(p => (p.d1 || '') >= d7).length, newP = P.filter(p => (p.d0 || '') >= d0).length;
+    const stuck = P.filter(p => (p.d1 || '') && p.d1 < d3);
+    const ev = c => all.filter(e => e.c === c);
+    const ls = ev('ls'), lw = ev('lw'), lf = ev('lf'), lq = ev('lq');
+    const opens = ev('open').length, iap = ev('iap'), adv = ev('adv').filter(e => e.a[1]);
+    let h = '<div class="cards">' + card(fmt(P.length), 'giocatori in tutto') + card(fmt(active7), 'attivi negli ultimi 7 giorni') + card(fmt(newP), `nuovi negli ultimi ${N} giorni`) +
+      card(fmt(stuck.length), 'fermi da più di 3 giorni') + card(fmt(opens), 'aperture del gioco') + card(fmt(ls.length), 'livelli iniziati') +
+      card(pct(lw.length, ls.length) + '%', 'livelli vinti') + card(fmt(iap.length), 'acquisti veri') + card(fmt(adv.length), 'video premio guardati') + '</div>';
+
+    /* giorni */
+    const perDay = days.map(d => new Set(all.filter(e => e.d === d).map(e => e.uid)).size), newDay = days.map(d => P.filter(p => p.d0 === d).length);
+    h += `<section><h2>Giocatori al giorno</h2><div class="leg"><span><i style="background:var(--blue)"></i>attivi</span><span><i style="background:var(--gold)"></i>nuovi</span></div>${cols(perDay, days.map(dayLabel), newDay)}</section>`;
+
+    /* dove si fermano */
+    const lvlOf = p => (+p.lvl || 0) + 1;
+    const stuckLv = count(stuck, lvlOf).sort((a, b) => b[1] - a[1]).slice(0, 15).map(([l, n]) => ['Livello ' + l, n]);
+    const allLv = count(P, lvlOf).sort((a, b) => a[0] - b[0]);
+    const maxLv = Math.max(1, ...P.map(lvlOf)), steps = [1, 2, 3, 5, 8, 10, 13, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200, 300, 400, 500, 600, 700, 800].filter(n => n <= maxLv + 1);
+    const funnel = steps.map(n => ['Livello ' + n, P.filter(p => lvlOf(p) >= n).length]);
+    h += `<div class="grid2"><section><h2>Dove si fermano</h2><p class="sub">Giocatori che non aprono il gioco da più di 3 giorni, per livello da superare.</p>${bars(stuckLv, 'r')}</section>` +
+      `<section><h2>Fin dove arrivano</h2><p class="sub">Giocatori che hanno raggiunto il livello (su ${fmt(P.length)}).</p>${bars(funnel.map(([l, n]) => [l, n, pct(n, P.length) + '%']), 'v', P.length)}</section></div>`;
+    h += `<section><h2>Livello attuale di tutti i giocatori</h2>${cols(allLv.map(x => x[1]), allLv.map(x => String(x[0])))}</section>`;
+
+    /* livelli */
+    const L = new Map(), lv = n => { if (!L.has(n)) L.set(n, { n, ls: 0, lw: 0, lf: 0, lq: 0, m5: 0, adm: 0, mv: 0, pl: new Set(), tr: 0 }); return L.get(n); };
+    ls.forEach(e => { const x = lv(e.a[0]); x.ls++; x.pl.add(e.uid); });
+    lw.forEach(e => { const x = lv(e.a[0]); x.lw++; x.mv += +e.a[1] || 0; x.tr += +e.a[6] || 1; });
+    lf.forEach(e => lv(e.a[0]).lf++); lq.forEach(e => lv(e.a[0]).lq++); ev('m5').forEach(e => lv(e.a[0]).m5++);
+    adv.filter(e => e.a[0] === 'mosse' && e.a[2]).forEach(e => lv(e.a[2]).adm++);
+    const lrows = [...L.values()].filter(x => x.ls).sort((a, b) => a.n - b.n);
+    h += `<section><h2>Livelli</h2><p class="sub">In rosso i livelli vinti meno di 4 volte su 10. «Tentativi per vincere»: in media, quante volte lo provano prima di superarlo.</p><div class="scroll"><table id="lvT"><thead><tr>` +
+      '<th>Livello</th><th>Giocatori</th><th>Partite</th><th>Vinte</th><th>% vinte</th><th>Perse</th><th>Lasciate</th><th>+5 mosse</th><th>Video mosse</th><th>Mosse rimaste</th><th>Tentativi per vincere</th></tr></thead><tbody>' +
+      lrows.map(x => { const w = pct(x.lw, x.ls); return `<tr class="${x.ls >= 5 && w < 40 ? 'hot' : ''}"><td>${x.n}</td><td>${x.pl.size}</td><td>${x.ls}</td><td>${x.lw}</td><td>${w}%</td><td>${x.lf}</td><td>${x.lq}</td><td>${x.m5}</td><td>${x.adm}</td><td>${x.lw ? (x.mv / x.lw).toFixed(1) : '—'}</td><td>${x.lw ? (x.tr / x.lw).toFixed(1) : '—'}</td></tr>`; }).join('') +
+      '</tbody></table></div></section>';
+
+    /* acquisti e video */
+    const coinsBuy = count(ev('buy').filter(e => e.a[1] !== 'prova'), e => SHOP[e.a[0]] || e.a[0]);
+    const pwb = count(ev('pwb'), e => POW[e.a[0]] || e.a[0]), pwu = count(ev('pw'), e => POW[e.a[0]] || e.a[0]);
+    const m5 = ev('m5'), m5c = m5.reduce((a, e) => a + (+e.a[1] || 0), 0);
+    h += `<div class="grid2"><section><h2>Acquisti veri</h2><p class="sub">App Store e Google Play.</p>${bars(count(iap, e => SHOP[e.a[0]] || e.a[0]).map(([l, n]) => [l, n]), 'g')}` +
+      `<p class="sub" style="margin-top:10px">Giocatori che hanno comprato almeno una volta: <b>${fmt(P.filter(p => +p.buy > 0).length)}</b> su ${fmt(P.length)}.</p></section>` +
+      `<section><h2>Con le monete</h2>${bars(coinsBuy.concat(pwb.map(([l, n]) => ['Poteri: ' + l, n])).concat(m5.length ? [['+5 mosse', m5.length]] : []))}<p class="sub" style="margin-top:8px">Monete spese in +5 mosse: ${fmt(m5c)}.</p></section></div>`;
+    h += `<div class="grid2"><section><h2>Video premio</h2>${bars(count(adv, e => e.a[0] === 'vita' ? 'Vita in più' : '+5 mosse'))}</section>` +
+      `<section><h2>Poteri usati nei livelli</h2>${bars(pwu)}</section></div>`;
+
+    /* ultima cosa prima di chiudere */
+    const lastBefore = [], lastScr = [];
+    for (const [uid, l] of Object.entries(byU)) l.forEach((e, i) => {
+      if (e.c !== 'bye') return; lastScr.push(SCR[e.a[0]] || e.a[0] || '—');
+      for (let j = i - 1; j >= 0; j--) { const c = l[j].c; if (c === 'bye' || c === 'open') break; if (c === 'scr' || c === 'back') continue; lastBefore.push(actLabel([c, ...l[j].a].join(' '))); break; }
+    });
+    h += `<div class="grid2"><section><h2>Ultima cosa fatta prima di chiudere</h2><p class="sub">Tutte le uscite dal gioco nel periodo.</p>${bars(count(lastBefore, x => x).slice(0, 15))}</section>` +
+      `<section><h2>Schermata da cui escono</h2>${bars(count(lastScr, x => x))}</section></div>`;
+    h += `<section><h2>Chi si è fermato: ultima cosa fatta</h2><p class="sub">Giocatori che non aprono il gioco da più di 3 giorni.</p>${bars(count(stuck, p => actLabel(p.act)).slice(0, 15), 'r')}</section>`;
+
+    /* funzioni */
+    const scrUse = count(ev('scr'), e => SCR[e.a[0]] || e.a[0]);
+    const extra = [['Minigioco', ev('mg').length], ['Missioni prese', ev('q').length], ['Premi della Scalata', ev('ps').length], ['Scalata Pro', ev('pro').length],
+      ['Pacchetti del puzzle', ev('pk').length], ['Puzzle finiti', ev('pz').length], ['Vite finite', ev('nl').length], ['Nomi scelti', ev('nm').length], ['Account collegati', ev('acc').length]];
+    h += `<div class="grid2"><section><h2>Schermate aperte</h2>${bars(scrUse)}</section><section><h2>Altre cose fatte</h2>${bars(extra.filter(x => x[1]).sort((a, b) => b[1] - a[1]))}</section></div>`;
+    h += `<div class="grid2"><section><h2>Dispositivi</h2>${bars(count(P, p => PLATS[p.p] || p.p || '—'))}</section><section><h2>Lingua</h2>${bars(count(P, p => p.l === 'it' ? 'Italiano' : p.l === 'en' ? 'Inglese' : (p.l || '—')))}</section></div>`;
+    h += `<p class="sub" style="text-align:center;color:var(--mute)">Aggiornato alle ${new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })} · ${fmt(all.length)} eventi</p>`;
+    out.innerHTML = h;
+    /* tabella dei livelli: si ordina toccando l'intestazione */
+    const tb = $('lvT'); if (tb) tb.querySelectorAll('th').forEach((th, k) => th.onclick = () => {
+      const rows = [...tb.tBodies[0].rows], dir = th.dataset.d === '1' ? -1 : 1; th.dataset.d = dir === 1 ? '1' : '0';
+      const v = r => { const x = r.cells[k].textContent.replace('%', '').replace(',', '.'); return isNaN(+x) ? -1 : +x; };
+      rows.sort((a, b) => (v(a) - v(b)) * dir).forEach(r => tb.tBodies[0].appendChild(r));
+    });
+  }
+</script>
+</body>
+</html>

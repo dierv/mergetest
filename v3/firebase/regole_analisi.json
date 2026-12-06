@@ -1,0 +1,22 @@
+{
+  "_nota": "Registro delle partite (6/12/2026): da aggiungere DENTRO \"v2\" nelle regole del Realtime Database, accanto a names, players, saves, weeks. Scrive ognuno solo i suoi dati; legge tutto solo chi entra con gli account dell'utente (pagina v3/analisi.html).",
+  "an": {
+    ".read": "auth != null && auth.token.email_verified === true && (auth.token.email === 'davide.iervolino@diervsoft.it' || auth.token.email === 'dierv57@gmail.com')",
+    "ev": {
+      "$day": {
+        ".validate": "$day.matches(/^[0-9]{8}$/)",
+        "$uid": {
+          "$batch": {
+            ".write": "auth != null && auth.uid === $uid && !data.exists()",
+            ".validate": "newData.hasChildren(['t0', 'e']) && newData.child('t0').isNumber()"
+          }
+        }
+      }
+    },
+    "pl": {
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    }
+  }
+}
