@@ -609,7 +609,7 @@ with sync_playwright() as pw:
     pg.evaluate("(() => { const P = __v3.P(); P.lives = 5; __v3.save(); })()")
     pg.screenshot(path=f'{SHOTS}/b2_collezione.png')
     pg.locator('#tabs [data-tab="shopScr"]').click()
-    ok(pg.locator('#shopBody .si').count() == 8, 'shop: 8 offerte')
+    ok(pg.locator('#shopBody .si').count() == 14, 'shop: 14 offerte')
     pg.screenshot(path=f'{SHOTS}/b3_shop.png')
     c0 = P(pg, 'P.coins'); pg.locator('[data-s="m1"]').click()
     ok(P(pg, 'P.coins') == c0 + 1000, 'shop: 1.000 monete (soldi veri finti, gratis nella prova)')

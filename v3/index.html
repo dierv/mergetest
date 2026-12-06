@@ -343,6 +343,9 @@
   .si .buy small { color: #e6f5dc; font-size: 10px; font-weight: 700; }
   .si .buy.c { flex-direction: row; justify-content: center; gap: 3px; background: #f0a020; box-shadow: 0 3px 0 #b06e08; } .si .buy.c img { width: 20px; height: 20px; }
   .si .buy[disabled] { opacity: .45; }
+  .si.tagd { position: relative; overflow: hidden; } .si .rib { position: absolute; left: -36px; top: 15px; width: 132px; transform: rotate(-38deg); padding: 2px 0; text-align: center; white-space: nowrap;
+    background: linear-gradient(#8b5cf6, #5b21b6); color: #fff; font: 900 9.5px/1.2 var(--fd); box-shadow: 0 2px 0 rgba(0,0,0,.25); z-index: 1; }
+  .si img.p.glow { filter: drop-shadow(0 0 5px #fff6a0) drop-shadow(0 0 10px rgba(255,200,40,.95)); }
   /* classifica */
   .rk { display: flex; align-items: center; gap: 8px; background: #efe9dd; border-radius: 14px; padding: 8px 10px; margin-top: 6px; font-weight: 800; }
   .rk.me { background: #e1f1d2; box-shadow: 0 0 0 2px #3fae45; }
@@ -936,7 +939,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261206-2133</p>
+    <p class="ver" id="ver">versione 20261206-2140</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -968,16 +971,16 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261206-2133"></script>
-<script src="lingua.js?v=20261206-2133"></script>
+<script src="lingua_en.js?v=20261206-2140"></script>
+<script src="lingua.js?v=20261206-2140"></script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261206-2133"></script>
-<script src="logica.js?v=20261206-2133"></script>
-<script src="livelli.js?v=20261206-2133"></script>
-<script src="serra.js?v=20261206-2133"></script>
-<script src="puzzle.js?v=20261206-2133"></script>
-<script src="mondo.js?v=20261206-2133"></script>
-<script src="minigioco.js?v=20261206-2133"></script>
+<script src="musica.js?v=20261206-2140"></script>
+<script src="logica.js?v=20261206-2140"></script>
+<script src="livelli.js?v=20261206-2140"></script>
+<script src="serra.js?v=20261206-2140"></script>
+<script src="puzzle.js?v=20261206-2140"></script>
+<script src="mondo.js?v=20261206-2140"></script>
+<script src="minigioco.js?v=20261206-2140"></script>
 <script>
 (function () {
   'use strict';
@@ -2449,20 +2452,27 @@
     { sec: T('Cariche'), id: 'e1', name: '+10', img: ART + 'ui/fulmine.webp', coins: 300, gain: { ch: 10 } },
     { sec: T('Cariche'), id: 'e2', name: '+30', img: ART + 'ui/cassetta_fulmini.webp', coins: 750, gain: { ch: 30 } },
     { sec: T('Pacchetti'), id: 'b1', name: T('Pacchetto piccolo'), img: ART + 'ui/kit1.webp', eur: '2,99 €', gain: { coins: 1500, pw: 1, infMin: 60, ch: 10 } },
-    { sec: T('Pacchetti'), id: 'b2', name: T('Pacchetto grande'), img: ART + 'ui/kit2.webp', eur: '9,99 €', gain: { coins: 6000, pw: 3, infMin: 180, ch: 30 } },
-    { sec: T('Monete'), id: 'm1', name: '1.000', img: ART + 'ui/monete1.webp', eur: '1,99 €', gain: { coins: 1000 } },
-    { sec: T('Monete'), id: 'm2', name: '2.750', img: ART + 'ui/monete2.webp', eur: '4,99 €', gain: { coins: 2750 } },
-    { sec: T('Monete'), id: 'm3', name: '6.000', img: ART + 'ui/monete3.webp', eur: '9,99 €', gain: { coins: 6000 } }];
+    { sec: T('Pacchetti'), id: 'b2', name: T('Pacchetto grande'), img: ART + 'ui/kit2.webp', eur: '9,99 €', gain: { coins: 6000, pw: 3, infMin: 180, ch: 30 }, tag: T('Popolare') },
+    /* 6/12 notte, l'utente: "prepara pacchetti shop più corposi anche" (con le foto del negozio di Royal Match, fino a 99,99 €) */
+    { sec: T('Pacchetti'), id: 'b3', name: T('Pacchetto gigante'), img: ART + 'ui/kit3.webp', eur: '19,99 €', gain: { coins: 14000, pw: 6, infMin: 360, ch: 60 } },
+    { sec: T('Pacchetti'), id: 'b4', name: T('Forziere reale'), img: ART + 'ui/forziere_aperto.webp', eur: '49,99 €', gain: { coins: 38000, pw: 15, infMin: 1440, ch: 150 } },
+    { sec: T('Pacchetti'), id: 'b5', name: T('Tesoro delle stelle'), img: ART + 'ui/forziere_aperto.webp', eur: '99,99 €', gain: { coins: 80000, pw: 30, infMin: 4320, ch: 300 }, tag: T('Miglior valore'), glow: true },
+    { sec: T('Monete'), id: 'm1', name: fmt(1000), img: ART + 'ui/monete1.webp', eur: '1,99 €', gain: { coins: 1000 } },
+    { sec: T('Monete'), id: 'm2', name: fmt(2750), img: ART + 'ui/monete2.webp', eur: '4,99 €', gain: { coins: 2750 } },
+    { sec: T('Monete'), id: 'm3', name: fmt(6000), img: ART + 'ui/monete3.webp', eur: '9,99 €', gain: { coins: 6000 } },
+    { sec: T('Monete'), id: 'm4', name: fmt(13000), img: ART + 'ui/sacchetto_monete.webp', eur: '19,99 €', gain: { coins: 13000 } },
+    { sec: T('Monete'), id: 'm5', name: fmt(35000), img: ART + 'ui/sacchetto_monete.webp', eur: '49,99 €', gain: { coins: 35000 } },
+    { sec: T('Monete'), id: 'm6', name: fmt(75000), img: ART + 'ui/sacchetto_monete.webp', eur: '99,99 €', gain: { coins: 75000 }, glow: true }];
   /* contenuto del pacchetto: icone e numeri */
   const icRow = g => '<span class="icrow">' + [g.coins && g.pw ? [IC.coins, fmt(g.coins)] : null, g.pw ? [IC.hammer, g.pw] : null, g.pw ? [IC.broom, g.pw] : null, g.pw ? [IC.jolly, g.pw] : null,
-    g.infMin && g.pw ? [IC.inf, g.infMin / 60 + 'h'] : null, g.ch && g.pw ? [IC.ch, g.ch] : null].filter(Boolean).map(([im, n]) => `<span><img src="${im}" alt="">${n}</span>`).join('') + '</span>';
+    g.infMin && g.pw ? [IC.inf, g.infMin >= 1440 ? g.infMin / 1440 + T('g') : g.infMin / 60 + 'h'] : null, g.ch && g.pw ? [IC.ch, g.ch] : null].filter(Boolean).map(([im, n]) => `<span><img src="${im}" alt="">${n}</span>`).join('') + '</span>';
   const KIT = () => SHOP.find(x => x.id === 'e1');
   function renderShop() {
     let sec0 = '';
     $('shopBody').innerHTML = SHOP.map(it => {
       const h = it.sec !== sec0 ? `${sec0 ? '</div>' : ''}<div class="pane"><h3>${it.sec}</h3>` : ''; sec0 = it.sec;
       const btn = it.coins ? `<button class="buy c" data-s="${it.id}"${P.coins >= it.coins && (!it.ok || it.ok()) ? '' : ' disabled'}>${fmt(it.coins)} ${coinIc}</button>` : `<button class="buy" data-s="${it.id}">${priceOf(it.id, it.eur)}${IAPP ? '' : T('<small>prova</small>')}</button>`;
-      return h + `<div class="si"><img class="p" src="${it.img}" alt=""><span class="tx"><b>${it.name}</b>${it.gain.pw ? icRow(it.gain) : ''}</span>${btn}</div>`;
+      return h + `<div class="si${it.tag ? ' tagd' : ''}">${it.tag ? `<span class="rib">${it.tag}</span>` : ''}<img class="p${it.glow ? ' glow' : ''}" src="${it.img}" alt=""><span class="tx"><b>${it.name}</b>${it.gain.pw ? icRow(it.gain) : ''}</span>${btn}</div>`;
     }).join('') + '</div>';
     $('shopBody').querySelectorAll('[data-s]').forEach(b => b.onclick = () => buy(b.dataset.s, b));
   }
@@ -2485,7 +2495,8 @@
 
   /* ---------- acquisti veri (6/12): plugin @capgo/native-purchases (StoreKit 2 su iPhone, Google Play Billing su Android).
      Tutti «consumabili»: monete, pacchetti e la Scalata Pro del mese. Ogni transazione si dà una volta sola (P.iap). Sul sito restano finti. ---------- */
-  const IAP_IDS = { m1: 'mergeheim.monete.1000', m2: 'mergeheim.monete.2750', m3: 'mergeheim.monete.6000', b1: 'mergeheim.pacchetto.piccolo', b2: 'mergeheim.pacchetto.grande', pro: 'mergeheim.scalata.pro' };
+  const IAP_IDS = { m1: 'mergeheim.monete.1000', m2: 'mergeheim.monete.2750', m3: 'mergeheim.monete.6000', m4: 'mergeheim.monete.13000', m5: 'mergeheim.monete.35000', m6: 'mergeheim.monete.75000',
+    b1: 'mergeheim.pacchetto.piccolo', b2: 'mergeheim.pacchetto.grande', b3: 'mergeheim.pacchetto.gigante', b4: 'mergeheim.pacchetto.reale', b5: 'mergeheim.pacchetto.stelle', pro: 'mergeheim.scalata.pro' };
   const IAPP = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins && window.Capacitor.Plugins.NativePurchases || null;
   const IS_AND = !!(IAPP && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'android');
   const PRICES = {};                                                   /* prezzi del negozio (nella valuta del giocatore) */

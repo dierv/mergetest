@@ -331,7 +331,13 @@ window.V3_EN_DICT = {
 "cariche al massimo": "max charges",
 "cornice d'oro": "gold frame",
 "premi in più, uno per gradino": "extra rewards, one for each step",
-"monete nella cassaforte": "coins in the vault"
+"monete nella cassaforte": "coins in the vault",
+"Popolare": "Popular",
+"Miglior valore": "Best value",
+"Pacchetto gigante": "Giant pack",
+"Forziere reale": "Royal chest",
+"Tesoro delle stelle": "Star treasure",
+"g": "d"
 };
 window.V3_EN_HINTS = {
 "Il cespuglio <b>fitto</b> va colpito due volte.": "The <b>thick</b> bush must be hit twice.",
