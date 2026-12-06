@@ -758,7 +758,7 @@
       <div><img src="../v2/art/mondo1/minigioco/frutto1.webp" alt="">gratis ogni 2 ore · 10 punti = 1 <img src="../v2/art/ui/fulmine.webp" alt=""></div>
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
-    <p class="ver" id="ver">versione 20261206-1426</p>
+    <p class="ver" id="ver">versione 20261206-1435</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -791,13 +791,13 @@
   }
 </script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261206-1426"></script>
-<script src="logica.js?v=20261206-1426"></script>
-<script src="livelli.js?v=20261206-1426"></script>
-<script src="serra.js?v=20261206-1426"></script>
-<script src="puzzle.js?v=20261206-1426"></script>
-<script src="mondo.js?v=20261206-1426"></script>
-<script src="minigioco.js?v=20261206-1426"></script>
+<script src="musica.js?v=20261206-1435"></script>
+<script src="logica.js?v=20261206-1435"></script>
+<script src="livelli.js?v=20261206-1435"></script>
+<script src="serra.js?v=20261206-1435"></script>
+<script src="puzzle.js?v=20261206-1435"></script>
+<script src="mondo.js?v=20261206-1435"></script>
+<script src="minigioco.js?v=20261206-1435"></script>
 <script>
 (function () {
   'use strict';
@@ -904,7 +904,7 @@
   function renderBar() {
     regen();
     const inf = infinite();
-    $('livesImg').src = MY + (inf ? 'vite_infinite' : 'vita') + '.webp';
+    { const li = MY + (inf ? 'vite_infinite' : 'vita') + '.webp'; if ($('livesImg').getAttribute('src') !== li) $('livesImg').setAttribute('src', li); }
     $('livesN').textContent = inf ? '∞' : P.lives;
     $('livesT').textContent = inf ? mmss(P.inf - now()) : P.lives >= LIVES_MAX ? 'piene' : '+1 · ' + mmss(LIFE_MS - (now() - P.livesAt));
     $('coinsN').textContent = fmt(P.coins); $('starsN').textContent = P.stars;
@@ -1137,12 +1137,17 @@
   if (window.visualViewport) window.visualViewport.addEventListener('resize', () => setTimeout(unshift, 50));
   /* girando l'iPad Safari dà le misure giuste solo dopo un attimo: si rifà tutto anche poco dopo */
   window.addEventListener('orientationchange', () => { [250, 700].forEach(t => setTimeout(() => window.dispatchEvent(new Event('resize')), t)); });
-  window.addEventListener('resize', () => {
+  /* 6/12, l'utente: "ogni tanto nel tabellone, quando clicco sul fulmine, lo schermo flash di nero": su iPhone toccare in alto può far
+     comparire le barre di Safari, che cambiano la misura dello schermo più volte di fila; prima a ogni cambio si rifacevano tutte le caselle
+     e tutti i pezzi. Ora si aspetta che il cambio finisca e il tabellone si rifà solo se la grandezza delle caselle cambia davvero. */
+  let rsT = 0;
+  window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(onResize, 180); });
+  function onResize() {
     setBarH();
     if ($('home').classList.contains('on')) renderHome();
     if ($('serraScr').classList.contains('on')) { fitSerra(); renderSerra(); }
-    if (s && $('game').classList.contains('on') && !busy) { fit(); drawAll(); }
-  });
+    if (s && $('game').classList.contains('on') && !busy) { const cs0 = cs; fit(true); if (cs !== cs0) drawAll(); }
+  }
 
   /* ================= livello a caduta ================= */
   let s = null, lvI = 0, tries = 0, busy = false, aimCol = 2, pressing = false, cs = 64, pwMode = null;
@@ -1177,12 +1182,13 @@
     c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); if (then) then(); };
   }
 
-  function fit() {
-    const hud = $('hud').getBoundingClientRect(), foot = $('foot').getBoundingClientRect();
+  function fit(keep) {
+    const hud = $('hud').getBoundingClientRect(), foot = $('foot').getBoundingClientRect(), cs0 = cs;
     const H = window.innerHeight, Wd = window.innerWidth;
     const topPad = parseFloat(getComputedStyle($('game')).paddingTop) || 0, botPad = parseFloat(getComputedStyle($('game')).paddingBottom) || 0;
     const availH = H - topPad - botPad - hud.height - foot.height - 10 - 22;
     cs = Math.max(36, Math.floor(Math.min((Math.min(Wd, 520) - 34) / s.C, availH / (s.R + 1), 92)));
+    if (keep && cs === cs0 && $('cells').children.length === s.R * s.C) return;   /* stessa misura: niente da rifare */
     document.documentElement.style.setProperty('--cs', cs + 'px');
     $('cells').innerHTML = '<div></div>'.repeat(s.R * s.C);
   }
@@ -1466,8 +1472,17 @@
         if (st.jolly) { setG(el, st.g); pop(el.firstChild, 1.5); const [x, y] = st.r >= 0 ? cellXY(st.r, st.c) : cellXY(0, st.c); sparks(x, y, 12); }
       } else if (st.t === 'merge') {
         const tg = pcs.get(st.id);
-        const go = st.from.map(f => pcs.get(f.id)).concat(st.fr !== st.r || st.fc !== st.c ? [tg] : []);
-        await Promise.all(go.map(e => e ? moveTo(e, st.r, st.c, 120, 'cubic-bezier(.6,0,1,1)') : null));
+        /* 6/12, l'utente: "i merge solo a croce… va bene un incrocio 3 a L, ma non a due in diagonale": le fusioni sono sempre a croce;
+           nelle L il pezzo d'angolo non scivola più in diagonale ma passa dalla casella che li collega */
+        const cells = new Set([st.fr + ',' + st.fc, st.r + ',' + st.c].concat(st.from.map(f => f.r + ',' + f.c)));
+        const go = st.from.map(f => [pcs.get(f.id), f.r, f.c]).concat(st.fr !== st.r || st.fc !== st.c ? [[tg, st.fr, st.fc]] : []);
+        await Promise.all(go.map(([e, r0, c0]) => {
+          if (!e) return null;
+          if (r0 === st.r || c0 === st.c || r0 < 0) return moveTo(e, st.r, st.c, 120, 'cubic-bezier(.6,0,1,1)');
+          const w = cells.has(r0 + ',' + st.c) ? [r0, st.c] : [st.r, c0], to = tf(st.r, st.c);
+          e.style.transform = to;
+          return anim(e, [{ transform: tf(r0, c0) }, { transform: tf(w[0], w[1]), offset: .5 }, { transform: to }], 170, 'ease-in');
+        }));
         st.from.forEach(f => { const e = pcs.get(f.id); if (e) { e.remove(); pcs.delete(f.id); } });
         if (tg) { setG(tg, st.g); pop(tg.firstChild, st.k >= 3 ? 1.6 : 1.4); }
         daily('merge'); seeTop(st.g);
@@ -2047,8 +2062,10 @@
      solo Semplice e Legno. Mascotte = disegni dell'utente (art/mascotte), si vedono accanto all'avatar; nessuna sbloccata finché non ci sono
      gli eventi. Nella riga di classifica l'icona porta tutto: "ape:3pA" = avatar : cornice, p se c'è la foto, lettera della mascotte
      (le regole tengono icon ≤ 8 caratteri). */
-  /* 6/12, l'utente: "dagli avatar rimuovi gli oggetti del gioco": per ora solo animaletti e foto; qui arriveranno gli avatar disegnati (id brevi, immagine tonda) */
-  const AVATARS = [];
+  /* 6/12, l'utente: "dagli avatar rimuovi gli oggetti del gioco", poi i suoi animali su sfera bianca ("non prendere le emoticon, solo animali").
+     L'id è l'emoji di prima: salvataggi e righe di classifica restano validi; le emoji senza disegno (🐝 🦋 🐬 🐳 🦖 🐞) restano solo per chi le aveva. */
+  const AVATARS = [['🦊', 'volpe'], ['🐼', 'panda'], ['🐸', 'rana'], ['🐯', 'tigre'], ['🦁', 'leone'], ['🐨', 'koala'], ['🐙', 'polpo'], ['🦄', 'unicorno'],
+    ['🐲', 'drago'], ['🐢', 'tartaruga'], ['🦉', 'gufo'], ['🐧', 'pinguino'], ['🐱', 'gatto'], ['🐶', 'cane']].map(([id, f]) => ({ id, img: MY + 'avatar/' + f + '.webp' }));
   const FRAMES = [{ n: 'Semplice' }, { n: 'Legno', f: 'legno', r: .324 }, { n: 'Oro', f: 'oro', r: .251 }, { n: 'Argento', f: 'argento', r: .255 }, { n: 'Rame', f: 'rame', r: .315 },
     { n: 'Fiori', f: 'fiori', r: .265 }, { n: 'Foglie', f: 'foglie', r: .299 }, { n: 'Arcobaleno', f: 'arcobaleno', r: .306 }, { n: 'Notte', f: 'notte', r: .316 }, { n: 'Rovi', f: 'rovi', r: .282 }];
   const FRAMES_FREE = [0, 1];
@@ -2316,7 +2333,6 @@
       `<span class="pfPh"><button class="sbtn" id="pfPic">📷 Foto</button>${P.pic ? '<button class="sbtn lite" id="pfPicX">Togli</button>' : ''}</span><input type="file" accept="image/*" id="pfFile" hidden></span></div>` +
       `<label class="pfLbl" for="pfName">Il tuo nome (unico, da 3 a 16 lettere)</label><div class="pfRow"><input id="pfName" maxlength="16" autocomplete="nickname" placeholder="Es. Marco" value="${esc(typed != null ? typed : P.name || P.nameAgain || '')}"><button class="sbtn" id="pfSave">${claiming ? '…' : 'Salva'}</button></div>` +
       `<h4 class="pfH">Avatar</h4>` + (AVATARS.length ? `<div class="pfAv">${AVATARS.map(m => `<button data-ic="${m.id}" class="${m.id === pick ? 'on' : ''}"><img src="${m.img}" alt=""></button>`).join('')}</div>` : '') +
-      `<div class="pfIcons">${ICONS.map(i => `<button data-ic="${i}" class="${i === pick ? 'on' : ''}">${i}</button>`).join('')}</div>` +
       `<h4 class="pfH">Cornici</h4><div class="pfFrames">${FRAMES.map((f, k) => { const own = ownFrames().includes(k);
         return `<button data-fr="${k}" class="${k === fr ? 'on' : ''}${own ? '' : ' lock'}" title="${f.n}">${avHtml(pick, k, P.pic, 44)}${own ? '' : '<b class="lk">🔒</b>'}</button>`; }).join('')}</div>` +
       (ownMasc().length ? `<h4 class="pfH">Mascotte</h4><div class="pfMs"><button data-ms="" class="${mc ? '' : 'on'}">✕</button>${ownMasc().map(id => `<button data-ms="${id}" class="${id === mc ? 'on' : ''}"><img src="${mascOf(id).img}" alt=""></button>`).join('')}</div>` : '') +

@@ -189,6 +189,9 @@ LEVELS.forEach((L, i) => {
   ok(!t.grid.some((x, k) => x && x.g && [[1, 0], [0, -1], [0, 1], [-1, 0]].some(([a, b]) => { const y = V.at(t, Math.floor(k / t.C) + a, k % t.C + b); return y && y.fire; })), 'livello ' + (i + 1) + ': nessun pezzo tocca il fuoco all\'inizio');
 });
 
+/* 6/12, l'utente: "i merge solo a croce… non a due in diagonale" */
+{ const t = V.newGame({ moves: 20, spawn: [1], goals: [{ make: 12, n: 1 }], map: ['1 . . . .', '2 1 . . .'] }, 3); t.cur = 3; const r2 = V.drop(t, 4);
+  ok(!r2.steps.some(x => x.t === 'merge') && t.grid.filter(x => x && x.g === 1).length === 2, 'due pezzi uguali in diagonale non si uniscono'); }
 /* mille partite a caso: lo stato resta coerente */
 for (let k = 0; k < 1000; k++) {
   const L = LEVELS[k % LEVELS.length], t = V.newGame(Object.assign({}, L, { moves: 60 }), k);
