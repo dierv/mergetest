@@ -23,7 +23,7 @@ PRODUCTS = [
     ('mergeheim.scalata.pro', 'Scalata Pro', '9.99', ('Scalata Pro', 'Premi Pro e 8 vite fino a fine mese'), ('Climb Pro', 'Pro rewards and 8 lives until month end'), 'scalata.png'),
 ]
 NOTE = ('Consumable in-game item. Shop: tab "Shop" at the bottom. Scalata Pro: tap the gold medal at the top left of the Home '
-        'puzzle, then the green price button. The Pro pass lasts until the end of the current calendar month.')
+        'puzzle, then the green "Attiva" button and the price button. The Pro pass lasts until the end of the current calendar month.')
 
 
 def token():

@@ -665,6 +665,10 @@
   .psR .lk { position: absolute; right: -10px; bottom: -10px; width: 40px; height: 40px; filter: drop-shadow(0 2px 1px rgba(0,0,0,.4)); }
   .psCut { position: relative; z-index: 1; height: 8px; margin: 12px -12px; background: linear-gradient(#ffe07a, #e0901a); box-shadow: 0 2px 0 rgba(0,0,0,.35); }
   .psCut img { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; padding: 7px; border-radius: 50%; background: radial-gradient(#c4234f, #6e0d28); border: 3px solid #ffd85c; }
+  .lgBtns { display: grid; gap: 8px; margin: 6px 0 4px; }
+  .lgBtn { display: flex; align-items: center; justify-content: center; gap: 8px; height: 46px; border-radius: 12px; font: 600 17px -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif; }
+  .lgBtn.apple { background: #000; color: #fff; } .lgBtn.apple .lgI { font-size: 20px; line-height: 1; margin-top: -3px; }
+  .lgBtn.google { background: #fff; color: #1f1f1f; border: 1px solid #747775; } .lgBtn .lgI { display: grid; place-items: center; }
   .psPerks { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 8px 0 4px; font: 900 22px var(--fd); color: var(--navy); }
   .psPerks span { display: flex; align-items: center; gap: 2px; } .psPerks img { width: 40px; height: 40px; }
   .psTill { margin: 6px 0 10px; font-weight: 900; color: #b0163f; }
@@ -886,7 +890,7 @@
       <div><img src="art/uovo.webp" alt="">Scacchiera: il pezzo nuovo</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261206-1754</p>
+    <p class="ver" id="ver">versione 20261206-1804</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -918,16 +922,16 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261206-1754"></script>
-<script src="lingua.js?v=20261206-1754"></script>
+<script src="lingua_en.js?v=20261206-1804"></script>
+<script src="lingua.js?v=20261206-1804"></script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261206-1754"></script>
-<script src="logica.js?v=20261206-1754"></script>
-<script src="livelli.js?v=20261206-1754"></script>
-<script src="serra.js?v=20261206-1754"></script>
-<script src="puzzle.js?v=20261206-1754"></script>
-<script src="mondo.js?v=20261206-1754"></script>
-<script src="minigioco.js?v=20261206-1754"></script>
+<script src="musica.js?v=20261206-1804"></script>
+<script src="logica.js?v=20261206-1804"></script>
+<script src="livelli.js?v=20261206-1804"></script>
+<script src="serra.js?v=20261206-1804"></script>
+<script src="puzzle.js?v=20261206-1804"></script>
+<script src="mondo.js?v=20261206-1804"></script>
+<script src="minigioco.js?v=20261206-1804"></script>
 <script>
 (function () {
   'use strict';
@@ -2881,8 +2885,76 @@
       return 'ok';
     } catch (e) { netErr = errText(e); return T('offline'); }
   }
-  /* Google: dall'account anonimo si collega (stesso uid); se l'account Google esiste già si entra in quello e si riprende la sua partita se è più avanti */
+  /* 6/12 sera, l'utente: "fai l'accesso nativo google e anche apple". Nelle app la finestra web di Google è bloccata: si usa il plugin
+     @capgo/capacitor-social-login (Google su iPhone e Android, Apple solo su iPhone), che dà il gettone dell'account; Firebase lo collega
+     all'account anonimo come prima (stesso uid). Codici OAuth del progetto mergetest-65a4e (pubblici): client web e client iOS. */
+  const SL = () => NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins.SocialLogin || null;
+  const IS_IOS = NATIVE && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios';
+  const G_WEB = '337657993290-gbheospn1bhfbqk6225hnv68pl2ojd8l.apps.googleusercontent.com', G_IOS = '337657993290-6i5vfo4sgsk5g74a4k6ctkcfqcmhv3qf.apps.googleusercontent.com';
+  let slInit = null;
+  function slStart() {
+    if (!slInit) slInit = SL().initialize(Object.assign({ google: { webClientId: G_WEB, iOSClientId: G_IOS, iOSServerClientId: G_WEB, mode: 'online', skipAuthOnlyAuthorizationAfterSignIn: true } }, IS_IOS ? { apple: {} } : {}))
+      .catch(e => { slInit = null; throw e; });
+    return slInit;
+  }
+  async function sha256(txt) {                                       /* per il «nonce» di Apple: Apple riceve l'impronta, Firebase il testo */
+    const b = new TextEncoder().encode(txt);
+    if (window.crypto && crypto.subtle) return [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('');
+    const P2 = []; for (let n = 2; P2.length < 64; n++) if (P2.every(q => n % q)) P2.push(n);   /* senza crypto.subtle: SHA-256 a mano (provato) */
+    const fr = x => (x - Math.floor(x)) * 2 ** 32 >>> 0, K = P2.map(q => fr(Math.cbrt(q))), h = P2.slice(0, 8).map(q => fr(Math.sqrt(q)));
+    const r = (x, n) => x >>> n | x << 32 - n, m = new Uint8Array(((b.length + 9 + 63) >> 6) << 6); m.set(b); m[b.length] = 0x80;
+    const dv = new DataView(m.buffer); dv.setUint32(m.length - 4, b.length * 8);
+    for (let o = 0; o < m.length; o += 64) {
+      const w = []; for (let i = 0; i < 64; i++) w[i] = i < 16 ? dv.getUint32(o + i * 4) : (r(w[i - 2], 17) ^ r(w[i - 2], 19) ^ w[i - 2] >>> 10) + w[i - 7] + (r(w[i - 15], 7) ^ r(w[i - 15], 18) ^ w[i - 15] >>> 3) + w[i - 16] | 0;
+      let [a, c1, c, d, e, f, g, k] = h;
+      for (let i = 0; i < 64; i++) { const t1 = k + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + (e & f ^ ~e & g) + K[i] + w[i] | 0, t2 = (r(a, 2) ^ r(a, 13) ^ r(a, 22)) + (a & c1 ^ a & c ^ c1 & c) | 0; k = g; g = f; f = e; e = d + t1 | 0; d = c; c = c1; c1 = a; a = t1 + t2 | 0; }
+      [a, c1, c, d, e, f, g, k].forEach((x, i) => h[i] = h[i] + x | 0);
+    }
+    return h.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+  }
+  /* collega l'account (Google o Apple) a quello anonimo; se esiste già si entra in quello e si riprende la sua partita se è più avanti */
+  async function linkCred(cred, kind) {
+    const { auth, A } = AUTH, P2 = kind === 'apple' ? A.OAuthProvider : A.GoogleAuthProvider, who = kind === 'apple' ? 'Apple' : 'Google';
+    if (!(auth.currentUser && auth.currentUser.isAnonymous)) { await A.signInWithCredential(auth, cred); return; }
+    try { await A.linkWithCredential(auth.currentUser, cred); authUser = auth.currentUser; toast(tl`Account ${who} collegato: progressi al sicuro`); renderProf(); pushCloud(); return; }
+    catch (e) {
+      if (e.code !== 'auth/credential-already-in-use' && e.code !== 'auth/email-already-in-use') throw e;
+      cred = P2.credentialFromError(e) || cred;
+    }
+    if (P.nameKey) await db('names/' + encodeURIComponent(P.nameKey), 'DELETE').catch(() => {});
+    await db('players/' + auth.currentUser.uid, 'DELETE').catch(() => {});
+    if (P.name) P.nameAgain = P.name; P.name = ''; P.nameKey = ''; save();
+    await A.signInWithCredential(auth, cred);
+    toast(T('Bentornato! Cerco il tuo salvataggio…'));
+  }
+  async function nativeLogin(kind) {
+    if (!AUTH) { toast(T('Serve internet per accedere')); return; }
+    const sl = SL(); if (!sl) { toast(T('Accesso non disponibile')); return; }
+    const { A } = AUTH;
+    try {
+      await slStart();
+      let cred;
+      if (kind === 'apple') {
+        const raw = [...crypto.getRandomValues(new Uint8Array(24))].map(x => x.toString(16).padStart(2, '0')).join('');
+        const r = await sl.login({ provider: 'apple', options: { scopes: ['email', 'name'], nonce: await sha256(raw) } });
+        const tok = r && r.result && r.result.idToken; if (!tok) throw new Error('no-token');
+        cred = new A.OAuthProvider('apple.com').credential({ idToken: tok, rawNonce: raw });
+      } else {
+        const r = await sl.login({ provider: 'google', options: {} });
+        const tok = r && r.result && r.result.idToken; if (!tok) throw new Error('no-token');
+        cred = A.GoogleAuthProvider.credential(tok);
+      }
+      await linkCred(cred, kind);
+    } catch (e) {
+      const m = String(e && (e.code || e.message) || e || '');
+      if (/cancel|1001|12501/i.test(m)) return;                          /* chiuso dal giocatore */
+      toast(e.code === 'auth/network-request-failed' ? T('Serve internet per accedere') : e.code === 'auth/account-exists-with-different-credential' ? T('Questa email è già collegata con un altro accesso') : T('Accesso non riuscito (') + (e.code || m.slice(0, 40) || T('errore')) + ')');
+      nameRetry();
+    }
+  }
+  /* Google: sul sito con la finestra di Google, nelle app nativo */
   async function googleLogin() {
+    if (NATIVE) return nativeLogin('google');
     if (!AUTH) { toast(T('Serve internet per collegare Google')); return; }
     const { auth, A } = AUTH, provider = new A.GoogleAuthProvider();
     try {
@@ -2904,6 +2976,8 @@
       nameRetry();
     }
   }
+  const provName = () => authUser && (authUser.providerData || []).some(x => x.providerId === 'apple.com') ? 'Apple' : 'Google';
+  const G_LOGO = '<svg viewBox="0 0 48 48" width="20" height="20"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
   function renderProfLine() {
     const el = $('profLine'); if (!el) return;
     const at = +(localStorage.getItem(KEY + '.cloud') || 0), when = at ? new Date(at).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'mai';
@@ -2921,8 +2995,9 @@
       tl`<h4 class="pfH">Cornici</h4><div class="pfFrames">${FRAMES.map((f, k) => { const own = ownFrames().includes(k);
         return `<button data-fr="${k}" class="${k === fr ? 'on' : ''}${own ? '' : ' lock'}" title="${f.n}">${avHtml(pick, k, P.pic, 44)}${own ? '' : '<b class="lk">🔒</b>'}</button>`; }).join('')}</div>` +
       (ownMasc().length ? tl`<h4 class="pfH">Mascotte</h4><div class="pfMs"><button data-ms="" class="${mc ? '' : 'on'}">✕</button>${ownMasc().map(id => `<button data-ms="${id}" class="${id === mc ? 'on' : ''}"><img src="${mascOf(id).img}" alt=""></button>`).join('')}</div>` : '') +
-      `<p class="pfAcc">${linked ? tl`Progressi salvati con Google (${esc(authUser.email || authUser.displayName || 'account')}).` : T('Progressi salvati solo su questo telefono. Collega Google per ritrovarli se cambi telefono.')}</p>` +
-      (linked || NATIVE ? '' : tl`<p><button class="sbtn lite" id="pfGoogle">Collega Google</button></p>`) + `<p class="pfLine" id="profLine"></p>`;   /* nell'app (iPhone/iPad) la finestra di Google non si apre: per ora niente collegamento */
+      `<p class="pfAcc">${linked ? tl`Progressi salvati con ${provName()} (${esc(authUser.email || authUser.displayName || 'account')}).` : T('Progressi salvati solo su questo telefono. Collega un account per ritrovarli se cambi telefono.')}</p>` +
+      (linked ? '' : `<div class="lgBtns">${IS_IOS ? `<button class="lgBtn apple" id="pfApple"><span class="lgI"></span>${T('Accedi con Apple')}</button>` : ''}` +
+        `<button class="lgBtn google" id="pfGoogle"><span class="lgI">${G_LOGO}</span>${T('Accedi con Google')}</button></div>`) + `<p class="pfLine" id="profLine"></p>`;
     renderProfLine();
   }
   $('profBox').addEventListener('change', async ev => {               /* la propria foto */
@@ -2940,7 +3015,8 @@
     if (mb) { snd('tasto'); P.masc = mb.dataset.ms; save(); if (P.name) { pushRow(); pushWeek(); } renderProf(); return; }
     if (ev.target.closest('#pfPic')) { $('pfFile').click(); return; }
     if (ev.target.closest('#pfPicX')) { snd('tasto'); P.pic = ''; save(); pushPic(); if (P.name) { pushRow(); pushWeek(); } renderProf(); return; }
-    if (ev.target.closest('#pfGoogle')) { googleLogin(); return; }
+    if (ev.target.closest('#pfGoogle')) { snd('tasto'); googleLogin(); return; }
+    if (ev.target.closest('#pfApple')) { snd('tasto'); nativeLogin('apple'); return; }
     if (!ev.target.closest('#pfSave') || claiming) return;
     const name = $('pfName').value.normalize('NFC').trim().replace(/\s+/g, ' '), icon = $('profBox').dataset.icon || ICONS[0];
     if (!nameOk(name)) { toast(T('Il nome va da 3 a 16 lettere o numeri (anche spazi, _ e -)')); return; }

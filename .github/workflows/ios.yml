@@ -86,6 +86,37 @@ jobs:
             CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             archive | tail -40
+          # 6/12: l'archivio senza firma non porta i permessi (Accedi con Apple): firma «ad hoc» (senza certificato) coi permessi
+          # di App.entitlements; la firma vera all'invio li tiene
+          APP="$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app"
+          find "$APP/Frameworks" -maxdepth 1 \( -name '*.framework' -o -name '*.dylib' \) -exec codesign --force --sign - --timestamp=none {} \; 2>/dev/null || true
+          codesign --force --sign - --timestamp=none --entitlements ios/App/App/App.entitlements "$APP"
+          codesign -d --entitlements - "$APP" 2>/dev/null | grep -q applesignin || { echo "::error::permesso Accedi con Apple mancante"; exit 1; }
+
+      - name: Controllo dei permessi nell'app firmata
+        if: env.HAS_KEY == 'true'
+        run: |
+          cat > "$RUNNER_TEMP/check.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>export</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>teamID</key><string>$APPLE_TEAM_ID</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict>
+          </plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/check.plist" -exportPath "$RUNNER_TEMP/check" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" | tail -5
+          cd "$RUNNER_TEMP/check" && unzip -q -o *.ipa && codesign -d --entitlements - Payload/App.app 2>/dev/null | tee ent.txt | tail -20
+          grep -q applesignin ent.txt || { echo "::error::l'app firmata non ha il permesso Accedi con Apple"; exit 1; }
 
       - name: Invio a TestFlight
         if: env.HAS_KEY == 'true'

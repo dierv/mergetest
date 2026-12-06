@@ -4,6 +4,17 @@
 <dict>
   <key>CAPACITOR_DEBUG</key>
 	<string>$(CAPACITOR_DEBUG)</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.337657993290-6i5vfo4sgsk5g74a4k6ctkcfqcmhv3qf</string>
+			</array>
+		</dict>
+	</array>
+	<key>GIDClientID</key>
+	<string>337657993290-6i5vfo4sgsk5g74a4k6ctkcfqcmhv3qf.apps.googleusercontent.com</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>it</string>
 	<key>CFBundleDisplayName</key>
