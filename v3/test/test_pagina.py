@@ -507,11 +507,11 @@ with sync_playwright() as pw:
         ok('1.900' in pg.evaluate('__v3.ov()'), 'persa di nuovo: +5 mosse come Royal Match (1.900)')
         # 6/12: un video = +5 mosse, una volta a tentativo
         ok(pg.locator('#ov.on #adMoves').count() == 1, 'mosse finite: anche «Guarda un video · +5 mosse»')
+        pg.evaluate('window.__adStub = true')                          # 7/12: come il video dell'app, che sta fuori dalla pagina
         pg.locator('#adMoves').click()
-        pg.wait_for_selector('#adX:not([disabled])', timeout=5000)
-        pg.locator('#adX').click()
-        pg.wait_for_timeout(300)
-        ok(pg.evaluate('__v3.state().moves') == 5 and not pg.evaluate("document.getElementById('ov').classList.contains('on')"), 'video guardato: +5 mosse')
+        pg.wait_for_timeout(400)
+        ok(pg.evaluate('__v3.state().moves') == 5 and not pg.evaluate("document.getElementById('ov').classList.contains('on')"), 'video guardato: +5 mosse e si torna al gioco (la finestra «Mosse finite» si chiude)')
+        pg.evaluate('window.__adStub = false')
         pg.evaluate('__v3.state().moves = 1')
         pg.evaluate(f'__v3.drop({pg.evaluate(GREEDY)})')
         idle(pg)
@@ -570,6 +570,11 @@ with sync_playwright() as pw:
     pg.locator('#adX').click()
     pg.wait_for_timeout(300)
     ok(P(pg, 'P.lives') == 1, 'vite finite: un video = +1 vita')
+    # 7/12: nell'app il video sta fuori dalla pagina: dopo il premio la finestra «Vite finite» si deve chiudere
+    pg.evaluate('(() => { const P = __v3.P(); P.lives = 0; P.livesAt = __v3.now(); __v3.home(); window.__adStub = true; })()'); pg.wait_for_timeout(300)
+    pg.locator('#playBtn').click(); pg.wait_for_selector('#ov.on #adLife'); pg.locator('#adLife').click(); pg.wait_for_timeout(400)
+    ok(P(pg, 'P.lives') == 1 and not pg.evaluate("document.getElementById('ov').classList.contains('on')"), 'video dell\'app per la vita: +1 vita e la finestra si chiude')
+    pg.evaluate('window.__adStub = false')
     pg.evaluate('(() => { const P = __v3.P(); P.lives = 0; P.livesAt = __v3.now(); __v3.home(); })()')
     pg.wait_for_timeout(300)
     pg.locator('#playBtn').click()

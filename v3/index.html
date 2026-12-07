@@ -985,7 +985,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261207-1034</p>
+    <p class="ver" id="ver">versione 20261207-1213</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -1018,16 +1018,16 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261207-1034"></script>
-<script src="lingua.js?v=20261207-1034"></script>
+<script src="lingua_en.js?v=20261207-1213"></script>
+<script src="lingua.js?v=20261207-1213"></script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261207-1034"></script>
-<script src="logica.js?v=20261207-1034"></script>
-<script src="livelli.js?v=20261207-1034"></script>
-<script src="serra.js?v=20261207-1034"></script>
-<script src="puzzle.js?v=20261207-1034"></script>
-<script src="mondo.js?v=20261207-1034"></script>
-<script src="minigioco.js?v=20261207-1034"></script>
+<script src="musica.js?v=20261207-1213"></script>
+<script src="logica.js?v=20261207-1213"></script>
+<script src="livelli.js?v=20261207-1213"></script>
+<script src="serra.js?v=20261207-1213"></script>
+<script src="puzzle.js?v=20261207-1213"></script>
+<script src="mondo.js?v=20261207-1213"></script>
+<script src="minigioco.js?v=20261207-1213"></script>
 <script>
 (function () {
   'use strict';
@@ -1434,6 +1434,7 @@
   }
   function adLog(kind, ok) { if (ok) { P.an = P.an || {}; P.an.ads = (P.an.ads || 0) + 1; } EV('adv', kind, ok ? 1 : 0, (s && lvI + 1) || 0); }
   async function watchAd(kind) {
+    if (Q.has('fast') && window.__adStub) { adLog(kind, true); return true; }   /* prove: come il video dell'app, che sta fuori dalla pagina */
     const A = NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
     if (A) {
       try {
@@ -1456,6 +1457,7 @@
   async function adLife() {
     if (!(await watchAd('vita'))) { noLives(); return; }
     regen(); P.lives = Math.min(livesMax(), P.lives + 1); if (P.lives >= livesMax()) P.livesAt = now();
+    closeOv();                                                        /* 7/12: nell'app il video sta fuori dalla pagina e «Vite finite» restava aperta */
     save(); snd('acquisto'); renderBar(); bumpBar('cLives'); renderHome(); toast(T('+1 vita'));
   }
 
@@ -2210,7 +2212,7 @@
     const m = c.querySelector('#moreBtn');
     if (m) m.onclick = () => { if (P.coins < more) return; P.coins -= more; EV('m5', lvI + 1, more); save(); snd('acquisto'); if (V.addMoves(s, 5)) { lvSave(); closeOv(); drawMoves(true); if (s.done) finish(); } };
     const am = c.querySelector('#adMoves');
-    if (am) am.onclick = async () => { snd('tasto'); if (!(await watchAd('mosse'))) { finish(); return; } s.adMoves = true; if (V.addMoves(s, 5)) { lvSave(); drawMoves(true); if (s.done) finish(); } };
+    if (am) am.onclick = async () => { snd('tasto'); if (!(await watchAd('mosse'))) { finish(); return; } s.adMoves = true; if (V.addMoves(s, 5)) { lvSave(); closeOv(); drawMoves(true); if (s.done) finish(); } };   /* 7/12, l'utente: "ho guardato la pubblicità, mi ha dato le mosse, ma non mi ha portato al gioco": nell'app il video è sopra la pagina e la finestra «Mosse finite» restava aperta */
     const pb = c.querySelector('#pwBtn'); if (pb) pb.onclick = () => { closeOv(); toast(T('Martello o Scopa ↓')); };
     c.querySelector('#giveBtn').onclick = () => { snd('tasto'); lost(); };
   }
