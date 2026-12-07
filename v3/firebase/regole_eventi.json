@@ -1,0 +1,4 @@
+{
+  "_nota": "7/12: da aggiungere dentro \"v2\" nelle regole del Realtime Database. Gli eventi speciali si accendono e spengono da qui: v2/cfg/ev/<id>/on = true/false (si cambia dalla console di Firebase, che non passa dalle regole). Tutti possono leggere, nessuno dal gioco può scrivere.",
+  "cfg": { ".read": true }
+}

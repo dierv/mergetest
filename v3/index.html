@@ -25,7 +25,7 @@
   img { -webkit-user-drag: none; }
   .scr { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; padding: calc(var(--sat) + 8px) 10px calc(var(--sab) + 8px); }
   .scr.on { display: flex; }
-  #home.scr, #serraScr.scr, .scr.tabbed, #game.scr, #passScr.scr { padding-top: calc(var(--sat) + var(--barH) + 8px); }   /* la barra in alto c'è sempre, anche nei livelli */
+  #home.scr, #serraScr.scr, .scr.tabbed, #game.scr, #passScr.scr, #evScr.scr { padding-top: calc(var(--sat) + var(--barH) + 8px); }   /* la barra in alto c'è sempre, anche nei livelli */
 
   /* ---------- barra in alto (mappa e Serra) ---------- */
   #bar { position: fixed; left: 0; right: 0; top: 0; z-index: 30; display: none; justify-content: center; gap: 6px; padding: calc(var(--sat) + 6px) 8px 6px; }
@@ -616,6 +616,45 @@
   #passBtn .dot { position: absolute; top: 0; right: 2px; width: 14px; height: 14px; border-radius: 50%; background: #e33; border: 2px solid #fff; display: none; } #passBtn .dot.on { display: block; }
   #passBtn.bump { animation: pzbump .35s ease-out; }
   #home.past #passBtn { display: none; }
+  /* evento speciale (7/12): bottone a destra, di fronte alla Scalata */
+  #evBtn { position: absolute; right: 0; top: 0; z-index: 4; width: 62px; display: none; justify-items: center; }
+  #evBtn.on { display: grid; } #home.past #evBtn { display: none !important; }
+  #evBtn img { width: 50px; height: 50px; filter: drop-shadow(0 3px 2px rgba(0,0,0,.35)); animation: evBob 2.6s ease-in-out infinite; }
+  #evBtn b { position: absolute; top: 30px; right: 0; min-width: 24px; padding: 0 5px; border-radius: 10px; background: #e33; border: 2px solid #fff; color: #fff; font: 900 13px/18px var(--fd); text-align: center; }
+  #evBtn small { margin-top: -4px; padding: 1px 6px; border-radius: 8px; background: #fff; color: var(--navy); font: 900 11px/15px var(--fd); box-shadow: 0 2px 0 rgba(0,0,0,.15); white-space: nowrap; }
+  @keyframes evBob { 50% { transform: translateY(-3px) rotate(10deg); } }
+  #evScr { --e1: #3f6fe0; --e2: #11286e; padding-left: 0; padding-right: 0; padding-bottom: 0; background: radial-gradient(ellipse at 50% 25%, var(--e1) 0, var(--e2) 75%); }
+  #evScr::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .18;
+    background: radial-gradient(circle, #fff 0 2.5px, transparent 3.5px) 0 0 / 34px 34px, radial-gradient(circle, #fff 0 1.5px, transparent 2.5px) 17px 17px / 34px 34px; }
+  .evHero { position: relative; height: 150px; margin: 0 10px; border-radius: 20px; overflow: hidden; border: 3px solid #fff;
+    background: radial-gradient(ellipse at 50% 100%, rgba(255,255,255,.55) 0, transparent 55%), linear-gradient(var(--e1), var(--e2)); box-shadow: inset 0 -12px 20px rgba(0,0,0,.25), 0 3px 0 rgba(0,0,0,.3); }
+  .evHero .rays { position: absolute; left: 50%; top: 95%; width: 560px; height: 560px; margin: -280px 0 0 -280px; background: repeating-conic-gradient(rgba(255,255,255,.16) 0 8deg, transparent 8deg 20deg); animation: psSpin 40s linear infinite; }
+  .evHero .fr { position: absolute; left: 50%; bottom: 14px; margin-left: -112px; }
+  .evHero .ms { position: absolute; left: 50%; bottom: 2px; width: 112px; margin-left: 4px; filter: drop-shadow(0 4px 3px rgba(0,0,0,.35)); animation: chestBob 2.6s ease-in-out infinite; }
+  .evHero .fl { position: absolute; width: 22px; opacity: .9; animation: evBob 3s ease-in-out infinite; }
+  .evBan { position: relative; z-index: 1; margin: -22px auto 0; width: 80%; max-width: 360px; padding: 7px 10px 15px; text-align: center; border-radius: 18px;
+    background: linear-gradient(var(--e1), var(--e2)); border: 4px solid #fff; box-shadow: 0 4px 0 rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.3); }
+  .evBan b { display: block; font: 900 24px/1.1 var(--fd); color: #fff; --o: var(--e2); text-shadow: 0 2px 0 var(--o), 2px 0 0 var(--o), -2px 0 0 var(--o), 0 -2px 0 var(--o), 0 4px 0 rgba(0,0,0,.25); }
+  .evBan .pst { position: absolute; left: 50%; bottom: -15px; transform: translateX(-50%); white-space: nowrap; padding: 1px 12px 1px 8px; border-radius: 12px;
+    background: linear-gradient(#ff6f61, #c8281a); border: 2px solid #fff; color: #fff; font: 900 14px/20px var(--fd); }
+  .evStrip { display: flex; align-items: center; margin: 24px 14px 0; padding-bottom: 10px; border-bottom: 3px solid rgba(0,0,0,.22); }
+  .evStrip .tk { position: relative; z-index: 2; width: 46px; height: 46px; flex: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
+  .evStrip .bar { position: relative; flex: 1; height: 28px; margin: 0 -14px 0 -12px; border-radius: 14px; background: rgba(0,0,0,.35); border: 3px solid #fff; overflow: hidden; }
+  .evStrip .bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 10px 10px 0; background: linear-gradient(#a6ea62, #3fa51b); transition: width .5s; }
+  .evStrip .bar span { position: absolute; inset: 0; text-align: center; font: 900 16px/22px var(--fd); color: #fff; --o: #234d0c; text-shadow: 0 1.5px 0 var(--o), 1.5px 0 0 var(--o), -1.5px 0 0 var(--o), 0 -1.5px 0 var(--o); }
+  .evStrip .nx { position: relative; z-index: 2; flex: none; width: 50px; height: 50px; display: grid; place-items: center; border-radius: 50%; background: #fff; box-shadow: 0 3px 0 rgba(0,0,0,.3); }
+  .evStrip .nx img { width: 38px; height: 38px; object-fit: contain; }
+  #evBody { position: relative; z-index: 1; padding: 4px 12px calc(var(--sab) + 16px); }
+  .evHow { margin: 10px 4px 12px; text-align: center; color: #fff; font: 800 14px/1.3 var(--fd); text-shadow: 0 1px 2px rgba(0,0,0,.4); }
+  .evRow { display: grid; grid-template-columns: 62px 58px 1fr 30px; align-items: center; gap: 8px; margin-bottom: 8px; padding: 6px 10px; border-radius: 16px;
+    background: rgba(255,255,255,.92); box-shadow: 0 3px 0 rgba(0,0,0,.25); color: var(--navy); }
+  .evRow .q { position: relative; display: grid; place-items: center; } .evRow .q img { width: 40px; height: 40px; }
+  .evRow .q b { position: absolute; bottom: -4px; right: 0; padding: 0 5px; border-radius: 9px; background: var(--e2); color: #fff; font: 900 13px/18px var(--fd); }
+  .evRow .rw { display: grid; place-items: center; height: 52px; } .evRow .rw > img { width: 46px; height: 46px; object-fit: contain; }
+  .evRow .lb { font: 900 15px/1.15 var(--fd); }
+  .evRow .st { font: 900 22px var(--fd); color: #3fa51b; text-align: center; }
+  .evRow.got { background: rgba(214,247,190,.95); } .evRow.nxt { outline: 3px solid #ffd34a; }
+  .evRow.big { background: linear-gradient(#fff7c8, #ffe07a); }
   /* Scalata (6/12 sera, l'utente: "più scenografica", come il Pass del Regno di Royal Match; la spiegazione sta nella (i), poco testo) */
   #passScr { padding-left: 0; padding-right: 0; padding-bottom: 0; background: radial-gradient(ellipse at 50% 30%, #c4234f 0, #8d1236 50%, #5a0a21 100%); }
   #passScr::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .13;
@@ -859,6 +898,7 @@
   </div>
   <div id="boardBox"><div id="boardWrap"><canvas id="board"></canvas><div class="sweep"></div></div>
     <button id="passBtn" aria-label="Scalata del mese"><img src="art/podio/medaglia_oro.webp" alt=""><b id="passN">0</b><small>Scalata</small><span class="dot" id="passDot"></span></button>
+    <button id="evBtn" aria-label="Evento speciale"><img id="evIc" src="art/eventi/fiocco.svg" alt=""><b id="evN">0</b><small id="evLb"></small></button>
     <button class="pgArr" id="pgPrev" aria-label="Puzzle precedente">‹</button><button class="pgArr" id="pgNext" aria-label="Puzzle successivo">›</button></div>
   <div id="tray"><div id="trayHint"></div><div id="pile"></div><button id="trayBack">Torna al puzzle in corso ›</button></div>
   <div class="btns" id="hBtns">
@@ -910,6 +950,7 @@
 <section id="questScr" class="scr tabbed"><div class="tb" id="questBody"></div></section>
 <section id="collScr" class="scr tabbed"><div class="tb" id="collBody"></div></section>
 <section id="passScr" class="scr"><div class="psTop" id="passHead"></div><div class="tb" id="passBody"></div></section><div id="psInfo"></div>   <!-- 6/12: la Scalata del mese -->
+<section id="evScr" class="scr"><div class="psTop" id="evHead"></div><div class="tb" id="evBody"></div></section>   <!-- 7/12: evento speciale -->
 <section id="rankScr" class="scr tabbed"><div class="tb" id="rankBody"></div></section>
 <section id="shopScr" class="scr tabbed"><div class="tb" id="shopBody"></div></section>
 <nav id="tabs">
@@ -937,7 +978,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261206-2237</p>
+    <p class="ver" id="ver">versione 20261207-0809</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -946,6 +987,7 @@
     <p class="dbgNote">Nei livelli di prova non si usano vite e non cambiano livello raggiunto, classifica e torneo.</p>
     <div class="setRow"><span>Porta il livello raggiunto qui</span><button class="sbtn" id="dbgSet">Porta</button></div>
     <div class="setRow dbgBtns"><button class="sbtn" id="dbgLives">Vite piene</button><button class="sbtn" id="dbgCoins">+5.000 monete</button><button class="sbtn" id="dbgPw">+5 poteri</button><button class="sbtn" id="dbgUnl">Cornici e mascotte</button></div>
+    <div class="setRow"><span>Evento di Natale (solo su questo telefono)</span><button class="sbtn" id="dbgEv">Accendi</button></div>
   </div>
 </div></div>
 <div id="fx"></div>
@@ -969,16 +1011,16 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261206-2237"></script>
-<script src="lingua.js?v=20261206-2237"></script>
+<script src="lingua_en.js?v=20261207-0809"></script>
+<script src="lingua.js?v=20261207-0809"></script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261206-2237"></script>
-<script src="logica.js?v=20261206-2237"></script>
-<script src="livelli.js?v=20261206-2237"></script>
-<script src="serra.js?v=20261206-2237"></script>
-<script src="puzzle.js?v=20261206-2237"></script>
-<script src="mondo.js?v=20261206-2237"></script>
-<script src="minigioco.js?v=20261206-2237"></script>
+<script src="musica.js?v=20261207-0809"></script>
+<script src="logica.js?v=20261207-0809"></script>
+<script src="livelli.js?v=20261207-0809"></script>
+<script src="serra.js?v=20261207-0809"></script>
+<script src="puzzle.js?v=20261207-0809"></script>
+<script src="mondo.js?v=20261207-0809"></script>
+<script src="minigioco.js?v=20261207-0809"></script>
 <script>
 (function () {
   'use strict';
@@ -1125,7 +1167,7 @@
   /* ---------- schermate ---------- */
   function show(id) {
     if (document.body.dataset.scr !== id) EV('scr', id);
-    ['home', 'game', 'serraScr', 'questScr', 'collScr', 'rankScr', 'shopScr', 'passScr'].forEach(x => $(x).classList.toggle('on', x === id)); document.body.dataset.scr = id;
+    ['home', 'game', 'serraScr', 'questScr', 'collScr', 'rankScr', 'shopScr', 'passScr', 'evScr'].forEach(x => $(x).classList.toggle('on', x === id)); document.body.dataset.scr = id;
     musFor(id);
     document.body.classList.add('top');
     document.body.classList.toggle('tabsOn', ['home', 'questScr', 'collScr', 'rankScr', 'shopScr'].includes(id));   /* schede in basso: mappa e schede, non nei livelli né nella Scacchiera */
@@ -2136,9 +2178,9 @@
       const coins = L[lvI].hard ? WIN_HARD : WIN_COINS;
       if (dbgRun) { snd('fine'); const c = ov(tl`<h2>Livello ${lvI + 1} superato!</h2><p>Livello di prova: niente stella, niente progressi.</p><button class="bt" id="okBtn">Continua</button>`); c.querySelector('#okBtn').onclick = () => { snd('tasto'); goHome(); }; return; }
       EV('lw', lvI + 1, s.moves, lvSec(), s.extra || 0, s.adMoves ? 1 : 0, s.pwN || 0, P.trN || 1);
-      P.inLv = 0; lvDrop(); P.stars++; P.st = (P.st || 0) + 1; P.coins += coins; P.lvl = Math.max(P.lvl, lvI + 1); daily('win'); wkAdd(1); save(); snd('fine'); starFly++;
+      P.inLv = 0; lvDrop(); P.stars++; P.st = (P.st || 0) + 1; P.coins += coins; P.lvl = Math.max(P.lvl, lvI + 1); daily('win'); wkAdd(1); const eg = evWin(L[lvI].hard); save(); snd('fine'); starFly++;
       const c = ov(tl`<h2>Livello superato!</h2><img class="bigstar" src="${ART}ui/stella.webp" alt="">
-        <div class="gifts"><span><img src="${ART}ui/stella.webp" alt="">+1</span><span><img src="${ART}ui/moneta.webp" alt="">+${fmt(coins)}</span></div>
+        <div class="gifts"><span><img src="${ART}ui/stella.webp" alt="">+1</span><span><img src="${ART}ui/moneta.webp" alt="">+${fmt(coins)}</span>${eg ? `<span><img src="${eg.img}" alt="">+${eg.add}</span>` : ''}</div>
         <button class="bt" id="okBtn">Continua</button>`);
       const b = $('ov').getBoundingClientRect(); sparks(b.width / 2, b.height / 2 - 60, 30, 160);
       c.querySelector('#okBtn').onclick = () => { snd('tasto'); goHome(); };
@@ -2179,7 +2221,7 @@
     c.querySelector('#yBtn').onclick = () => { if (!dbgRun) EV('lq', lvI + 1, lvSec(), s.moves, goalPct()); payLife(); lvDrop(); goHome(); };
     c.querySelector('#nBtn').onclick = () => closeOv();
   };
-  function goHome(page) { show('home'); hv = page >= 0 && page <= maxPage() && page !== curPage() ? page : -1; renderHome(); if (starFly) { const n = starFly; starFly = 0; PZ.flyStar($('playBtn'), n); } if (P.lvl >= 1) notiAsk(); if (P.vaultPay) setTimeout(vaultNotice, 1200); }   /* la stella del livello vinto vola nel pacchetto; la cassaforte rimasta in sospeso (partita ripresa) */
+  function goHome(page) { show('home'); hv = page >= 0 && page <= maxPage() && page !== curPage() ? page : -1; renderHome(); if (starFly) { const n = starFly; starFly = 0; PZ.flyStar($('playBtn'), n); } if (P.lvl >= 1) notiAsk(); if (P.vaultPay) setTimeout(vaultNotice, 1200); renderEvBtn(); if (P.evPend && P.evPend.length) { clearTimeout(evPendT); evPendT = setTimeout(evPend, 1400); } }   /* la stella del livello vinto vola nel pacchetto; la cassaforte rimasta in sospeso (partita ripresa) */
 
   /* ================= la Serra ================= */
   let SB = null, sc = 60, drag = null, lastTap = { i: -1, t: 0 };
@@ -2745,6 +2787,116 @@
   }
   $('passBtn').onclick = e => { e.stopPropagation(); if (PZ.busy()) return; snd('tasto'); openPass(); };
 
+  /* ================= eventi speciali =================
+     7/12, l'utente: "per gli eventi speciali possiamo sbloccarli a posteriori? già configurarli con quale premio viene dato, quale cornice e quale
+     mascotte dare, e poi abilitare o disabilitare l'evento da remoto tramite firebase"; meccanica scelta: Raccolta. Ogni livello vinto durante
+     l'evento dà gettoni (2 nei livelli difficili); a ogni traguardo un premio, a metà la cornice e all'ultimo la mascotte dell'evento.
+     Gli eventi sono scritti qui, spenti. Si accendono da Firebase: v2/cfg/ev/<id>/on = true (false per spegnerli); lì si possono cambiare anche
+     le date (from, to = 'AAAA-MM-GG', giorni interi, ora italiana). Senza rete vale l'ultima lettura. I gettoni restano: se l'evento si riaccende
+     si riparte da lì; i premi raggiunti arrivano sempre, anche a evento finito. */
+  const EVENTS = {
+    natale: { n: T('Natale'), title: T('Evento di Natale'), tok: MY + 'eventi/fiocco.svg', tokN: T('fiocchi di neve'), from: '2026-12-15', to: '2027-01-06', c: ['#3f6fe0', '#11286e'],
+      steps: [[3, ['coins', 100]], [6, ['pw', 'all']], [10, ['inf', 30]], [15, ['coins', 300]], [20, ['frame', 8]], [25, ['pw', 'all']],
+        [30, ['inf', 60]], [40, ['coins', 500]], [50, ['pw', 'all']], [60, ['inf', 120]], [70, ['coins', 1000]], [80, ['masc', 'C']]] }
+  };
+  const EVK = 'semeV3.evcfg';
+  let EVCFG = (() => { try { return JSON.parse(localStorage.getItem(EVK) || '{}') || {}; } catch (e) { return {}; } })(), evPendT = 0;
+  const dayUTC = d => /^\d{4}-\d{2}-\d{2}$/.test(d || '') ? Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) : NaN;
+  function evDef(id) {
+    const b = EVENTS[id]; if (!b) return null;
+    const r = EVCFG[id] || {}, from = isNaN(dayUTC(r.from)) ? b.from : r.from, to = isNaN(dayUTC(r.to)) ? b.to : r.to;
+    return Object.assign({ id }, b, { from, to, t0: dayUTC(from) - 36e5, t1: dayUTC(to) + 864e5 - 36e5 });   /* dalla mezzanotte italiana del primo giorno alla fine dell'ultimo */
+  }
+  function evNow() {
+    for (const id of Object.keys(EVENTS)) { const r = EVCFG[id]; if (!r || r.on !== true) continue; const e = evDef(id); if (now() >= e.t0 && now() < e.t1) return e; }
+    return null;
+  }
+  const evSt = id => { P.ev = P.ev || {}; return P.ev[id] = P.ev[id] || { n: 0 }; };
+  async function evFetch() {
+    if (Q.has('fast')) return;
+    try { const d = await db('cfg/ev', 'GET', undefined, { pub: true }); EVCFG = d && typeof d === 'object' ? d : {}; try { localStorage.setItem(EVK, JSON.stringify(EVCFG)); } catch (e) { /* pieno */ } }
+    catch (e) { /* senza rete o regola non ancora messa: resta l'ultima lettura */ }
+    renderEvBtn();
+  }
+  function evWin(hard) {                                              /* livello vinto: gettoni e traguardi nuovi (i premi arrivano tornando alla Home) */
+    const e = evNow(); if (!e) return null;
+    const st = evSt(e.id), add = hard ? 2 : 1, n0 = st.n; st.n += add;
+    e.steps.forEach(([need], k) => { if (n0 < need && st.n >= need) { (P.evPend = P.evPend || []).push({ id: e.id, k }); EV('evs', e.id, k + 1); } });
+    return { img: e.tok, add };
+  }
+  function evRw(r, size) {
+    if (r[0] === 'frame') return avHtml(P.icon || ICONS[0], r[1], P.pic, size);
+    if (r[0] === 'masc') { const m = mascOf(r[1]); return m ? `<img src="${m.img}" alt="">` : ''; }
+    return `<img src="${passIcon(r)[0]}" alt="">`;
+  }
+  function evLabel(r) {
+    const [k, v] = r;
+    if (k === 'coins') return tl`${fmt(v)} monete`; if (k === 'ch') return tl`${v} cariche`; if (k === 'stars') return tl`${v} stelle`;
+    if (k === 'inf') return v >= 60 ? tl`${v / 60} h di vite infinite` : tl`${v} min di vite infinite`;
+    if (k === 'pw') { const pw = POWERS.find(x => x.id === v); return v === 'all' ? T('1 di ogni potere') : '1 ' + (pw ? pw.name : ''); }
+    if (k === 'frame') return T('Cornice ') + T((FRAMES[v] || FRAMES[0]).n);
+    if (k === 'masc') { const m = mascOf(v); return T('Mascotte ') + (m ? T(m.n) : ''); }
+    return '';
+  }
+  const evDay = e => +e.to.slice(8, 10) + ' ' + MESI[+e.to.slice(5, 7) - 1];
+  function renderEvBtn() {
+    const e = evNow(), b = $('evBtn'); b.classList.toggle('on', !!e); if (!e) return;
+    setSrc($('evIc'), e.tok); $('evN').textContent = evSt(e.id).n; $('evLb').textContent = e.n;
+  }
+  function openEv() {
+    const e = evNow(); if (!e) { renderEvBtn(); return; }
+    show('evScr'); renderEv(true);
+    P.hints = P.hints || {}; if (!P.hints['ev_' + e.id]) { P.hints['ev_' + e.id] = 1; save(); evInfo(e); }   /* la prima volta si spiega da solo */
+  }
+  function renderEv(scrollNow) {
+    const e = evNow(); if (!e) { goHome(); return; }
+    const n = evSt(e.id).n, k = e.steps.findIndex(([need]) => n < need), left = Math.max(0, e.t1 - now());
+    const prev = k > 0 ? e.steps[k - 1][0] : 0, next = k >= 0 ? e.steps[k][0] : e.steps[e.steps.length - 1][0], pct = k < 0 ? 100 : (n - prev) / (next - prev) * 100;
+    const days = Math.floor(left / 864e5), hrs = Math.floor(left % 864e5 / 36e5);
+    const fr = e.steps.find(x => x[1][0] === 'frame'), ms = e.steps.find(x => x[1][0] === 'masc'), msi = ms && mascOf(ms[1][1]);
+    $('evScr').style.setProperty('--e1', e.c[0]); $('evScr').style.setProperty('--e2', e.c[1]);
+    $('evHead').innerHTML = `<div class="evHero"><div class="rays"></div>` +
+      [[6, 18, 0], [20, 62, .7], [80, 14, .4], [91, 56, 1.1], [64, 8, 1.6]].map(([x, y, dl]) => `<img class="fl" src="${e.tok}" style="left:${x}%;top:${y}%;animation-delay:${dl}s" alt="">`).join('') +
+      (fr ? `<span class="fr">${avHtml(P.icon || ICONS[0], fr[1][1], P.pic, 100)}</span>` : '') + (msi ? `<img class="ms" src="${msi.img}" alt="">` : '') +
+      `<button class="psRnd i" id="evInfoBtn" aria-label="Info">i</button><button class="psRnd x" id="evBack" aria-label="Home">✕</button></div>` +
+      `<div class="evBan"><b>${e.title}</b><span class="pst">⏱ ${tl`${days}g ${hrs}h`}</span></div>` +
+      `<div class="evStrip"><img class="tk" src="${e.tok}" alt=""><div class="bar"><i style="width:${pct.toFixed(1)}%"></i><span>${k < 0 ? '✔' : n + ' / ' + next}</span></div>` +
+      (k >= 0 ? `<span class="nx">${evRw(e.steps[k][1], 40)}</span>` : '') + '</div>';
+    const keep = $('evBody').scrollTop;
+    $('evBody').innerHTML = `<p class="evHow">${tl`Vinci i livelli per raccogliere ${e.tokN}: 1 a livello, 2 nei livelli difficili.`}</p><div class="evList">` +
+      e.steps.map(([need, r], j) => `<div class="evRow${n >= need ? ' got' : j === k ? ' nxt' : ''}${r[0] === 'frame' || r[0] === 'masc' ? ' big' : ''}" id="evN${j}">` +
+        `<span class="q"><img src="${e.tok}" alt=""><b>${need}</b></span><span class="rw">${evRw(r, 48)}</span><span class="lb">${evLabel(r)}</span><span class="st">${n >= need ? '✔' : ''}</span></div>`).join('') + '</div>';
+    $('evBody').scrollTop = keep;
+    if (scrollNow && k > 2) { const el = $('evN' + k); if (el) $('evBody').scrollTop = el.offsetTop - 90; }
+    $('evBack').onclick = () => { snd('tasto'); goHome(); };
+    $('evInfoBtn').onclick = () => { snd('tasto'); evInfo(e); };
+  }
+  function evInfo(e) {
+    const c = ov(`<h2>${e.title}</h2><img class="bigpic" src="${e.tok}" alt=""><p>${tl`Vinci i livelli per raccogliere ${e.tokN}: 1 a livello, 2 nei livelli difficili.`}</p>` +
+      `<p>${T('A ogni traguardo ricevi un premio. La cornice e la mascotte si trovano solo in questo evento e restano tue per sempre.')}</p>` +
+      `<p>${tl`L'evento finisce il ${evDay(e)}.`}</p><button class="bt" id="okBtn">OK</button>`);
+    c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); };
+  }
+  function evPend() {                                                 /* i premi dei traguardi, uno alla volta, sulla Home */
+    clearTimeout(evPendT); const q = P.evPend || []; if (!q.length) return;
+    if ($('ov').classList.contains('on') || document.body.dataset.scr !== 'home' || PZ.busy()) { evPendT = setTimeout(evPend, 1500); return; }
+    const it = q.shift(); save();
+    const e = evDef(it.id), st = e && e.steps[it.k]; if (!st) { evPend(); return; }
+    const r = st[1];
+    if (r[0] === 'frame' || r[0] === 'masc') { unlockItem(r[0], r[1]); renderEvBtn(); evPendT = setTimeout(evPend, 1500); return; }
+    snd('forziere');
+    const [im, n] = passIcon(r);
+    const c = ov(`<h2>${e.title}</h2><img class="bigpic" src="${e.tok}" alt=""><p>${tl`Traguardo raggiunto: ${st[0]} ${e.tokN}!`}</p>` +
+      `<div class="gifts"><span><img src="${im}" alt="">${n}</span></div><button class="bt" id="okBtn">${T('Prendi')}</button>`);
+    c.querySelector('#okBtn').onclick = ev2 => { snd('tasto'); passGive(r, ev2.currentTarget); save(); renderBar(); closeOv(); evPendT = setTimeout(evPend, 900); };
+  }
+  $('evBtn').onclick = e => { e.stopPropagation(); if (PZ.busy()) return; snd('tasto'); openEv(); };
+  $('dbgEv').onclick = () => {                                        /* per provarlo sul sito prima di accenderlo per tutti */
+    const d = new Date(now()), f = x => x.toISOString().slice(0, 10), on = !(EVCFG.natale && EVCFG.natale.on);
+    EVCFG = Object.assign({}, EVCFG, { natale: on ? { on: true, from: f(d), to: f(new Date(now() + 14 * 864e5)) } : { on: false } });
+    snd('tasto'); renderEvBtn(); toast(on ? T('Evento acceso su questo telefono') : T('Evento spento')); $('dbgEv').textContent = on ? T('Spegni') : T('Accendi');
+  };
+
   /* ---------- impostazioni ---------- */
   function infoFill() {                                              /* Info: i numeri veri (con la Pro 8 vite e 15 cariche) */
     $('infLives').textContent = tl`${livesMax()} vite · +1 ogni 30 min`; $('infCh').textContent = tl`${chMax()} cariche · +1 ogni 12 min`;
@@ -2938,7 +3090,7 @@
     return srvBusy;
   }
   function srvRender() { renderBar(); dailyBadge(); if ($('questScr').classList.contains('on')) renderQuest(); }
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { notiPlan(); SRV = null; save(); lvSave(); } else { notiClear(); syncTime(); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { notiPlan(); SRV = null; save(); lvSave(); } else { notiClear(); syncTime(); evFetch(); } });
   window.addEventListener('pagehide', () => lvSave());   /* in pausa l'orologio interno si può fermare */
   addEventListener('online', () => syncTime());
   setInterval(() => { if (!SRV && !srvBusy && authUser && Date.now() - srvTry > 30e3) syncTime(); }, 5000);
@@ -2953,7 +3105,7 @@
      Codici: open/back/bye (apertura, ritorno, uscita), scr (schermata), set (impostazioni), ls/lw/lf/lq/lx/lr (livello iniziato, vinto, perso,
      lasciato, app chiusa dentro il livello, ripreso dopo la chiusura), m5 (+5 mosse con monete), adv (video premio), pw/pwb (potere usato/comprato), buy (negozio con monete o prova sul sito),
      iap (acquisto vero), nl (vite finite), mg/mgs (minigioco giocato/punti), pk/pz (pacchetto del puzzle/puzzle finito), ps/pro (premio
-     della Scalata/Scalata Pro), q (missione del giorno), nm (nome scelto), acc (account collegato).
+     della Scalata/Scalata Pro), q (missione del giorno), nm (nome scelto), acc (account collegato), evs (traguardo di un evento speciale).
      Nelle prove (?fast) non va in rete (eventi in window.__reg); i livelli di prova del debug non si annotano. */
   var REG = null, TOK = '';
   const REG_K = 'semeV3.reg', REG_MAX = 600;
@@ -3341,7 +3493,7 @@
   dailyBadge();
 
   /* ---------- per le prove automatiche ---------- */
-  window.__v3 = { state: () => s, busy: () => busy, start, lvI: () => lvI, mus: () => MUS.state(), drop: c => { doDrop(c); }, P: () => P, home: goHome, save,
+  window.__v3 = { state: () => s, busy: () => busy, start, lvI: () => lvI, evCfg: o => { EVCFG = o; renderEvBtn(); }, evNow: () => evNow(), mus: () => MUS.state(), drop: c => { doDrop(c); }, P: () => P, home: goHome, save,
     ov: () => $('ov').classList.contains('on') ? $('ov').textContent.replace(/\s+/g, ' ').trim() : '',
     scr: () => ['home', 'game', 'serraScr'].find(x => $(x).classList.contains('on')),
     time: ms => { TOFF += ms; renderBar(); }, now, notiList: () => notiList().map(n => ({ id: n.id, title: n.title, at: +n.schedule.at })), srv: ms => { SRV = ms == null ? null : { s: Date.now() + ms, m: performance.now() }; srvFail = ms == null; srvRender(); }, playBtn: () => $('playBtn').textContent,
@@ -3378,7 +3530,7 @@
     } };
   if (P.pic) { P.pic = ''; P.picDel = 1; save(); }                   /* 6/12 sera: foto del profilo tolte */
   const RES = lvLoad(), lx = RES ? 0 : payLife();                   /* app chiusa a metà livello: si riprende da lì; senza partita salvata la vita scende */
-  regen(); goHome(); iapInit(); regOpen('open'); if (lx) EV('lx', lx); if (RES) lvResume(RES); setTimeout(vaultNotice, Q.has('fast') ? 0 : 2600);
+  regen(); goHome(); iapInit(); regOpen('open'); if (lx) EV('lx', lx); if (RES) lvResume(RES); evFetch(); setInterval(evFetch, 15 * 60e3); setTimeout(vaultNotice, Q.has('fast') ? 0 : 2600);
   /* avvio: il logo resta almeno 2 secondi e finché non sono caricate le immagini della Home e quelle principali del gioco (pezzi, poteri,
      icone); la barra va avanti con le immagini e col tempo. Al massimo 12 secondi (rete lenta: si entra lo stesso). Nelle prove (?fast) no. */
   (function splash() {
