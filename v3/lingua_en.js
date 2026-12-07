@@ -363,7 +363,8 @@ window.V3_EN_DICT = {
 "Accendi": "Turn on",
 "<h2>Livello superato!</h2><img class=\"bigstar\" src=\"{0}ui/stella.webp\" alt=\"\">\n        <div class=\"gifts\"><span><img src=\"{1}ui/stella.webp\" alt=\"\">+1</span><span><img src=\"{2}ui/moneta.webp\" alt=\"\">+{3}</span>{4}</div>\n        <button class=\"bt\" id=\"okBtn\">Continua</button>": "<h2>Level complete!</h2><img class=\"bigstar\" src=\"{0}ui/stella.webp\" alt=\"\">\n        <div class=\"gifts\"><span><img src=\"{1}ui/stella.webp\" alt=\"\">+1</span><span><img src=\"{2}ui/moneta.webp\" alt=\"\">+{3}</span>{4}</div>\n        <button class=\"bt\" id=\"okBtn\">Continue</button>",
 "❄️ È iniziato l'evento di Natale!": "❄️ The Christmas event has started!",
-"Vinci i livelli e raccogli i fiocchi di neve: in palio una cornice e una mascotte!": "Win levels and collect snowflakes: a frame and a mascot are up for grabs!"
+"Vinci i livelli e raccogli i fiocchi di neve: in palio una cornice e una mascotte!": "Win levels and collect snowflakes: a frame and a mascot are up for grabs!",
+"Carico il video…": "Loading video…"
 };
 window.V3_EN_HINTS = {
 "Il cespuglio <b>fitto</b> va colpito due volte.": "The <b>thick</b> bush must be hit twice.",

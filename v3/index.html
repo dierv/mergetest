@@ -350,6 +350,8 @@
   .si .buy small { color: #e6f5dc; font-size: 10px; font-weight: 700; }
   .si .buy.c { flex-direction: row; justify-content: center; gap: 3px; background: #f0a020; box-shadow: 0 3px 0 #b06e08; } .si .buy.c img { width: 20px; height: 20px; }
   .si .buy[disabled] { opacity: .45; }
+  .bt.adw { opacity: .9; } .adSpin { display: inline-block; width: 20px; height: 20px; margin-right: 8px; vertical-align: -3px; border-radius: 50%;
+    border: 3px solid rgba(255,255,255,.45); border-top-color: #fff; animation: adSpin .8s linear infinite; } @keyframes adSpin { to { transform: rotate(360deg); } }
   .si.tagd { position: relative; overflow: hidden; } .si .rib { position: absolute; left: -36px; top: 15px; width: 132px; transform: rotate(-38deg); padding: 2px 0; text-align: center; white-space: nowrap;
     background: linear-gradient(#8b5cf6, #5b21b6); color: #fff; font: 900 9.5px/1.2 var(--fd); box-shadow: 0 2px 0 rgba(0,0,0,.25); z-index: 1; }
   /* classifica */
@@ -985,7 +987,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261207-1213</p>
+    <p class="ver" id="ver">versione 20261207-1422</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -1018,16 +1020,16 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261207-1213"></script>
-<script src="lingua.js?v=20261207-1213"></script>
+<script src="lingua_en.js?v=20261207-1422"></script>
+<script src="lingua.js?v=20261207-1422"></script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261207-1213"></script>
-<script src="logica.js?v=20261207-1213"></script>
-<script src="livelli.js?v=20261207-1213"></script>
-<script src="serra.js?v=20261207-1213"></script>
-<script src="puzzle.js?v=20261207-1213"></script>
-<script src="mondo.js?v=20261207-1213"></script>
-<script src="minigioco.js?v=20261207-1213"></script>
+<script src="musica.js?v=20261207-1422"></script>
+<script src="logica.js?v=20261207-1422"></script>
+<script src="livelli.js?v=20261207-1422"></script>
+<script src="serra.js?v=20261207-1422"></script>
+<script src="puzzle.js?v=20261207-1422"></script>
+<script src="mondo.js?v=20261207-1422"></script>
+<script src="minigioco.js?v=20261207-1422"></script>
 <script>
 (function () {
   'use strict';
@@ -1419,6 +1421,27 @@
      Google ne limita i video veri. Su TestFlight (window.__natTF, lo dice l'app) si usano i video di prova di Google. */
   const adTest = kind => Q.has('adtest') || !ADMOB_UNITS[kind] || window.__natTF === true;
   let adInit = null;
+  const adPlug = () => (Q.has('fast') && window.__adPlug) || (NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob);   /* nelle prove: un plugin finto */
+  /* 7/12, l'utente: "impiega del tempo a mostrare il video da quando clicco il pulsante, deve partire subito! quindi o precarico il video
+     quando sto ancora giocando, oppure serve un messaggio/icona/altro che indichi di aspettare". Tutte e due:
+     - il video si carica prima: +5 mosse quando restano 3 mosse (e con «Mosse finite»), +1 vita quando le vite finiscono; solo se consenso
+       e avvio sono già fatti, così durante il gioco non spunta nessuna finestra (dopo il primo video si fanno da soli all'apertura);
+     - se toccando il pulsante il video non è ancora pronto, il pulsante dice «Carico il video…» con la rotellina. */
+  let adPre = null;                                                   /* { kind, at, p }: p = promessa, true se il video è caricato */
+  const adUnit = kind => adTest(kind) ? ADMOB_TEST : ADMOB_UNITS[kind];
+  function adLoad(A, kind) {
+    if (adPre && adPre.kind === kind && now() - adPre.at < 45 * 60e3) return adPre.p;   /* i video di AdMob scadono dopo un'ora */
+    const o = { kind, at: now() };
+    o.p = Promise.resolve().then(() => A.prepareRewardVideoAd({ adId: adUnit(kind) })).then(() => true, e => {
+      if (adPre === o) adPre = null; EV('adv', kind, 0, (s && lvI + 1) || 0, 'carica: ' + String((e && (e.code || e.message)) || e).slice(0, 50)); return false; });
+    adPre = o; return o.p;
+  }
+  function adPreload(kind) { const A = adPlug(); if (A && adInit) adInit.then(ok => { if (ok) adLoad(A, kind); }, () => {}); }
+  function adWait(btn, on) {                                          /* il pulsante del video mentre il video si carica */
+    if (!btn) return;
+    if (on) { if (btn.dataset.h == null) btn.dataset.h = btn.innerHTML; btn.disabled = true; btn.classList.add('adw'); btn.innerHTML = `<span class="adSpin"></span>${T('Carico il video…')}`; }
+    else if (btn.dataset.h != null) { btn.innerHTML = btn.dataset.h; delete btn.dataset.h; btn.disabled = false; btn.classList.remove('adw'); }
+  }
   function adStart(A) {                                               /* una volta: consenso (GDPR, messaggio di AdMob), tracciamento, avvio */
     if (!adInit) adInit = (async () => {
       try {
@@ -1427,22 +1450,26 @@
         catch (e) { EV('adc', String((e && (e.code || e.message)) || e).slice(0, 60)); }   /* messaggio del consenso non configurato: si va avanti lo stesso */
         try { const tr = await A.trackingAuthorizationStatus(); if (tr && tr.status === 'notDetermined') await A.requestTrackingAuthorization(); } catch (e) { }
         await A.initialize({ initializeForTesting: adTest('vita') });
+        if (ci.canRequestAds !== false && !P.adOk) { P.adOk = 1; save(); }   /* consenso già dato: alle prossime aperture si avvia da solo */
         return ci.canRequestAds !== false;
       } catch (e) { adInit = null; throw e; }
     })();
     return adInit;
   }
   function adLog(kind, ok) { if (ok) { P.an = P.an || {}; P.an.ads = (P.an.ads || 0) + 1; } EV('adv', kind, ok ? 1 : 0, (s && lvI + 1) || 0); }
-  async function watchAd(kind) {
-    if (Q.has('fast') && window.__adStub) { adLog(kind, true); return true; }   /* prove: come il video dell'app, che sta fuori dalla pagina */
-    const A = NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
+  async function watchAd(kind, btn) {
+    const A = adPlug();
     if (A) {
+      let tw = setTimeout(() => adWait(btn, true), 150);              /* se non parte subito, «Carico il video…» */
       try {
-        if (!(await adStart(A))) { toast(T('Video non disponibili senza consenso')); return false; }
-        await A.prepareRewardVideoAd({ adId: adTest(kind) ? ADMOB_TEST : ADMOB_UNITS[kind] });
+        if (!(await adStart(A))) { clearTimeout(tw); adWait(btn, false); toast(T('Video non disponibili senza consenso')); return false; }
+        const ok = await adLoad(A, kind);
+        if (!ok) { clearTimeout(tw); adWait(btn, false); toast(T('Il video non è disponibile. Riprova tra poco.')); return false; }
+        adPre = null;                                                 /* il video caricato si usa una volta sola */
         const rw = await A.showRewardVideoAd();
+        clearTimeout(tw); adWait(btn, false);
         adLog(kind, !!rw); return !!rw;
-      } catch (e) { EV('adv', kind, 0, (s && lvI + 1) || 0, String((e && (e.code || e.message)) || e).slice(0, 60)); toast(T('Il video non è disponibile. Riprova tra poco.')); return false; }   /* il motivo va nel registro */
+      } catch (e) { clearTimeout(tw); adWait(btn, false); adPre = null; EV('adv', kind, 0, (s && lvI + 1) || 0, String((e && (e.code || e.message)) || e).slice(0, 60)); toast(T('Il video non è disponibile. Riprova tra poco.')); return false; }   /* il motivo va nel registro */
     }
     return new Promise(done => {
       let left = Q.has('fast') ? 1 : 5;
@@ -1454,8 +1481,8 @@
       c.querySelector('#adX').onclick = () => { if (left > 0) return; snd('tasto'); closeOv(); adLog(kind, true); done(true); };
     });
   }
-  async function adLife() {
-    if (!(await watchAd('vita'))) { noLives(); return; }
+  async function adLife(btn) {
+    if (!(await watchAd('vita', btn))) { if (!adPlug()) noLives(); return; }   /* nell'app la finestra resta: si può riprovare */
     regen(); P.lives = Math.min(livesMax(), P.lives + 1); if (P.lives >= livesMax()) P.livesAt = now();
     closeOv();                                                        /* 7/12: nell'app il video sta fuori dalla pagina e «Vite finite» restava aperta */
     save(); snd('acquisto'); renderBar(); bumpBar('cLives'); renderHome(); toast(T('+1 vita'));
@@ -1511,7 +1538,8 @@
       <button class="bt alt" id="refBtn"${P.coins >= LIFE_REFILL ? '' : ' disabled'}><img src="${MY}vita.webp" alt=""><span class="b2">${tl`Ricarica ${livesMax()} vite`}<small>${fmt(LIFE_REFILL)} <img src="${ART}ui/moneta.webp" alt=""></small></span></button>
       <button class="bt alt" id="adLife"><span class="tv">📺</span> Guarda un video · +1 <img src="${MY}vita.webp" alt=""></button>
       <button class="bt" id="goSerra">Scacchiera</button><button class="bt lite" id="okBtn">OK</button>`);
-    c.querySelector('#adLife').onclick = () => { snd('tasto'); adLife(); };
+    c.querySelector('#adLife').onclick = e => { snd('tasto'); adLife(e.currentTarget); };
+    adPreload('vita');
     c.querySelector('#refBtn').onclick = () => { if (P.coins < LIFE_REFILL) return; P.coins -= LIFE_REFILL; P.lives = livesMax(); P.livesAt = now(); save(); snd('acquisto'); closeOv(); renderBar(); bumpBar('cLives'); renderHome(); };
     c.querySelector('#goSerra').onclick = () => { snd('tasto'); openSerra(); };
     c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); };
@@ -1808,7 +1836,7 @@
     if (!V.canDrop(s, c)) { aimEl.classList.remove('shake'); void aimEl.offsetWidth; aimEl.classList.add('shake'); snd('errore'); return; }
     busy = true;
     aimEl.style.visibility = 'hidden';
-    const res = V.drop(s, c); lvSave();
+    const res = V.drop(s, c); lvSave(); if (!s.adMoves && s.moves <= 3) adPreload('mosse');   /* il video delle mosse si carica prima */
     drawMoves(true); renderPowers();
     await play(res.steps);
     if (res.special) await gotSpecial(res.special, res.specialAt);
@@ -2212,7 +2240,7 @@
     const m = c.querySelector('#moreBtn');
     if (m) m.onclick = () => { if (P.coins < more) return; P.coins -= more; EV('m5', lvI + 1, more); save(); snd('acquisto'); if (V.addMoves(s, 5)) { lvSave(); closeOv(); drawMoves(true); if (s.done) finish(); } };
     const am = c.querySelector('#adMoves');
-    if (am) am.onclick = async () => { snd('tasto'); if (!(await watchAd('mosse'))) { finish(); return; } s.adMoves = true; if (V.addMoves(s, 5)) { lvSave(); closeOv(); drawMoves(true); if (s.done) finish(); } };   /* 7/12, l'utente: "ho guardato la pubblicità, mi ha dato le mosse, ma non mi ha portato al gioco": nell'app il video è sopra la pagina e la finestra «Mosse finite» restava aperta */
+    if (am) { adPreload('mosse'); am.onclick = async () => { snd('tasto'); if (!(await watchAd('mosse', am))) { if (!adPlug()) finish(); return; } s.adMoves = true; if (V.addMoves(s, 5)) { lvSave(); closeOv(); drawMoves(true); if (s.done) finish(); } }; }   /* 7/12, l'utente: "ho guardato la pubblicità, mi ha dato le mosse, ma non mi ha portato al gioco": nell'app il video è sopra la pagina e la finestra «Mosse finite» restava aperta */
     const pb = c.querySelector('#pwBtn'); if (pb) pb.onclick = () => { closeOv(); toast(T('Martello o Scopa ↓')); };
     c.querySelector('#giveBtn').onclick = () => { snd('tasto'); lost(); };
   }
@@ -2222,6 +2250,7 @@
     if (!dbgRun) EV('lf', lvI + 1, lvSec(), s.extra || 0, s.adMoves ? 1 : 0, goalPct(), s.done === 'full' ? 1 : 0);
     snd('errore');
     const paid = payLife(), inf = infinite(); lvDrop();                /* la vita scende qui, quando perdi */
+    if (!inf && P.lives <= 0) adPreload('vita');                      /* vite finite: il video della vita si carica prima */
     const c = ov(tl`<h2>Livello perso</h2>${paid || inf ? `<div class="gifts"><span><img src="${MY}${paid ? 'vita' : 'vite_infinite'}.webp" alt="">${paid ? '−1' : '∞'}</span></div>` : ''}
       ${canPlay() ? T('<button class="bt" id="againBtn">Riprova</button>') : ''}<button class="bt lite" id="homeBtn">Home</button>`);
     const a = c.querySelector('#againBtn'); if (a) a.onclick = () => { snd('tasto'); start(lvI); };
@@ -3557,7 +3586,8 @@
     } };
   if (P.pic) { P.pic = ''; P.picDel = 1; save(); }                   /* 6/12 sera: foto del profilo tolte */
   const RES = lvLoad(), lx = RES ? 0 : payLife();                   /* app chiusa a metà livello: si riprende da lì; senza partita salvata la vita scende */
-  regen(); goHome(); iapInit(); regOpen('open'); if (lx) EV('lx', lx); if (RES) lvResume(RES); evFetch(); setInterval(evFetch, 15 * 60e3); setTimeout(vaultNotice, Q.has('fast') ? 0 : 2600);
+  regen(); goHome(); iapInit(); regOpen('open'); if (lx) EV('lx', lx); if (RES) lvResume(RES); evFetch(); setInterval(evFetch, 15 * 60e3);
+  if (P.adOk && !Q.has('fast')) setTimeout(() => { const A = adPlug(); if (A) adStart(A).catch(() => {}); }, 4000);   /* 7/12: consenso già dato, avvio dei video senza finestre */ setTimeout(vaultNotice, Q.has('fast') ? 0 : 2600);
   /* avvio: il logo resta almeno 2 secondi e finché non sono caricate le immagini della Home e quelle principali del gioco (pezzi, poteri,
      icone); la barra va avanti con le immagini e col tempo. Al massimo 12 secondi (rete lenta: si entra lo stesso). Nelle prove (?fast) no. */
   (function splash() {

@@ -507,11 +507,12 @@ with sync_playwright() as pw:
         ok('1.900' in pg.evaluate('__v3.ov()'), 'persa di nuovo: +5 mosse come Royal Match (1.900)')
         # 6/12: un video = +5 mosse, una volta a tentativo
         ok(pg.locator('#ov.on #adMoves').count() == 1, 'mosse finite: anche «Guarda un video · +5 mosse»')
-        pg.evaluate('window.__adStub = true')                          # 7/12: come il video dell'app, che sta fuori dalla pagina
-        pg.locator('#adMoves').click()
-        pg.wait_for_timeout(400)
+        pg.evaluate("""window.__adCalls = []; window.__adPlug = { requestConsentInfo: async () => ({ canRequestAds: true }), trackingAuthorizationStatus: async () => ({ status: 'authorized' }), initialize: async () => {}, prepareRewardVideoAd: o => { __adCalls.push('prep'); return new Promise(r => setTimeout(r, 700)); }, showRewardVideoAd: async () => { __adCalls.push('show'); return { type: 'Reward', amount: 1 }; } };""")   # 7/12: plugin finto come quello dell'app (il video sta fuori dalla pagina e ci mette 0,7 s a caricarsi)
+        pg.locator('#adMoves').click(); pg.wait_for_timeout(350)
+        ok(pg.locator('#adMoves.adw .adSpin').count() == 1 and pg.locator('#adMoves').is_disabled(), 'video non ancora pronto: il pulsante dice «Carico il video…» con la rotellina')
+        pg.wait_for_timeout(1200)
         ok(pg.evaluate('__v3.state().moves') == 5 and not pg.evaluate("document.getElementById('ov').classList.contains('on')"), 'video guardato: +5 mosse e si torna al gioco (la finestra «Mosse finite» si chiude)')
-        pg.evaluate('window.__adStub = false')
+        pg.evaluate('window.__adPlug = null')
         pg.evaluate('__v3.state().moves = 1')
         pg.evaluate(f'__v3.drop({pg.evaluate(GREEDY)})')
         idle(pg)
@@ -571,10 +572,17 @@ with sync_playwright() as pw:
     pg.wait_for_timeout(300)
     ok(P(pg, 'P.lives') == 1, 'vite finite: un video = +1 vita')
     # 7/12: nell'app il video sta fuori dalla pagina: dopo il premio la finestra «Vite finite» si deve chiudere
-    pg.evaluate('(() => { const P = __v3.P(); P.lives = 0; P.livesAt = __v3.now(); __v3.home(); window.__adStub = true; })()'); pg.wait_for_timeout(300)
-    pg.locator('#playBtn').click(); pg.wait_for_selector('#ov.on #adLife'); pg.locator('#adLife').click(); pg.wait_for_timeout(400)
+    pg.evaluate("""(() => { const P = __v3.P(); P.lives = 0; P.livesAt = __v3.now(); __v3.home(); window.__adCalls = []; window.__adPlug = { requestConsentInfo: async () => ({ canRequestAds: true }), trackingAuthorizationStatus: async () => ({ status: 'authorized' }), initialize: async () => {}, prepareRewardVideoAd: o => { __adCalls.push('prep'); return new Promise(r => setTimeout(r, 700)); }, showRewardVideoAd: async () => { __adCalls.push('show'); return { type: 'Reward', amount: 1 }; } }; })()"""); pg.wait_for_timeout(300)
+    pg.locator('#playBtn').click(); pg.wait_for_selector('#ov.on #adLife')
+    pg.locator('#adLife').click(); pg.wait_for_timeout(1300)            # primo video dell'app: consenso, avvio, caricamento
+    pg.evaluate('(() => { const P = __v3.P(); P.lives = 0; P.livesAt = __v3.now(); __v3.home(); window.__adCalls = []; })()'); pg.wait_for_timeout(300)
+    pg.locator('#playBtn').click(); pg.wait_for_selector('#ov.on #adLife')
+    pg.wait_for_timeout(1000)                                           # 7/12: intanto il video della vita si è già caricato
+    calls0 = pg.evaluate('__adCalls.slice()')
+    pg.locator('#adLife').click(); pg.wait_for_timeout(250)
     ok(P(pg, 'P.lives') == 1 and not pg.evaluate("document.getElementById('ov').classList.contains('on')"), 'video dell\'app per la vita: +1 vita e la finestra si chiude')
-    pg.evaluate('window.__adStub = false')
+    ok(calls0 == ['prep'] and pg.evaluate('__adCalls.slice()') == ['prep', 'show'], 'il video della vita era già caricato: parte subito ' + str(pg.evaluate('__adCalls.slice()')))
+    pg.evaluate('window.__adPlug = null')
     pg.evaluate('(() => { const P = __v3.P(); P.lives = 0; P.livesAt = __v3.now(); __v3.home(); })()')
     pg.wait_for_timeout(300)
     pg.locator('#playBtn').click()
