@@ -107,6 +107,18 @@ function stack(rows) {
   while (out.length && out[out.length - 1] === '. . . . .') out.pop();   /* 6/12: con ragnatele e lanterne le righe vuote in mezzo restano (il buco sotto) */
   return out;
 }
+/* 7/12: righe di pezzi sotto quelle che ci sono (righe dal basso), senza due pezzi uguali uno sopra l'altro */
+function fillUnder(rows, want, upRow, rnd) {
+  for (let k = 0; rows.length < want && k < 6; k++) {
+    let row = null;
+    for (let tries = 0; tries < 25; tries++) {
+      const cand = upRow(pick(ROWS.p, rnd)).split(' '), above = rows[0] ? rows[0].split(' ') : null;
+      if (!above || cand.every((x, c) => x === '.' || parseInt(x) !== parseInt(above[c]))) { row = cand.join(' '); break; }
+    }
+    if (!row) return;
+    rows.unshift(row);
+  }
+}
 function hide(row, rnd, p, maxG) {                                   /* regali nascosti nei cespugli */
   return row.split(' ').map(t => /^[bB]$/.test(t) && rnd() < p ? t + (2 + Math.floor(rnd() * (maxG - 1))) : t).join(' ');
 }
@@ -198,12 +210,23 @@ function make(n, seed) {
     for (let k = 0; k < nv; k++) rows.push(pick(ROWS.v, rnd));
     goals.push({ vase: true });
   } else if (rnd() < 0.45) rows.push(upRow(pick(ROWS.p, rnd)));
+  /* 7/12, l'utente: "molti livelli mi sembrano ancora troppo semplici, ho provato il 31 e 32 e li ho vinti giocando praticamente
+     casualmente. falli più complessi (non per forza con meno mosse) ma magari con un tabellone più pieno e obiettivi più complessi":
+     tabellone mai vuoto (almeno 2 righe sotto, 3 da metà blocco, una in più nei difficili, una in meno dopo un difficile) e spesso un
+     secondo obiettivo di pezzi; i livelli si tengono solo se giocando a caso si vince di rado (vedi CASO_MAX) */
+  if (!first && !intro(n) && !['S', 'X'].includes(kind)) fillUnder(rows, Math.min(4, 2 + (t > 0.3 ? 1 : 0) + (hard ? 1 : 0) - (easy ? 1 : 0)), upRow, rnd);
   if (kind === 'M3') goals.push({ make: top - 2, n: 6 + lvl + Math.floor(rnd() * 3) });
   if (kind === 'M4' || kind === 'BM4' || kind === 'VM') goals.push({ make: top - 1, n: (kind === 'M4' ? 3 : 1) + Math.ceil(lvl * 0.8) });
   if (kind === 'M5' || kind === 'BM5') goals.push({ make: top, n: first ? 1 : 1 + Math.floor(lvl / (kind === 'M5' ? 1.4 : 2.5)) });
   if (kind === 'MM') { goals.push({ make: top - 1, n: 1 + Math.floor(lvl / 2) }); goals.push({ make: top, n: 1 + Math.floor(lvl / 3) }); }
+  if (!first && !intro(n) && !easy && goals.length === 1 && rnd() < 0.45 + 0.3 * t) {   /* 7/12: un secondo obiettivo di pezzi */
+    const g0 = goals[0];
+    if (g0.make === top) goals.push({ make: top - 2, n: 4 + lvl });
+    else if (g0.make) goals.push(g0.make === top - 1 ? { make: top - 2, n: 3 + lvl } : { make: top - 1, n: 1 + Math.ceil(lvl / 2) });
+    else goals.push({ make: top - 1, n: 1 + Math.ceil(lvl / 2) });
+  }
   /* 6/12: livelli misti (l'utente: "i livelli successivi al nuovo ostacolo possono contenere anche gli altri ostacoli") */
-  if (b > 0 && !first && !intro(n) && rnd() < Math.min(0.6, 0.3 + 0.07 * b)) rows = mix(rows, goals, obs, sh, lvl, rnd);
+  if (!first && !intro(n) && rnd() < (b > 0 ? Math.min(0.6, 0.3 + 0.07 * b) : 0.35 + 0.3 * t)) rows = mix(rows, goals, obs, sh, lvl, rnd);   /* 7/12: anche nel blocco 1 (cespugli o vasi) */
   L.goals = goals;
   rows = stack(rows);
   if (rows.length) L.map = rows.slice().reverse();                     /* in livelli.js le righe vanno dall'alto */
@@ -332,17 +355,22 @@ function hasPairs(L) {
     for (const [a, b] of [[0, 1], [1, 0]]) { const y = VV.at(t, r + a, c + b); if (y && y.g === x.g) return true; } }
   return false;
 }
-const GAMES = 110, GAMES_B = 30;                                     /* 6/12: meno partite, con gli ostacoli nuovi il simulatore è più lento */
+const GAMES = 80, GAMES_B = 24;   /* 7/12: un po' meno (c'è anche il giocatore a caso) */                                     /* 6/12: meno partite, con gli ostacoli nuovi il simulatore è più lento */
+/* 7/12: giocando a caso si deve vincere di rado (al massimo il 6% delle volte, 3% nei difficili, 15% nei livelli facili) */
+const casoMax = L => L.hard ? 0.03 : L.easy || easyAfter(L.n) ? 0.12 : 0.06;
 function tune(L) {
   const med = T.need(L, GAMES, 'medio'), bra = T.need(L, GAMES_B, 'bravo');
   const target = T.targetOf(L);
   let m = 1; while (m < 200 && T.winRate(med, m) < target) m++;
-  return { m, bravo: T.winRate(bra, m), medio5: T.winRate(med, m + 5), bmed: bra[bra.length >> 1] };
+  /* 7/12: se a caso con quelle mosse si vince troppo spesso, si tolgono mosse finché non succede più (il bravo deve vincere lo stesso) */
+  const cas = T.need(L, 100, 'caso'), cap = casoMax(L);
+  while (m > 10 && T.winRate(cas, m) > cap) m--;
+  return { m, bravo: T.winRate(bra, m), medio: T.winRate(med, m), medio5: T.winRate(med, m + 5), bmed: bra[bra.length >> 1], caso: T.winRate(cas, m), target };
 }
 /* 6/12, l'utente: "i livelli son troppo semplici, non posso finire in 2 o 1 mossa. anche quelli semplici devono avere almeno una decina
    di mosse": anche il giocatore bravo (simulato) deve metterci almeno MIN_BRAVO mosse (mediana) */
 const MIN_BRAVO = 10;
-const okMoves = (L, m) => L.hard ? m >= 18 && m <= 46 : L.easy || easyAfter(L.n) ? m >= 10 && m <= 30 : m >= 12 && m <= 40;
+const okMoves = (L, m) => L.hard ? m >= 18 && m <= 50 : L.easy || easyAfter(L.n) ? m >= 10 && m <= 32 : m >= 12 && m <= 45;   /* 7/12: un po' più larghe, coi tabelloni pieni */
 /* livello troppo corto: più pezzi da fare (o un obiettivo di pezzi in più se non ce n'erano) */
 function rinforza(L, n, bmed) {
   const top = 5 + Math.floor((n - 1) / 100), k = Math.min(2.2, Math.max(1.3, MIN_BRAVO / Math.max(1, bmed)));   /* a passi, per non allungare troppo */
@@ -372,10 +400,12 @@ function gen(n, prev, prev2) {                                      /* un livell
     try { r = tune(L); } catch (e) { continue; }
     L.n = n;
     if (r.bmed < MIN_BRAVO - 1) continue;
-    if (okMoves(L, r.m) && r.bravo >= 0.9) { best = { L, r }; break; }
-    if (!best2 || Math.abs(r.m - 27) < Math.abs(best2.r.m - 27)) best2 = { L, r };
+    const fine = x => okMoves(x.L, x.r.m) && x.r.bravo >= 0.87 && x.r.caso <= casoMax(x.L) && x.r.medio >= x.r.target - 0.27;
+    if (fine({ L, r })) { best = { L, r }; break; }
+    const bad = x => (okMoves(x.L, x.r.m) ? 0 : Math.abs(x.r.m - 27) / 10) + Math.max(0, x.r.caso - casoMax(x.L)) * 20 + Math.max(0, 0.9 - x.r.bravo) * 5 + Math.max(0, x.r.target - 0.27 - x.r.medio) * 5;
+    if (r.bravo >= 0.7 && (!best2 || bad({ L, r }) < bad(best2))) best2 = { L, r };
   }
-  if (!best && best2 && best2.r.bravo >= 0.7) { best = best2; console.log('   (livello ' + n + ': il migliore fra quelli provati)'); }
+  if (!best && best2) { best = best2; console.log('   (livello ' + n + ': il migliore fra quelli provati, a caso ' + Math.round(best2.r.caso * 100) + '%)'); }
   if (!best) return null;
   best.L.moves = Math.max(10, best.L.dark ? Math.round(best.r.m * 1.15) : best.r.m); delete best.L.n; delete best.L.seed;   /* al buio il simulatore vede tutto, il giocatore no: +15% */
   return best;
@@ -392,9 +422,11 @@ for (let n = FIRST; n <= LAST; n++) {
   const best = gen(n, out[out.length - 1], out[out.length - 2]);
   if (!best) throw new Error('livello ' + n + ': nessuna prova va bene');
   out.push(best.L);
+  const jA = process.argv.find(x => x.startsWith('--json='));         /* 7/12: si salva a ogni livello (se si ferma, il fatto resta) */
+  if (jA) fs.writeFileSync(jA.slice(7), JSON.stringify(out));
   const g = best.L.goals.map(x => x.bush ? 'cespugli' : x.vase ? 'vasi' : x.ant ? 'formiche' : x.rovo ? 'rovi' : x.palude ? 'palude' : x.farfalla ? 'farfalle' : x.ragnatela ? 'ragnatele' : x.lanterna ? 'lanterne' : x.n + '×' + x.make).join(' + ');
   console.log(String(n).padStart(3), (best.L.hard ? '★ ' : '  ') + best.L.name.padEnd(26), 'mosse', String(best.r.m).padStart(2),
-    ' bravo', Math.round(best.r.bravo * 100) + '%', ' +5:', Math.round(best.r.medio5 * 100) + '%', ' ', g, best.L.map ? '[' + best.L.map.length + ' righe]' : '');
+    ' bravo', Math.round(best.r.bravo * 100) + '%', ' medio', Math.round(best.r.medio * 100) + '%', ' a caso', Math.round(best.r.caso * 100) + '%', ' +5:', Math.round(best.r.medio5 * 100) + '%', ' ', g, best.L.map ? '[' + best.L.map.length + ' righe]' : '');
 }
 
 /* uscita: --json=file (un pezzo, per farne due insieme) oppure --scrivi (in livelli.js); --unisci a.json b.json … scrive i pezzi già fatti */

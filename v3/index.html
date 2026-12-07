@@ -15,7 +15,11 @@
      (fatti da tools/genera.js e tarati con tools/taratura.js), Scacchiera in serra.js, puzzle del mondo in mondo.js; disegni e suoni
      del gioco v2 (../v2/) e nuovi in art/. Dal 6/12 le musiche di fondo (musica.js, file in musica/): menu, livelli, livelli difficili. -->
 <style>
-  :root { --ink: #2b1d14; --card: #fffdf7; --field: #e3e5e4; --gold: #f4b400; --cs: 64px; --sc: 64px; --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); --barH: 50px; }
+  :root { --ink: #2b1d14; --card: #fffdf7; --field: #e3e5e4; --gold: #f4b400; --cs: 64px; --sc: 64px; --barH: 50px;
+    /* bordi sicuri (notch, angoli, barra in basso): il più grande fra env(), quelli passati dall'app iPhone (--nat-*, 7/12: con iOS 27.2 env() può
+       dare 0 dentro l'app) e quelli di Capacitor su Android (--safe-area-inset-*) */
+    --sat: max(env(safe-area-inset-top, 0px), var(--nat-sat, 0px), var(--safe-area-inset-top, 0px));
+    --sab: max(env(safe-area-inset-bottom, 0px), var(--nat-sab, 0px), var(--safe-area-inset-bottom, 0px)); }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
   body { font-family: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink);
@@ -100,6 +104,9 @@
   .bushic { width: 38px; height: 38px; background: url(art/cesp_spesso1.webp) center / contain no-repeat; display: inline-block; }
   .vaseic { width: 40px; height: 40px; background: url(art/vaso3.webp?v=2) center / contain no-repeat; display: inline-block; }
   .gl .n { font-size: 24px; font-weight: 900; min-width: 22px; }
+  /* 7/12: con tre obiettivi (livelli più complessi) le icone si stringono, se no l'ultimo numero finiva sotto le mosse */
+  #goals.many { gap: 6px; } #goals.many .gl { gap: 2px; } #goals.many .gl .ic { width: 36px; height: 36px; } #goals.many .gl .n { font-size: 20px; min-width: 14px; }
+  #goals.many4 { gap: 4px; } #goals.many4 .gl .ic { width: 30px; height: 30px; } #goals.many4 .gl .n { font-size: 18px; }
   .gl.ok .n { color: #2e8b2e; }
   .gl.bump, .bump { animation: bump .35s ease-out; }
   @keyframes bump { 40% { transform: scale(1.3); } }
@@ -573,7 +580,7 @@
      (3/12, l'utente: "su ipad accettiamo landscape, ma il menu basso si sposta a destra in verticale e la barra alta si sposta a sinistra
      in verticale"); sull'iPhone l'app resta solo verticale */
   @media (orientation: landscape) and (min-height: 600px) {
-    :root { --sideL: 184px; --sideR: 112px; --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px); }
+    :root { --sideL: 184px; --sideR: 112px; --sal: max(env(safe-area-inset-left, 0px), var(--nat-sal, 0px), var(--safe-area-inset-left, 0px)); --sar: max(env(safe-area-inset-right, 0px), var(--nat-sar, 0px), var(--safe-area-inset-right, 0px)); }
     #bar { left: 0; right: auto; top: 0; bottom: 0; width: calc(var(--sal) + var(--sideL)); flex-direction: column; justify-content: center; align-items: stretch;
       gap: 10px; padding: calc(var(--sat) + 10px) 10px calc(var(--sab) + 10px) calc(var(--sal) + 10px); }
     .cnt { height: 52px; padding: 3px 12px 3px 4px; gap: 6px; } .cnt img { width: 40px; height: 40px; } .cnt b { font-size: 24px; } .cnt small { font-size: 12px; }
@@ -978,7 +985,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261207-0829</p>
+    <p class="ver" id="ver">versione 20261207-0956</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -1011,16 +1018,16 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261207-0829"></script>
-<script src="lingua.js?v=20261207-0829"></script>
+<script src="lingua_en.js?v=20261207-0956"></script>
+<script src="lingua.js?v=20261207-0956"></script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261207-0829"></script>
-<script src="logica.js?v=20261207-0829"></script>
-<script src="livelli.js?v=20261207-0829"></script>
-<script src="serra.js?v=20261207-0829"></script>
-<script src="puzzle.js?v=20261207-0829"></script>
-<script src="mondo.js?v=20261207-0829"></script>
-<script src="minigioco.js?v=20261207-0829"></script>
+<script src="musica.js?v=20261207-0956"></script>
+<script src="logica.js?v=20261207-0956"></script>
+<script src="livelli.js?v=20261207-0956"></script>
+<script src="serra.js?v=20261207-0956"></script>
+<script src="puzzle.js?v=20261207-0956"></script>
+<script src="mondo.js?v=20261207-0956"></script>
+<script src="minigioco.js?v=20261207-0956"></script>
 <script>
 (function () {
   'use strict';
@@ -1408,13 +1415,16 @@
   /* Android: app AdMob a parte (codice dell'app in AndroidManifest.xml); finché mancano i suoi codici, video di prova di Google */
   const ADMOB_UNITS = AD_AND ? { vita: '', mosse: '' } : { vita: 'ca-app-pub-2017539960623897/7423046949', mosse: 'ca-app-pub-2017539960623897/8738008944' };
   const ADMOB_TEST = AD_AND ? 'ca-app-pub-3940256099942544/5224354917' : 'ca-app-pub-3940256099942544/1712485313';
-  const adTest = kind => Q.has('adtest') || !ADMOB_UNITS[kind];
+  /* 7/12, l'utente: "la pubblicità sembra non funzionare". L'app AdMob non è ancora collegata all'App Store (gioco non pubblicato):
+     Google ne limita i video veri. Su TestFlight (window.__natTF, lo dice l'app) si usano i video di prova di Google. */
+  const adTest = kind => Q.has('adtest') || !ADMOB_UNITS[kind] || window.__natTF === true;
   let adInit = null;
   function adStart(A) {                                               /* una volta: consenso (GDPR, messaggio di AdMob), tracciamento, avvio */
     if (!adInit) adInit = (async () => {
       try {
-        let ci = await A.requestConsentInfo();
-        if (ci.isConsentFormAvailable && ci.status === 'REQUIRED') ci = await A.showConsentForm();
+        let ci = {};
+        try { ci = await A.requestConsentInfo(); if (ci.isConsentFormAvailable && ci.status === 'REQUIRED') ci = await A.showConsentForm(); }
+        catch (e) { EV('adc', String((e && (e.code || e.message)) || e).slice(0, 60)); }   /* messaggio del consenso non configurato: si va avanti lo stesso */
         try { const tr = await A.trackingAuthorizationStatus(); if (tr && tr.status === 'notDetermined') await A.requestTrackingAuthorization(); } catch (e) { }
         await A.initialize({ initializeForTesting: adTest('vita') });
         return ci.canRequestAds !== false;
@@ -1431,7 +1441,7 @@
         await A.prepareRewardVideoAd({ adId: adTest(kind) ? ADMOB_TEST : ADMOB_UNITS[kind] });
         const rw = await A.showRewardVideoAd();
         adLog(kind, !!rw); return !!rw;
-      } catch (e) { toast(T('Il video non è disponibile. Riprova tra poco.')); return false; }
+      } catch (e) { EV('adv', kind, 0, (s && lvI + 1) || 0, String((e && (e.code || e.message)) || e).slice(0, 60)); toast(T('Il video non è disponibile. Riprova tra poco.')); return false; }   /* il motivo va nel registro */
     }
     return new Promise(done => {
       let left = Q.has('fast') ? 1 : 5;
@@ -1692,7 +1702,8 @@
   function drawGoals() {
     const el = $('goals'), ics = s.goals.map(goalIc), key = ics.join('|');
     if (el._ics !== key || el.children.length !== ics.length) {           /* icone nuove (altro livello): si rifà; se no cambia solo il numero */
-      el.innerHTML = ics.map((ic, k) => `<div class="gl" data-k="${k}"><span class="ic">${ic}</span><span class="n"></span></div>`).join(''); el._ics = key; }
+      el.innerHTML = ics.map((ic, k) => `<div class="gl" data-k="${k}"><span class="ic">${ic}</span><span class="n"></span></div>`).join(''); el._ics = key;
+      el.classList.toggle('many', ics.length >= 3); el.classList.toggle('many4', ics.length >= 4); }
     s.goals.forEach((g, k) => { const left = Math.max(0, g.n - g.got), d = el.children[k];
       d.classList.toggle('ok', !left); const t = left ? String(left) : '✓', n = d.querySelector('.n'); if (n.textContent !== t) n.textContent = t; });
   }
@@ -3110,7 +3121,7 @@
      Codici: open/back/bye (apertura, ritorno, uscita), scr (schermata), set (impostazioni), ls/lw/lf/lq/lx/lr (livello iniziato, vinto, perso,
      lasciato, app chiusa dentro il livello, ripreso dopo la chiusura), m5 (+5 mosse con monete), adv (video premio), pw/pwb (potere usato/comprato), buy (negozio con monete o prova sul sito),
      iap (acquisto vero), nl (vite finite), mg/mgs (minigioco giocato/punti), pk/pz (pacchetto del puzzle/puzzle finito), ps/pro (premio
-     della Scalata/Scalata Pro), q (missione del giorno), nm (nome scelto), acc (account collegato), evs (traguardo di un evento speciale).
+     della Scalata/Scalata Pro), q (missione del giorno), nm (nome scelto), acc (account collegato), evs (traguardo di un evento speciale), adc (errore del consenso per la pubblicità); adv porta anche il motivo se il video non parte.
      Nelle prove (?fast) non va in rete (eventi in window.__reg); i livelli di prova del debug non si annotano. */
   var REG = null, TOK = '';
   const REG_K = 'semeV3.reg', REG_MAX = 600;

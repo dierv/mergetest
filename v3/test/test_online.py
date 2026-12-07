@@ -85,15 +85,15 @@ with sync_playwright() as p:
     sv = get(['v2', 'saves', 'u1']); d = json.loads(sv['data'])
     ok(d.get('g') == 'V3' and d['lvl'] == 3, 'salvataggio nel cloud (il vecchio della v2 non è stato ripreso)')
     ok(get(['v2', 'players', 'u1'])['score'] == 3, 'classifica aggiornata: 3 livelli')
-    pg.evaluate("__v3.tab('rankScr')")
-    pg.wait_for_function("document.querySelectorAll('#rankBody .rk').length >= 2", timeout=8000)
-    names = pg.evaluate("[...document.querySelectorAll('#rankBody .rk .nm')].map(e => e.textContent)")
+    pg.evaluate("__v3.tab('rankScr')"); pg.locator('.rkTabs [data-rk="all"]').click()   # dal 6/12 si apre sul torneo: si passa alla Generale
+    pg.wait_for_function("[...document.querySelectorAll('#rankBody .pd .nm, #rankBody .rk .nm')].filter(e => e.textContent !== '—').length >= 2", timeout=8000)
+    names = pg.evaluate("[...document.querySelectorAll('#rankBody .pd1 .nm, #rankBody .pd2 .nm, #rankBody .pd3 .nm, #rankBody .rk .nm')].map(e => e.textContent).filter(t => t !== '—')")
     ok(names == ['Marco', 'Giulia'], f'classifica: prima il livello (Marco liv. 6, Giulia liv. 4), niente righe vecchie: {names}')
     pg.screenshot(path='/tmp/v3shots/c1_classifica_online.png')
     # nome già preso
     pg.evaluate("__v3.set('prof')")
     pg.fill('#pfName', 'Marco'); pg.locator('#pfSave').click(); pg.wait_for_timeout(600)
-    ok('già usato' in pg.locator('#toast').inner_text() and pg.evaluate('__v3.P().name') == 'Giulia', 'nome già preso da un altro: rifiutato')
+    ok('già in uso' in pg.locator('#toast').inner_text() and pg.evaluate('__v3.P().name') == 'Giulia', 'nome già preso da un altro: rifiutato')
     # partita più avanti nel cloud (altro telefono): si riprende
     cloud = dict(d); cloud.update({'lvl': 10, 'st': 10, 'updated': d['updated'] + 5000})
     put(['v2', 'saves', 'u1'], {'data': json.dumps(cloud), 'score': 10000, 'updated': cloud['updated'], 'epoch': 0})
