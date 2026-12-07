@@ -50,6 +50,12 @@
        casella o accanto, o un pezzo preso nella ragnatela che si unisce, la strappa (obiettivo { ragnatela: true });
        BUIO e LANTERNE "l" (701): L.dark = righe dall'alto con "#" dove è buio (si vede poco, solo il disegno della pagina); la lanterna
        sta ferma come il fuoco; una fusione accanto (sopra, sotto, ai lati: 6/12, l'utente: "i merge devono aver effetto solo a + non a x") la accende: sparisce e illumina le caselle fino a 2 passi (obiettivo { lanterna: true }).
+     · 7/12, due novità nei primi 100 livelli (l'utente: "50 la zolla di terra che funziona come il rovo leggero, ma non cresce mai. quindi
+       a inizio livello ci sono x caselle con la terra che vanno pulite con il merge sopra. e al livello 75 i massi, oggetti fissi
+       inamovibili e indistruttibili"):
+       ZOLLE "z3" (50): un pezzo sepolto nella terra, fermo; quando tocca un uguale la fusione avviene lì e la terra sparisce (come il rovo
+       leggero, ma non cresce e le fusioni accanto non la colpiscono); obiettivo { zolla: true };
+       MASSI "m" (75): caselle occupate per sempre: non cadono, non si uniscono, niente li rompe (né fusioni, né Ape, né poteri).
    La stessa logica serve alla pagina (window.V3) e al simulatore (node). */
 (function (root) {
   'use strict';
@@ -92,6 +98,9 @@
         const wb = /^w(\d*)$/.exec(tok);                                /* ragnatela, col pezzo preso dentro */
         if (wb) { cells.web[i] = 1; if (wb[1]) cells[i] = { g: +wb[1] }; return; }
         if (tok === 'l') { cells[i] = { lamp: true }; return; }          /* lanterna spenta */
+        const zo = /^z(\d+)$/.exec(tok);                                /* zolla di terra col pezzo sepolto (7/12) */
+        if (zo) { cells[i] = { bush: 1, zolla: true, hide: +zo[1] }; return; }
+        if (tok === 'm') { cells[i] = { rock: true }; return; }          /* masso (7/12) */
         const m = /^([bB]?)(\d*)$/.exec(tok);
         if (!m) throw new Error('gettone sconosciuto: ' + tok);
         if (m[1]) cells[i] = { bush: m[1] === 'B' ? 2 : 1, hide: m[2] ? +m[2] : 0 };
@@ -112,9 +121,9 @@
     s.web = cells.web;
     s.dark = Array(R * C).fill(0);
     (L.dark || []).forEach((row, k) => { const off = R - L.dark.length; row.replace(/\s+/g, '').split('').forEach((ch, c) => { if (ch === '#' && c < C) s.dark[(off + k) * C + c] = 1; }); });
-    let bushN = 0, vaseN = 0, rovoN = 0, antN = 0, lampN = 0;
+    let bushN = 0, vaseN = 0, rovoN = 0, antN = 0, lampN = 0, zolN = 0;
     s.flies = [];
-    s.grid.forEach((x, i) => { if (x && x.bush && !x.rovo) bushN++; if (x && x.rovo) rovoN++; if (x && x.vase) vaseN++; if (x && x.ant) antN++; if (x && x.lamp) lampN++;
+    s.grid.forEach((x, i) => { if (x && x.bush && !x.rovo && !x.zolla) bushN++; if (x && x.zolla) zolN++; if (x && x.rovo) rovoN++; if (x && x.vase) vaseN++; if (x && x.ant) antN++; if (x && x.lamp) lampN++;
       if (x && x.fly) s.flies.push({ id: x.id, r: Math.floor(i / C), c: i % C, t: 0 }); });
     (L.goals || []).forEach(g => {
       if (g.make) s.goals.push({ type: 'make', g: g.make, n: g.n || 1, got: 0 });
@@ -126,6 +135,7 @@
       if (g.farfalla) s.goals.push({ type: 'fly', n: s.flies.length, got: 0 });
       if (g.ragnatela) s.goals.push({ type: 'web', n: s.web.reduce((a, b) => a + b, 0), got: 0 });
       if (g.lanterna) s.goals.push({ type: 'lamp', n: lampN, got: 0 });
+      if (g.zolla) s.goals.push({ type: 'zolla', n: zolN, got: 0 });
     });
     s.sp = L.sp || 0;
     s.grid.forEach(x => { if (x && x.g) s.best = Math.max(s.best, x.g); });
@@ -172,7 +182,7 @@
       for (let r = s.R - 1; r >= 0; r--) {
         const x = at(s, r, c), wb = s.web && s.web[r * s.C + c];
         if (!x) { if (wb && target > r) target = r; continue; }          /* ragnatela vuota: chi cade si ferma lì */
-        if (x.bush || x.fire || x.lamp || wb) { target = r - 1; continue; }   /* cespugli, rovi, fuoco, lanterne e chi è nella ragnatela restano fermi */
+        if (x.bush || x.fire || x.lamp || x.rock || wb) { target = r - 1; continue; }   /* cespugli, rovi, zolle, fuoco, lanterne, massi e chi è nella ragnatela restano fermi */
         if (r !== target) { s.grid[target * s.C + c] = x; s.grid[r * s.C + c] = null; moves.push({ id: x.id, g: x.g, vase: x.vase, ant: x.ant, fr: r, tr: target, c }); }
         target--;
       }
@@ -221,13 +231,14 @@
   function freeRovi(s, steps, act) {
     const hits = [];
     for (let i = 0; i < s.grid.length; i++) {
-      const x = s.grid[i]; if (!x || !x.rovo || x.bush !== 1 || !x.hide) continue;
+      const x = s.grid[i]; if (!x || !(x.rovo || x.zolla) || x.bush !== 1 || !x.hide) continue;   /* anche la zolla (7/12) */
       const r = Math.floor(i / s.C), c = i % s.C;
       if (!NB.some(([dr, dc]) => { const y = at(s, r + dr, c + dc); return isPiece(y) && y.g === x.hide; })) continue;
       /* 6/12, l'utente: "nei leggeri, prima si uniscono gli oggetti dentro il leggero e avviene la fusione e poi il leggero sparisce":
          qui il pezzo esce (il rovo resta intorno), la fusione avviene nella sua casella, poi il rovo sparisce (resolve) */
-      const np = { id: s.nid++, g: x.hide, freed: true, rovoId: x.id, rovoAt: [r, c] }; s.grid[i] = np; if (act) act.add(np.id); s.rovoHit = true;
-      hits.push({ id: x.id, r, c, pid: np.id, g: x.hide });
+      const np = { id: s.nid++, g: x.hide, freed: true, rovoId: x.id, rovoAt: [r, c] }; if (x.zolla) np.zol = true; else s.rovoHit = true;
+      s.grid[i] = np; if (act) act.add(np.id);
+      hits.push({ id: x.id, r, c, pid: np.id, g: x.hide, zolla: !!x.zolla });
     }
     if (hits.length) steps.push({ t: 'rovofree', items: hits });
     return hits.length;
@@ -272,7 +283,7 @@
       [p].concat(nb).forEach(([r, c]) => { const x = at(s, r, c); if (x && x.fly) flyFree(s, x, r, c, steps); });   /* la farfalla del pezzo unito vola via */
       const torn = [p].concat(nb).filter(([r, c]) => s.web && s.web[r * s.C + c]);   /* pezzi presi nella ragnatela che si uniscono: la strappano */
       const gone = [];                                                /* rovi leggeri da togliere dopo la fusione */
-      [p].concat(nb).forEach(([r, c]) => { const x = at(s, r, c); if (x && x.rovoId) gone.push({ id: x.rovoId, at: x.rovoAt }); if (x) { delete x.freed; delete x.rovoId; delete x.rovoAt; } });
+      [p].concat(nb).forEach(([r, c]) => { const x = at(s, r, c); if (x && x.rovoId) gone.push({ id: x.rovoId, at: x.rovoAt, z: !!x.zol }); if (x) { delete x.freed; delete x.rovoId; delete x.rovoAt; delete x.zol; } });
       const from = nb.map(([r, c]) => { const x = at(s, r, c); s.grid[r * s.C + c] = null; act.delete(x.id); return { id: x.id, r, c, g: x.g }; });
       s.grid[p[0] * s.C + p[1]] = null; s.grid[L[0] * s.C + L[1]] = me;   /* il pezzo che resta va nella casella della fusione */
       combo++;
@@ -302,13 +313,13 @@
       flySweep(s, steps);
     }
     /* pezzo uscito da un rovo leggero che alla fine non si è unito: il rovo sparisce lo stesso */
-    const left = []; s.grid.forEach(x => { if (x && x.rovoId) { left.push({ id: x.rovoId, at: x.rovoAt }); delete x.freed; delete x.rovoId; delete x.rovoAt; } });
+    const left = []; s.grid.forEach(x => { if (x && x.rovoId) { left.push({ id: x.rovoId, at: x.rovoAt, z: !!x.zol }); delete x.freed; delete x.rovoId; delete x.rovoAt; delete x.zol; } });
     if (left.length) rovoGone(s, steps, left);
     return combo;
   }
   function rovoGone(s, steps, list) {
-    const bg = s.goals.find(g => g.type === 'rovo');
-    steps.push({ t: 'bush', hits: list.map(o => { if (bg) bg.got++; return { id: o.id, r: o.at[0], c: o.at[1], hp: 0, rovo: true }; }) });
+    steps.push({ t: 'bush', hits: list.map(o => { const bg = s.goals.find(g => g.type === (o.z ? 'zolla' : 'rovo')); if (bg) bg.got++;
+      return o.z ? { id: o.id, r: o.at[0], c: o.at[1], hp: 0, zolla: true } : { id: o.id, r: o.at[0], c: o.at[1], hp: 0, rovo: true }; }) });
   }
 
   /* ---- farfalle, ragnatele, lanterne (6/12) ---- */
@@ -384,14 +395,14 @@
     lightLamps(s, lamps, steps);
     /* 6/12, l'utente: "un merge vicino al leggero non toglie il leggero… il leggero viene rimosso solo se il merge avviene dentro il
        leggero": il rovo leggero col pezzo dentro non prende colpi dalle fusioni accanto (si toglie unendo il pezzo dentro, freeRovi) */
-    const hits2 = hits.filter(([, , x]) => !(x.rovo && x.bush === 1 && x.hide));
+    const hits2 = hits.filter(([, , x]) => !((x.rovo || x.zolla) && x.bush === 1 && x.hide));   /* la zolla col pezzo sepolto nemmeno (7/12) */
     if (!hits2.length) return;
     const st = { t: 'bush', hits: [] };
     hits2.forEach(([r, c, x]) => {
       x.bush--; if (x.rovo) s.rovoHit = true;
-      const h = { id: x.id, r, c, hp: x.bush, hide: x.hide, rovo: !!x.rovo };
+      const h = { id: x.id, r, c, hp: x.bush, hide: x.hide, rovo: !!x.rovo }; if (x.zolla) h.zolla = true;
       if (x.bush <= 0) {
-        const bg = s.goals.find(g => g.type === (x.rovo ? 'rovo' : 'bush')); if (bg) bg.got++;
+        const bg = s.goals.find(g => g.type === (x.zolla ? 'zolla' : x.rovo ? 'rovo' : 'bush')); if (bg) bg.got++;
         if (x.hide) { const np = { id: s.nid++, g: x.hide }; s.grid[r * s.C + c] = np; h.free = np.id; if (act) act.add(np.id); if (np.g > s.best) s.best = np.g; }
         else s.grid[r * s.C + c] = null;
       }
@@ -486,7 +497,7 @@
     let best = -1, bv = -1;
     s.grid.forEach((x, i) => {
       if (!x) return; let v = -1; const r = Math.floor(i / s.C);
-      if (x.bush) v = (want(x.rovo ? 'rovo' : 'bush') ? 10000 : 5000) + x.bush * 1000 + r * 10 + (x.hide ? 5 : 0);
+      if (x.bush) v = (want(x.zolla ? 'zolla' : x.rovo ? 'rovo' : 'bush') ? 10000 : 5000) + x.bush * 1000 + r * 10 + (x.hide ? 5 : 0);
       else if (x.vase) v = (want('vase') ? 10000 : 5000) + x.vase * 1000 + r * 10;
       else if (x.lamp) v = (want('lamp') ? 10000 : 5000) + 1000 + r * 10;
       else if (x.fly) v = (want('fly') ? 10000 : 4000) + 1000 + r * 10;   /* l'Ape libera la farfalla */
@@ -635,9 +646,9 @@
       if (x.vase) { vases.push([r, c, x]); return; }
       if (!x.bush) return;                                              /* formiche e fuoco: i poteri non li toccano */
       x.bush = Math.max(0, x.bush - hit); if (x.rovo) s.rovoHit = true;
-      const h = { id: x.id, r, c, hp: x.bush, hide: x.hide, rovo: !!x.rovo };
+      const h = { id: x.id, r, c, hp: x.bush, hide: x.hide, rovo: !!x.rovo }; if (x.zolla) h.zolla = true;
       if (x.bush <= 0) {
-        const bg = s.goals.find(g => g.type === (x.rovo ? 'rovo' : 'bush')); if (bg) bg.got++;
+        const bg = s.goals.find(g => g.type === (x.zolla ? 'zolla' : x.rovo ? 'rovo' : 'bush')); if (bg) bg.got++;
         if (x.hide) { const np = { id: s.nid++, g: x.hide }; s.grid[r * s.C + c] = np; h.free = np.id; act.push(np.id); if (np.g > s.best) s.best = np.g; }
         else s.grid[r * s.C + c] = null;
       }

@@ -389,7 +389,11 @@ window.V3_EN_HINTS = {
 "Ogni due mosse si sposta su un altro pezzo.": "Every two moves it moves to another piece.",
 "Novità: le <b>ragnatele</b>! Trattengono i pezzi anche se sotto c'è spazio.": "New: <b>cobwebs</b>! They hold pieces even if there is room below.",
 "Per strapparne una, fai una fusione sulla sua casella o in quella accanto.": "To tear one, merge on its cell or on the one next to it.",
-"Fai una fusione accanto a una <b>lanterna</b> per accenderla e illuminare le caselle vicine.": "Merge next to a <b>lantern</b> to light it up and brighten the nearby cells."
+"Fai una fusione accanto a una <b>lanterna</b> per accenderla e illuminare le caselle vicine.": "Merge next to a <b>lantern</b> to light it up and brighten the nearby cells.",
+"Novità: le <b>zolle di terra</b>! Dentro c'è un pezzo sepolto.": "New: <b>clods of earth</b>! There is a piece buried inside.",
+"Fai cadere accanto un pezzo uguale: la fusione avviene lì e la terra sparisce.": "Drop an equal piece next to it: the merge happens there and the earth disappears.",
+"Novità: i <b>massi</b>! Non si muovono e non si rompono: né con le fusioni, né con l'Ape, né con i poteri.": "New: <b>boulders</b>! They don't move and can't be broken: not by merges, not by the Bee, not by boosters.",
+"Gioca intorno a loro.": "Play around them."
 };
 window.V3_EN_PIECES = {"Seme": "Seed", "Germoglio": "Sprout", "Piantina": "Seedling", "Fiore": "Flower", "Pianta fiorita": "Flowering plant", "Cespuglietto fiorito": "Small flowering bush", "Cespuglio fiorito": "Flowering bush", "Alberello in fiore": "Blossoming sapling", "Albero in fiore": "Blossoming tree", "Grande albero in fiore": "Great blossoming tree", "Casetta sull'albero": "Treehouse", "Albero delle stelle": "Star tree"};
 window.V3_EN_PLUR = {"Semi": "Seeds", "Germogli": "Sprouts", "Piantine": "Seedlings", "Fiori": "Flowers", "Piante fiorite": "Flowering plants", "Cespuglietti fioriti": "Small flowering bushes", "Cespugli fioriti": "Flowering bushes", "Alberelli in fiore": "Blossoming saplings", "Alberi in fiore": "Blossoming trees", "Grandi alberi in fiore": "Great blossoming trees", "Casette sull'albero": "Treehouses"};
@@ -401,7 +405,7 @@ window.V3_EN_NAMES = {
 "Il cespuglio": "The bush",
 "Fiori e foglie": "Flowers and leaves",
 "La siepe bassa": "The low hedge",
-"Il martello": "The hammer",
+"Le prime siepi": "The first hedges",
 "Il giardino segreto": "The secret garden",
 "Il cespuglio fitto": "The thick bush",
 "La siepe": "The hedge",
@@ -411,7 +415,7 @@ window.V3_EN_NAMES = {
 "La scopa": "The broom",
 "Due piante": "Two plants",
 "Tre piante": "Three plants",
-"L'ape": "The bee",
+"Il cespuglio di more": "The blackberry bush",
 "Le api al lavoro": "Busy bees",
 "Le piante grandi": "The big plants",
 "Il muretto": "The little wall",

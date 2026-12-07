@@ -395,5 +395,33 @@ ok(!s.grid.some(x => x && x.rovo) && s.goals[0].got === 1 && s.grid[32] && s.gri
     if (b && JSON.stringify(V.snap(a)) !== JSON.stringify(V.snap(b))) diff++;
   }
   ok(cnt > 50 && diff === 0, 'partita ripresa: va avanti uguale (' + cnt + ' livelli, ' + diff + ' diversi)'); }
+// 7/12: zolla di terra (dal 50): il pezzo sepolto si unisce lì e la terra sparisce; le fusioni accanto non la toccano; non cresce mai
+{ const s = V.newGame({ moves: 20, spawn: [1], goals: [{ zolla: true }], map: ['z2 . . . .', '1 3 . . .'] }, 5);
+  ok(s.goals[0].n === 1 && V.landRow(s, 0) === 4, 'zolla: obiettivo contato, sta ferma e il pezzo si posa sopra');
+  s.cur = 1; V.drop(s, 2); s.cur = 1; V.drop(s, 2);                  /* una fusione lontana e una mossa a vuoto: la zolla resta uguale */
+  ok(V.at(s, 5, 0).zolla && V.at(s, 5, 0).bush === 1 && s.goals[0].got === 0, 'zolla: le mosse a vuoto non la fanno crescere');
+  s.cur = 3; V.drop(s, 1); ok(V.at(s, 5, 0) && V.at(s, 5, 0).zolla, 'zolla: una fusione accanto non la toglie');
+  s.cur = 2; const r = V.drop(s, 1);
+  ok(s.goals[0].got === 1 && !s.grid.some(x => x && x.zolla) && r.steps.some(x => x.t === 'rovofree' && x.items[0].zolla) && r.steps.some(x => x.t === 'bush' && x.hits.some(h => h.zolla)), 'zolla: il pezzo uguale accanto si unisce col sepolto e la terra sparisce'); }
+{ const s = V.newGame({ moves: 20, spawn: [1], goals: [{ zolla: true }], map: ['z3 . . . .', '1 2 . . .'] }, 5);
+  const t = V.apeTarget(s); ok(t && t[0] === 5 && t[1] === 0, 'zolla: l\'Ape la prende come ostacolo');
+  const r = V.apeFly(s, [6, 4]); ok(s.goals[0].got === 1 && V.at(s, 5, 0) && V.at(s, 5, 0).g === 3, 'zolla: l\'Ape la toglie e il pezzo resta'); }
+// 7/12: massi (dal 75): fermi, niente li rompe
+{ const s = V.newGame({ moves: 20, spawn: [1], goals: [{ make: 3, n: 1 }], map: ['. m . . .', '1 2 . . .'] }, 5);
+  ok(V.landRow(s, 1) === 4, 'masso: il pezzo si posa sopra');
+  V.hammer(s, 5, 1); ok(V.at(s, 5, 1) && V.at(s, 5, 1).rock, 'masso: il Martello non lo rompe');
+  V.broom(s, 6); ok(V.at(s, 5, 1) && V.at(s, 5, 1).rock, 'masso: la Scopa non lo rompe; resta sospeso dove era');
+  ok(V.apeTarget(s) === null || !V.at(s, V.apeTarget(s)[0], V.apeTarget(s)[1]).rock, 'masso: l\'Ape non lo cerca');
+  ok(!V.canDrop(Object.assign(V.clone(s), {}), 1) || V.landRow(s, 1) === 4, 'masso: la colonna sopra resta libera'); }
+{ const s = V.newGame({ moves: 20, spawn: [1], goals: [{ make: 4, n: 1 }], map: ['2 m 2 . .'] }, 5);
+  s.cur = 2; V.drop(s, 1); ok(V.at(s, 6, 1).rock && V.at(s, 5, 1) && V.at(s, 5, 1).g === 2, 'masso: i pezzi uguali ai lati non si uniscono attraverso il masso'); }
+// 7/12: livelli 50 e 75 spiegano zolle e massi; zolle e massi compaiono nei livelli dopo
+{ const LV = LEVELS, L50 = LV[49], L75 = LV[74];
+  ok(L50.goals.some(g => g.zolla) && /zolle di terra/.test(L50.hint) && L50.map.some(r => /\bz\d/.test(r)), 'livello 50: le zolle, con la spiegazione');
+  ok(/massi/.test(L75.hint) && L75.map.some(r => /\bm\b/.test(r)), 'livello 75: i massi, con la spiegazione');
+  ok(!LV.slice(0, 49).some(l => (l.map || []).some(r => /\bz\d|\bm\b/.test(r))), 'prima del 50 niente zolle né massi');
+  ok(!LV.slice(50, 74).some(l => (l.map || []).some(r => /\bm\b/.test(r))), 'prima del 75 niente massi');
+  ok(LV.slice(50, 100).filter(l => (l.map || []).some(r => /\bz\d/.test(r))).length >= 8, 'zolle in diversi livelli dopo il 50');
+  ok(LV.slice(75, 100).filter(l => (l.map || []).some(r => /\bm\b/.test(r))).length >= 4, 'massi in diversi livelli dopo il 75'); }
 console.log(bad ? `${bad} su ${n} NON vanno` : `tutte ${n} le prove vanno`);
 process.exit(bad ? 1 : 0);

@@ -147,6 +147,10 @@
   .bush.rovo.leggero .bs.rp { display: none; } .bush.rovo.leggero .bs.rl, .bush.rovo.leggero .hid { display: block; }   /* leggero: si vede il pezzo dentro */
   .bush.rovo.vuoto .hid { display: none !important; }                /* il pezzo è uscito per unirsi: la cornice resta sopra finché finisce la fusione */
   .fire { position: absolute; left: 0; top: 0; width: var(--cs); height: var(--cs); }
+  /* 7/12: zolla di terra (il pezzo sepolto si vede sopra la terra) e masso */
+  .bush.zolla .hid { display: block; top: 6%; } .bush.zolla .bs.zl { top: 18%; height: 86%; } .bush.zolla.vuoto .hid { display: none !important; }
+  .rock { position: absolute; left: 0; top: 0; width: var(--cs); height: var(--cs); }
+  .rock img { position: absolute; left: -3%; top: -3%; width: 106%; height: 106%; }
   /* animati (6/12, l'utente: "il fuoco deve essere animato, o creiamo una gif o particelle", "anche la formica la farei animata",
      "e la palude magari con le bolle che gorgoglia") */
   .fire img { position: absolute; inset: 4%; width: 92%; height: 92%; animation: flick .45s ease-in-out infinite alternate; transform-origin: 50% 90%; }
@@ -617,20 +621,20 @@
   .pzPage.lockd canvas { display: block; border-radius: 10px; }
   .pzPage .lkO { position: absolute; inset: 6px; border-radius: 10px; display: grid; place-items: center; }
   .pzPage .lkO img { width: 34%; max-width: 130px; filter: drop-shadow(0 6px 8px rgba(0,0,0,.35)); }
-  /* Scalata del mese (6/12) */
-  #passBtn { position: absolute; left: 0; top: 0; z-index: 4; width: 58px; display: grid; justify-items: center; }
-  #passBtn img { width: 50px; height: 50px; filter: drop-shadow(0 3px 2px rgba(0,0,0,.3)); }
-  #passBtn b { position: absolute; top: 5px; left: 0; right: 0; text-align: center; font: 900 18px/26px var(--fd); color: #fff; --o: #8a5a00; text-shadow: 0 1.5px 0 var(--o), 1.5px 0 0 var(--o), -1.5px 0 0 var(--o), 0 -1.5px 0 var(--o); }
-  #passBtn small { margin-top: -4px; padding: 1px 6px; border-radius: 8px; background: #fff; color: var(--navy); font: 900 11px/15px var(--fd); box-shadow: 0 2px 0 rgba(0,0,0,.15); }
-  #passBtn .dot { position: absolute; top: 0; right: 2px; width: 14px; height: 14px; border-radius: 50%; background: #e33; border: 2px solid #fff; display: none; } #passBtn .dot.on { display: block; }
+  /* Scalata del mese (6/12); 7/12, l'utente: "ingrandisci almeno di 1,5 volte le icone della classifica e del fiocco nella home" */
+  #passBtn { position: absolute; left: 0; top: 0; z-index: 4; width: 87px; display: grid; justify-items: center; }
+  #passBtn img { width: 75px; height: 75px; filter: drop-shadow(0 3px 2px rgba(0,0,0,.3)); }
+  #passBtn b { position: absolute; top: 8px; left: 0; right: 0; text-align: center; font: 900 26px/38px var(--fd); color: #fff; --o: #8a5a00; text-shadow: 0 2px 0 var(--o), 2px 0 0 var(--o), -2px 0 0 var(--o), 0 -2px 0 var(--o); }
+  #passBtn small { margin-top: -6px; padding: 1px 8px; border-radius: 10px; background: #fff; color: var(--navy); font: 900 14px/19px var(--fd); box-shadow: 0 2px 0 rgba(0,0,0,.15); }
+  #passBtn .dot { position: absolute; top: 0; right: 4px; width: 18px; height: 18px; border-radius: 50%; background: #e33; border: 2px solid #fff; display: none; } #passBtn .dot.on { display: block; }
   #passBtn.bump { animation: pzbump .35s ease-out; }
   #home.past #passBtn { display: none; }
   /* evento speciale (7/12): bottone a destra, di fronte alla Scalata */
-  #evBtn { position: absolute; right: 0; top: 0; z-index: 4; width: 62px; display: none; justify-items: center; }
+  #evBtn { position: absolute; right: 0; top: 0; z-index: 4; width: 93px; display: none; justify-items: center; }
   #evBtn.on { display: grid; } #home.past #evBtn { display: none !important; }
-  #evBtn img { width: 50px; height: 50px; filter: drop-shadow(0 3px 2px rgba(0,0,0,.35)); animation: evBob 2.6s ease-in-out infinite; }
-  #evBtn b { position: absolute; top: 30px; right: 0; min-width: 24px; padding: 0 5px; border-radius: 10px; background: #e33; border: 2px solid #fff; color: #fff; font: 900 13px/18px var(--fd); text-align: center; }
-  #evBtn small { margin-top: -4px; padding: 1px 6px; border-radius: 8px; background: #fff; color: var(--navy); font: 900 11px/15px var(--fd); box-shadow: 0 2px 0 rgba(0,0,0,.15); white-space: nowrap; }
+  #evBtn img { width: 75px; height: 75px; filter: drop-shadow(0 3px 2px rgba(0,0,0,.35)); animation: evBob 2.6s ease-in-out infinite; }
+  #evBtn b { position: absolute; top: 44px; right: 0; min-width: 32px; padding: 0 7px; border-radius: 14px; background: #e33; border: 2px solid #fff; color: #fff; font: 900 17px/25px var(--fd); text-align: center; }
+  #evBtn small { margin-top: -6px; padding: 1px 8px; border-radius: 10px; background: #fff; color: var(--navy); font: 900 14px/19px var(--fd); box-shadow: 0 2px 0 rgba(0,0,0,.15); white-space: nowrap; }
   @keyframes evBob { 50% { transform: translateY(-3px) rotate(10deg); } }
   #evScr { --e1: #3f6fe0; --e2: #11286e; padding-left: 0; padding-right: 0; padding-bottom: 0; background: radial-gradient(ellipse at 50% 25%, var(--e1) 0, var(--e2) 75%); }
   #evScr::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .18;
@@ -987,7 +991,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261207-1422</p>
+    <p class="ver" id="ver">versione 20261207-1534</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -1020,16 +1024,16 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261207-1422"></script>
-<script src="lingua.js?v=20261207-1422"></script>
+<script src="lingua_en.js?v=20261207-1534"></script>
+<script src="lingua.js?v=20261207-1534"></script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261207-1422"></script>
-<script src="logica.js?v=20261207-1422"></script>
-<script src="livelli.js?v=20261207-1422"></script>
-<script src="serra.js?v=20261207-1422"></script>
-<script src="puzzle.js?v=20261207-1422"></script>
-<script src="mondo.js?v=20261207-1422"></script>
-<script src="minigioco.js?v=20261207-1422"></script>
+<script src="musica.js?v=20261207-1534"></script>
+<script src="logica.js?v=20261207-1534"></script>
+<script src="livelli.js?v=20261207-1534"></script>
+<script src="serra.js?v=20261207-1534"></script>
+<script src="puzzle.js?v=20261207-1534"></script>
+<script src="mondo.js?v=20261207-1534"></script>
+<script src="minigioco.js?v=20261207-1534"></script>
 <script>
 (function () {
   'use strict';
@@ -1210,7 +1214,7 @@
     if (P.pz.n !== PUZZLE.N) { const opened = 48 - P.pz.order.length; P.stars += Math.ceil(opened / 5) * PUZZLE.COST; P.pz = PUZZLE.fresh(P.pz.k || 0); save(); }
     return P.pz;
   };
-  let starFly = 0;
+  let starFly = 0, evFly = null;                                     /* 7/12, l'utente: "finito il livello oltre le monete anche i fiocchi di neve e gli altri oggetti a tema devono andare a finire nell'evento" */
   const PZ = PUZZLE({
     state: pzState, puzzles: W.puzzles, stars: () => P.stars, save, muted: () => P.mute, spd: SPD, toast, starImg: ART + 'ui/stella.webp', pieceImg: MY + 'pezzo.webp',
     spend: n => { P.stars -= n; EV('pk', P.stars); save(); renderBar(); bumpBar('cStars'); }, blocked: () => busy || $('ov').classList.contains('on') || hv >= 0, onDone: puzzleDone });
@@ -1674,7 +1678,7 @@
   const setG = (el, g) => { el.dataset.g = g; el.firstChild.src = pic(g); };
   const picX = x => V.isSpecial(x) ? SPI[x] : pic(x);
   const curSrc = () => s.jolly ? JOLLY : picX(s.cur);
-  const vaseM = new Map(), antM = new Map(), fireM = new Map(), lampM = new Map(), webM = new Map(), darkM = new Map();
+  const vaseM = new Map(), antM = new Map(), fireM = new Map(), lampM = new Map(), webM = new Map(), darkM = new Map(), rockM = new Map();
   const FLY_IMG = 'art/farfalla.webp', WEB_IMG = 'art/ragnatela.webp', LAMP_IMG = 'art/lanterna.webp', LAMP_ON = 'art/lanterna_accesa.webp';   /* disegni dell'utente (6/12) */   /* provvisori (6/12) */
   function addFly(el) { if (el && !el.querySelector('.bfly')) { const b = document.createElement('i'); b.className = 'bfly'; el.appendChild(b); } }
   function makeLamp(x, r, c) { const el = document.createElement('div'); el.className = 'lamp'; el.style.transform = tf(r, c); el.innerHTML = `<img src="${LAMP_IMG}" alt="">`; $('lampLay').appendChild(el); lampM.set(x.id, el); return el; }
@@ -1695,14 +1699,21 @@
       { transform: `translate(${x1 - h}px, ${y1 - h}px) rotate(8deg)` }], 620, 'ease-in-out').then(() => f.remove());
   }
   const ANT_IMG = MY + 'formica.webp', ROVI_IMG = MY + 'rovi.webp', ROVI_F = MY + 'rovi_cornice.webp', FIRE_IMG = MY + 'fuoco.webp';   /* disegni dell'utente (6/12) */
+  const ZOLLA_IMG = MY + 'zolla.webp', ROCK_IMG = MY + 'masso.webp', ZOLLA_P = [1, 2, 3].map(k => MY + 'zolla_p' + k + '.webp');   /* 7/12: provvisori, finché arrivano i disegni */
   function makeVase(x, r, c) { const el = makePiece(null, 0, r, c, 'vase', vasoImg(x.vase)); vaseM.set(x.id, el); return el; }
   function makeAnt(x, r, c) { const el = makePiece(null, 0, r, c, 'ant', 'spr:formica'); antM.set(x.id, el); return el; }
   function makeFire(x, r, c) {
     const el = document.createElement('div'); el.className = 'fire'; el.style.transform = tf(r, c);
     el.innerHTML = `<img src="${FIRE_IMG}" alt=""><i></i><i></i><i></i><i></i><b>${x.fire}</b>`; $('bushLay').appendChild(el); fireM.set(x.id, el); return el;
   }
+  function makeRock(x, r, c) { const el = document.createElement('div'); el.className = 'rock'; el.style.transform = tf(r, c); el.innerHTML = `<img src="${ROCK_IMG}" alt="">`; $('bushLay').appendChild(el); rockM.set(x.id, el); return el; }
   const bushV = (r, c) => 1 + (c + 2 * r) % 3;                        /* variante del cespuglio: le vicine sono diverse */
   function makeBush(x, r, c) {
+    if (x.zolla) {                                                     /* zolla: il pezzo sepolto spunta dalla terra (7/12) */
+      const e = document.createElement('div'); e.className = 'bush zolla'; e.style.transform = tf(r, c);
+      e.innerHTML = `${x.hide ? `<img class="hid" src="${pic(x.hide)}" alt="">` : ''}<img class="bs zl" src="${ZOLLA_IMG}" alt="">`;
+      $('bushLay').appendChild(e); bushes.set(x.id, e); return e;
+    }
     if (x.rovo) {                                                      /* rovo: il pezzo inglobato si vede in mezzo */
       const e = document.createElement('div'); e.className = 'bush rovo'; e.style.transform = tf(r, c);
       if (x.bush === 1) e.classList.add('leggero');
@@ -1716,10 +1727,10 @@
     $('bushLay').appendChild(el); bushes.set(x.id, el); return el;
   }
   function drawAll() {
-    pcs.clear(); bushes.clear(); vaseM.clear(); antM.clear(); fireM.clear(); lampM.clear(); webM.clear(); darkM.clear();
+    pcs.clear(); bushes.clear(); vaseM.clear(); antM.clear(); fireM.clear(); lampM.clear(); webM.clear(); darkM.clear(); rockM.clear();
     ['pcLay', 'bushLay', 'webLay', 'darkLay', 'lampLay'].forEach(k => { $(k).innerHTML = ''; });
     s.grid.forEach((x, i) => { if (!x) return; const r = Math.floor(i / s.C), c = i % s.C; if (x.bush) makeBush(x, r, c); else if (x.vase) makeVase(x, r, c); else if (x.ant) makeAnt(x, r, c); else if (x.fire) makeFire(x, r, c);
-      else if (x.lamp) makeLamp(x, r, c); else { const e = makePiece(x.id, x.g, r, c); if (x.fly) addFly(e); } });
+      else if (x.lamp) makeLamp(x, r, c); else if (x.rock) makeRock(x, r, c); else { const e = makePiece(x.id, x.g, r, c); if (x.fly) addFly(e); } });
     (s.web || []).forEach((w, i) => { if (w) makeWeb(i); });
     (s.dark || []).forEach((d, i) => { if (d) makeDark(i); });
     [...$('cells').children].forEach((d, i) => d.classList.toggle('sw', !!(s.sw && s.sw[i])));
@@ -1728,7 +1739,7 @@
   }
   const goalIc = g => g.type === 'make' ? `<img src="${pic(g.g)}" alt="">` : g.type === 'vase' ? '<span class="vaseic"></span>' : g.type === 'ant' ? `<img src="${ANT_IMG}" alt="">`
     : g.type === 'rovo' ? `<img src="${ROVI_IMG}" alt="">` : g.type === 'palude' ? '<span class="swic"></span>' : g.type === 'fly' ? `<img src="${FLY_IMG}" alt="">`
-    : g.type === 'web' ? `<img src="${WEB_IMG}" alt="" style="background:#7a8aa3;border-radius:50%">` : g.type === 'lamp' ? `<img src="${LAMP_IMG}" alt="">` : '<span class="bushic"></span>';
+    : g.type === 'web' ? `<img src="${WEB_IMG}" alt="" style="background:#7a8aa3;border-radius:50%">` : g.type === 'lamp' ? `<img src="${LAMP_IMG}" alt="">` : g.type === 'zolla' ? `<img src="${ZOLLA_IMG}" alt="">` : '<span class="bushic"></span>';
   function drawGoals() {
     const el = $('goals'), ics = s.goals.map(goalIc), key = ics.join('|');
     if (el._ics !== key || el.children.length !== ics.length) {           /* icone nuove (altro livello): si rifà; se no cambia solo il numero */
@@ -1939,10 +1950,10 @@
     }, 40);
   }
   const ROVO_P = [1, 2, 3, 4, 5].map(k => MY + 'rovo_p' + k + '.webp');
-  function leaves(x, y, n, size, rovo) {                               /* rovo: anche pezzetti di rovo (more, spine) */
+  function leaves(x, y, n, size, rovo) {                               /* rovo: anche pezzetti di rovo (more, spine); 'zolla': solo terra */
     const k0 = size || cs;
     for (let k = 0; k < n; k++) {
-      const d = document.createElement('img'); d.className = 'leaf'; d.src = rovo && k % 2 === 0 ? ROVO_P[Math.floor(Math.random() * 5)] : `${ART}mondo1/cespuglio/foglia${1 + Math.floor(Math.random() * 12)}.webp`;
+      const d = document.createElement('img'); d.className = 'leaf'; d.src = rovo === 'zolla' ? ZOLLA_P[k % 3] : rovo && k % 2 === 0 ? ROVO_P[Math.floor(Math.random() * 5)] : `${ART}mondo1/cespuglio/foglia${1 + Math.floor(Math.random() * 12)}.webp`;
       d.style.left = x + 'px'; d.style.top = y + 'px'; $('fx').appendChild(d);
       const dx = (Math.random() - .5) * k0 * 2.2, up = k0 * (.4 + Math.random() * .6), rot = (Math.random() - .5) * 540;
       anim(d, [{ transform: 'translate(0,0) rotate(0)', opacity: 1 },
@@ -2013,13 +2024,13 @@
         snd('cespuglio');
         st.hits.forEach(h => {
           const el = bushes.get(h.id); const [x, y] = cellXY(h.r, h.c);
-          leaves(x, y, h.hp <= 0 ? (h.rovo ? 9 : 7) : 4, null, h.rovo);
+          leaves(x, y, h.hp <= 0 ? (h.rovo || h.zolla ? 9 : 7) : 4, null, h.zolla ? 'zolla' : h.rovo);
           if (!el) return;
           if (h.hp === 1) { el.classList.add(h.rovo ? 'leggero' : 'rado'); anim(el, [{ transform: el.style.transform + ' scale(1.12)' }, { transform: el.style.transform }], 220, 'ease-out'); }
           else if (h.hp <= 0) {
             bushes.delete(h.id); daily('bush');
             anim(el, [{ transform: el.style.transform, opacity: 1 }, { transform: el.style.transform + ' scale(1.35)', opacity: 0 }], 300, 'ease-out').then(() => el.remove());
-            const bg = s.goals.findIndex(g => g.type === (h.rovo ? 'rovo' : 'bush')); if (bg >= 0) bumpGoal(bg);
+            const bg = s.goals.findIndex(g => g.type === (h.zolla ? 'zolla' : h.rovo ? 'rovo' : 'bush')); if (bg >= 0) bumpGoal(bg);
             if (h.free) { const p = makePiece(h.free, h.hide, h.r, h.c); pop(p.firstChild, 1.4); sparks(x, y, 8); }
           }
         });
@@ -2192,7 +2203,8 @@
     /* sicurezza: il disegno combacia con lo stato */
     let ok = true;
     s.grid.forEach(x => { if (x && x.g && (!pcs.has(x.id) || +pcs.get(x.id).dataset.g !== x.g)) ok = false; if (x && x.bush && !bushes.has(x.id)) ok = false; if (x && x.vase && !vaseM.has(x.id)) ok = false;
-      if (x && x.ant && !antM.has(x.id)) ok = false; if (x && x.fire && !fireM.has(x.id)) ok = false; });
+      if (x && x.ant && !antM.has(x.id)) ok = false; if (x && x.fire && !fireM.has(x.id)) ok = false; if (x && x.rock && !rockM.has(x.id)) ok = false; });
+    if (rockM.size !== s.grid.filter(x => x && x.rock).length) ok = false;
     if (vaseM.size !== s.grid.filter(x => x && x.vase).length || antM.size !== s.grid.filter(x => x && x.ant).length || fireM.size !== s.grid.filter(x => x && x.fire).length) ok = false;
     if (bushes.size !== s.grid.filter(x => x && x.bush).length) ok = false;
     if (lampM.size !== s.grid.filter(x => x && x.lamp).length || webM.size !== (s.web || []).reduce((a, b) => a + b, 0) || darkM.size !== (s.dark || []).reduce((a, b) => a + b, 0)) ok = false;
@@ -2219,7 +2231,7 @@
       const coins = L[lvI].hard ? WIN_HARD : WIN_COINS;
       if (dbgRun) { snd('fine'); const c = ov(tl`<h2>Livello ${lvI + 1} superato!</h2><p>Livello di prova: niente stella, niente progressi.</p><button class="bt" id="okBtn">Continua</button>`); c.querySelector('#okBtn').onclick = () => { snd('tasto'); goHome(); }; return; }
       EV('lw', lvI + 1, s.moves, lvSec(), s.extra || 0, s.adMoves ? 1 : 0, s.pwN || 0, P.trN || 1);
-      P.inLv = 0; lvDrop(); P.stars++; P.st = (P.st || 0) + 1; P.coins += coins; P.lvl = Math.max(P.lvl, lvI + 1); daily('win'); wkAdd(1); const eg = evWin(L[lvI].hard); save(); snd('fine'); starFly++;
+      P.inLv = 0; lvDrop(); P.stars++; P.st = (P.st || 0) + 1; P.coins += coins; P.lvl = Math.max(P.lvl, lvI + 1); daily('win'); wkAdd(1); const eg = evWin(L[lvI].hard); if (eg) evFly = eg; save(); snd('fine'); starFly++;
       const c = ov(tl`<h2>Livello superato!</h2><img class="bigstar" src="${ART}ui/stella.webp" alt="">
         <div class="gifts"><span><img src="${ART}ui/stella.webp" alt="">+1</span><span><img src="${ART}ui/moneta.webp" alt="">+${fmt(coins)}</span>${eg ? `<span><img src="${eg.img}" alt="">+${eg.add}</span>` : ''}</div>
         <button class="bt" id="okBtn">Continua</button>`);
@@ -2263,7 +2275,7 @@
     c.querySelector('#yBtn').onclick = () => { if (!dbgRun) EV('lq', lvI + 1, lvSec(), s.moves, goalPct()); payLife(); lvDrop(); goHome(); };
     c.querySelector('#nBtn').onclick = () => closeOv();
   };
-  function goHome(page) { show('home'); hv = page >= 0 && page <= maxPage() && page !== curPage() ? page : -1; renderHome(); if (starFly) { const n = starFly; starFly = 0; PZ.flyStar($('playBtn'), n); } if (P.lvl >= 1) notiAsk(); if (P.vaultPay) setTimeout(vaultNotice, 1200); renderEvBtn(); if (P.evPend && P.evPend.length) { clearTimeout(evPendT); evPendT = setTimeout(evPend, 1400); } }   /* la stella del livello vinto vola nel pacchetto; la cassaforte rimasta in sospeso (partita ripresa) */
+  function goHome(page) { show('home'); hv = page >= 0 && page <= maxPage() && page !== curPage() ? page : -1; renderHome(); if (starFly) { const n = starFly; starFly = 0; PZ.flyStar($('playBtn'), n); } if (P.lvl >= 1) notiAsk(); if (P.vaultPay) setTimeout(vaultNotice, 1200); renderEvBtn(); const ef = evFly; evFly = null; if (ef) evFlyGo(ef); if (P.evPend && P.evPend.length) { clearTimeout(evPendT); evPendT = setTimeout(evPend, ef ? 1900 : 1400); } }   /* la stella del livello vinto vola nel pacchetto; la cassaforte rimasta in sospeso (partita ripresa) */
 
   /* ================= la Serra ================= */
   let SB = null, sc = 60, drag = null, lastTap = { i: -1, t: 0 };
@@ -2887,6 +2899,15 @@
     return '';
   }
   const evDay = e => +e.to.slice(8, 10) + ' ' + MESI[+e.to.slice(5, 7) - 1];
+  /* i gettoni del livello vinto volano dal pulsante Gioca all'evento e il numero sale uno alla volta */
+  async function evFlyGo(f) {
+    const b = $('evBtn'), from = $('playBtn'), e = evNow(); if (!e || !b.offsetParent || !from || !from.offsetParent) return;
+    const n = evSt(e.id).n, nEl = $('evN'), r = from.getBoundingClientRect(), k = Math.min(6, f.add * 3);
+    nEl.textContent = Math.max(0, n - f.add); await wait(450);
+    for (let j = 0; j < k; j++) setTimeout(() => flyTo(f.img, r.left + r.width / 2 + (j - (k - 1) / 2) * 22, r.top + r.height * .3, 40, $('evIc'), () => {
+      const got = Math.round((j + 1) / k * f.add); nEl.textContent = n - f.add + got; if (j === k - 1) { nEl.textContent = n; snd('monete'); }
+      bumpBar('evBtn'); }), j * 110 * SPD);
+  }
   function renderEvBtn() {
     const e = evNow(), b = $('evBtn'); b.classList.toggle('on', !!e); if (!e) return;
     setSrc($('evIc'), e.tok); $('evN').textContent = evSt(e.id).n; $('evLb').textContent = e.n;
@@ -3566,11 +3587,12 @@
     check: () => {
       const bad = [];
       s.grid.forEach((x, i) => {
-        if (!x) return; const r = Math.floor(i / s.C), c = i % s.C, el = x.bush ? bushes.get(x.id) : x.vase ? vaseM.get(x.id) : x.ant ? antM.get(x.id) : x.fire ? fireM.get(x.id) : x.lamp ? lampM.get(x.id) : pcs.get(x.id);
+        if (!x) return; const r = Math.floor(i / s.C), c = i % s.C, el = x.bush ? bushes.get(x.id) : x.vase ? vaseM.get(x.id) : x.ant ? antM.get(x.id) : x.fire ? fireM.get(x.id) : x.lamp ? lampM.get(x.id) : x.rock ? rockM.get(x.id) : pcs.get(x.id);
         if (!el) { bad.push('manca ' + r + ',' + c); return; }
         if (el.style.transform !== tf(r, c)) bad.push(T('posto ') + r + ',' + c + ' ' + el.style.transform);
         if (x.g && +el.dataset.g !== x.g) bad.push('gradino ' + r + ',' + c);
-        if (x.bush && !x.rovo && el.classList.contains('rado') !== (x.bush === 1)) bad.push('cespuglio ' + r + ',' + c);
+        if (x.bush && !x.rovo && !x.zolla && el.classList.contains('rado') !== (x.bush === 1)) bad.push('cespuglio ' + r + ',' + c);
+        if (x.zolla && !el.classList.contains('zolla')) bad.push('zolla ' + r + ',' + c);
         if (x.rovo && el.classList.contains('leggero') !== (x.bush === 1)) bad.push('rovo ' + r + ',' + c);
         if (x.fire && el.querySelector('b').textContent !== String(x.fire)) bad.push('fuoco ' + r + ',' + c);
         if (x.vase && !el.firstChild.src.endsWith(vasoImg(x.vase))) bad.push('vaso ' + r + ',' + c);
@@ -3580,6 +3602,7 @@
       if (antM.size !== s.grid.filter(x => x && x.ant).length) bad.push(T('formiche in più: ') + antM.size);
       if (fireM.size !== s.grid.filter(x => x && x.fire).length) bad.push(T('fuochi in più: ') + fireM.size);
       if (bushes.size !== s.grid.filter(x => x && x.bush).length) bad.push(T('cespugli/rovi in più: ') + bushes.size);
+      if (rockM.size !== s.grid.filter(x => x && x.rock).length) bad.push('massi: ' + rockM.size);
       [...$('cells').children].forEach((d, i) => { if (d.classList.contains('sw') !== !!(s.sw && s.sw[i])) bad.push('palude ' + i); });
       if (document.querySelectorAll('#pcLay .piece:not(.aim):not(.ghost):not(.vase):not(.ant):not(.spfly)').length !== pcs.size) bad.push(T('elementi in più'));
       return bad;

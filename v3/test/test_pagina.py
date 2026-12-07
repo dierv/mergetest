@@ -452,7 +452,10 @@ with sync_playwright() as pw:
     NEW = {
       'farfalle': ("{ spawn: [6, 3, 1], goals: [{ farfalla: true }], map: ['. . . . .', '2 3y 1 . 2', '1 2 3 2y 3'] }", '.piece .bfly', 2),
       'ragnatele': ("{ spawn: [6, 3, 1], goals: [{ ragnatela: true }], map: ['. w . w3 .', '. . . . .', '. . . . .', '2 1 3 . 1'] }", '#webLay .webc', 2),
-      'buio': ("{ spawn: [1], goals: [{ lanterna: true }], map: ['. 1 l . .', '2 4 3 4 2'], dark: ['#####', '#####', '#####', '#####', '#####', '.....', '.....'] }", '#lampLay .lamp', 1)}
+      'buio': ("{ spawn: [1], goals: [{ lanterna: true }], map: ['. 1 l . .', '2 4 3 4 2'], dark: ['#####', '#####', '#####', '#####', '#####', '.....', '.....'] }", '#lampLay .lamp', 1),
+      # 7/12: zolle (dal 50) e massi (dal 75)
+      'zolle': ("{ spawn: [6, 3, 1], goals: [{ zolla: true }], map: ['z1 . z2 m z1', '2 3 1 . 3'] }", '#bushLay .bush.zolla', 3),
+      'massi': ("{ spawn: [6, 3, 1], goals: [{ zolla: true }], map: ['m z2 . z1 m', '1 3 . 3 2'] }", '#bushLay .rock', 2)}
     for k, (lv, sel, n) in NEW.items():
         pg.evaluate(f'__v3.custom({lv})'); pg.wait_for_timeout(300)
         ok(pg.locator(sel).count() == n and pg.evaluate('__v3.check()') == [], f'{k}: si vedono ({pg.locator(sel).count()}) e il disegno è a posto')
@@ -463,6 +466,7 @@ with sync_playwright() as pw:
             pg.evaluate(f'__v3.drop({c})'); idle(pg); close_ov(pg)
             ok(pg.evaluate('__v3.check()') == [], f'{k}: disegno a posto dopo una mossa ' + str(pg.evaluate('__v3.check()')))
         ok(pg.evaluate('__v3.state().goals[0].got') >= 1, f'{k}: l\'obiettivo va avanti')
+        if k == 'massi': ok(pg.locator('#bushLay .rock').count() == 2, 'massi: dopo le mosse sono ancora lì')
         close_ov(pg); close_ov(pg, '#giveBtn'); close_ov(pg, '#homeBtn')
 
     # vasi (livello 25): sulla lastra di pietra, crepe a ogni colpo, obiettivo in alto
@@ -837,7 +841,10 @@ with sync_playwright() as pw:
     pg.locator('#playBtn').click(); pg.wait_for_selector('#game.on'); close_ov(pg)
     won = play_level(pg, 'evento'); pg.wait_for_timeout(300)
     ok(won and pg.locator('#ov.on .gifts img[src*=fiocco]').count() == 1 and P(pg, 'P.ev.natale.n') == 3 and P(pg, 'P.evPend.length') == 1, 'evento: livello vinto = +1 fiocco (nella finestra), traguardo 3 raggiunto')
-    c0 = P(pg, 'P.coins'); pg.locator('#okBtn').click(); pg.wait_for_selector('#home.on')
+    pg.evaluate("""new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.classList && n.classList.contains('fly') && /fiocco/.test(n.src) && !window.__evFly) window.__evFly = document.getElementById('evN').textContent; }))).observe(document.body, { childList: true })""")
+    c0 = P(pg, 'P.coins'); pg.locator('#okBtn').click(); pg.wait_for_selector('#home.on'); pg.wait_for_timeout(1300)
+    n_prima = pg.evaluate('window.__evFly || null')
+    ok(n_prima == '2' and pg.locator('#evN').inner_text() == '3', 'evento: tornando alla Home i fiocchi volano nel bottone dell\'evento e il numero sale (2 → 3)')
     pg.wait_for_selector('#ov.on .gifts img[src*=moneta]', timeout=8000)   # «Traguardo raggiunto: 3 fiocchi di neve!»
     pg.locator('#ov.on #okBtn').click(); pg.wait_for_timeout(300)
     ok(P(pg, 'P.coins') == c0 + 100 and not P(pg, 'P.evPend.length'), 'evento: sulla Home il premio del traguardo (100 monete)')

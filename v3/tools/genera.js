@@ -68,7 +68,9 @@ function rngOf(seed) {
   return function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 const kOf = n => (n - 1) % 100 + 1;                                   /* posto nel blocco: 1…100 */
-const intro = n => n === 60 || (n > 100 && kOf(n) === 1);            /* livello che spiega una novità: facile */
+const intro = n => n === 50 || n === 60 || n === 75 || (n > 100 && kOf(n) === 1);   /* livello che spiega una novità: facile (7/12: 50 zolle, 75 massi) */
+/* 7/12, l'utente: "terrei 25 i vasi. 50 la zolla di terra … e al livello 75 i massi": dopo il loro livello restano in tutti i blocchi */
+const EARLY = n => n >= 75 ? ['Z', 'M'] : n >= 50 ? ['Z'] : [];
 const isHard = n => !intro(n) && (kOf(n) % 6 === 0 || kOf(n) === 100);
 const easyAfter = n => kOf(n) > 1 && (kOf(n) - 1) % 6 === 0;                             /* subito dopo un difficile: respiro */
 
@@ -85,7 +87,10 @@ const ROWS = {
   x: ['x . . . x', '. . x . .', 'x . . . .', '. . . . x', '. x . x .'],
   /* 6/12: farfalle (501), ragnatele (601), lanterne col buio (701) */
   w: ['. w . w .', 'w . . . w', '. . w . .', 'w . w . w', '. w . . .', '. . . w .', 'w . . w .'],
-  l: ['. . l . .', '. l . l .', 'l . . . l', '. l . . .', '. . . l .']
+  l: ['. . l . .', '. l . l .', 'l . . . l', '. l . . .', '. . . l .'],
+  /* 7/12: zolle (dal 50, col pezzo sepolto) e massi (dal 75) */
+  z: ['z . z . z', '. z . z .', 'z . . . z', 'z z . z z', '. z z z .', 'z . z z .', '. z . . z'],
+  m: ['m . . . m', '. m . m .', '. . m . .', 'm . . . .', '. . . . m', '. m . . .', '. . . m .']
 };
 const OBS = ['F', 'R', 'S', 'X', 'Y', 'W', 'L'];                      /* blocco 1 formiche, 2 rovi, 3 palude, 4 fuoco, 5 farfalle, 6 ragnatele, 7 buio e lanterne */
 const OBS_HINT = {
@@ -95,7 +100,9 @@ const OBS_HINT = {
   X: 'Novità: il <b>fuoco</b>! Brucia subito i pezzi che lo toccano.<br>Il numero indica quante mosse mancano prima che il fuoco si spenga.',
   Y: 'Novità: le <b>farfalle</b>! Per liberarne una, unisci il pezzo su cui si è posata.<br>Ogni due mosse si sposta su un altro pezzo.',
   W: 'Novità: le <b>ragnatele</b>! Trattengono i pezzi anche se sotto c\'è spazio.<br>Per strapparne una, fai una fusione sulla sua casella o in quella accanto.',
-  L: 'Novità: il <b>buio</b>! Al buio i pezzi si vedono appena.<br>Fai una fusione accanto a una <b>lanterna</b> per accenderla e illuminare le caselle vicine.'
+  L: 'Novità: il <b>buio</b>! Al buio i pezzi si vedono appena.<br>Fai una fusione accanto a una <b>lanterna</b> per accenderla e illuminare le caselle vicine.',
+  Z: 'Novità: le <b>zolle di terra</b>! Dentro c\'è un pezzo sepolto.<br>Fai cadere accanto un pezzo uguale: la fusione avviene lì e la terra sparisce.',
+  M: 'Novità: i <b>massi</b>! Non si muovono e non si rompono: né con le fusioni, né con l\'Ape, né con i poteri.<br>Gioca intorno a loro.'
 };
 function stack(rows) {
   /* toglie le caselle sospese: una casella piena deve avere sotto una casella piena */
@@ -132,7 +139,7 @@ function make(n, seed) {
   const hard = isHard(n), easy = easyAfter(n), first = b > 0 && n % 100 === 1;
   const push = hard ? 1 : easy ? -1 : 0;
   /* V = vasi, VM = vasi + pezzi, BV = cespugli + vasi (5/12 sera); F formiche, R rovi, S palude, X fuoco (6/12, dal blocco 1, 2, 3, 4) */
-  const obs = OBS.filter((k, i) => b >= i + 1), newObs = first ? OBS[b - 1] : null;
+  const obs = EARLY(n).concat(OBS.filter((k, i) => b >= i + 1)), newObs = first ? OBS[b - 1] : n === 50 ? 'Z' : n === 75 ? 'M' : null;
   const kinds = newObs ? [newObs] : first ? ['M5'] : n === 60 ? ['M4'] : easy ? ['M3', 'M4', 'B', 'V'].concat(obs) : hard ? ['BM5', 'MM', 'B', 'BM4', 'M5', 'VM', 'BV'].concat(obs, obs) : ['M4', 'M5', 'B', 'BM4', 'BM5', 'MM', 'M3', 'V', 'VM', 'BV'].concat(obs, obs);
   const kind = pick(kinds, rnd);
   const L = { sec: b + 2, name: nameOf(n), moves: 0 };
@@ -196,6 +203,20 @@ function make(n, seed) {
     for (let k = 0; k < nl; k++) rows.push(pick(first ? ['. . l . .'] : ROWS.l, rnd));
     goals.push({ lanterna: true });
     if (!first && lvl >= 2) goals.push({ make: top - 1, n: 1 + Math.floor(lvl / 2) });
+  } else if (kind === 'Z') {                                          /* zolle: pezzi sepolti nella terra, sopra una fila di pezzi (7/12) */
+    const novel = n === 50;
+    rows.push(upRow(pick(novel ? ['1 2 3 2 1', '3 1 2 1 3'] : ROWS.p, rnd)));
+    const nr = novel ? 1 : 1 + (lvl >= 3 ? 1 : 0);
+    for (let k = 0; k < nr; k++) rows.push(upRow(pick(novel ? ['z . z . z'] : ROWS.z, rnd).split(' ').map(t => t === 'z' ? 'z' + (1 + Math.floor(rnd() * 3)) : t).join(' ')));
+    goals.push({ zolla: true });
+    if (!novel && lvl >= 2) goals.push({ make: top - 1, n: 1 + Math.floor(lvl / 2) });
+  } else if (kind === 'M') {                                          /* massi: fermi per sempre, si gioca intorno (7/12) */
+    const novel = n === 75;
+    rows.push(upRow(pick(ROWS.p, rnd)));
+    if (!novel && rnd() < 0.5) rows.unshift(pick(ROWS.m, rnd));        /* a volte i massi stanno sul fondo, sotto i pezzi */
+    else rows.push(pick(novel ? ['m . . . m', '. m . m .'] : ROWS.m, rnd));
+    if (!novel && rnd() < 0.5) { rows.push(upRow(hide(pick(ROWS.b, rnd), rnd, 0.22, 4))); goals.push({ bush: true }); }
+    goals.push({ make: top - 1, n: novel ? 3 : 2 + Math.ceil(lvl * 0.7) });
   } else if (first) rows.push(upRow('1 2 3 2 1'));
   else if (kind[0] === 'B') {
     const nr = Math.max(1, Math.min(4, (kind === 'B' ? 2 : 1) + Math.floor(lvl / 2)));
@@ -232,7 +253,7 @@ function make(n, seed) {
   if (rows.length) L.map = rows.slice().reverse();                     /* in livelli.js le righe vanno dall'alto */
   capGoal(L);
   darkOf(L);
-  if (newObs) L.hint = OBS_HINT[newObs] + '<br>';
+  if (newObs) L.hint = OBS_HINT[newObs] + (first ? '<br>' : '');
   if (first) L.hint = (L.hint || '') + `Nuovo pezzo: ${ART_F[top - 1] === "l'" ? "l'" : ART_F[top - 1] + ' '}<b>${PIECES[top - 1]}</b>!<br>Per ottener${FEM.includes(top) ? 'la' : 'lo'}, unisci due ${PLUR[top - 2][0].toLowerCase() + PLUR[top - 2].slice(1)}.`;
   return L;
 }
@@ -253,8 +274,8 @@ function darkOf(L) {
 const isPc = t => /^\d+y?$/.test(t) || /^[sw]\d+$/.test(t);
 function famsOf(g, goals) {
   const f = new Set();
-  goals.forEach(q => { if (q.bush) f.add('B'); if (q.vase) f.add('V'); if (q.ant) f.add('F'); if (q.rovo) f.add('R'); if (q.palude) f.add('S'); if (q.farfalla) f.add('Y'); if (q.ragnatela) f.add('W'); if (q.lanterna) f.add('L'); });
-  g.forEach(r => r.forEach(t => { if (/^x/.test(t)) f.add('X'); if (/^[bB]/.test(t)) f.add('B'); if (/^r/.test(t)) f.add('R'); if (/y$/.test(t)) f.add('Y'); if (/^w/.test(t)) f.add('W'); if (t === 'l') f.add('L'); }));
+  goals.forEach(q => { if (q.zolla) f.add('Z'); if (q.bush) f.add('B'); if (q.vase) f.add('V'); if (q.ant) f.add('F'); if (q.rovo) f.add('R'); if (q.palude) f.add('S'); if (q.farfalla) f.add('Y'); if (q.ragnatela) f.add('W'); if (q.lanterna) f.add('L'); });
+  g.forEach(r => r.forEach(t => { if (/^z\d/.test(t)) f.add('Z'); if (t === 'm') f.add('M'); if (/^x/.test(t)) f.add('X'); if (/^[bB]/.test(t)) f.add('B'); if (/^r/.test(t)) f.add('R'); if (/y$/.test(t)) f.add('Y'); if (/^w/.test(t)) f.add('W'); if (t === 'l') f.add('L'); }));
   return f;
 }
 function mix(rows, goals, obs, sh, lvl, rnd) {
@@ -284,6 +305,17 @@ function mix(rows, goals, obs, sh, lvl, rnd) {
     if (!cols.length) return rows;
     const c = pick(cols, rnd); put(height(c), c, 'l');
     goals.push({ lanterna: true });
+  }
+  if (k === 'Z') {                                                    /* 7/12: una o due zolle in cima alle colonne */
+    const cols = [0, 1, 2, 3, 4].filter(c => height(c) >= 1 && height(c) < 5).sort(() => rnd() - 0.5).slice(0, 1 + (lvl >= 2 ? 1 : 0));
+    if (!cols.length) return rows;
+    cols.forEach(c => put(height(c), c, 'z' + pc()));
+    goals.push({ zolla: true });
+  }
+  if (k === 'M') {                                                    /* 7/12: uno o due massi in cima alle colonne basse */
+    const cols = [0, 1, 2, 3, 4].filter(c => height(c) <= 3 && !(g[height(c)] && g[height(c)][c] === 's')).sort(() => rnd() - 0.5).slice(0, 1 + (rnd() < 0.4 ? 1 : 0));
+    if (!cols.length) return rows;
+    cols.forEach(c => put(height(c), c, 'm'));
   }
   if (k === 'B') { g.push(hide(pick(ROWS.b, rnd), rnd, 0.22, 4).split(' ').map(t => t.replace(/\d+/, d => +d + sh))); goals.push({ bush: true }); }
   if (k === 'R') { g.push(pick(ROWS.r, rnd).split(' ').map(t => t === 'r' ? 'r' + (1 + Math.floor(rnd() * 3) + sh) : t)); goals.push({ rovo: true }); }
@@ -338,8 +370,8 @@ function capGoal(L) {
   const val = t => /^\d+y?$/.test(t) ? parseInt(t) : /^[sw]\d+$/.test(t) ? +t.slice(1) : 0;
   for (let r = 0; r < R; r++) for (let c = 0; c < 5; c++) {
     const t = g[r][c];
-    const hid = /^([bBr])(\d+)$/.exec(t);
-    if (hid && +hid[2] >= m) { g[r][c] = hid[1] + (hid[1] === 'r' ? Math.max(1, m - 1) : m - 1 >= 2 ? m - 1 : ''); continue; }   /* il rovo tiene sempre un pezzo dentro */
+    const hid = /^([bBrz])(\d+)$/.exec(t);
+    if (hid && +hid[2] >= m) { g[r][c] = hid[1] + (hid[1] === 'r' || hid[1] === 'z' ? Math.max(1, m - 1) : m - 1 >= 2 ? m - 1 : ''); continue; }   /* il rovo tiene sempre un pezzo dentro */
     const v = val(t);
     if (!v || v < m) continue;
     const nb = [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].map(([a, b2]) => g[a] && val(g[a][b2] || '')).filter(Boolean);
@@ -353,6 +385,8 @@ function hasPairs(L) {
   const VV = require('../logica.js'), t = VV.newGame(Object.assign({}, L, { moves: 9 }), 3);
   for (let r = 0; r < t.R; r++) for (let c = 0; c < t.C; c++) { const x = VV.at(t, r, c); if (!x || !x.g) continue;
     for (const [a, b] of [[0, 1], [1, 0]]) { const y = VV.at(t, r + a, c + b); if (y && y.g === x.g) return true; } }
+  for (let r = 0; r < t.R; r++) for (let c = 0; c < t.C; c++) { const x = VV.at(t, r, c); if (!x || !x.zolla) continue;   /* 7/12: zolla che tocca già un uguale */
+    for (const [a, b] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) { const y = VV.at(t, r + a, c + b); if (y && y.g === x.hide) return true; } }
   return false;
 }
 const GAMES = 80, GAMES_B = 24;   /* 7/12: un po' meno (c'è anche il giocatore a caso) */                                     /* 6/12: meno partite, con gli ostacoli nuovi il simulatore è più lento */
@@ -380,7 +414,7 @@ function rinforza(L, n, bmed) {
   capGoal(L);
 }
 
-const gk = g => g.bush ? 'b' : g.vase ? 'v' : g.ant ? 'f' : g.rovo ? 'r' : g.palude ? 's' : g.farfalla ? 'y' : g.ragnatela ? 'w' : g.lanterna ? 'l' : g.make;
+const gk = g => g.zolla ? 'z' : g.bush ? 'b' : g.vase ? 'v' : g.ant ? 'f' : g.rovo ? 'r' : g.palude ? 's' : g.farfalla ? 'y' : g.ragnatela ? 'w' : g.lanterna ? 'l' : g.make;
 const sameKind = (a, b) => JSON.stringify(a.goals.map(gk)) === JSON.stringify(b.goals.map(gk));
 function gen(n, prev, prev2) {                                      /* un livello: prova i semi finché uno va bene */
   let best = null, best2 = null;
@@ -389,6 +423,7 @@ function gen(n, prev, prev2) {                                      /* un livell
     L.seed = 1000 + n * 7919;                                         /* 6/12: si tara con la stessa sequenza di pezzi del gioco */
     if (prev && prev2 && sameKind(L, prev) && sameKind(L, prev2)) continue;   /* mai tre di fila uguali */
     if (hasPairs(L)) continue;                                        /* niente coppie già pronte nella mappa */
+    if (L.goals.some(g => g.zolla) && !(L.map || []).some(r => /\bz\d/.test(r))) continue;   /* 7/12: obiettivo zolle con le zolle tolte da stack */
     let qb;                                                           /* prima, di corsa: quante mosse servono al bravo */
     try { qb = T.need(L, 12, 'bravo')[6]; } catch (e) { continue; }
     for (let k = 0; k < 3 && qb < MIN_BRAVO; k++) {                   /* troppo corto: più pezzi da fare */
@@ -424,7 +459,7 @@ for (let n = FIRST; n <= LAST; n++) {
   out.push(best.L);
   const jA = process.argv.find(x => x.startsWith('--json='));         /* 7/12: si salva a ogni livello (se si ferma, il fatto resta) */
   if (jA) fs.writeFileSync(jA.slice(7), JSON.stringify(out));
-  const g = best.L.goals.map(x => x.bush ? 'cespugli' : x.vase ? 'vasi' : x.ant ? 'formiche' : x.rovo ? 'rovi' : x.palude ? 'palude' : x.farfalla ? 'farfalle' : x.ragnatela ? 'ragnatele' : x.lanterna ? 'lanterne' : x.n + '×' + x.make).join(' + ');
+  const g = best.L.goals.map(x => x.zolla ? 'zolle' : x.bush ? 'cespugli' : x.vase ? 'vasi' : x.ant ? 'formiche' : x.rovo ? 'rovi' : x.palude ? 'palude' : x.farfalla ? 'farfalle' : x.ragnatela ? 'ragnatele' : x.lanterna ? 'lanterne' : x.n + '×' + x.make).join(' + ');
   console.log(String(n).padStart(3), (best.L.hard ? '★ ' : '  ') + best.L.name.padEnd(26), 'mosse', String(best.r.m).padStart(2),
     ' bravo', Math.round(best.r.bravo * 100) + '%', ' medio', Math.round(best.r.medio * 100) + '%', ' a caso', Math.round(best.r.caso * 100) + '%', ' +5:', Math.round(best.r.medio5 * 100) + '%', ' ', g, best.L.map ? '[' + best.L.map.length + ' righe]' : '');
 }
@@ -444,7 +479,7 @@ function writeLevels(list) {
     if (L.easy) parts.push('easy: true');
     parts.push(`spawn: [${L.spawn.join(', ')}]`);
     if (L.hint) parts.push(`hint: '${L.hint.replace(/'/g, "\\'")}'`);
-    parts.push('goals: [' + L.goals.map(g => g.bush ? '{ bush: true }' : g.vase ? '{ vase: true }' : g.ant ? '{ ant: true }' : g.rovo ? '{ rovo: true }' : g.palude ? '{ palude: true }'
+    parts.push('goals: [' + L.goals.map(g => g.zolla ? '{ zolla: true }' : g.bush ? '{ bush: true }' : g.vase ? '{ vase: true }' : g.ant ? '{ ant: true }' : g.rovo ? '{ rovo: true }' : g.palude ? '{ palude: true }'
       : g.farfalla ? '{ farfalla: true }' : g.ragnatela ? '{ ragnatela: true }' : g.lanterna ? '{ lanterna: true }' : `{ make: ${g.make}, n: ${g.n} }`).join(', ') + ']');
     if (L.map) parts.push('map: [' + L.map.map(r => `'${r}'`).join(', ') + ']');
     if (L.dark) parts.push('dark: [' + L.dark.map(r => `'${r}'`).join(', ') + ']');
