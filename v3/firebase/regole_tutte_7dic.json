@@ -1,0 +1,243 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "owners": {
+      "$pid": {
+        ".read": "auth != null",
+        ".write": "auth != null && newData.val() === auth.uid && (!data.exists() || data.val() === auth.uid || (root.child('keys').child($pid).exists() && root.child('claims').child($pid).child(auth.uid).val() === root.child('keys').child($pid).val()))"
+      }
+    },
+    "keys": {
+      "$pid": {
+        ".write": "auth != null && !data.exists() && root.child('owners').child($pid).val() === auth.uid",
+        ".validate": "newData.isString() && newData.val().length >= 16 && newData.val().length <= 64"
+      }
+    },
+    "claims": {
+      "$pid": {
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.isString() && newData.val().length <= 64"
+        }
+      }
+    },
+    "names": {
+      ".read": true,
+      "$name": {
+        ".write": "auth != null && newData.exists() && (!data.exists() || data.val() === newData.val()) && root.child('owners').child(newData.val()).val() === auth.uid",
+        ".validate": "newData.isString() && newData.val().length <= 40 && $name.length <= 16 && $name === $name.toLowerCase()"
+      }
+    },
+    "scores": {
+      ".read": true,
+      ".indexOn": [
+        "best"
+      ],
+      "$pid": {
+        ".write": "auth != null && newData.exists() && root.child('owners').child($pid).val() === auth.uid",
+        ".validate": "newData.hasChildren(['name','icon','best','bestL']) && root.child('names').child(newData.child('name').val().toLowerCase()).val() === $pid && (!data.exists() || newData.child('best').val() >= data.child('best').val())",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
+        },
+        "icon": {
+          ".validate": "newData.isString() && newData.val().length <= 8"
+        },
+        "best": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "bestL": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 200"
+        },
+        "lvl": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000"
+        },
+        "top": {
+          ".validate": "newData.isString() && newData.val().length <= 16"
+        },
+        "rec": {
+          "$tid": {
+            ".validate": "$tid.length <= 16 && newData.isNumber() && newData.val() >= 0"
+          }
+        },
+        "stars": {
+          "$tid": {
+            ".validate": "$tid.length <= 16 && newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "v2": {
+      "fcode": {
+        "$c": {
+          ".read": "auth != null",
+          ".write": "auth != null && (!data.exists() || data.val() === auth.uid) && (!newData.exists() || newData.val() === auth.uid)"
+        }
+      },
+      "friends": {
+        "$u": {
+          ".read": "auth != null && auth.uid === $u",
+          "$f": {
+            ".write": "auth != null && $u !== $f && (auth.uid === $u || auth.uid === $f)",
+            ".validate": "newData.isNumber()"
+          }
+        }
+      },
+      "fgift": {
+        "$to": {
+          ".read": "auth != null && auth.uid === $to",
+          "$from": {
+            ".write": "auth != null && (auth.uid === $to || (auth.uid === $from && root.child('v2/friends/' + $to + '/' + $from).exists()))",
+            ".validate": "newData.hasChildren(['d', 't'])"
+          }
+        }
+      },
+      "chal": {
+        "$id": {
+          ".read": "auth != null && (data.child('a').val() === auth.uid || data.child('b').val() === auth.uid)",
+          ".write": "auth != null && !data.exists() && newData.child('a').val() === auth.uid && root.child('v2/friends/' + auth.uid + '/' + newData.child('b').val()).exists()",
+          ".validate": "newData.hasChildren(['a', 'b', 'mode', 'seed', 't0'])",
+          "ra": {
+            ".write": "auth != null && data.parent().child('a').val() === auth.uid"
+          },
+          "rb": {
+            ".write": "auth != null && data.parent().child('b').val() === auth.uid"
+          },
+          "st": {
+            ".write": "auth != null && (data.parent().child('a').val() === auth.uid || data.parent().child('b').val() === auth.uid)"
+          }
+        }
+      },
+      "chin": {
+        "$u": {
+          ".read": "auth != null && auth.uid === $u",
+          "$id": {
+            ".write": "auth != null && (auth.uid === $u || root.child('v2/chal/' + $id + '/a').val() === auth.uid || root.child('v2/chal/' + $id + '/b').val() === auth.uid)"
+          }
+        }
+      },
+      "gifts": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          "$gift": {
+            ".write": "auth != null && auth.uid === $uid && !data.exists()",
+            ".validate": "newData.isNumber()"
+          }
+        }
+      },
+      "names": {
+        "$name": {
+          ".read": true,
+          ".write": "auth != null && ((!data.exists() && newData.val() === auth.uid) || (data.val() === auth.uid && (!newData.exists() || newData.val() === auth.uid)))"
+        }
+      },
+      "players": {
+        ".read": true,
+        ".indexOn": [
+          "rank"
+        ],
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.hasChildren(['name', 'icon', 'world', 'score', 'rank', 'updated'])",
+          "name": {
+            ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 16"
+          },
+          "icon": {
+            ".validate": "newData.isString() && newData.val().length <= 8"
+          },
+          "world": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 99"
+          },
+          "score": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "rank": {
+            ".validate": "newData.isNumber()"
+          },
+          "top": {
+            ".validate": "newData.isNumber()"
+          },
+          "updated": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "weeks": {
+        "$wk": {
+          ".read": true,
+          ".indexOn": [
+            "pts"
+          ],
+          ".validate": "$wk.matches(/^w[0-9]{4,6}$/)",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.hasChildren(['name', 'icon', 'pts', 'updated'])",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 16"
+            },
+            "icon": {
+              ".validate": "newData.isString() && newData.val().length <= 8"
+            },
+            "pts": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2000"
+            },
+            "updated": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      },
+      "pics": {
+        "$uid": {
+          ".read": true,
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.isString() && newData.val().beginsWith('data:image/') && newData.val().length < 20000"
+        }
+      },
+      "saves": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.hasChildren(['data', 'score', 'updated']) && newData.child('data').isString() && newData.child('data').val().length < 300000"
+        }
+      },
+      "an": {
+        ".read": "auth != null && auth.token.email_verified === true && (auth.token.email === 'davide.iervolino@diervsoft.it' || auth.token.email === 'dierv57@gmail.com')",
+        "ev": {
+          "$day": {
+            ".validate": "$day.matches(/^[0-9]{8}$/)",
+            "$uid": {
+              "$batch": {
+                ".write": "auth != null && auth.uid === $uid && !data.exists()",
+                ".validate": "newData.hasChildren(['t0', 'e']) && newData.child('t0').isNumber()"
+              }
+            }
+          }
+        },
+        "pl": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid"
+          }
+        }
+      },
+      "cfg": {
+        ".read": true
+      }
+    }
+  }
+}
