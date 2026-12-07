@@ -122,6 +122,21 @@ import base64
 pem = '-----BEGIN PRIVATE KEY-----\nMIGTAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBHkwdwIBAQQg\n-----END PRIVATE KEY-----\n'
 ok(PA.apns_key(pem) == pem and PA.apns_key(base64.b64encode(pem.encode()).decode()) == pem, 'chiave .p8: testo o file in base64')
 ok(PA.apns_key('MIGTAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBHkwdwIBAQQg').startswith('-----BEGIN PRIVATE KEY-----\nMIGT'), 'chiave .p8: solo il codice')
+# gettone per Apple: uguale per tutta la mezz'ora (Apple non vuole gettoni nuovi più spesso di ogni 20 minuti), firma valida
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature
+k = ec.generate_private_key(ec.SECP256R1())
+kpem = k.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()).decode()
+t0s = 1_800_000_000 // 1800 * 1800
+j1, j2, j3 = PA.apns_jwt(kpem, 'KID1', t0s + 60), PA.apns_jwt(kpem, 'KID1', t0s + 1700), PA.apns_jwt(kpem, 'KID1', t0s + 1860)
+ok(j1 == j2 and j1 != j3, 'gettone Apple: lo stesso per tutti i giri della mezz\'ora, nuovo dopo')
+def b64d(x): return base64.urlsafe_b64decode(x + '=' * (-len(x) % 4))
+hd, bd, sg = j1.split('.'); raw = b64d(sg)
+try:
+    k.public_key().verify(encode_dss_signature(int.from_bytes(raw[:32], 'big'), int.from_bytes(raw[32:], 'big')), (hd + '.' + bd).encode(), ec.ECDSA(hashes.SHA256())); good = True
+except Exception: good = False
+ok(good and json.loads(b64d(hd)) == {'alg': 'ES256', 'kid': 'KID1'} and json.loads(b64d(bd)) == {'iss': PA.TEAM, 'iat': t0s}, 'gettone Apple: ES256 valido, kid, iss del team, ora a blocchi')
 # i testi nei log: niente nomi, uid o indirizzi
 d = db_with({'c12': chal()}); out = io.StringIO()
 with contextlib.redirect_stdout(out): print(', '.join(f'{k}: {v}' for k, v in PA.run(d, {'android': FakeSend({'tokM': 'err 400 X'}), 'ios': FakeSend()}, NOW).items()))

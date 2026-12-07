@@ -194,10 +194,30 @@ class Rtdb:
         r.raise_for_status()
 
 
+def apns_jwt(key_pem, key_id, now_s):
+    """Gettone per APNs (ES256). Apple rifiuta (429 TooManyProviderTokenUpdates) chi lo rifà più spesso di ogni 20 minuti, e ogni giro
+    è un programma nuovo: ora di emissione a blocchi di 30 minuti e firma deterministica, così tutti i giri della stessa mezz'ora
+    mandano lo stesso gettone (mai più vecchio di 60 minuti)."""
+    import base64
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature
+    b64 = lambda b: base64.urlsafe_b64encode(b).rstrip(b'=')
+    head = b64(json.dumps({'alg': 'ES256', 'kid': key_id}, separators=(',', ':')).encode())
+    body = b64(json.dumps({'iss': TEAM, 'iat': int(now_s) // 1800 * 1800}, separators=(',', ':')).encode())
+    key = serialization.load_pem_private_key(key_pem.encode(), password=None)
+    try:
+        der = key.sign(head + b'.' + body, ec.ECDSA(hashes.SHA256(), deterministic_signing=True))
+    except Exception:                                          # OpenSSL vecchio: firma normale
+        der = key.sign(head + b'.' + body, ec.ECDSA(hashes.SHA256()))
+    r, s = decode_dss_signature(der)
+    return (head + b'.' + body + b'.' + b64(r.to_bytes(32, 'big') + s.to_bytes(32, 'big'))).decode()
+
+
 class Apns:
     def __init__(self, key_pem, key_id):
-        import httpx, jwt
-        self.jwt = jwt.encode({'iss': TEAM, 'iat': int(time.time())}, key_pem, algorithm='ES256', headers={'kid': key_id})
+        import httpx
+        self.jwt = apns_jwt(key_pem, key_id, time.time())
         self.c = httpx.Client(http2=True, timeout=20)
 
     def send(self, tok, title, body, data, coll):

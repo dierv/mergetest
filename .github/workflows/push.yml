@@ -52,5 +52,5 @@ jobs:
           APNS_KEY_P8: ${{ secrets.APNS_KEY_P8 }}
           APNS_KEY_ID: A62AUNZ6XQ
         run: |
-          pip install -q --disable-pip-version-check pyjwt cryptography 'httpx[http2]' google-auth requests
+          pip install -q --disable-pip-version-check cryptography 'httpx[http2]' google-auth requests
           python3 tools/push_amici.py
