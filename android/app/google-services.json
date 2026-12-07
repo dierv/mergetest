@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "337657993290",
+    "firebase_url": "https://mergetest-65a4e-default-rtdb.europe-west1.firebasedatabase.app",
+    "project_id": "mergetest-65a4e",
+    "storage_bucket": "mergetest-65a4e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:337657993290:android:6d733b1c891e6d352a2eb3",
+        "android_client_info": {
+          "package_name": "com.diervsoft.mergeheim"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "337657993290-gbheospn1bhfbqk6225hnv68pl2ojd8l.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD9983qqDqsOsfMPJ_3MLApSsfnfnuVKxU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "337657993290-gbheospn1bhfbqk6225hnv68pl2ojd8l.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "337657993290-6i5vfo4sgsk5g74a4k6ctkcfqcmhv3qf.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.diervsoft.mergeheim"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
