@@ -73,7 +73,7 @@ with sync_playwright() as p:
     ok(m.locator('.frCode b').inner_text() != '…' and m.locator('.rk.fr').count() == 1 and 'Giulia' in m.locator('.rk.fr').inner_text(), 'Marco: scheda Amici col codice e Giulia')
     m.screenshot(path='/tmp/v3shots/c1_amici.png')
     m.locator('.rk.fr [data-fa="gift"]').click(); m.wait_for_timeout(400)
-    ok(get(['v2', 'gifts', 'u1', 'u2']) and m.locator('.rk.fr .frB.gift.done').count() == 1, 'Marco regala a Giulia (una volta al giorno)')
+    ok(get(['v2', 'fgift', 'u1', 'u2']) and m.locator('.rk.fr .frB.gift.done').count() == 1, 'Marco regala a Giulia (una volta al giorno)')
     # Giulia prende il regalo
     g.evaluate("document.querySelectorAll('#ov.on').forEach(o => o.classList.remove('on'))")
     g.locator('#tabs [data-tab="rankScr"]').click(); g.wait_for_timeout(300)
@@ -81,7 +81,7 @@ with sync_playwright() as p:
     l0, c0 = P(g, 'P.lives'), P(g, 'P.ch')
     ok(g.locator('.frGift').count() == 1, 'Giulia: «1 regalo dagli amici»')
     g.locator('.frGift [data-fa="take"]').click(); g.wait_for_timeout(500)
-    ok(P(g, 'P.lives') == l0 + 1 and P(g, 'P.ch') == c0 + 5 and not get(['v2', 'gifts', 'u1', 'u2']), 'Giulia: +1 vita e +5 energie, regalo tolto')
+    ok(P(g, 'P.lives') == l0 + 1 and P(g, 'P.ch') == c0 + 5 and not get(['v2', 'fgift', 'u1', 'u2']), 'Giulia: +1 vita e +5 energie, regalo tolto')
     # Giulia sfida Marco: caduta, meno mosse, Fiore
     co = P(g, 'P.coins')
     g.locator('.rk.fr [data-fa="vs"]').click(); g.wait_for_timeout(300)

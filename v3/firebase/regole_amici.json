@@ -1,5 +1,5 @@
 {
-  "_nota": "7/12 sera: amici, regali e sfide. Da aggiungere dentro \"v2\" nelle regole del Realtime Database, accanto a names, players, saves, weeks, an e cfg. fcode = codice amico -> uid (lo scrive solo il suo proprietario); friends/<io>/<amico> = data (lo scrivono i due amici); gifts/<a chi>/<da chi> = regalo del giorno (lo scrive chi regala, lo cancella chi lo riceve); chal/<id> = sfida (la crea chi sfida, solo verso un amico; poi ognuno scrive solo il suo risultato, ra o rb, e lo stato st); chin/<uid>/<id> = sfide di un giocatore (le aggiunge chi ha creato la sfida, solo se sono amici).",
+  "_nota": "7/12 sera: amici, regali e sfide. Da aggiungere dentro \"v2\" nelle regole del Realtime Database, accanto a names, players, saves, weeks, an e cfg. fcode = codice amico -> uid (lo scrive solo il suo proprietario); friends/<io>/<amico> = data (lo scrivono i due amici); fgift/<a chi>/<da chi> (non «gifts»: quello c'è già, è della v2) = regalo del giorno (lo scrive chi regala, lo cancella chi lo riceve); chal/<id> = sfida (la crea chi sfida, solo verso un amico; poi ognuno scrive solo il suo risultato, ra o rb, e lo stato st); chin/<uid>/<id> = sfide di un giocatore (le aggiunge chi ha creato la sfida, solo se sono amici).",
   "fcode": {
     "$c": {
       ".read": "auth != null",
@@ -15,7 +15,7 @@
       }
     }
   },
-  "gifts": {
+  "fgift": {
     "$to": {
       ".read": "auth != null && auth.uid === $to",
       "$from": {

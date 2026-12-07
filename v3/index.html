@@ -1012,7 +1012,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261207-1733</p>
+    <p class="ver" id="ver">versione 20261207-1739</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -1045,16 +1045,16 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261207-1733"></script>
-<script src="lingua.js?v=20261207-1733"></script>
+<script src="lingua_en.js?v=20261207-1739"></script>
+<script src="lingua.js?v=20261207-1739"></script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261207-1733"></script>
-<script src="logica.js?v=20261207-1733"></script>
-<script src="livelli.js?v=20261207-1733"></script>
-<script src="serra.js?v=20261207-1733"></script>
-<script src="puzzle.js?v=20261207-1733"></script>
-<script src="mondo.js?v=20261207-1733"></script>
-<script src="minigioco.js?v=20261207-1733"></script>
+<script src="musica.js?v=20261207-1739"></script>
+<script src="logica.js?v=20261207-1739"></script>
+<script src="livelli.js?v=20261207-1739"></script>
+<script src="serra.js?v=20261207-1739"></script>
+<script src="puzzle.js?v=20261207-1739"></script>
+<script src="mondo.js?v=20261207-1739"></script>
+<script src="minigioco.js?v=20261207-1739"></script>
 <script>
 (function () {
   'use strict';
@@ -3653,7 +3653,7 @@
      gara anche dei minigiochi, punteggio più alto nei 30 secondi. per partecipare metterei in palio 50 monete a testa, chi vince prende le
      100 monete e 1 cuore. sfida in differita di massimo 3 giorni, se non viene fatta dall'altro, decade". Scelte: vince «meno tempo o meno
      mosse, selezionabile da chi crea la sfida»; amici con link d'invito + codice; un regalo al giorno a ogni amico; pareggio e sfida scaduta
-     o rifiutata: monete restituite. Dati in Firebase (regole in v3/firebase/regole_amici.json): fcode, friends, gifts, chal, chin. */
+     o rifiutata: monete restituite. Dati in Firebase (regole in v3/firebase/regole_amici.json): fcode, friends, fgift, chal, chin ("gifts" è già della v2). */
   const FC_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', CH_STAKE = 50, CH_WIN = 100, CH_DAYS = 3, CH_MAXMV = 60;
   const SITE = 'https://dierv.github.io/mergetest/v3/';
   const fcodeOf = (uid, salt) => { let h = 2166136261; const t = uid + (salt ? ':' + salt : ''); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
@@ -3686,7 +3686,7 @@
   }
   async function loadFriends() {
     const me = authUser && authUser.uid; if (!me) throw new Error('noauth');
-    const [fr, gf, ci] = await Promise.all([db('friends/' + me), db('gifts/' + me), db('chin/' + me)]);
+    const [fr, gf, ci] = await Promise.all([db('friends/' + me), db('fgift/' + me), db('chin/' + me)]);
     const ids = Object.keys(fr || {});
     const pls = await Promise.all(ids.map(u => db('players/' + u, 'GET', undefined, { pub: true }).catch(() => null)));
     FR.list = ids.map((uid, k) => Object.assign({ uid, name: pls[k] && pls[k].name ? String(pls[k].name).slice(0, 16) : '…', lvl: pls[k] ? Math.floor(+pls[k].score || 0) : 0 }, parseIc(pls[k] && pls[k].icon)))
@@ -3729,7 +3729,7 @@
   async function sendGift(uid, el) {
     const me = authUser && authUser.uid; if (!me || giftSent(uid)) return;
     try {
-      await db(`gifts/${uid}/${me}`, 'PUT', { d: dayKey(), t: now(), n: P.name || '' });
+      await db(`fgift/${uid}/${me}`, 'PUT', { d: dayKey(), t: now(), n: P.name || '' });
       P.gSent = P.gSent || {}; P.gSent[uid] = dayKey(); save(); snd('acquisto'); EV('fg');
       if (el) { const b = el.getBoundingClientRect(); ftxt(b.left + b.width / 2, b.top, '🎁'); }
       renderFriends();
@@ -3738,7 +3738,7 @@
   async function claimGifts() {
     const me = authUser && authUser.uid, from = Object.keys(FR.gifts || {}); if (!me || !from.length) return;
     let n = 0;
-    for (const f of from) { try { await db(`gifts/${me}/${f}`, 'DELETE'); n++; delete FR.gifts[f]; } catch (e) { break; } }
+    for (const f of from) { try { await db(`fgift/${me}/${f}`, 'DELETE'); n++; delete FR.gifts[f]; } catch (e) { break; } }
     if (!n) { toast(T('📡 Serve internet')); return; }
     P.lives += n; P.ch += 5 * n; save(); renderBar(); bumpBar('cLives'); bumpBar('cCh'); snd('monete'); EV('fgc', n);
     toast(tl`+${n} vite e +${5 * n} energie dagli amici`); renderFriends();
