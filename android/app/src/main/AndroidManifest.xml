@@ -43,4 +43,6 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- promemoria delle vite: non servono all'ora esatta (questo permesso chiede una dichiarazione a Google Play) -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
+    <!-- 7/12: niente pubblicità; nessuna libreria deve rimettere l'ID pubblicità (dichiarazione «ID pubblicità: no» su Google Play) -->
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
 </manifest>
