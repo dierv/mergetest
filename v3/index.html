@@ -148,7 +148,7 @@
   .bush.rovo.vuoto .hid { display: none !important; }                /* il pezzo è uscito per unirsi: la cornice resta sopra finché finisce la fusione */
   .fire { position: absolute; left: 0; top: 0; width: var(--cs); height: var(--cs); }
   /* 7/12: zolla di terra (il pezzo sepolto si vede sopra la terra) e masso */
-  .bush.zolla .hid { display: block; top: 6%; } .bush.zolla .bs.zl { top: 18%; height: 86%; } .bush.zolla.vuoto .hid { display: none !important; }
+  .bush.zolla .hid { display: block; } .bush.zolla .bs.zl { left: 1px; top: 1px; width: calc(100% - 2px); height: calc(100% - 2px); border-radius: 6px; } .bush.zolla.vuoto .hid { display: none !important; }   /* tessera di terra sotto, pezzo sopra (7/12, l'utente: "una tessera tutta marrone come la palude, non un mucchietto") */
   .rock { position: absolute; left: 0; top: 0; width: var(--cs); height: var(--cs); }
   .rock img { position: absolute; left: -3%; top: -3%; width: 106%; height: 106%; }
   /* animati (6/12, l'utente: "il fuoco deve essere animato, o creiamo una gif o particelle", "anche la formica la farei animata",
@@ -193,7 +193,8 @@
   @keyframes bubble { 0% { transform: translateY(0) scale(.3); opacity: 0; } 20% { opacity: .95; } 75% { transform: translateY(-40%) scale(1.15); opacity: .95; } 85% { transform: translateY(-45%) scale(1.5); opacity: 0; } 100% { opacity: 0; } }
   .fire b { position: absolute; right: 2px; bottom: 2px; min-width: 22px; height: 22px; border-radius: 11px; background: #c8261b; border: 2px solid #fff; color: #fff; font-weight: 900; font-size: 13px; display: flex; align-items: center; justify-content: center; }
   @keyframes flick { from { transform: scale(.96, 1) } to { transform: scale(1.03, 1.06) } }
-  .swic { width: 34px; height: 34px; border-radius: 9px; display: inline-block; background: url(art/palude.webp) center / cover; }   /* l'oggetto sta sotto i rametti: si vede che c'è qualcosa, non cosa (3/12, l'utente) */
+  .swic { width: 34px; height: 34px; border-radius: 9px; display: inline-block; background: url(art/palude.webp) center / cover; }
+  .swic.zlic { background-image: url(art/zolla.webp); }   /* l'oggetto sta sotto i rametti: si vede che c'è qualcosa, non cosa (3/12, l'utente) */
   .piece { position: absolute; left: 0; top: 0; width: var(--cs); height: var(--cs); will-change: transform; }
   .piece img { position: absolute; left: 3%; top: 3%; width: 94%; height: 94%; transform-origin: 50% 85%; }
   .piece.aim { transition: transform .07s ease-out; }
@@ -991,7 +992,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261207-1534</p>
+    <p class="ver" id="ver">versione 20261207-1547</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -1024,16 +1025,16 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261207-1534"></script>
-<script src="lingua.js?v=20261207-1534"></script>
+<script src="lingua_en.js?v=20261207-1547"></script>
+<script src="lingua.js?v=20261207-1547"></script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261207-1534"></script>
-<script src="logica.js?v=20261207-1534"></script>
-<script src="livelli.js?v=20261207-1534"></script>
-<script src="serra.js?v=20261207-1534"></script>
-<script src="puzzle.js?v=20261207-1534"></script>
-<script src="mondo.js?v=20261207-1534"></script>
-<script src="minigioco.js?v=20261207-1534"></script>
+<script src="musica.js?v=20261207-1547"></script>
+<script src="logica.js?v=20261207-1547"></script>
+<script src="livelli.js?v=20261207-1547"></script>
+<script src="serra.js?v=20261207-1547"></script>
+<script src="puzzle.js?v=20261207-1547"></script>
+<script src="mondo.js?v=20261207-1547"></script>
+<script src="minigioco.js?v=20261207-1547"></script>
 <script>
 (function () {
   'use strict';
@@ -1711,7 +1712,7 @@
   function makeBush(x, r, c) {
     if (x.zolla) {                                                     /* zolla: il pezzo sepolto spunta dalla terra (7/12) */
       const e = document.createElement('div'); e.className = 'bush zolla'; e.style.transform = tf(r, c);
-      e.innerHTML = `${x.hide ? `<img class="hid" src="${pic(x.hide)}" alt="">` : ''}<img class="bs zl" src="${ZOLLA_IMG}" alt="">`;
+      e.innerHTML = `<img class="bs zl" src="${ZOLLA_IMG}" alt="">${x.hide ? `<img class="hid" src="${pic(x.hide)}" alt="">` : ''}`;
       $('bushLay').appendChild(e); bushes.set(x.id, e); return e;
     }
     if (x.rovo) {                                                      /* rovo: il pezzo inglobato si vede in mezzo */
@@ -1739,7 +1740,7 @@
   }
   const goalIc = g => g.type === 'make' ? `<img src="${pic(g.g)}" alt="">` : g.type === 'vase' ? '<span class="vaseic"></span>' : g.type === 'ant' ? `<img src="${ANT_IMG}" alt="">`
     : g.type === 'rovo' ? `<img src="${ROVI_IMG}" alt="">` : g.type === 'palude' ? '<span class="swic"></span>' : g.type === 'fly' ? `<img src="${FLY_IMG}" alt="">`
-    : g.type === 'web' ? `<img src="${WEB_IMG}" alt="" style="background:#7a8aa3;border-radius:50%">` : g.type === 'lamp' ? `<img src="${LAMP_IMG}" alt="">` : g.type === 'zolla' ? `<img src="${ZOLLA_IMG}" alt="">` : '<span class="bushic"></span>';
+    : g.type === 'web' ? `<img src="${WEB_IMG}" alt="" style="background:#7a8aa3;border-radius:50%">` : g.type === 'lamp' ? `<img src="${LAMP_IMG}" alt="">` : g.type === 'zolla' ? '<span class="swic zlic"></span>' : '<span class="bushic"></span>';
   function drawGoals() {
     const el = $('goals'), ics = s.goals.map(goalIc), key = ics.join('|');
     if (el._ics !== key || el.children.length !== ics.length) {           /* icone nuove (altro livello): si rifà; se no cambia solo il numero */
@@ -2092,7 +2093,7 @@
       } else if (st.t === 'rovofree') {                               /* il pezzo nel rovo leggero si unisce: il rovo resta intorno, sopra i pezzi */
         st.items.forEach(it => {
           makePiece(it.pid, it.g, it.r, it.c);
-          const b = bushes.get(it.id); if (b) { b.classList.add('vuoto'); $('pcLay').appendChild(b); }
+          const b = bushes.get(it.id); if (b) { b.classList.add('vuoto'); if (!it.zolla) $('pcLay').appendChild(b); }   /* la terra resta sotto i pezzi */
         });
       } else if (st.t === 'thick') {                                  /* il rovo leggero non colpito torna spesso */
         snd('cespuglio');
