@@ -14,6 +14,9 @@ on:
   schedule:
     - cron: '*/5 * * * *'
   workflow_dispatch:
+  push:                                  # anche subito quando cambia il lavoro stesso (per provarlo)
+    branches: [main]
+    paths: ['tools/push_amici.py', '.github/workflows/push.yml']
 
 concurrency:
   group: notifiche-amici

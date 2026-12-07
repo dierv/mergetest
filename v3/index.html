@@ -435,6 +435,9 @@
   .frB.vs { background: linear-gradient(#ff8f8f, #e0344a); box-shadow: 0 3px 0 #8a1238; }
   .frB.done, .frB:disabled { background: #d9e8cf; box-shadow: 0 3px 0 #9bb88a; color: #3f8a26; font-weight: 900; }
   .rk.ch { gap: 10px; } .rk.ch.play { background: #fff3c4; box-shadow: 0 0 0 2px #f0c34a; } .rk.ch .sbtn { padding: 8px 12px; }
+  /* 7/12 notte: icone disegnate al posto delle emoji (v3/art/amici, l'utente: "ti servono magari grafiche nuove? tipo il pacco regalo? sfida?") */
+  .ami { width: 24px; height: 24px; vertical-align: -6px; margin-right: 3px; } .frB .ami { width: 32px; height: 32px; display: block; margin: 0 auto; vertical-align: 0; }
+  .frGift .ami { width: 46px; height: 46px; margin: -6px 0; flex: none; } .chOpt .ami { width: 26px; height: 26px; vertical-align: -7px; } .chI img { display: block; width: 34px; height: 34px; }
   .chI { font-size: 26px; width: 34px; text-align: center; } .chS { font-weight: 900; color: #6b5030; white-space: nowrap; } .chS.win { color: #2f9a1c; } .chS.lose { color: #c0392b; }
   .chOpt { display: flex; gap: 6px; margin: 8px 0; } .chOpt button { flex: 1; padding: 8px 4px; border-radius: 12px; border: 2px solid #c9b48a; background: #fff8e6; color: #6b5030; font-weight: 900; font-size: 15px; }
   .chOpt button.on { background: linear-gradient(#ffd85c, #f5b21c); border-color: #b5790d; color: #5a3500; }
@@ -1018,7 +1021,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261207-1839</p>
+    <p class="ver" id="ver">versione 20261207-1902</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -1051,16 +1054,16 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261207-1839"></script>
-<script src="lingua.js?v=20261207-1839"></script>
+<script src="lingua_en.js?v=20261207-1902"></script>
+<script src="lingua.js?v=20261207-1902"></script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261207-1839"></script>
-<script src="logica.js?v=20261207-1839"></script>
-<script src="livelli.js?v=20261207-1839"></script>
-<script src="serra.js?v=20261207-1839"></script>
-<script src="puzzle.js?v=20261207-1839"></script>
-<script src="mondo.js?v=20261207-1839"></script>
-<script src="minigioco.js?v=20261207-1839"></script>
+<script src="musica.js?v=20261207-1902"></script>
+<script src="logica.js?v=20261207-1902"></script>
+<script src="livelli.js?v=20261207-1902"></script>
+<script src="serra.js?v=20261207-1902"></script>
+<script src="puzzle.js?v=20261207-1902"></script>
+<script src="mondo.js?v=20261207-1902"></script>
+<script src="minigioco.js?v=20261207-1902"></script>
 <script>
 (function () {
   'use strict';
@@ -3902,23 +3905,24 @@
     P.lives += n; P.ch += 5 * n; save(); renderBar(); bumpBar('cLives'); bumpBar('cCh'); snd('monete'); EV('fgc', n);
     toast(tl`+${n} vite e +${5 * n} energie dagli amici`); renderFriends();
   }
+  const AMI = n => `<img class="ami" src="${MY}amici/${n}.webp" alt="">`, FRUIT = `<img class="ami" src="${ART}mondo1/minigioco/frutto1.webp" alt="">`;
   function friendRow(f) {
     const sent = giftSent(f.uid);
     return `<div class="rk fr">${rowAv(f, 48)}${rowMasc(f, 34)}<span class="nm">${esc(f.name)}<small>${T('Livello ')}${Math.min(L.length, f.lvl + 1)}</small></span>` +
-      `<button class="frB gift${sent ? ' done' : ''}" data-fa="gift" data-u="${f.uid}"${sent ? ' disabled' : ''}>${sent ? '✔' : '🎁'}</button>` +
-      `<button class="frB vs" data-fa="vs" data-u="${f.uid}">⚔️</button></div>`;
+      `<button class="frB gift${sent ? ' done' : ''}" data-fa="gift" data-u="${f.uid}"${sent ? ' disabled' : ''}>${sent ? '✔' : AMI('regalo')}</button>` +
+      `<button class="frB vs" data-fa="vs" data-u="${f.uid}">${AMI('sfida')}</button></div>`;
   }
   function chRow(c) {
     const st = chState(c), other = st.side === 'a' ? c.bn : c.an, what = c.mode === 'mg' ? T('Taglia la frutta') : tl`Primo ${NAMES[c.g - 1]}`;
     let right = '', cls = st.k;
     if (st.k === 'play') right = `<button class="sbtn" data-fa="play" data-c="${c.id}">${T('Gioca')}</button>` + (st.side === 'b' ? `<button class="sbtn lite" data-fa="no" data-c="${c.id}">✕</button>` : '');
-    else if (st.k === 'wait') right = `<span class="chS">⏳ ${dhm(c.t0 + CH_DAYS * 864e5 - now())}</span>`;
+    else if (st.k === 'wait') right = `<span class="chS">${AMI('clessidra')}${dhm(c.t0 + CH_DAYS * 864e5 - now())}</span>`;
     else if (st.k === 'void') right = `<span class="chS">${st.why === 'no' ? T('Rifiutata') : T('Scaduta')}</span>`;
-    else right = `<span class="chS ${st.win === st.side ? 'win' : st.win ? 'lose' : ''}">${st.win === st.side ? T('Vinta!') : st.win ? T('Persa') : T('Pari')}</span>`;
+    else right = `<span class="chS ${st.win === st.side ? 'win' : st.win ? 'lose' : ''}">${st.win === st.side ? `<img class="ami" src="${ART}ui/coppa.webp" alt="">` + T('Vinta!') : st.win ? T('Persa') : T('Pari')}</span>`;
     const pr = chPrize(c);
-    if (pr) right = `<button class="sbtn claim" data-fa="claim" data-c="${c.id}">🎁 ${pr.lives ? T('Ritira la vincita') : tl`Ritira ${pr.coins}`}</button>`;
+    if (pr) right = `<button class="sbtn claim" data-fa="claim" data-c="${c.id}">${AMI('regalo')}${pr.lives ? T('Ritira la vincita') : tl`Ritira ${pr.coins}`}</button>`;
     const res = st.k === 'done' ? `<small>${chRes(c, st.side)} · ${chRes(c, st.side === 'a' ? 'b' : 'a')}</small>` : `<small>${what}${c.mode === 'lv' ? ' · ' + (c.crit === 'mv' ? T('meno mosse') : T('meno tempo')) : ''}</small>`;
-    return `<div class="rk ch ${cls}"><span class="chI">${c.mode === 'mg' ? '🍉' : '⚔️'}</span><span class="nm">${esc(other || '…')}${res}</span>${right}</div>`;
+    return `<div class="rk ch ${cls}"><span class="chI">${c.mode === 'mg' ? FRUIT : AMI('sfida')}</span><span class="nm">${esc(other || '…')}${res}</span>${right}</div>`;
   }
   function chRes(c, side) {
     const r = c['r' + side]; if (!r) return '—';
@@ -3933,7 +3937,7 @@
       const code = myCode(), gN = Object.keys(FR.gifts || {}).length;
       let h = rkTabsHtml('fr') + `<div class="frTop"><div class="frCode"><small>${T('Il tuo codice amico')}</small><b>${code || '…'}</b></div>` +
         `<button class="sbtn" data-fa="inv"${code ? '' : ' disabled'}>${T('Invita')}</button><button class="sbtn lite" data-fa="add">${T('Aggiungi')}</button></div>`;
-      if (gN) h += `<div class="frGift"><span>🎁 ${gN === 1 ? T('1 regalo dagli amici') : tl`${gN} regali dagli amici`}<small>${tl`+${gN} vite, +${5 * gN} energie`}</small></span><button class="sbtn" data-fa="take">${T('Prendi')}</button></div>`;
+      if (gN) h += `<div class="frGift">${AMI('regalo_aperto')}<span>${gN === 1 ? T('1 regalo dagli amici') : tl`${gN} regali dagli amici`}<small>${tl`+${gN} vite, +${5 * gN} energie`}</small></span><button class="sbtn" data-fa="take">${T('Prendi')}</button></div>`;
       const why = b => b.st === 401 || b.st === 403 ? tl`Accesso negato a: ${b.what} (regole di Firebase)` : b.st ? tl`Errore ${b.st} leggendo: ${b.what}` : T('Senza internet');
       if (FR.err) h += `<p class="rkMsg">${FR.list ? '⚠️ ' : ''}${why(FR.err)}</p>`;   /* l'ultima lettura non è andata (la lista resta quella di prima) */
       else if (FR.bad && FR.bad.length) h += `<p class="rkMsg">⚠️ ${FR.bad.map(why).join(' · ')}</p>`;
@@ -3972,10 +3976,10 @@
     if (P.coins < CH_STAKE) { snd('errore'); toast(tl`Servono ${CH_STAKE} monete per sfidare`); return; }
     let mode = 'lv', crit = 'ms', g = 5;
     const c = ov(`<h2>${tl`Sfida ${esc(f.name)}`}</h2><p class="chP">${tl`${CH_STAKE} monete a testa: chi vince prende ${CH_WIN} monete e 1 vita. Ha ${CH_DAYS} giorni per rispondere.`}</p>` +
-      `<div class="chOpt" data-o="mode"><button data-v="lv" class="on">⚔️ ${T('Caduta')}</button><button data-v="mg">🍉 ${T('Taglia la frutta')}</button></div>` +
+      `<div class="chOpt" data-o="mode"><button data-v="lv" class="on">${AMI('sfida')}${T('Caduta')}</button><button data-v="mg">${FRUIT}${T('Taglia la frutta')}</button></div>` +
       `<div id="chLv"><p class="chP">${T('Stessi pezzi per tutti e due: vince chi fa per primo…')}</p>` +
       `<div class="chOpt gs" data-o="g">${[4, 5, 6].map(k => `<button data-v="${k}"${k === g ? ' class="on"' : ''}><img src="${pic(k)}" alt=""><small>${NAMES[k - 1]}</small></button>`).join('')}</div>` +
-      `<div class="chOpt" data-o="crit"><button data-v="ms" class="on">⏱ ${T('Meno tempo')}</button><button data-v="mv">👣 ${T('Meno mosse')}</button></div></div>` +
+      `<div class="chOpt" data-o="crit"><button data-v="ms" class="on">${AMI('cronometro')}${T('Meno tempo')}</button><button data-v="mv">${AMI('passi')}${T('Meno mosse')}</button></div></div>` +
       `<p class="chP" id="chMg" style="display:none">${T('30 secondi, stessa frutta per tutti e due: vince il punteggio più alto.')}</p>` +
       `<button class="bt" id="okBtn">${tl`Sfida · ${CH_STAKE}`} <img src="${ART}ui/moneta.webp" alt=""></button><button class="bt lite" id="nBtn">${T('Annulla')}</button>`);
     c.querySelectorAll('.chOpt').forEach(o => o.onclick = ev => { const b = ev.target.closest('button'); if (!b) return; snd('tasto');
