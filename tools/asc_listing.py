@@ -100,7 +100,7 @@ def age():
         elif key in ('gambling', 'unrestrictedWebAccess', 'lootBox', 'seventeenPlus', 'healthOrWellnessTopics', 'messagingAndChat', 'parentalControls', 'ageAssurance'):
             none[key] = False
         elif key == 'advertising':
-            none[key] = True                                           # video premio di AdMob
+            none[key] = False                                          # 7/12: niente pubblicità (video premio di AdMob tolti)
         elif key in ('socialMedia', 'socialMediaAgeRestricted', 'datingAndRelationships', 'sharedLocation'):
             none[key] = False
         elif key in S.get('age', {}):

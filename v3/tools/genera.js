@@ -140,8 +140,8 @@ function make(n, seed) {
   const push = hard ? 1 : easy ? -1 : 0;
   /* V = vasi, VM = vasi + pezzi, BV = cespugli + vasi (5/12 sera); F formiche, R rovi, S palude, X fuoco (6/12, dal blocco 1, 2, 3, 4) */
   const obs = EARLY(n).concat(OBS.filter((k, i) => b >= i + 1)), newObs = first ? OBS[b - 1] : n === 50 ? 'Z' : n === 75 ? 'M' : null;
-  const kinds = newObs ? [newObs] : first ? ['M5'] : n === 60 ? ['M4'] : easy ? ['M3', 'M4', 'B', 'V'].concat(obs) : hard ? ['BM5', 'MM', 'B', 'BM4', 'M5', 'VM', 'BV'].concat(obs, obs) : ['M4', 'M5', 'B', 'BM4', 'BM5', 'MM', 'M3', 'V', 'VM', 'BV'].concat(obs, obs);
-  const kind = pick(kinds, rnd);
+  const kinds = newObs ? [newObs] : first ? ['M5'] : n === 60 ? ['M4'] : easy ? ['M3', 'M4', 'B', 'V'].concat(obs) : hard ? ['BM5', 'B', 'BM4', 'VM', 'BV'].concat(obs, obs) : ['M4', 'M5', 'B', 'BM4', 'BM5', 'MM', 'M3', 'V', 'VM', 'BV'].concat(obs, obs);
+  let kind = pick(kinds, rnd);
   const L = { sec: b + 2, name: nameOf(n), moves: 0 };
   if (hard) L.hard = true;
   if (intro(n)) L.easy = true;
@@ -152,7 +152,11 @@ function make(n, seed) {
   const goals = [];
   let rows = [];
   const lvl = Math.max(0, Math.min(4, Math.round(t * 2 + Math.min(b, 4) * 0.15 + push + rnd() * 1.5)));   /* 0…4: quanto è grosso */
-  if (kind === 'F') {                                                 /* formiche sopra file piene di pezzi: si salvano arrivando giù */
+  /* 7/12 sera: composizioni (figure) nei difficili sempre, negli altri spesso */
+  const cp = !first && !intro(n) && (hard || rnd() < 0.6) ? compose(n, obs, lvl, hard, top, sh, rnd) : null;
+  if (cp) { kind = 'C'; rows = cp.rows; goals.push(...cp.goals); L.comp = cp.name; }
+  if (kind === 'C') { /* già fatto */ }
+  else if (kind === 'F') {                                                 /* formiche sopra file piene di pezzi: si salvano arrivando giù */
     const nr = first ? 1 : 1 + (lvl >= 2 ? 1 : 0) + (lvl >= 4 ? 1 : 0);
     let prev = null;
     for (let k = 0; k < nr; k++) {
@@ -235,19 +239,19 @@ function make(n, seed) {
      casualmente. falli più complessi (non per forza con meno mosse) ma magari con un tabellone più pieno e obiettivi più complessi":
      tabellone mai vuoto (almeno 2 righe sotto, 3 da metà blocco, una in più nei difficili, una in meno dopo un difficile) e spesso un
      secondo obiettivo di pezzi; i livelli si tengono solo se giocando a caso si vince di rado (vedi CASO_MAX) */
-  if (!first && !intro(n) && !['S', 'X'].includes(kind)) fillUnder(rows, Math.min(4, 2 + (t > 0.3 ? 1 : 0) + (hard ? 1 : 0) - (easy ? 1 : 0)), upRow, rnd);
+  if (!first && !intro(n) && !['S', 'X', 'C'].includes(kind)) fillUnder(rows, Math.min(4, 2 + (t > 0.3 ? 1 : 0) + (hard ? 1 : 0) - (easy ? 1 : 0)), upRow, rnd);
   if (kind === 'M3') goals.push({ make: top - 2, n: 6 + lvl + Math.floor(rnd() * 3) });
   if (kind === 'M4' || kind === 'BM4' || kind === 'VM') goals.push({ make: top - 1, n: (kind === 'M4' ? 3 : 1) + Math.ceil(lvl * 0.8) });
   if (kind === 'M5' || kind === 'BM5') goals.push({ make: top, n: first ? 1 : 1 + Math.floor(lvl / (kind === 'M5' ? 1.4 : 2.5)) });
   if (kind === 'MM') { goals.push({ make: top - 1, n: 1 + Math.floor(lvl / 2) }); goals.push({ make: top, n: 1 + Math.floor(lvl / 3) }); }
-  if (!first && !intro(n) && !easy && goals.length === 1 && rnd() < 0.45 + 0.3 * t) {   /* 7/12: un secondo obiettivo di pezzi */
+  if (kind !== 'C' && !first && !intro(n) && !easy && goals.length === 1 && rnd() < 0.45 + 0.3 * t) {   /* 7/12: un secondo obiettivo di pezzi */
     const g0 = goals[0];
     if (g0.make === top) goals.push({ make: top - 2, n: 4 + lvl });
     else if (g0.make) goals.push(g0.make === top - 1 ? { make: top - 2, n: 3 + lvl } : { make: top - 1, n: 1 + Math.ceil(lvl / 2) });
     else goals.push({ make: top - 1, n: 1 + Math.ceil(lvl / 2) });
   }
   /* 6/12: livelli misti (l'utente: "i livelli successivi al nuovo ostacolo possono contenere anche gli altri ostacoli") */
-  if (!first && !intro(n) && rnd() < (b > 0 ? Math.min(0.6, 0.3 + 0.07 * b) : 0.35 + 0.3 * t)) rows = mix(rows, goals, obs, sh, lvl, rnd);   /* 7/12: anche nel blocco 1 (cespugli o vasi) */
+  if (kind !== 'C' && !first && !intro(n) && rnd() < (b > 0 ? Math.min(0.6, 0.3 + 0.07 * b) : 0.35 + 0.3 * t)) rows = mix(rows, goals, obs, sh, lvl, rnd);   /* 7/12: anche nel blocco 1 (cespugli o vasi) */
   L.goals = goals;
   rows = stack(rows);
   if (rows.length) L.map = rows.slice().reverse();                     /* in livelli.js le righe vanno dall'alto */
@@ -256,6 +260,85 @@ function make(n, seed) {
   if (newObs) L.hint = OBS_HINT[newObs] + (first ? '<br>' : '');
   if (first) L.hint = (L.hint || '') + `Nuovo pezzo: ${ART_F[top - 1] === "l'" ? "l'" : ART_F[top - 1] + ' '}<b>${PIECES[top - 1]}</b>!<br>Per ottener${FEM.includes(top) ? 'la' : 'lo'}, unisci due ${PLUR[top - 2][0].toLowerCase() + PLUR[top - 2].slice(1)}.`;
   return L;
+}
+
+
+/* ---- composizioni (7/12 sera, l'utente: "vorrei livelli anche più belli, magari con posizioni particolari che possono richiamare delle
+   composizioni. inoltre un livello difficile non deve essere solo lungo (merge del seme 10 volte con solo 11 mosse disponibili) deve
+   essere intricato con 2/3 obiettivi non ripetitivi") ----
+   Figure disegnate dall'alto: O = ostacolo principale, Q = secondo ostacolo, p = pezzo, . = vuoto (solo sopra la figura: sotto ogni
+   casella piena non restano buchi, li riempiono i pezzi). Le figure storte si specchiano a caso. */
+const COMP = {
+  cuore: ['. O . O .', 'O p O p O', 'O p p p O', 'p O p O p', 'p p O p p'],
+  rombo: ['. . O . .', '. O p O .', 'O p Q p O', 'p O p O p', 'p p O p p'],
+  sorriso: ['p O p O p', 'p p p p p', 'O p Q p O', 'p O O O p'],
+  fiore: ['. . Q . .', '. Q O Q .', 'p p Q p p', 'p p p p p'],
+  albero: ['. . O . .', '. O O O .', 'O O O O O', 'p p Q p p', 'p p Q p p'],
+  scala: ['O . . . .', 'p O . . .', 'p p O . .', 'p p p O .', 'p p p p Q'],
+  coppa: ['O . . . O', 'p O . O p', 'p p O p p', 'p Q p Q p'],
+  torri: ['O . . . O', 'O . . . O', 'Q p . p Q', 'O p p p O'],
+  croce: ['. . O . .', '. O Q O .', 'p p O p p', 'p p p p p'],
+  scacchi: ['O p O p O', 'p O p O p', 'O p O p O'],
+  onda: ['. O . . .', 'O p O . O', 'p p p O p', 'Q p p p Q'],
+  cancello: ['O . O . O', 'O p p p O', 'O Q p Q O'],
+  piramide: ['. . O . .', '. O p O .', 'O p Q p O', 'p p p p p'],
+  ics: ['O . . . O', 'p O . O p', 'p p Q p p', 'p O p O p', 'O p p p O'],
+  ponte: ['Q . . . Q', 'O O O O O', 'p p p p p'],
+  fontana: ['. . O . .', '. . Q . .', 'O p Q p O', 'O O p O O'],
+  occhi: ['. O . O .', 'O Q O Q O', 'p O p O p'],
+  farfalla: ['O . . . O', 'O O Q O O', 'p O p O p', 'O p p p O']
+};
+/* che ostacolo può disegnare una figura: cespugli, rovi, zolle, vasi, palude (pezzo sulla palude), farfalle (sui pezzi); i massi solo come Q */
+const COMP_OK = ['B', 'R', 'Z', 'V', 'S', 'Y'];
+const GOAL_OF = { B: 'bush', R: 'rovo', Z: 'zolla', V: 'vase', S: 'palude', Y: 'farfalla' };
+function compose(n, obs, lvl, hard, top, sh, rnd) {
+  const names = Object.keys(COMP), name = pick(names, rnd);
+  let g = COMP[name].map(r => r.split(' '));
+  if (rnd() < 0.5) g = g.map(r => r.slice().reverse());                /* specchiata */
+  /* la figura la disegnano gli ostacoli fermi (cespugli, rovi, zolle, palude); vasi (cadono), farfalle e massi solo come secondo ostacolo */
+  const kinds = ['B', 'V'].concat(obs).filter(k => COMP_OK.includes(k));
+  const A = pick(kinds.filter(k => ['B', 'R', 'Z', 'S'].includes(k)), rnd);
+  const rest = kinds.filter(k => k !== A).concat(obs.includes('M') ? ['M', 'M'] : []);
+  /* nei difficili il secondo ostacolo c'è sempre (anche dove la figura non ha Q: si alternano le caselle O), negli altri a volte */
+  const hasQ = g.some(r => r.includes('Q'));
+  let Bk = hard || rnd() < 0.45 ? pick(rest.length ? rest : ['B'], rnd) : null;
+  if (Bk === A) Bk = null;
+  if (hard && Bk && !hasQ) g = g.map((r, i) => r.map((t, c) => t === 'O' && (i + c) % 2 ? 'Q' : t));
+  if (!Bk) g = g.map(r => r.map(t => t === 'Q' ? 'O' : t));
+  const H = g.length, C = 5;
+  /* niente buchi sotto le caselle piene */
+  for (let c = 0; c < C; c++) { let on = false; for (let i = 0; i < H; i++) { if (g[i][c] !== '.') on = true; else if (on) g[i][c] = 'p'; } }
+  const thick = Math.min(0.85, 0.25 + lvl * 0.12 + (hard ? 0.2 : 0));
+  const pc = () => 1 + Math.floor(rnd() * 3);
+  const bt = { O: rnd() < thick ? 'B' : 'b', Q: rnd() < thick ? 'B' : 'b' };   /* cespugli della figura tutti uguali: la figura si legge meglio */
+  const tok = (k, i, c, w) => {
+    if (k === 'B') return bt[w] + (rnd() < 0.15 ? String(2 + Math.floor(rnd() * 3)) : '');
+    if (k === 'R') return 'r' + pc();
+    if (k === 'Z') return 'z' + pc();
+    if (k === 'V') return 'v' + (rnd() < thick * 0.6 ? (rnd() < 0.4 ? '3' : '2') : '');
+    if (k === 'S') return 's' + pc();
+    if (k === 'Y') return pc() + 'y';
+    if (k === 'M') return 'm';
+    return 'p';
+  };
+  g = g.map((r, i) => r.map((t, c) => t === 'O' ? tok(A, i, c, 'O') : t === 'Q' ? tok(Bk, i, c, 'Q') : t));
+  /* pezzi: mai due uguali vicini (anche coi pezzi nascosti nelle zolle e nei rovi) */
+  const val = t => { const m = /^[zrs]?(\d+)y?$/.exec(t); return m ? +m[1] : 0; };
+  for (let i = 0; i < H; i++) for (let c = 0; c < C; c++) {
+    if (g[i][c] !== 'p') continue;
+    const near = [[i - 1, c], [i + 1, c], [i, c - 1], [i, c + 1]].map(([a, b2]) => g[a] && val(g[a][b2] || '')).filter(Boolean);
+    const opts = [1, 2, 3].filter(v => !near.includes(v));
+    g[i][c] = String(opts.length ? pick(opts, rnd) : pc());
+  }
+  /* le farfalle si posano sui pezzi che ci sono: gli Y diventano pezzi con la farfalla (già fatti da tok) */
+  const rows = g.map(r => r.map(t => /^[vxm]/.test(t) ? t : t.replace(/\d+/, d => +d + sh)).join(' ')).reverse();   /* righe dal basso, gradini del blocco */
+  const goals = [];
+  if (GOAL_OF[A]) goals.push({ [GOAL_OF[A]]: true });
+  if (Bk && GOAL_OF[Bk]) goals.push({ [GOAL_OF[Bk]]: true });
+  /* un solo obiettivo di pezzi, mai lungo e ripetitivo: il pezzo nuovo (pochi) o quello prima (qualcuno di più) */
+  if (hard || goals.length < 2 && rnd() < 0.7) goals.push(rnd() < 0.5 ? { make: top, n: 1 + (hard && rnd() < 0.4 ? 1 : 0) } : { make: top - 1, n: 2 + Math.floor(lvl / 2) });
+  if (!goals.length) goals.push({ make: top - 1, n: 2 + Math.floor(lvl / 2) });
+  return { rows, goals, name };
 }
 
 /* buio (6/12): le caselle fino a 2 passi da una lanterna (tutte si possono illuminare), su un tabellone 7 × 5 */
@@ -409,7 +492,9 @@ const okMoves = (L, m) => L.hard ? m >= 18 && m <= 50 : L.easy || easyAfter(L.n)
 function rinforza(L, n, bmed) {
   const top = 5 + Math.floor((n - 1) / 100), k = Math.min(2.2, Math.max(1.3, MIN_BRAVO / Math.max(1, bmed)));   /* a passi, per non allungare troppo */
   const mk = L.goals.filter(g => g.make);
-  if (mk.length) mk.forEach(g => { g.n = Math.min(24, Math.max(g.n + 1, Math.round(g.n * k))); });
+  /* 7/12 sera: mai «fai 10 semi» (l'utente: "un livello difficile non deve essere solo lungo"): i pezzi da fare crescono poco e restano pochi */
+  const cap = g => g.make >= top ? 3 : g.make === top - 1 ? 6 : 8;
+  if (mk.length) mk.forEach(g => { g.n = Math.min(cap(g), Math.max(g.n + 1, Math.round(g.n * k))); });
   else L.goals.push({ make: top - 1, n: 2 });
   capGoal(L);
 }

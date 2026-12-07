@@ -500,10 +500,12 @@ with sync_playwright() as pw:
     if pg.evaluate('__v3.state().done') == 'moves':
         c0 = P(pg, 'P.coins')
         ok('+5 mosse' in pg.evaluate('__v3.ov()'), '+5 mosse a monete')
+        ok(pg.locator('#ov.on #adMoves').count() == 0, 'mosse finite: niente video (7/12, pubblicità spenta)')
         pg.screenshot(path=f'{SHOTS}/a12_perso.png')
         pg.locator('#moreBtn').click()
         ok(P(pg, 'P.coins') == c0 - 900 and pg.evaluate('__v3.state().moves') == 5, '+5 mosse per 900 monete')
         pg.evaluate('__v3.state().moves = 1')
+        pg.evaluate('__v3.ads(true)')                                   # 7/12: i video sono spenti; qui si riaccendono per provarli
         pg.evaluate(f'__v3.drop({pg.evaluate(GREEDY)})')
         idle(pg)
         pg.wait_for_selector('#ov.on')
@@ -566,6 +568,10 @@ with sync_playwright() as pw:
     pg.evaluate('__v3.time(0)')
     pg.wait_for_timeout(1200)
     ok(pg.evaluate("document.getElementById('playBtn').classList.contains('off') && !!document.querySelector('#playBtn img[src*=vita]')") and ':' in pg.evaluate('__v3.playBtn()'), 'pulsante senza vite: cuore e tempo: ' + pg.evaluate('__v3.playBtn()'))
+    pg.evaluate('__v3.ads(false)'); pg.locator('#playBtn').click()
+    pg.wait_for_selector('#ov.on #goSerra')
+    ok(pg.locator('#ov.on #adLife').count() == 0, 'vite finite: niente video (7/12, pubblicità spenta)')
+    close_ov(pg); pg.evaluate('__v3.ads(true)')
     pg.locator('#playBtn').click()
     pg.wait_for_selector('#ov.on #goSerra')
     ok(pg.locator('#ov.on #refBtn').count() == 1 and '900' in pg.locator('#refBtn').inner_text(), 'vite finite: ricarica a 900 monete')
@@ -853,7 +859,15 @@ with sync_playwright() as pw:
     pg.locator('#ov.on #okBtn').click()
     pg.wait_for_selector('#ov.on .unl img.bigpic', timeout=8000)       # «Nuova mascotte!»
     pg.locator('#ov.on #useBtn').click(); pg.wait_for_timeout(300)
-    ok(8 in P(pg, 'P.frames') and 'C' in P(pg, 'P.mascots') and P(pg, 'P.masc') == 'C', 'evento: cornice Notte e mascotte Pettirosso sbloccate (e usata)')
+    ok(10 in P(pg, 'P.frames') and 'I' in P(pg, 'P.mascots') and P(pg, 'P.masc') == 'I', 'evento: cornice Inverno e mascotte Orsetto polare sbloccate (e usata)')
+
+    # 7/12: 12 eventi, uno al mese, uno dopo l'altro senza buchi né sovrapposizioni; cornici e mascotte nuove
+    evs = pg.evaluate("""(() => { const out = [], cfg = __v3.evCfgGet(); __v3.evCfg({});
+      for (const d of ['2026-12-15', '2027-01-10', '2027-01-11', '2027-02-14', '2027-03-28', '2027-05-01', '2027-06-01', '2027-07-01', '2027-08-12', '2027-10-01', '2027-10-31', '2027-11-20', '2027-12-09']) {
+        const e = __v3.evNow(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10), 12)); out.push(e ? e.id : null); }
+      __v3.evCfg(cfg); return out; })()""")
+    ok(evs == ['natale', 'natale', 'carnevale', 'sanvalentino', 'pasqua', 'primavera', 'fragole', 'mare', 'stelle', 'autunno', 'halloween', 'castagne', 'castagne'], 'eventi del mese nelle loro date: ' + str(evs))
+    ok(pg.evaluate("Promise.all([...Array(12).keys()].map(k => new Promise(r => { const i = new Image(); i.onload = () => r(1); i.onerror = () => r(0); i.src = 'art/cornici/' + ['inverno', 'carnevale', 'sanvalentino', 'pasqua', 'primavera', 'fragole', 'mare', 'picnic', 'sanlorenzo', 'autunno', 'halloween', 'castagne'][k] + '.webp'; }))).then(a => a.every(Boolean))"), 'le 12 cornici nuove si caricano')
     pg.locator('#evBtn').click(); pg.wait_for_selector('#evScr.on'); pg.wait_for_timeout(300)
     ok(pg.locator('#ov.on img.bigpic[src*=fiocco]').count() == 1 and ('31' in pg.evaluate('__v3.ov()')), 'evento: la prima volta si spiega da solo (finisce il 31 dicembre)')
     close_ov(pg)

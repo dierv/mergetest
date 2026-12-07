@@ -26,10 +26,6 @@
 
         </activity>
 
-        <!-- AdMob: codice dell'app Android (ADMOB_APP_ID in app/build.gradle; finché manca è quello di prova di Google) -->
-        <meta-data
-            android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="${admobAppId}"/>
 
         <provider
             android:name="androidx.core.content.FileProvider"
