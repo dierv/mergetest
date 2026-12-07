@@ -189,6 +189,8 @@
   #cells div.sw::before, #cells div.sw::after { content: ''; position: absolute; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f4ffc0, #b8e84a 55%, rgba(150,210,40,.2)); opacity: 0; animation: bubble 2.4s ease-in infinite; }
   #cells div.sw::before { left: 22%; bottom: 20%; width: 18%; height: 18%; }
   #cells div.sw::after { left: 60%; bottom: 38%; width: 13%; height: 13%; animation-delay: 1.2s; animation-duration: 2s; }
+  #cells div.sw { width: auto; height: auto; flex: initial; box-shadow: none; transition: none; }   /* 7/12: non prende misure e pallino dell'interruttore .sw delle Impostazioni (l'utente: "hai rovinato la tessera della palude") */
+  #cells div.sw::after { top: auto; box-shadow: none; transition: none; }
   #cells div.sw:nth-child(odd)::before { animation-delay: .7s; left: 48%; } #cells div.sw:nth-child(3n)::after { animation-delay: .3s; left: 28%; }
   @keyframes bubble { 0% { transform: translateY(0) scale(.3); opacity: 0; } 20% { opacity: .95; } 75% { transform: translateY(-40%) scale(1.15); opacity: .95; } 85% { transform: translateY(-45%) scale(1.5); opacity: 0; } 100% { opacity: 0; } }
   .fire b { position: absolute; right: 2px; bottom: 2px; min-width: 22px; height: 22px; border-radius: 11px; background: #c8261b; border: 2px solid #fff; color: #fff; font-weight: 900; font-size: 13px; display: flex; align-items: center; justify-content: center; }
@@ -992,7 +994,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261207-1609</p>
+    <p class="ver" id="ver">versione 20261207-1633</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -1025,16 +1027,16 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261207-1609"></script>
-<script src="lingua.js?v=20261207-1609"></script>
+<script src="lingua_en.js?v=20261207-1633"></script>
+<script src="lingua.js?v=20261207-1633"></script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261207-1609"></script>
-<script src="logica.js?v=20261207-1609"></script>
-<script src="livelli.js?v=20261207-1609"></script>
-<script src="serra.js?v=20261207-1609"></script>
-<script src="puzzle.js?v=20261207-1609"></script>
-<script src="mondo.js?v=20261207-1609"></script>
-<script src="minigioco.js?v=20261207-1609"></script>
+<script src="musica.js?v=20261207-1633"></script>
+<script src="logica.js?v=20261207-1633"></script>
+<script src="livelli.js?v=20261207-1633"></script>
+<script src="serra.js?v=20261207-1633"></script>
+<script src="puzzle.js?v=20261207-1633"></script>
+<script src="mondo.js?v=20261207-1633"></script>
+<script src="minigioco.js?v=20261207-1633"></script>
 <script>
 (function () {
   'use strict';
@@ -3050,7 +3052,7 @@
     { n: 'Inverno', f: 'inverno', r: .244 }, { n: 'Carnevale', f: 'carnevale', r: .198 }, { n: 'San Valentino', f: 'sanvalentino', r: .211 }, { n: 'Pasqua', f: 'pasqua', r: .208 },
     { n: 'Primavera', f: 'primavera', r: .204 }, { n: 'Fragole', f: 'fragole', r: .198 }, { n: 'Mare', f: 'mare', r: .195 }, { n: 'Picnic', f: 'picnic', r: .183 },
     { n: 'Stelle cadenti', f: 'sanlorenzo', r: .247 }, { n: 'Autunno', f: 'autunno', r: .187 }, { n: 'Halloween', f: 'halloween', r: .162 }, { n: 'Castagne', f: 'castagne', r: .181 }];
-  const FRAMES_FREE = [0, 1];
+  const FRAMES_FREE = [0, 1, 3];                                      /* 7/12, l'utente: "cornici lascia solo 2-3 cornici semplici di default": Semplice, Legno, Argento */
   const MASC = [['A', 'Riccio', 'riccio'], ['B', 'Coniglio', 'coniglio'], ['C', 'Pettirosso', 'pettirosso'], ['D', 'Lumaca', 'lumaca'], ['E', 'Rana', 'rana'],
     ['F', 'Coccinella', 'coccinella'], ['G', 'Scoiattolo', 'scoiattolo'], ['H', 'Talpa', 'talpa'],
     /* 7/12: le 12 degli eventi del mese (disegni dell'utente), dalla I */
@@ -3481,8 +3483,8 @@
       `</span></div>` +
       tl`<label class="pfLbl" for="pfName">Nome giocatore (da 3 a 16 caratteri)</label><div class="pfRow"><input id="pfName" maxlength="16" autocomplete="nickname" placeholder="Es. Marco" value="${esc(typed != null ? typed : P.name || P.nameAgain || '')}"><button class="sbtn" id="pfSave">${claiming ? '…' : T('Salva')}</button></div>` +
       `<h4 class="pfH">Avatar</h4>` + (AVATARS.length ? `<div class="pfAv">${AVATARS.map(m => `<button data-ic="${m.id}" class="${m.id === pick ? 'on' : ''}"><img src="${m.img}" alt=""></button>`).join('')}</div>` : '') +
-      tl`<h4 class="pfH">Cornici</h4><div class="pfFrames">${FRAMES.map((f, k) => { const own = ownFrames().includes(k);
-        return `<button data-fr="${k}" class="${k === fr ? 'on' : ''}${own ? '' : ' lock'}" title="${f.n}">${avHtml(pick, k, P.pic, 44)}${own ? '' : '<b class="lk">🔒</b>'}</button>`; }).join('')}</div>` +
+      tl`<h4 class="pfH">Cornici</h4><div class="pfFrames">${FRAMES.map((f, k) => !ownFrames().includes(k) ? '' :   /* 7/12, l'utente: "cornici e mascotte non devono vedersi nel profilo, si devono aggiungere solo quelle sbloccate" */
+        `<button data-fr="${k}" class="${k === fr ? 'on' : ''}" title="${f.n}">${avHtml(pick, k, P.pic, 44)}</button>`).join('')}</div>` +
       (ownMasc().length ? tl`<h4 class="pfH">Mascotte</h4><div class="pfMs"><button data-ms="" class="${mc ? '' : 'on'}">✕</button>${ownMasc().map(id => `<button data-ms="${id}" class="${id === mc ? 'on' : ''}"><img src="${mascOf(id).img}" alt=""></button>`).join('')}</div>` : '') +
       `<p class="pfAcc">${linked ? tl`Progressi salvati con ${provName()} (${esc(authUser.email || authUser.displayName || 'account')}).` : T('I tuoi progressi sono salvati su questo telefono. Collega un account per ritrovarli anche su un altro dispositivo.')}</p>` +
       (linked ? '' : `<div class="lgBtns">${IS_IOS ? `<button class="lgBtn apple" id="pfApple"><span class="lgI"></span>${T('Accedi con Apple')}</button>` : ''}` +

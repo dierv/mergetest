@@ -685,6 +685,8 @@ with sync_playwright() as pw:
     ok(pg.locator('#rankBody .rkName').count() == 1, 'classifica senza nome: chiede il nome')
     pg.locator('#gear').click()
     ok(pg.locator('#set').is_visible() and pg.locator('#pfName').count() == 1, 'impostazioni: profilo')
+    nfr = pg.locator('.pfFrames button').count(); own = pg.evaluate("(() => { const P = __v3.P(); return 3 + (P.frames || []).filter(k => ![0, 1, 3].includes(k)).length; })()")
+    ok(nfr == own and pg.locator('.pfFrames .lk').count() == 0, f'profilo: solo le cornici sbloccate ({nfr}, attese {own}), niente lucchetti')
     pg.screenshot(path=f'{SHOTS}/b5_profilo.png')
     pg.locator('.setTabs [data-st="info"]').click()
     ok('versione' in pg.locator('#ver').inner_text(), 'impostazioni: info con la versione')
