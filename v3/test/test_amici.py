@@ -120,6 +120,8 @@ with sync_playwright() as p:
     # Marco: avviso «Giulia ti ha sfidato!», pallino rosso sulla Classifica; poi la sfida da giocare (qui finisce in più mosse)
     m.locator('.rkTabs [data-rk="wk"]').click(); m.wait_for_timeout(200); m.locator('.rkTabs [data-rk="fr"]').click(); m.wait_for_timeout(700)
     ok(P(m, "P.chSeen['" + cid + "']") == 'p' and m.locator('#tabs [data-tab="rankScr"].badge').count() == 1 and m.locator('.rkTabs [data-rk="fr"].dot').count() == 1, 'Marco: avviso della sfida nuova e pallino rosso')
+    ok('Senza internet' not in m.locator('#rankBody').inner_text() and m.evaluate('!document.getElementById("mg")'), 'avviso senza aver mai aperto il minigioco: niente «Senza internet» (7/12 notte)')
+    ok('Giulia ti ha sfidato' in m.locator('#toast').inner_text(), 'avviso in basso: «Giulia ti ha sfidato!» ' + m.locator('#toast').inner_text())
     ok(m.evaluate("[...document.querySelectorAll('#rankBody .frH')].map(h => h.textContent).join('|')").startswith('▾Amici'), 'prima gli amici, poi le sfide: ' + m.evaluate("[...document.querySelectorAll('#rankBody .frH')].map(h => h.textContent).join('|')"))
     m.locator('.frH[data-s="fr"]').click(); m.wait_for_timeout(200)
     ok(m.locator('.rk.fr').count() == 0 and m.locator('.rk.ch').count() >= 1, 'freccetta: la sezione Amici si chiude')
