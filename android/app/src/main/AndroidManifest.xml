@@ -24,6 +24,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- 7/12: inviti degli amici, stelladrop://amico/CODICE (dal sito, «Apri nell'app») -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="stelladrop" />
+            </intent-filter>
+
         </activity>
 
 

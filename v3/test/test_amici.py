@@ -30,10 +30,13 @@ def put(path, val):
     for k in path[:-1]: d = d.setdefault(k, {})
     if val is None: d.pop(path[-1], None)
     else: d[path[-1]] = val
+DENY = set()
 def route(r):
     u = urllib.parse.urlparse(r.request.url)
     path = [urllib.parse.unquote(x) for x in u.path[:-5].strip('/').split('/')]
     m = r.request.method
+    if len(path) > 1 and path[1] in DENY:
+        r.fulfill(status=401, content_type='application/json', body=json.dumps({'error': 'Permission denied'}), headers={'Access-Control-Allow-Origin': '*'}); return
     if m == 'GET': body = get(path)
     elif m == 'PUT': body = json.loads(r.request.post_data); put(path, body)
     elif m == 'DELETE': put(path, None); body = None
@@ -53,8 +56,8 @@ def close_all(pg):
         b.click(); pg.wait_for_timeout(150)
 with sync_playwright() as p:
     br = p.chromium.launch(); errs = []
-    def ctx(uid, name, icon):
-        c = br.new_context(locale='it-IT', viewport={'width': 390, 'height': 844}, device_scale_factor=1, is_mobile=True, has_touch=True)
+    def ctx(uid, name, icon, ua=None):
+        c = br.new_context(locale='it-IT', viewport={'width': 390, 'height': 844}, device_scale_factor=1, is_mobile=True, has_touch=True, **({'user_agent': ua} if ua else {}))
         c.add_init_script(auth(uid, name, icon)); c.route(HOST + '/**', route); return c
     c1 = ctx('u1', 'Giulia', '🐱'); g = c1.new_page(); g.on('pageerror', lambda e: errs.append('u1 ' + str(e)))
     g.goto(BASE); g.wait_for_selector('#home.on'); g.wait_for_timeout(1500)
@@ -142,6 +145,28 @@ with sync_playwright() as p:
     m.locator('#mgCard [data-mg="take"]').click(); m.wait_for_timeout(600)
     mid = [k for k, v in (get(['v2', 'chal']) or {}).items() if v.get('a') == 'u2'][0]
     ok((get(['v2', 'chal', mid, 'ra']) or {}).get('sc') == 17, 'minigioco: 17 punti scritti')
+
+    # 7/12 sera: regole dei regali che mancano → gli amici si vedono lo stesso, e si dice cosa non va
+    close_all(m); m.evaluate("document.querySelectorAll('#ov.on').forEach(o => o.classList.remove('on'))")
+    if not m.locator('#rankScr.on').count(): m.locator('#tabs [data-tab="rankScr"]').click(); m.wait_for_timeout(300)
+    DENY.add('fgift')
+    m.locator('.rkTabs [data-rk="wk"]').click(); m.wait_for_timeout(200); m.locator('.rkTabs [data-rk="fr"]').click(); m.wait_for_timeout(700)
+    ok(m.locator('.rk.fr').count() >= 1 and 'Accesso negato a: regali' in m.locator('#rankBody').inner_text(), 'regali non leggibili: amici visibili e motivo scritto: ' + m.locator('#rankBody .rkMsg').first.inner_text() if m.locator('#rankBody .rkMsg').count() else 'niente')
+    DENY.discard('fgift'); DENY.add('friends')
+    m.locator('.rkTabs [data-rk="wk"]').click(); m.wait_for_timeout(200); m.locator('.rkTabs [data-rk="fr"]').click(); m.wait_for_timeout(700)
+    ok('Accesso negato a: amici' in m.locator('#rankBody').inner_text(), 'amici non leggibili: lo dice (non «Senza internet»)')
+    DENY.discard('friends')
+    # invito aperto sul telefono: «Apri nell'app» o «Gioca qui»
+    c3 = ctx('u3', 'Luca', '🐸', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1')
+    put(['v2', 'players', 'u3'], {'name': 'Luca', 'icon': '🐸', 'world': 1, 'score': 3, 'rank': 1e13 + 3e6, 'top': 1, 'updated': 1})
+    l = c3.new_page(); l.on('pageerror', lambda e: errs.append('u3 ' + str(e)))
+    l.goto(BASE + '&amico=' + code); l.wait_for_selector('#home.on'); l.wait_for_timeout(2600)
+    ok('Apri nell' in l.locator('#ov.on').inner_text() and not get(['v2', 'friends', 'u3']), 'invito sul telefono: chiede «Apri nell\'app» o «Gioca qui», ancora niente amico')
+    l.locator('#ov.on #nBtn').click(); l.wait_for_timeout(900)
+    ok(get(['v2', 'friends', 'u3', 'u1']) and get(['v2', 'friends', 'u1', 'u3']), '«Gioca qui»: amico aggiunto sul sito')
+    # nell'app: il link stelladrop://amico/CODICE aggiunge l'amico
+    l.evaluate(f"__v3.ch.url('stelladrop://amico/{m.evaluate('__v3.ch.code()')}')"); l.wait_for_timeout(900)
+    ok(get(['v2', 'friends', 'u3', 'u2']), 'link dell\'app stelladrop://amico/…: amico aggiunto')
     ok(not errs, 'nessun errore ' + str(errs[:3]))
     br.close()
 print(f'{N - BAD} su {N} prove vanno' if BAD else f'tutte {N} le prove vanno')

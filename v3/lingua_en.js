@@ -496,7 +496,16 @@ window.V3_EN_DICT = {
 "Vedrai chi ha vinto quando gioca {0}.": "You'll see who won when {0} plays.",
 "Sfida: stessa frutta per tutti e due": "Challenge: the same fruit for both of you",
 "<button class=\"btn go\" data-mg=\"play\">VIA!</button>": "<button class=\"btn go\" data-mg=\"play\">GO!</button>",
-"Gli amici non sono ancora attivi online.": "Friends are not active online yet."
+"Gli amici non sono ancora attivi online.": "Friends are not active online yet.",
+"amici": "friends",
+"regali": "gifts",
+"sfide": "challenges",
+"Accesso negato a: {0} (regole di Firebase)": "Access denied to: {0} (Firebase rules)",
+"Errore {0} leggendo: {1}": "Error {0} reading: {1}",
+"Invito di un amico": "Invitation from a friend",
+"Hai l'app Stelladrop su questo telefono? Aprila da qui: l'amico si aggiunge da solo.": "Do you have the Stelladrop app on this phone? Open it from here: your friend is added automatically.",
+"Apri nell'app": "Open in the app",
+"Gioca qui": "Play here"
 };
 window.V3_EN_HINTS = {
 "Il cespuglio <b>fitto</b> va colpito due volte.": "The <b>thick</b> bush must be hit twice.",

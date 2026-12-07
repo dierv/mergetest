@@ -12,6 +12,15 @@
 				<string>com.googleusercontent.apps.337657993290-6i5vfo4sgsk5g74a4k6ctkcfqcmhv3qf</string>
 			</array>
 		</dict>
+		<!-- 7/12: inviti degli amici, stelladrop://amico/CODICE (dal sito, «Apri nell'app») -->
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.diervsoft.mergeheim.amici</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>stelladrop</string>
+			</array>
+		</dict>
 	</array>
 	<key>GIDClientID</key>
 	<string>337657993290-6i5vfo4sgsk5g74a4k6ctkcfqcmhv3qf.apps.googleusercontent.com</string>

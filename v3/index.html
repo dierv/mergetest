@@ -1013,7 +1013,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261207-1753</p>
+    <p class="ver" id="ver">versione 20261207-1759</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -1046,16 +1046,16 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261207-1753"></script>
-<script src="lingua.js?v=20261207-1753"></script>
+<script src="lingua_en.js?v=20261207-1759"></script>
+<script src="lingua.js?v=20261207-1759"></script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261207-1753"></script>
-<script src="logica.js?v=20261207-1753"></script>
-<script src="livelli.js?v=20261207-1753"></script>
-<script src="serra.js?v=20261207-1753"></script>
-<script src="puzzle.js?v=20261207-1753"></script>
-<script src="mondo.js?v=20261207-1753"></script>
-<script src="minigioco.js?v=20261207-1753"></script>
+<script src="musica.js?v=20261207-1759"></script>
+<script src="logica.js?v=20261207-1759"></script>
+<script src="livelli.js?v=20261207-1759"></script>
+<script src="serra.js?v=20261207-1759"></script>
+<script src="puzzle.js?v=20261207-1759"></script>
+<script src="mondo.js?v=20261207-1759"></script>
+<script src="minigioco.js?v=20261207-1759"></script>
 <script>
 (function () {
   'use strict';
@@ -3684,14 +3684,41 @@
     let c = ''; for (let k = 0; k < 6; k++) c += FC_ABC[(h >>> (5 * k)) & 31]; return c; };
   const myCode = () => authUser && P.fcode && P.fcodeU === authUser.uid ? P.fcode : '';
   const FR = { list: null, gifts: {}, chals: [], err: '', at: 0, busy: false };
-  (() => { const c = (Q.get('amico') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); if (c.length === 6) { P.invPend = c; save(); } })();
+  /* 7/12 sera, l'utente: "mi piacerebbe che con il click al link l'amico venisse già aggiunto, se ha l'app": il link apre il sito; sul
+     telefono il sito chiede «Apri nell'app» (stelladrop://amico/CODICE: l'app si apre e aggiunge l'amico) o «Gioca qui» (amico sul sito) */
+  let INV_ASK = '';
+  (() => {
+    const c = (Q.get('amico') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); if (c.length !== 6) return;
+    const phone = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+    if (NATIVE || !phone || Q.get('app') === 'no') { P.invPend = c; save(); } else { INV_ASK = c; setTimeout(invAsk, 1800); }
+  })();
+  const appLink = c => /Android/i.test(navigator.userAgent)
+    ? `intent://amico/${c}#Intent;scheme=stelladrop;package=com.diervsoft.mergeheim;S.browser_fallback_url=${encodeURIComponent(SITE + '?amico=' + c + '&app=no')};end`
+    : 'stelladrop://amico/' + c;
+  function invAsk() {
+    const c = INV_ASK; if (!c) return;
+    if ($('ov').classList.contains('on') || !$('home').classList.contains('on')) { setTimeout(invAsk, 1500); return; }   /* aspetta che la Home sia libera */
+    INV_ASK = '';
+    const o = ov(`<h2>${T('Invito di un amico')}</h2><p>${T('Hai l\'app Stelladrop su questo telefono? Aprila da qui: l\'amico si aggiunge da solo.')}</p>` +
+      `<button class="bt" id="okBtn">${T('Apri nell\'app')}</button><button class="bt lite" id="nBtn">${T('Gioca qui')}</button>`);
+    o.querySelector('#okBtn').onclick = () => { snd('tasto'); EV('fo'); location.href = appLink(c); };
+    o.querySelector('#nBtn').onclick = () => { snd('tasto'); closeOv(); P.invPend = c; save(); if (authUser) frInit(); };
+  }
+  /* nell'app: il link stelladrop://amico/CODICE (app aperta o appena lanciata) */
+  function invUrl(u) {
+    const m = /amico[\/=]([A-Za-z0-9]{6})/.exec(String(u || '')); if (!m) return;
+    P.invPend = m[1].toUpperCase(); save(); if (authUser) frInit();
+  }
+  (() => { const A = NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins.App; if (!A) return;
+    try { A.addListener('appUrlOpen', e => invUrl(e && e.url)); if (A.getLaunchUrl) A.getLaunchUrl().then(r => r && invUrl(r.url)).catch(() => {}); } catch (e) { /* app vecchia */ } })();
   async function frInit() {                                           /* dopo l'accesso: il codice amico e l'invito ricevuto col link */
     if (!authUser) return;
     if (!myCode()) for (let k = 0; k < 3; k++) {
       const c = fcodeOf(authUser.uid, k);
       try { await db('fcode/' + c, 'PUT', authUser.uid); P.fcode = c; P.fcodeU = authUser.uid; save(); break; } catch (e) { if (!(e.status === 401 || e.status === 403)) break; }
     }
-    if (P.invPend) { const c = P.invPend; delete P.invPend; save(); await addFriend(c, true); }
+    if (P.invPend) { const c = P.invPend; delete P.invPend; save();
+      if (await addFriend(c, true) && $('home').classList.contains('on') && !$('ov').classList.contains('on')) { rkMode = 'fr'; show('rankScr'); renderRank(true); } }
     chSettle();
   }
   async function addFriend(code, quiet) {
@@ -3710,7 +3737,11 @@
   }
   async function loadFriends() {
     const me = authUser && authUser.uid; if (!me) throw new Error('noauth');
-    const [fr, gf, ci] = await Promise.all([db('friends/' + me), db('fgift/' + me), db('chin/' + me)]);
+    /* 7/12 sera, l'utente: "mi dice «senza internet»": si legge un pezzo alla volta, e se uno non va si dice quale (e perché) */
+    FR.bad = [];
+    const part = (what, p) => db(p).catch(e => { FR.bad.push({ what, st: e.status || 0 }); return null; });
+    let fr; try { fr = await db('friends/' + me); } catch (e) { e.what = T('amici'); throw e; }
+    const [gf, ci] = await Promise.all([part(T('regali'), 'fgift/' + me), part(T('sfide'), 'chin/' + me)]);
     const ids = Object.keys(fr || {});
     const pls = await Promise.all(ids.map(u => db('players/' + u, 'GET', undefined, { pub: true }).catch(() => null)));
     FR.list = ids.map((uid, k) => Object.assign({ uid, name: pls[k] && pls[k].name ? String(pls[k].name).slice(0, 16) : '…', lvl: pls[k] ? Math.floor(+pls[k].score || 0) : 0 }, parseIc(pls[k] && pls[k].icon)))
@@ -3797,7 +3828,10 @@
       let h = rkTabsHtml('fr') + `<div class="frTop"><div class="frCode"><small>${T('Il tuo codice amico')}</small><b>${code || '…'}</b></div>` +
         `<button class="sbtn" data-fa="inv"${code ? '' : ' disabled'}>${T('Invita')}</button><button class="sbtn lite" data-fa="add">${T('Aggiungi')}</button></div>`;
       if (gN) h += `<div class="frGift"><span>🎁 ${gN === 1 ? T('1 regalo dagli amici') : tl`${gN} regali dagli amici`}<small>${tl`+${gN} vite, +${5 * gN} energie`}</small></span><button class="sbtn" data-fa="take">${T('Prendi')}</button></div>`;
-      if (!FR.list) h += `<p class="rkMsg">${FR.err ? (/40[13]/.test(FR.err) ? T('Gli amici non sono ancora attivi online.') : T('Senza internet')) : '…'}</p>`;
+      const why = b => b.st === 401 || b.st === 403 ? tl`Accesso negato a: ${b.what} (regole di Firebase)` : b.st ? tl`Errore ${b.st} leggendo: ${b.what}` : T('Senza internet');
+      if (FR.err) h += `<p class="rkMsg">${FR.list ? '⚠️ ' : ''}${why(FR.err)}</p>`;   /* l'ultima lettura non è andata (la lista resta quella di prima) */
+      else if (FR.bad && FR.bad.length) h += `<p class="rkMsg">⚠️ ${FR.bad.map(why).join(' · ')}</p>`;
+      if (!FR.list) { if (!FR.err) h += `<p class="rkMsg">…</p>`; }
       else {
         const ch = FR.chals.slice().sort((a, b) => { const o = { play: 0, wait: 1, done: 2, void: 3 }; return o[chState(a).k] - o[chState(b).k] || b.t0 - a.t0; });
         if (ch.length) h += `<h4 class="frH">${T('Sfide')}</h4>` + ch.slice(0, 12).map(chRow).join('');
@@ -3808,7 +3842,7 @@
     draw();
     if (!me) return;
     if (force || !FR.at || now() - FR.at > 8e3) {
-      try { await loadFriends(); chSettle(); } catch (e) { FR.err = errText(e); FR.list = FR.list || null; }
+      try { await loadFriends(); chSettle(); } catch (e) { errText(e); FR.err = { what: e.what || T('amici'), st: e.status || 0, off: !e.status && e.message !== 'noauth' }; FR.list = FR.list || null; }
       draw();
     }
   }
@@ -3908,7 +3942,7 @@
   dailyBadge();
 
   /* ---------- per le prove automatiche ---------- */
-  window.__v3 = { state: () => s, busy: () => busy, start: i => start(i, true), lvI: () => lvI, evCfg: o => { EVCFG = o; renderEvBtn(); }, evCfgGet: () => JSON.parse(JSON.stringify(EVCFG)), ch: { go: (c, side) => chGo(c, side), done: r => chDone(r), run: () => chRun, fr: () => FR, state: c => chState(c), win: c => chWinner(c), settle: () => chSettle(), add: c => addFriend(c), code: () => myCode() }, ads: on => { ADS = !!on; }, evNow: t => evNow(t), mus: () => MUS.state(), drop: c => { doDrop(c); }, P: () => P, home: goHome, save,
+  window.__v3 = { state: () => s, busy: () => busy, start: i => start(i, true), lvI: () => lvI, evCfg: o => { EVCFG = o; renderEvBtn(); }, evCfgGet: () => JSON.parse(JSON.stringify(EVCFG)), ch: { go: (c, side) => chGo(c, side), done: r => chDone(r), run: () => chRun, fr: () => FR, state: c => chState(c), win: c => chWinner(c), settle: () => chSettle(), add: c => addFriend(c), code: () => myCode(), url: u => invUrl(u) }, ads: on => { ADS = !!on; }, evNow: t => evNow(t), mus: () => MUS.state(), drop: c => { doDrop(c); }, P: () => P, home: goHome, save,
     ov: () => $('ov').classList.contains('on') ? $('ov').textContent.replace(/\s+/g, ' ').trim() : '',
     scr: () => ['home', 'game', 'serraScr'].find(x => $(x).classList.contains('on')),
     time: ms => { TOFF += ms; renderBar(); }, now, notiList: () => notiList().map(n => ({ id: n.id, title: n.title, at: +n.schedule.at })), srv: ms => { SRV = ms == null ? null : { s: Date.now() + ms, m: performance.now() }; srvFail = ms == null; srvRender(); }, playBtn: () => $('playBtn').textContent,
