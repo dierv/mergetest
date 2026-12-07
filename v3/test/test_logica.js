@@ -171,6 +171,32 @@ ok(SE.RW.C.join() === '1,2,4,8' && SE.RW.M.join() === '10,30,80,200' && SE.RW.E.
   ok(seen.C > 150 && seen.M > 150 && seen.C + seen.M === 400, 'premio dell\'obiettivo rifatto: metà cuori, metà monete ' + JSON.stringify(seen));
 }
 
+/* 7/12: passando alla tavola dopo i pezzi vengono con te (liberi, sotto il cespuglio e in coda); quelli che non ci stanno in coda, gratis */
+{
+  const a = SE.newBoard(0, 4);
+  a.grid[29] = { id: 900, g: 4 }; a.grid[28] = { id: 901, g: 2 }; a.grid[27] = { id: 902, rw: 'M', t: 2 };
+  const hiddenN = a.grid.filter(x => x && x.bush).length, freeN = a.grid.filter(x => x && !x.bush).length;
+  const carry = SE.carryOf(a);
+  ok(carry.length === hiddenN + freeN, 'si portano tutti: liberi e sotto il cespuglio (' + carry.length + ')');
+  const b = SE.newBoard(1, 4, carry);
+  ok(b.carried.length + b.queue.length === carry.length, 'tavola nuova: sul tabellone o in coda, nessuno perso (' + b.carried.length + ' + ' + b.queue.length + ')');
+  ok(b.grid.filter(x => x && x.bush).length + b.grid.filter((x, i) => x && x.rw && !b.carried.includes(i)).length === SE.BOARDS[1].cover, 'tavola nuova: il suo cespuglio resta intero');
+  const firstFree = b.carried[0]; ok(b.grid[firstFree].g === 4, 'il pezzo più alto nella prima casella libera dall\'alto');
+  ok(b.grid.some(x => x && x.rw === 'M' && x.t === 2), 'anche i premi passano (2× monete)');
+  /* troppi pezzi: coda */
+  const big = Array.from({ length: 25 }, () => ({ g: 1 }));
+  const c = SE.newBoard(1, 4, big);
+  ok(c.queue.length === 25 - (30 - SE.BOARDS[1].cover) && c.grid.filter(x => !x).length === 0, 'quelli che non ci stanno aspettano in coda (' + c.queue.length + ')');
+  for (let i = 0; i < 30; i++) if (c.grid[i] && !c.grid[i].bush) { c.grid[i] = null; break; }
+  const q0 = c.queue.length, i0 = SE.tap(c, () => .01);
+  ok(i0 >= 0 && c.grid[i0].g === 1 && c.queue.length === q0 - 1 && c.taps === 0, 'il pulsante fa uscire prima la coda (gratis: non conta come tocco)');
+  const d = SE.newBoard(2, 4, SE.carryOf(c));
+  ok(d.carried.length + d.queue.length === SE.carryOf(c).length && SE.carryOf(c).length > 30, 'anche la coda passa alla tavola dopo');
+  /* tornando a una tavola di prima: i pezzi grandi come l'obiettivo diventano premi */
+  const e = SE.newBoard(0, 4, [{ g: 6 }, { g: 5 }, { g: 3 }]);
+  ok(e.grid.filter(x => x && x.g >= 5).length === 0 && e.grid.filter(x => x && x.rw && !x.bush).length >= 2, 'pezzi troppo grandi per la tavola: diventano premi');
+}
+
 /* tutti i livelli si caricano, senza coppie uguali già vicine all'inizio */
 LEVELS.forEach((L, i) => {
   const t = V.newGame(L, 3);

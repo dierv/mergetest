@@ -42,9 +42,34 @@
     return function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   }
 
-  function newBoard(k, seed) {
+  /* 7/12, l'utente: "quando avviene il passaggio, deve portarsi dietro gli oggetti presenti nel tabellone precedente, come avevamo fatto
+     con la versione vecchia del gioco". Come la v2: passano i pezzi e i premi liberi, quelli sotto il cespuglio rimasto (il cespuglio si
+     toglie) e quelli ancora in coda. Restituisce [{ g } | { rw, t }]. */
+  function carryOf(old) {
+    const out = [];
+    (old && old.grid || []).forEach(x => {
+      if (!x) return;
+      const p = x.bush ? x.hide : x; if (!p) return;
+      if (p.g) out.push({ g: p.g }); else if (p.rw) out.push({ rw: p.rw, t: p.t || 1 });
+    });
+    (old && old.queue || []).forEach(p => { if (p && p.g) out.push({ g: p.g }); else if (p && p.rw) out.push({ rw: p.rw, t: p.t || 1 }); });
+    return out;
+  }
+  /* i pezzi portati nella tavola nuova: i più alti nelle prime caselle libere dall'alto, poi i premi; quelli che non ci stanno aspettano
+     in coda sul pulsante ed escono prima loro, gratis (v2: "devono essere impilati in coda sul pulsante energia"). Un pezzo grande come
+     l'obiettivo o di più (solo tornando a una tavola di prima) diventa un premio da 1, come l'obiettivo rifatto. Restituisce le caselle. */
+  function place(s, carry) {
+    const items = (carry || []).map(p => p.g && p.g >= s.goal ? { rw: s.rng() < 0.5 ? 'C' : 'M', t: 1 } : p);
+    const objs = items.filter(p => p.g).sort((a, b) => b.g - a.g), rws = items.filter(p => p.rw).sort((a, b) => b.t - a.t);
+    const all = objs.concat(rws), free = freeCells(s), cells = [];
+    all.forEach((p, n) => { if (n < free.length) { s.grid[free[n]] = Object.assign({ id: s.nid++ }, p); cells.push(free[n]); } });
+    s.queue = all.slice(free.length).map(p => p.g ? { g: p.g } : { rw: p.rw, t: p.t });
+    return cells;
+  }
+
+  function newBoard(k, seed, carry) {
     const B = BOARDS[k], rng = rngOf(seed == null ? 1000 + k * 77 : seed);
-    const s = { k, goal: B.goal, grid: Array(R * C).fill(null), nid: 1, done: false, taps: 0, rng: rngOf((seed || 7) * 31 + k) };
+    const s = { k, goal: B.goal, grid: Array(R * C).fill(null), nid: 1, done: false, taps: 0, queue: [], rng: rngOf((seed || 7) * 31 + k) };
     const stuff = [];
     B.hidden.forEach(([g, n]) => { for (let i = 0; i < n; i++) stuff.push({ g }); });
     B.prizes.forEach(t => stuff.push({ rw: t, t: 1 }));
@@ -52,6 +77,7 @@
     for (let i = stuff.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [stuff[i], stuff[j]] = [stuff[j], stuff[i]]; }
     for (let i = 0; i < B.cover; i++) s.grid[i] = { id: s.nid++, bush: true, hide: stuff[i] };
     settle(s);
+    if (carry && carry.length) s.carried = place(s, carry);
     return s;
   }
 
@@ -79,6 +105,7 @@
   function tap(s, rnd) {
     const f = freeCells(s); if (!f.length) return -1;
     const i = f[0], r = rnd || s.rng, B = BOARDS[s.k];
+    if (s.queue && s.queue.length) { s.grid[i] = Object.assign({ id: s.nid++ }, s.queue.shift()); return i; }   /* prima i pezzi in coda, gratis */
     if (r() < PRIZE_P) s.grid[i] = { id: s.nid++, rw: PRIZE_KINDS[Math.min(2, Math.floor(r() * 3))], t: pick(B.prizeT, r()) };
     else s.grid[i] = { id: s.nid++, g: pick(B.spawn, r()) };
     s.taps++;
@@ -140,7 +167,7 @@
     return { taps: s.taps, done: s.done, prizes, bushLeft: s.grid.filter(x => x && x.bush).length };
   }
 
-  const api = { C, R, RW, BOARDS, PRIZE_P, newBoard, tap, plan, move, cash, settle, rado, simulate, rngOf };
+  const api = { C, R, RW, BOARDS, PRIZE_P, newBoard, carryOf, tap, plan, move, cash, settle, rado, simulate, rngOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.SERRA = api;
 })(typeof window !== 'undefined' ? window : globalThis);

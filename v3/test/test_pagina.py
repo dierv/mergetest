@@ -735,13 +735,18 @@ with sync_playwright() as pw:
     ok(P(pg, 'P.sk') == 1 and P(pg, 'P.stars') == 20 and P(pg, 'P.sec') is None and P(pg, 'P.pz.order.length') == 24, 'salvataggio di prima: Pianta fiorita scoperta, 20 stelle per i pacchetti, puzzle nuovo')
     ok(pg.evaluate('__v3.playBtn()').startswith('Livello 21') and txt('packTag') == 'Apri!', 'salvataggio di prima: livello 21 aperto, pacchetto pronto')
     ok(pg.evaluate('__v3.serra.get().k') == 0 and pg.evaluate('__v3.serra.get().done'), 'salvataggio di prima: tavola della Pianta fiorita già fatta')
-    # arrivati al livello 101 serve il Cespuglietto fiorito: si apre la tavola dopo e i premi rimasti si incassano
-    pg.evaluate("(() => { const g = __v3.serra.get(); const i = g.grid.findIndex(x => !x); g.grid[i] = { id: 990, rw: 'M', t: 2 }; __v3.save(); })()")
+    # arrivati al livello 101 serve il Cespuglietto fiorito: si apre la tavola dopo, coi pezzi e i premi di quella vecchia (7/12, come la v2)
+    pg.evaluate("(() => { const g = __v3.serra.get(); const e = g.grid.map((x, i) => x ? -1 : i).filter(i => i >= 0); g.grid[e[0]] = { id: 990, rw: 'M', t: 2 }; g.grid[e[1]] = { id: 991, g: 4 }; g.grid[e[2]] = { id: 992, g: 3 }; __v3.save(); })()")
+    n_old = pg.evaluate('__v3.serra.get().grid.filter(x => x).length')
     c0 = P(pg, 'P.coins')
     pg.evaluate("(() => { const P = __v3.P(); P.lvl = 100; __v3.save(); __v3.home(); })()")
     ok(pg.evaluate('__v3.playBtn()').startswith('Livello 101') and pg.evaluate("document.getElementById('playBtn').classList.contains('off')"), 'livello 101 chiuso finché non si scopre il Cespuglietto fiorito')
-    ok(pg.evaluate('__v3.serra.get().k') == 1 and P(pg, 'P.coins') >= c0 + 30, 'Scacchiera: tavola del Cespuglietto fiorito, premi rimasti incassati (almeno +30 monete)')
     pg.evaluate('(() => { const P = __v3.P(); P.ch = 99; __v3.serra.open(); })()')
+    pg.wait_for_timeout(600)
+    g1 = pg.evaluate('(() => { const g = __v3.serra.get(); return { k: g.k, m2: g.grid.some(x => x && !x.bush && x.rw === "M" && x.t === 2), g4: g.grid.some(x => x && !x.bush && x.g === 4), n: (g.carried || []).length + g.queue.length, saved: (__v3.P().serra || {}).k }; })()')
+    ok(g1['k'] == 1 and g1['saved'] == 1 and P(pg, 'P.coins') == c0, 'Scacchiera: tavola del Cespuglietto fiorito, le monete non si incassano da sole: ' + str(g1))
+    ok(g1['m2'] and g1['g4'] and g1['n'] == n_old, f'pezzi e premi della tavola vecchia portati nella nuova ({g1["n"]} di {n_old}, anche quelli sotto il cespuglio)')
+    pg.screenshot(path=f'{SHOTS}/c0_tavola_nuova_coi_pezzi.png')
     steps = 0
     while not pg.locator('#ov.on').count() and steps < 300:
         pg.evaluate(SOLVE_SERRA)
@@ -758,6 +763,60 @@ with sync_playwright() as pw:
     ok('Cespuglietto fiorito' in pg.evaluate('__v3.ov()'), 'livello 101: spiegazione del pezzo nuovo: ' + pg.evaluate('__v3.ov()'))
     pg.screenshot(path=f'{SHOTS}/c1_livello101.png')
     ok(not errs, f'salvataggio di prima: nessun errore {errs}')
+    ctx.close()
+
+    # ---------- 7/12: tavola nuova con più pezzi di quanti ne stanno: coda sul pulsante, gratis ----------
+    ctx = br.new_context(locale='it-IT', viewport={'width': 390, 'height': 844}, device_scale_factor=1, is_mobile=True, has_touch=True)
+    pg = ctx.new_page(); watch(pg)
+    errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto(BASE + '?fast=1&seed=3')
+    pg.wait_for_selector('#home.on'); pg.wait_for_timeout(300)
+    pg.evaluate("(() => { const P = __v3.P(); P.sk = 1; P.lvl = 30; const g = __v3.serra.get(); for (let i = 0; i < 30; i++) if (!g.grid[i] || !g.grid[i].bush) g.grid[i] = { id: 700 + i, g: 1 + i % 4 }; __v3.save(); })()")
+    n_old = pg.evaluate('__v3.serra.get().grid.filter(x => x).length')
+    pg.evaluate("(() => { const P = __v3.P(); P.lvl = 100; P.ch = 0; __v3.save(); __v3.serra.open(); })()")
+    pg.wait_for_timeout(900)
+    q = pg.evaluate('__v3.serra.get().queue.length')
+    ok(q > 0 and pg.evaluate('(__v3.serra.get().carried || []).length') + q == n_old, f'in coda {q} pezzi (in tutto {n_old})')
+    ok(pg.evaluate("document.getElementById('genBtn').classList.contains('queue')") and txt('genN') == str(q) and 'mondo1/A' in pg.evaluate("document.getElementById('genImg').src"), 'sul pulsante il prossimo pezzo in coda e quanti sono')
+    pg.screenshot(path=f'{SHOTS}/c0b_coda_sul_pulsante.png')
+    # liberata una casella, il pulsante fa uscire il pezzo in coda senza cariche
+    pg.evaluate("(() => { const g = __v3.serra.get(); const i = g.grid.findIndex(x => x && !x.bush && x.g); g.grid[i] = null; __v3.serra.open(); })()")
+    pg.wait_for_timeout(300)
+    pg.evaluate('__v3.serra.tap()'); pg.wait_for_timeout(300)
+    ok(pg.evaluate('__v3.serra.get().queue.length') == q - 1 and P(pg, 'P.ch') == 0 and not pg.locator('#ov.on').count(), 'dalla coda esce gratis, anche con 0 cariche')
+    pg.reload(); pg.wait_for_selector('#home.on'); pg.wait_for_timeout(300)
+    ok(pg.evaluate('__v3.serra.get().queue.length') == q - 1, 'la coda resta dopo la ricarica')
+    ok(not errs, f'coda: nessun errore {errs}')
+    ctx.close()
+
+    # ---------- 7/12: livello di prova del Debug, perso e riprovato, resta di prova (Giulia al livello 202 con 1 stella) ----------
+    ctx = br.new_context(locale='it-IT', viewport={'width': 390, 'height': 844}, device_scale_factor=1, is_mobile=True, has_touch=True)
+    pg = ctx.new_page(); watch(pg)
+    errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto(BASE + '?fast=1&seed=3')
+    pg.wait_for_selector('#home.on'); pg.wait_for_timeout(300)
+    pg.evaluate("__v3.set('dbg')")
+    pg.locator('#dbgQuick [data-l="201"]').click()
+    pg.wait_for_selector('#game.on'); pg.wait_for_timeout(300)
+    while pg.locator('#ov.on #okBtn').count():
+        close_ov(pg); pg.wait_for_timeout(150)
+    pg.evaluate('__v3.state().moves = 1')
+    pg.evaluate(f'__v3.drop({pg.evaluate(GREEDY)})'); idle(pg)
+    pg.wait_for_selector('#ov.on')
+    if pg.locator('#ov.on #giveBtn').count():
+        pg.locator('#giveBtn').click()
+    pg.wait_for_selector('#ov.on #againBtn')
+    pg.locator('#againBtn').click(); pg.wait_for_timeout(300)
+    while pg.locator('#ov.on #okBtn').count():
+        close_ov(pg); pg.wait_for_timeout(150)
+    ok(pg.evaluate('__v3.lvI()') == 200 and P(pg, 'P.inLv') == 0, 'Riprova: di nuovo il livello 201, sempre di prova (nessuna vita in gioco)')
+    pg.evaluate('__v3.state().goals.forEach(g => { g.got = g.n; })')
+    pg.evaluate(f'__v3.drop({pg.evaluate(GREEDY)})'); idle(pg)
+    pg.wait_for_selector('#ov.on')
+    ok('Livello di prova' in pg.evaluate('__v3.ov()') and P(pg, 'P.lvl') == 0 and P(pg, 'P.st') == 0 and P(pg, 'P.stars') == 0, 'vinto dopo Riprova: niente stella e livello raggiunto fermo: ' + pg.evaluate('__v3.ov()') + ' lvl ' + str(P(pg, 'P.lvl')))
+    ok(not errs, f'livello di prova: nessun errore {errs}')
     ctx.close()
 
     # ---------- misure di altri schermi ----------

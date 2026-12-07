@@ -263,6 +263,7 @@
     display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 0 rgba(0,0,0,.25); }
   #genBtn.empty { filter: grayscale(.85); }
   #genBtn.empty #genN { background: #e33; color: #fff; }
+  #genBtn.queue #genN { background: #2f7fd8; color: #fff; }        /* pezzi in coda dalla tavola prima (7/12) */
   #mgBtn { justify-self: center; position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; background: rgba(255,253,247,.94); border-radius: 16px; padding: 4px 8px 5px;
     box-shadow: 0 3px 0 rgba(0,0,0,.15); font-size: 11.5px; font-weight: 800; line-height: 1.1; }
   #mgBtn img { width: 40px; height: 40px; }
@@ -976,7 +977,7 @@
   <div id="swrap">
     <div id="sboard"></div>
     <div class="sfoot"><div class="srow"><button id="mgBtn" aria-label="Taglia la frutta"><img src="../v2/art/mondo1/minigioco/frutto1.webp" alt=""><b id="mgSt">GRATIS</b><span class="dot"></span></button>
-      <button id="genBtn" aria-label="Genera un pezzo o un premio (1 carica)"><img src="../v2/art/ui/fulmine.webp" alt=""><span id="genN">10</span></button><span></span></div>
+      <button id="genBtn" aria-label="Genera un pezzo o un premio (1 carica)"><img id="genImg" src="../v2/art/ui/fulmine.webp" alt=""><span id="genN">10</span></button><span></span></div>
     </div>
   </div>
 </section>
@@ -1012,7 +1013,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261207-1739</p>
+    <p class="ver" id="ver">versione 20261207-1743</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -1045,16 +1046,16 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261207-1739"></script>
-<script src="lingua.js?v=20261207-1739"></script>
+<script src="lingua_en.js?v=20261207-1743"></script>
+<script src="lingua.js?v=20261207-1743"></script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261207-1739"></script>
-<script src="logica.js?v=20261207-1739"></script>
-<script src="livelli.js?v=20261207-1739"></script>
-<script src="serra.js?v=20261207-1739"></script>
-<script src="puzzle.js?v=20261207-1739"></script>
-<script src="mondo.js?v=20261207-1739"></script>
-<script src="minigioco.js?v=20261207-1739"></script>
+<script src="musica.js?v=20261207-1743"></script>
+<script src="logica.js?v=20261207-1743"></script>
+<script src="livelli.js?v=20261207-1743"></script>
+<script src="serra.js?v=20261207-1743"></script>
+<script src="puzzle.js?v=20261207-1743"></script>
+<script src="mondo.js?v=20261207-1743"></script>
+<script src="minigioco.js?v=20261207-1743"></script>
 <script>
 (function () {
   'use strict';
@@ -1136,7 +1137,7 @@
   }
   SEEN = Math.max(SEEN, P.seenT || 0);
   var RESTORING = false;                                              /* partita ripresa dal cloud, pagina in ricarica: non si salva più la vecchia */
-  const save = () => { if (RESTORING) return; if (SB) P.serra = { k: SB.k, grid: SB.grid, nid: SB.nid, done: SB.done, taps: SB.taps }; P.updated = now(); P.seenT = SEEN; try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { /* niente spazio */ } pushSoon(); };
+  const save = () => { if (RESTORING) return; if (SB) P.serra = { k: SB.k, grid: SB.grid, nid: SB.nid, done: SB.done, taps: SB.taps, queue: SB.queue || [] }; P.updated = now(); P.seenT = SEEN; try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { /* niente spazio */ } pushSoon(); };
 
   /* ---------- suoni (quelli scelti per il gioco vero) ---------- */
   const SND = { spawn: 'A', merge: 'A', nuovo: 'C', cespuglio: 'C', missione: 'C', errore: 'B', combo: 'C', fine: 'C', stelle: 'C', tasto: 'C', tabellone: 'A', monete: 'B', potere: 'C', nuvola: 'A', acquisto: 'A', taglio: 'C', vespa: 'B', cesoie: 'B', vaso: 'B', muro: 'C', rovente: 'B' };
@@ -1178,7 +1179,9 @@
     $('livesT').textContent = inf ? mmss(P.inf - now()) : P.lives >= livesMax() ? T('piene') : '+1 · ' + mmss(LIFE_MS - (now() - P.livesAt));
     $('coinsN').textContent = fmt(P.coins); $('starsN').textContent = P.stars;
     $('chN').textContent = P.ch; $('chT').textContent = P.ch >= chMax() ? T('piene') : '+1 · ' + mmss(CH_MS - (now() - P.chAt));
-    $('genN').textContent = P.ch; $('genBtn').classList.toggle('empty', P.ch <= 0);
+    const gq = SB && SB.queue && SB.queue.length ? SB.queue : null, gi = gq ? (gq[0].g ? pic(gq[0].g) : prizeImg(gq[0].rw, gq[0].t)) : ART + 'ui/fulmine.webp';
+    $('genN').textContent = gq ? gq.length : P.ch; $('genBtn').classList.toggle('empty', !gq && P.ch <= 0); $('genBtn').classList.toggle('queue', !!gq);   /* in coda: il prossimo pezzo e quanti sono */
+    if ($('genImg').getAttribute('src') !== gi) $('genImg').setAttribute('src', gi);
     const mr = !!SRV && mgFree(); $('mgBtn').classList.toggle('ready', mr); $('mgBtn').classList.toggle('net', !SRV); $('serraDot').classList.toggle('on', mr);
     $('mgSt').textContent = !SRV ? (srvFail ? T('offline') : '…') : mr ? T('GRATIS') : hmmss(P.mgAt - now());
     fitBar();
@@ -1632,8 +1635,11 @@
 
   var dbgNext = false, dbgRun = false, lvT0 = 0;
   var chRun = null, chTick = 0;                                      /* sfida in corso (amici, 7/12 sera) */              /* livello di prova dal menu Debug (solo sul web) */
-  function start(i) {
-    dbgRun = dbgNext; dbgNext = false;
+  function start(i, any) {                                           /* any: solo le prove (__v3.start) aprono un livello qualsiasi come vero */
+    /* 7/12, Giulia al livello 202 con 1 stella: un livello di prova del menu Debug (201 · Rovi), perso e rigiocato con «Riprova», diventava
+       un livello vero e alla vittoria portava il livello raggiunto a 201. Ora «Riprova» resta di prova e, per sicurezza, un livello oltre
+       quello raggiunto è sempre di prova (non dà stelle e non sposta il livello). */
+    dbgRun = dbgNext || (!any && i > (P.lvl || 0)); dbgNext = false;
     if (!dbgRun && !canPlay()) { noLives(); return; }
     /* 6/12 notte, l'utente: "le vite in royal match scendono solo se perdi, fai lo stesso anche da noi" (prima scendeva a ogni livello).
        Iniziare non costa: la vita resta in gioco (P.inLv = livello) e scende solo se perdi, se esci o se l'app si chiude a metà livello. */
@@ -2297,7 +2303,7 @@
     if (!inf && P.lives <= 0) adPreload('vita');                      /* vite finite: il video della vita si carica prima */
     const c = ov(tl`<h2>Livello perso</h2>${paid || inf ? `<div class="gifts"><span><img src="${MY}${paid ? 'vita' : 'vite_infinite'}.webp" alt="">${paid ? '−1' : '∞'}</span></div>` : ''}
       ${canPlay() ? T('<button class="bt" id="againBtn">Riprova</button>') : ''}<button class="bt lite" id="homeBtn">Home</button>`);
-    const a = c.querySelector('#againBtn'); if (a) a.onclick = () => { snd('tasto'); start(lvI); };
+    const a = c.querySelector('#againBtn'); if (a) a.onclick = () => { snd('tasto'); dbgNext = dbgRun; start(lvI); };   /* un livello di prova resta di prova */
     c.querySelector('#homeBtn').onclick = () => { snd('tasto'); goHome(); };
   }
   $('backBtn').onclick = () => {
@@ -2316,19 +2322,34 @@
   function getSerra() {
     const k = serraK();
     if (SB && SB.k === k) return SB;
-    /* si passa alla tavola del blocco dopo: i premi rimasti su quella vecchia si incassano */
+    /* si passa alla tavola del blocco dopo: pezzi e premi di quella vecchia (anche sotto il cespuglio e in coda) vengono nella nuova, come
+       nella v2 (7/12, l'utente: "deve portarsi dietro gli oggetti presenti nel tabellone precedente"; prima i premi si incassavano e i
+       pezzi si perdevano). Quelli che non ci stanno aspettano in coda sul pulsante, gratis. */
     const old = SB && SB.k !== k ? SB : P.serra && P.serra.k !== k ? P.serra : null;
-    if (old) { cashAll(old.grid); P.serra = null; SB = null; renderBar(); }
-    SB = S.newBoard(k, Q.has('seed') ? +Q.get('seed') : undefined);
-    if (P.serra && P.serra.k === k) { SB.grid = P.serra.grid; SB.nid = P.serra.nid; SB.done = P.serra.done; SB.taps = P.serra.taps; }
+    const carry = old ? S.carryOf(old) : null;
+    if (old) { P.serra = null; SB = null; }
+    SB = S.newBoard(k, Q.has('seed') ? +Q.get('seed') : undefined, carry);
+    if (P.serra && P.serra.k === k) { SB.grid = P.serra.grid; SB.nid = P.serra.nid; SB.done = P.serra.done; SB.taps = P.serra.taps; SB.queue = Array.isArray(P.serra.queue) ? P.serra.queue : []; }
     if ((P.sk || 0) > k) SB.done = true;                                /* pezzo già scoperto (salvataggi di prima): rifarlo dà solo il premio */
     SB.grid.forEach((x, i) => { if (x && x.g === SB.goal) SB.grid[i] = { id: SB.nid++, rw: Math.random() < 0.5 ? 'C' : 'M', t: 1 }; });   /* salvataggi di prima: il pezzo nuovo rimasto diventa un premio */
+    if (old) { SB.arrive = SB.carried || []; save(); }                /* i pezzi portati entrano dal pulsante quando si apre la Scacchiera */
     return SB;
   }
-  function cashAll(grid) {
-    (grid || []).forEach(x => { if (x && x.rw && !x.bush) { const v = S.RW[x.rw][x.t - 1]; if (x.rw === 'C') P.lives += v; else if (x.rw === 'M') P.coins += v; else P.ch += v; } });
+  function openSerra() { getSerra(); if (P.sbSeen !== SB.k) { P.sbSeen = SB.k; save(); } show('serraScr'); renderSerra(); fitSerra(); renderBar(); arrive(); }   /* prima il testo in alto, poi le misure */
+  /* tavola nuova coi pezzi della vecchia: entrano dal pulsante uno dopo l'altro (nella v2 uscivano dalla cesta) */
+  function arrive() {
+    const cells = SB && SB.arrive; if (!cells) return; SB.arrive = null;
+    if (!cells.length) return;
+    const bb = $('genBtn').getBoundingClientRect(); busy = true; snd('tabellone');
+    const ims = cells.map(i => { const ce = cellEl(i), im = ce && ce.querySelector('img.p'); if (im) im.style.visibility = 'hidden'; return [ce, im]; });
+    const step = 70 * Math.max(SPD, .05);
+    ims.forEach(([ce, im], n) => setTimeout(() => {
+      if (!ce || !im) return;
+      const r = ce.getBoundingClientRect(), f = document.createElement('img'); f.className = 'fly'; f.src = im.src; f.style.width = f.style.height = r.width + 'px'; document.body.appendChild(f);
+      anim(f, [{ transform: `translate(${bb.left + bb.width / 2 - r.width / 2}px, ${bb.top}px) scale(.5)` }, { transform: `translate(${r.left}px, ${r.top}px) scale(1)` }], 280, 'cubic-bezier(.3,.6,.4,1)').then(() => { f.remove(); im.style.visibility = ''; pop(im, 1.2); });
+    }, 250 * Math.max(SPD, .05) + n * step));
+    setTimeout(() => { busy = false; if (SB.queue && SB.queue.length) toast(T('Gli altri pezzi aspettano sul pulsante: escono gratis.')); }, 250 * Math.max(SPD, .05) + cells.length * step + 300 * Math.max(SPD, .05));
   }
-  function openSerra() { getSerra(); if (P.sbSeen !== SB.k) { P.sbSeen = SB.k; save(); } show('serraScr'); renderSerra(); fitSerra(); renderBar(); }   /* prima il testo in alto, poi le misure */
   function fitSerra() {
     const head = document.querySelector('.shead').getBoundingClientRect(), foot = document.querySelector('.sfoot').getBoundingClientRect();
     const H = window.innerHeight, Wd = window.innerWidth;
@@ -2445,11 +2466,12 @@
   }
   $('genBtn').onclick = () => {
     if (busy) return;
-    regen(); if (P.ch <= 0) { snd('errore'); noCharges(); return; }
+    const q = !!(getSerra().queue && getSerra().queue.length);           /* pezzi portati dalla tavola prima: escono gratis */
+    regen(); if (!q && P.ch <= 0) { snd('errore'); noCharges(); return; }
     const g = getSerra(), i = S.tap(g);
     if (i < 0) { snd('errore'); toast(T('Scacchiera piena! Unisci due pezzi.')); return; }
-    if (P.ch >= chMax()) P.chAt = now();
-    P.ch--; daily('spawn'); regLoad().c.sp++; save(); renderSerra(); snd('spawn');
+    if (!q) { if (P.ch >= chMax()) P.chAt = now(); P.ch--; }
+    daily('spawn'); regLoad().c.sp++; save(); renderSerra(); snd('spawn');
     if (g.grid[i].rw && !P.hints.spawnRw) { P.hints.spawnRw = 1; save(); toast(T('Un premio! Toccalo due volte.')); }
     const ce = cellEl(i), im = ce && ce.querySelector('img.p');
     if (ce && im) {
@@ -3884,7 +3906,7 @@
   dailyBadge();
 
   /* ---------- per le prove automatiche ---------- */
-  window.__v3 = { state: () => s, busy: () => busy, start, lvI: () => lvI, evCfg: o => { EVCFG = o; renderEvBtn(); }, evCfgGet: () => JSON.parse(JSON.stringify(EVCFG)), ch: { go: (c, side) => chGo(c, side), done: r => chDone(r), run: () => chRun, fr: () => FR, state: c => chState(c), win: c => chWinner(c), settle: () => chSettle(), add: c => addFriend(c), code: () => myCode() }, ads: on => { ADS = !!on; }, evNow: t => evNow(t), mus: () => MUS.state(), drop: c => { doDrop(c); }, P: () => P, home: goHome, save,
+  window.__v3 = { state: () => s, busy: () => busy, start: i => start(i, true), lvI: () => lvI, evCfg: o => { EVCFG = o; renderEvBtn(); }, evCfgGet: () => JSON.parse(JSON.stringify(EVCFG)), ch: { go: (c, side) => chGo(c, side), done: r => chDone(r), run: () => chRun, fr: () => FR, state: c => chState(c), win: c => chWinner(c), settle: () => chSettle(), add: c => addFriend(c), code: () => myCode() }, ads: on => { ADS = !!on; }, evNow: t => evNow(t), mus: () => MUS.state(), drop: c => { doDrop(c); }, P: () => P, home: goHome, save,
     ov: () => $('ov').classList.contains('on') ? $('ov').textContent.replace(/\s+/g, ' ').trim() : '',
     scr: () => ['home', 'game', 'serraScr'].find(x => $(x).classList.contains('on')),
     time: ms => { TOFF += ms; renderBar(); }, now, notiList: () => notiList().map(n => ({ id: n.id, title: n.title, at: +n.schedule.at })), srv: ms => { SRV = ms == null ? null : { s: Date.now() + ms, m: performance.now() }; srvFail = ms == null; srvRender(); }, playBtn: () => $('playBtn').textContent,

@@ -274,6 +274,7 @@ window.V3_EN_DICT = {
 "Prossimo obiettivo al livello {0} <img class=\"mini\" src=\"{1}lucchetto.webp\" alt=\"\">": "Next goal at level {0} <img class=\"mini\" src=\"{1}lucchetto.webp\" alt=\"\">",
 "<img src=\"{0}uovo.webp\" alt=\"\"><span class=\"tx\">Unisci i pezzi per scoprire il prossimo!</span>": "<img src=\"{0}uovo.webp\" alt=\"\"><span class=\"tx\">Merge the pieces to discover the next one!</span>",
 "Scacchiera piena! Unisci due pezzi.": "Board full! Merge two pieces.",
+"Gli altri pezzi aspettano sul pulsante: escono gratis.": "The other pieces wait on the button: they come out for free.",
 "Tocca due volte per raccoglierlo.": "Tap twice to collect it.",
 "Un premio! Toccalo due volte.": "A reward! Tap it twice.",
 "Premio al massimo livello! Toccalo due volte.": "Reward at max level! Tap it twice.",
