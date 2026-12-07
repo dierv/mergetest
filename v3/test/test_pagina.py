@@ -809,6 +809,11 @@ with sync_playwright() as pw:
     # 7/12: acceso da solo nelle sue date (10/12 – 10/1), finito si spegne; Firebase può spegnerlo prima o cambiare le date
     inside = pg.evaluate("(() => { const t = __v3.now(); return t >= Date.UTC(2026, 11, 10) - 36e5 && t < Date.UTC(2027, 0, 11) - 36e5; })()")
     ok(pg.locator('#evBtn').is_visible() == inside, 'evento: acceso da solo solo dal 10 dicembre al 10 gennaio (oggi ' + ('dentro' if inside else 'fuori') + ')')
+    # 7/12: notifica alle 9 del primo giorno dell'evento (solo se deve ancora cominciare; spento da Firebase niente notifica)
+    r = pg.evaluate("(() => { const n = __v3.notiList().find(x => x.id === 20), w = new Date(2026, 11, 10, 9); return [!!n, n ? n.at === w.getTime() : null, n ? n.title : '', Date.now() < w.getTime()]; })()")
+    ok(r[0] == r[3] and (not r[0] or (r[1] and 'Natale' in r[2])), 'notifica alle 9 del 10 dicembre per l\'inizio dell\'evento di Natale ' + str(r))
+    pg.evaluate("__v3.evCfg({ natale: { on: false } })")
+    ok(not pg.evaluate("__v3.notiList().some(x => x.id === 20)"), 'evento spento da Firebase: niente notifica')
     pg.evaluate("__v3.evCfg({ natale: { from: '2026-12-01', to: '2099-12-31' } })")
     ok(pg.locator('#evBtn').is_visible() and pg.locator('#evLb').inner_text() != '' and pg.locator('#evIc[src*=fiocco]').count() == 1, 'evento acceso senza interruttore: bottone «Natale» sulla Home')
     pg.evaluate("__v3.evCfg({ natale: { on: false, from: '2026-12-01', to: '2099-12-31' } })")

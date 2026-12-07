@@ -985,7 +985,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261207-0956</p>
+    <p class="ver" id="ver">versione 20261207-1034</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -1018,16 +1018,16 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261207-0956"></script>
-<script src="lingua.js?v=20261207-0956"></script>
+<script src="lingua_en.js?v=20261207-1034"></script>
+<script src="lingua.js?v=20261207-1034"></script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261207-0956"></script>
-<script src="logica.js?v=20261207-0956"></script>
-<script src="livelli.js?v=20261207-0956"></script>
-<script src="serra.js?v=20261207-0956"></script>
-<script src="puzzle.js?v=20261207-0956"></script>
-<script src="mondo.js?v=20261207-0956"></script>
-<script src="minigioco.js?v=20261207-0956"></script>
+<script src="musica.js?v=20261207-1034"></script>
+<script src="logica.js?v=20261207-1034"></script>
+<script src="livelli.js?v=20261207-1034"></script>
+<script src="serra.js?v=20261207-1034"></script>
+<script src="puzzle.js?v=20261207-1034"></script>
+<script src="mondo.js?v=20261207-1034"></script>
+<script src="minigioco.js?v=20261207-1034"></script>
 <script>
 (function () {
   'use strict';
@@ -2809,6 +2809,7 @@
      raggiunti arrivano sempre, anche a evento finito. Il fiocco è il disegno dell'utente (7/12). */
   const EVENTS = {
     natale: { on: true, n: T('Natale'), title: T('Evento di Natale'), tok: MY + 'eventi/fiocco.webp', tokN: T('fiocchi di neve'), from: '2026-12-10', to: '2027-01-10', c: ['#3f6fe0', '#11286e'],
+      noti: [T('❄️ È iniziato l\'evento di Natale!'), T('Vinci i livelli e raccogli i fiocchi di neve: in palio una cornice e una mascotte!')],
       steps: [[3, ['coins', 100]], [6, ['pw', 'all']], [10, ['inf', 30]], [15, ['coins', 300]], [20, ['frame', 8]], [25, ['pw', 'all']],
         [30, ['inf', 60]], [40, ['coins', 500]], [50, ['pw', 'all']], [60, ['inf', 120]], [70, ['coins', 1000]], [80, ['masc', 'C']]] }
   };
@@ -3041,13 +3042,21 @@
      vite piene, cariche piene e minigioco di nuovo gratis; tornando si tolgono. Il permesso si chiede tornando alla mappa dopo il primo
      livello vinto; nelle Impostazioni (Suoni) si spengono. */
   const NOTI = NATIVE && window.Capacitor.nativePromise ? (m, o) => window.Capacitor.nativePromise('LocalNotifications', m, o || {}) : null;
-  const NOTI_IDS = [{ id: 1 }, { id: 2 }, { id: 3 }];
+  const NOTI_IDS = [{ id: 1 }, { id: 2 }, { id: 3 }, { id: 20 }, { id: 21 }, { id: 22 }, { id: 23 }];   /* 20…: inizio degli eventi speciali */
   function notiList() {
     regen();
     const t = now(), at = g => new Date(Date.now() + (g - t)), L = [];   /* ora del gioco (server) → ora del telefono */
     if (P.lives < livesMax()) L.push({ id: 1, title: T('❤️ Vite piene!'), body: T('Torna a giocare'), schedule: { at: at(P.livesAt + (livesMax() - P.lives) * LIFE_MS) } });
     if (P.ch < chMax()) L.push({ id: 2, title: T('⚡ Cariche piene!'), body: T('La Scacchiera ti aspetta'), schedule: { at: at(P.chAt + (chMax() - P.ch) * CH_MS) } });
     if (P.mgAt > t) L.push({ id: 3, title: T('🍑 Taglia la frutta'), body: T('Puoi giocare di nuovo gratis!'), schedule: { at: at(P.mgAt) } });
+    /* 7/12, l'utente: "metti anche la notifica alle 09:00 quando inizia l'evento del natale": alle 9 (ora del telefono) del primo giorno
+       di ogni evento acceso che deve ancora cominciare */
+    Object.keys(EVENTS).forEach((id, k) => {
+      const e = evDef(id), r = EVCFG[id] || {}, on = typeof r.on === 'boolean' ? r.on : !!e.on;
+      if (!on || !e.noti || k > 3) return;
+      const [y, m, d] = e.from.split('-').map(Number), when = new Date(y, m - 1, d, 9, 0, 0);
+      if (when.getTime() > Date.now() + 60e3 && when.getTime() < e.t1) L.push({ id: 20 + k, title: e.noti[0], body: e.noti[1], schedule: { at: when } });
+    });
     return L;
   }
   function notiClear() { if (NOTI) return NOTI('cancel', { notifications: NOTI_IDS }).catch(() => {}); }
