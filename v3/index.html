@@ -425,6 +425,11 @@
   .frGift { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 10px 12px; border-radius: 14px; background: #fff3c4; border: 2px solid #f0c34a; font-weight: 900; color: var(--navy); }
   .frGift span { flex: 1; } .frGift small { display: block; font-size: 12px; color: #7a5a20; }
   .frH { margin: 14px 2px 2px; font: 900 18px var(--fd); color: var(--navy); }
+  .frH.fold { display: flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; -webkit-user-select: none; }
+  .frH .arr { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: #fff8e6; border: 2px solid #c9b48a; font-size: 14px; color: #6b5030; }
+  .frH small { font-size: 14px; color: #7a6a5c; } .frH .hot { width: 12px; height: 12px; border-radius: 50%; background: #e33; box-shadow: 0 0 0 2px #fff; }
+  .rkTabs button.dot { position: relative; } .rkTabs button.dot::after { content: ''; position: absolute; top: -4px; right: -4px; width: 14px; height: 14px; border-radius: 50%; background: #e33; box-shadow: 0 0 0 2px #fffdf7; }
+  .sbtn.claim { background: linear-gradient(#ffe27a, #f0a21c); color: #5a3500; box-shadow: 0 3px 0 #a65e06; animation: pulse 1.4s ease-in-out infinite; white-space: nowrap; }
   .rk .nm small { display: block; font-size: 12px; font-weight: 800; color: #7a6a5c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .frB { flex: none; width: 46px; height: 42px; border-radius: 12px; font-size: 22px; background: linear-gradient(#ffe27a, #f0a21c); box-shadow: 0 3px 0 #a65e06; }
   .frB.vs { background: linear-gradient(#ff8f8f, #e0344a); box-shadow: 0 3px 0 #8a1238; }
@@ -1013,7 +1018,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261207-1759</p>
+    <p class="ver" id="ver">versione 20261207-1818</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -1046,16 +1051,16 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261207-1759"></script>
-<script src="lingua.js?v=20261207-1759"></script>
+<script src="lingua_en.js?v=20261207-1818"></script>
+<script src="lingua.js?v=20261207-1818"></script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261207-1759"></script>
-<script src="logica.js?v=20261207-1759"></script>
-<script src="livelli.js?v=20261207-1759"></script>
-<script src="serra.js?v=20261207-1759"></script>
-<script src="puzzle.js?v=20261207-1759"></script>
-<script src="mondo.js?v=20261207-1759"></script>
-<script src="minigioco.js?v=20261207-1759"></script>
+<script src="musica.js?v=20261207-1818"></script>
+<script src="logica.js?v=20261207-1818"></script>
+<script src="livelli.js?v=20261207-1818"></script>
+<script src="serra.js?v=20261207-1818"></script>
+<script src="puzzle.js?v=20261207-1818"></script>
+<script src="mondo.js?v=20261207-1818"></script>
+<script src="minigioco.js?v=20261207-1818"></script>
 <script>
 (function () {
   'use strict';
@@ -3634,7 +3639,8 @@
       if ($('rankScr').classList.contains('on') && rkMode === 'wk') { el.innerHTML = '<div class="pane">' + head() + rows() + '</div>'; loadPics(shown); }
     }
   }
-  const rkTabsHtml = m => '<div class="rkTabs">' + [['wk', T('Settimanale')], ['all', T('Generale')], ['fr', T('Amici')]].map(([k, n]) => `<button${k === m ? ' class="on"' : ''} data-rk="${k}">${n}</button>`).join('') + '</div>';
+  const rkTabsHtml = m => '<div class="rkTabs">' + [['wk', T('Settimanale')], ['all', T('Generale')], ['fr', T('Amici')]].map(([k, n]) => {
+    const c = [k === m ? 'on' : '', k === 'fr' && frHot() ? 'dot' : ''].filter(Boolean).join(' '); return `<button${c ? ` class="${c}"` : ''} data-rk="${k}">${n}</button>`; }).join('') + '</div>';
   async function renderRank(force) {
     if (rkMode === 'wk') return renderWeek(force);
     if (rkMode === 'fr') return renderFriends(force);
@@ -3670,6 +3676,8 @@
     if (a === 'inv') invite(); else if (a === 'add') { snd('tasto'); askCode(); } else if (a === 'take') claimGifts();
     else if (a === 'gift' && f) sendGift(f.uid, fa); else if (a === 'vs' && f) { snd('tasto'); newChal(f); }
     else if (a === 'play' && ch) { snd('tasto'); chPlay(ch); } else if (a === 'no' && ch) chDecline(ch.id);
+    else if (a === 'claim' && ch) chClaim(ch.id, fa);
+    else if (a === 'fold') { snd('tasto'); P.frFold = P.frFold || {}; P.frFold[fa.dataset.s] = !P.frFold[fa.dataset.s]; save(); renderFriends(); }
   });
   /* ================= Amici, regali e sfide (7/12 sera) =================
      L'utente: "mi piacerebbe fare anche una sezione per invitare gli amici e vederli. per regalarsi 1 cuore e 5 energie al giorno. magari
@@ -3717,6 +3725,7 @@
       const c = fcodeOf(authUser.uid, k);
       try { await db('fcode/' + c, 'PUT', authUser.uid); P.fcode = c; P.fcodeU = authUser.uid; save(); break; } catch (e) { if (!(e.status === 401 || e.status === 403)) break; }
     }
+    frPoll();
     if (P.invPend) { const c = P.invPend; delete P.invPend; save();
       if (await addFriend(c, true) && $('home').classList.contains('on') && !$('ov').classList.contains('on')) { rkMode = 'fr'; show('rankScr'); renderRank(true); } }
     chSettle();
@@ -3768,18 +3777,62 @@
     if (c.crit === 'mv' && A.mv !== B.mv) return A.mv < B.mv ? 'a' : 'b';
     return A.ms < B.ms ? 'a' : B.ms < A.ms ? 'b' : '';
   }
-  function chSettle() {                                               /* premi e rimborsi delle sfide finite (una volta sola, su questo account) */
+  /* 7/12 sera, l'utente: "a sfida vinta il premio lo deve prendere il vincitore, con un pulsante regalo o reclama vincita. così vede
+     l'animazione delle monete e il cuore che vanno nella topbar": il premio (o le monete restituite) si ritira dalla riga della sfida */
+  function chPrize(c) {                                               /* cosa mi spetta: { coins, lives } o null */
     P.chPaid = P.chPaid || {}; P.chDone = P.chDone || {};
-    let got = 0, back = 0, lives = 0;
-    FR.chals.forEach(c => {
-      if (P.chDone[c.id]) return; const st = chState(c);
-      if (st.k === 'void') { if (P.chPaid[c.id]) back += CH_STAKE; P.chDone[c.id] = 1; }
-      else if (st.k === 'done') { if (st.win === st.side) { got += CH_WIN; lives++; } else if (!st.win && P.chPaid[c.id]) back += CH_STAKE; P.chDone[c.id] = 1; }
-    });
-    if (!got && !back) { save(); return; }
-    P.coins += got + back; P.lives += lives; save(); renderBar(); snd('monete');
-    toast(got ? tl`Sfida vinta! +${got} monete e +${lives} vite` : tl`Sfida annullata: +${back} monete restituite`);
+    if (P.chDone[c.id]) return null; const st = chState(c);
+    if (st.k === 'done' && st.win === st.side) return { coins: CH_WIN, lives: 1 };
+    if ((st.k === 'done' && !st.win || st.k === 'void') && P.chPaid[c.id]) return { coins: CH_STAKE, lives: 0 };
+    return null;
   }
+  function chSettle() {                                               /* le sfide perse (o senza niente da ridare) si chiudono da sole */
+    P.chDone = P.chDone || {};
+    FR.chals.forEach(c => { if (P.chDone[c.id]) return; const st = chState(c); if ((st.k === 'done' || st.k === 'void') && !chPrize(c)) P.chDone[c.id] = 1; });
+    save();
+  }
+  function chClaim(id, el) {
+    const c = FR.chals.find(x => x.id === id), pr = c && chPrize(c); if (!pr) return;
+    P.chDone[id] = 1; P.coins += pr.coins; P.lives += pr.lives; save(); EV('cw', pr.coins, pr.lives);
+    const b = el.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
+    for (let k = 0; k < 5; k++) setTimeout(() => flyTo(IC.coins, x + (k - 2) * 14, y, 40, $('cCoins'), () => { renderBar(); bumpBar('cCoins'); }), k * 90 * SPD);
+    if (pr.lives) setTimeout(() => flyTo(MY + 'vita.webp', x, y, 48, $('cLives'), () => { renderBar(); bumpBar('cLives'); }), 220 * SPD);
+    snd('monete'); sparks(x, y, 16, 60); ftxt(x, b.top, '+' + fmt(pr.coins));
+    renderFriends(); frBadge();
+  }
+  /* avvisi (7/12 sera, l'utente: "si può fare anche una notifica con «pincopallo ti ha sfidato» e «pincopallo ha vinto»?"): senza un server
+     le notifiche ad app chiusa non si possono mandare; nel gioco però, all'apertura, tornando nell'app e ogni 2 minuti si guarda se c'è
+     qualcosa di nuovo: un avviso (fuori dai livelli) e il pallino rosso sulla Classifica e sulla scheda Amici */
+  function frHot() { return Object.keys(FR.gifts || {}).length + FR.chals.filter(c => chState(c).k === 'play' || chPrize(c)).length; }
+  function frBadge() {
+    const n = frHot();
+    const b = document.querySelector('#tabs [data-tab="rankScr"]'); if (b) b.classList.toggle('badge', n > 0);
+    const t = document.querySelector('.rkTabs [data-rk="fr"]'); if (t) t.classList.toggle('dot', n > 0);
+    return n;
+  }
+  let frNoteQ = [];
+  function frNotify() {
+    P.chSeen = P.chSeen || {};
+    FR.chals.forEach(c => {
+      const st = chState(c), other = st.side === 'a' ? c.bn : c.an, was = P.chSeen[c.id];
+      if (st.k === 'play' && st.side === 'b' && !was) { P.chSeen[c.id] = 'p'; frNoteQ.push(tl`${other} ti ha sfidato!`); }
+      else if (st.k === 'done' && was !== 'd') { P.chSeen[c.id] = 'd'; frNoteQ.push(st.win === st.side ? tl`Hai vinto la sfida con ${other}! Ritira il premio` : st.win ? tl`${other} ha vinto la sfida` : tl`Pareggio con ${other}`); }
+    });
+    const gN = Object.keys(FR.gifts || {}).length, gk = dayKey() + ':' + gN;
+    if (gN && P.gSeen !== gk) { P.gSeen = gk; frNoteQ.push(gN === 1 ? T('1 regalo dagli amici') : tl`${gN} regali dagli amici`); }
+    save(); frBadge(); frNoteShow();
+  }
+  function frNoteShow() {                                             /* uno alla volta, solo fuori dai livelli e senza finestre aperte */
+    if (!frNoteQ.length) return;
+    if ($('game').classList.contains('on') || $('ov').classList.contains('on') || $('mg').classList.contains('on')) { setTimeout(frNoteShow, 4000); return; }
+    toast('🔔 ' + frNoteQ.shift()); if (frNoteQ.length) setTimeout(frNoteShow, 3200);
+  }
+  async function frPoll() {
+    if (!authUser || document.hidden || chRun) return;
+    try { await loadFriends(); chSettle(); frNotify(); if ($('rankScr').classList.contains('on') && rkMode === 'fr') renderFriends(); } catch (e) { /* riprova al prossimo giro */ }
+  }
+  setInterval(frPoll, 120e3);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(frPoll, 1500); });
   const giftSent = uid => (P.gSent || {})[uid] === dayKey();
   async function sendGift(uid, el) {
     const me = authUser && authUser.uid; if (!me || giftSent(uid)) return;
@@ -3811,6 +3864,8 @@
     else if (st.k === 'wait') right = `<span class="chS">⏳ ${dhm(c.t0 + CH_DAYS * 864e5 - now())}</span>`;
     else if (st.k === 'void') right = `<span class="chS">${st.why === 'no' ? T('Rifiutata') : T('Scaduta')}</span>`;
     else right = `<span class="chS ${st.win === st.side ? 'win' : st.win ? 'lose' : ''}">${st.win === st.side ? T('Vinta!') : st.win ? T('Persa') : T('Pari')}</span>`;
+    const pr = chPrize(c);
+    if (pr) right = `<button class="sbtn claim" data-fa="claim" data-c="${c.id}">🎁 ${pr.lives ? T('Ritira la vincita') : tl`Ritira ${pr.coins}`}</button>`;
     const res = st.k === 'done' ? `<small>${chRes(c, st.side)} · ${chRes(c, st.side === 'a' ? 'b' : 'a')}</small>` : `<small>${what}${c.mode === 'lv' ? ' · ' + (c.crit === 'mv' ? T('meno mosse') : T('meno tempo')) : ''}</small>`;
     return `<div class="rk ch ${cls}"><span class="chI">${c.mode === 'mg' ? '🍉' : '⚔️'}</span><span class="nm">${esc(other || '…')}${res}</span>${right}</div>`;
   }
@@ -3833,16 +3888,18 @@
       else if (FR.bad && FR.bad.length) h += `<p class="rkMsg">⚠️ ${FR.bad.map(why).join(' · ')}</p>`;
       if (!FR.list) { if (!FR.err) h += `<p class="rkMsg">…</p>`; }
       else {
-        const ch = FR.chals.slice().sort((a, b) => { const o = { play: 0, wait: 1, done: 2, void: 3 }; return o[chState(a).k] - o[chState(b).k] || b.t0 - a.t0; });
-        if (ch.length) h += `<h4 class="frH">${T('Sfide')}</h4>` + ch.slice(0, 12).map(chRow).join('');
-        h += `<h4 class="frH">${T('Amici')}</h4>` + (FR.list.length ? FR.list.map(friendRow).join('') : `<p class="rkMsg">${T('Invita un amico col link o scambiatevi il codice: ogni giorno potrete regalarvi 1 vita e 5 energie, e sfidarvi.')}</p>`);
+        /* 7/12 sera, l'utente: "le sfide mettile sotto gli amici e rendi le due sezioni contraibili con le freccette" */
+        const fold = P.frFold || {}, head = (k, name, n, hot) => `<h4 class="frH fold" data-fa="fold" data-s="${k}"><span class="arr">${fold[k] ? '▸' : '▾'}</span>${name}<small>${n}</small>${hot ? '<i class="hot"></i>' : ''}</h4>`;
+        const ch = FR.chals.slice().sort((a, b) => { const o = { play: 0, wait: 1, done: 2, void: 3 }; return (chPrize(b) ? 1 : 0) - (chPrize(a) ? 1 : 0) || o[chState(a).k] - o[chState(b).k] || b.t0 - a.t0; });
+        h += head('fr', T('Amici'), FR.list.length, false) + (fold.fr ? '' : FR.list.length ? FR.list.map(friendRow).join('') : `<p class="rkMsg">${T('Invita un amico col link o scambiatevi il codice: ogni giorno potrete regalarvi 1 vita e 5 energie, e sfidarvi.')}</p>`);
+        if (ch.length) h += head('ch', T('Sfide'), ch.length, ch.some(c => chState(c).k === 'play' || chPrize(c))) + (fold.ch ? '' : ch.slice(0, 12).map(chRow).join(''));
       }
       el.innerHTML = '<div class="pane">' + h + '</div>';
     };
     draw();
     if (!me) return;
     if (force || !FR.at || now() - FR.at > 8e3) {
-      try { await loadFriends(); chSettle(); } catch (e) { errText(e); FR.err = { what: e.what || T('amici'), st: e.status || 0, off: !e.status && e.message !== 'noauth' }; FR.list = FR.list || null; }
+      try { await loadFriends(); chSettle(); frNotify(); } catch (e) { errText(e); FR.err = { what: e.what || T('amici'), st: e.status || 0, off: !e.status && e.message !== 'noauth' }; FR.list = FR.list || null; }
       draw();
     }
   }
@@ -3877,7 +3934,9 @@
     c.querySelector('#nBtn').onclick = () => { snd('tasto'); closeOv(); };
     c.querySelector('#okBtn').onclick = async () => {
       const me = authUser && authUser.uid; if (!me || P.coins < CH_STAKE) return;
-      const id = me.slice(0, 6) + now().toString(36), t0 = now();
+      /* 7/12 sera, l'utente: "il problema connessione di rete ce l'aveva giulia anche quando lanciava una sfida": con l'ora del server now()
+         ha i decimali e "abc.4f" non è una chiave valida per Firebase (errore 400): niente punti nell'id */
+      const t0 = Math.floor(now()), id = me.slice(0, 6) + t0.toString(36) + Math.floor(Math.random() * 1296).toString(36);
       const ch = { a: me, b: f.uid, an: P.name || '…', bn: f.name, mode, crit, g, seed: 1 + Math.floor(Math.random() * 2e9), t0 };
       try {
         await db('chal/' + id, 'PUT', ch);

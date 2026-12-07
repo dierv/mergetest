@@ -35,6 +35,8 @@ def route(r):
     u = urllib.parse.urlparse(r.request.url)
     path = [urllib.parse.unquote(x) for x in u.path[:-5].strip('/').split('/')]
     m = r.request.method
+    if any(ch in k for k in path for ch in '.#$[]'):
+        r.fulfill(status=400, content_type='application/json', body=json.dumps({'error': 'Invalid path'}), headers={'Access-Control-Allow-Origin': '*'}); return
     if len(path) > 1 and path[1] in DENY:
         r.fulfill(status=401, content_type='application/json', body=json.dumps({'error': 'Permission denied'}), headers={'Access-Control-Allow-Origin': '*'}); return
     if m == 'GET': body = get(path)
@@ -93,6 +95,7 @@ with sync_playwright() as p:
     g.screenshot(path='/tmp/v3shots/c2_sfida.png')
     g.locator('#ov.on #okBtn').click(); g.wait_for_timeout(700)
     chs = get(['v2', 'chal']) or {}; cid = list(chs)[0] if chs else None; ch = chs.get(cid, {})
+    ok(cid and all(x not in cid for x in '.#$[]'), 'id della sfida valido per Firebase: ' + str(cid))
     ok(cid and ch.get('a') == 'u1' and ch.get('b') == 'u2' and ch.get('crit') == 'mv' and ch.get('g') == 4 and get(['v2', 'chin', 'u2', cid]), 'sfida scritta (e nella lista di Marco)')
     ok(P(g, 'P.coins') == co - 50 and g.locator('#game.on').count() == 1 and g.evaluate('!!__v3.ch.run()'), 'Giulia paga 50 e gioca subito')
     # Giulia gioca davvero: pezzi uguali per tutti e due, fino al Fiore
@@ -112,8 +115,14 @@ with sync_playwright() as p:
     ra = get(['v2', 'chal', cid, 'ra']) or {}
     ok(ra.get('ok') and ra.get('mv', 0) > 0 and g.locator('#ov.on .chBig').count() == 1, 'Giulia finisce: risultato scritto ' + json.dumps(ra))
     close_all(g)
-    # Marco: la sfida da giocare, accetta e gioca (qui finisce in più mosse)
+    # Marco: avviso «Giulia ti ha sfidato!», pallino rosso sulla Classifica; poi la sfida da giocare (qui finisce in più mosse)
     m.locator('.rkTabs [data-rk="wk"]').click(); m.wait_for_timeout(200); m.locator('.rkTabs [data-rk="fr"]').click(); m.wait_for_timeout(700)
+    ok(P(m, "P.chSeen['" + cid + "']") == 'p' and m.locator('#tabs [data-tab="rankScr"].badge').count() == 1 and m.locator('.rkTabs [data-rk="fr"].dot').count() == 1, 'Marco: avviso della sfida nuova e pallino rosso')
+    ok(m.evaluate("[...document.querySelectorAll('#rankBody .frH')].map(h => h.textContent).join('|')").startswith('▾Amici'), 'prima gli amici, poi le sfide: ' + m.evaluate("[...document.querySelectorAll('#rankBody .frH')].map(h => h.textContent).join('|')"))
+    m.locator('.frH[data-s="fr"]').click(); m.wait_for_timeout(200)
+    ok(m.locator('.rk.fr').count() == 0 and m.locator('.rk.ch').count() >= 1, 'freccetta: la sezione Amici si chiude')
+    m.locator('.frH[data-s="fr"]').click(); m.wait_for_timeout(200)
+    ok(m.locator('.rk.fr').count() >= 1, 'freccetta: e si riapre')
     ok(m.locator('.rk.ch.play').count() == 1, 'Marco: «Gioca» sulla sfida di Giulia')
     cm = P(m, 'P.coins'); m.locator('.rk.ch.play [data-fa="play"]').click(); m.wait_for_timeout(300)
     m.locator('#ov.on #okBtn').click(); m.wait_for_timeout(500)
@@ -127,7 +136,13 @@ with sync_playwright() as p:
     # Giulia vede il risultato: +100 monete e +1 vita
     c1v, l1v = P(g, 'P.coins'), P(g, 'P.lives')
     g.locator('.rkTabs [data-rk="wk"]').click(); g.wait_for_timeout(200); g.locator('.rkTabs [data-rk="fr"]').click(); g.wait_for_timeout(800)
-    ok(P(g, 'P.coins') == c1v + 100 and P(g, 'P.lives') == l1v + 1 and g.locator('.rk.ch .chS.win').count() == 1, 'Giulia vince: +100 monete e +1 vita, «Vinta!»')
+    ok(P(g, 'P.coins') == c1v and g.locator('.rk.ch [data-fa="claim"]').count() == 1, 'Giulia vince: il premio aspetta il pulsante «Ritira la vincita»')
+    ok(P(g, "P.chSeen['" + cid + "']") == 'd', 'Giulia: avviso «Hai vinto la sfida»')
+    g.evaluate("window.__fly = []; new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.classList && n.classList.contains('fly')) window.__fly.push(n.src.split('/').pop()); }))).observe(document.body, { childList: true })")
+    g.locator('.rk.ch [data-fa="claim"]').click(force=True); g.wait_for_timeout(900)
+    flying = g.evaluate('window.__fly')
+    ok(P(g, 'P.coins') == c1v + 100 and P(g, 'P.lives') == l1v + 1 and 'moneta.webp' in flying and 'vita.webp' in flying, f'«Ritira»: +100 monete e +1 vita che volano in alto ({flying})')
+    ok(g.locator('.rk.ch [data-fa="claim"]').count() == 0 and g.locator('.rk.ch .chS.win').count() == 1, 'dopo il ritiro: «Vinta!»')
     g.locator('.rkTabs [data-rk="wk"]').click(); g.wait_for_timeout(200); g.locator('.rkTabs [data-rk="fr"]').click(); g.wait_for_timeout(600)
     ok(P(g, 'P.coins') == c1v + 100, 'il premio si prende una volta sola')
     # sfida scaduta: Giulia ne lancia una che Marco non gioca per 3 giorni → 50 restituite
@@ -135,7 +150,9 @@ with sync_playwright() as p:
     put(['v2', 'chin', 'u1', 'old1'], 1)
     g.evaluate("__v3.P().chPaid.old1 = 1"); cg = P(g, 'P.coins')
     g.locator('.rkTabs [data-rk="wk"]').click(); g.wait_for_timeout(200); g.locator('.rkTabs [data-rk="fr"]').click(); g.wait_for_timeout(800)
-    ok(P(g, 'P.coins') == cg + 50 and 'Scaduta' in g.locator('#rankBody').inner_text(), 'sfida scaduta dopo 3 giorni: 50 monete restituite')
+    ok(P(g, 'P.coins') == cg and g.locator('.rk.ch [data-fa="claim"]').count() == 1, 'sfida scaduta dopo 3 giorni: «Ritira 50»')
+    g.locator('.rk.ch [data-fa="claim"]').click(force=True); g.wait_for_timeout(800)
+    ok(P(g, 'P.coins') == cg + 50 and 'Scaduta' in g.locator('#rankBody').inner_text(), 'sfida scaduta: 50 monete restituite')
     # minigioco: Marco sfida Giulia a Taglia la frutta
     m.locator('.rk.fr [data-fa="vs"]').click(); m.wait_for_timeout(300)
     m.locator('#ov.on .chOpt[data-o="mode"] button[data-v="mg"]').click(); m.locator('#ov.on #okBtn').click(); m.wait_for_timeout(600)

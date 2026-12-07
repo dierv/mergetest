@@ -274,7 +274,6 @@ window.V3_EN_DICT = {
 "Prossimo obiettivo al livello {0} <img class=\"mini\" src=\"{1}lucchetto.webp\" alt=\"\">": "Next goal at level {0} <img class=\"mini\" src=\"{1}lucchetto.webp\" alt=\"\">",
 "<img src=\"{0}uovo.webp\" alt=\"\"><span class=\"tx\">Unisci i pezzi per scoprire il prossimo!</span>": "<img src=\"{0}uovo.webp\" alt=\"\"><span class=\"tx\">Merge the pieces to discover the next one!</span>",
 "Scacchiera piena! Unisci due pezzi.": "Board full! Merge two pieces.",
-"Gli altri pezzi aspettano sul pulsante: escono gratis.": "The other pieces wait on the button: they come out for free.",
 "Tocca due volte per raccoglierlo.": "Tap twice to collect it.",
 "Un premio! Toccalo due volte.": "A reward! Tap it twice.",
 "Premio al massimo livello! Toccalo due volte.": "Reward at max level! Tap it twice.",
@@ -505,7 +504,13 @@ window.V3_EN_DICT = {
 "Invito di un amico": "Invitation from a friend",
 "Hai l'app Stelladrop su questo telefono? Aprila da qui: l'amico si aggiunge da solo.": "Do you have the Stelladrop app on this phone? Open it from here: your friend is added automatically.",
 "Apri nell'app": "Open in the app",
-"Gioca qui": "Play here"
+"Gioca qui": "Play here",
+"Ritira la vincita": "Claim your prize",
+"Ritira {0}": "Claim {0}",
+"{0} ti ha sfidato!": "{0} challenged you!",
+"Hai vinto la sfida con {0}! Ritira il premio": "You won the challenge with {0}! Claim your prize",
+"{0} ha vinto la sfida": "{0} won the challenge",
+"Pareggio con {0}": "Draw with {0}"
 };
 window.V3_EN_HINTS = {
 "Il cespuglio <b>fitto</b> va colpito due volte.": "The <b>thick</b> bush must be hit twice.",
