@@ -1,5 +1,5 @@
 {
-  "_nota": "7/12 sera: amici, regali e sfide. Da aggiungere dentro \"v2\" nelle regole del Realtime Database, accanto a names, players, saves, weeks, an e cfg. fcode = codice amico -> uid (lo scrive solo il suo proprietario); friends/<io>/<amico> = data (lo scrivono i due amici); fgift/<a chi>/<da chi> (non «gifts»: quello c'è già, è della v2) = regalo del giorno (lo scrive chi regala, lo cancella chi lo riceve); chal/<id> = sfida (la crea chi sfida, solo verso un amico; poi ognuno scrive solo il suo risultato, ra o rb, e lo stato st); chin/<uid>/<id> = sfide di un giocatore (le aggiunge chi ha creato la sfida, solo se sono amici).",
+  "_nota": "7/12 sera: amici, regali e sfide. Da aggiungere dentro \"v2\" nelle regole del Realtime Database, accanto a names, players, saves, weeks, an e cfg. fcode = codice amico -> uid (lo scrive solo il suo proprietario); friends/<io>/<amico> = data (lo scrivono i due amici); fgift/<a chi>/<da chi> (non «gifts»: quello c'è già, è della v2) = regalo del giorno (lo scrive chi regala, lo cancella chi lo riceve); chal/<id> = sfida (la crea chi sfida, solo verso un amico; poi ognuno scrive solo il suo risultato, ra o rb, e lo stato st); chin/<uid>/<id> = sfide di un giocatore (le aggiunge chi ha creato la sfida, solo se sono amici). 7/12 notte: push/<uid>/<chiave> = indirizzo del telefono per le notifiche degli amici (lo scrive solo il suo proprietario, lo legge solo il lavoro di GitHub tools/push_amici.py come amministratore); chal ha l'indice t0 (le sfide recenti); pushlog (registro delle notifiche) senza regole: solo l'amministratore.",
   "fcode": {
     "$c": {
       ".read": "auth != null",
@@ -25,6 +25,9 @@
     }
   },
   "chal": {
+    ".indexOn": [
+      "t0"
+    ],
     "$id": {
       ".read": "auth != null && (data.child('a').val() === auth.uid || data.child('b').val() === auth.uid)",
       ".write": "auth != null && !data.exists() && newData.child('a').val() === auth.uid && root.child('v2/friends/' + auth.uid + '/' + newData.child('b').val()).exists()",
@@ -45,6 +48,14 @@
       ".read": "auth != null && auth.uid === $u",
       "$id": {
         ".write": "auth != null && (auth.uid === $u || root.child('v2/chal/' + $id + '/a').val() === auth.uid || root.child('v2/chal/' + $id + '/b').val() === auth.uid)"
+      }
+    }
+  },
+  "push": {
+    "$uid": {
+      ".write": "auth != null && auth.uid === $uid",
+      "$k": {
+        ".validate": "newData.hasChildren(['t', 'p']) && newData.child('t').isString() && newData.child('t').val().length < 400 && (newData.child('p').val() === 'ios' || newData.child('p').val() === 'android') && $k.length < 24"
       }
     }
   }

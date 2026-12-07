@@ -102,6 +102,9 @@
         }
       },
       "chal": {
+        ".indexOn": [
+          "t0"
+        ],
         "$id": {
           ".read": "auth != null && (data.child('a').val() === auth.uid || data.child('b').val() === auth.uid)",
           ".write": "auth != null && !data.exists() && newData.child('a').val() === auth.uid && root.child('v2/friends/' + auth.uid + '/' + newData.child('b').val()).exists()",
@@ -122,6 +125,14 @@
           ".read": "auth != null && auth.uid === $u",
           "$id": {
             ".write": "auth != null && (auth.uid === $u || root.child('v2/chal/' + $id + '/a').val() === auth.uid || root.child('v2/chal/' + $id + '/b').val() === auth.uid)"
+          }
+        }
+      },
+      "push": {
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid",
+          "$k": {
+            ".validate": "newData.hasChildren(['t', 'p']) && newData.child('t').isString() && newData.child('t').val().length < 400 && (newData.child('p').val() === 'ios' || newData.child('p').val() === 'android') && $k.length < 24"
           }
         }
       },

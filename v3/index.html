@@ -1018,7 +1018,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261207-1818</p>
+    <p class="ver" id="ver">versione 20261207-1839</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -1051,16 +1051,16 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261207-1818"></script>
-<script src="lingua.js?v=20261207-1818"></script>
+<script src="lingua_en.js?v=20261207-1839"></script>
+<script src="lingua.js?v=20261207-1839"></script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261207-1818"></script>
-<script src="logica.js?v=20261207-1818"></script>
-<script src="livelli.js?v=20261207-1818"></script>
-<script src="serra.js?v=20261207-1818"></script>
-<script src="puzzle.js?v=20261207-1818"></script>
-<script src="mondo.js?v=20261207-1818"></script>
-<script src="minigioco.js?v=20261207-1818"></script>
+<script src="musica.js?v=20261207-1839"></script>
+<script src="logica.js?v=20261207-1839"></script>
+<script src="livelli.js?v=20261207-1839"></script>
+<script src="serra.js?v=20261207-1839"></script>
+<script src="puzzle.js?v=20261207-1839"></script>
+<script src="mondo.js?v=20261207-1839"></script>
+<script src="minigioco.js?v=20261207-1839"></script>
 <script>
 (function () {
   'use strict';
@@ -3228,7 +3228,7 @@
   async function notiAsk(force) {
     if (!NOTI || (P.notiAsked && !force)) return null;
     P.notiAsked = true; save();
-    try { const r = await NOTI('requestPermissions'); return r && r.display; } catch (e) { return null; }
+    try { const r = await NOTI('requestPermissions'), d = r && r.display; if (d === 'granted') pushReg(); return d; } catch (e) { return null; }   /* permesso dato: anche le notifiche degli amici */
   }
   function notiBtn() { swSet('notiBtn', P.noti !== false); }
   if (NOTI) {
@@ -3236,6 +3236,7 @@
     $('notiBtn').onclick = async () => {
       snd('tasto'); P.noti = P.noti === false; save(); notiBtn();
       if (P.noti !== false) { const st = await notiAsk(true); if (st && st !== 'granted') toast(T('Attivale in Impostazioni › Stelladrop')); }
+      else pushOff();                                                  /* spente: niente più notifiche degli amici */
     };
     notiClear();
   }
@@ -3369,7 +3370,7 @@
   addEventListener('seme-auth-ready', initAuth);
   srvWatch(15e3);                                                    /* se in 15 s l'ora del server non arriva: «Serve internet» e «Riprova» */
   addEventListener('seme-auth-failed', () => { authFailed = true; srvFail = true; srvRender(); renderProf(); });
-  async function afterAuth() { renderProf(); syncTime(); await pullCloud(); await dropPic(); await nameRetry(); pushCloud(); pushWeek(); wkClaim(); frInit().then(chRetry).catch(() => {}); if ($('rankScr').classList.contains('on')) renderRank(true); }
+  async function afterAuth() { renderProf(); syncTime(); await pullCloud(); await dropPic(); await nameRetry(); pushCloud(); pushWeek(); wkClaim(); frInit().then(chRetry).catch(() => {}); pushReg(); if ($('rankScr').classList.contains('on')) renderRank(true); }
   /* 6/12, l'utente: "non chiedermi il nome se l'ho già messo… la schermata deve aggiornarsi subito": appena il nome c'è (o si riprende) la classifica si rifà */
   let nameFail = false;
   const askName = () => !P.name && (!P.nameAgain || nameFail);
@@ -3833,6 +3834,56 @@
   }
   setInterval(frPoll, 120e3);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(frPoll, 1500); });
+  /* ---------- notifiche push degli amici (7/12 sera, l'utente: "si può fare anche una notifica con «pincopallo ti ha sfidato» e «pincopallo ha
+     vinto»?", poi: "si facciamolo con git hub"). L'app chiede al telefono il suo indirizzo per le notifiche (di Apple su iPhone e iPad, di
+     Firebase su Android) e lo scrive in push/<uid>/<chiave>; ogni 5 minuti un lavoro di GitHub (tools/push_amici.py) guarda le sfide nuove,
+     finite, rifiutate o scadute e manda l'avviso a chi serve. Con le notifiche spente nelle Impostazioni l'indirizzo si toglie. Su Android solo
+     se l'app ha google-services.json (window.__FCM, lo mette tools/app_www.py): senza, il plugin farebbe chiudere l'app. */
+  var PUSH = NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins.PushNotifications || null, pushTok = '', pushLis = null;
+  if (PUSH && PLAT === 'android' && !window.__FCM) PUSH = null;
+  const pushKey = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619) >>> 0; return PLAT.slice(0, 1) + h.toString(36); };
+  function pushListen() {
+    if (!PUSH || pushLis) return pushLis;
+    const on = (ev, f) => { try { return Promise.resolve(PUSH.addListener(ev, f)).catch(() => null); } catch (e) { return null; } };
+    pushLis = Promise.all([
+      on('registration', e => pushSave(e && e.value)),
+      on('registrationError', e => EV('pe', String(e && (e.error || e.message) || '').slice(0, 80))),
+      on('pushNotificationReceived', () => frPoll()),                 /* app aperta: l'avviso lo dà il gioco (frNotify) */
+      on('pushNotificationActionPerformed', () => { EV('po'); pushOpen(); })]);
+    if (PLAT === 'android') try { Promise.resolve(PUSH.createChannel({ id: 'amici', name: T('Amici e sfide'), importance: 4, visibility: 1 })).catch(() => {}); } catch (e) { /* niente */ }
+    return pushLis;
+  }
+  async function pushReg() {
+    if (!PUSH || !authUser) return;
+    if (P.noti === false) return pushOff();
+    try {
+      const st = await PUSH.checkPermissions(); if (!st || st.receive !== 'granted') return;
+      await pushListen();
+      if (pushTok) return pushSave(pushTok);
+      await PUSH.register();                                          /* l'indirizzo arriva con l'evento «registration» */
+    } catch (e) { EV('pe', String(e && e.message || e).slice(0, 80)); }
+  }
+  async function pushSave(tok) {
+    pushTok = String(tok || ''); if (!pushTok || !authUser || P.noti === false) return;
+    const id = authUser.uid + '/' + pushKey(pushTok), t = Math.floor(now());
+    if (P.pushId === id && t - (P.pushAt || 0) < 7 * 864e5) return;  /* già scritto: si rinfresca una volta a settimana */
+    try {
+      if (P.pushId && P.pushId !== id) await db('push/' + P.pushId, 'DELETE').catch(() => {});   /* indirizzo cambiato */
+      await db('push/' + id, 'PUT', { t: pushTok, p: PLAT, l: LANG, at: t });
+      P.pushId = id; P.pushAt = t; save(); EV('pr', PLAT);
+    } catch (e) { /* senza rete (o regole non ancora pubblicate): si riprova al prossimo avvio */ }
+  }
+  async function pushOff() {
+    if (!P.pushId) return;
+    try { await db('push/' + P.pushId, 'DELETE'); delete P.pushId; delete P.pushAt; save(); } catch (e) { /* si riprova */ }
+  }
+  function pushOpen(n = 0) {                                          /* notifica toccata: Classifica › Amici (non in mezzo a un livello) */
+    const free = authUser && ['home', 'questScr', 'collScr', 'rankScr', 'shopScr'].includes(document.body.dataset.scr) && !$('ov').classList.contains('on') && !chRun;
+    if (!free) { if (n < 6) setTimeout(() => pushOpen(n + 1), 1500); return; }
+    rkMode = 'fr'; show('rankScr'); renderRank(true);
+  }
+  if (PUSH) pushListen();                                             /* subito: l'app aperta toccando una notifica la riceve qui */
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !P.pushId) pushReg(); });   /* permesso dato nelle Impostazioni del telefono */
   const giftSent = uid => (P.gSent || {})[uid] === dayKey();
   async function sendGift(uid, el) {
     const me = authUser && authUser.uid; if (!me || giftSent(uid)) return;
@@ -3980,6 +4031,7 @@
   async function chDone(res) {                                        /* il mio risultato: si scrive e si torna agli amici */
     const r = chRun; if (!r) return; chRun = null; clearInterval(chTick);
     const out = Object.assign({ t: now() }, res);
+    if (r.c['r' + (r.side === 'a' ? 'b' : 'a')]) out.w = 1;            /* ho già visto chi ha vinto: la notifica (tools/push_amici.py) va solo all'altro */
     r.c['r' + r.side] = out;
     try { await db(`chal/${r.c.id}/r${r.side}`, 'PUT', out); } catch (e) { P.chOut = P.chOut || {}; P.chOut[r.c.id] = [r.side, out]; save(); }   /* senza rete: si riprova dopo */
     EV('cr', r.c.mode, res.ok ? 1 : 0, res.mv || res.sc || 0);
@@ -4001,7 +4053,7 @@
   dailyBadge();
 
   /* ---------- per le prove automatiche ---------- */
-  window.__v3 = { state: () => s, busy: () => busy, start: i => start(i, true), lvI: () => lvI, evCfg: o => { EVCFG = o; renderEvBtn(); }, evCfgGet: () => JSON.parse(JSON.stringify(EVCFG)), ch: { go: (c, side) => chGo(c, side), done: r => chDone(r), run: () => chRun, fr: () => FR, state: c => chState(c), win: c => chWinner(c), settle: () => chSettle(), add: c => addFriend(c), code: () => myCode(), url: u => invUrl(u) }, ads: on => { ADS = !!on; }, evNow: t => evNow(t), mus: () => MUS.state(), drop: c => { doDrop(c); }, P: () => P, home: goHome, save,
+  window.__v3 = { state: () => s, busy: () => busy, start: i => start(i, true), lvI: () => lvI, evCfg: o => { EVCFG = o; renderEvBtn(); }, evCfgGet: () => JSON.parse(JSON.stringify(EVCFG)), ch: { go: (c, side) => chGo(c, side), done: r => chDone(r), run: () => chRun, fr: () => FR, state: c => chState(c), win: c => chWinner(c), settle: () => chSettle(), add: c => addFriend(c), code: () => myCode(), url: u => invUrl(u) }, push: { on: () => !!PUSH, reg: () => pushReg(), key: t => pushKey(t), open: () => pushOpen() }, ads: on => { ADS = !!on; }, evNow: t => evNow(t), mus: () => MUS.state(), drop: c => { doDrop(c); }, P: () => P, home: goHome, save,
     ov: () => $('ov').classList.contains('on') ? $('ov').textContent.replace(/\s+/g, ' ').trim() : '',
     scr: () => ['home', 'game', 'serraScr'].find(x => $(x).classList.contains('on')),
     time: ms => { TOFF += ms; renderBar(); }, now, notiList: () => notiList().map(n => ({ id: n.id, title: n.title, at: +n.schedule.at })), srv: ms => { SRV = ms == null ? null : { s: Date.now() + ms, m: performance.now() }; srvFail = ms == null; srvRender(); }, playBtn: () => $('playBtn').textContent,

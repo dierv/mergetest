@@ -1,9 +1,11 @@
 """Prove di amici, regali e sfide (7/12 sera) con un Firebase finto condiviso da due telefoni (u1 Giulia, u2 Marco).
 Uso: python3 v3/test/test_amici.py"""
-import functools, http.server, json, os, threading, urllib.parse, time
+import functools, http.server, json, os, sys, threading, urllib.parse, time
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+import push_amici as PA                                               # il lavoro di GitHub delle notifiche push
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=ROOT))
@@ -133,6 +135,12 @@ with sync_playwright() as p:
     ok('Giulia' in m.locator('#ov.on').inner_text(), 'Marco: «Ha vinto Giulia.» ' + m.locator('#ov.on').inner_text().replace('\n', ' '))
     close_all(m)
     ok(P(m, 'P.coins') == cm - 50, 'Marco perde: niente monete')
+    # 7/12 notte: Marco ha giocato per secondo e ha visto chi ha vinto (w): la notifica push (tools/push_amici.py) va solo a Giulia
+    rb = get(['v2', 'chal', cid, 'rb']) or {}
+    ok(rb.get('w') == 1 and 'w' not in ra, 'Marco ha visto chi ha vinto (w), Giulia no')
+    tnow = int(time.time() * 1000)
+    jobs = [j for j in PA.plan(get(['v2', 'chal']), {cid: {'nb': 1}}, {'u1': {'i1': {'t': 'T1', 'p': 'ios', 'l': 'it', 'at': tnow}}}, tnow)[0] if j['id'] == cid]
+    ok(len(jobs) == 1 and jobs[0]['uid'] == 'u1' and jobs[0]['kind'] == 'w' and jobs[0]['other'] == 'Marco', 'notifica: «Hai vinto la sfida con Marco!» solo a Giulia ' + json.dumps([{k: j[k] for k in ('uid', 'kind', 'other')} for j in jobs]))
     # Giulia vede il risultato: +100 monete e +1 vita
     c1v, l1v = P(g, 'P.coins'), P(g, 'P.lives')
     g.locator('.rkTabs [data-rk="wk"]').click(); g.wait_for_timeout(200); g.locator('.rkTabs [data-rk="fr"]').click(); g.wait_for_timeout(800)

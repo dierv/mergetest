@@ -14,6 +14,13 @@ for d in ('mondo1', 'ui'):
 shutil.copy(os.path.join(ROOT, 'v2', 'suoni.js'), os.path.join(OUT, 'v2', 'suoni.js'))
 for f in ('manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'):
     shutil.copy(os.path.join(ROOT, f), os.path.join(OUT, f))
+# 7/12: notifiche push su Android solo se l'app ha google-services.json (senza, il plugin farebbe chiudere l'app): la pagina lo sa da window.__FCM
+if os.path.exists(os.path.join(ROOT, 'android', 'app', 'google-services.json')):
+    pg = os.path.join(OUT, 'v3', 'index.html')
+    with open(pg, encoding='utf-8') as fh: txt = fh.read()
+    assert '<head>' in txt
+    with open(pg, 'w', encoding='utf-8') as fh: fh.write(txt.replace('<head>', '<head><script>window.__FCM = 1</script>', 1))
+    print('notifiche push Android: sì (google-services.json)')
 with open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8') as fh:
     fh.write('<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
              '<body style="margin:0;background:#4f6ef0"><script>location.replace("v3/index.html")</script>\n')

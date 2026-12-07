@@ -511,7 +511,8 @@ window.V3_EN_DICT = {
 "Hai vinto la sfida con {0}! Ritira il premio": "You won the challenge with {0}! Claim your prize",
 "{0} ha vinto la sfida": "{0} won the challenge",
 "Pareggio con {0}": "Draw with {0}",
-"Gli altri pezzi aspettano sul pulsante: escono gratis.": "The other pieces wait on the button: they come out for free."
+"Gli altri pezzi aspettano sul pulsante: escono gratis.": "The other pieces wait on the button: they come out for free.",
+"Amici e sfide": "Friends and challenges"
 };
 window.V3_EN_HINTS = {
 "Il cespuglio <b>fitto</b> va colpito due volte.": "The <b>thick</b> bush must be hit twice.",

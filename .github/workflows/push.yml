@@ -1,0 +1,55 @@
+# Notifiche push degli amici (7/12/2026, l'utente: "si può fare anche una notifica con «pincopallo ti ha sfidato» e «pincopallo
+# ha vinto»?" … "si facciamolo con git hub"). Ogni 5 minuti GitHub avvia tools/push_amici.py: guarda le sfide nuove, finite,
+# rifiutate o scadute e manda l'avviso ai telefoni (iPhone e iPad col servizio di Apple, Android con Firebase).
+# GitHub può ritardare gli avvii programmati (spesso 5-15 minuti). Si avvia anche a mano: Actions > Notifiche amici > Run workflow.
+#
+# Segreti (Settings > Secrets and variables > Actions), mai nel repository né in chat:
+#   FIREBASE_SA   file JSON dell'account di servizio di Firebase (console Firebase > Impostazioni progetto > Account di servizio)
+#   APNS_KEY_P8   chiave «Stelladrop notifiche» (.p8) per le notifiche di Apple, del team 4T9977N43U
+# Il codice della chiave Apple (APNS_KEY_ID) non è segreto. Senza FIREBASE_SA il lavoro finisce subito, senza errori.
+# Il repository è pubblico: nei log solo numeri (niente nomi, uid, indirizzi dei telefoni o chiavi).
+name: Notifiche amici
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: notifiche-amici
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      HAS_SA: ${{ secrets.FIREBASE_SA != '' }}
+    steps:
+      - name: Senza la chiave di Firebase non c'è niente da fare
+        if: env.HAS_SA != 'true'
+        run: echo "Manca il segreto FIREBASE_SA: nessuna notifica (va bene finché non è configurato)"
+
+      - uses: actions/checkout@v5
+        if: env.HAS_SA == 'true'
+        with:
+          sparse-checkout: tools/push_amici.py
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-python@v5
+        if: env.HAS_SA == 'true'
+        with:
+          python-version: '3.12'
+
+      - name: Notifiche
+        if: env.HAS_SA == 'true'
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          APNS_KEY_P8: ${{ secrets.APNS_KEY_P8 }}
+          APNS_KEY_ID: A62AUNZ6XQ
+        run: |
+          pip install -q --disable-pip-version-check pyjwt cryptography 'httpx[http2]' google-auth requests
+          python3 tools/push_amici.py

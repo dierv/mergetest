@@ -36,7 +36,7 @@ jobs:
           fi
           if ! head -1 "$F" | grep -q 'BEGIN PRIVATE KEY'; then echo "::error::chiave non valida"; exit 1; fi
           echo "ASC_KEY_FILE=$F" >> "$GITHUB_ENV"
-      - name: Accedi con Apple (capacità dell'identificativo)
+      - name: Capacità dell'identificativo (Accedi con Apple, Notifiche push)
         run: python3 tools/asc_caps.py
       - name: Acquisti in-app
         run: python3 tools/asc_iap.py

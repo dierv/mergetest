@@ -92,6 +92,7 @@ jobs:
           find "$APP/Frameworks" -maxdepth 1 \( -name '*.framework' -o -name '*.dylib' \) -exec codesign --force --sign - --timestamp=none {} \; 2>/dev/null || true
           codesign --force --sign - --timestamp=none --entitlements ios/App/App/App.entitlements "$APP"
           codesign -d --entitlements - "$APP" 2>/dev/null | grep -q applesignin || { echo "::error::permesso Accedi con Apple mancante"; exit 1; }
+          codesign -d --entitlements - "$APP" 2>/dev/null | grep -q aps-environment || { echo "::error::permesso Notifiche push mancante"; exit 1; }
 
       - name: Controllo dei permessi nell'app firmata
         if: env.HAS_KEY == 'true'
@@ -117,6 +118,8 @@ jobs:
             -authenticationKeyIssuerID "$ASC_ISSUER_ID" | tail -5
           cd "$RUNNER_TEMP/check" && unzip -q -o *.ipa && codesign -d --entitlements - Payload/App.app 2>/dev/null | tee ent.txt | tail -20
           grep -q applesignin ent.txt || { echo "::error::l'app firmata non ha il permesso Accedi con Apple"; exit 1; }
+          # 7/12: notifiche push degli amici: la capacità «Notifiche push» dell'identificativo la accende tools/asc_caps.py (workflow App Store Connect)
+          grep -q aps-environment ent.txt || { echo "::error::l'app firmata non ha il permesso Notifiche push: prima il workflow App Store Connect (tools/asc_caps.py)"; exit 1; }
 
       - name: Invio a TestFlight
         if: env.HAS_KEY == 'true'
