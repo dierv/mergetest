@@ -148,7 +148,9 @@ with sync_playwright() as p:
             iso_ms = lambda x: datetime.datetime.fromisoformat(x.replace('Z', '+00:00')).timestamp() * 1000
             got = {n['id']: iso_ms(n['schedule']['at']) - d for n in sch[0][2]['notifications']} if sch else {}
             want = {1: 80 * 60e3, 2: 58 * 60e3, 3: 60 * 60e3}
+            evn = {k: v for k, v in got.items() if k >= 20}; got = {k: v for k, v in got.items() if k < 20}
             ok(sch and set(got) == {1, 2, 3} and all(abs(got[k] - want[k]) < 5000 for k in want), f'uscendo dall\'app: notifiche vite piene (80 min), cariche piene (58 min), minigioco (60 min) {got}')
+            ok(len(evn) <= 12 and all(evn[k] > 0 for k in evn) and list(evn) == sorted(evn, key=lambda k: evn[k]), f'notifiche degli eventi del mese (id 20–31) nel futuro e in ordine: {len(evn)}')
             pg.evaluate(hide + "(false)"); pg.wait_for_timeout(300)
             ok(pg.evaluate("window.__noti.slice(-2).some(c => c[1] === 'cancel')"), 'tornando nell\'app le notifiche si tolgono')
             pg.evaluate("__v3.P().lvl = 1"); pg.evaluate("__v3.home()"); pg.wait_for_timeout(300)

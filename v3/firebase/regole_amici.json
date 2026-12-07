@@ -1,0 +1,51 @@
+{
+  "_nota": "7/12 sera: amici, regali e sfide. Da aggiungere dentro \"v2\" nelle regole del Realtime Database, accanto a names, players, saves, weeks, an e cfg. fcode = codice amico -> uid (lo scrive solo il suo proprietario); friends/<io>/<amico> = data (lo scrivono i due amici); gifts/<a chi>/<da chi> = regalo del giorno (lo scrive chi regala, lo cancella chi lo riceve); chal/<id> = sfida (la crea chi sfida, solo verso un amico; poi ognuno scrive solo il suo risultato, ra o rb, e lo stato st); chin/<uid>/<id> = sfide di un giocatore (le aggiunge chi ha creato la sfida, solo se sono amici).",
+  "fcode": {
+    "$c": {
+      ".read": "auth != null",
+      ".write": "auth != null && (!data.exists() || data.val() === auth.uid) && (!newData.exists() || newData.val() === auth.uid)"
+    }
+  },
+  "friends": {
+    "$u": {
+      ".read": "auth != null && auth.uid === $u",
+      "$f": {
+        ".write": "auth != null && $u !== $f && (auth.uid === $u || auth.uid === $f)",
+        ".validate": "newData.isNumber()"
+      }
+    }
+  },
+  "gifts": {
+    "$to": {
+      ".read": "auth != null && auth.uid === $to",
+      "$from": {
+        ".write": "auth != null && (auth.uid === $to || (auth.uid === $from && root.child('v2/friends/' + $to + '/' + $from).exists()))",
+        ".validate": "newData.hasChildren(['d', 't'])"
+      }
+    }
+  },
+  "chal": {
+    "$id": {
+      ".read": "auth != null && (data.child('a').val() === auth.uid || data.child('b').val() === auth.uid)",
+      ".write": "auth != null && !data.exists() && newData.child('a').val() === auth.uid && root.child('v2/friends/' + auth.uid + '/' + newData.child('b').val()).exists()",
+      ".validate": "newData.hasChildren(['a', 'b', 'mode', 'seed', 't0'])",
+      "ra": {
+        ".write": "auth != null && data.parent().child('a').val() === auth.uid"
+      },
+      "rb": {
+        ".write": "auth != null && data.parent().child('b').val() === auth.uid"
+      },
+      "st": {
+        ".write": "auth != null && (data.parent().child('a').val() === auth.uid || data.parent().child('b').val() === auth.uid)"
+      }
+    }
+  },
+  "chin": {
+    "$u": {
+      ".read": "auth != null && auth.uid === $u",
+      "$id": {
+        ".write": "auth != null && (auth.uid === $u || root.child('v2/chal/' + $id + '/a').val() === auth.uid || root.child('v2/chal/' + $id + '/b').val() === auth.uid)"
+      }
+    }
+  }
+}

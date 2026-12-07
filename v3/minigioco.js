@@ -48,6 +48,9 @@
   let IM = null;
   const COLS = ['#ffb07c', '#ff5a4e', '#c8e66a', '#ffa53a', '#ffe55a', '#d8203a', '#8bc34a', '#ff4d6d'];
   let O = {}, mg = null, prize = 0, score = 0, W = 0, H = 0, ctx = null, dur = TIME;
+  /* 7/12 sera: nelle sfide fra amici la frutta arriva uguale per tutti e due (numeri a caso dal seme della sfida) */
+  let R = Math.random;
+  const rngOf = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
   function size() { const cv = $('mgCv'), d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * d); cv.height = Math.round(H * d); ctx = cv.getContext('2d'); ctx.setTransform(d, 0, 0, d, 0, 0); }
   function card(html) { const c = $('mgCard'); c.innerHTML = html ? `<div class="box">${html}</div>` : ''; c.classList.toggle('on', !!html); }
   const snd = (e, p) => { if (O.snd) O.snd(e, p); };
@@ -60,14 +63,14 @@
     card(tl`<img class="bigImg" src="${D}frutto1.webp" alt=""><h3>Taglia la frutta</h3>
       <div class="rules"><span><img src="${D}frutto2.webp" alt="">+1</span><span><img src="${D}vespa.webp" alt="">−${WASP}</span><span><img src="${CESOIE}" alt="">−${SHEARS}</span></div>
       <p class="sub"><b>10 punti = 1 <img class="inl" src="../v2/art/ui/fulmine.webp" alt=""></b></p>` +
-      (O.free ? T('<button class="btn go" data-mg="play">GRATIS</button>') : `<p class="sub"><b>⏱ ${O.wait || ''}</b></p>` +
+      (O.sfida ? `<p class="sub"><b>${T('Sfida: stessa frutta per tutti e due')}</b></p>` + T('<button class="btn go" data-mg="play">VIA!</button>') : O.free ? T('<button class="btn go" data-mg="play">GRATIS</button>') : `<p class="sub"><b>⏱ ${O.wait || ''}</b></p>` +
         (O.price ? tl`<button class="btn pay" data-mg="pay">Gioca · ${O.price} <img class="inl" src="../v2/art/ui/moneta.webp" alt=""></button>` : '')) +
       T('<button class="btn" data-mg="close">Esci</button>'));   /* 3/12, l'utente: "qui metti Esci invece della X" */
   }
   function close() { mg = null; if (O.music) O.music(false); card(''); $('mg').classList.remove('on'); if (O.onClose) O.onClose(); }
   function start(paid) {
     if (mg) return; if (O.onPlay) O.onPlay(!!paid); card('');   /* paid: rigiocato subito con le monete (il giro gratis resta dov'era) */
-    const t = performance.now();
+    const t = performance.now(); R = O.seed ? rngOf(O.seed) : Math.random;
     mg = { t0: t, last: t, obj: [], bits: [], trail: [], n: 0, cut: 0, stroke: 0, lastCut: 0, spawnAt: .3, over: false, endAt: 0, down: false };
     if (O.music) O.music(true, dur);
     requestAnimationFrame(loop);
@@ -77,14 +80,14 @@
     return { gap: .95 - .7 * e, k: 1 + Math.round(3 * e), wasp: el < 3 ? 0 : .1 + .6 * e, shears: el < 5 ? 0 : .08 + .5 * e, g: 1 + 1.1 * e, size: 1 - .3 * e, fly: 1 + 1.5 * e }; }
   function spawn(el) {
     const Df = diff(el), base = Math.max(36, Math.min(64, Math.min(W, H) * .1)) * Df.size;
-    const launch = o => { const g = G() * Df.g, x0 = W * (.15 + .7 * Math.random()), h = H * (.45 + .25 * Math.random());
-      const vy = -Math.sqrt(2 * g * h), tf = 2 * -vy / g, x1 = W * (.2 + .6 * Math.random());
-      mg.obj.push(Object.assign({ x: x0, y: H + base, vx: (x1 - x0) / tf, vy, g, r: base, rot: 0, vr: (Math.random() - .5) * 2, f: Math.floor(Math.random() * 8) }, o)); };
-    const k = 1 + Math.floor(Math.random() * Df.k);
+    const launch = o => { const g = G() * Df.g, x0 = W * (.15 + .7 * R()), h = H * (.45 + .25 * R());
+      const vy = -Math.sqrt(2 * g * h), tf = 2 * -vy / g, x1 = W * (.2 + .6 * R());
+      mg.obj.push(Object.assign({ x: x0, y: H + base, vx: (x1 - x0) / tf, vy, g, r: base, rot: 0, vr: (R() - .5) * 2, f: Math.floor(R() * 8) }, o)); };
+    const k = 1 + Math.floor(R() * Df.k);
     for (let q = 0; q < k; q++) launch({});
-    if (Math.random() < Df.shears) launch({ shears: true, r: base * .9, vr: (Math.random() < .5 ? -1 : 1) * (5 + 4 * Math.random()) });
-    if (Math.random() < Df.wasp) { const r = base * .9, sd = Math.random() < .5 ? -1 : 1, y0 = H * (.25 + .4 * Math.random());
-      mg.obj.push({ wasp: true, x: sd < 0 ? -r : W + r, y: y0, y0, vx: -sd * W / (4 + Math.random() * 1.5) * Df.fly, vy: 0, t: 0, amp: H * (.035 + .025 * Math.random()), w: (3 + Math.random() * 1.5) * Math.sqrt(Df.fly), r, rot: 0, vr: 0, f: 0 }); }
+    if (R() < Df.shears) launch({ shears: true, r: base * .9, vr: (R() < .5 ? -1 : 1) * (5 + 4 * R()) });
+    if (R() < Df.wasp) { const r = base * .9, sd = R() < .5 ? -1 : 1, y0 = H * (.25 + .4 * R());
+      mg.obj.push({ wasp: true, x: sd < 0 ? -r : W + r, y: y0, y0, vx: -sd * W / (4 + R() * 1.5) * Df.fly, vy: 0, t: 0, amp: H * (.035 + .025 * R()), w: (3 + R() * 1.5) * Math.sqrt(Df.fly), r, rot: 0, vr: 0, f: 0 }); }
   }
   function ouch(o, n) {
     mg.n = Math.max(0, mg.n - n);
@@ -131,7 +134,7 @@
     const dt = Math.min(.05, (ts - mg.last) / 1000), el = (ts - mg.t0) / 1000; mg.last = ts;
     const left = Math.max(0, dur - el); $('mgTime').textContent = mmss(Math.ceil(left));
     if (!mg.over && left <= 0) { mg.over = true; mg.endAt = ts; }
-    if (!mg.over && el >= mg.spawnAt) { spawn(el); mg.spawnAt = el + diff(el).gap * (.85 + .3 * Math.random()); }
+    if (!mg.over && el >= mg.spawnAt) { spawn(el); mg.spawnAt = el + diff(el).gap * (.85 + .3 * R()); }
     const g = G();
     mg.obj.forEach(o => {
       if (o.wasp) { o.t += dt; o.x += o.vx * dt; o.y = o.y0 + o.amp * Math.sin(o.t * o.w); o.rot = .14 * Math.sin(o.t * o.w * 1.3); return; }
@@ -154,9 +157,9 @@
   }
   function finish() {
     if (!mg) return; comboEnd(); if (O.music) O.music(false); snd('fine');
-    const n = mg.n, cuts = mg.cut; mg = null; score = n; prize = Math.floor(n / DIV);
+    const n = mg.n, cuts = mg.cut; mg = null; score = n; prize = O.sfida ? 0 : Math.floor(n / DIV);
     card(tl`<img class="bigImg" src="${D}${n ? 'cesto' : 'frutto1'}.webp" alt=""><h3>${n === 1 ? T('1 punto') : tl`${n} punti`}</h3>
-      <div class="gift">+${prize} <img src="../v2/art/ui/fulmine.webp" alt=""></div>` +
+      ${O.sfida ? '' : `<div class="gift">+${prize} <img src="../v2/art/ui/fulmine.webp" alt=""></div>`}` +
       `<button class="btn go" data-mg="take">${prize ? T('Prendi') : 'OK'}</button>`);
   }
   function take() { const n = prize, s = score; prize = 0; close(); if (O.onTake) O.onTake(n, s); }

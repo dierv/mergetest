@@ -133,7 +133,7 @@ const pick = (a, rnd) => a[Math.floor(rnd() * a.length)];
 
 /* un livello: tipo e misure crescono col numero dentro il blocco (t da 0 a 1), i difficili spingono di più, quelli dopo un difficile
    di meno. Blocco b (0 = livelli 1–100): pezzo nuovo = gradino 5 + b, i pezzi che cadono e quelli già sul tabellone salgono di b gradini. */
-function make(n, seed) {
+function make(n, seed, opt = {}) {
   const rnd = rngOf(seed), b = Math.floor((n - 1) / 100), t = ((n - 1) % 100) / 99;
   const top = 5 + b, sh = b;                                          /* gradino del pezzo nuovo, spostamento dei gradini */
   const hard = isHard(n), easy = easyAfter(n), first = b > 0 && n % 100 === 1;
@@ -153,7 +153,7 @@ function make(n, seed) {
   let rows = [];
   const lvl = Math.max(0, Math.min(4, Math.round(t * 2 + Math.min(b, 4) * 0.15 + push + rnd() * 1.5)));   /* 0…4: quanto è grosso */
   /* 7/12 sera: composizioni (figure) nei difficili sempre, negli altri spesso */
-  const cp = !first && !intro(n) && (hard || rnd() < 0.6) ? compose(n, obs, lvl, hard, top, sh, rnd) : null;
+  const cp = !opt.noComp && !first && !intro(n) && (hard || rnd() < 0.6) ? compose(n, obs, lvl, hard, top, sh, rnd) : null;
   if (cp) { kind = 'C'; rows = cp.rows; goals.push(...cp.goals); L.comp = cp.name; }
   if (kind === 'C') { /* già fatto */ }
   else if (kind === 'F') {                                                 /* formiche sopra file piene di pezzi: si salvano arrivando giù */
@@ -503,8 +503,9 @@ const gk = g => g.zolla ? 'z' : g.bush ? 'b' : g.vase ? 'v' : g.ant ? 'f' : g.ro
 const sameKind = (a, b) => JSON.stringify(a.goals.map(gk)) === JSON.stringify(b.goals.map(gk));
 function gen(n, prev, prev2) {                                      /* un livello: prova i semi finché uno va bene */
   let best = null, best2 = null;
-  for (let tr = 0; tr < 14; tr++) {
-    const L = make(n, n * 1000 + tr);
+  for (let tr = 0; tr < 28; tr++) {
+    if (tr >= 14 && (best || best2)) break;                           /* 7/12 sera: se nessuna delle 14 prove va, altre 14 senza figura */
+    const L = make(n, n * 1000 + tr, { noComp: tr >= 14 });
     L.seed = 1000 + n * 7919;                                         /* 6/12: si tara con la stessa sequenza di pezzi del gioco */
     if (prev && prev2 && sameKind(L, prev) && sameKind(L, prev2)) continue;   /* mai tre di fila uguali */
     if (hasPairs(L)) continue;                                        /* niente coppie già pronte nella mappa */

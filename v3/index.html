@@ -418,6 +418,24 @@
   .bt .tv { font-size: 1.1em; margin-right: 2px; }
   .rkName { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fff4cf; border-radius: 14px; padding: 10px 12px; margin-top: 6px; font-weight: 800; }
   .rkMsg { color: #7a6a5c; font-weight: 700; text-align: center; margin: 16px 0 8px; }
+  /* amici, regali e sfide (7/12 sera) */
+  .frTop { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 16px; background: linear-gradient(#5b8cf0, #2f5fd8); border: 3px solid #1f43a8; color: #fff; }
+  .frCode { flex: 1; min-width: 0; } .frCode small { display: block; font-size: 12px; font-weight: 800; opacity: .9; } .frCode b { font: 900 23px/1.1 var(--fd); letter-spacing: 2px; white-space: nowrap; } .frTop .sbtn { padding: 9px 11px; flex: none; }
+  .frGift { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 10px 12px; border-radius: 14px; background: #fff3c4; border: 2px solid #f0c34a; font-weight: 900; color: var(--navy); }
+  .frGift span { flex: 1; } .frGift small { display: block; font-size: 12px; color: #7a5a20; }
+  .frH { margin: 14px 2px 2px; font: 900 18px var(--fd); color: var(--navy); }
+  .rk .nm small { display: block; font-size: 12px; font-weight: 800; color: #7a6a5c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .frB { flex: none; width: 46px; height: 42px; border-radius: 12px; font-size: 22px; background: linear-gradient(#ffe27a, #f0a21c); box-shadow: 0 3px 0 #a65e06; }
+  .frB.vs { background: linear-gradient(#ff8f8f, #e0344a); box-shadow: 0 3px 0 #8a1238; }
+  .frB.done, .frB:disabled { background: #d9e8cf; box-shadow: 0 3px 0 #9bb88a; color: #3f8a26; font-weight: 900; }
+  .rk.ch { gap: 10px; } .rk.ch.play { background: #fff3c4; box-shadow: 0 0 0 2px #f0c34a; } .rk.ch .sbtn { padding: 8px 12px; }
+  .chI { font-size: 26px; width: 34px; text-align: center; } .chS { font-weight: 900; color: #6b5030; white-space: nowrap; } .chS.win { color: #2f9a1c; } .chS.lose { color: #c0392b; }
+  .chOpt { display: flex; gap: 6px; margin: 8px 0; } .chOpt button { flex: 1; padding: 8px 4px; border-radius: 12px; border: 2px solid #c9b48a; background: #fff8e6; color: #6b5030; font-weight: 900; font-size: 15px; }
+  .chOpt button.on { background: linear-gradient(#ffd85c, #f5b21c); border-color: #b5790d; color: #5a3500; }
+  .chOpt.gs button img { display: block; width: 42px; height: 42px; margin: 0 auto 2px; } .chOpt.gs small { font-size: 11px; line-height: 1.1; display: block; }
+  .chP { font-size: 15px; } .chBig { font: 900 34px var(--fd); color: var(--navy); margin: 6px 0; }
+  .frIn { width: 100%; box-sizing: border-box; margin: 6px 0 10px; padding: 12px; border-radius: 12px; border: 2px solid #c9b48a; font: 900 26px var(--fd); text-align: center; letter-spacing: 4px; text-transform: uppercase; }
+  .lvhard.chT { background: linear-gradient(#ff8f8f, #e0344a); }
   .sbtn { padding: 9px 14px; border-radius: 12px; background: #3f9b2c; color: #fff; font-weight: 900; box-shadow: 0 3px 0 #2a6b1d; }
   .sbtn.lite { background: #e9e3d8; color: var(--ink); box-shadow: 0 3px 0 #c8bfae; } .sbtn.alt { background: #f0a020; box-shadow: 0 3px 0 #b06e08; }
   /* impostazioni: profilo, suoni, info */
@@ -994,7 +1012,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261207-1642</p>
+    <p class="ver" id="ver">versione 20261207-1733</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -1027,16 +1045,16 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261207-1642"></script>
-<script src="lingua.js?v=20261207-1642"></script>
+<script src="lingua_en.js?v=20261207-1733"></script>
+<script src="lingua.js?v=20261207-1733"></script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261207-1642"></script>
-<script src="logica.js?v=20261207-1642"></script>
-<script src="livelli.js?v=20261207-1642"></script>
-<script src="serra.js?v=20261207-1642"></script>
-<script src="puzzle.js?v=20261207-1642"></script>
-<script src="mondo.js?v=20261207-1642"></script>
-<script src="minigioco.js?v=20261207-1642"></script>
+<script src="musica.js?v=20261207-1733"></script>
+<script src="logica.js?v=20261207-1733"></script>
+<script src="livelli.js?v=20261207-1733"></script>
+<script src="serra.js?v=20261207-1733"></script>
+<script src="puzzle.js?v=20261207-1733"></script>
+<script src="mondo.js?v=20261207-1733"></script>
+<script src="minigioco.js?v=20261207-1733"></script>
 <script>
 (function () {
   'use strict';
@@ -1612,7 +1630,8 @@
   const pcs = new Map(), bushes = new Map();
   let aimEl = null, ghostEl = null;
 
-  var dbgNext = false, dbgRun = false, lvT0 = 0;              /* livello di prova dal menu Debug (solo sul web) */
+  var dbgNext = false, dbgRun = false, lvT0 = 0;
+  var chRun = null, chTick = 0;                                      /* sfida in corso (amici, 7/12 sera) */              /* livello di prova dal menu Debug (solo sul web) */
   function start(i) {
     dbgRun = dbgNext; dbgNext = false;
     if (!dbgRun && !canPlay()) { noLives(); return; }
@@ -1755,6 +1774,11 @@
   }
   function bumpGoal(k) { drawGoals(); const el = $('goals').querySelector(`[data-k="${k}"]`); if (el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); } }
   function drawMoves(tick) {
+    if (chRun && !chRun.mg) {                                          /* sfida: mosse fatte o tempo che passa */
+      const t = chRun.c.crit === 'mv'; $('movesBox').querySelector('small').textContent = t ? T('Mosse') : T('Tempo');
+      $('moves').textContent = t ? s.used : Math.floor((now() - chRun.t0) / 1000); $('movesBox').classList.remove('low'); return;
+    }
+    $('movesBox').querySelector('small').textContent = T('Mosse');
     $('moves').textContent = s.moves;
     const b = $('movesBox'); b.classList.toggle('low', s.moves <= 5);   /* rosse da 5 in giù fino alla fine (3/12, l'utente: "perché tornano blu?") */
     if (tick) { b.classList.remove('tick'); void b.offsetWidth; b.classList.add('tick'); }
@@ -1763,6 +1787,7 @@
 
   /* ---------- poteri ---------- */
   function renderPowers() {
+    if (chRun && !chRun.mg) { $('pws').innerHTML = ''; $('pws')._pk = null; return; }   /* in sfida niente poteri: conta solo la bravura */
     patch($('pws'), POWERS.map(p => {
       if (!P.pwOn[p.id]) return tl`<button class="pw lock" data-p="${p.id}"><img class="i" src="${p.img}" alt=""><img class="lk" src="${MY}lucchetto.webp" alt=""><b>liv. ${p.at + 1}</b></button>`;
       const n = P.pw[p.id] || 0;
@@ -1774,6 +1799,7 @@
     $('rowhl').style.display = 'none';
   }
   function tapPower(id) {
+    if (chRun) return;
     const p = POWERS.find(x => x.id === id);
     if (busy || !s || (s.done && s.done !== 'full')) return;
     if (!P.pwOn[id]) { snd('errore'); toast(p.name + T(': si sblocca al livello ') + (p.at + 1) + '.'); return; }
@@ -2232,6 +2258,7 @@
   }
   async function finish() {
     await wait(350);
+    if (chRun && !chRun.mg) { snd(s.done === 'win' ? 'fine' : 'errore'); chDone({ ok: s.done === 'win', mv: s.used, ms: Math.round(now() - chRun.t0) }); return; }   /* sfida: niente premi del livello */
     if (s.done === 'win') {
       const coins = L[lvI].hard ? WIN_HARD : WIN_COINS;
       if (dbgRun) { snd('fine'); const c = ov(tl`<h2>Livello ${lvI + 1} superato!</h2><p>Livello di prova: niente stella, niente progressi.</p><button class="bt" id="okBtn">Continua</button>`); c.querySelector('#okBtn').onclick = () => { snd('tasto'); goHome(); }; return; }
@@ -2276,6 +2303,8 @@
   $('backBtn').onclick = () => {
     if (busy) return; snd('tasto');
     if (s && s.done === 'win') { goHome(); return; }
+    if (chRun && !chRun.mg) { const c2 = ov(`<h2>${T('Vuoi arrenderti?')}</h2><p>${T('La sfida conta come non finita.')}</p><button class="bt alt" id="yBtn">${T('Arrenditi')}</button><button class="bt lite" id="nBtn">${T('Resta')}</button>`);
+      c2.querySelector('#yBtn').onclick = () => { closeOv(); chDone({ ok: false, mv: s.used, ms: Math.round(now() - chRun.t0) }); }; c2.querySelector('#nBtn').onclick = () => closeOv(); return; }
     const c = ov(tl`<h2>Vuoi uscire dal livello?</h2>${P.inLv ? T('<p>Perderai una vita.</p>') : ''}<button class="bt alt" id="yBtn">Esci</button><button class="bt lite" id="nBtn">Resta</button>`);
     c.querySelector('#yBtn').onclick = () => { if (!dbgRun) EV('lq', lvI + 1, lvSec(), s.moves, goalPct()); payLife(); lvDrop(); goHome(); };
     c.querySelector('#nBtn').onclick = () => closeOv();
@@ -3311,7 +3340,7 @@
   addEventListener('seme-auth-ready', initAuth);
   srvWatch(15e3);                                                    /* se in 15 s l'ora del server non arriva: «Serve internet» e «Riprova» */
   addEventListener('seme-auth-failed', () => { authFailed = true; srvFail = true; srvRender(); renderProf(); });
-  async function afterAuth() { renderProf(); syncTime(); await pullCloud(); await dropPic(); await nameRetry(); pushCloud(); pushWeek(); wkClaim(); if ($('rankScr').classList.contains('on')) renderRank(true); }
+  async function afterAuth() { renderProf(); syncTime(); await pullCloud(); await dropPic(); await nameRetry(); pushCloud(); pushWeek(); wkClaim(); frInit().then(chRetry).catch(() => {}); if ($('rankScr').classList.contains('on')) renderRank(true); }
   /* 6/12, l'utente: "non chiedermi il nome se l'ho già messo… la schermata deve aggiornarsi subito": appena il nome c'è (o si riprende) la classifica si rifà */
   let nameFail = false;
   const askName = () => !P.name && (!P.nameAgain || nameFail);
@@ -3559,7 +3588,7 @@
   }
   async function renderWeek(force) {
     const el = $('rankBody'), me = authUser && authUser.uid; wkRoll();
-    const head = () => tl`<div class="rkTabs"><button class="on" data-rk="wk">Settimanale</button><button data-rk="all">Generale</button></div>` +
+    const head = () => rkTabsHtml('wk') +
       `<div class="wkTime">⏱ ${dhm(weekEnd(now()) - now())}</div>` +
       (askName() ? tl`<div class="rkName"><span>Il tuo nome?</span><button class="sbtn" data-rk="name">Scegli</button></div>` : '');
     let shown = [];
@@ -3581,10 +3610,12 @@
       if ($('rankScr').classList.contains('on') && rkMode === 'wk') { el.innerHTML = '<div class="pane">' + head() + rows() + '</div>'; loadPics(shown); }
     }
   }
+  const rkTabsHtml = m => '<div class="rkTabs">' + [['wk', T('Settimanale')], ['all', T('Generale')], ['fr', T('Amici')]].map(([k, n]) => `<button${k === m ? ' class="on"' : ''} data-rk="${k}">${n}</button>`).join('') + '</div>';
   async function renderRank(force) {
     if (rkMode === 'wk') return renderWeek(force);
+    if (rkMode === 'fr') return renderFriends(force);
     const el = $('rankBody'), me = authUser && authUser.uid;
-    const head = () => tl`<div class="rkTabs"><button data-rk="wk">Settimanale</button><button class="on" data-rk="all">Generale</button></div>` + (askName() ? tl`<div class="rkName"><span>Il tuo nome?</span><button class="sbtn" data-rk="name">Scegli</button></div>` : '');
+    const head = () => rkTabsHtml('all') + (askName() ? tl`<div class="rkName"><span>Il tuo nome?</span><button class="sbtn" data-rk="name">Scegli</button></div>` : '');
     let shown = [];
     const rows = () => {
       if (!rankRows) return `<p class="rkMsg">${rankErr || authFailed ? T('Senza internet') : '…'}</p>`;
@@ -3609,8 +3640,241 @@
     if (gf) { const pos = +gf.dataset.gift, g = wkGift(pos); snd('tasto'); if (!g) return;
       const c = ov(`<h2>${pos}°</h2><img class="bigpic" src="${pos <= 3 ? `${MY}podio/scrigno_${CHEST[pos]}_aperto.webp` : `${ART}ui/sacchetto_monete.webp`}" alt=""><div class="gifts">${giftHtml(g)}</div><button class="bt" id="okBtn">OK</button>`);
       c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); }; return; }
-    const t = ev.target.closest('[data-rk="wk"],[data-rk="all"]'); if (t && t.dataset.rk !== rkMode) { snd('tasto'); rkMode = t.dataset.rk; renderRank(); }
+    const t = ev.target.closest('[data-rk="wk"],[data-rk="all"],[data-rk="fr"]'); if (t && t.dataset.rk !== rkMode) { snd('tasto'); rkMode = t.dataset.rk; renderRank(rkMode === 'fr'); return; }
+    const fa = ev.target.closest('[data-fa]'); if (!fa) return;                /* amici: invita, aggiungi, regali, sfide */
+    const a = fa.dataset.fa, f = FR.list && FR.list.find(x => x.uid === fa.dataset.u), ch = FR.chals.find(x => x.id === fa.dataset.c);
+    if (a === 'inv') invite(); else if (a === 'add') { snd('tasto'); askCode(); } else if (a === 'take') claimGifts();
+    else if (a === 'gift' && f) sendGift(f.uid, fa); else if (a === 'vs' && f) { snd('tasto'); newChal(f); }
+    else if (a === 'play' && ch) { snd('tasto'); chPlay(ch); } else if (a === 'no' && ch) chDecline(ch.id);
   });
+  /* ================= Amici, regali e sfide (7/12 sera) =================
+     L'utente: "mi piacerebbe fare anche una sezione per invitare gli amici e vederli. per regalarsi 1 cuore e 5 energie al giorno. magari
+     anche lanciare una sfida per «gara di velocità» stessi pezzi che cadono, il primo che arriva all'oggetto x vince il premio … oppure la
+     gara anche dei minigiochi, punteggio più alto nei 30 secondi. per partecipare metterei in palio 50 monete a testa, chi vince prende le
+     100 monete e 1 cuore. sfida in differita di massimo 3 giorni, se non viene fatta dall'altro, decade". Scelte: vince «meno tempo o meno
+     mosse, selezionabile da chi crea la sfida»; amici con link d'invito + codice; un regalo al giorno a ogni amico; pareggio e sfida scaduta
+     o rifiutata: monete restituite. Dati in Firebase (regole in v3/firebase/regole_amici.json): fcode, friends, gifts, chal, chin. */
+  const FC_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', CH_STAKE = 50, CH_WIN = 100, CH_DAYS = 3, CH_MAXMV = 60;
+  const SITE = 'https://dierv.github.io/mergetest/v3/';
+  const fcodeOf = (uid, salt) => { let h = 2166136261; const t = uid + (salt ? ':' + salt : ''); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    let c = ''; for (let k = 0; k < 6; k++) c += FC_ABC[(h >>> (5 * k)) & 31]; return c; };
+  const myCode = () => authUser && P.fcode && P.fcodeU === authUser.uid ? P.fcode : '';
+  const FR = { list: null, gifts: {}, chals: [], err: '', at: 0, busy: false };
+  (() => { const c = (Q.get('amico') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); if (c.length === 6) { P.invPend = c; save(); } })();
+  async function frInit() {                                           /* dopo l'accesso: il codice amico e l'invito ricevuto col link */
+    if (!authUser) return;
+    if (!myCode()) for (let k = 0; k < 3; k++) {
+      const c = fcodeOf(authUser.uid, k);
+      try { await db('fcode/' + c, 'PUT', authUser.uid); P.fcode = c; P.fcodeU = authUser.uid; save(); break; } catch (e) { if (!(e.status === 401 || e.status === 403)) break; }
+    }
+    if (P.invPend) { const c = P.invPend; delete P.invPend; save(); await addFriend(c, true); }
+    chSettle();
+  }
+  async function addFriend(code, quiet) {
+    const me = authUser && authUser.uid; code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!me) { toast(T('📡 Serve internet')); return false; }
+    try {
+      const uid = await db('fcode/' + code);
+      if (!uid) { toast(T('Codice non trovato')); return false; }
+      if (uid === me) { if (!quiet) toast(T('Questo è il tuo codice')); return false; }
+      await db(`friends/${me}/${uid}`, 'PUT', now()); await db(`friends/${uid}/${me}`, 'PUT', now());
+      const pl = await db('players/' + uid, 'GET', undefined, { pub: true }).catch(() => null);
+      snd('acquisto'); toast(tl`Ora sei amico di ${pl && pl.name ? pl.name : code}!`); EV('fa');
+      FR.at = 0; if ($('rankScr').classList.contains('on') && rkMode === 'fr') renderFriends(true);
+      return true;
+    } catch (e) { toast(T('📡 Serve internet')); return false; }
+  }
+  async function loadFriends() {
+    const me = authUser && authUser.uid; if (!me) throw new Error('noauth');
+    const [fr, gf, ci] = await Promise.all([db('friends/' + me), db('gifts/' + me), db('chin/' + me)]);
+    const ids = Object.keys(fr || {});
+    const pls = await Promise.all(ids.map(u => db('players/' + u, 'GET', undefined, { pub: true }).catch(() => null)));
+    FR.list = ids.map((uid, k) => Object.assign({ uid, name: pls[k] && pls[k].name ? String(pls[k].name).slice(0, 16) : '…', lvl: pls[k] ? Math.floor(+pls[k].score || 0) : 0 }, parseIc(pls[k] && pls[k].icon)))
+      .sort((a, b) => b.lvl - a.lvl);
+    FR.gifts = gf || {};
+    const cids = Object.keys(ci || {}).sort((a, b) => (ci[b] || 0) - (ci[a] || 0)).slice(0, 30);
+    FR.chals = (await Promise.all(cids.map(id => db('chal/' + id).then(c => c && Object.assign({ id }, c)).catch(() => null)))).filter(Boolean);
+    FR.err = ''; FR.at = now();
+  }
+  /* stato di una sfida: play = tocca a me giocare, wait = aspetto l'altro, void = rifiutata o scaduta, done = finita */
+  function chState(c) {
+    const me = authUser && authUser.uid, side = c.a === me ? 'a' : 'b', mine = c['r' + side], his = c['r' + (side === 'a' ? 'b' : 'a')];
+    const late = now() > c.t0 + CH_DAYS * 864e5;
+    if (c.st === 'no') return { k: 'void', side, why: 'no' };
+    if (c.ra && c.rb) return { k: 'done', side, win: chWinner(c), mine, his };
+    if (late) return { k: 'void', side, why: 'late' };
+    return { k: mine ? 'wait' : 'play', side };
+  }
+  function chWinner(c) {                                              /* 'a', 'b' o '' (pareggio) */
+    const A = c.ra, B = c.rb;
+    if (c.mode === 'mg') return A.sc > B.sc ? 'a' : B.sc > A.sc ? 'b' : '';
+    if (!!A.ok !== !!B.ok) return A.ok ? 'a' : 'b';
+    if (!A.ok) return '';
+    if (c.crit === 'mv' && A.mv !== B.mv) return A.mv < B.mv ? 'a' : 'b';
+    return A.ms < B.ms ? 'a' : B.ms < A.ms ? 'b' : '';
+  }
+  function chSettle() {                                               /* premi e rimborsi delle sfide finite (una volta sola, su questo account) */
+    P.chPaid = P.chPaid || {}; P.chDone = P.chDone || {};
+    let got = 0, back = 0, lives = 0;
+    FR.chals.forEach(c => {
+      if (P.chDone[c.id]) return; const st = chState(c);
+      if (st.k === 'void') { if (P.chPaid[c.id]) back += CH_STAKE; P.chDone[c.id] = 1; }
+      else if (st.k === 'done') { if (st.win === st.side) { got += CH_WIN; lives++; } else if (!st.win && P.chPaid[c.id]) back += CH_STAKE; P.chDone[c.id] = 1; }
+    });
+    if (!got && !back) { save(); return; }
+    P.coins += got + back; P.lives += lives; save(); renderBar(); snd('monete');
+    toast(got ? tl`Sfida vinta! +${got} monete e +${lives} vite` : tl`Sfida annullata: +${back} monete restituite`);
+  }
+  const giftSent = uid => (P.gSent || {})[uid] === dayKey();
+  async function sendGift(uid, el) {
+    const me = authUser && authUser.uid; if (!me || giftSent(uid)) return;
+    try {
+      await db(`gifts/${uid}/${me}`, 'PUT', { d: dayKey(), t: now(), n: P.name || '' });
+      P.gSent = P.gSent || {}; P.gSent[uid] = dayKey(); save(); snd('acquisto'); EV('fg');
+      if (el) { const b = el.getBoundingClientRect(); ftxt(b.left + b.width / 2, b.top, '🎁'); }
+      renderFriends();
+    } catch (e) { toast(T('📡 Serve internet')); }
+  }
+  async function claimGifts() {
+    const me = authUser && authUser.uid, from = Object.keys(FR.gifts || {}); if (!me || !from.length) return;
+    let n = 0;
+    for (const f of from) { try { await db(`gifts/${me}/${f}`, 'DELETE'); n++; delete FR.gifts[f]; } catch (e) { break; } }
+    if (!n) { toast(T('📡 Serve internet')); return; }
+    P.lives += n; P.ch += 5 * n; save(); renderBar(); bumpBar('cLives'); bumpBar('cCh'); snd('monete'); EV('fgc', n);
+    toast(tl`+${n} vite e +${5 * n} energie dagli amici`); renderFriends();
+  }
+  function friendRow(f) {
+    const sent = giftSent(f.uid);
+    return `<div class="rk fr">${rowAv(f, 48)}${rowMasc(f, 34)}<span class="nm">${esc(f.name)}<small>${T('Livello ')}${Math.min(L.length, f.lvl + 1)}</small></span>` +
+      `<button class="frB gift${sent ? ' done' : ''}" data-fa="gift" data-u="${f.uid}"${sent ? ' disabled' : ''}>${sent ? '✔' : '🎁'}</button>` +
+      `<button class="frB vs" data-fa="vs" data-u="${f.uid}">⚔️</button></div>`;
+  }
+  function chRow(c) {
+    const st = chState(c), other = st.side === 'a' ? c.bn : c.an, what = c.mode === 'mg' ? T('Taglia la frutta') : tl`Primo ${NAMES[c.g - 1]}`;
+    let right = '', cls = st.k;
+    if (st.k === 'play') right = `<button class="sbtn" data-fa="play" data-c="${c.id}">${T('Gioca')}</button>` + (st.side === 'b' ? `<button class="sbtn lite" data-fa="no" data-c="${c.id}">✕</button>` : '');
+    else if (st.k === 'wait') right = `<span class="chS">⏳ ${dhm(c.t0 + CH_DAYS * 864e5 - now())}</span>`;
+    else if (st.k === 'void') right = `<span class="chS">${st.why === 'no' ? T('Rifiutata') : T('Scaduta')}</span>`;
+    else right = `<span class="chS ${st.win === st.side ? 'win' : st.win ? 'lose' : ''}">${st.win === st.side ? T('Vinta!') : st.win ? T('Persa') : T('Pari')}</span>`;
+    const res = st.k === 'done' ? `<small>${chRes(c, st.side)} · ${chRes(c, st.side === 'a' ? 'b' : 'a')}</small>` : `<small>${what}${c.mode === 'lv' ? ' · ' + (c.crit === 'mv' ? T('meno mosse') : T('meno tempo')) : ''}</small>`;
+    return `<div class="rk ch ${cls}"><span class="chI">${c.mode === 'mg' ? '🍉' : '⚔️'}</span><span class="nm">${esc(other || '…')}${res}</span>${right}</div>`;
+  }
+  function chRes(c, side) {
+    const r = c['r' + side]; if (!r) return '—';
+    if (c.mode === 'mg') return tl`${r.sc} punti`;
+    if (!r.ok) return T('non finita');
+    return c.crit === 'mv' ? tl`${r.mv} mosse` : (r.ms / 1000).toFixed(1) + ' s';
+  }
+  async function renderFriends(force) {
+    const el = $('rankBody'), me = authUser && authUser.uid;
+    const draw = () => {
+      if (!$('rankScr').classList.contains('on') || rkMode !== 'fr') return;
+      const code = myCode(), gN = Object.keys(FR.gifts || {}).length;
+      let h = rkTabsHtml('fr') + `<div class="frTop"><div class="frCode"><small>${T('Il tuo codice amico')}</small><b>${code || '…'}</b></div>` +
+        `<button class="sbtn" data-fa="inv"${code ? '' : ' disabled'}>${T('Invita')}</button><button class="sbtn lite" data-fa="add">${T('Aggiungi')}</button></div>`;
+      if (gN) h += `<div class="frGift"><span>🎁 ${gN === 1 ? T('1 regalo dagli amici') : tl`${gN} regali dagli amici`}<small>${tl`+${gN} vite, +${5 * gN} energie`}</small></span><button class="sbtn" data-fa="take">${T('Prendi')}</button></div>`;
+      if (!FR.list) h += `<p class="rkMsg">${FR.err ? (/40[13]/.test(FR.err) ? T('Gli amici non sono ancora attivi online.') : T('Senza internet')) : '…'}</p>`;
+      else {
+        const ch = FR.chals.slice().sort((a, b) => { const o = { play: 0, wait: 1, done: 2, void: 3 }; return o[chState(a).k] - o[chState(b).k] || b.t0 - a.t0; });
+        if (ch.length) h += `<h4 class="frH">${T('Sfide')}</h4>` + ch.slice(0, 12).map(chRow).join('');
+        h += `<h4 class="frH">${T('Amici')}</h4>` + (FR.list.length ? FR.list.map(friendRow).join('') : `<p class="rkMsg">${T('Invita un amico col link o scambiatevi il codice: ogni giorno potrete regalarvi 1 vita e 5 energie, e sfidarvi.')}</p>`);
+      }
+      el.innerHTML = '<div class="pane">' + h + '</div>';
+    };
+    draw();
+    if (!me) return;
+    if (force || !FR.at || now() - FR.at > 8e3) {
+      try { await loadFriends(); chSettle(); } catch (e) { FR.err = errText(e); FR.list = FR.list || null; }
+      draw();
+    }
+  }
+  function inviteText() { const c = myCode(); return { title: 'Stelladrop', text: tl`Giochiamo insieme a Stelladrop! Il mio codice amico è ${c}.`, url: SITE + '?amico=' + c }; }
+  async function invite() {
+    const d = inviteText(); snd('tasto'); EV('fi');
+    try { if (navigator.share) { await navigator.share(d); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(d.text + ' ' + d.url); toast(T('Link copiato: incollalo in un messaggio')); } catch (e) { toast(d.url); }
+  }
+  function askCode() {
+    const c = ov(`<h2>${T('Aggiungi un amico')}</h2><p>${T('Scrivi il suo codice amico (6 lettere e numeri).')}</p><input id="frIn" class="frIn" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="ABC234">` +
+      `<button class="bt" id="okBtn">${T('Aggiungi')}</button><button class="bt lite" id="nBtn">${T('Annulla')}</button>`);
+    const i = c.querySelector('#frIn'); setTimeout(() => i.focus(), 50);
+    c.querySelector('#okBtn').onclick = async () => { const v = i.value; if (v.replace(/[^A-Za-z0-9]/g, '').length !== 6) { snd('errore'); return; } closeOv(); await addFriend(v); };
+    c.querySelector('#nBtn').onclick = () => { snd('tasto'); closeOv(); };
+  }
+  /* una sfida nuova: modo (caduta o minigioco), per la caduta l'oggetto da fare e chi vince (meno mosse o meno tempo) */
+  function newChal(f) {
+    if (P.coins < CH_STAKE) { snd('errore'); toast(tl`Servono ${CH_STAKE} monete per sfidare`); return; }
+    let mode = 'lv', crit = 'ms', g = 5;
+    const c = ov(`<h2>${tl`Sfida ${esc(f.name)}`}</h2><p class="chP">${tl`${CH_STAKE} monete a testa: chi vince prende ${CH_WIN} monete e 1 vita. Ha ${CH_DAYS} giorni per rispondere.`}</p>` +
+      `<div class="chOpt" data-o="mode"><button data-v="lv" class="on">⚔️ ${T('Caduta')}</button><button data-v="mg">🍉 ${T('Taglia la frutta')}</button></div>` +
+      `<div id="chLv"><p class="chP">${T('Stessi pezzi per tutti e due: vince chi fa per primo…')}</p>` +
+      `<div class="chOpt gs" data-o="g">${[4, 5, 6].map(k => `<button data-v="${k}"${k === g ? ' class="on"' : ''}><img src="${pic(k)}" alt=""><small>${NAMES[k - 1]}</small></button>`).join('')}</div>` +
+      `<div class="chOpt" data-o="crit"><button data-v="ms" class="on">⏱ ${T('Meno tempo')}</button><button data-v="mv">👣 ${T('Meno mosse')}</button></div></div>` +
+      `<p class="chP" id="chMg" style="display:none">${T('30 secondi, stessa frutta per tutti e due: vince il punteggio più alto.')}</p>` +
+      `<button class="bt" id="okBtn">${tl`Sfida · ${CH_STAKE}`} <img src="${ART}ui/moneta.webp" alt=""></button><button class="bt lite" id="nBtn">${T('Annulla')}</button>`);
+    c.querySelectorAll('.chOpt').forEach(o => o.onclick = ev => { const b = ev.target.closest('button'); if (!b) return; snd('tasto');
+      o.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+      if (o.dataset.o === 'mode') { mode = b.dataset.v; c.querySelector('#chLv').style.display = mode === 'lv' ? '' : 'none'; c.querySelector('#chMg').style.display = mode === 'mg' ? '' : 'none'; }
+      else if (o.dataset.o === 'g') g = +b.dataset.v; else crit = b.dataset.v; });
+    c.querySelector('#nBtn').onclick = () => { snd('tasto'); closeOv(); };
+    c.querySelector('#okBtn').onclick = async () => {
+      const me = authUser && authUser.uid; if (!me || P.coins < CH_STAKE) return;
+      const id = me.slice(0, 6) + now().toString(36), t0 = now();
+      const ch = { a: me, b: f.uid, an: P.name || '…', bn: f.name, mode, crit, g, seed: 1 + Math.floor(Math.random() * 2e9), t0 };
+      try {
+        await db('chal/' + id, 'PUT', ch);
+        await Promise.all([db(`chin/${me}/${id}`, 'PUT', t0), db(`chin/${f.uid}/${id}`, 'PUT', t0)]);
+      } catch (e) { toast(T('📡 Serve internet')); return; }
+      P.coins -= CH_STAKE; P.chPaid = P.chPaid || {}; P.chPaid[id] = 1; save(); renderBar(); EV('cn', mode, crit, g);
+      closeOv(); FR.chals.unshift(Object.assign({ id }, ch)); chPlay(Object.assign({ id }, ch));
+    };
+  }
+  function chPlay(c) {                                                /* tocca a me: chi ha ricevuto la sfida la paga qui */
+    const st = chState(c); if (st.k !== 'play') return;
+    if (st.side === 'b' && !(P.chPaid || {})[c.id]) {
+      if (P.coins < CH_STAKE) { snd('errore'); toast(tl`Servono ${CH_STAKE} monete per accettare`); return; }
+      const o = ov(`<h2>${tl`Sfida di ${esc(c.an)}`}</h2><p class="chP">${c.mode === 'mg' ? T('30 secondi, stessa frutta per tutti e due: vince il punteggio più alto.') : tl`Stessi pezzi: vince chi fa per primo ${NAMES[c.g - 1]}, con ${c.crit === 'mv' ? T('meno mosse') : T('meno tempo')}.`}</p>` +
+        `<p class="chP">${tl`${CH_STAKE} monete a testa: chi vince prende ${CH_WIN} monete e 1 vita.`}</p>` +
+        `<button class="bt" id="okBtn">${tl`Accetta · ${CH_STAKE}`} <img src="${ART}ui/moneta.webp" alt=""></button><button class="bt lite" id="nBtn">${T('Più tardi')}</button>`);
+      o.querySelector('#nBtn').onclick = () => { snd('tasto'); closeOv(); };
+      o.querySelector('#okBtn').onclick = () => { if (P.coins < CH_STAKE) return; P.coins -= CH_STAKE; P.chPaid = P.chPaid || {}; P.chPaid[c.id] = 1; save(); renderBar(); closeOv(); EV('ca', c.mode); chGo(c, st.side); };
+      return;
+    }
+    chGo(c, st.side);
+  }
+  function chGo(c, side) {
+    if (c.mode === 'mg') {
+      chRun = { c, side, mg: true };
+      MINIGIOCO.open({ free: true, sfida: true, seed: c.seed, dur: Q.has('fast') ? 2 : 30, onTake: (n, sc) => chDone({ sc: sc || 0 }),
+        onClose: () => setTimeout(() => { if (chRun && chRun.mg) chDone({ sc: 0 }); }, 0), snd: (e, p) => snd(e, p),   /* uscito senza giocare: 0 punti (dopo «Prendi» il punteggio è già scritto) */
+        music: (on, dur) => { MUS.hold(on); if (!window.SUONI || !SUONI.music) return; if (on && !P.muteMus && !SILENT) SUONI.music.start('B', { dur, hold: true }); else SUONI.music.stop(); } });
+      return;
+    }
+    /* caduta: tabellone con una fila di pezzi presa dal seme, i pezzi che cadono uguali per tutti e due */
+    const r = V.rngOf(c.seed), row = []; for (let k = 0; k < 5; k++) { let v; do { v = 1 + Math.floor(r() * 3); } while (v === row[k - 1]); row.push(v); }
+    const Lc = { moves: CH_MAXMV, spawn: [6, 3, 1], goals: [{ make: c.g, n: 1 }], map: [row.join(' ')], sp: 1 };
+    chRun = { c, side, t0: now() }; lvI = 0; lvLive = false; dbgRun = false; P.inLv = 0;
+    s = V.newGame(Lc, c.seed); show('game');
+    $('lvName').innerHTML = tl`Sfida con ${esc(side === 'a' ? c.bn : c.an)}` + `<span class="lvhard chT">${c.crit === 'mv' ? T('meno mosse') : T('meno tempo')}</span>`;
+    busy = false; aimCol = Math.floor(s.C / 2); pwMode = null;
+    renderPowers(); fit(); drawAll(); drawGoals(); drawMoves(); drawNext(); showAim();
+    clearInterval(chTick); chTick = setInterval(() => { if (chRun && !chRun.mg && $('game').classList.contains('on')) drawMoves(); else clearInterval(chTick); }, 250);
+  }
+  async function chDone(res) {                                        /* il mio risultato: si scrive e si torna agli amici */
+    const r = chRun; if (!r) return; chRun = null; clearInterval(chTick);
+    const out = Object.assign({ t: now() }, res);
+    r.c['r' + r.side] = out;
+    try { await db(`chal/${r.c.id}/r${r.side}`, 'PUT', out); } catch (e) { P.chOut = P.chOut || {}; P.chOut[r.c.id] = [r.side, out]; save(); }   /* senza rete: si riprova dopo */
+    EV('cr', r.c.mode, res.ok ? 1 : 0, res.mv || res.sc || 0);
+    const st = chState(r.c), other = r.side === 'a' ? r.c.bn : r.c.an;
+    const txt = r.c.mode === 'mg' ? tl`${res.sc} punti` : res.ok ? (r.c.crit === 'mv' ? tl`${res.mv} mosse` : (res.ms / 1000).toFixed(1) + ' s') : T('Non ce l\'hai fatta');
+    const c = ov(`<h2>${T('Sfida giocata!')}</h2><p class="chBig">${txt}</p><p class="chP">${st.k === 'done' ? (st.win === st.side ? T('Hai vinto la sfida!') : st.win ? tl`Ha vinto ${esc(other)}.` : T('Pareggio!')) : tl`Vedrai chi ha vinto quando gioca ${esc(other)}.`}</p><button class="bt" id="okBtn">OK</button>`);
+    c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); rkMode = 'fr'; show('rankScr'); chSettle(); renderFriends(true); };
+  }
+  async function chRetry() { const o = P.chOut || {}; for (const id of Object.keys(o)) { try { await db(`chal/${id}/r${o[id][0]}`, 'PUT', o[id][1]); delete o[id]; save(); } catch (e) { return; } } }
+  async function chDecline(id) {
+    try { await db(`chal/${id}/st`, 'PUT', 'no'); const c = FR.chals.find(x => x.id === id); if (c) c.st = 'no'; snd('tasto'); chSettle(); renderFriends(); } catch (e) { toast(T('📡 Serve internet')); }
+  }
   document.addEventListener('visibilitychange', () => { if (!authUser) return; if (document.hidden) pushCloud(true); else pullCloud().then(() => pushCloud()); });
   setInterval(() => { if (!document.hidden && authUser) { if (!cloudOk) { pushRow(); pullCloud(); } else { nameRetry(); pushCloud(); } } if (AUTH && !authUser && !document.hidden) signInAnon(); }, 30e3);
   /* il nome della v2 su questo telefono (stesso account): si riprende da solo appena c'è l'accesso */
@@ -3620,7 +3884,7 @@
   dailyBadge();
 
   /* ---------- per le prove automatiche ---------- */
-  window.__v3 = { state: () => s, busy: () => busy, start, lvI: () => lvI, evCfg: o => { EVCFG = o; renderEvBtn(); }, evCfgGet: () => JSON.parse(JSON.stringify(EVCFG)), ads: on => { ADS = !!on; }, evNow: t => evNow(t), mus: () => MUS.state(), drop: c => { doDrop(c); }, P: () => P, home: goHome, save,
+  window.__v3 = { state: () => s, busy: () => busy, start, lvI: () => lvI, evCfg: o => { EVCFG = o; renderEvBtn(); }, evCfgGet: () => JSON.parse(JSON.stringify(EVCFG)), ch: { go: (c, side) => chGo(c, side), done: r => chDone(r), run: () => chRun, fr: () => FR, state: c => chState(c), win: c => chWinner(c), settle: () => chSettle(), add: c => addFriend(c), code: () => myCode() }, ads: on => { ADS = !!on; }, evNow: t => evNow(t), mus: () => MUS.state(), drop: c => { doDrop(c); }, P: () => P, home: goHome, save,
     ov: () => $('ov').classList.contains('on') ? $('ov').textContent.replace(/\s+/g, ' ').trim() : '',
     scr: () => ['home', 'game', 'serraScr'].find(x => $(x).classList.contains('on')),
     time: ms => { TOFF += ms; renderBar(); }, now, notiList: () => notiList().map(n => ({ id: n.id, title: n.title, at: +n.schedule.at })), srv: ms => { SRV = ms == null ? null : { s: Date.now() + ms, m: performance.now() }; srvFail = ms == null; srvRender(); }, playBtn: () => $('playBtn').textContent,
