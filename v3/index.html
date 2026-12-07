@@ -898,7 +898,7 @@
   </div>
   <div id="boardBox"><div id="boardWrap"><canvas id="board"></canvas><div class="sweep"></div></div>
     <button id="passBtn" aria-label="Scalata del mese"><img src="art/podio/medaglia_oro.webp" alt=""><b id="passN">0</b><small>Scalata</small><span class="dot" id="passDot"></span></button>
-    <button id="evBtn" aria-label="Evento speciale"><img id="evIc" src="art/eventi/fiocco.svg" alt=""><b id="evN">0</b><small id="evLb"></small></button>
+    <button id="evBtn" aria-label="Evento speciale"><img id="evIc" src="art/eventi/fiocco.webp" alt=""><b id="evN">0</b><small id="evLb"></small></button>
     <button class="pgArr" id="pgPrev" aria-label="Puzzle precedente">‹</button><button class="pgArr" id="pgNext" aria-label="Puzzle successivo">›</button></div>
   <div id="tray"><div id="trayHint"></div><div id="pile"></div><button id="trayBack">Torna al puzzle in corso ›</button></div>
   <div class="btns" id="hBtns">
@@ -978,7 +978,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261207-0809</p>
+    <p class="ver" id="ver">versione 20261207-0829</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -1011,16 +1011,16 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261207-0809"></script>
-<script src="lingua.js?v=20261207-0809"></script>
+<script src="lingua_en.js?v=20261207-0829"></script>
+<script src="lingua.js?v=20261207-0829"></script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261207-0809"></script>
-<script src="logica.js?v=20261207-0809"></script>
-<script src="livelli.js?v=20261207-0809"></script>
-<script src="serra.js?v=20261207-0809"></script>
-<script src="puzzle.js?v=20261207-0809"></script>
-<script src="mondo.js?v=20261207-0809"></script>
-<script src="minigioco.js?v=20261207-0809"></script>
+<script src="musica.js?v=20261207-0829"></script>
+<script src="logica.js?v=20261207-0829"></script>
+<script src="livelli.js?v=20261207-0829"></script>
+<script src="serra.js?v=20261207-0829"></script>
+<script src="puzzle.js?v=20261207-0829"></script>
+<script src="mondo.js?v=20261207-0829"></script>
+<script src="minigioco.js?v=20261207-0829"></script>
 <script>
 (function () {
   'use strict';
@@ -2791,11 +2791,13 @@
      7/12, l'utente: "per gli eventi speciali possiamo sbloccarli a posteriori? già configurarli con quale premio viene dato, quale cornice e quale
      mascotte dare, e poi abilitare o disabilitare l'evento da remoto tramite firebase"; meccanica scelta: Raccolta. Ogni livello vinto durante
      l'evento dà gettoni (2 nei livelli difficili); a ogni traguardo un premio, a metà la cornice e all'ultimo la mascotte dell'evento.
-     Gli eventi sono scritti qui, spenti. Si accendono da Firebase: v2/cfg/ev/<id>/on = true (false per spegnerli); lì si possono cambiare anche
-     le date (from, to = 'AAAA-MM-GG', giorni interi, ora italiana). Senza rete vale l'ultima lettura. I gettoni restano: se l'evento si riaccende
-     si riparte da lì; i premi raggiunti arrivano sempre, anche a evento finito. */
+     Poi (7/12): "visto che abbiamo già le date, accendilo di default, quando è finito lo spegni di default. (fallo partire il 10 di dicembre e
+     fallo terminare il 10 di gennaio)". Un evento con on: true è acceso da solo nelle sue date e finito si spegne; da Firebase
+     (v2/cfg/ev/<id>) si può spegnere prima (on = false), accenderne uno scritto spento (on = true) o cambiare le date (from, to = 'AAAA-MM-GG',
+     giorni interi, ora italiana). Senza rete vale l'ultima lettura. I gettoni restano: se l'evento si riaccende si riparte da lì; i premi
+     raggiunti arrivano sempre, anche a evento finito. Il fiocco è il disegno dell'utente (7/12). */
   const EVENTS = {
-    natale: { n: T('Natale'), title: T('Evento di Natale'), tok: MY + 'eventi/fiocco.svg', tokN: T('fiocchi di neve'), from: '2026-12-15', to: '2027-01-06', c: ['#3f6fe0', '#11286e'],
+    natale: { on: true, n: T('Natale'), title: T('Evento di Natale'), tok: MY + 'eventi/fiocco.webp', tokN: T('fiocchi di neve'), from: '2026-12-10', to: '2027-01-10', c: ['#3f6fe0', '#11286e'],
       steps: [[3, ['coins', 100]], [6, ['pw', 'all']], [10, ['inf', 30]], [15, ['coins', 300]], [20, ['frame', 8]], [25, ['pw', 'all']],
         [30, ['inf', 60]], [40, ['coins', 500]], [50, ['pw', 'all']], [60, ['inf', 120]], [70, ['coins', 1000]], [80, ['masc', 'C']]] }
   };
@@ -2808,7 +2810,10 @@
     return Object.assign({ id }, b, { from, to, t0: dayUTC(from) - 36e5, t1: dayUTC(to) + 864e5 - 36e5 });   /* dalla mezzanotte italiana del primo giorno alla fine dell'ultimo */
   }
   function evNow() {
-    for (const id of Object.keys(EVENTS)) { const r = EVCFG[id]; if (!r || r.on !== true) continue; const e = evDef(id); if (now() >= e.t0 && now() < e.t1) return e; }
+    for (const id of Object.keys(EVENTS)) {
+      const r = EVCFG[id] || {}, on = typeof r.on === 'boolean' ? r.on : !!EVENTS[id].on;   /* l'interruttore di Firebase vince; senza, vale quello scritto qui */
+      if (!on) continue; const e = evDef(id); if (now() >= e.t0 && now() < e.t1) return e;
+    }
     return null;
   }
   const evSt = id => { P.ev = P.ev || {}; return P.ev[id] = P.ev[id] || { n: 0 }; };
