@@ -486,7 +486,8 @@
      non scrivere troppo, solo titoli, icone e numeri, deve essere tutto super chiaro e capibile al volo"): carattere tondo e grosso con il
      bordo scuro, pulsanti a caramella (verde = vai, giallo = compra, azzurro = altro), finestre e pannelli azzurri col bordo blu ================= */
   /* carattere: quello di prima (l'utente: "il font preferivo quello di prima"), in nero pieno, e scritte più grandi ("le scritte si vedono poco") */
-  :root { --fd: ui-rounded, 'SF Pro Rounded', 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; --navy: #173f7a; }
+  :root { --fd: ui-rounded, 'SF Pro Rounded', 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; --navy: #173f7a;
+    --xIc: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke-linecap='round'%3E%3Cpath d='M6.5 6.5l11 11m0-11l-11 11' stroke='%23801206' stroke-width='7.6' transform='translate(0 .8)'/%3E%3Cpath d='M6.5 6.5l11 11m0-11l-11 11' stroke='%23fff' stroke-width='4.6'/%3E%3C/svg%3E"); }   /* X per chiudere: spessa, bianca col bordo scuro (7/12 notte) */
   .card h2, .pane h3, .sh > span, .sgoal .tx, .setHead b, #tabs button, .cnt b, .movesbox b, .movesbox small, .goals .t, .goals .n, .card .gifts span, .card .big,
   #toast, .ftxt, .mc .mi, .mc .ms, .mc .mn, .need, #genN, .pw b, .rk, .qt .tx, .si .tx b, .cg div, #mgSt, #serraBtn .st, .nxbox, .gl .n, #secLv, .tm, #mgCard h3, #mgCard .gift, #mgCard .sub, .mgTop span, .mgTop b, .rules {
     font-family: var(--fd); font-weight: 900; letter-spacing: 0; }
@@ -547,7 +548,11 @@
   #mgBtn { font-family: var(--fd); }
   #toast { font-family: var(--fd); font-weight: 900; font-size: 17px; background: linear-gradient(#2f6fd6, #1d4a96); border: 2px solid #0f356f; }
   .ftxt { font-family: var(--fd); }
-  #setX { background: linear-gradient(#ff7a6a, #d83a2a); color: #fff; border: 2px solid #8f1d12; }
+  /* 7/12 notte, l'utente: "la x per chiudere (uguale alcune in altre sezioni) non si vede bene, fare con un formato e colore più visibile, anche la x
+     mettiamo un'icona se x è troppo fine": X disegnata (--xIc) su un tondo rosso acceso col bordo bianco, uguale in tutte le schermate */
+  #setX, .psRnd.x { font-size: 0 !important; color: transparent; border: 3px solid #fff; border-radius: 50%;
+    background: var(--xIc) center / 68% no-repeat, radial-gradient(circle at 40% 30%, #ff6f5e, #d11f12); box-shadow: 0 3px 0 rgba(70,0,0,.45), 0 0 0 1.5px rgba(120,15,0,.6); }
+  #setX { width: 40px; height: 40px; }
   #mgCard .box { background: linear-gradient(#c6e9ff, #93cdfb 45%, #72b5f5); border: 4px solid #1f5bb0; color: var(--navy); }
   #mgCard .btn { margin-top: 8px; }
   .rules { display: flex; justify-content: center; gap: 12px; margin: 8px 0; font-size: 22px; color: var(--navy); }
@@ -714,8 +719,8 @@
   .psHero .sp { position: absolute; color: #fff; font-size: 18px; text-shadow: 0 0 8px #fff7b0; animation: psTw 1.4s ease-in-out infinite alternate; }
   @keyframes psTw { from { opacity: .15; transform: scale(.5); } to { opacity: 1; transform: scale(1.15); } }
   .psRnd { position: absolute; top: 8px; z-index: 2; width: 42px; height: 42px; border-radius: 50%; color: #fff; font: 900 22px/34px var(--fd); border: 3px solid #ffd34a; box-shadow: 0 3px 0 rgba(0,0,0,.35); }
-  .psRnd.i { left: 18px; background: radial-gradient(circle at 40% 30%, #6db2ff, #1f5fd0); font-family: Georgia, 'Times New Roman', serif; }
-  .psRnd.x { right: 18px; background: radial-gradient(circle at 40% 30%, #ff7d6c, #c8281a); }
+  .psRnd.i { left: 18px; background: radial-gradient(circle at 40% 30%, #6db2ff, #1f5fd0); font-family: Georgia, 'Times New Roman', serif; border-color: #fff; }
+  .psRnd.x { right: 18px; }                                          /* colori e X: con #setX (7/12 notte) */
   .psBan { position: relative; z-index: 1; margin: -26px auto 0; width: 80%; max-width: 360px; padding: 7px 10px 15px; text-align: center; border-radius: 18px;
     background: linear-gradient(#ea3a66, #b0163f); border: 4px solid #ffc83a; box-shadow: 0 4px 0 #6b0a24, inset 0 2px 0 rgba(255,255,255,.3); }
   .psBan b { display: block; font: 900 25px/1.1 var(--fd); color: #fff6dc; --o: #7a0f2c; text-shadow: 0 2px 0 var(--o), 2px 0 0 var(--o), -2px 0 0 var(--o), 0 -2px 0 var(--o), 0 4px 0 rgba(0,0,0,.25); }
@@ -734,6 +739,10 @@
     color: #fff; font: 900 20px var(--fd); --o: #1f6e0e; text-shadow: 0 1.5px 0 var(--o), 1.5px 0 0 var(--o), -1.5px 0 0 var(--o), 0 -1.5px 0 var(--o); animation: pulse 1.6s ease-in-out infinite; }
   .psOn { flex: none; padding: 5px 12px; border-radius: 12px; background: linear-gradient(#ffe27a, #f0a21c); border: 3px solid #fff1bf; color: #fff; font: 900 18px var(--fd); --o: #8a4a00; text-shadow: 0 1.5px 0 var(--o), 1.5px 0 0 var(--o), -1.5px 0 0 var(--o), 0 -1.5px 0 var(--o); }
   #passBody { position: relative; z-index: 1; padding: 4px 24px calc(var(--sab) + 16px); }   /* 7/12: spazio per il bagliore dei premi (l'utente: "lo sfondo luminoso dei bottoni tagliato brutalmente") */
+  /* 7/12 notte, l'utente: "il glow esterno è ancora tagliato" (sull'iPad, app di prima con 12px di bordo): bagliore un po' più corto, più spazio in alto
+     e la lista che sfuma sotto la barra invece di tagliare di netto */
+  #passBody { padding-top: 16px; margin-top: -12px; -webkit-mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 12px), transparent);
+    mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 12px), transparent); }
   .psList { position: relative; }
   .psList::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 6px; margin-left: -3px; border-radius: 3px; background: repeating-linear-gradient(45deg, #4e0819 0 4px, #93203f 4px 8px); }
   .psRow { position: relative; display: grid; grid-template-columns: 1fr 52px 1fr; gap: 0 14px; align-items: center; padding: 8px 0; border-bottom: 2px solid rgba(0,0,0,.16); }
@@ -743,8 +752,8 @@
   .psR .ic { width: 52px; height: 52px; object-fit: contain; margin-top: -10px; filter: drop-shadow(0 3px 2px rgba(0,0,0,.3)); }
   .psR .n { position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font: 900 20px var(--fd); color: #fff; --o: #1d2a45; text-shadow: 0 1.5px 0 var(--o), 1.5px 0 0 var(--o), -1.5px 0 0 var(--o), 0 -1.5px 0 var(--o); }
   .psR.ok { border-color: #fff27a; animation: psGlow .8s ease-in-out infinite alternate; }   /* premio da prendere: brilla */
-  .psR.ok { box-shadow: 0 4px 0 #142f7a, 0 0 0 3px #fff7b0, 0 0 14px 5px rgba(255,234,90,.9); } .psR.pro.ok { box-shadow: 0 4px 0 #a65e06, 0 0 0 3px #fff7b0, 0 0 14px 5px rgba(255,234,90,.9); }
-  @keyframes psGlow { from { transform: scale(1); } to { transform: scale(1.03); } }
+  .psR.ok { box-shadow: 0 4px 0 #142f7a, 0 0 0 3px #fff7b0, 0 0 12px 4px rgba(255,234,90,.9); } .psR.pro.ok { box-shadow: 0 4px 0 #a65e06, 0 0 0 3px #fff7b0, 0 0 12px 4px rgba(255,234,90,.9); }
+  @keyframes psGlow { from { transform: scale(1); } to { transform: scale(1.025); } }
   .psR.got .ic, .psR.got .n { opacity: .55; }
   .psR .ck { position: absolute; right: -10px; bottom: -10px; font: 900 40px/1 var(--fd); color: #5fe02c; --o: #1e5e0c; text-shadow: 0 2px 0 var(--o), 2px 0 0 var(--o), -2px 0 0 var(--o), 0 -2px 0 var(--o), 0 4px 0 rgba(0,0,0,.3); }
   .psR .lk { position: absolute; right: -10px; bottom: -10px; width: 40px; height: 40px; filter: drop-shadow(0 2px 1px rgba(0,0,0,.4)); }
@@ -1021,7 +1030,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261207-1906</p>
+    <p class="ver" id="ver">versione 20261207-1927</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -1054,16 +1063,16 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261207-1906"></script>
-<script src="lingua.js?v=20261207-1906"></script>
+<script src="lingua_en.js?v=20261207-1927"></script>
+<script src="lingua.js?v=20261207-1927"></script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261207-1906"></script>
-<script src="logica.js?v=20261207-1906"></script>
-<script src="livelli.js?v=20261207-1906"></script>
-<script src="serra.js?v=20261207-1906"></script>
-<script src="puzzle.js?v=20261207-1906"></script>
-<script src="mondo.js?v=20261207-1906"></script>
-<script src="minigioco.js?v=20261207-1906"></script>
+<script src="musica.js?v=20261207-1927"></script>
+<script src="logica.js?v=20261207-1927"></script>
+<script src="livelli.js?v=20261207-1927"></script>
+<script src="serra.js?v=20261207-1927"></script>
+<script src="puzzle.js?v=20261207-1927"></script>
+<script src="mondo.js?v=20261207-1927"></script>
+<script src="minigioco.js?v=20261207-1927"></script>
 <script>
 (function () {
   'use strict';

@@ -16,7 +16,8 @@
   #mgFlash { position: absolute; inset: 0; background: #e0221a; opacity: 0; pointer-events: none; z-index: 1; }
   .mgTop { position: absolute; top: calc(env(safe-area-inset-top) + 10px); left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; z-index: 2; pointer-events: none; }
   .mgTop span, .mgTop b { background: rgba(255,255,255,.92); border-radius: 999px; padding: 4px 14px; font-size: 20px; font-weight: 900; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
-  #mgX { pointer-events: auto; border: 0; background: rgba(255,255,255,.92); border-radius: 50%; width: 38px; height: 38px; font-size: 18px; font-weight: 900; }
+  #mgX { pointer-events: auto; width: 42px; height: 42px; border-radius: 50%; border: 3px solid #fff; font-size: 0; color: transparent;   /* 7/12 notte: X più visibile, come nelle altre schermate */
+    background: var(--xIc, none) center / 68% no-repeat, radial-gradient(circle at 40% 30%, #ff6f5e, #d11f12); box-shadow: 0 3px 0 rgba(70,0,0,.45), 0 0 0 1.5px rgba(120,15,0,.6); }
   .mgCard { position: absolute; inset: 0; display: none; place-items: center; z-index: 3; background: rgba(30,20,10,.35); }
   .mgCard.on { display: grid; }
   .mgCard .box { background: #fffdf7; border-radius: 24px; padding: 18px 22px 16px; text-align: center; width: min(86vw, 330px); }
