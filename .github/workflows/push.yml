@@ -31,7 +31,8 @@ jobs:
     steps:
       - name: Senza la chiave di Firebase non c'è niente da fare
         if: env.HAS_SA != 'true'
-        run: echo "Manca il segreto FIREBASE_SA: nessuna notifica (va bene finché non è configurato)"
+        run: |
+          echo "Manca il segreto FIREBASE_SA: nessuna notifica (va bene finché non è configurato)"
 
       - uses: actions/checkout@v5
         if: env.HAS_SA == 'true'
