@@ -816,6 +816,11 @@ with sync_playwright() as pw:
     pg.evaluate(f'__v3.drop({pg.evaluate(GREEDY)})'); idle(pg)
     pg.wait_for_selector('#ov.on')
     ok('Livello di prova' in pg.evaluate('__v3.ov()') and P(pg, 'P.lvl') == 0 and P(pg, 'P.st') == 0 and P(pg, 'P.stars') == 0, 'vinto dopo Riprova: niente stella e livello raggiunto fermo: ' + pg.evaluate('__v3.ov()') + ' lvl ' + str(P(pg, 'P.lvl')))
+    # «Porta» il livello raggiunto più in basso: epoch nuova, così il salvataggio online più avanti non lo riporta su
+    pg.locator('#okBtn').click(); pg.wait_for_selector('#home.on')
+    pg.evaluate("(() => { const P = __v3.P(); P.lvl = 201; P.epoch = 5; __v3.save(); })()")
+    pg.evaluate("__v3.set('dbg')"); pg.fill('#dbgN', '2'); pg.locator('#dbgSet').click(); pg.wait_for_timeout(200)
+    ok(P(pg, 'P.lvl') == 1 and P(pg, 'P.epoch') > 5, 'Porta: livello 2 e epoch nuova')
     ok(not errs, f'livello di prova: nessun errore {errs}')
     ctx.close()
 

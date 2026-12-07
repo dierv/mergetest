@@ -1013,7 +1013,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261207-1743</p>
+    <p class="ver" id="ver">versione 20261207-1753</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -1046,16 +1046,16 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261207-1743"></script>
-<script src="lingua.js?v=20261207-1743"></script>
+<script src="lingua_en.js?v=20261207-1753"></script>
+<script src="lingua.js?v=20261207-1753"></script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261207-1743"></script>
-<script src="logica.js?v=20261207-1743"></script>
-<script src="livelli.js?v=20261207-1743"></script>
-<script src="serra.js?v=20261207-1743"></script>
-<script src="puzzle.js?v=20261207-1743"></script>
-<script src="mondo.js?v=20261207-1743"></script>
-<script src="minigioco.js?v=20261207-1743"></script>
+<script src="musica.js?v=20261207-1753"></script>
+<script src="logica.js?v=20261207-1753"></script>
+<script src="livelli.js?v=20261207-1753"></script>
+<script src="serra.js?v=20261207-1753"></script>
+<script src="puzzle.js?v=20261207-1753"></script>
+<script src="mondo.js?v=20261207-1753"></script>
+<script src="minigioco.js?v=20261207-1753"></script>
 <script>
 (function () {
   'use strict';
@@ -3079,7 +3079,9 @@
   function dbgPlay(n) { closeSet(); dbgNext = true; start(n - 1); }
   $('dbgGo').onclick = () => { snd('tasto'); dbgPlay(dbgN()); };
   $('dbgQuick').addEventListener('click', ev => { const b = ev.target.closest('[data-l]'); if (b) { snd('tasto'); $('dbgN').value = b.dataset.l; dbgPlay(+b.dataset.l); } });
-  $('dbgSet').onclick = () => { snd('tasto'); P.lvl = dbgN() - 1; save(); renderHome(); toast(T('Livello raggiunto: ') + dbgN()); };
+  /* 7/12: «Porta» rinnova anche l'epoch, come «Ricomincia da capo»: abbassando il livello, il salvataggio online più avanti non lo riporta
+     indietro (prima, riaprendo il gioco, vinceva il cloud: Giulia restava a 202). Si manda subito online. */
+  $('dbgSet').onclick = () => { snd('tasto'); P.lvl = dbgN() - 1; P.inLv = 0; P.epoch = now(); lvDrop(); save(); pushCloud(); renderHome(); toast(T('Livello raggiunto: ') + dbgN()); };
   $('dbgLives').onclick = () => { snd('acquisto'); P.lives = livesMax(); P.livesAt = now(); save(); renderBar(); toast(T('Vite piene')); };
   $('dbgCoins').onclick = () => { snd('acquisto'); P.coins += 5000; save(); renderBar(); toast(T('+5.000 monete')); };
   $('dbgUnl').onclick = () => { snd('acquisto'); FRAMES.forEach((f, k) => unlockItem('frame', k, true)); MASC.forEach(m => unlockItem('masc', m.id, true)); toast(T('Tutte le cornici e le mascotte')); renderProf(); };
