@@ -694,7 +694,7 @@
   .psBan b { display: block; font: 900 25px/1.1 var(--fd); color: #fff6dc; --o: #7a0f2c; text-shadow: 0 2px 0 var(--o), 2px 0 0 var(--o), -2px 0 0 var(--o), 0 -2px 0 var(--o), 0 4px 0 rgba(0,0,0,.25); }
   .psBan .pst { position: absolute; left: 50%; bottom: -15px; transform: translateX(-50%); white-space: nowrap; padding: 1px 12px 1px 8px; border-radius: 12px;
     background: linear-gradient(#2f62bd, #173d84); border: 2px solid #ffc83a; color: #fff; font: 900 14px/20px var(--fd); }
-  .psStrip { display: flex; align-items: center; gap: 12px; margin: 22px 12px 0; padding-bottom: 10px; border-bottom: 3px solid rgba(0,0,0,.22); }
+  .psStrip { display: flex; align-items: center; gap: 12px; margin: 22px 24px 0; padding-bottom: 10px; border-bottom: 3px solid rgba(0,0,0,.22); }
   .psProg { flex: 1; display: flex; align-items: center; min-width: 0; }
   .psProg .md { position: relative; z-index: 2; width: 48px; height: 48px; flex: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
   .psProg .bar { position: relative; flex: 1; height: 28px; margin: 0 -16px 0 -12px; border-radius: 14px; background: #4a0618; border: 3px solid #ffc83a; overflow: hidden; }
@@ -706,7 +706,7 @@
   .psAct { flex: none; padding: 8px 16px 10px; border-radius: 14px; background: linear-gradient(#8ee35a, #3faa1d); border: 3px solid #1f6e0e; box-shadow: 0 4px 0 #1f6e0e;
     color: #fff; font: 900 20px var(--fd); --o: #1f6e0e; text-shadow: 0 1.5px 0 var(--o), 1.5px 0 0 var(--o), -1.5px 0 0 var(--o), 0 -1.5px 0 var(--o); animation: pulse 1.6s ease-in-out infinite; }
   .psOn { flex: none; padding: 5px 12px; border-radius: 12px; background: linear-gradient(#ffe27a, #f0a21c); border: 3px solid #fff1bf; color: #fff; font: 900 18px var(--fd); --o: #8a4a00; text-shadow: 0 1.5px 0 var(--o), 1.5px 0 0 var(--o), -1.5px 0 0 var(--o), 0 -1.5px 0 var(--o); }
-  #passBody { position: relative; z-index: 1; padding: 4px 12px calc(var(--sab) + 16px); }
+  #passBody { position: relative; z-index: 1; padding: 4px 24px calc(var(--sab) + 16px); }   /* 7/12: spazio per il bagliore dei premi (l'utente: "lo sfondo luminoso dei bottoni tagliato brutalmente") */
   .psList { position: relative; }
   .psList::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 6px; margin-left: -3px; border-radius: 3px; background: repeating-linear-gradient(45deg, #4e0819 0 4px, #93203f 4px 8px); }
   .psRow { position: relative; display: grid; grid-template-columns: 1fr 52px 1fr; gap: 0 14px; align-items: center; padding: 8px 0; border-bottom: 2px solid rgba(0,0,0,.16); }
@@ -716,12 +716,12 @@
   .psR .ic { width: 52px; height: 52px; object-fit: contain; margin-top: -10px; filter: drop-shadow(0 3px 2px rgba(0,0,0,.3)); }
   .psR .n { position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font: 900 20px var(--fd); color: #fff; --o: #1d2a45; text-shadow: 0 1.5px 0 var(--o), 1.5px 0 0 var(--o), -1.5px 0 0 var(--o), 0 -1.5px 0 var(--o); }
   .psR.ok { border-color: #fff27a; animation: psGlow .8s ease-in-out infinite alternate; }   /* premio da prendere: brilla */
-  .psR.ok { box-shadow: 0 4px 0 #142f7a, 0 0 0 3px #fff7b0, 0 0 22px 8px rgba(255,234,90,.95); } .psR.pro.ok { box-shadow: 0 4px 0 #a65e06, 0 0 0 3px #fff7b0, 0 0 22px 8px rgba(255,234,90,.95); }
-  @keyframes psGlow { from { transform: scale(1); } to { transform: scale(1.06); } }
+  .psR.ok { box-shadow: 0 4px 0 #142f7a, 0 0 0 3px #fff7b0, 0 0 14px 5px rgba(255,234,90,.9); } .psR.pro.ok { box-shadow: 0 4px 0 #a65e06, 0 0 0 3px #fff7b0, 0 0 14px 5px rgba(255,234,90,.9); }
+  @keyframes psGlow { from { transform: scale(1); } to { transform: scale(1.03); } }
   .psR.got .ic, .psR.got .n { opacity: .55; }
   .psR .ck { position: absolute; right: -10px; bottom: -10px; font: 900 40px/1 var(--fd); color: #5fe02c; --o: #1e5e0c; text-shadow: 0 2px 0 var(--o), 2px 0 0 var(--o), -2px 0 0 var(--o), 0 -2px 0 var(--o), 0 4px 0 rgba(0,0,0,.3); }
   .psR .lk { position: absolute; right: -10px; bottom: -10px; width: 40px; height: 40px; filter: drop-shadow(0 2px 1px rgba(0,0,0,.4)); }
-  .psCut { position: relative; z-index: 1; height: 8px; margin: 12px -12px; background: linear-gradient(#ffe07a, #e0901a); box-shadow: 0 2px 0 rgba(0,0,0,.35); }
+  .psCut { position: relative; z-index: 1; height: 8px; margin: 12px -24px; background: linear-gradient(#ffe07a, #e0901a); box-shadow: 0 2px 0 rgba(0,0,0,.35); }
   .psCut img { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; padding: 7px; border-radius: 50%; background: radial-gradient(#c4234f, #6e0d28); border: 3px solid #ffd85c; }
   .lgBtns { display: grid; gap: 8px; margin: 6px 0 4px; }
   .lgBtn { display: flex; align-items: center; justify-content: center; gap: 8px; height: 46px; border-radius: 12px; font: 600 17px -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif; }
@@ -994,7 +994,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261207-1633</p>
+    <p class="ver" id="ver">versione 20261207-1642</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -1027,16 +1027,16 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261207-1633"></script>
-<script src="lingua.js?v=20261207-1633"></script>
+<script src="lingua_en.js?v=20261207-1642"></script>
+<script src="lingua.js?v=20261207-1642"></script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261207-1633"></script>
-<script src="logica.js?v=20261207-1633"></script>
-<script src="livelli.js?v=20261207-1633"></script>
-<script src="serra.js?v=20261207-1633"></script>
-<script src="puzzle.js?v=20261207-1633"></script>
-<script src="mondo.js?v=20261207-1633"></script>
-<script src="minigioco.js?v=20261207-1633"></script>
+<script src="musica.js?v=20261207-1642"></script>
+<script src="logica.js?v=20261207-1642"></script>
+<script src="livelli.js?v=20261207-1642"></script>
+<script src="serra.js?v=20261207-1642"></script>
+<script src="puzzle.js?v=20261207-1642"></script>
+<script src="mondo.js?v=20261207-1642"></script>
+<script src="minigioco.js?v=20261207-1642"></script>
 <script>
 (function () {
   'use strict';
@@ -2728,42 +2728,53 @@
         (n !== '' ? `<span class="n">${n}</span>` : '') + (got ? '<span class="ck">✔</span>' : pro && !p.pro ? `<img class="lk" src="${MY}lucchetto.webp" alt="">` : '') + '</div>';
     };
     const cut = `<div class="psCut"><img src="${MY}lucchetto.webp" alt=""></div>`;   /* la riga d'oro col lucchetto: fin qui sei arrivato */
-    let rows = t === 0 ? cut : '';
+    /* 7/12, l'utente: "anche qui ad ogni click, viene ridisegnata l'intera pagina facendo l'effetto sbarbellio": si rifà solo la riga che
+       cambia (patch), le immagini che restano uguali non si ricaricano; i tocchi li prende la lista una volta sola */
+    const rows = t === 0 ? [cut] : [];
     for (let k = 0; k < PASS_N; k++) {
-      rows += `<div class="psRow" id="psN${k}">` + card(PASS_FREE[k], k, false) + `<div class="hx${k < t ? ' on' : ''}"><b>${k + 1}</b></div>` + card(PASS_PRO[k], k, true) + '</div>';
-      if (k === t - 1 && t < PASS_N) rows += cut;
+      rows.push(`<div class="psRow" id="psN${k}">` + card(PASS_FREE[k], k, false) + `<div class="hx${k < t ? ' on' : ''}"><b>${k + 1}</b></div>` + card(PASS_PRO[k], k, true) + '</div>');
+      if (k === t - 1 && t < PASS_N) rows.push(cut);
     }
     const keep = $('passBody').scrollTop;
-    $('passHead').innerHTML = `<div class="psHero"><div class="rays"></div>` +
+    const hero = `<div class="psHero"><div class="rays"></div>` +
       `<img class="l1" src="${ART}ui/monete3.webp" alt=""><img class="l2" src="${ART}ui/sacchetto_monete.webp" alt=""><img class="r1" src="${ART}ui/premio_e4.webp" alt=""><img class="r2" src="${MY}vita.webp" alt="">` +
       `<img class="c" src="${ART}ui/forziere_aperto.webp" alt="">` +
       [[12, 30, 0], [30, 14, .5], [66, 22, .9], [86, 40, .3], [48, 8, 1.2]].map(([x, y, dl]) => `<span class="sp" style="left:${x}%;top:${y}%;animation-delay:${dl}s">✦</span>`).join('') +
-      `<button class="psRnd i" id="psInfoBtn" aria-label="Info">i</button><button class="psRnd x" id="psBack" aria-label="Home">✕</button></div>` +
-      `<div class="psBan"><b>${tl`Scalata di ${MESI[d.getUTCMonth()]}`}</b><span class="pst">⏱ ${tl`${days}g ${hrs}h`}</span></div>` +
-      `<div class="psStrip"><div class="psProg"><img class="md" src="${MY}podio/medaglia_oro.webp" alt=""><div class="bar"><i style="width:${pct.toFixed(1)}%"></i>` +
+      `<button class="psRnd i" id="psInfoBtn" aria-label="Info">i</button><button class="psRnd x" id="psBack" aria-label="Home">✕</button></div>`;
+    const ban = `<div class="psBan"><b>${tl`Scalata di ${MESI[d.getUTCMonth()]}`}</b><span class="pst">⏱ ${tl`${days}g ${hrs}h`}</span></div>`;
+    const strip = `<div class="psStrip"><div class="psProg"><img class="md" src="${MY}podio/medaglia_oro.webp" alt=""><div class="bar"><i style="width:${pct.toFixed(1)}%"></i>` +
       `<span>${t < PASS_N ? (p.pts - lo) + '/' + (hi - lo) : '✔'}</span></div><div class="hx${t >= PASS_N ? ' on' : ''}"><b>${Math.min(t + 1, PASS_N)}</b></div></div>` +
       (p.pro ? '<span class="psOn">PRO ✔</span>' : `<button class="psAct" id="psBuy">${T('Attiva')}</button>`) + '</div>';
+    patch($('passHead'), [hero, ban, strip]);
     const vv = vaultOf(p.pts), vNext = p.pts < passAt(PASS_N - 1) ? 0 : (p.pts - passAt(PASS_N - 1)) % VAULT_STEP;
     const vault = `<div class="psVault${p.pro ? ' pro' : ''}" id="psVault"><img src="${VAULT_IMG}" alt=""><div class="vt"><b>${T('Cassaforte')}</b>` +
       `<span class="vbar"><i style="width:${(vv / VAULT_MAX * 100).toFixed(1)}%"></i><em>${fmt(vv)} / ${fmt(VAULT_MAX)} <img src="${ART}ui/moneta.webp" alt=""></em></span>` +
       `<small>${t < PASS_N ? T('Dopo l\'ultimo gradino') : vv >= VAULT_MAX ? T('Piena!') : tl`+${VAULT_COIN} monete tra ${VAULT_STEP - vNext} fusioni`}</small></div>` +
       (p.pro ? '' : `<img class="lk" src="${MY}lucchetto.webp" alt="">`) + '</div>';
-    $('passBody').innerHTML = `<div class="psList">${rows}</div>${vault}`;
-    $('psVault').onclick = () => { snd('tasto'); vaultInfo(); };
-    $('passBody').scrollTop = keep;
-    $('psBack').onclick = () => { snd('tasto'); goHome(); };
-    $('psInfoBtn').onclick = () => { snd('tasto'); passInfo(); };
-    const bb = $('psBuy'); if (bb) bb.onclick = () => { snd('tasto'); proAsk(); };
-    $('passBody').querySelectorAll('.psR').forEach(e => e.onclick = () => {
-      const k = +e.dataset.k, pro = e.dataset.pro === '1', p2 = passState();
-      if (e.classList.contains('chest') && !e.classList.contains('got')) { snd('tasto'); chestInfo(k, pro, e); return; }
-      if (!e.classList.contains('ok')) {
-        if (e.classList.contains('got')) return;
-        if (pro && !p2.pro) { snd('tasto'); proAsk(); } else if (k >= passTier(p2.pts)) { snd('errore'); const m = passAt(k) - p2.pts; toast(m === 1 ? T('Manca 1 fusione') : tl`Mancano ${m} fusioni`); }
-        return;
-      }
-      (pro ? p2.gotP : p2.got).push(k); EV('ps', k + 1, pro ? 1 : 0); passGive((pro ? PASS_PRO : PASS_FREE)[k], e); save(); renderBar(); renderPass();
-    });
+    const body = $('passBody');
+    if (!body.querySelector('.psList')) { body.innerHTML = '<div class="psList"></div><div class="psVW"></div>'; }
+    patch(body.querySelector('.psList'), rows);
+    setHTML(body.querySelector('.psVW'), vault);
+    body.scrollTop = keep;
+    if (!body._on) {                                                   /* una volta sola: i tocchi sulla Scalata */
+      body._on = 1;
+      $('passHead').onclick = ev => {
+        const b2 = ev.target.closest('button'); if (!b2) return;
+        if (b2.id === 'psBack') { snd('tasto'); goHome(); } else if (b2.id === 'psInfoBtn') { snd('tasto'); passInfo(); } else if (b2.id === 'psBuy') { snd('tasto'); proAsk(); }
+      };
+      body.onclick = ev => {
+        if (ev.target.closest('#psVault')) { snd('tasto'); vaultInfo(); return; }
+        const e = ev.target.closest('.psR'); if (!e) return;
+        const k = +e.dataset.k, pro = e.dataset.pro === '1', p2 = passState();
+        if (e.classList.contains('chest') && !e.classList.contains('got')) { snd('tasto'); chestInfo(k, pro, e); return; }
+        if (!e.classList.contains('ok')) {
+          if (e.classList.contains('got')) return;
+          if (pro && !p2.pro) { snd('tasto'); proAsk(); } else if (k >= passTier(p2.pts)) { snd('errore'); const m = passAt(k) - p2.pts; toast(m === 1 ? T('Manca 1 fusione') : tl`Mancano ${m} fusioni`); }
+          return;
+        }
+        (pro ? p2.gotP : p2.got).push(k); EV('ps', k + 1, pro ? 1 : 0); passGive((pro ? PASS_PRO : PASS_FREE)[k], e); save(); renderBar(); renderPass();
+      };
+    }
     if (scrollNow) { const n = $('psN' + Math.max(0, Math.min(PASS_N - 1, t - 1))); if (n) n.scrollIntoView({ block: 'center' }); }
   }
   function chestInfo(k, pro, el) {                                    /* lo scrigno: cosa c'è dentro, e lo si apre da qui */
