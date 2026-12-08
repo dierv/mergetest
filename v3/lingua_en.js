@@ -514,7 +514,9 @@ window.V3_EN_DICT = {
 "Gli altri pezzi aspettano sul pulsante: escono gratis.": "The other pieces wait on the button: they come out for free.",
 "Amici e sfide": "Friends and challenges",
 "a 0 ⚡": "at 0 ⚡",
-"Taglia la frutta si gioca quando finisci le cariche ⚡": "Slice the fruit opens when you run out of charges ⚡"
+"Taglia la frutta si gioca quando finisci le cariche ⚡": "Slice the fruit opens when you run out of charges ⚡",
+"Diventa uguale al pezzo che tocca e si unisce con lui.": "Becomes the same as the piece it touches and merges with it.",
+"{0} Api!": "{0} Bees!"
 };
 window.V3_EN_HINTS = {
 "Il cespuglio <b>fitto</b> va colpito due volte.": "The <b>thick</b> bush must be hit twice.",

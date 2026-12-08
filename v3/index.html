@@ -438,7 +438,8 @@
   /* 7/12 notte: icone disegnate al posto delle emoji (v3/art/amici, l'utente: "ti servono magari grafiche nuove? tipo il pacco regalo? sfida?") */
   .ami { width: 24px; height: 24px; vertical-align: -6px; margin-right: 3px; } .frB .ami { width: 32px; height: 32px; display: block; margin: 0 auto; vertical-align: 0; }
   .frGift .ami { width: 46px; height: 46px; margin: -6px 0; flex: none; } .chOpt .ami { width: 26px; height: 26px; vertical-align: -7px; } .chI img { display: block; width: 34px; height: 34px; }
-  .chI { font-size: 26px; width: 34px; text-align: center; } .chS { font-weight: 900; color: #6b5030; white-space: nowrap; } .chS.win { color: #2f9a1c; } .chS.lose { color: #c0392b; }
+  .chI { font-size: 26px; width: 34px; text-align: center; }
+  .apeHov { animation: apeHov .5s ease-in-out infinite alternate; } @keyframes apeHov { from { transform: translateY(-6%) rotate(-6deg); } to { transform: translateY(6%) rotate(6deg); } } .chS { font-weight: 900; color: #6b5030; white-space: nowrap; } .chS.win { color: #2f9a1c; } .chS.lose { color: #c0392b; }
   .chOpt { display: flex; gap: 6px; margin: 8px 0; } .chOpt button { flex: 1; padding: 8px 4px; border-radius: 12px; border: 2px solid #c9b48a; background: #fff8e6; color: #6b5030; font-weight: 900; font-size: 15px; }
   .chOpt button.on { background: linear-gradient(#ffd85c, #f5b21c); border-color: #b5790d; color: #5a3500; }
   .chOpt.gs button img { display: block; width: 42px; height: 42px; margin: 0 auto 2px; } .chOpt.gs small { font-size: 11px; line-height: 1.1; display: block; }
@@ -1030,7 +1031,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261208-0741</p>
+    <p class="ver" id="ver">versione 20261208-0748</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -1063,16 +1064,16 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261208-0741"></script>
-<script src="lingua.js?v=20261208-0741"></script>
+<script src="lingua_en.js?v=20261208-0748"></script>
+<script src="lingua.js?v=20261208-0748"></script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261208-0741"></script>
-<script src="logica.js?v=20261208-0741"></script>
-<script src="livelli.js?v=20261208-0741"></script>
-<script src="serra.js?v=20261208-0741"></script>
-<script src="puzzle.js?v=20261208-0741"></script>
-<script src="mondo.js?v=20261208-0741"></script>
-<script src="minigioco.js?v=20261208-0741"></script>
+<script src="musica.js?v=20261208-0748"></script>
+<script src="logica.js?v=20261208-0748"></script>
+<script src="livelli.js?v=20261208-0748"></script>
+<script src="serra.js?v=20261208-0748"></script>
+<script src="puzzle.js?v=20261208-0748"></script>
+<script src="mondo.js?v=20261208-0748"></script>
+<script src="minigioco.js?v=20261208-0748"></script>
 <script>
 (function () {
   'use strict';
@@ -1114,7 +1115,7 @@
     /* 5/12, l'utente: "anche i poteri devono veramente servire e dare aiuto, non devono essere facoltativi": più forti, e arrivano ai livelli 8, 16 e 24 */
     { id: 'hammer', name: T('Martello'), img: ART + 'ui/martello.webp', at: 7, desc: T('Rompe pezzi, cespugli e vasi in un\'area di 3×3 caselle.'), hint: T('Tocca la casella al centro dell\'area da colpire.') },
     { id: 'broom', name: T('Scopa'), img: MY + 'scopa.webp', at: 15, desc: T('Colpisce due righe: quella che tocchi e quella sopra.'), hint: T('Tocca la riga inferiore.') },
-    { id: 'jolly', name: T('Jolly'), img: JOLLY, at: 23, desc: T('Si abbina al pezzo che tocca e può salire di un gradino in più.'), hint: '' }];
+    { id: 'jolly', name: T('Jolly'), img: JOLLY, at: 23, desc: T('Diventa uguale al pezzo che tocca e si unisce con lui.'), hint: '' }];
   /* oggetti speciali: dal 6/12 nascono unendo più pezzi insieme: 3 → 1 Ape, 4 → 2 Api, che partono da sole (la Bomba è stata tolta il 6/12);
      l'Arcobaleno (5 insieme) è stato tolto il 6/12: "se arcobaleno é impossibile togliamolo". Disegni dell'utente */
   const SPI = { ape: 'art/ape.webp' }, SPN = { ape: T('Ape') };
@@ -2034,6 +2035,7 @@
   }
 
   const COMBO_W = ['', '', '', T('Bello!'), T('Super!'), T('Fantastico!')];
+  let apeWait = [];                                                   /* Api della stessa fusione che aspettano sul loro bersaglio (8/12) */
   async function play(steps) {
     for (let i = 0; i < steps.length; i++) {
       const st = steps[i];
@@ -2206,19 +2208,40 @@
         });
         await wait(230);
       } else if (st.t === 'ape') {                                    /* l'Ape nasce dove finisce la catena e vola sull'ostacolo più duro (5/12) */
-        snd('vespa');
-        const [fr, fc] = st.from || [-1, st.c];
-        const el = makePiece(null, 0, fr, fc, 'spfly', 'spr:ape'), t = st.to;
-        if (st.from) { const [x, y] = cellXY(fr, fc); ftxt(x, y - cs * .5, T('Ape!'), true); sparks(x, y, 14, cs); await anim(el.firstChild, [{ transform: 'scale(.2)' }, { transform: 'scale(1.35)', offset: .6 }, { transform: 'scale(1)' }], 260, 'ease-out'); }
-        if (!t) { await anim(el, [{ transform: tf(fr, fc) }, { transform: tf(-2, fc) + ' scale(.6)', opacity: 0 }], 400); el.remove(); continue; }
-        const x0 = fc * cs, y0 = (fr + 1) * cs, x1 = t[1] * cs, y1 = (t[0] + 1) * cs, mx = (x0 + x1) / 2 + (x1 >= x0 ? -1 : 1) * cs, my = Math.min(y0, y1) - cs * .6;
+        /* 8/12, l'utente: "le due api devono essere generate insieme e andare insieme ai propri obiettivi": le Api della stessa fusione
+           nascono e volano insieme (st.more = i bersagli delle altre); le altre aspettano sul loro bersaglio (apeWait) e colpiscono dopo
+           (st.landed), seguendo il bersaglio se è caduto */
         const tr = (x, y, k, a) => `translate(${x}px, ${y}px) scale(${k}) rotate(${a}deg)`;
-        const trail = setInterval(() => { const r = el.getBoundingClientRect(); sparks(r.left + r.width / 2, r.top + r.height / 2, 2, cs * .3); }, 60);
-        await anim(el, [{ transform: tr(x0, y0, 1, 0) }, { transform: tr(mx, my, 1.25, -18), offset: .45 }, { transform: tr(x1, y1, 1.1, 12) }], 620, 'ease-in-out');
-        clearInterval(trail); el.style.transform = tf(t[0], t[1]);
-        const [x, y] = cellXY(t[0], t[1]); sparks(x, y, 16, cs * 1.1);
-        if (st.grow) { const e = pcs.get(st.id); if (e) { setG(e, st.g); pop(e.firstChild, 1.6); } snd('merge', { g: st.g }); seeTop(st.g); }   /* senza ostacoli: il pezzo cresce */
-        anim(el, [{ transform: tf(t[0], t[1]) + ' scale(1.1)', opacity: 1 }, { transform: tf(t[0], t[1]) + ' scale(.3)', opacity: 0 }], 220).then(() => el.remove());
+        const flyArc2 = async (el, f, t, ms, side) => {
+          const x0 = f[1] * cs, y0 = (f[0] + 1) * cs, x1 = t[1] * cs, y1 = (t[0] + 1) * cs, mx = (x0 + x1) / 2 + side * (x1 >= x0 ? -1 : 1) * cs, my = Math.min(y0, y1) - cs * .6;
+          const trail = setInterval(() => { const r = el.getBoundingClientRect(); sparks(r.left + r.width / 2, r.top + r.height / 2, 2, cs * .3); }, 60);
+          await anim(el, [{ transform: tr(x0, y0, 1, 0) }, { transform: tr(mx, my, 1.25, -18 * side), offset: .45 }, { transform: tr(x1, y1, 1.1, 12 * side) }], ms, 'ease-in-out');
+          clearInterval(trail); el.style.transform = tf(t[0], t[1]);
+        };
+        const away = (el, r, c) => anim(el, [{ transform: tf(r, c) }, { transform: tf(-2, c) + ' scale(.6)', opacity: 0 }], 400).then(() => el.remove());
+        const hit = t => {
+          const [x, y] = cellXY(t[0], t[1]); sparks(x, y, 16, cs * 1.1);
+          if (st.grow) { const e = pcs.get(st.id); if (e) { setG(e, st.g); pop(e.firstChild, 1.6); } snd('merge', { g: st.g }); seeTop(st.g); }   /* senza ostacoli: il pezzo cresce */
+        };
+        const gone = (el, t) => anim(el, [{ transform: tf(t[0], t[1]) + ' scale(1.1)', opacity: 1 }, { transform: tf(t[0], t[1]) + ' scale(.3)', opacity: 0 }], 220).then(() => el.remove());
+        if (st.landed) {                                              /* un'Ape della stessa fusione, già sul suo bersaglio */
+          const w = apeWait.shift(), el = w || makePiece(null, 0, st.from[0], st.from[1], 'spfly', 'spr:ape'), t = st.to;
+          if (el.firstChild) el.firstChild.classList.remove('apeHov');
+          if (!t) { await away(el, st.from[0], st.from[1]); continue; }
+          if (t[0] !== st.from[0] || t[1] !== st.from[1]) { snd('vespa'); await flyArc2(el, st.from, t, 380, 1); }
+          hit(t); gone(el, t); await wait(120); continue;
+        }
+        snd('vespa');
+        const [fr, fc] = st.from || [-1, st.c], aims = [st.to, ...(st.more || [])];
+        const els = aims.map(() => makePiece(null, 0, fr, fc, 'spfly', 'spr:ape'));
+        if (st.from) {
+          const [x, y] = cellXY(fr, fc); ftxt(x, y - cs * .5, aims.length > 1 ? tl`${aims.length} Api!` : T('Ape!'), true); sparks(x, y, 14 * aims.length, cs);
+          await Promise.all(els.map((el, j) => anim(el.firstChild, [{ transform: 'scale(.2)' }, { transform: 'scale(1.35)', offset: .6 }, { transform: 'scale(1)' }], 260, 'ease-out')));
+        }
+        await Promise.all(els.map((el, j) => aims[j] ? flyArc2(el, [fr, fc], aims[j], 620, j % 2 ? -1 : 1) : away(el, fr, fc)));
+        for (let j = 1; j < els.length; j++) if (aims[j]) { els[j].firstChild.classList.add('apeHov'); apeWait.push(els[j]); }   /* aspettano il loro turno */
+        if (!st.to) continue;
+        hit(st.to); gone(els[0], st.to);
         await wait(120);
       } else if (st.t === 'flyfree') {                                /* la farfalla vola libera all'obiettivo (6/12) */
         const el = pcs.get(st.id), b = el && el.querySelector('.bfly'); if (b) b.remove();
@@ -2257,6 +2280,7 @@
         await wait(500);
       }
     }
+    apeWait.splice(0).forEach(el => anim(el, [{ opacity: 1 }, { opacity: 0, transform: el.style.transform + ' scale(.4)' }], 300).then(() => el.remove()));   /* livello vinto prima del loro colpo */
     /* sicurezza: il disegno combacia con lo stato */
     let ok = true;
     s.grid.forEach(x => { if (x && x.g && (!pcs.has(x.id) || +pcs.get(x.id).dataset.g !== x.g)) ok = false; if (x && x.bush && !bushes.has(x.id)) ok = false; if (x && x.vase && !vaseM.has(x.id)) ok = false;

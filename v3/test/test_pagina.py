@@ -424,6 +424,20 @@ with sync_playwright() as pw:
     ok('L\'Ape!' in SPIEGATI, 'la prima Ape ha la sua spiegazione: ' + str(SPIEGATI))
     ok(pg.evaluate('__v3.state().grid[6 * 5 + 1].g') == 3, '3 pezzi insieme: un gradino solo')
     ok(not pg.evaluate('__v3.isSp()') and pg.evaluate('__v3.check()') == [], 'dopo l\'Ape: in mano un pezzo normale, disegno a posto')
+    # 8/12, l'utente: "quando faccio un'unione di quattro pezzi, le due api devono essere generate insieme e andare insieme ai propri obiettivi"
+    pg.evaluate('__v3.start(19)')
+    close_ov(pg)
+    pg.evaluate("""(() => { const s = __v3.state(); const b = s.grid.find(x => x && x.bush === 1) || { bush: 1 }; s.grid.fill(null); const C = s.C, put = (r, c, x) => { s.grid[r * C + c] = x; };
+      put(6, 4, Object.assign({}, b, { id: s.nid++, bush: 1 })); put(5, 4, Object.assign({}, b, { id: s.nid++, bush: 1 }));
+      put(6, 0, { id: s.nid++, g: 5 }); put(6, 1, { id: s.nid++, g: 2 }); put(6, 2, { id: s.nid++, g: 6 }); put(5, 0, { id: s.nid++, g: 2 }); put(5, 2, { id: s.nid++, g: 2 });
+      s.cur = 2; __v3.redraw();
+      window.__apiMax = 0; window.__apiObs = new MutationObserver(() => { window.__apiMax = Math.max(window.__apiMax, document.querySelectorAll('.spfly').length); });
+      window.__apiObs.observe(document.body, { childList: true, subtree: true }); })()""")
+    pg.evaluate('__v3.drop(1)')
+    idle(pg)
+    ok(pg.evaluate('window.__apiMax') == 2, f"4 pezzi insieme: le 2 Api nascono e volano insieme (al massimo {pg.evaluate('window.__apiMax')} in volo insieme)")
+    ok(pg.evaluate('__v3.state().grid.every(x => !x || !x.bush)') and pg.evaluate('document.querySelectorAll(".spfly").length') == 0 and pg.evaluate('__v3.check()') == [], '2 Api: tolti tutti e due i cespugli, nessuna Ape rimasta, disegno a posto')
+    pg.evaluate('window.__apiObs.disconnect()')
     # 6/12: ogni combo (catena di fusioni) dà 1 moneta che vola alla barra in alto
     pg.evaluate("""(() => { const s = __v3.state(); s.grid.fill(null);
       s.grid[6 * s.C] = { id: s.nid++, g: 3 }; s.grid[5 * s.C] = { id: s.nid++, g: 2 }; s.grid[4 * s.C] = { id: s.nid++, g: 1 }; s.cur = 1; __v3.redraw(); })()""")

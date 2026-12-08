@@ -291,8 +291,8 @@
         s.grid[L[0] * s.C + L[1]] = null; act.delete(me.id);
         steps.push({ t: 'stars', id: me.id, r: L[0], c: L[1], fr: p[0], fc: p[1], from, combo }); flySweep(s, steps);
       } else {
-        /* sempre un gradino (6/12: niente salti con più pezzi insieme); il Jolly sale di un gradino in più */
-        const g0 = me.g; me.g = Math.min(12, me.g + 1 + (me.boost || 0)); me.boost = 0;
+        /* sempre un gradino (6/12: niente salti con più pezzi insieme; 8/12: anche col Jolly) */
+        const g0 = me.g; me.g = Math.min(12, me.g + 1);
         if (me.g > s.best) s.best = me.g;
         const st = { t: 'merge', id: me.id, r: L[0], c: L[1], fr: p[0], fc: p[1], g0, g: me.g, k: from.length + 1, from, combo };
         const apes = s.sp ? Math.min(3, from.length - 1) : 0;           /* 3 pezzi insieme → 1 Ape, 4 → 2, 5 → 3 */
@@ -438,7 +438,9 @@
     const r = landRow(s, c);
     if (r >= 0) {
       if (jolly) g = jollyG(s, r, c);
-      const x = { id: s.nid++, g, t: s.used }; if (jolly) x.boost = 1; s.grid[r * s.C + c] = x;   /* t: mossa in cui è arrivato (i rovi aspettano una mossa) */
+      /* 8/12, l'utente: "la palla colorata nel livello è un jolly per fare un merge con chi tocca, non ti deve portare l'oggetto al livello più alto":
+         il Jolly diventa uguale al pezzo che tocca e si unisce come un pezzo normale (prima saliva di un gradino in più) */
+      const x = { id: s.nid++, g, t: s.used }; s.grid[r * s.C + c] = x;   /* t: mossa in cui è arrivato (i rovi aspettano una mossa) */
       steps.push({ t: 'drop', id: x.id, r, c, g, jolly: !!jolly });
       combo = resolve(s, [x.id], steps, 0);
     } else {
@@ -472,11 +474,36 @@
     s.jolly = false;
     if (!free) { s.used++; s.moves--; }
     res.free = free;
-    /* le Api partono subito, una dopo l'altra, ognuna dalla casella della sua fusione (anche quelle nate dalle fusioni delle Api) */
-    for (let k = 0; k < s.earn.length && k < 30; k++) {
-      const e = s.earn[k];
+    /* le Api partono subito, ognuna dalla casella della sua fusione (anche quelle nate dalle fusioni delle Api). 8/12, l'utente: "quando faccio
+       un'unione di quattro pezzi, le due api devono essere generate insieme e andare insieme ai propri obiettivi, non generarne una alla volta":
+       le Api della stessa fusione scelgono bersagli diversi sullo stesso tabellone e volano insieme (passo 'ape' con `more`); poi colpiscono
+       una dopo l'altra (passi 'ape' con `landed`: l'Ape è già sul bersaglio, e se il bersaglio è caduto lo segue) */
+    for (let k = 0; k < s.earn.length && k < 30;) {
+      const e = s.earn[k]; let n = 1;
+      while (k + n < s.earn.length && s.earn[k + n].id === e.id && s.earn[k + n].r === e.r && s.earn[k + n].c === e.c) n++;
+      k += n;
       if (won(s)) break;
-      const ap = apeFly(s, [e.r, e.c], e.id); res.steps.push(...ap.steps); res.ape = (res.ape || 0) + 1;
+      if (n === 1) { const ap = apeFly(s, [e.r, e.c], e.id); res.steps.push(...ap.steps); res.ape = (res.ape || 0) + 1; continue; }
+      const skip = new Set(), aims = [];                               /* bersagli scelti tutti adesso, diversi fra loro */
+      for (let j = 0; j < n; j++) {
+        const t = apeTarget(s, e.id, skip); if (!t) { aims.push(null); continue; }
+        const i = t[0] * s.C + t[1], x = s.grid[i]; skip.add(i);
+        aims.push({ t, x: x && !(s.web && s.web[i] && !isObstacle(x)) && !(s.sw && s.sw[i] && !isObstacle(x)) ? x : null, i });
+      }
+      for (let j = 0; j < n; j++) {
+        const a = aims[j];
+        if (j === 0) {
+          const ap = apeFly(s, [e.r, e.c], e.id, a && a.t); ap.steps[0].more = aims.slice(1).map(b => b && b.t);
+          res.steps.push(...ap.steps); res.ape = (res.ape || 0) + 1; continue;
+        }
+        if (!a) continue;                                              /* niente bersaglio: è volata via insieme alle altre */
+        if (won(s)) break;
+        let t = null;                                                  /* dov'è adesso il suo bersaglio (le altre Api possono averlo spostato o tolto) */
+        if (a.x) { const i = s.grid.indexOf(a.x); if (i >= 0) t = [Math.floor(i / s.C), i % s.C]; }
+        else if ((s.web && s.web[a.i]) || (s.sw && s.sw[a.i])) t = a.t;
+        const ap = apeFly(s, a.t, e.id, t || undefined); Object.assign(ap.steps[0], { from: a.t, landed: true });
+        res.steps.push(...ap.steps); res.ape = (res.ape || 0) + 1;
+      }
     }
     delete s.earn;
     if (!free && !won(s)) turnEnd(s, res.steps);                       /* fine mossa: fuoco, rovi, palude */
@@ -492,11 +519,11 @@
   /* ---- speciali ---- */
   /* il bersaglio dell'Ape: l'ostacolo più duro da togliere (prima quelli degli obiettivi, poi più colpi, poi più in basso, poi col regalo);
      senza ostacoli il pezzo più in basso che non tocca uguali (da far crescere), mai il pezzo `keep` appena fatto dalla catena */
-  function apeTarget(s, keep) {
+  function apeTarget(s, keep, skip) {
     const want = t => s.goals.some(q => q.type === t && q.got < q.n);
     let best = -1, bv = -1;
     s.grid.forEach((x, i) => {
-      if (!x) return; let v = -1; const r = Math.floor(i / s.C);
+      if (!x || (skip && skip.has(i))) return; let v = -1; const r = Math.floor(i / s.C);
       if (x.bush) v = (want(x.zolla ? 'zolla' : x.rovo ? 'rovo' : 'bush') ? 10000 : 5000) + x.bush * 1000 + r * 10 + (x.hide ? 5 : 0);
       else if (x.vase) v = (want('vase') ? 10000 : 5000) + x.vase * 1000 + r * 10;
       else if (x.lamp) v = (want('lamp') ? 10000 : 5000) + 1000 + r * 10;
@@ -504,17 +531,17 @@
       if (v > bv) { bv = v; best = i; }
     });
     if (s.web) s.web.forEach((w, i) => {                               /* la ragnatela conta come un ostacolo da un colpo */
-      if (!w || isObstacle(s.grid[i])) return;
+      if (!w || isObstacle(s.grid[i]) || (skip && skip.has(i))) return;
       const v = (want('web') ? 10000 : 5000) + 1000 + Math.floor(i / s.C) * 10 + (s.grid[i] ? 5 : 0);
       if (v > bv) { bv = v; best = i; }
     });
     if (s.sw) s.sw.forEach((w, i) => {                                 /* la palude conta come un ostacolo da un colpo */
-      if (!w || isObstacle(s.grid[i])) return;
+      if (!w || isObstacle(s.grid[i]) || (skip && skip.has(i))) return;
       const v = (want('palude') ? 10000 : 5000) + 1000 + Math.floor(i / s.C) * 10;
       if (v > bv) { bv = v; best = i; }
     });
     if (best < 0) s.grid.forEach((x, i) => {
-      if (!isPiece(x) || x.id === keep || x.g >= 12) return;
+      if (!isPiece(x) || x.id === keep || x.g >= 12 || (skip && skip.has(i))) return;
       const r = Math.floor(i / s.C), c = i % s.C;
       const alone = !NB.some(([dr, dc]) => { const y = at(s, r + dr, c + dc); return isPiece(y) && y.g === x.g; });
       const v = (alone ? 1000 : 0) + r * 10 + (12 - x.g);
@@ -523,8 +550,8 @@
     return best < 0 ? null : [Math.floor(best / s.C), best % s.C];
   }
   /* l'Ape che parte da sola: vola dalla casella `from` al bersaglio; l'ostacolo lo toglie del tutto, il pezzo lo fa crescere */
-  function apeFly(s, from, keep) {
-    const t = apeTarget(s, keep);
+  function apeFly(s, from, keep, force) {
+    const t = force || apeTarget(s, keep);
     if (!t) return { steps: [{ t: 'ape', from, to: null }], combo: 0 };
     const x = at(s, t[0], t[1]), ti = t[0] * s.C + t[1];
     if (!isObstacle(x) && s.web && s.web[ti]) {                        /* l'Ape strappa la ragnatela (il pezzo dentro cade) */

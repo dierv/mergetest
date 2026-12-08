@@ -117,11 +117,11 @@ r = V.broom(s, 6);                           /* la Scopa sulla riga in basso e q
 ok(G(s)[6] === '. . . . .' && G(s)[5] === '. . . . .' && s.goals[0].got === 2, 'Scopa: due righe, fitto e rado via: ' + G(s).slice(4).join('|'));
 s = game(['. . 3 . .'], [{ make: 12, n: 1 }]);
 s.cur = 1; ok(V.useJolly(s) && s.jolly, 'Jolly pronto');
-r = V.drop(s, 2);                            /* cade sopra il 3: diventa un 3 e si unisce → 4, più un gradino → 5 */
-ok(G(s)[6] === '. . 5 . .' && !s.jolly && r.steps[0].jolly, 'Jolly sopra un 3: si unisce e sale di un gradino in più → 5: ' + G(s)[6]);
+r = V.drop(s, 2);                            /* cade sopra il 3: diventa un 3 e si unisce → 4 (8/12: niente gradino in più) */
+ok(G(s)[6] === '. . 4 . .' && !s.jolly && r.steps[0].jolly, 'Jolly sopra un 3: si unisce come un 3 → 4: ' + G(s)[6]);
 s = game(['2 . 5 . .'], [{ make: 12, n: 1 }]);
-V.useJolly(s); V.drop(s, 1);                 /* in mezzo fra un 2 e un 5: copia il più alto (5) → 7 */
-ok(G(s)[6].indexOf('7') >= 0, 'Jolly fra 2 e 5: copia il 5 → 7: ' + G(s)[6]);
+V.useJolly(s); V.drop(s, 1);                 /* in mezzo fra un 2 e un 5: copia il più alto (5) → 6 */
+ok(G(s)[6].indexOf('6') >= 0 && G(s)[6].indexOf('7') < 0, 'Jolly fra 2 e 5: copia il 5 → 6: ' + G(s)[6]);
 s = game([], [{ make: 12, n: 1 }]); V.useJolly(s); V.drop(s, 0);
 ok(G(s)[6] === '1 . . . .', 'Jolly da solo: diventa un Seme');
 
@@ -268,6 +268,14 @@ s = game(['. . . . .', '. . . . b', '3 . 3 . B', '1 3 2 . v3'], [{ bush: true },
 nx = s.next; s.cur = 3; r = V.drop(s, 1);    /* il 3 tocca tre 3 (sotto e ai lati): quattro insieme → 4 e 2 Api (6/12: niente più Bomba) */
 ok(r.ape === 2 && r.steps.filter(x => x.t === 'ape').length === 2 && s.cur === nx && s.grid[31].g === 4, '4 pezzi insieme: partono 2 Api');
 ok(!s.grid.some(x => x && x.vase) && s.grid.filter(x => x && x.bush).length === 1, 'le 2 Api tolgono i 2 ostacoli più duri (vaso da 3, cespuglio fitto)');
+{ /* 8/12, l'utente: "le due api devono essere generate insieme e andare insieme ai propri obiettivi, non una alla volta" */
+  const ap = r.steps.filter(x => x.t === 'ape'), a0 = ap[0], a1 = ap[1];
+  ok(a0.more && a0.more.length === 1 && a0.more[0] && String(a0.more[0]) !== String(a0.to), '2 Api: volano insieme, verso due bersagli diversi ' + JSON.stringify(ap.map(x => ({ to: x.to, more: x.more, landed: x.landed }))));
+  ok(a1.landed && String(a1.from) === String(a0.more[0]), 'la seconda colpisce dal suo bersaglio (già lì, senza un altro volo dalla fusione)');
+}
+s = game(['. . . . .', '. . . . .', '3 . 3 . .', '1 3 2 . .'], [{ make: 12, n: 1 }], { sp: 1 });
+s.cur = 3; r = V.drop(s, 1);                 /* 2 Api senza ostacoli: fanno crescere due pezzi diversi */
+{ const ap = r.steps.filter(x => x.t === 'ape'); ok(ap.length === 2 && ap[0].grow && ap[1].grow && ap[0].id !== ap[1].id, '2 Api senza ostacoli: due pezzi diversi crescono ' + JSON.stringify(ap.map(x => [x.to, x.id]))); }
 s = game(['. . . . .', '. 1 . . .', '. 2 . . .', '. 3 . . .'], [{ make: 12, n: 1 }], { sp: 3 });
 s.cur = 1; r = V.drop(s, 1);                 /* catena da 3 di fusioni a due: niente speciali */
 ok(r.combo === 3 && !r.ape && !r.special && !V.isSpecial(s.cur), 'le catene non danno più speciali');
