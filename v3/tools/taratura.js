@@ -1,7 +1,8 @@
 /* Taratura dei livelli della prova V3: giocatori simulati che giocano davvero con la logica del gioco (logica.js).
    - "bravo": sceglie sempre la colonna migliore secondo una valutazione semplice;
    - "medio": la migliore 6 volte su 10, la seconda 2,5 su 10, una qualsiasi 1,5 su 10.
-   Per ogni livello cerca le mosse minime con cui il medio vince almeno il 62% delle partite (42% per i livelli "difficile"; fino al 5/12 70% e 50%).
+   Per ogni livello cerca le mosse con cui il medio vince più vicino al 45% delle partite (28% per i livelli "difficile", 60% subito dopo;
+   fino al 5/12 70% e 50%, fino all'8/12 62% e 42%). Per i livelli già fatti c'è tools/ritara.js (mosse e posto di «Difficile»).
    Uso: node v3/tools/taratura.js [partite=400] [--scrivi]   (--scrivi mette le mosse in livelli.js) */
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -92,10 +93,26 @@ function need(L, games, kind) {
 }
 const winRate = (arr, m) => arr.filter(x => x <= m).length / arr.length;
 
-/* 5/12 sera, l'utente: "rendi tutti i livelli leggermente più difficili rispetto ad ora": il medio vince ~62% (prima 70%), ~42% i difficili (prima 50%) */
-const T_NORM = 0.62, T_HARD = 0.42, T_EASY = 0.85;               /* easy: livelli che presentano una novità */
-const targetOf = L => L.easy ? T_EASY : L.hard ? T_HARD : T_NORM;
-module.exports = { need, winRate, play, choose, T_NORM, T_HARD, T_EASY, targetOf };
+/* 5/12 sera, l'utente: "rendi tutti i livelli leggermente più difficili rispetto ad ora": il medio vince ~62% (prima 70%), ~42% i difficili (prima 50%).
+   8/12, l'utente: "son tarate male le difficoltà. é molto difficile il livello 159 mentre é facilissimo il 160, rivedi la designazione
+   facile/difficile con i livelli attuali". Rimisurati: il limite sul giocatore a caso toglieva mosse senza freno, e col medio i normali
+   andavano dal 10% al 69% di vittorie, i difficili dal 16% al 46%. Ora obiettivi uguali per tutti, quelli di tools/ritara.js: normali 45%,
+   difficili 28%, quello subito dopo un difficile 60% (respiro), novità 80%. */
+const T_NORM = 0.45, T_HARD = 0.28, T_AFTER = 0.60, T_EASY = 0.80;   /* easy: livelli che presentano una novità */
+const targetOf = (L, prev) => L.easy ? T_EASY : L.hard ? T_HARD : prev && prev.hard ? T_AFTER : T_NORM;
+/* le mosse con cui il medio vince più vicino all'obiettivo (a pari distanza, quelle in più: una mossa può valere anche 30 punti).
+   Giocando a caso si deve vincere di rado (6%, 3% nei difficili, 12% nei facili e dopo un difficile): per questo si tolgono mosse, ma
+   dall'8/12 solo finché il medio resta entro 5 punti dall'obiettivo. Restituisce le mosse per il simulatore (al buio chi chiama aggiunge
+   il 15%). */
+const casoMax = (L, prev) => L.hard ? 0.03 : L.easy || (prev && prev.hard) ? 0.12 : 0.06;
+function movesFor(L, prev, med, cas) {
+  const target = Math.min(targetOf(L, prev), winRate(med, 200) - 0.02);   /* se il medio non ci arriva: quasi tutte le sue vittorie */
+  let m = 10, d = Infinity;
+  for (let k = 10; k <= 120; k++) { const e = Math.abs(winRate(med, k) - target); if (e < d - 1e-9) { d = e; m = k; } if (winRate(med, k) >= target) { const e2 = Math.abs(winRate(med, k) - target); if (e2 <= d + 1e-9) m = k; break; } }
+  if (cas) while (m > 10 && winRate(cas, m) > casoMax(L, prev) && winRate(med, m - 1) >= target - 0.05) m--;
+  return m;                                                            /* mai meno di 10 mosse (6/12, l'utente: "almeno una decina di mosse") */
+}
+module.exports = { need, winRate, play, choose, T_NORM, T_HARD, T_AFTER, T_EASY, targetOf, casoMax, movesFor };
 if (require.main !== module) return;
 const games = +(process.argv.find(a => /^\d+$/.test(a)) || 400);
 const write = process.argv.includes('--scrivi');
@@ -105,9 +122,8 @@ LEVELS.forEach((L, i) => {
   if (i + 1 < range[0] || i + 1 > range[1]) { chosen.push(L.moves); return; }
   const fast = process.argv.includes('--veloce');                    /* solo il giocatore medio (serve a scegliere le mosse) */
   const med = need(L, games, 'medio'), bra = fast ? med : need(L, games, 'bravo'), cas = fast ? med : need(L, games, 'caso');
-  const target = targetOf(L);
-  let m = 1; while (m < 200 && winRate(med, m) < target) m++;
-  m = Math.max(m, 10);                                                 /* mai meno di 10 mosse (6/12, l'utente: "almeno una decina di mosse") */
+  const target = targetOf(L, LEVELS[i - 1]);
+  const m = movesFor(L, LEVELS[i - 1], med, fast ? null : cas);
   chosen.push(m);
   const pct = a => Math.round(winRate(a, m) * 100) + '%';
   const stuck = med.filter(x => x === Infinity).length;

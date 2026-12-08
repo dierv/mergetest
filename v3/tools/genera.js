@@ -475,13 +475,12 @@ function hasPairs(L) {
 const GAMES = 80, GAMES_B = 24;   /* 7/12: un po' meno (c'è anche il giocatore a caso) */                                     /* 6/12: meno partite, con gli ostacoli nuovi il simulatore è più lento */
 /* 7/12: giocando a caso si deve vincere di rado (al massimo il 6% delle volte, 3% nei difficili, 15% nei livelli facili) */
 const casoMax = L => L.hard ? 0.03 : L.easy || easyAfter(L.n) ? 0.12 : 0.06;
-function tune(L) {
+function tune(L, prev) {
   const med = T.need(L, GAMES, 'medio'), bra = T.need(L, GAMES_B, 'bravo');
-  const target = T.targetOf(L);
-  let m = 1; while (m < 200 && T.winRate(med, m) < target) m++;
-  /* 7/12: se a caso con quelle mosse si vince troppo spesso, si tolgono mosse finché non succede più (il bravo deve vincere lo stesso) */
-  const cas = T.need(L, 100, 'caso'), cap = casoMax(L);
-  while (m > 10 && T.winRate(cas, m) > cap) m--;
+  const target = T.targetOf(L, prev);
+  /* 7/12: se a caso con quelle mosse si vince troppo spesso, si tolgono mosse; dall'8/12 solo finché il medio resta entro 8 punti
+     dall'obiettivo (prima senza freno: i normali finivano fra il 10% e il 69%) */
+  const cas = T.need(L, 100, 'caso'), m = T.movesFor(L, prev, med, cas);
   return { m, bravo: T.winRate(bra, m), medio: T.winRate(med, m), medio5: T.winRate(med, m + 5), bmed: bra[bra.length >> 1], caso: T.winRate(cas, m), target };
 }
 /* 6/12, l'utente: "i livelli son troppo semplici, non posso finire in 2 o 1 mossa. anche quelli semplici devono avere almeno una decina
@@ -518,10 +517,10 @@ function gen(n, prev, prev2) {                                      /* un livell
     }
     if (qb < MIN_BRAVO || hasPairs(L)) continue;
     let r;
-    try { r = tune(L); } catch (e) { continue; }
+    try { r = tune(L, prev); } catch (e) { continue; }
     L.n = n;
     if (r.bmed < MIN_BRAVO - 1) continue;
-    const fine = x => okMoves(x.L, x.r.m) && x.r.bravo >= 0.87 && x.r.caso <= casoMax(x.L) && x.r.medio >= x.r.target - 0.27;
+    const fine = x => okMoves(x.L, x.r.m) && x.r.bravo >= 0.87 && x.r.caso <= casoMax(x.L) && x.r.medio >= x.r.target - 0.08;
     if (fine({ L, r })) { best = { L, r }; break; }
     const bad = x => (okMoves(x.L, x.r.m) ? 0 : Math.abs(x.r.m - 27) / 10) + Math.max(0, x.r.caso - casoMax(x.L)) * 20 + Math.max(0, 0.9 - x.r.bravo) * 5 + Math.max(0, x.r.target - 0.27 - x.r.medio) * 5;
     if (r.bravo >= 0.7 && (!best2 || bad({ L, r }) < bad(best2))) best2 = { L, r };
