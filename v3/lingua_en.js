@@ -1,5 +1,6 @@
 /* Stelladrop — vocabolario inglese (6/12/2026). Chiave = testo italiano esatto (con {0}, {1} al posto dei valori). Lo usa lingua.js. */
 window.V3_EN_DICT = {
+"Creazione livello…": "Creating level…",
 "Seme": "Seed",
 "Germoglio": "Sprout",
 "Piantina": "Seedling",

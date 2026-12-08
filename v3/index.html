@@ -119,6 +119,13 @@
   @keyframes pulse { 50% { transform: scale(1.05); } }
   #wrap { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; }
   #stage { position: relative; width: calc(var(--cs) * 5); height: calc(var(--cs) * 8); touch-action: none; }
+  /* 8/12: il livello parte quando i disegni sono pronti; intanto la scacchiera è vuota e, dopo un attimo, «Creazione livello…» */
+  #stage.lvwait .lay > * { opacity: 0; }
+  #lvMsg { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); white-space: nowrap; font: 900 21px var(--fd); color: #fff;
+    background: rgba(32, 52, 84, .85); border-radius: 22px; padding: 11px 22px; box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
+    opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 6; }
+  #stage.lvmsg #lvMsg { opacity: 1; animation: lvPulse 1.1s ease-in-out infinite; }
+  @keyframes lvPulse { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.06); } }
   #frame { position: absolute; left: -7px; right: -7px; top: calc(var(--cs) - 7px); bottom: -7px; border-radius: 16px; background: #b9bfc1; box-shadow: inset 0 0 0 3px #8f989c, 0 4px 0 rgba(0,0,0,.15); }
   #cells { position: absolute; left: 0; top: var(--cs); width: 100%; height: calc(100% - var(--cs)); display: grid; grid-template-columns: repeat(5, 1fr); grid-auto-rows: var(--cs); }
   #cells div { background: var(--field); border-radius: 6px; margin: 1px; }
@@ -991,9 +998,10 @@
       <div class="lay" id="darkLay"></div>  <!-- buio -->
       <div class="lay" id="lampLay"></div>  <!-- lanterne (si vedono anche al buio) e anteprima del pezzo -->
       <div id="pwHint"></div>
+      <div id="lvMsg">Creazione livello…</div>
     </div>
     <div id="foot">
-      <div class="nxbox"><span class="nx"><img id="nextImg" alt=""></span>Prossimo</div>
+      <div class="nxbox"><span class="nx"><img id="nextImg" alt="" decoding="sync"></span>Prossimo</div>
       <div id="pws" style="display:flex;gap:8px"></div>
     </div>
   </div>
@@ -1043,7 +1051,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261208-1859</p>
+    <p class="ver" id="ver">versione 20261208-1949</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -1076,20 +1084,20 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261208-1859"></script>
-<script src="lingua.js?v=20261208-1859"></script>
-<script src="../v2/suoni.js?v=20261208-1859"></script>
-<script src="musica.js?v=20261208-1859"></script>
-<script src="logica.js?v=20261208-1859"></script>
-<script src="livelli.js?v=20261208-1859"></script>
-<script src="serra.js?v=20261208-1859"></script>
-<script src="puzzle.js?v=20261208-1859"></script>
-<script src="mondo.js?v=20261208-1859"></script>
-<script src="minigioco.js?v=20261208-1859"></script>
-<script src="prova.js?v=20261208-1859"></script>
-<script src="prova_regole.js?v=20261208-1859"></script>
-<script src="prova_v3.js?v=20261208-1859"></script>
-<script src="prova_v4.js?v=20261208-1859"></script>
+<script src="lingua_en.js?v=20261208-1949"></script>
+<script src="lingua.js?v=20261208-1949"></script>
+<script src="../v2/suoni.js?v=20261208-1949"></script>
+<script src="musica.js?v=20261208-1949"></script>
+<script src="logica.js?v=20261208-1949"></script>
+<script src="livelli.js?v=20261208-1949"></script>
+<script src="serra.js?v=20261208-1949"></script>
+<script src="puzzle.js?v=20261208-1949"></script>
+<script src="mondo.js?v=20261208-1949"></script>
+<script src="minigioco.js?v=20261208-1949"></script>
+<script src="prova.js?v=20261208-1949"></script>
+<script src="prova_regole.js?v=20261208-1949"></script>
+<script src="prova_v3.js?v=20261208-1949"></script>
+<script src="prova_v4.js?v=20261208-1949"></script>
 <script>
 (function () {
   'use strict';
@@ -1694,18 +1702,19 @@
     P.inLv = !dbgRun && !infinite() ? i + 1 : 0; save();
     if (!dbgRun) { if (P.trL !== i) { P.trL = i; P.trN = 0; } P.trN++; EV('ls', i + 1, P.trN, L[i].hard ? 1 : 0, infinite() ? 1 : 0); }   /* registro: tentativo n° sul livello */
     lvI = i; tries++; lvT0 = now(); s = V.newGame(L[i], Q.has('seed') ? +Q.get('seed') + tries * 101 : L[i].seed);   /* stessi pezzi a ogni tentativo (6/12) */
-    enterGame(i); lvLive = !dbgRun; lvSave();
+    const rd = enterGame(i); lvLive = !dbgRun; lvSave();
     if (L[i].hard) hardBanner();
     /* poteri nuovi, poi la scritta della prima volta */
     const nu = POWERS.find(p => i >= p.at && !P.pwOn[p.id]);
     if (nu) { P.pwOn[nu.id] = true; P.pw[nu.id] = (P.pw[nu.id] || 0) + PW_GIFT; save(); renderPowers(); newPower(nu, () => maybeHint(i)); }
     else maybeHint(i);
+    return rd;                                                        /* pronto quando i disegni sono a posto (le prove lo aspettano) */
   }
   function enterGame(i) {
     show('game');
     $('lvName').innerHTML = T('Livello ') + (i + 1) + ' · ' + L[i].name + (L[i].hard ? T('<span class="lvhard">Difficile</span>') : '');
     busy = false; aimCol = Math.floor(s.C / 2); pwMode = null;
-    renderPowers(); fit(); drawAll(); drawGoals(); drawMoves(); drawNext(); showAim();
+    renderPowers(); fit(); drawAll(); drawGoals(); drawMoves(); drawNext(); showAim(); return lvIn();
   }
   /* 6/12 notte, l'utente: "royal match se chiudi l'app, torna esattamente dov'eri rimasto". La partita si salva a ogni mossa (solo su questo
      telefono) e, riaprendo, si riprende da lì senza perdere la vita. Si cancella quando il livello finisce: vinto, perso o lasciato. */
@@ -1749,7 +1758,7 @@
   const tf = (r, c) => `translate(${c * cs}px, ${(r + 1) * cs}px)`;
   function makePiece(id, g, r, c, cls, src) {
     const el = document.createElement('div'); el.className = 'piece' + (cls ? ' ' + cls : '');
-    el.innerHTML = src && src.startsWith('spr:') ? `<i class="spr ${src.slice(4)}"></i>` : `<img src="${src || pic(g)}" alt="" draggable="false">`;
+    el.innerHTML = src && src.startsWith('spr:') ? `<i class="spr ${src.slice(4)}"></i>` : `<img decoding="sync" src="${src || pic(g)}" alt="" draggable="false">`;
     el.style.transform = tf(r, c); el.dataset.g = g;
     $('pcLay').appendChild(el); if (id != null) pcs.set(id, el); return el;
   }
@@ -1759,19 +1768,19 @@
   const vaseM = new Map(), antM = new Map(), fireM = new Map(), lampM = new Map(), webM = new Map(), darkM = new Map(), rockM = new Map();
   const FLY_IMG = 'art/farfalla.webp', WEB_IMG = 'art/ragnatela.webp', LAMP_IMG = 'art/lanterna.webp', LAMP_ON = 'art/lanterna_accesa.webp';   /* disegni dell'utente (6/12) */   /* provvisori (6/12) */
   function addFly(el) { if (el && !el.querySelector('.bfly')) { const b = document.createElement('i'); b.className = 'bfly'; el.appendChild(b); } }
-  function makeLamp(x, r, c) { const el = document.createElement('div'); el.className = 'lamp'; el.style.transform = tf(r, c); el.innerHTML = `<img src="${LAMP_IMG}" alt="">`; $('lampLay').appendChild(el); lampM.set(x.id, el); return el; }
+  function makeLamp(x, r, c) { const el = document.createElement('div'); el.className = 'lamp'; el.style.transform = tf(r, c); el.innerHTML = `<img decoding="sync" src="${LAMP_IMG}" alt="">`; $('lampLay').appendChild(el); lampM.set(x.id, el); return el; }
   function makeWeb(i) { const el = document.createElement('div'); el.className = 'webc'; el.style.transform = tf(Math.floor(i / s.C), i % s.C); $('webLay').appendChild(el); webM.set(i, el); return el; }
   function makeDark(i) { const r = Math.floor(i / s.C), c = i % s.C, el = document.createElement('div'); el.className = 'dkc'; el.style.transform = tf(r, c); el.style.backgroundPosition = `${-c * cs}px ${-r * cs}px`; $('darkLay').appendChild(el); darkM.set(i, el); return el; }
   function threads(x, y, n) {                                         /* pezzetti della ragnatela strappata (disegni dell'utente, 6/12) */
     for (let k = 0; k < n; k++) {
-      const d = document.createElement('img'); d.className = 'rgp'; d.src = MY + 'ragn_p' + (1 + k % 5) + '.webp'; d.style.left = x + 'px'; d.style.top = y + 'px'; $('fx').appendChild(d);
+      const d = document.createElement('img'); d.className = 'rgp'; d.decoding = 'sync'; d.src = MY + 'ragn_p' + (1 + k % 5) + '.webp'; d.style.left = x + 'px'; d.style.top = y + 'px'; $('fx').appendChild(d);
       const a = Math.random() * Math.PI * 2, R = cs * (.45 + Math.random() * .5), rot = (Math.random() - .5) * 360;
       anim(d, [{ transform: `translate(-50%,-50%) rotate(0) scale(.5)`, opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(a) * R * .6}px), calc(-50% + ${Math.sin(a) * R * .6 - cs * .2}px)) rotate(${rot * .5}deg) scale(1)`, opacity: 1, offset: .35 },
         { transform: `translate(calc(-50% + ${Math.cos(a) * R}px), calc(-50% + ${Math.sin(a) * R + cs * .6}px)) rotate(${rot}deg) scale(.8)`, opacity: 0 }], 700 + Math.random() * 300, 'ease-out').then(() => d.remove());
     }
   }
   function flyArc(src, x0, y0, x1, y1, size) {                        /* farfalla che cambia pezzo */
-    const f = document.createElement('img'); f.className = 'fly'; f.src = src; f.style.width = f.style.height = size + 'px'; document.body.appendChild(f);
+    const f = document.createElement('img'); f.className = 'fly'; f.decoding = 'sync'; f.src = src; f.style.width = f.style.height = size + 'px'; document.body.appendChild(f);
     const mx = (x0 + x1) / 2, my = Math.min(y0, y1) - cs * .9, h = size / 2;
     return anim(f, [{ transform: `translate(${x0 - h}px, ${y0 - h}px) rotate(-10deg)` }, { transform: `translate(${mx - h}px, ${my - h}px) rotate(15deg) scale(1.15)`, offset: .5 },
       { transform: `translate(${x1 - h}px, ${y1 - h}px) rotate(8deg)` }], 620, 'ease-in-out').then(() => f.remove());
@@ -1782,26 +1791,26 @@
   function makeAnt(x, r, c) { const el = makePiece(null, 0, r, c, 'ant', 'spr:formica'); antM.set(x.id, el); return el; }
   function makeFire(x, r, c) {
     const el = document.createElement('div'); el.className = 'fire'; el.style.transform = tf(r, c);
-    el.innerHTML = `<img src="${FIRE_IMG}" alt=""><i></i><i></i><i></i><i></i><b>${x.fire}</b>`; $('bushLay').appendChild(el); fireM.set(x.id, el); return el;
+    el.innerHTML = `<img decoding="sync" src="${FIRE_IMG}" alt=""><i></i><i></i><i></i><i></i><b>${x.fire}</b>`; $('bushLay').appendChild(el); fireM.set(x.id, el); return el;
   }
-  function makeRock(x, r, c) { const el = document.createElement('div'); el.className = 'rock'; el.style.transform = tf(r, c); el.innerHTML = `<img src="${(r + c) % 2 ? ROCK_IMG2 : ROCK_IMG}" alt="">`; $('bushLay').appendChild(el); rockM.set(x.id, el); return el; }   /* due massi diversi, a scacchiera */
+  function makeRock(x, r, c) { const el = document.createElement('div'); el.className = 'rock'; el.style.transform = tf(r, c); el.innerHTML = `<img decoding="sync" src="${(r + c) % 2 ? ROCK_IMG2 : ROCK_IMG}" alt="">`; $('bushLay').appendChild(el); rockM.set(x.id, el); return el; }   /* due massi diversi, a scacchiera */
   const bushV = (r, c) => 1 + (c + 2 * r) % 3;                        /* variante del cespuglio: le vicine sono diverse */
   function makeBush(x, r, c) {
     if (x.zolla) {                                                     /* zolla: il pezzo sepolto spunta dalla terra (7/12) */
       const e = document.createElement('div'); e.className = 'bush zolla'; e.style.transform = tf(r, c);
-      e.innerHTML = `<img class="bs zl" src="${ZOLLA_IMG}" alt="">${x.hide ? `<img class="hid" src="${pic(x.hide)}" alt="">` : ''}`;
+      e.innerHTML = `<img decoding="sync" class="bs zl" src="${ZOLLA_IMG}" alt="">${x.hide ? `<img decoding="sync" class="hid" src="${pic(x.hide)}" alt="">` : ''}`;
       $('bushLay').appendChild(e); bushes.set(x.id, e); return e;
     }
     if (x.rovo) {                                                      /* rovo: il pezzo inglobato si vede in mezzo */
       const e = document.createElement('div'); e.className = 'bush rovo'; e.style.transform = tf(r, c);
       if (x.bush === 1) e.classList.add('leggero');
-      e.innerHTML = `${x.hide ? `<img class="hid" src="${pic(x.hide)}" alt="">` : ''}<img class="bs rp" src="${ROVI_IMG}" alt=""><img class="bs rl" src="${ROVI_F}" alt="">`;
+      e.innerHTML = `${x.hide ? `<img decoding="sync" class="hid" src="${pic(x.hide)}" alt="">` : ''}<img decoding="sync" class="bs rp" src="${ROVI_IMG}" alt=""><img decoding="sync" class="bs rl" src="${ROVI_F}" alt="">`;
       $('bushLay').appendChild(e); bushes.set(x.id, e); return e;
     }
     const el = document.createElement('div'); el.className = 'bush' + (x.bush === 1 ? ' rado' : '');
     el.style.transform = tf(r, c);
     const v = bushV(r, c);
-    el.innerHTML = `${x.hide ? `<img class="hid" src="${pic(x.hide)}" alt="">` : ''}<img class="bs tk" src="${MY}cesp_spesso${v}.webp" alt=""><img class="bs th" src="${MY}cesp_rado${v}.webp" alt="">`;
+    el.innerHTML = `${x.hide ? `<img decoding="sync" class="hid" src="${pic(x.hide)}" alt="">` : ''}<img decoding="sync" class="bs tk" src="${MY}cesp_spesso${v}.webp" alt=""><img decoding="sync" class="bs th" src="${MY}cesp_rado${v}.webp" alt="">`;
     $('bushLay').appendChild(el); bushes.set(x.id, el); return el;
   }
   function drawAll() {
@@ -1815,9 +1824,73 @@
     aimEl = makePiece(null, s.cur, -1, aimCol, 'aim', curSrc());
     ghostEl = makePiece(null, s.cur, 0, 0, 'ghost', curSrc()); ghostEl.style.display = 'none'; $('lampLay').appendChild(ghostEl);   /* l'anteprima si vede anche al buio */
   }
-  const goalIc = g => g.type === 'make' ? `<img src="${pic(g.g)}" alt="">` : g.type === 'vase' ? '<span class="vaseic"></span>' : g.type === 'ant' ? `<img src="${ANT_IMG}" alt="">`
-    : g.type === 'rovo' ? `<img src="${ROVI_IMG}" alt="">` : g.type === 'palude' ? '<span class="swic"></span>' : g.type === 'fly' ? `<img src="${FLY_IMG}" alt="">`
-    : g.type === 'web' ? `<img src="${WEB_IMG}" alt="" style="background:#7a8aa3;border-radius:50%">` : g.type === 'lamp' ? `<img src="${LAMP_IMG}" alt="">` : g.type === 'zolla' ? '<span class="swic zlic"></span>' : '<span class="bushic"></span>';
+  /* 8/12, l'utente: "una pianta fiorita, dopo il merge non si è vista volare negli obiettivi, ha fatto il merge e poi è scomparsa… dobbiamo
+     caricare tutti gli oggetti che servono al livello quando parte!", poi "a volte non si vedono nemmeno i cespugli. fino a che tutto non è
+     caricato il livello non deve partire, eventualmente mettiamo una scritta tipo creazione livello, oppure un'animazione che mette i pezzi
+     uno alla volta sulla scacchiera". All'inizio si caricano e si preparano tutti i disegni che possono servire: i pezzi fino a due gradini
+     sopra il più alto del livello, gli ostacoli che ci sono (con i pezzetti che volano), Ape, Jolly e moneta. Intanto la scacchiera resta
+     vuota (dopo un attimo «Creazione livello…») e non si gioca; poi i pezzi entrano uno alla volta, dal basso. In più i disegni della
+     scacchiera e quelli che volano hanno decoding="sync": l'iPhone li disegna subito invece di lasciarli vuoti (i pezzi sono 512×512 e
+     Safari li prepara «dopo», anche a volo finito). */
+  const LV_KEEP = []; let lvTok = 0;
+  function lvPics() {
+    const u = new Set(), add = x => u.add(x), on = k => s.grid.some(x => x && x[k]), gl = t => s.goals.some(g => g.type === t);
+    let top = 2;
+    [s.cur, s.next].concat(s.grid.map(x => x && (x.g || x.hide)), s.goals.map(g => g.g)).forEach(g => { if (typeof g === 'number' && g > top) top = g; });
+    for (let g = 1; g <= Math.min(12, top + 2); g++) add(pic(g));
+    [SPI.ape, MY + 'ape_anim.webp', ART + 'ui/moneta.webp'].forEach(add);
+    if (P.pwOn && P.pwOn.jolly) add(JOLLY);
+    if (s.grid.some(x => x && x.bush && !x.rovo && !x.zolla) || gl('bush')) {
+      for (let k = 1; k <= 12; k++) { if (k <= 3) { add(MY + 'cesp_spesso' + k + '.webp'); add(MY + 'cesp_rado' + k + '.webp'); } add(ART + 'mondo1/cespuglio/foglia' + k + '.webp'); }
+    }
+    if (on('rovo') || gl('rovo')) [ROVI_IMG, ROVI_F].concat(ROVO_P).forEach(add);
+    if (on('zolla') || gl('zolla')) [ZOLLA_IMG].concat(ZOLLA_P).forEach(add);
+    if (on('vase') || gl('vase')) [1, 2, 3].forEach(h => add(vasoImg(h)));
+    if (on('ant') || gl('ant')) [ANT_IMG, MY + 'formica_anim.webp'].forEach(add);
+    if (on('fire')) add(FIRE_IMG);
+    if (on('rock')) [ROCK_IMG, ROCK_IMG2].forEach(add);
+    if (on('lamp') || gl('lamp')) [LAMP_IMG, LAMP_ON].forEach(add);
+    if (on('fly') || gl('fly')) [FLY_IMG, MY + 'farfalla_anim.webp'].forEach(add);
+    if ((s.web || []).some(Boolean) || gl('web')) { add(WEB_IMG); for (let k = 1; k <= 5; k++) add(MY + 'ragn_p' + k + '.webp'); }
+    if ((s.dark || []).some(Boolean)) add(MY + 'buio.webp');
+    if ((s.sw || []).some(Boolean) || gl('palude')) add(MY + 'palude.webp');
+    return [...u];
+  }
+  function lvPrep(urls) {                                             /* pronti tutti, o al massimo dopo 5 secondi */
+    LV_KEEP.length = 0;
+    const one = im => im.decode ? im.decode().catch(() => {}) : (im.complete ? null : new Promise(r => { im.onload = im.onerror = r; }));
+    const more = urls.map(src => { const im = new Image(); im.src = src; LV_KEEP.push(im); return im; });
+    return Promise.race([Promise.all([...$('stage').querySelectorAll('img')].concat(more).map(one)), wait(5000)]);
+  }
+  async function lvIn(then) {
+    const tok = ++lvTok, st = $('stage'); busy = true; st.classList.add('lvwait');
+    const msg = setTimeout(() => { if (tok === lvTok) st.classList.add('lvmsg'); }, 300 * SPD);
+    await lvPrep(lvPics()); clearTimeout(msg);
+    if (tok !== lvTok) return;
+    const cells = new Map();                                          /* i disegni di una casella entrano insieme, dal basso */
+    ['bushLay', 'pcLay', 'webLay', 'darkLay', 'lampLay'].forEach(k => [...$(k).children].forEach(el => {
+      if (el.style.display === 'none') return;
+      const m = /translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(el.style.transform) || [0, 0, 0], key = m[2] + ',' + m[1];
+      if (!cells.has(key)) cells.set(key, { x: +m[1], y: +m[2], els: [] });
+      cells.get(key).els.push(el);
+    }));
+    const order = [...cells.values()].sort((p, q) => q.y - p.y || p.x - q.x);
+    const step = Math.min(45, 520 / Math.max(1, order.length)) * SPD, dur = 260 * SPD;
+    order.forEach((c, k) => c.els.forEach(el => {
+      try {
+        el.animate([{ transform: el.style.transform + ' scale(.25)', opacity: 0 }, { transform: el.style.transform + ' scale(1.1)', opacity: 1, offset: .65 }, { transform: el.style.transform, opacity: 1 }],
+          { duration: Math.max(1, dur), delay: k * step, easing: 'ease-out', fill: 'backwards' });
+      } catch (e) { /* senza animazioni */ }
+    }));
+    st.classList.remove('lvwait', 'lvmsg');
+    if (order.length) snd('spawn');
+    await new Promise(r => setTimeout(r, order.length * step + dur));
+    if (tok !== lvTok) return;
+    busy = false; if (then) then();
+  }
+  const goalIc = g => g.type === 'make' ? `<img decoding="sync" src="${pic(g.g)}" alt="">` : g.type === 'vase' ? '<span class="vaseic"></span>' : g.type === 'ant' ? `<img decoding="sync" src="${ANT_IMG}" alt="">`
+    : g.type === 'rovo' ? `<img decoding="sync" src="${ROVI_IMG}" alt="">` : g.type === 'palude' ? '<span class="swic"></span>' : g.type === 'fly' ? `<img decoding="sync" src="${FLY_IMG}" alt="">`
+    : g.type === 'web' ? `<img decoding="sync" src="${WEB_IMG}" alt="" style="background:#7a8aa3;border-radius:50%">` : g.type === 'lamp' ? `<img decoding="sync" src="${LAMP_IMG}" alt="">` : g.type === 'zolla' ? '<span class="swic zlic"></span>' : '<span class="bushic"></span>';
   function drawGoals() {
     const el = $('goals'), ics = s.goals.map(goalIc), key = ics.join('|');
     if (el._ics !== key || el.children.length !== ics.length) {           /* icone nuove (altro livello): si rifà; se no cambia solo il numero */
@@ -2049,7 +2122,7 @@
   function leaves(x, y, n, size, rovo) {                               /* rovo: anche pezzetti di rovo (more, spine); 'zolla': solo terra */
     const k0 = size || cs;
     for (let k = 0; k < n; k++) {
-      const d = document.createElement('img'); d.className = 'leaf'; d.src = rovo === 'zolla' ? ZOLLA_P[k % 3] : rovo && k % 2 === 0 ? ROVO_P[Math.floor(Math.random() * 5)] : `${ART}mondo1/cespuglio/foglia${1 + Math.floor(Math.random() * 12)}.webp`;
+      const d = document.createElement('img'); d.className = 'leaf'; d.decoding = 'sync'; d.src = rovo === 'zolla' ? ZOLLA_P[k % 3] : rovo && k % 2 === 0 ? ROVO_P[Math.floor(Math.random() * 5)] : `${ART}mondo1/cespuglio/foglia${1 + Math.floor(Math.random() * 12)}.webp`;
       d.style.left = x + 'px'; d.style.top = y + 'px'; $('fx').appendChild(d);
       const dx = (Math.random() - .5) * k0 * 2.2, up = k0 * (.4 + Math.random() * .6), rot = (Math.random() - .5) * 540;
       anim(d, [{ transform: 'translate(0,0) rotate(0)', opacity: 1 },
@@ -2066,7 +2139,7 @@
   /* un'icona che vola da un punto dello schermo a un elemento (premi verso la barra, pezzi verso gli obiettivi) */
   function flyTo(src, x, y, size, toEl, then) {
     const to = toEl.getBoundingClientRect();
-    const f = document.createElement('img'); f.className = 'fly'; f.src = src; f.style.width = f.style.height = size + 'px'; document.body.appendChild(f);
+    const f = document.createElement('img'); f.className = 'fly'; f.decoding = 'sync'; f.src = src; f.style.width = f.style.height = size + 'px'; document.body.appendChild(f);
     const x0 = x - size / 2, y0 = y - size / 2, dx = to.left + to.width / 2 - x, dy = to.top + to.height / 2 - y;
     return anim(f, [{ transform: `translate(${x0}px, ${y0}px) scale(1.2)` }, { transform: `translate(${x0 + dx * .35}px, ${y0 + dy * .35 - 60}px) scale(1.05)`, offset: .4 },
       { transform: `translate(${x0 + dx}px, ${y0 + dy}px) scale(.45)` }], 620, 'ease-in-out').then(() => { f.remove(); if (then) then(); });
@@ -2451,7 +2524,7 @@
     const step = 70 * Math.max(SPD, .05);
     ims.forEach(([ce, im], n) => setTimeout(() => {
       if (!ce || !im) return;
-      const r = ce.getBoundingClientRect(), f = document.createElement('img'); f.className = 'fly'; f.src = im.src; f.style.width = f.style.height = r.width + 'px'; document.body.appendChild(f);
+      const r = ce.getBoundingClientRect(), f = document.createElement('img'); f.className = 'fly'; f.decoding = 'sync'; f.src = im.src; f.style.width = f.style.height = r.width + 'px'; document.body.appendChild(f);
       anim(f, [{ transform: `translate(${bb.left + bb.width / 2 - r.width / 2}px, ${bb.top}px) scale(.5)` }, { transform: `translate(${r.left}px, ${r.top}px) scale(1)` }], 280, 'cubic-bezier(.3,.6,.4,1)').then(() => { f.remove(); im.style.visibility = ''; pop(im, 1.2); });
     }, 250 * Math.max(SPD, .05) + n * step));
     setTimeout(() => { busy = false; if (SB.queue && SB.queue.length) toast(T('Gli altri pezzi aspettano sul pulsante: escono gratis.')); }, 250 * Math.max(SPD, .05) + cells.length * step + 300 * Math.max(SPD, .05));
@@ -2478,9 +2551,9 @@
       let inner = '', cls = 'scl';
       if (x && x.bush) {
         const rd = S.rado(g, i); cls += rd ? ' rado' : ' fitto';
-        inner = (rd ? `<img class="hid" src="${x.hide.g ? pic(x.hide.g) : prizeImg(x.hide.rw, 1)}" alt="">` : '') + `<img class="bs" src="${MY}cesp_${rd ? 'aperto' : 'spesso'}${bushV(r, c)}.webp" alt="">`;
-      } else if (x && x.g) inner = `<img class="p" src="${pic(x.g)}" alt="">`;
-      else if (x && x.rw) { inner = `<img class="p rw${x.t >= S.RW[x.rw].length ? ' max' : ''}" src="${prizeImg(x.rw, x.t)}" alt="">`; if (P.rws) P.rws[x.rw + x.t] = 1; }   /* collezione: premi visti; all'ultimo gradino pulsa */
+        inner = (rd ? `<img decoding="sync" class="hid" src="${x.hide.g ? pic(x.hide.g) : prizeImg(x.hide.rw, 1)}" alt="">` : '') + `<img decoding="sync" class="bs" src="${MY}cesp_${rd ? 'aperto' : 'spesso'}${bushV(r, c)}.webp" alt="">`;
+      } else if (x && x.g) inner = `<img decoding="sync" class="p" src="${pic(x.g)}" alt="">`;
+      else if (x && x.rw) { inner = `<img decoding="sync" class="p rw${x.t >= S.RW[x.rw].length ? ' max' : ''}" src="${prizeImg(x.rw, x.t)}" alt="">`; if (P.rws) P.rws[x.rw + x.t] = 1; }   /* collezione: premi visti; all'ultimo gradino pulsa */
       return `<div class="${cls}" data-i="${i}">${inner}</div>`;
     }));
     $('sboard').querySelectorAll('.drag, .tgt').forEach(e => e.classList.remove('drag', 'tgt'));   /* le caselle rimaste uguali tengono le classi */
@@ -2503,7 +2576,7 @@
     if (!drag) return;
     if (!drag.on && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 7) {
       drag.on = true; const x = getSerra().grid[drag.i];
-      const f = document.createElement('img'); f.className = 'fly'; f.src = x.g ? pic(x.g) : prizeImg(x.rw, x.t); f.style.width = f.style.height = sc * 1.1 + 'px';
+      const f = document.createElement('img'); f.className = 'fly'; f.decoding = 'sync'; f.src = x.g ? pic(x.g) : prizeImg(x.rw, x.t); f.style.width = f.style.height = sc * 1.1 + 'px';
       document.body.appendChild(f); drag.el = f; const ce = cellEl(drag.i); if (ce) ce.classList.add('drag');
     }
     if (drag.on) {
@@ -2587,7 +2660,7 @@
     if (ce && im) {
       const bb = $('genBtn').getBoundingClientRect(), r = ce.getBoundingClientRect();
       im.style.visibility = 'hidden';
-      const f = document.createElement('img'); f.className = 'fly'; f.src = im.src; f.style.width = f.style.height = r.width + 'px'; document.body.appendChild(f);
+      const f = document.createElement('img'); f.className = 'fly'; f.decoding = 'sync'; f.src = im.src; f.style.width = f.style.height = r.width + 'px'; document.body.appendChild(f);
       anim(f, [{ transform: `translate(${bb.left + bb.width / 2 - r.width / 2}px, ${bb.top}px) scale(.5)` }, { transform: `translate(${r.left}px, ${r.top}px) scale(1)` }], 260, 'cubic-bezier(.3,.6,.4,1)').then(() => { f.remove(); im.style.visibility = ''; });
     }
   };
@@ -4176,6 +4249,7 @@
     $('lvName').innerHTML = tl`Sfida con ${esc(side === 'a' ? c.bn : c.an)}` + `<span class="lvhard chT">${c.crit === 'mv' ? T('meno mosse') : T('meno tempo')}</span>`;
     busy = false; aimCol = Math.floor(s.C / 2); pwMode = null;
     renderPowers(); fit(); drawAll(); drawGoals(); drawMoves(); drawNext(); showAim();
+    lvIn(() => { if (chRun && chRun.c === c) chRun.t0 = now(); });   /* il minuto parte quando i pezzi sono a posto */
     clearInterval(chTick); chTick = setInterval(() => {
       if (!(chRun && !chRun.mg && $('game').classList.contains('on'))) { clearInterval(chTick); return; }
       drawMoves();
@@ -4259,7 +4333,7 @@
     s = V.newGame(Lp, Lp.seed); show('game');
     $('lvName').textContent = T('Prova') + ' ' + (k + 1);
     busy = false; aimCol = Math.floor(s.C / 2); pwMode = null;
-    renderPowers(); fit(); drawAll(); drawGoals(); drawMoves(); drawNext(); showAim();
+    renderPowers(); fit(); drawAll(); drawGoals(); drawMoves(); drawNext(); showAim(); lvIn();
     if (Lp.hint && !prGet()[k]) { const c = ov(tl`<h2>Prova ${k + 1}</h2><p>${Lp.hint}</p><button class="bt" id="okBtn">Ho capito!</button>`); c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); }; }   /* la novità del blocco, la prima volta */
   }
   function prEnd(k, win) {
@@ -4292,13 +4366,13 @@
   dailyBadge();
 
   /* ---------- per le prove automatiche ---------- */
-  window.__v3 = { state: () => s, busy: () => busy, start: i => start(i, true), lvI: () => lvI, evCfg: o => { EVCFG = o; renderEvBtn(); }, evCfgGet: () => JSON.parse(JSON.stringify(EVCFG)), ch: { go: (c, side) => chGo(c, side), done: r => chDone(r), run: () => chRun, fr: () => FR, state: c => chState(c), win: c => chWinner(c), settle: () => chSettle(), add: c => addFriend(c), code: () => myCode(), url: u => invUrl(u) }, push: { on: () => !!PUSH, reg: () => pushReg(), key: t => pushKey(t), open: () => pushOpen() }, ads: on => { ADS = !!on; }, evNow: t => evNow(t), mus: () => MUS.state(), drop: c => { doDrop(c); }, P: () => P, home: goHome, save,
+  window.__v3 = { state: () => s, busy: () => busy, lvKeep: () => LV_KEEP, lvIn: () => lvIn(), start: i => start(i, true), lvI: () => lvI, evCfg: o => { EVCFG = o; renderEvBtn(); }, evCfgGet: () => JSON.parse(JSON.stringify(EVCFG)), ch: { go: (c, side) => chGo(c, side), done: r => chDone(r), run: () => chRun, fr: () => FR, state: c => chState(c), win: c => chWinner(c), settle: () => chSettle(), add: c => addFriend(c), code: () => myCode(), url: u => invUrl(u) }, push: { on: () => !!PUSH, reg: () => pushReg(), key: t => pushKey(t), open: () => pushOpen() }, ads: on => { ADS = !!on; }, evNow: t => evNow(t), mus: () => MUS.state(), drop: c => { doDrop(c); }, P: () => P, home: goHome, save,
     ov: () => $('ov').classList.contains('on') ? $('ov').textContent.replace(/\s+/g, ' ').trim() : '',
     scr: () => ['home', 'game', 'serraScr'].find(x => $(x).classList.contains('on')),
     time: ms => { TOFF += ms; renderBar(); }, now, notiList: () => notiList().map(n => ({ id: n.id, title: n.title, at: +n.schedule.at })), srv: ms => { SRV = ms == null ? null : { s: Date.now() + ms, m: performance.now() }; srvFail = ms == null; srvRender(); }, playBtn: () => $('playBtn').textContent,
     power: { pick: tapPower, at: (r, c) => usePower(r, c) },
     redraw: () => { drawAll(); drawGoals(); showAim(); },
-    custom: lv => { lvI = 0; lvLive = false; s = V.newGame(Object.assign({ moves: 30, spawn: [1] }, lv), 7); busy = false; pwMode = null; show('game'); renderPowers(); fit(); drawAll(); drawGoals(); drawMoves(); drawNext(); showAim(); },
+    custom: lv => { lvTok++; $('stage').classList.remove('lvwait', 'lvmsg'); lvI = 0; lvLive = false; s = V.newGame(Object.assign({ moves: 30, spawn: [1] }, lv), 7); busy = false; pwMode = null; show('game'); renderPowers(); fit(); drawAll(); drawGoals(); drawMoves(); drawNext(); showAim(); },
     isSp: () => V.isSpecial(s.cur),
     unlock: (k, id) => unlockItem(k, id),
     fakeRank: (wk, all) => { wkRows = wk; rankRows = all; wkAt = rankAt = now(); renderRank(); },   /* prove: classifica finta */

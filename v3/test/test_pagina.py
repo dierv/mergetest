@@ -352,7 +352,18 @@ with sync_playwright() as pw:
     pg.evaluate("(() => { const P = __v3.P(); P.pz = PUZZLE.fresh(1); __v3.save(); __v3.home(); __v3.pz.layout(); })()")
 
     # Cesoie (6/12): dal livello 4; il pezzo scende di un gradino, l'altra metà in mano e lasciarla non costa mosse
-    pg.evaluate('__v3.start(3)')
+    # 8/12, l'utente: "dobbiamo caricare tutti gli oggetti che servono al livello quando parte!", poi "fino a che tutto non è caricato il livello
+    # non deve partire": finché i disegni non sono pronti la scacchiera è vuota e non si gioca, poi i pezzi entrano uno alla volta
+    pg.evaluate("window.__flyDec = []; new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.classList && n.classList.contains('fly')) __flyDec.push(n.decoding); }))).observe(document.body, { childList: true })")
+    w0 = pg.evaluate("(() => { __v3.start(3); return [document.getElementById('stage').classList.contains('lvwait'), __v3.busy()]; })()")
+    ok(w0 == [True, True], f'livello che parte: scacchiera vuota e niente mosse finché i disegni non sono pronti {w0}')
+    pg.wait_for_function('() => !__v3.busy()', timeout=10000)
+    lv = pg.evaluate("""(() => { const st = document.getElementById('stage'), im = [...st.querySelectorAll('img')], k = __v3.lvKeep(), s = __v3.state();
+      let top = 2; [s.cur, s.next].concat(s.grid.map(x => x && (x.g || x.hide)), s.goals.map(g => g.g)).forEach(g => { if (typeof g === 'number' && g > top) top = g; });
+      const nm = k.map(i => i.src.split('/').pop());
+      return [!st.classList.contains('lvwait') && !st.classList.contains('lvmsg'), im.length > 0 && im.every(i => i.complete && i.naturalWidth > 0), im.every(i => i.decoding === 'sync'),
+        k.length > 0 && k.every(i => i.complete && i.naturalWidth > 0), nm.includes('A' + Math.min(12, top + 2) + '.webp') && nm.includes('ape.webp'), nm.length]; })()""")
+    ok(lv[:5] == [True] * 5, f'livello pronto: disegni caricati e preparati, pezzi fino a due gradini oltre il più alto ({lv})')
     pg.wait_for_selector('#ov.on')
     ok('Cesoie' in pg.evaluate('__v3.ov()'), 'nuovo potere al livello 4: Cesoie')
     close_ov(pg); close_ov(pg)
@@ -369,6 +380,15 @@ with sync_playwright() as pw:
     idle(pg)
     ok(pg.evaluate('__v3.state().moves') == m0 and pg.evaluate('__v3.state().goals[0].got') == 2 and pg.evaluate('__v3.state().cur') == 2 and pg.evaluate('__v3.check()') == [], 'la metà lasciata non costa mosse, poi torna il pezzo di prima')
     ok(P(pg, 'P.pw.cesoie') == 1, 'una Cesoia usata')
+    ok(pg.evaluate("__flyDec.length > 0 && __flyDec.every(d => d === 'sync')"), f'i pezzi che volano agli obiettivi si disegnano subito ({pg.evaluate("__flyDec")})')
+    # disegni lenti (preparazione rallentata apposta): dopo un attimo «Creazione livello…», e non si gioca finché non sono pronti
+    pg.evaluate("(() => { window.__dec0 = HTMLImageElement.prototype.decode; HTMLImageElement.prototype.decode = function () { return new Promise(r => setTimeout(r, 3000)).then(() => __dec0.call(this)); }; __v3.lvIn(); })()")
+    pg.wait_for_timeout(120)
+    ok(pg.evaluate("document.getElementById('stage').classList.contains('lvmsg') && __v3.busy()") and 'Creazione livello' in pg.locator('#lvMsg').inner_text(), 'disegni lenti: «Creazione livello…» e niente mosse')
+    pg.screenshot(path=f'{SHOTS}/a9b_creazione_livello.png')
+    pg.evaluate('(() => { HTMLImageElement.prototype.decode = __dec0; })()')
+    pg.wait_for_function('() => !__v3.busy()', timeout=10000)
+    ok(not pg.evaluate("document.getElementById('stage').classList.contains('lvmsg')"), 'poi la scritta sparisce e si gioca')
 
     # poteri
     pg.evaluate('__v3.start(7)')
