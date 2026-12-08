@@ -134,4 +134,70 @@ function perPoco(L, m, games) {
   return n ? tot / n : 1;
 }
 
-module.exports = { TETTI, CLASSI, ingredienti, regalo, controlli, misura, mosse, minM, mediana, perPoco, vince };
+/* ================= Versione 3 (8/12 sera), dopo i voti dell'utente sulle due serie di prove =================
+   Cosa hanno detto i voti (claude/regole-livelli.md, §8):
+   - le classi di sopra non reggono: 3 «difficili» su 4 per lui erano «facili». Erano difficili per chi gioca d'istinto; lui usa più o
+     meno le mosse dell'attento, quindi aveva scorta. Per lui «giusta» = serve un secondo tentativo, o si vince con al massimo 3 mosse;
+   - nessun giocatore simulato prevede le sue mosse meglio del 25% circa: il metro migliore è attento e medio insieme (`stima`);
+   - facili per scorciatoia: regali nei cespugli che fanno da soli il pezzo dell'obiettivo, zolle che aprendosi danno il pezzo
+     dell'obiettivo, tanti pezzi bassi da fare con ostacoli da niente;
+   - giuste: zolle chiuse davvero (sotto i cespugli), uno o due pezzi alti da fare con gli ostacoli in mezzo, tanti colpi a strati;
+   - gli piacciono i tabelloni della serie 2 (pieni, con le figure, quasi sempre con un pezzo da fare). */
+const UTENTE = { k: -0.17, att: 0.46, med: 0.59, sigma: 0.25, formiche: 1.25 };   /* ln(mosse che gli servono) = k + att·ln(mediana attento) + med·ln(mediana medio) */
+const stima = (attMed, medMed, formiche) => Math.exp(UTENTE.k) * Math.pow(attMed, UTENTE.att) * Math.pow(medMed, UTENTE.med) * (formiche ? UTENTE.formiche : 1);
+const erf = x => { const t = 1 / (1 + 0.3275911 * Math.abs(x)); const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x); return x >= 0 ? y : -y; };
+const pVince = (m, N) => 0.5 * (1 + erf(Math.log((m + 0.5) / N) / UTENTE.sigma / Math.SQRT2));       /* quante volte vince al primo colpo con m mosse */
+const MOSSE3 = { F: 1.34, N: 1.05, D: 0.88 };                          /* mosse = stima × questo: lui vince al primo colpo circa 9 volte su 10, 6 su 10, 3 su 10 */
+
+/* com'è fatto il tabellone, per le regole della versione 3 */
+function struttura3(L) {
+  const { f, s } = ingredienti(L), C = s.C, R = s.R;
+  const mk = (L.goals || []).filter(g => g.make), goalMin = mk.length ? Math.min(...mk.map(g => g.make)) : 0, top = Math.max(0, ...mk.map(g => g.make));
+  let sepolti = 0, righe = 0, regaloOb = 0, zolleOb = 0, zolleScoperte = 0, zolleVicine = 0, morti = 0;
+  for (let r = 0; r < R; r++) if (s.grid.slice(r * C, r * C + C).some(Boolean)) righe++;
+  s.grid.forEach((x, i) => {
+    if (!x) return; const r = Math.floor(i / C), c = i % C, up = V.at(s, r - 1, c);
+    if ((x.bush || x.vase) && !x.zolla && up && (up.bush || up.vase || up.rock)) sepolti++;        /* ostacolo sotto un altro ostacolo */
+    if (x.zolla) { if (up) sepolti++; else zolleScoperte++;
+      if (goalMin && x.hide >= goalMin - 1) zolleOb++;
+      [[1, 0], [0, 1]].forEach(([dr, dc]) => { const y = V.at(s, r + dr, c + dc); if (y && y.zolla && y.hide === x.hide) zolleVicine++; }); }
+    if (x.bush && !x.zolla && !x.rovo && x.hide) { if (goalMin && x.hide >= goalMin - 1) regaloOb++; if (x.hide > f.maxSpawn && x.hide >= goalMin) morti++; }
+    if (x.g && x.g > f.maxSpawn && x.g >= goalMin) morti++;
+  });
+  const lavoro = f.colpi + 3 * f.zolle + 3 * f.formiche;                 /* quanto c'è da fare con gli ostacoli (una zolla chiusa vale 3 colpi) */
+  const peso = lavoro + f.fare;                                          /* più le mosse dei pezzi da fare */
+  const tipi = (L.goals || []).map(g => g.make ? 'pezzi' : Object.keys(g)[0]);
+  return { f, sepolti, righe, regaloOb, zolleOb, zolleScoperte, zolleVicine, morti, lavoro, peso, tipi, top, goalMin, mk };
+}
+/* controlli della versione 3: cosa non va (per tutte le classi) e per quali classi il tabellone è adatto */
+function controlli3(L, topBlocco) {
+  const st = struttura3(L), f = st.f, no = [];
+  if (st.regaloOb) no.push('regalo che fa da solo il pezzo dell\'obiettivo');
+  if (st.zolleOb) no.push('zolla che aprendosi dà il pezzo dell\'obiettivo');
+  if (st.zolleScoperte) no.push('zolla scoperta');
+  if (st.zolleVicine) no.push('zolle vicine con lo stesso pezzo');
+  if (st.morti) no.push('pezzo morto');
+  if (f.zolle > 6 || f.massi > 4 || f.formiche > 3 || f.regali > 3) no.push('troppi ostacoli di un tipo');
+  if (st.mk.length > 1) no.push('due obiettivi di pezzi');
+  /* pezzi da fare: pochi e alti (1–2 del pezzo nuovo; 2 di quello prima solo con tanti colpi), mai tanti pezzi bassi */
+  st.mk.forEach(g => { const alto = g.make >= topBlocco; if (!(alto ? g.n <= 2 : g.make === topBlocco - 1 && g.n <= 2 && st.lavoro >= 10)) no.push('pezzi da fare: ' + g.n + '×' + g.make); });
+  /* un obiettivo di ostacoli che sul tabellone non ci sono (genera.js a volte lo mette: 17 degli 800 livelli online, per esempio il 49
+     chiede i vasi e non ne ha): nel gioco compare già fatto, 0 su 0 */
+  if (ingredienti(L).s.goals.some(g => g.type !== 'make' && !(g.n > 0))) no.push('obiettivo senza niente da togliere');
+  if (f.nObj > 3 || f.nObj < 1) no.push('numero di obiettivi');
+  if (f.nFare === f.nObj) no.push('solo pezzi da fare');
+  const rg = regalo(L);
+  if (rg.uno > 0.34) no.push('la prima mossa fa ' + Math.round(rg.uno * 100) + '% di un obiettivo');
+  if (rg.due > 0.5) no.push('due mosse fanno ' + Math.round(rg.due * 100) + '% di un obiettivo');
+  /* per quali classi è adatto: conta quanto c'è da fare e quanto è intricato (sui 20 livelli votati queste soglie ritrovano 18 voti):
+     - facile: poco da fare (peso fino a 16), 1–2 obiettivi;
+     - normale («giusta»): peso da 14, almeno 2 obiettivi, e ostacoli uno sotto l'altro oppure due pezzi alti da fare;
+     - difficile: peso da 22, tre obiettivi diversi, almeno 4 ostacoli sepolti, tabellone pieno. */
+  const diversi = new Set(st.tipi).size, cl = [], dueAlti = st.mk.some(g => g.make >= topBlocco && g.n >= 2);
+  if (f.nObj <= 2 && f.piene >= 9 && st.peso <= 16 && !dueAlti) cl.push('F');
+  if (f.nObj >= 2 && f.piene >= 12 && st.peso >= 14 && (st.sepolti >= 2 || dueAlti)) cl.push('N');
+  if (f.nObj === 3 && diversi === 3 && f.piene >= 15 && st.sepolti >= 4 && st.peso >= 22) cl.push('D');
+  return { no, st, classi: cl };
+}
+
+module.exports = { TETTI, CLASSI, ingredienti, regalo, controlli, misura, mosse, minM, mediana, perPoco, vince, UTENTE, stima, pVince, MOSSE3, struttura3, controlli3 };

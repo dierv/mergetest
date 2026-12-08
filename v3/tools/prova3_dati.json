@@ -1,0 +1,520 @@
+[
+ {
+  "prova": 1,
+  "classe": "normale",
+  "ricetta": "figura sorriso",
+  "mosse": 22,
+  "carico": 0.98,
+  "stimaMosseUtente": 20.8,
+  "vinceUtente": 62,
+  "attento": 86,
+  "istinto": 57,
+  "caso": 5,
+  "par": 13,
+  "servono": {
+   "att": 19,
+   "medio": 23,
+   "ist": 22
+  },
+  "coda": 0,
+  "struttura": {
+   "piene": 20,
+   "righe": 4,
+   "sepolti": 1,
+   "lavoro": 14,
+   "peso": 29,
+   "colpi": 14,
+   "zolle": 0,
+   "massi": 1,
+   "vasi": 0
+  },
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "make": 6,
+    "n": 2
+   }
+  ],
+  "mappa": [
+   "2 B 3 B 2",
+   "4 2 4 3 4",
+   "B 4 m 4 B3",
+   "2 B B B 4"
+  ],
+  "spawn": [
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "prova": 2,
+  "classe": "difficile",
+  "ricetta": "serra3",
+  "mosse": 17,
+  "carico": 1.06,
+  "stimaMosseUtente": 19.7,
+  "vinceUtente": 32,
+  "attento": 70,
+  "istinto": 39,
+  "caso": 1,
+  "par": 12,
+  "servono": {
+   "att": 16,
+   "medio": 24,
+   "ist": 18
+  },
+  "coda": 0,
+  "struttura": {
+   "piene": 22,
+   "righe": 5,
+   "sepolti": 5,
+   "lavoro": 21,
+   "peso": 21,
+   "colpi": 12,
+   "zolle": 3,
+   "massi": 0,
+   "vasi": 2
+  },
+  "obiettivi": [
+   {
+    "zolla": true
+   },
+   {
+    "bush": true
+   },
+   {
+    "vase": true
+   }
+  ],
+  "mappa": [
+   "v2 . . . v",
+   "B b B B B",
+   "z4 2 z3 2 z4",
+   "3 4 2 4 3",
+   "4 3 4 3 2"
+  ],
+  "spawn": [
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "prova": 3,
+  "classe": "normale",
+  "ricetta": "figura farfalla",
+  "mosse": 19,
+  "carico": 0.79,
+  "stimaMosseUtente": 17.7,
+  "vinceUtente": 65,
+  "attento": 75,
+  "istinto": 45,
+  "caso": 11,
+  "par": 9,
+  "servono": {
+   "att": 15,
+   "medio": 21,
+   "ist": 20
+  },
+  "coda": 20,
+  "struttura": {
+   "piene": 17,
+   "righe": 4,
+   "sepolti": 4,
+   "lavoro": 10,
+   "peso": 20,
+   "colpi": 10,
+   "zolle": 0,
+   "massi": 1,
+   "vasi": 0
+  },
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "make": 6,
+    "n": 1
+   }
+  ],
+  "mappa": [
+   "b . . . b",
+   "b b m b b3",
+   "4 b 3 b 3",
+   "b 2 4 2 b"
+  ],
+  "spawn": [
+   0,
+   6,
+   3,
+   1
+  ]
+ },
+ {
+  "prova": 4,
+  "classe": "difficile",
+  "ricetta": "figura albero",
+  "mosse": 22,
+  "carico": 0.99,
+  "stimaMosseUtente": 24.4,
+  "vinceUtente": 37,
+  "attento": 80,
+  "istinto": 31,
+  "caso": 1,
+  "par": 16,
+  "servono": {
+   "att": 21,
+   "medio": 28,
+   "ist": 25
+  },
+  "coda": 0,
+  "struttura": {
+   "piene": 19,
+   "righe": 5,
+   "sepolti": 4,
+   "lavoro": 18,
+   "peso": 25.5,
+   "colpi": 18,
+   "zolle": 0,
+   "massi": 2,
+   "vasi": 0
+  },
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "make": 6,
+    "n": 1
+   }
+  ],
+  "mappa": [
+   ". . B . .",
+   ". B B B .",
+   "B B3 B B B3",
+   "3 4 m 2 3",
+   "4 3 m 4 2"
+  ],
+  "spawn": [
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "prova": 5,
+  "classe": "facile",
+  "ricetta": "figura croce",
+  "mosse": 17,
+  "carico": 0.53,
+  "stimaMosseUtente": 12.3,
+  "vinceUtente": 92,
+  "attento": 100,
+  "istinto": 79,
+  "caso": 19,
+  "par": 7,
+  "servono": {
+   "att": 9,
+   "medio": 17,
+   "ist": 15
+  },
+  "coda": 0,
+  "struttura": {
+   "piene": 14,
+   "righe": 4,
+   "sepolti": 2,
+   "lavoro": 9,
+   "peso": 9,
+   "colpi": 9,
+   "zolle": 0,
+   "massi": 0,
+   "vasi": 1
+  },
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "vase": true
+   }
+  ],
+  "mappa": [
+   ". . B . .",
+   ". B v B .",
+   "2 4 B 4 3",
+   "3 2 4 2 4"
+  ],
+  "spawn": [
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "prova": 6,
+  "classe": "normale",
+  "ricetta": "chiave3",
+  "mosse": 20,
+  "carico": 0.99,
+  "stimaMosseUtente": 18.7,
+  "vinceUtente": 64,
+  "attento": 76,
+  "istinto": 36,
+  "caso": 2,
+  "par": 12,
+  "servono": {
+   "att": 16,
+   "medio": 22,
+   "ist": 21
+  },
+  "coda": 0,
+  "struttura": {
+   "piene": 15,
+   "righe": 3,
+   "sepolti": 3,
+   "lavoro": 19,
+   "peso": 26.5,
+   "colpi": 10,
+   "zolle": 3,
+   "massi": 0,
+   "vasi": 0
+  },
+  "obiettivi": [
+   {
+    "zolla": true
+   },
+   {
+    "bush": true
+   },
+   {
+    "make": 6,
+    "n": 1
+   }
+  ],
+  "mappa": [
+   "B2 B B B B",
+   "z3 4 z3 4 z3",
+   "4 3 4 3 4"
+  ],
+  "spawn": [
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "prova": 7,
+  "classe": "difficile",
+  "ricetta": "siepe3",
+  "mosse": 20,
+  "carico": 1,
+  "stimaMosseUtente": 22.4,
+  "vinceUtente": 36,
+  "attento": 58,
+  "istinto": 39,
+  "caso": 1,
+  "par": 14,
+  "servono": {
+   "att": 20,
+   "medio": 25,
+   "ist": 22
+  },
+  "coda": 0,
+  "struttura": {
+   "piene": 15,
+   "righe": 4,
+   "sepolti": 5,
+   "lavoro": 15,
+   "peso": 25,
+   "colpi": 15,
+   "zolle": 0,
+   "massi": 0,
+   "vasi": 2
+  },
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "vase": true
+   },
+   {
+    "make": 6,
+    "n": 1
+   }
+  ],
+  "mappa": [
+   ". v . v .",
+   ". B b b .",
+   "B B B b B",
+   "4 2 3 2 4"
+  ],
+  "spawn": [
+   0,
+   6,
+   3,
+   1
+  ]
+ },
+ {
+  "prova": 8,
+  "classe": "normale",
+  "ricetta": "massi3",
+  "mosse": 23,
+  "carico": 0.8,
+  "stimaMosseUtente": 22.3,
+  "vinceUtente": 58,
+  "attento": 60,
+  "istinto": 31,
+  "caso": 0,
+  "par": 13,
+  "servono": {
+   "att": 21,
+   "medio": 24,
+   "ist": 25
+  },
+  "coda": 38,
+  "struttura": {
+   "piene": 19,
+   "righe": 4,
+   "sepolti": 4,
+   "lavoro": 11,
+   "peso": 26,
+   "colpi": 11,
+   "zolle": 0,
+   "massi": 1,
+   "vasi": 0
+  },
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "make": 6,
+    "n": 2
+   }
+  ],
+  "mappa": [
+   "b b . b b",
+   "B B m b B",
+   "4 2 3 4 2",
+   "2 3 4 3 4"
+  ],
+  "spawn": [
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "prova": 9,
+  "classe": "normale",
+  "ricetta": "figura cancello",
+  "mosse": 21,
+  "carico": 0.86,
+  "stimaMosseUtente": 19.8,
+  "vinceUtente": 63,
+  "attento": 92,
+  "istinto": 39,
+  "caso": 10,
+  "par": 12,
+  "servono": {
+   "att": 18,
+   "medio": 22,
+   "ist": 22
+  },
+  "coda": 0,
+  "struttura": {
+   "piene": 13,
+   "righe": 3,
+   "sepolti": 6,
+   "lavoro": 20,
+   "peso": 20,
+   "colpi": 14,
+   "zolle": 2,
+   "massi": 0,
+   "vasi": 0
+  },
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "zolla": true
+   }
+  ],
+  "mappa": [
+   "B . B4 . B",
+   "B 2 3 2 B",
+   "B z5 2 z5 B"
+  ],
+  "spawn": [
+   0,
+   6,
+   3,
+   1
+  ]
+ },
+ {
+  "prova": 10,
+  "classe": "facile",
+  "ricetta": "figura scacchi",
+  "mosse": 20,
+  "carico": 0.8,
+  "stimaMosseUtente": 15.1,
+  "vinceUtente": 89,
+  "attento": 99,
+  "istinto": 85,
+  "caso": 13,
+  "par": 9,
+  "servono": {
+   "att": 14,
+   "medio": 17,
+   "ist": 14
+  },
+  "coda": 0,
+  "struttura": {
+   "piene": 15,
+   "righe": 3,
+   "sepolti": 0,
+   "lavoro": 16,
+   "peso": 16,
+   "colpi": 16,
+   "zolle": 0,
+   "massi": 0,
+   "vasi": 0
+  },
+  "obiettivi": [
+   {
+    "bush": true
+   }
+  ],
+  "mappa": [
+   "B 3 B 3 B",
+   "3 B 2 B 4",
+   "B 4 B 2 B3"
+  ],
+  "spawn": [
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ }
+]

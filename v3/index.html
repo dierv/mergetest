@@ -1039,7 +1039,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261208-1658</p>
+    <p class="ver" id="ver">versione 20261208-1731</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -1072,18 +1072,19 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261208-1658"></script>
-<script src="lingua.js?v=20261208-1658"></script>
-<script src="../v2/suoni.js?v=20261208-1658"></script>
-<script src="musica.js?v=20261208-1658"></script>
-<script src="logica.js?v=20261208-1658"></script>
-<script src="livelli.js?v=20261208-1658"></script>
-<script src="serra.js?v=20261208-1658"></script>
-<script src="puzzle.js?v=20261208-1658"></script>
-<script src="mondo.js?v=20261208-1658"></script>
-<script src="minigioco.js?v=20261208-1658"></script>
-<script src="prova.js?v=20261208-1658"></script>
-<script src="prova_regole.js?v=20261208-1658"></script>
+<script src="lingua_en.js?v=20261208-1731"></script>
+<script src="lingua.js?v=20261208-1731"></script>
+<script src="../v2/suoni.js?v=20261208-1731"></script>
+<script src="musica.js?v=20261208-1731"></script>
+<script src="logica.js?v=20261208-1731"></script>
+<script src="livelli.js?v=20261208-1731"></script>
+<script src="serra.js?v=20261208-1731"></script>
+<script src="puzzle.js?v=20261208-1731"></script>
+<script src="mondo.js?v=20261208-1731"></script>
+<script src="minigioco.js?v=20261208-1731"></script>
+<script src="prova.js?v=20261208-1731"></script>
+<script src="prova_regole.js?v=20261208-1731"></script>
+<script src="prova_v3.js?v=20261208-1731"></script>
 <script>
 (function () {
   'use strict';
@@ -2347,7 +2348,7 @@
   }
   async function finish() {
     await wait(350);
-    if (prRun) { const k = prRun.k, win = s.done === 'win'; snd(win ? 'fine' : 'errore'); prSet(k, { win, left: s.moves }); prEnd(k, win); return; }   /* prova di difficoltà */
+    if (prRun) { const k = prRun.k, win = s.done === 'win'; snd(win ? 'fine' : 'errore'); prSet(k, { win, left: s.moves, pct: goalPct() }); prEnd(k, win); return; }   /* prova di difficoltà */
     if (chRun && !chRun.mg) { snd(s.done === 'win' ? 'fine' : 'errore'); chDone(Object.assign({ ok: s.done === 'win', mv: s.used, ms: chRun.endMs || Math.round(now() - chRun.t0) }, chBest())); return; }   /* sfida: niente premi del livello */
     if (s.done === 'win') {
       const coins = L[lvI].hard ? WIN_HARD : WIN_COINS;
@@ -4198,30 +4199,37 @@
   let PROVA = window.V3_PROVA || [], PSET = window.V3_PROVA_SET || 1, PRK = 'semeV3.prova' + (PSET > 1 ? PSET : '');   /* ogni serie i suoi risultati */
   /* 8/12, prove «regole nuove» (l'utente, sulle regole proposte per generare i livelli: "no, dammene 10 di prova"): 10 livelli fatti con le
      regole di tools/regole.js (prova_regole.js), accanto alla serie in corso: ?prova=regole, o il pulsante in fondo all'elenco. Risultati a parte. */
-  const PROVA_N = PROVA, PSET_N = PSET, PRK_N = PRK, PROVA_R = window.V3_PROVA_R || [];
-  function prUse(r) { if (r && PROVA_R.length) { PROVA = PROVA_R; PSET = 'R'; PRK = 'semeV3.provaR'; } else { PROVA = PROVA_N; PSET = PSET_N; PRK = PRK_N; } }
-  const prTit = () => PSET === 'R' ? T('Prove: regole nuove') : T('Prove di difficoltà') + (PSET > 1 ? ' ' + PSET : '');
+  /* 8/12 sera, versione 3 (l'utente, dopo aver giocato le due serie: "riproponimi la rielaborata versione 3 dei 10 livelli di test"; le prime
+     due restano, perché le prova anche sua moglie): prova_v3.js, ?prova=3. Ogni serie ha il suo elenco e i suoi risultati; in fondo a ogni
+     elenco i pulsanti per passare alle altre. Nei risultati ora ci sono anche i tentativi uno per uno e se la prova è piaciuta. */
+  const PSERIE = [{ id: 'n', L: PROVA, set: PSET, key: PRK }, { id: 'r', L: window.V3_PROVA_R || [], set: 'R', key: 'semeV3.provaR' }, { id: '3', L: window.V3_PROVA_V3 || [], set: 'V3', key: 'semeV3.provaV3' }].filter(x => x.L.length);
+  function prUse(id) { const x = PSERIE.find(y => y.id === id) || PSERIE[0]; if (!x) return; PROVA = x.L; PSET = x.set; PRK = x.key; }
+  const prTitOf = set => set === 'R' ? T('Prove: regole nuove') : set === 'V3' ? T('Prove: versione 3') : T('Prove di difficoltà') + (set > 1 ? ' ' + set : '');
+  const prTit = () => prTitOf(PSET);
   const VOTI ={ facile: T('facile'), giusta: T('giusta'), difficile: T('difficile') };
   const prGet = () => { try { return JSON.parse(localStorage.getItem(PRK) || '{}') || {}; } catch (e) { return {}; } };
   function prSet(k, r) {
     const o = prGet(), x = o[k] || { n: 0, w: 0, best: -1 };
     x.n++; if (r.win) { x.w++; x.best = Math.max(x.best, r.left); } x.last = r.win ? 'win' : r.quit ? 'quit' : 'lose'; o[k] = x;
+    x.h = (x.h || []).concat([r.win ? 'v' + r.left : r.quit ? 'l' : 'p' + (r.pct || 0)]).slice(-12);   /* tentativi uno per uno: v3 = vinta con 3 mosse avanzate, p80 = persa con l'80% degli obiettivi, l = lasciata */
     try { localStorage.setItem(PRK, JSON.stringify(o)); } catch (e) { /* pieno: pazienza */ }
   }
   const prTxt = x => (!x ? T('da giocare') : x.w ? (x.n === 1 ? T('vinta al primo tentativo') : tl`vinta, ${x.n} tentativi`) + ' · ' + (x.best === 1 ? T('1 mossa avanzata') : tl`${x.best} mosse avanzate`) : (x.n === 1 ? T('persa 1 volta') : tl`persa ${x.n} volte`))
-    + (x && x.voto ? ' · ' + VOTI[x.voto] : '');
-  function prVote(k, v) { const o = prGet(); if (!o[k]) return; o[k].voto = v; try { localStorage.setItem(PRK, JSON.stringify(o)); } catch (e) { /* pieno */ } }
+    + (x && x.voto ? ' · ' + VOTI[x.voto] : '') + (x && x.piace ? ' · ' + (x.piace > 0 ? '👍' : '👎') : '');
+  /* per chi legge i risultati: i tentativi in ordine («persa 80%, vinta +3») */
+  const prHist = x => x && x.h && x.h.length ? ' [' + x.h.map(e => e[0] === 'v' ? T('vinta') + ' +' + e.slice(1) : e[0] === 'p' ? T('persa') + ' ' + e.slice(1) + '%' : T('lasciata')).join(', ') + ']' : '';
+  function prVote(k, v, key) { const o = prGet(); if (!o[k]) return; o[k][key || 'voto'] = v; try { localStorage.setItem(PRK, JSON.stringify(o)); } catch (e) { /* pieno */ } }
   function prList() {
     const o = prGet();
-    const c = ov(`<h2>${prTit()}</h2><p class="chP">${PSET === 'R' || PSET > 1 ? T('Gioca le 10 prove: niente vite, niente poteri. Alla fine di ognuna tocca com\'era: facile, giusta o difficile. Poi copia i risultati e mandali a Claude.') : T('Gioca le 10 prove: niente vite, niente poteri. Poi scrivi a Claude l\'ordine dalla più facile alla più difficile (per esempio 4, 9, 1…) e incolla i risultati.')}</p>` +
+    const c = ov(`<h2>${prTit()}</h2><p class="chP">${typeof PSET === 'string' || PSET > 1 ? T('Gioca le 10 prove: niente vite, niente poteri. Alla fine di ognuna tocca com\'era: facile, giusta o difficile. Poi copia i risultati e mandali a Claude.') : T('Gioca le 10 prove: niente vite, niente poteri. Poi scrivi a Claude l\'ordine dalla più facile alla più difficile (per esempio 4, 9, 1…) e incolla i risultati.')}</p>` +
       `<div class="prL">${PROVA.map((Lp, k) => `<button class="prB${o[k] ? (o[k].w ? ' w' : ' l') : ''}" data-k="${k}"><b>${k + 1}</b><small>${prTxt(o[k])}</small></button>`).join('')}</div>` +
       `<button class="bt" id="prCopy">${T('Copia i risultati')}</button>` +
-      (PROVA_R.length && PROVA_N.length ? `<button class="bt alt" id="prSw">${PSET === 'R' ? T('Prove di difficoltà') + (PSET_N > 1 ? ' ' + PSET_N : '') : T('Prove: regole nuove')}</button>` : '') +
+      PSERIE.filter(x => x.set !== PSET).map(x => `<button class="bt alt prSw" data-s="${x.id}">${prTitOf(x.set)}</button>`).join('') +
       `<button class="bt lite" id="nBtn">${T('Chiudi')}</button>`);
     c.querySelectorAll('.prB').forEach(b => b.onclick = () => { snd('tasto'); closeOv(); prGo(+b.dataset.k); });
-    const sw = c.querySelector('#prSw'); if (sw) sw.onclick = () => { snd('tasto'); prUse(PSET !== 'R'); closeOv(); prList(); };
+    c.querySelectorAll('.prSw').forEach(b => b.onclick = () => { snd('tasto'); prUse(b.dataset.s); closeOv(); prList(); });
     c.querySelector('#prCopy').onclick = () => {
-      snd('tasto'); const t = prTit() + '\n' + PROVA.map((Lp, k) => `${k + 1}: ${prTxt(prGet()[k])}`).join('\n');
+      snd('tasto'); const t = prTit() + '\n' + PROVA.map((Lp, k) => `${k + 1}: ${prTxt(prGet()[k])}${prHist(prGet()[k])}`).join('\n');
       const box = () => { const c2 = ov(`<h2>${T('Risultati')}</h2><textarea class="prT" readonly>${esc(t)}</textarea><button class="bt" id="okBtn">OK</button>`); const ta = c2.querySelector('textarea'); ta.focus(); ta.select(); c2.querySelector('#okBtn').onclick = () => { closeOv(); prList(); }; };
       try { navigator.clipboard.writeText(t).then(() => toast(T('Risultati copiati'))).catch(box); } catch (e) { box(); }
     };
@@ -4240,13 +4248,16 @@
     const x = prGet()[k] || {};
     const c = ov(`<h2>${win ? tl`Prova ${k + 1} vinta!` : tl`Prova ${k + 1} persa`}</h2><p class="chP">${prTxt(x)}</p>` +
       `<p class="chP">${T('Com\'era?')}</p><div class="chOpt" data-o="voto">${Object.keys(VOTI).map(v => `<button data-v="${v}"${x.voto === v ? ' class="on"' : ''}>${VOTI[v][0].toUpperCase() + VOTI[v].slice(1)}</button>`).join('')}</div>` +
+      `<p class="chP">${T('Ti è piaciuta?')}</p><div class="chOpt" data-o="piace"><button data-v="1"${x.piace > 0 ? ' class="on"' : ''}>👍</button><button data-v="-1"${x.piace < 0 ? ' class="on"' : ''}>👎</button></div>` +
       `<button class="bt" id="againBtn">${T('Riprova')}</button><button class="bt lite" id="nBtn">${T('Elenco delle prove')}</button>`);
     c.querySelector('[data-o="voto"]').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; snd('tasto'); prVote(k, b.dataset.v);
       c.querySelectorAll('[data-o="voto"] button').forEach(e => e.classList.toggle('on', e === b)); c.querySelector('.chP').textContent = prTxt(prGet()[k]); };
+    c.querySelector('[data-o="piace"]').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; snd('tasto'); prVote(k, +b.dataset.v, 'piace');
+      c.querySelectorAll('[data-o="piace"] button').forEach(e => e.classList.toggle('on', e === b)); c.querySelector('.chP').textContent = prTxt(prGet()[k]); };
     c.querySelector('#againBtn').onclick = () => { snd('tasto'); closeOv(); prGo(k); };
     c.querySelector('#nBtn').onclick = () => { snd('tasto'); closeOv(); goHome(); prList(); };
   }
-  if (Q.get('prova') === 'regole') prUse(true);                       /* ?prova=regole: le prove con le regole nuove */
+  if (Q.get('prova') === 'regole') prUse('r'); else if (Q.get('prova') === '3') prUse('3');   /* ?prova=regole: le prove con le regole nuove; ?prova=3: la versione 3 */
   if (Q.has('prova') && PROVA.length) setTimeout(prList, 900);
   async function chRetry() { const o = P.chOut || {}; for (const id of Object.keys(o)) { try { await db(`chal/${id}/r${o[id][0]}`, 'PUT', o[id][1]); delete o[id]; save(); } catch (e) { return; } } }
   async function chDecline(id) {

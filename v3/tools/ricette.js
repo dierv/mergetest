@@ -109,6 +109,48 @@ function crea(nome, seed, opt) {
     }
     if (chance(0.5)) { const c = pick([0, 2, 4]); const o = [lo, lo + 1].filter(v => !near(0, c).includes(v)); if (o.length) { row(0)[c] = 'z' + pick(o); goals.push({ zolla: true }); } }
     goals.unshift({ bush: true }); fare(0.6);
+  } else if (nome === 'serra3') {            /* v3: zolle chiuse sotto i cespugli, sopra una o due file piene di pezzi (la 7 delle «regole nuove», votata «giusta») */
+    if (!pezzi(0)) return null;
+    if (duro > 0.35 && !pezzi(1)) return null;
+    const r = g.length, zc = pick([[0, 4], [1, 3], [0, 2, 4], [0, 2, 4]]);
+    for (const c of zc) { const o = [lo + 1, lo + 2].filter(v => !near(r, c).includes(v)); if (!o.length) return null; row(r)[c] = 'z' + pick(o); }
+    for (let c = 0; c < C; c++) if (!zc.includes(c) && !pezzo(r, c)) return null;
+    for (const c of zc) cesp(r + 1, c, 0.4 + 0.4 * duro);
+    if (chance(0.5)) { const altre = [0, 1, 2, 3, 4].filter(c => !zc.includes(c)); altre.forEach(c => { if (chance(0.6)) cesp(r + 1, c, 0.2); }); }
+    if (duro > 0.6) zc.forEach(c => { if (chance(0.6)) row(r + 2)[c] = 'v' + (chance(0.4) ? '2' : ''); });
+    goals.push({ zolla: true }); goals.push({ bush: true });
+    if (g.some(rw => rw.some(t => /^v/.test(t)))) goals.push({ vase: true }); else if (chance(0.7)) goals.push({ make: top, n: 1 });
+  } else if (nome === 'chiave3') {           /* v3: zolle sotto una fila intera di cespugli con i vasi sopra, su una fila piena di pezzi (la 3 delle «regole nuove», «giusta») */
+    if (!pezzi(0)) return null;
+    const zc = pick([[0, 4], [1, 3], [0, 2, 4]]);
+    for (const c of zc) { const o = [lo + 1, lo + 2].filter(v => !near(1, c).includes(v)); if (!o.length) return null; row(1)[c] = 'z' + pick(o); }
+    for (let c = 0; c < C; c++) if (!zc.includes(c) && !pezzo(1, c)) return null;
+    for (let c = 0; c < C; c++) cesp(2, c, 0.3 + 0.5 * duro);
+    const conVasi = chance(0.6);
+    if (conVasi) simm.forEach(c => { row(3)[c] = 'v' + (chance(0.4) ? '2' : ''); });
+    goals.push({ zolla: true }); goals.push({ bush: true }); goals.push(conVasi ? { vase: true } : { make: top, n: 1 });
+  } else if (nome === 'siepe3') {            /* v3: due file di cespugli una sull'altra (come il 159 e la 3 della serie 2), su una fila piena di pezzi */
+    if (!pezzi(0)) return null;
+    for (let c = 0; c < C; c++) cesp(1, c, 0.35 + 0.4 * duro);
+    const sopra = pick([[0, 2, 4], [1, 3], [0, 1, 3, 4], [1, 2, 3], [0, 1, 2, 3, 4]]);
+    sopra.forEach(c => cesp(2, c, 0.15 + 0.3 * duro));
+    const conVasi = chance(0.45);
+    if (conVasi) sopra.filter((_, i) => i % 2 === 0).forEach(c => { row(3)[c] = 'v' + (chance(0.4) ? '2' : ''); });
+    goals.push({ bush: true }); if (conVasi) goals.push({ vase: true });
+    if (chance(conVasi ? 0.6 : 0.9)) goals.push({ make: top, n: 1 });
+  } else if (nome === 'massi3') {            /* v3: massi fra i cespugli fitti, altri cespugli sopra, due file piene di pezzi sotto */
+    if (!pezzi(0)) return null;
+    if (duro > 0.4 && !pezzi(1)) return null;
+    const r = g.length, mc = pick([[1, 3], [0, 4], [2]]);
+    for (let c = 0; c < C; c++) { if (mc.includes(c)) row(r)[c] = 'm'; else cesp(r, c, 0.4 + 0.4 * duro); }
+    [0, 1, 2, 3, 4].filter(c => !mc.includes(c)).forEach(c => { if (chance(0.55)) cesp(r + 1, c, 0.2); });
+    mc.forEach(c => { if (chance(0.5)) cesp(r + 1, c, 0.3); });
+    goals.push({ bush: true }); goals.push({ make: top, n: chance(0.35) ? 2 : 1 });
+  } else if (nome === 'formiche3') {         /* v3, di prova: formiche sopra una fila di cespugli (i giocatori simulati non le sanno giudicare bene) */
+    if (!pezzi(0)) return null;
+    for (let c = 0; c < C; c++) cesp(1, c, 0.3 + 0.3 * duro);
+    pick([[1, 3], [0, 4], [2], [0, 2, 4]]).forEach(c => { row(2)[c] = 'f'; });
+    goals.push({ ant: true }); goals.push({ bush: true }); if (chance(0.5)) goals.push({ make: top, n: 1 });
   } else return null;
 
   /* niente caselle sospese: pezzi, vasi e formiche cadono, devono poggiare su qualcosa */
@@ -122,4 +164,5 @@ function crea(nome, seed, opt) {
   return L;
 }
 const NOMI = ['siepe', 'sepolto', 'zolle', 'formiche', 'massi', 'vasi', 'chiave', 'giardino'];
-module.exports = { crea, NOMI, rngOf };
+const NOMI3 = ['serra3', 'chiave3', 'siepe3', 'massi3', 'formiche3'];   /* versione 3 (8/12 sera): più pieni, con le dipendenze e un pezzo alto da fare */
+module.exports = { crea, NOMI, NOMI3, rngOf };
