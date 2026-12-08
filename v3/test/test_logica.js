@@ -168,12 +168,12 @@ ok(SE.RW.C.join() === '1,2,4,8' && SE.RW.M.join() === '10,30,80,200' && SE.RW.E.
     seen[r1.bonus]++; seen[r2.bonus]++;
     if (n === 0) { b.grid[20] = { id: 994, g: 5 }; const r3 = SE.move(b, 20, 15); ok(r3.kind === 'move' && !r3.bonus && b.grid[15].g === 5, 'spostare un pezzo non lo trasforma'); }
   }
-  ok(seen.E === 400 && !seen.C && !seen.M, 'premio dell\'obiettivo rifatto: sempre cariche, mai cuori o monete (8/12) ' + JSON.stringify(seen));
+  ok(seen.C > 150 && seen.M > 150 && seen.C + seen.M === 400, 'premio dell\'obiettivo fatto o rifatto: metà cuori, metà monete (8/12: solo lui) ' + JSON.stringify(seen));
   /* 8/12, l'utente: "nel tabellone le energie danno solo oggetti o energie, niente cuori e niente monete" */
   { const got = { E: 0, C: 0, M: 0, g: 0 }; for (let n = 0; n < 40; n++) { const b = SE.newBoard(3, n + 1); b.grid.fill(null); for (let k = 0; k < 30; k++) { const i = SE.tap(b); const x = b.grid[i]; if (x.rw) got[x.rw]++; else got.g++; b.grid[i] = null; } }
     ok(!got.C && !got.M && got.E > 10 && got.E < 90 && got.g > 1000, 'dal pulsante solo pezzi e cariche (1 su 30 circa): ' + JSON.stringify(got)); }
   ok(SE.BOARDS.every(B => B.prizes.every(r => r === 'E')), 'sotto il cespuglio solo cariche');
-  ok(SE.carryOf({ grid: [{ id: 1, g: 9 }], queue: [] }).length === 1 && (() => { const b = SE.newBoard(0, 3, [{ g: 9 }]); return b.grid.some(x => x && x.rw === 'E' && x.t === 1); })(), 'pezzo grande portato in una tavola: diventa cariche');
+  ok(SE.carryOf({ grid: [{ id: 1, g: 9 }], queue: [] }).length === 1 && (() => { const b = SE.newBoard(0, 3, [{ g: 9 }]); return b.grid.some(x => x && (x.rw === 'C' || x.rw === 'M') && x.t === 1); })(), 'pezzo grande come l\'obiettivo portato in una tavola: cuore o moneta, come l\'obiettivo rifatto');
 }
 
 /* 7/12: passando alla tavola dopo i pezzi vengono con te (liberi, sotto il cespuglio e in coda); quelli che non ci stanno in coda, gratis */

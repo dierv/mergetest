@@ -21,9 +21,11 @@
   const RW = { E: [1, 2, 5, 12], C: [1, 2, 4, 8], M: [10, 30, 80, 200] };   /* valore dei premi per gradino: cariche, cuori (vite), monete
      (monete ×10 il 3/12, con l'economia di Royal Match: +5 mosse = 900) */
   /* 8/12, l'utente: "nel tabellone le energie danno solo oggetti o energie, niente cuori e niente monete, quelle arrivano solo completando la
-     scalata corrente". Dal pulsante: pezzi, o un premio di cariche con la stessa frequenza di prima (1 tocco su 30; prima il 10% era un premio,
-     un terzo per tipo). Cuori e monete sulla Scacchiera ora arrivano solo da fuori: regali degli amici e vincite delle sfide. */
-  const PRIZE_P = 1 / 30, PRIZE_KINDS = ['E'], BOARD_RW = 'E';
+     scalata corrente", poi: "solo rifacendo l'obiettivo esce cuore o moneta. l'energia invece solo oggetti e energia". Dal pulsante: pezzi, o un
+     premio di cariche con la stessa frequenza di prima (1 tocco su 30; prima il 10% era un premio, un terzo per tipo). Sotto il cespuglio:
+     cariche. Cuore o moneta solo dall'obiettivo fatto o rifatto (e da regali e sfide, che arrivano da fuori). */
+  const PRIZE_P = 1 / 30, PRIZE_KINDS = ['E'];
+  const goalRw = s => s.rng() < 0.5 ? 'C' : 'M';                     /* l'obiettivo fatto diventa un cuore o una moneta */
   const halving = n => Array.from({ length: n }, (_, j) => 2 ** (n - 1 - j));   /* n gradini: pesi 2^(n-1) … 2, 1 */
 
   /* i tabelloni della Serra, uno per sezione: obiettivo = gradino del pezzo nuovo; cover = caselle del cespuglio (dall'alto);
@@ -62,7 +64,7 @@
      in coda sul pulsante ed escono prima loro, gratis (v2: "devono essere impilati in coda sul pulsante energia"). Un pezzo grande come
      l'obiettivo o di più (solo tornando a una tavola di prima) diventa un premio da 1, come l'obiettivo rifatto. Restituisce le caselle. */
   function place(s, carry) {
-    const items = (carry || []).map(p => p.g && p.g >= s.goal ? { rw: BOARD_RW, t: 1 } : p);
+    const items = (carry || []).map(p => p.g && p.g >= s.goal ? { rw: goalRw(s), t: 1 } : p);
     const objs = items.filter(p => p.g).sort((a, b) => b.g - a.g), rws = items.filter(p => p.rw).sort((a, b) => b.t - a.t);
     const all = objs.concat(rws), free = freeCells(s), cells = [];
     all.forEach((p, n) => { if (n < free.length) { s.grid[free[n]] = Object.assign({ id: s.nid++ }, p); cells.push(free[n]); } });
@@ -126,7 +128,7 @@
     return null;
   }
   /* esegue la mossa; restituisce { kind, i, x (il pezzo risultante), popped (premi usciti), goal (obiettivo appena fatto),
-     bonus (l'obiettivo rifatto, diventato un premio: dall'8/12 'E', cariche; prima 'C' o 'M') } */
+     bonus (l'obiettivo rifatto, diventato un premio: 'C' o 'M') } */
   function move(s, a, b) {
     const k = plan(s, a, b); if (!k) return null;
     const x = at(s, a);
@@ -138,7 +140,7 @@
     /* il pezzo nuovo appena nato (unendo o liberando, non spostandolo) diventa subito un premio, anche il primo */
     if (k !== 'move' && res.x.g === s.goal) {
       if (!s.done) { s.done = true; res.goal = true; }
-      const y = { id: s.nid++, rw: BOARD_RW, t: 1 }; s.grid[res.i] = y; res.x = y; res.bonus = y.rw;
+      const y = { id: s.nid++, rw: goalRw(s), t: 1 }; s.grid[res.i] = y; res.x = y; res.bonus = y.rw;
     }
     return res;
   }
