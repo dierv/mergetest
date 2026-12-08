@@ -410,9 +410,16 @@ ok(!s.grid.some(x => x && x.rovo) && s.goals[0].got === 1 && s.grid[32] && s.gri
   ok(V.landRow(s, 2) === 3, 'pezzo si ferma nella ragnatela (riga ' + V.landRow(s, 2) + ')');
   s.cur = 1; V.drop(s, 2); ok(V.at(s, 3, 2) && V.at(s, 3, 2).g === 1 && !V.at(s, 6, 2), 'resta lì anche se sotto è vuoto');
   s.cur = 1; const r = V.drop(s, 2); ok(s.goals[0].got === 1 && !s.web[3 * 5 + 2] && r.steps.some(x => x.t === 'web'), 'fusione nella ragnatela la strappa'); }
-// ragnatela: fusione accanto
+// ragnatela: una fusione accanto non la strappa (8/12, l'utente: "ragnatela si rompe solo con il merge interno, non con quelli a fianco")
 { const s = V.newGame({ moves: 20, spawn: [1], goals: [{ ragnatela: true }], map: ['w 2 . . .', '. 3 . . .'] }, 5);
-  s.cur = 2; const r = V.drop(s, 1); ok(s.goals[0].got === 1, 'fusione accanto strappa la ragnatela'); }
+  const wi = s.web.indexOf(1); s.cur = 2; const r = V.drop(s, 1);
+  ok(wi >= 0 && s.goals[0].got === 0 && s.web[wi] && !r.steps.some(x => x.t === 'web'), 'fusione accanto non strappa la ragnatela'); }
+// ragnatela col pezzo dentro: la fusione accanto non la tocca, la strappa il pezzo dentro che si unisce
+{ const s = V.newGame({ moves: 20, spawn: [1], goals: [{ ragnatela: true }], map: ['w3 1 . . .', '4 5 . . .'] }, 5);
+  const wi = s.web.indexOf(1); s.cur = 1; V.drop(s, 1);
+  ok(wi >= 0 && s.grid[wi] && s.grid[wi].g === 3 && s.goals[0].got === 0 && s.web[wi], 'fusione accanto al pezzo preso: la ragnatela resta');
+  s.cur = 3; V.drop(s, 0);
+  ok(s.goals[0].got === 1 && !s.web[wi], 'il pezzo preso nella ragnatela si unisce: la ragnatela si strappa'); }
 // lanterna e buio
 { const s0 = V.newGame({ moves: 20, spawn: [1], goals: [{ lanterna: true }], map: ['. l . . .', '2 3 . . .'] }, 5);
   s0.cur = 2; V.drop(s0, 0); ok(s0.goals[0].got === 0, 'lanterna: una fusione in diagonale non la accende (solo a croce)');

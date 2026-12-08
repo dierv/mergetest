@@ -593,7 +593,7 @@ window.V3_EN_HINTS = {
 "Novità: le <b>farfalle</b>! Per liberarne una, unisci il pezzo su cui si è posata.": "New: <b>butterflies</b>! To free one, merge the piece it has landed on.",
 "Ogni due mosse si sposta su un altro pezzo.": "Every two moves it moves to another piece.",
 "Novità: le <b>ragnatele</b>! Trattengono i pezzi anche se sotto c'è spazio.": "New: <b>cobwebs</b>! They hold pieces even if there is room below.",
-"Per strapparne una, fai una fusione sulla sua casella o in quella accanto.": "To tear one, merge on its cell or on the one next to it.",
+"Per strapparne una, fai una fusione con il pezzo che c'è dentro.": "To tear one, merge the piece caught inside it.",
 "Fai una fusione accanto a una <b>lanterna</b> per accenderla e illuminare le caselle vicine.": "Merge next to a <b>lantern</b> to light it up and brighten the nearby cells.",
 "Novità: le <b>zolle di terra</b>! Dentro c'è un pezzo sepolto.": "New: <b>clods of earth</b>! There is a piece buried inside.",
 "Fai cadere accanto un pezzo uguale: la fusione avviene lì e la terra sparisce.": "Drop an equal piece next to it: the merge happens there and the earth disappears.",

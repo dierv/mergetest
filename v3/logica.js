@@ -46,8 +46,9 @@
      · 6/12, tre ostacoli per gli ultimi blocchi (l'utente: "perfetti, fai farfalla, ragnatela, buio con la lanterna"):
        FARFALLE "3y" (501): una farfalla posata su un pezzo; unendo quel pezzo (o con l'Ape, i poteri, se il pezzo va via) vola libera
        (obiettivo { farfalla: true }); se in 2 mosse non la prendi, si sposta su un altro pezzo;
-       RAGNATELE "w"/"w3" (601): stanno su una casella (s.web) e fermano quello che cade lì, anche se sotto è vuoto; una fusione nella
-       casella o accanto, o un pezzo preso nella ragnatela che si unisce, la strappa (obiettivo { ragnatela: true });
+       RAGNATELE "w"/"w3" (601): stanno su una casella (s.web) e fermano quello che cade lì, anche se sotto è vuoto; la strappa solo il
+       pezzo preso dentro che si unisce (8/12, l'utente: "ragnatela si rompe solo con il merge interno, non con quelli a fianco"; prima
+       anche una fusione accanto), oltre ad Ape e poteri (obiettivo { ragnatela: true });
        BUIO e LANTERNE "l" (701): L.dark = righe dall'alto con "#" dove è buio (si vede poco, solo il disegno della pagina); la lanterna
        sta ferma come il fuoco; una fusione accanto (sopra, sotto, ai lati: 6/12, l'utente: "i merge devono aver effetto solo a + non a x") la accende: sparisce e illumina le caselle fino a 2 passi (obiettivo { lanterna: true }).
      · 7/12, due novità nei primi 100 livelli (l'utente: "50 la zolla di terra che funziona come il rovo leggero, ma non cresce mai. quindi
@@ -387,11 +388,12 @@
     steps.push(st);
   }
   function hitBush(s, r0, c0, steps, act) {
-    const hits = [], vases = [], lamps = [], webs = [[r0, c0]];
-    NB.forEach(([dr, dc]) => { const r = r0 + dr, c = c0 + dc, x = at(s, r, c); if (x && x.bush) hits.push([r, c, x]); if (x && x.vase) vases.push([r, c, x]); if (x && x.lamp) lamps.push([r, c, x]);
-      if (r >= 0 && c >= 0 && r < s.R && c < s.C) webs.push([r, c]); });
+    const hits = [], vases = [], lamps = [];
+    NB.forEach(([dr, dc]) => { const r = r0 + dr, c = c0 + dc, x = at(s, r, c); if (x && x.bush) hits.push([r, c, x]); if (x && x.vase) vases.push([r, c, x]); if (x && x.lamp) lamps.push([r, c, x]); });
     hitVases(s, vases, 1, steps);
-    tearWebs(s, webs.filter(([r, c]) => s.web && s.web[r * s.C + c]), steps);   /* la fusione nella casella o accanto strappa la ragnatela */
+    /* 8/12, l'utente: "ragnatela si rompe solo con il merge interno, non con quelli a fianco": la strappa solo la fusione nella sua casella
+       (il pezzo preso dentro che si unisce); prima anche una fusione accanto */
+    if (s.web && s.web[r0 * s.C + c0]) tearWebs(s, [[r0, c0]], steps);
     lightLamps(s, lamps, steps);
     /* 6/12, l'utente: "un merge vicino al leggero non toglie il leggero… il leggero viene rimosso solo se il merge avviene dentro il
        leggero": il rovo leggero col pezzo dentro non prende colpi dalle fusioni accanto (si toglie unendo il pezzo dentro, freeRovi) */
