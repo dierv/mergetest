@@ -441,8 +441,6 @@
   .frGift .ami { width: 46px; height: 46px; margin: -6px 0; flex: none; } .chOpt .ami { width: 26px; height: 26px; vertical-align: -7px; } .chI img { display: block; width: 34px; height: 34px; }
   .chI { font-size: 26px; width: 34px; text-align: center; }
   .si .snote { display: block; font-size: 11.5px; font-weight: 700; color: #8a7a6c; }   /* negozio: «quando finisci le vite» (8/12) */
-  .psR.zero { filter: saturate(.55); opacity: .8; }                    /* Scalata: cariche da prendere quando le finisci (8/12) */
-  .psR .zl { position: absolute; top: 6px; right: 8px; font: 900 13px var(--fd); color: #fff; background: rgba(60, 30, 10, .55); border-radius: 9px; padding: 2px 7px; }
   .apeHov { animation: apeHov .5s ease-in-out infinite alternate; } @keyframes apeHov { from { transform: translateY(-6%) rotate(-6deg); } to { transform: translateY(6%) rotate(6deg); } } .chS { font-weight: 900; color: #6b5030; white-space: nowrap; } .chS.win { color: #2f9a1c; } .chS.lose { color: #c0392b; }
   .chOpt { display: flex; gap: 6px; margin: 8px 0; } .chOpt button { flex: 1; padding: 8px 4px; border-radius: 12px; border: 2px solid #c9b48a; background: #fff8e6; color: #6b5030; font-weight: 900; font-size: 15px; }
   .chOpt button.on { background: linear-gradient(#ffd85c, #f5b21c); border-color: #b5790d; color: #5a3500; }
@@ -1041,7 +1039,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261208-1635</p>
+    <p class="ver" id="ver">versione 20261208-1647</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -1074,18 +1072,18 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261208-1635"></script>
-<script src="lingua.js?v=20261208-1635"></script>
-<script src="../v2/suoni.js?v=20261208-1635"></script>
-<script src="musica.js?v=20261208-1635"></script>
-<script src="logica.js?v=20261208-1635"></script>
-<script src="livelli.js?v=20261208-1635"></script>
-<script src="serra.js?v=20261208-1635"></script>
-<script src="puzzle.js?v=20261208-1635"></script>
-<script src="mondo.js?v=20261208-1635"></script>
-<script src="minigioco.js?v=20261208-1635"></script>
-<script src="prova.js?v=20261208-1635"></script>
-<script src="prova_regole.js?v=20261208-1635"></script>
+<script src="lingua_en.js?v=20261208-1647"></script>
+<script src="lingua.js?v=20261208-1647"></script>
+<script src="../v2/suoni.js?v=20261208-1647"></script>
+<script src="musica.js?v=20261208-1647"></script>
+<script src="logica.js?v=20261208-1647"></script>
+<script src="livelli.js?v=20261208-1647"></script>
+<script src="serra.js?v=20261208-1647"></script>
+<script src="puzzle.js?v=20261208-1647"></script>
+<script src="mondo.js?v=20261208-1647"></script>
+<script src="minigioco.js?v=20261208-1647"></script>
+<script src="prova.js?v=20261208-1647"></script>
+<script src="prova_regole.js?v=20261208-1647"></script>
 <script>
 (function () {
   'use strict';
@@ -2436,7 +2434,7 @@
     if ($('serraScr').classList.contains('on')) { SB.arrive = cells; renderSerra(); arrive(); } else { const g = getSerra(); g.arrive = (g.arrive || []).concat(cells); openSerra(); }
     if (full) setTimeout(() => toast(T('Scacchiera piena: i premi aspettano sul fulmine ⚡')), 400 * SPD);
   }
-  const chItems = n => { const out = []; [12, 5, 2, 1].forEach((v, j) => { while (n >= v) { out.push({ rw: 'E', t: 4 - j }); n -= v; } }); return out; };   /* cariche → premi della Scacchiera (12, 5, 2, 1) */
+  const chItems = n => { const out = []; [10, 5, 2, 1].forEach((v, j) => { while (n >= v) { out.push({ rw: 'E', t: 4 - j }); n -= v; } }); return out; };   /* cariche → oggetti energia della Scacchiera (10, 5, 2, 1) */
   function openSerra() { getSerra(); if (P.sbSeen !== SB.k) { P.sbSeen = SB.k; save(); } show('serraScr'); renderSerra(); fitSerra(); renderBar(); arrive(); }   /* prima il testo in alto, poi le misure */
   /* tavola nuova coi pezzi della vecchia: entrano dal pulsante uno dopo l'altro (nella v2 uscivano dalla cesta) */
   function arrive() {
@@ -2841,12 +2839,16 @@
   const vaultOf = pts => Math.min(VAULT_MAX, VAULT_COIN * Math.floor(Math.max(0, pts - passAt(PASS_N - 1)) / VAULT_STEP));
   /* 8/12, l'utente: "nessun evento o scalata, MAI deve dare le stelle, le stelle devono arrivare solo con i livelli!! altrimenti finiamo prima il
      mondo dei livelli di quel mondo!": al posto delle stelle, poteri (jolly o +1 a ogni potere) */
-  const PASS_FREE = [['coins', 50], ['ch', 5], ['pw', 'cesoie'], ['coins', 75], ['inf', 15], ['ch', 8], ['coins', 100], ['pw', 'hammer'], ['pw', 'jolly'], ['coins', 120],
-    ['ch', 10], ['pw', 'broom'], ['coins', 150], ['inf', 30], ['ch', 12], ['coins', 175], ['pw', 'jolly'], ['pw', 'all'], ['coins', 200], ['ch', 15],
-    ['pw', 'cesoie'], ['coins', 225], ['inf', 45], ['pw', 'hammer'], ['coins', 250], ['ch', 20], ['pw', 'broom'], ['pw', 'all'], ['coins', 300], ['chest', 1]];
-  const PASS_PRO = [['coins', 150], ['inf', 30], ['pw', 'hammer'], ['ch', 15], ['coins', 200], ['pw', 'jolly'], ['pw', 'all'], ['coins', 250], ['inf', 60], ['pw', 'broom'],
-    ['coins', 300], ['ch', 20], ['pw', 'cesoie'], ['coins', 350], ['pw', 'all'], ['inf', 90], ['coins', 400], ['pw', 'all'], ['ch', 25], ['coins', 450],
-    ['inf', 120], ['pw', 'jolly'], ['coins', 500], ['pw', 'all'], ['ch', 30], ['coins', 600], ['pw', 'all'], ['inf', 180], ['coins', 800], ['chest', 2]];
+  /* 8/12, l'utente: "come premio metti solo oggetti energia che se reclami vanno nel tabellone, da 1 2 5 10. i cuori invece lasciali come sono
+     adesso visto che sono infiniti a tempo". Al posto delle cariche (prima 5, 8, 10, 12, 15, 20 e Pro 15, 20, 25, 30) un oggetto energia
+     della Scacchiera ('en', valore 1/2/5/10): si prende sempre e va sulla Scacchiera, dove si incassa quando le cariche sono finite. */
+  const PASS_FREE = [['coins', 50], ['en', 2], ['pw', 'cesoie'], ['coins', 75], ['inf', 15], ['en', 5], ['coins', 100], ['pw', 'hammer'], ['pw', 'jolly'], ['coins', 120],
+    ['en', 5], ['pw', 'broom'], ['coins', 150], ['inf', 30], ['en', 10], ['coins', 175], ['pw', 'jolly'], ['pw', 'all'], ['coins', 200], ['en', 10],
+    ['pw', 'cesoie'], ['coins', 225], ['inf', 45], ['pw', 'hammer'], ['coins', 250], ['en', 10], ['pw', 'broom'], ['pw', 'all'], ['coins', 300], ['chest', 1]];
+  const PASS_PRO = [['coins', 150], ['inf', 30], ['pw', 'hammer'], ['en', 5], ['coins', 200], ['pw', 'jolly'], ['pw', 'all'], ['coins', 250], ['inf', 60], ['pw', 'broom'],
+    ['coins', 300], ['en', 10], ['pw', 'cesoie'], ['coins', 350], ['pw', 'all'], ['inf', 90], ['coins', 400], ['pw', 'all'], ['en', 10], ['coins', 450],
+    ['inf', 120], ['pw', 'jolly'], ['coins', 500], ['pw', 'all'], ['en', 10], ['coins', 600], ['pw', 'all'], ['inf', 180], ['coins', 800], ['chest', 2]];
+  const enT = v => Math.max(1, S.RW.E.indexOf(v) + 1);                /* valore dell'oggetto energia → gradino del premio della Scacchiera */
   const PCHEST = { 1: { coins: 500, pw: 1 }, 2: { coins: 1500, pw: 2, inf: 180 } };
   const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'].map(m => T(m));
   const monthKey = () => { const d = new Date(now()); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0'); };
@@ -2863,10 +2865,10 @@
     return P.pass;
   }
   function passAdd(n) { const p = passState(); p.pts += n; }
-  const passClaimable = p => { const t = passTier(p.pts), ok = r => !(r[0] === 'ch' && P.ch > 0); for (let k = 0; k < t; k++) { if (!p.got.includes(k) && ok(PASS_FREE[k])) return true; if (p.pro && !p.gotP.includes(k) && ok(PASS_PRO[k])) return true; } return false; };   /* le cariche: solo a 0 (8/12) */
+  const passClaimable = p => { const t = passTier(p.pts); for (let k = 0; k < t; k++) { if (!p.got.includes(k)) return true; if (p.pro && !p.gotP.includes(k)) return true; } return false; };
   function passIcon(r) {
     const [k, v] = r;
-    if (k === 'coins') return [IC.coins, fmt(v)]; if (k === 'ch') return [IC.ch, v]; if (k === 'inf') return [IC.inf, v < 60 ? v + '′' : v % 60 ? Math.floor(v / 60) + 'h' + v % 60 + '′' : v / 60 + 'h'];   /* 90 → 1h30′ (prima «1.5h») */
+    if (k === 'coins') return [IC.coins, fmt(v)]; if (k === 'ch') return [IC.ch, v]; if (k === 'en') return [prizeImg('E', enT(v)), v]; if (k === 'inf') return [IC.inf, v < 60 ? v + '′' : v % 60 ? Math.floor(v / 60) + 'h' + v % 60 + '′' : v / 60 + 'h'];   /* 90 → 1h30′ (prima «1.5h») */
     if (k === 'stars') return [ART + 'ui/stella.webp', v]; if (k === 'chest') return [CHEST_IMG, ''];
     if (v === 'all') return [IC.hammer, '×4'];
     const pw = POWERS.find(x => x.id === v); return [pw ? pw.img : IC.hammer, 1];
@@ -2877,6 +2879,11 @@
     const pws = n => POWERS.forEach(p => P.pw[p.id] = (P.pw[p.id] || 0) + n);
     if (k === 'coins') { P.coins += v; fly(IC.coins, 'cCoins'); }
     else if (k === 'ch') { P.ch += v; fly(IC.ch, 'cCh'); }
+    else if (k === 'en') {                                             /* l'oggetto energia va sulla Scacchiera (vola giù, verso la Home) */
+      toSerra([{ rw: 'E', t: enT(v) }]);
+      flyTo(prizeImg('E', enT(v)), x, y, 54, { getBoundingClientRect: () => ({ left: innerWidth / 2 - 20, top: innerHeight - 70, width: 40, height: 40 }) },
+        () => toast(T('L\'energia è sulla Scacchiera: si prende quando finisci le cariche ⚡')));
+    }
     else if (k === 'inf') { P.inf = Math.max(P.inf, now()) + v * 60e3; fly(IC.inf, 'cLives'); }
     /* stelle: mai fuori dai livelli (8/12, l'utente: "le stelle devono arrivare solo con i livelli!!") */
     else if (k === 'pw') { if (v === 'all') pws(1); else P.pw[v] = (P.pw[v] || 0) + 1; toast(v === 'all' ? T('+1 a ogni potere') : '+1 ' + POWERS.find(p => p.id === v).name); }
@@ -2888,10 +2895,9 @@
     const lo = passAt(t - 1), hi = t < PASS_N ? passAt(t) : lo, pct = t < PASS_N ? (p.pts - lo) / (hi - lo) * 100 : 100;
     const days = Math.floor(left / 864e5), hrs = Math.floor(left % 864e5 / 36e5);
     const card = (r, k, pro) => {
-      const [im0, n] = passIcon(r), im = r[0] === 'chest' ? (pro ? CHEST_PRO : CHEST_IMG) : im0, reached = k < t, got = (pro ? p.gotP : p.got).includes(k), zero = r[0] === 'ch' && P.ch > 0, can = reached && !got && (!pro || p.pro) && !zero;
-      return `<div class="psR${pro ? ' pro' : ''}${can ? ' ok' : ''}${reached && !got && zero && (!pro || p.pro) ? ' zero' : ''}${got ? ' got' : ''}${r[0] === 'chest' ? ' chest' : ''}" data-k="${k}" data-pro="${pro ? 1 : 0}"><img class="ic" src="${im}" alt="">` +
-        (n !== '' ? `<span class="n">${n}</span>` : '') + (got ? '<span class="ck">✔</span>' : pro && !p.pro ? `<img class="lk" src="${MY}lucchetto.webp" alt="">` : '') +
-        (reached && !got && zero && (!pro || p.pro) ? `<span class="zl">${T('a 0 ⚡')}</span>` : '') + '</div>';   /* 8/12: si vede perché non si prende */
+      const [im0, n] = passIcon(r), im = r[0] === 'chest' ? (pro ? CHEST_PRO : CHEST_IMG) : im0, reached = k < t, got = (pro ? p.gotP : p.got).includes(k), can = reached && !got && (!pro || p.pro);
+      return `<div class="psR${pro ? ' pro' : ''}${can ? ' ok' : ''}${got ? ' got' : ''}${r[0] === 'chest' ? ' chest' : ''}" data-k="${k}" data-pro="${pro ? 1 : 0}"><img class="ic" src="${im}" alt="">` +
+        (n !== '' ? `<span class="n">${n}</span>` : '') + (got ? '<span class="ck">✔</span>' : pro && !p.pro ? `<img class="lk" src="${MY}lucchetto.webp" alt="">` : '') + '</div>';
     };
     const cut = `<div class="psCut"><img src="${MY}lucchetto.webp" alt=""></div>`;   /* la riga d'oro col lucchetto: fin qui sei arrivato */
     /* 7/12, l'utente: "anche qui ad ogni click, viene ridisegnata l'intera pagina facendo l'effetto sbarbellio": si rifà solo la riga che
@@ -2936,7 +2942,6 @@
         if (!e.classList.contains('ok')) {
           if (e.classList.contains('got')) return;
           if (pro && !p2.pro) { snd('tasto'); proAsk(); } else if (k >= passTier(p2.pts)) { snd('errore'); const m = passAt(k) - p2.pts; toast(m === 1 ? T('Manca 1 fusione') : tl`Mancano ${m} fusioni`); }
-          else if (e.classList.contains('zero')) { snd('errore'); toast(T('Le cariche si prendono quando le finisci ⚡')); }
           return;
         }
         (pro ? p2.gotP : p2.got).push(k); EV('ps', k + 1, pro ? 1 : 0); passGive((pro ? PASS_PRO : PASS_FREE)[k], e); save(); renderBar(); renderPass();

@@ -545,7 +545,6 @@ window.V3_EN_DICT = {
 "persa 1 volta": "lost once",
 "persa {0} volte": "lost {0} times",
 "Prove di difficoltà": "Difficulty tests",
-"Prove: regole nuove": "Tests: new rules",
 "Gioca le 10 prove: niente vite, niente poteri. Poi scrivi a Claude l'ordine dalla più facile alla più difficile (per esempio 4, 9, 1…) e incolla i risultati.": "Play the 10 test levels: no lives, no powers. Then tell Claude the order from easiest to hardest (for example 4, 9, 1…) and paste the results.",
 "Copia i risultati": "Copy the results",
 "Risultati": "Results",
@@ -558,7 +557,8 @@ window.V3_EN_DICT = {
 "facile": "easy",
 "giusta": "just right",
 "Com'era?": "How was it?",
-"Gioca le 10 prove: niente vite, niente poteri. Alla fine di ognuna tocca com'era: facile, giusta o difficile. Poi copia i risultati e mandali a Claude.": "Play the 10 test levels: no lives, no powers. After each one, tap how it was: easy, just right or hard. Then copy the results and send them to Claude."
+"Gioca le 10 prove: niente vite, niente poteri. Alla fine di ognuna tocca com'era: facile, giusta o difficile. Poi copia i risultati e mandali a Claude.": "Play the 10 test levels: no lives, no powers. After each one, tap how it was: easy, just right or hard. Then copy the results and send them to Claude.",
+"L'energia è sulla Scacchiera: si prende quando finisci le cariche ⚡": "The energy is on the Board: take it when you run out of charges ⚡"
 };
 window.V3_EN_HINTS = {
 "Il cespuglio <b>fitto</b> va colpito due volte.": "The <b>thick</b> bush must be hit twice.",
