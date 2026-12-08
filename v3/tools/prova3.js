@@ -201,7 +201,8 @@ function scegli(files) {
   console.log('scritte', levels.length, 'prove; tabelloni buoni in tutto:', all.length, '| adatti: D', all.filter(adatto.D).length, 'N', all.filter(adatto.N).length, 'F', all.filter(adatto.F).length);
 }
 
-if (process.argv[2] === 'cerca') { cerca(+process.argv[3], +process.argv[4], process.argv[5], +(process.argv[6] || 0), +(process.argv[7] || 0), +(process.argv[8] || 0)); return; }
-if (process.argv[2] === 'figure') { figure(+process.argv[3], +process.argv[4], process.argv[5], +process.argv[6], +process.argv[7]); return; }
-if (process.argv[2] === 'scegli') { scegli(process.argv.slice(3)); return; }
 module.exports = { cerca, figure, scegli, coda, tipo };
+if (require.main !== module) return;                                 /* usato come modulo (prova4.js): niente comandi */
+if (process.argv[2] === 'cerca') cerca(+process.argv[3], +process.argv[4], process.argv[5], +(process.argv[6] || 0), +(process.argv[7] || 0), +(process.argv[8] || 0));
+else if (process.argv[2] === 'figure') figure(+process.argv[3], +process.argv[4], process.argv[5], +process.argv[6], +process.argv[7]);
+else if (process.argv[2] === 'scegli') scegli(process.argv.slice(3));

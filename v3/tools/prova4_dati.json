@@ -1,0 +1,3378 @@
+[
+ {
+  "blocco": 1,
+  "prova": 1,
+  "classe": "novità",
+  "livelloVero": 50,
+  "ostacoli": "z",
+  "mosse": 16,
+  "attento": 92,
+  "istinto": 61,
+  "caso": 22,
+  "obiettivi": [
+   {
+    "zolla": true
+   },
+   {
+    "make": 4,
+    "n": 4
+   }
+  ],
+  "mappa": [
+   "z3 . z1 . z2",
+   "1 2 3 2 1"
+  ],
+  "spawn": [
+   6,
+   3,
+   1
+  ]
+ },
+ {
+  "blocco": 1,
+  "prova": 2,
+  "classe": "normale",
+  "ricetta": "figura cancello",
+  "ostacoli": "b",
+  "mosse": 25,
+  "stima": 23.9,
+  "densita": 0.96,
+  "carico": 0.92,
+  "vinceUtente": 60,
+  "vinceUtenteDensita": 70,
+  "attento": 97,
+  "istinto": 63,
+  "caso": 10,
+  "par": 13,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "make": 5,
+    "n": 1
+   }
+  ],
+  "mappa": [
+   "B . B . B",
+   "B 2 3 2 B2",
+   "B B 1 B B"
+  ],
+  "spawn": [
+   6,
+   3,
+   1
+  ]
+ },
+ {
+  "blocco": 1,
+  "prova": 3,
+  "classe": "difficile",
+  "ricetta": "figura albero",
+  "ostacoli": "bm",
+  "mosse": 22,
+  "stima": 21.8,
+  "densita": 1.05,
+  "carico": 1.05,
+  "vinceUtente": 55,
+  "vinceUtenteDensita": 32,
+  "attento": 92,
+  "istinto": 51,
+  "caso": 2,
+  "par": 16,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "make": 5,
+    "n": 1
+   }
+  ],
+  "mappa": [
+   ". . B . .",
+   ". B B B .",
+   "B3 B B B B",
+   "2 3 m 1 3",
+   "1 2 m 3 1"
+  ],
+  "spawn": [
+   6,
+   3,
+   1
+  ]
+ },
+ {
+  "blocco": 1,
+  "prova": 4,
+  "classe": "normale",
+  "ricetta": "genera",
+  "ostacoli": "bv",
+  "mosse": 15,
+  "stima": 14.6,
+  "densita": 0.89,
+  "carico": 0.87,
+  "vinceUtente": 60,
+  "vinceUtenteDensita": 88,
+  "attento": 73,
+  "istinto": 57,
+  "caso": 12,
+  "par": 7,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "make": 5,
+    "n": 1
+   },
+   {
+    "vase": true
+   }
+  ],
+  "mappa": [
+   "v B3 v2 B v",
+   "2 1 3 1 2",
+   "3 2 1 2 3"
+  ],
+  "spawn": [
+   6,
+   3,
+   1
+  ]
+ },
+ {
+  "blocco": 1,
+  "prova": 5,
+  "classe": "normale",
+  "ricetta": "chiave3",
+  "ostacoli": "bvz",
+  "mosse": 23,
+  "stima": 22.3,
+  "densita": 0.85,
+  "carico": 0.83,
+  "vinceUtente": 58,
+  "vinceUtenteDensita": 94,
+  "attento": 86,
+  "istinto": 44,
+  "caso": 5,
+  "par": 10,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "zolla": true
+   },
+   {
+    "bush": true
+   },
+   {
+    "vase": true
+   }
+  ],
+  "mappa": [
+   "v2 . v2 . v",
+   "b B B b B",
+   "z2 1 z2 1 z3",
+   "3 2 1 3 2"
+  ],
+  "spawn": [
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "blocco": 1,
+  "prova": 6,
+  "classe": "difficile",
+  "ricetta": "figura rombo",
+  "ostacoli": "bv",
+  "mosse": 16,
+  "stima": 15.7,
+  "densita": 1.14,
+  "carico": 1.13,
+  "vinceUtente": 58,
+  "vinceUtenteDensita": 14,
+  "attento": 78,
+  "istinto": 20,
+  "caso": 4,
+  "par": 10,
+  "fasciaLarga": true,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "vase": true
+   }
+  ],
+  "mappa": [
+   ". . B . .",
+   ". B 3 B .",
+   "B 3 v2 2 B",
+   "1 B 3 B 3",
+   "2 3 B 1 2"
+  ],
+  "spawn": [
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "blocco": 1,
+  "prova": 7,
+  "classe": "normale",
+  "ricetta": "figura piramide",
+  "ostacoli": "bz",
+  "mosse": 21,
+  "stima": 20.3,
+  "densita": 0.96,
+  "carico": 0.93,
+  "vinceUtente": 59,
+  "vinceUtenteDensita": 69,
+  "attento": 92,
+  "istinto": 55,
+  "caso": 9,
+  "par": 9,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "zolla": true
+   },
+   {
+    "make": 5,
+    "n": 2
+   }
+  ],
+  "mappa": [
+   ". . B . .",
+   ". B 1 B .",
+   "B 1 z2 1 B",
+   "3 2 3 2 1"
+  ],
+  "spawn": [
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "blocco": 1,
+  "prova": 8,
+  "classe": "normale",
+  "ricetta": "figura croce",
+  "ostacoli": "bz",
+  "mosse": 12,
+  "stima": 11.5,
+  "densita": 0.87,
+  "carico": 0.83,
+  "vinceUtente": 62,
+  "vinceUtenteDensita": 94,
+  "attento": 72,
+  "istinto": 72,
+  "caso": 12,
+  "par": 4,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "zolla": true
+   }
+  ],
+  "mappa": [
+   ". . B . .",
+   ". B z2 B3 .",
+   "2 3 B 3 1",
+   "1 2 3 2 3"
+  ],
+  "spawn": [
+   6,
+   3,
+   1
+  ]
+ },
+ {
+  "blocco": 1,
+  "prova": 9,
+  "classe": "facile",
+  "ricetta": "siepe3",
+  "ostacoli": "bv",
+  "mosse": 20,
+  "stima": 15,
+  "densita": 0.73,
+  "carico": 0.55,
+  "vinceUtente": 89,
+  "vinceUtenteDensita": 100,
+  "attento": 100,
+  "istinto": 74,
+  "caso": 17,
+  "par": 10,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "vase": true
+   }
+  ],
+  "mappa": [
+   ". v2 . . .",
+   ". b . b .",
+   "B b b b B",
+   "1 2 1 2 3"
+  ],
+  "spawn": [
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "blocco": 1,
+  "prova": 10,
+  "classe": "difficile",
+  "ricetta": "figura scacchi",
+  "ostacoli": "b",
+  "mosse": 16,
+  "stima": 15.6,
+  "densita": 1.03,
+  "carico": 1,
+  "vinceUtente": 59,
+  "vinceUtenteDensita": 47,
+  "attento": 88,
+  "istinto": 61,
+  "caso": 6,
+  "par": 7,
+  "fasciaLarga": true,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "bush": true
+   }
+  ],
+  "mappa": [
+   "B3 2 B 3 B",
+   "3 B 3 B 3",
+   "B 2 B 3 B"
+  ],
+  "spawn": [
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "blocco": 2,
+  "prova": 1,
+  "classe": "novità",
+  "livelloVero": 101,
+  "ostacoli": "f",
+  "mosse": 16,
+  "attento": 96,
+  "istinto": 69,
+  "caso": 17,
+  "obiettivi": [
+   {
+    "ant": true
+   },
+   {
+    "make": 5,
+    "n": 4
+   }
+  ],
+  "mappa": [
+   ". . f f .",
+   "4 2 3 2 4"
+  ],
+  "spawn": [
+   0,
+   8,
+   4,
+   2
+  ]
+ },
+ {
+  "blocco": 2,
+  "prova": 2,
+  "classe": "normale",
+  "ricetta": "figura cancello",
+  "ostacoli": "b",
+  "mosse": 25,
+  "stima": 23.4,
+  "densita": 0.93,
+  "carico": 0.87,
+  "vinceUtente": 63,
+  "vinceUtenteDensita": 84,
+  "attento": 74,
+  "istinto": 57,
+  "caso": 4,
+  "par": 14,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "make": 6,
+    "n": 1
+   }
+  ],
+  "mappa": [
+   "B . B . B",
+   "B 3 4 2 B",
+   "B B3 2 B B"
+  ],
+  "spawn": [
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "blocco": 2,
+  "prova": 3,
+  "classe": "difficile",
+  "ricetta": "genera",
+  "ostacoli": "bf",
+  "mosse": 17,
+  "stima": 16.7,
+  "densita": 0.96,
+  "carico": 0.94,
+  "vinceUtente": 57,
+  "vinceUtenteDensita": 68,
+  "attento": 99,
+  "istinto": 26,
+  "caso": 1,
+  "par": 12,
+  "fasciaLarga": false,
+  "fasciaRelativa": true,
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "ant": true
+   }
+  ],
+  "mappa": [
+   "f . . . f",
+   "b . . . b",
+   "B b B b B",
+   "3 2 4 2 3"
+  ],
+  "spawn": [
+   0,
+   6,
+   3,
+   1
+  ]
+ },
+ {
+  "blocco": 2,
+  "prova": 4,
+  "classe": "normale",
+  "ricetta": "siepe3",
+  "ostacoli": "bv",
+  "mosse": 22,
+  "stima": 21.3,
+  "densita": 0.88,
+  "carico": 0.85,
+  "vinceUtente": 59,
+  "vinceUtenteDensita": 90,
+  "attento": 93,
+  "istinto": 41,
+  "caso": 3,
+  "par": 15,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "vase": true
+   },
+   {
+    "make": 6,
+    "n": 1
+   }
+  ],
+  "mappa": [
+   "v . . . v",
+   "B . B . b",
+   "B4 b3 b B B",
+   "2 4 2 4 2"
+  ],
+  "spawn": [
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "blocco": 2,
+  "prova": 5,
+  "classe": "normale",
+  "ricetta": "formiche3",
+  "ostacoli": "bf",
+  "mosse": 24,
+  "stima": 22.6,
+  "densita": 0.53,
+  "carico": 0.5,
+  "vinceUtente": 62,
+  "vinceUtenteDensita": 100,
+  "attento": 78,
+  "istinto": 26,
+  "caso": 4,
+  "par": 10,
+  "fasciaLarga": false,
+  "fasciaRelativa": true,
+  "obiettivi": [
+   {
+    "ant": true
+   },
+   {
+    "bush": true
+   }
+  ],
+  "mappa": [
+   "f . . . f",
+   "b B b b b",
+   "4 2 4 2 4"
+  ],
+  "spawn": [
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "blocco": 2,
+  "prova": 6,
+  "classe": "difficile",
+  "ricetta": "chiave3",
+  "ostacoli": "bvz",
+  "mosse": 14,
+  "stima": 13.6,
+  "densita": 1.03,
+  "carico": 1,
+  "vinceUtente": 60,
+  "vinceUtenteDensita": 47,
+  "attento": 93,
+  "istinto": 62,
+  "caso": 5,
+  "par": 10,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "zolla": true
+   },
+   {
+    "bush": true
+   },
+   {
+    "vase": true
+   }
+  ],
+  "mappa": [
+   ". . v . .",
+   "b b b B B",
+   "z4 2 z4 2 z4",
+   "2 4 3 4 3"
+  ],
+  "spawn": [
+   0,
+   6,
+   3,
+   1
+  ]
+ },
+ {
+  "blocco": 2,
+  "prova": 7,
+  "classe": "normale",
+  "ricetta": "figura cuore",
+  "ostacoli": "b",
+  "mosse": 27,
+  "stima": 26,
+  "densita": 0.91,
+  "carico": 0.88,
+  "vinceUtente": 59,
+  "vinceUtenteDensita": 83,
+  "attento": 95,
+  "istinto": 80,
+  "caso": 8,
+  "par": 14,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "make": 6,
+    "n": 1
+   }
+  ],
+  "mappa": [
+   ". B . B .",
+   "B 4 B 4 B",
+   "B 2 3 2 B",
+   "4 B 4 B 4",
+   "2 3 B 4 2"
+  ],
+  "spawn": [
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "blocco": 2,
+  "prova": 8,
+  "classe": "normale",
+  "ricetta": "formiche3",
+  "ostacoli": "bf",
+  "mosse": 13,
+  "stima": 12.4,
+  "densita": 0.81,
+  "carico": 0.77,
+  "vinceUtente": 64,
+  "vinceUtenteDensita": 99,
+  "attento": 100,
+  "istinto": 43,
+  "caso": 5,
+  "par": 8,
+  "fasciaLarga": true,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "ant": true
+   },
+   {
+    "bush": true
+   }
+  ],
+  "mappa": [
+   ". . f . .",
+   "B b B b b2",
+   "2 3 4 2 3"
+  ],
+  "spawn": [
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "blocco": 2,
+  "prova": 9,
+  "classe": "facile",
+  "ricetta": "figura piramide",
+  "ostacoli": "b",
+  "mosse": 11,
+  "stima": 8.5,
+  "densita": 0.71,
+  "carico": 0.55,
+  "vinceUtente": 89,
+  "vinceUtenteDensita": 100,
+  "attento": 95,
+  "istinto": 77,
+  "caso": 22,
+  "par": 4,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "bush": true
+   }
+  ],
+  "mappa": [
+   ". . b . .",
+   ". b 2 b .",
+   "b 4 b 4 b",
+   "4 2 4 2 3"
+  ],
+  "spawn": [
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "blocco": 2,
+  "prova": 10,
+  "classe": "difficile",
+  "ricetta": "figura farfalla",
+  "ostacoli": "bm",
+  "mosse": 24,
+  "stima": 24.3,
+  "densita": 1.13,
+  "carico": 1.15,
+  "vinceUtente": 51,
+  "vinceUtenteDensita": 10,
+  "attento": 92,
+  "istinto": 42,
+  "caso": 0,
+  "par": 15,
+  "fasciaLarga": true,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "make": 6,
+    "n": 2
+   }
+  ],
+  "mappa": [
+   "B . . . B",
+   "B B m B B",
+   "3 B4 3 B 4",
+   "B 4 2 4 B"
+  ],
+  "spawn": [
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "blocco": 3,
+  "prova": 1,
+  "classe": "novità",
+  "livelloVero": 201,
+  "ostacoli": "r",
+  "mosse": 13,
+  "attento": 85,
+  "istinto": 73,
+  "caso": 19,
+  "obiettivi": [
+   {
+    "rovo": true
+   },
+   {
+    "make": 6,
+    "n": 3
+   }
+  ],
+  "mappa": [
+   "4 3 r3 3 4"
+  ],
+  "spawn": [
+   0,
+   0,
+   8,
+   4,
+   2
+  ]
+ },
+ {
+  "blocco": 3,
+  "prova": 2,
+  "classe": "normale",
+  "ricetta": "figura onda",
+  "ostacoli": "bz",
+  "mosse": 27,
+  "stima": 25.5,
+  "densita": 0.94,
+  "carico": 0.89,
+  "vinceUtente": 62,
+  "vinceUtenteDensita": 79,
+  "attento": 80,
+  "istinto": 45,
+  "caso": 10,
+  "par": 12,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "zolla": true
+   },
+   {
+    "make": 7,
+    "n": 2
+   }
+  ],
+  "mappa": [
+   ". . . B .",
+   "B . B 3 B5",
+   "3 B 3 5 3",
+   "z5 3 4 3 z4"
+  ],
+  "spawn": [
+   0,
+   0,
+   6,
+   3,
+   1
+  ]
+ },
+ {
+  "blocco": 3,
+  "prova": 3,
+  "classe": "difficile",
+  "ricetta": "genera",
+  "ostacoli": "br",
+  "mosse": 23,
+  "stima": 22.9,
+  "densita": 1.01,
+  "carico": 1,
+  "vinceUtente": 54,
+  "vinceUtenteDensita": 46,
+  "attento": 55,
+  "istinto": 23,
+  "caso": 0,
+  "par": 12,
+  "fasciaLarga": true,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "make": 7,
+    "n": 1
+   },
+   {
+    "rovo": true
+   }
+  ],
+  "mappa": [
+   ". r4 . r5 .",
+   "b B B B b",
+   ". B5 . B .",
+   "5 3 4 3 5"
+  ],
+  "spawn": [
+   0,
+   0,
+   6,
+   3,
+   1
+  ]
+ },
+ {
+  "blocco": 3,
+  "prova": 4,
+  "classe": "normale",
+  "ricetta": "serra3",
+  "ostacoli": "bvz",
+  "mosse": 17,
+  "stima": 16.1,
+  "densita": 0.87,
+  "carico": 0.82,
+  "vinceUtente": 63,
+  "vinceUtenteDensita": 94,
+  "attento": 100,
+  "istinto": 76,
+  "caso": 6,
+  "par": 9,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "zolla": true
+   },
+   {
+    "bush": true
+   },
+   {
+    "vase": true
+   }
+  ],
+  "mappa": [
+   ". v . v .",
+   "b B b B B",
+   "4 z5 3 z5 3",
+   "5 3 5 3 4",
+   "3 5 3 4 3"
+  ],
+  "spawn": [
+   0,
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "blocco": 3,
+  "prova": 5,
+  "classe": "normale",
+  "ricetta": "genera",
+  "ostacoli": "br",
+  "mosse": 20,
+  "stima": 19.3,
+  "densita": 0.88,
+  "carico": 0.85,
+  "vinceUtente": 60,
+  "vinceUtenteDensita": 90,
+  "attento": 97,
+  "istinto": 40,
+  "caso": 1,
+  "par": 11,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "rovo": true
+   }
+  ],
+  "mappa": [
+   ". r4 . . .",
+   "b6 B B B b6",
+   "B . B6 . B"
+  ],
+  "spawn": [
+   0,
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "blocco": 3,
+  "prova": 6,
+  "classe": "difficile",
+  "ricetta": "chiave3",
+  "ostacoli": "bz",
+  "mosse": 17,
+  "stima": 16.7,
+  "densita": 1.08,
+  "carico": 1.06,
+  "vinceUtente": 58,
+  "vinceUtenteDensita": 28,
+  "attento": 58,
+  "istinto": 50,
+  "caso": 7,
+  "par": 12,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "zolla": true
+   },
+   {
+    "bush": true
+   },
+   {
+    "make": 7,
+    "n": 1
+   }
+  ],
+  "mappa": [
+   "B3 B b B3 B",
+   "z5 3 4 5 z4",
+   "3 4 5 3 5"
+  ],
+  "spawn": [
+   0,
+   0,
+   6,
+   3,
+   1
+  ]
+ },
+ {
+  "blocco": 3,
+  "prova": 7,
+  "classe": "normale",
+  "ricetta": "figura occhi",
+  "ostacoli": "bz",
+  "mosse": 21,
+  "stima": 19.7,
+  "densita": 0.91,
+  "carico": 0.86,
+  "vinceUtente": 64,
+  "vinceUtenteDensita": 87,
+  "attento": 97,
+  "istinto": 56,
+  "caso": 8,
+  "par": 10,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "zolla": true
+   }
+  ],
+  "mappa": [
+   ". B . B .",
+   "B z4 B6 z4 B",
+   "4 B 3 B 5"
+  ],
+  "spawn": [
+   0,
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "blocco": 3,
+  "prova": 8,
+  "classe": "normale",
+  "ricetta": "figura coppa",
+  "ostacoli": "mr",
+  "mosse": 17,
+  "stima": 15.7,
+  "densita": 0.95,
+  "carico": 0.88,
+  "vinceUtente": 66,
+  "vinceUtenteDensita": 81,
+  "attento": 71,
+  "istinto": 47,
+  "caso": 3,
+  "par": 6,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "rovo": true
+   }
+  ],
+  "mappa": [
+   "r3 . . . r5",
+   "5 r4 . r4 3",
+   "3 5 r3 5 4",
+   "4 m 5 m 3"
+  ],
+  "spawn": [
+   0,
+   0,
+   6,
+   3,
+   1
+  ]
+ },
+ {
+  "blocco": 3,
+  "prova": 9,
+  "classe": "facile",
+  "ricetta": "figura farfalla",
+  "ostacoli": "b",
+  "mosse": 20,
+  "stima": 15.7,
+  "densita": 0.7,
+  "carico": 0.55,
+  "vinceUtente": 86,
+  "vinceUtenteDensita": 100,
+  "attento": 95,
+  "istinto": 62,
+  "caso": 5,
+  "par": 7,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "bush": true
+   }
+  ],
+  "mappa": [
+   "b . . . b",
+   "b6 b b b b",
+   "4 b 3 b6 4",
+   "b 4 5 4 b"
+  ],
+  "spawn": [
+   0,
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "blocco": 3,
+  "prova": 10,
+  "classe": "difficile",
+  "ricetta": "figura sorriso",
+  "ostacoli": "bm",
+  "mosse": 20,
+  "stima": 20.3,
+  "densita": 1.06,
+  "carico": 1.08,
+  "vinceUtente": 52,
+  "vinceUtenteDensita": 25,
+  "attento": 69,
+  "istinto": 29,
+  "caso": 4,
+  "par": 11,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "make": 7,
+    "n": 2
+   }
+  ],
+  "mappa": [
+   "4 B 3 B 3",
+   "5 3 4 3 4",
+   "B 4 m 4 B",
+   "4 B B B5 3"
+  ],
+  "spawn": [
+   0,
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "blocco": 4,
+  "prova": 1,
+  "classe": "novità",
+  "livelloVero": 301,
+  "ostacoli": "s",
+  "mosse": 17,
+  "attento": 87,
+  "istinto": 62,
+  "caso": 13,
+  "obiettivi": [
+   {
+    "palude": true
+   },
+   {
+    "make": 7,
+    "n": 2
+   }
+  ],
+  "mappa": [
+   "s . s . s"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   8,
+   4,
+   2
+  ]
+ },
+ {
+  "blocco": 4,
+  "prova": 2,
+  "classe": "normale",
+  "ricetta": "figura croce",
+  "ostacoli": "b",
+  "mosse": 15,
+  "stima": 14.6,
+  "densita": 0.94,
+  "carico": 0.92,
+  "vinceUtente": 60,
+  "vinceUtenteDensita": 75,
+  "attento": 99,
+  "istinto": 85,
+  "caso": 11,
+  "par": 10,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "make": 8,
+    "n": 1
+   }
+  ],
+  "mappa": [
+   ". . B . .",
+   ". B B6 B .",
+   "6 5 B 4 6",
+   "4 6 4 6 5"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "blocco": 4,
+  "prova": 3,
+  "classe": "difficile",
+  "ricetta": "palude4",
+  "ostacoli": "bsv",
+  "mosse": 13,
+  "stima": 13.4,
+  "densita": 1.05,
+  "carico": 1.08,
+  "vinceUtente": 51,
+  "vinceUtenteDensita": 29,
+  "attento": 72,
+  "istinto": 18,
+  "caso": 3,
+  "par": 9,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "palude": true
+   },
+   {
+    "bush": true
+   },
+   {
+    "vase": true
+   }
+  ],
+  "mappa": [
+   ". v2 . v .",
+   ". B4 B b .",
+   "4 6 4 6 4",
+   "6 s5 s6 s5 6"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   6,
+   3,
+   1
+  ]
+ },
+ {
+  "blocco": 4,
+  "prova": 4,
+  "classe": "normale",
+  "ricetta": "chiave3",
+  "ostacoli": "bvz",
+  "mosse": 22,
+  "stima": 21.3,
+  "densita": 0.94,
+  "carico": 0.91,
+  "vinceUtente": 59,
+  "vinceUtenteDensita": 75,
+  "attento": 94,
+  "istinto": 70,
+  "caso": 4,
+  "par": 13,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "zolla": true
+   },
+   {
+    "bush": true
+   },
+   {
+    "vase": true
+   }
+  ],
+  "mappa": [
+   "v v2 . v2 v",
+   "B b b B B6",
+   "z5 4 z6 4 z5",
+   "6 5 4 6 4"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   6,
+   3,
+   1
+  ]
+ },
+ {
+  "blocco": 4,
+  "prova": 5,
+  "classe": "normale",
+  "ricetta": "palude4",
+  "ostacoli": "bsv",
+  "mosse": 20,
+  "stima": 19.1,
+  "densita": 0.84,
+  "carico": 0.8,
+  "vinceUtente": 61,
+  "vinceUtenteDensita": 97,
+  "attento": 85,
+  "istinto": 33,
+  "caso": 4,
+  "par": 11,
+  "fasciaLarga": true,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "palude": true
+   },
+   {
+    "bush": true
+   },
+   {
+    "vase": true
+   }
+  ],
+  "mappa": [
+   ". v2 . v2 .",
+   ". B B B .",
+   "6 5 6 5 6",
+   "s5 6 s5 6 s5"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   6,
+   3,
+   1
+  ]
+ },
+ {
+  "blocco": 4,
+  "prova": 6,
+  "classe": "difficile",
+  "ricetta": "serra3",
+  "ostacoli": "bvz",
+  "mosse": 13,
+  "stima": 13.4,
+  "densita": 1.05,
+  "carico": 1.08,
+  "vinceUtente": 51,
+  "vinceUtenteDensita": 29,
+  "attento": 62,
+  "istinto": 38,
+  "caso": 1,
+  "par": 8,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "zolla": true
+   },
+   {
+    "bush": true
+   },
+   {
+    "vase": true
+   }
+  ],
+  "mappa": [
+   "v2 . . . .",
+   "B . B . B",
+   "z6 4 z5 4 z6",
+   "5 6 4 5 4",
+   "6 4 5 4 5"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "blocco": 4,
+  "prova": 7,
+  "classe": "normale",
+  "ricetta": "figura piramide",
+  "ostacoli": "r",
+  "mosse": 27,
+  "stima": 25.5,
+  "densita": 0.9,
+  "carico": 0.85,
+  "vinceUtente": 62,
+  "vinceUtenteDensita": 88,
+  "attento": 86,
+  "istinto": 52,
+  "caso": 8,
+  "par": 9,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "rovo": true
+   },
+   {
+    "make": 8,
+    "n": 1
+   }
+  ],
+  "mappa": [
+   ". . r5 . .",
+   ". r6 4 r6 .",
+   "r5 4 r4 5 r4",
+   "4 5 6 4 5"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   6,
+   3,
+   1
+  ]
+ },
+ {
+  "blocco": 4,
+  "prova": 8,
+  "classe": "normale",
+  "ricetta": "palude4",
+  "ostacoli": "bsv",
+  "mosse": 17,
+  "stima": 16.6,
+  "densita": 0.9,
+  "carico": 0.88,
+  "vinceUtente": 58,
+  "vinceUtenteDensita": 85,
+  "attento": 99,
+  "istinto": 40,
+  "caso": 9,
+  "par": 8,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "palude": true
+   },
+   {
+    "bush": true
+   },
+   {
+    "vase": true
+   }
+  ],
+  "mappa": [
+   ". v . v2 .",
+   ". B B6 B .",
+   "4 6 4 6 5",
+   "6 s5 s6 s5 6"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   6,
+   3,
+   1
+  ]
+ },
+ {
+  "blocco": 4,
+  "prova": 9,
+  "classe": "facile",
+  "ricetta": "genera",
+  "ostacoli": "bv",
+  "mosse": 21,
+  "stima": 16.1,
+  "densita": 0.74,
+  "carico": 0.57,
+  "vinceUtente": 87,
+  "vinceUtenteDensita": 100,
+  "attento": 95,
+  "istinto": 75,
+  "caso": 18,
+  "par": 11,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "vase": true
+   }
+  ],
+  "mappa": [
+   ". v . v .",
+   "B B5 B B B",
+   "4 6 5 6 4"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   6,
+   3,
+   1
+  ]
+ },
+ {
+  "blocco": 4,
+  "prova": 10,
+  "classe": "difficile",
+  "ricetta": "genera",
+  "ostacoli": "br",
+  "mosse": 24,
+  "stima": 24.1,
+  "densita": 1.07,
+  "carico": 1.07,
+  "vinceUtente": 53,
+  "vinceUtenteDensita": 24,
+  "attento": 74,
+  "istinto": 25,
+  "caso": 0,
+  "par": 17,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "make": 8,
+    "n": 1
+   },
+   {
+    "rovo": true
+   }
+  ],
+  "mappa": [
+   "r5 . r4 . r5",
+   "b . b . b",
+   "B5 B B6 B B",
+   "5 4 6 4 5"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "blocco": 5,
+  "prova": 1,
+  "classe": "novità",
+  "livelloVero": 401,
+  "ostacoli": "x",
+  "mosse": 14,
+  "attento": 95,
+  "istinto": 94,
+  "caso": 7,
+  "obiettivi": [
+   {
+    "make": 8,
+    "n": 2
+   }
+  ],
+  "mappa": [
+   ". . x6 . ."
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   8,
+   4,
+   2
+  ]
+ },
+ {
+  "blocco": 5,
+  "prova": 2,
+  "classe": "normale",
+  "ricetta": "figura piramide",
+  "ostacoli": "bz",
+  "mosse": 13,
+  "stima": 12.6,
+  "densita": 0.96,
+  "carico": 0.92,
+  "vinceUtente": 61,
+  "vinceUtenteDensita": 74,
+  "attento": 68,
+  "istinto": 33,
+  "caso": 7,
+  "par": 8,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "zolla": true
+   }
+  ],
+  "mappa": [
+   ". . B . .",
+   ". B 5 B .",
+   "B 5 z6 5 B",
+   "6 7 5 7 5"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   6,
+   3,
+   1
+  ]
+ },
+ {
+  "blocco": 5,
+  "prova": 3,
+  "classe": "difficile",
+  "ricetta": "fuoco4",
+  "ostacoli": "bvx",
+  "mosse": 18,
+  "stima": 17.6,
+  "densita": 0.91,
+  "carico": 0.89,
+  "vinceUtente": 57,
+  "vinceUtenteDensita": 83,
+  "attento": 76,
+  "istinto": 38,
+  "caso": 1,
+  "par": 12,
+  "fasciaLarga": false,
+  "fasciaRelativa": true,
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "vase": true
+   },
+   {
+    "make": 9,
+    "n": 1
+   }
+  ],
+  "mappa": [
+   ". . v . .",
+   ". x7 b x5 B",
+   "b b5 b B6 B",
+   "5 7 5 7 6"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   6,
+   3,
+   1
+  ]
+ },
+ {
+  "blocco": 5,
+  "prova": 4,
+  "classe": "normale",
+  "ricetta": "fuoco4",
+  "ostacoli": "bx",
+  "mosse": 16,
+  "stima": 15.6,
+  "densita": 0.88,
+  "carico": 0.86,
+  "vinceUtente": 59,
+  "vinceUtenteDensita": 90,
+  "attento": 85,
+  "istinto": 31,
+  "caso": 1,
+  "par": 11,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "make": 9,
+    "n": 1
+   }
+  ],
+  "mappa": [
+   "x5 B B . x7",
+   "B b b b b7",
+   "5 7 6 5 6"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "blocco": 5,
+  "prova": 5,
+  "classe": "normale",
+  "ricetta": "chiave3",
+  "ostacoli": "bvz",
+  "mosse": 20,
+  "stima": 19.2,
+  "densita": 0.88,
+  "carico": 0.85,
+  "vinceUtente": 60,
+  "vinceUtenteDensita": 90,
+  "attento": 80,
+  "istinto": 66,
+  "caso": 3,
+  "par": 13,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "zolla": true
+   },
+   {
+    "bush": true
+   },
+   {
+    "vase": true
+   }
+  ],
+  "mappa": [
+   ". . v . .",
+   "B B7 B B B",
+   "z7 5 z6 5 z7",
+   "6 7 5 7 5"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "blocco": 5,
+  "prova": 6,
+  "classe": "normale",
+  "ricetta": "fuoco4",
+  "ostacoli": "bx",
+  "mosse": 20,
+  "stima": 18.6,
+  "densita": 0.8,
+  "carico": 0.75,
+  "vinceUtente": 65,
+  "vinceUtenteDensita": 99,
+  "attento": 99,
+  "istinto": 72,
+  "caso": 4,
+  "par": 14,
+  "fasciaLarga": true,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "make": 9,
+    "n": 1
+   }
+  ],
+  "mappa": [
+   "x7 . . . x5",
+   "B B7 B B B",
+   "6 5 7 6 5"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   6,
+   3,
+   1
+  ]
+ },
+ {
+  "blocco": 5,
+  "prova": 7,
+  "classe": "difficile",
+  "ricetta": "figura croce",
+  "ostacoli": "rz",
+  "mosse": 22,
+  "stima": 21.8,
+  "densita": 1.1,
+  "carico": 1.09,
+  "vinceUtente": 55,
+  "vinceUtenteDensita": 20,
+  "attento": 79,
+  "istinto": 65,
+  "caso": 8,
+  "par": 8,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "rovo": true
+   },
+   {
+    "zolla": true
+   },
+   {
+    "make": 9,
+    "n": 2
+   }
+  ],
+  "mappa": [
+   ". . r7 . .",
+   ". r7 z6 r6 .",
+   "6 5 r6 5 7",
+   "7 6 7 6 5"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   6,
+   3,
+   1
+  ]
+ },
+ {
+  "blocco": 5,
+  "prova": 8,
+  "classe": "facile",
+  "ricetta": "figura coppa",
+  "ostacoli": "bv",
+  "mosse": 14,
+  "stima": 10.5,
+  "densita": 0.66,
+  "carico": 0.5,
+  "vinceUtente": 90,
+  "vinceUtenteDensita": 100,
+  "attento": 100,
+  "istinto": 78,
+  "caso": 27,
+  "par": 4,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "vase": true
+   }
+  ],
+  "mappa": [
+   "b . . . b",
+   "6 b . b 5",
+   "5 6 b 5 7",
+   "6 v 7 v 5"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "blocco": 5,
+  "prova": 9,
+  "classe": "difficile",
+  "ricetta": "chiave3",
+  "ostacoli": "bz",
+  "mosse": 19,
+  "stima": 19.2,
+  "densita": 1.09,
+  "carico": 1.11,
+  "vinceUtente": 52,
+  "vinceUtenteDensita": 18,
+  "attento": 75,
+  "istinto": 39,
+  "caso": 3,
+  "par": 12,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "zolla": true
+   },
+   {
+    "bush": true
+   },
+   {
+    "make": 9,
+    "n": 1
+   }
+  ],
+  "mappa": [
+   "B B5 B B B",
+   "z6 7 z6 5 z7",
+   "7 6 5 7 5"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   6,
+   3,
+   1
+  ]
+ },
+ {
+  "blocco": 5,
+  "prova": 10,
+  "classe": "normale",
+  "ricetta": "figura rombo",
+  "ostacoli": "b",
+  "mosse": 19,
+  "stima": 17.7,
+  "densita": 1.02,
+  "carico": 0.95,
+  "vinceUtente": 65,
+  "vinceUtenteDensita": 60,
+  "attento": 82,
+  "istinto": 46,
+  "caso": 8,
+  "par": 8,
+  "fasciaLarga": true,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "bush": true
+   }
+  ],
+  "mappa": [
+   ". . B6 . .",
+   ". B 7 B .",
+   "B 7 B 6 B",
+   "6 B 7 B 5",
+   "7 5 B7 6 7"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "blocco": 6,
+  "prova": 1,
+  "classe": "novità",
+  "livelloVero": 501,
+  "ostacoli": "y",
+  "mosse": 15,
+  "attento": 100,
+  "istinto": 93,
+  "caso": 20,
+  "obiettivi": [
+   {
+    "farfalla": true
+   },
+   {
+    "make": 9,
+    "n": 4
+   }
+  ],
+  "mappa": [
+   "6 8 . 8y 6y"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   6,
+   3,
+   1
+  ]
+ },
+ {
+  "blocco": 6,
+  "prova": 2,
+  "classe": "normale",
+  "ricetta": "figura rombo",
+  "ostacoli": "bv",
+  "mosse": 21,
+  "stima": 19.7,
+  "densita": 0.91,
+  "carico": 0.86,
+  "vinceUtente": 64,
+  "vinceUtenteDensita": 87,
+  "attento": 87,
+  "istinto": 44,
+  "caso": 7,
+  "par": 9,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "vase": true
+   }
+  ],
+  "mappa": [
+   ". . B . .",
+   ". B 8 B .",
+   "B9 8 v2 8 B",
+   "6 B 6 B 7",
+   "8 7 B 7 8"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "blocco": 6,
+  "prova": 3,
+  "classe": "difficile",
+  "ricetta": "figura fontana",
+  "ostacoli": "by",
+  "mosse": 21,
+  "stima": 21.3,
+  "densita": 1.08,
+  "carico": 1.1,
+  "vinceUtente": 51,
+  "vinceUtenteDensita": 20,
+  "attento": 83,
+  "istinto": 27,
+  "caso": 7,
+  "par": 12,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "farfalla": true
+   },
+   {
+    "make": 10,
+    "n": 1
+   }
+  ],
+  "mappa": [
+   ". . B . .",
+   ". . 6y . .",
+   "B 6 7y 6 B",
+   "B B 8 B B"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   6,
+   3,
+   1
+  ]
+ },
+ {
+  "blocco": 6,
+  "prova": 4,
+  "classe": "normale",
+  "ricetta": "genera",
+  "ostacoli": "vy",
+  "mosse": 12,
+  "stima": 11,
+  "densita": 0.91,
+  "carico": 0.83,
+  "vinceUtente": 70,
+  "vinceUtenteDensita": 93,
+  "attento": 89,
+  "istinto": 54,
+  "caso": 11,
+  "par": 6,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "vase": true
+   },
+   {
+    "farfalla": true
+   }
+  ],
+  "mappa": [
+   ". v . v .",
+   "v v . v v",
+   "8y 6y 7 6 8"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   6,
+   3,
+   1
+  ]
+ },
+ {
+  "blocco": 6,
+  "prova": 5,
+  "classe": "normale",
+  "ricetta": "formiche3",
+  "ostacoli": "bf",
+  "mosse": 16,
+  "stima": 15.3,
+  "densita": 0.9,
+  "carico": 0.86,
+  "vinceUtente": 62,
+  "vinceUtenteDensita": 89,
+  "attento": 71,
+  "istinto": 29,
+  "caso": 1,
+  "par": 7,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "ant": true
+   },
+   {
+    "bush": true
+   },
+   {
+    "make": 10,
+    "n": 1
+   }
+  ],
+  "mappa": [
+   ". . f . .",
+   "B b b7 b B",
+   "7 8 6 7 6"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "blocco": 6,
+  "prova": 6,
+  "classe": "normale",
+  "ricetta": "farfalle4",
+  "ostacoli": "by",
+  "mosse": 13,
+  "stima": 12.6,
+  "densita": 0.86,
+  "carico": 0.83,
+  "vinceUtente": 61,
+  "vinceUtenteDensita": 95,
+  "attento": 97,
+  "istinto": 64,
+  "caso": 9,
+  "par": 7,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "farfalla": true
+   },
+   {
+    "bush": true
+   },
+   {
+    "make": 10,
+    "n": 1
+   }
+  ],
+  "mappa": [
+   "B b7 . b b",
+   "6 8 6y 7 6",
+   "8 6 7 6 8"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "blocco": 6,
+  "prova": 7,
+  "classe": "difficile",
+  "ricetta": "figura ics",
+  "ostacoli": "by",
+  "mosse": 22,
+  "stima": 22.2,
+  "densita": 1.15,
+  "carico": 1.16,
+  "vinceUtente": 52,
+  "vinceUtenteDensita": 9,
+  "attento": 83,
+  "istinto": 47,
+  "caso": 1,
+  "par": 11,
+  "fasciaLarga": true,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "farfalla": true
+   },
+   {
+    "make": 10,
+    "n": 2
+   }
+  ],
+  "mappa": [
+   "B . . . B",
+   "8 B . B 6",
+   "7 8 6y 8 7",
+   "8 B 8 B 6",
+   "B 7 6 7 B"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "blocco": 6,
+  "prova": 8,
+  "classe": "facile",
+  "ricetta": "figura ponte",
+  "ostacoli": "bm",
+  "mosse": 14,
+  "stima": 11,
+  "densita": 0.45,
+  "carico": 0.36,
+  "vinceUtente": 87,
+  "vinceUtenteDensita": 100,
+  "attento": 99,
+  "istinto": 64,
+  "caso": 27,
+  "par": 6,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "bush": true
+   }
+  ],
+  "mappa": [
+   "m . . . m",
+   "b b b b b",
+   "6 8 6 7 6"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "blocco": 6,
+  "prova": 9,
+  "classe": "difficile",
+  "ricetta": "chiave3",
+  "ostacoli": "bz",
+  "mosse": 17,
+  "stima": 17.2,
+  "densita": 1.11,
+  "carico": 1.12,
+  "vinceUtente": 53,
+  "vinceUtenteDensita": 16,
+  "attento": 79,
+  "istinto": 39,
+  "caso": 7,
+  "par": 12,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "zolla": true
+   },
+   {
+    "bush": true
+   },
+   {
+    "make": 10,
+    "n": 1
+   }
+  ],
+  "mappa": [
+   "B B B B B",
+   "6 z8 7 z8 7",
+   "8 7 8 7 6"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   6,
+   3,
+   1
+  ]
+ },
+ {
+  "blocco": 6,
+  "prova": 10,
+  "classe": "normale",
+  "ricetta": "figura albero",
+  "ostacoli": "b",
+  "mosse": 17,
+  "stima": 16.1,
+  "densita": 0.91,
+  "carico": 0.87,
+  "vinceUtente": 63,
+  "vinceUtenteDensita": 86,
+  "attento": 79,
+  "istinto": 55,
+  "caso": 6,
+  "par": 9,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "make": 10,
+    "n": 1
+   }
+  ],
+  "mappa": [
+   ". . b . .",
+   ". b b b .",
+   "b b b b b8",
+   "6 7 b 8 6",
+   "7 8 b 6 7"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "blocco": 7,
+  "prova": 1,
+  "classe": "novità",
+  "livelloVero": 601,
+  "ostacoli": "w",
+  "mosse": 18,
+  "attento": 100,
+  "istinto": 70,
+  "caso": 25,
+  "obiettivi": [
+   {
+    "ragnatela": true
+   },
+   {
+    "make": 10,
+    "n": 4
+   }
+  ],
+  "mappa": [
+   ". . w . .",
+   ". . . . .",
+   "7 8 . 8 7"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   6,
+   3,
+   1
+  ]
+ },
+ {
+  "blocco": 7,
+  "prova": 2,
+  "classe": "normale",
+  "ricetta": "figura albero",
+  "ostacoli": "bv",
+  "mosse": 25,
+  "stima": 23.4,
+  "densita": 0.9,
+  "carico": 0.84,
+  "vinceUtente": 63,
+  "vinceUtenteDensita": 90,
+  "attento": 79,
+  "istinto": 43,
+  "caso": 7,
+  "par": 14,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "vase": true
+   }
+  ],
+  "mappa": [
+   ". . B . .",
+   ". B B B .",
+   "B B9 B9 B B",
+   "7 9 v2 8 7",
+   "8 7 v 7 9"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   6,
+   3,
+   1
+  ]
+ },
+ {
+  "blocco": 7,
+  "prova": 3,
+  "classe": "difficile",
+  "ricetta": "ragnatele4",
+  "ostacoli": "bw",
+  "mosse": 22,
+  "stima": 22.3,
+  "densita": 0.98,
+  "carico": 1,
+  "vinceUtente": 51,
+  "vinceUtenteDensita": 49,
+  "attento": 90,
+  "istinto": 29,
+  "caso": 2,
+  "par": 14,
+  "fasciaLarga": false,
+  "fasciaRelativa": true,
+  "obiettivi": [
+   {
+    "ragnatela": true
+   },
+   {
+    "bush": true
+   },
+   {
+    "make": 11,
+    "n": 1
+   }
+  ],
+  "mappa": [
+   ". . w . .",
+   "B B . B b8",
+   "B B B B b",
+   "7 8 9 8 7"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   6,
+   3,
+   1
+  ]
+ },
+ {
+  "blocco": 7,
+  "prova": 4,
+  "classe": "normale",
+  "ricetta": "ragnatele4",
+  "ostacoli": "bw",
+  "mosse": 19,
+  "stima": 18.2,
+  "densita": 0.88,
+  "carico": 0.84,
+  "vinceUtente": 61,
+  "vinceUtenteDensita": 91,
+  "attento": 71,
+  "istinto": 18,
+  "caso": 10,
+  "par": 12,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "ragnatela": true
+   },
+   {
+    "bush": true
+   },
+   {
+    "make": 11,
+    "n": 1
+   }
+  ],
+  "mappa": [
+   "w . . . w",
+   "B7 B B b B",
+   "8 9 7 8 9"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   6,
+   3,
+   1
+  ]
+ },
+ {
+  "blocco": 7,
+  "prova": 5,
+  "classe": "normale",
+  "ricetta": "fuoco4",
+  "ostacoli": "bx",
+  "mosse": 20,
+  "stima": 18.7,
+  "densita": 0.96,
+  "carico": 0.9,
+  "vinceUtente": 64,
+  "vinceUtenteDensita": 76,
+  "attento": 80,
+  "istinto": 45,
+  "caso": 6,
+  "par": 13,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "make": 11,
+    "n": 1
+   }
+  ],
+  "mappa": [
+   "b b7 x5 b B",
+   "b B B9 B b",
+   "8 9 7 8 9"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   6,
+   3,
+   1
+  ]
+ },
+ {
+  "blocco": 7,
+  "prova": 6,
+  "classe": "normale",
+  "ricetta": "genera",
+  "ostacoli": "bvw",
+  "mosse": 23,
+  "stima": 21.8,
+  "densita": 0.73,
+  "carico": 0.7,
+  "vinceUtente": 62,
+  "vinceUtenteDensita": 100,
+  "attento": 99,
+  "istinto": 55,
+  "caso": 6,
+  "par": 13,
+  "fasciaLarga": false,
+  "fasciaRelativa": true,
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "vase": true
+   },
+   {
+    "ragnatela": true
+   }
+  ],
+  "mappa": [
+   ". . . w .",
+   "v2 . v . v2",
+   "B B8 B9 B9 B",
+   "7 9 8 9 7"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "blocco": 7,
+  "prova": 7,
+  "classe": "difficile",
+  "ricetta": "figura cancello",
+  "ostacoli": "by",
+  "mosse": 18,
+  "stima": 17.7,
+  "densita": 1.02,
+  "carico": 1,
+  "vinceUtente": 57,
+  "vinceUtenteDensita": 47,
+  "attento": 83,
+  "istinto": 37,
+  "caso": 6,
+  "par": 9,
+  "fasciaLarga": true,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "farfalla": true
+   }
+  ],
+  "mappa": [
+   "B . B . B",
+   "B9 8 9 8 B8",
+   "B 7y 8 9y B"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   6,
+   3,
+   1
+  ]
+ },
+ {
+  "blocco": 7,
+  "prova": 8,
+  "classe": "facile",
+  "ricetta": "figura piramide",
+  "ostacoli": "bm",
+  "mosse": 19,
+  "stima": 14.6,
+  "densita": 0.68,
+  "carico": 0.53,
+  "vinceUtente": 88,
+  "vinceUtenteDensita": 100,
+  "attento": 99,
+  "istinto": 74,
+  "caso": 24,
+  "par": 8,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "bush": true
+   }
+  ],
+  "mappa": [
+   ". . B . .",
+   ". B 9 B .",
+   "B 7 m 9 B",
+   "8 9 7 8 9"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "blocco": 7,
+  "prova": 9,
+  "classe": "difficile",
+  "ricetta": "chiave3",
+  "ostacoli": "bvz",
+  "mosse": 20,
+  "stima": 19.8,
+  "densita": 1.06,
+  "carico": 1.05,
+  "vinceUtente": 56,
+  "vinceUtenteDensita": 30,
+  "attento": 78,
+  "istinto": 52,
+  "caso": 1,
+  "par": 12,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "zolla": true
+   },
+   {
+    "bush": true
+   },
+   {
+    "vase": true
+   }
+  ],
+  "mappa": [
+   "v2 v2 . v v2",
+   "B B B9 B B",
+   "z9 7 8 7 z8",
+   "8 9 7 8 7"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "blocco": 7,
+  "prova": 10,
+  "classe": "normale",
+  "ricetta": "figura ics",
+  "ostacoli": "br",
+  "mosse": 24,
+  "stima": 22.9,
+  "densita": 0.83,
+  "carico": 0.79,
+  "vinceUtente": 61,
+  "vinceUtenteDensita": 97,
+  "attento": 67,
+  "istinto": 14,
+  "caso": 0,
+  "par": 14,
+  "fasciaLarga": true,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "rovo": true
+   }
+  ],
+  "mappa": [
+   "B . . . B",
+   "8 B . B 7",
+   "7 9 r8 7 8",
+   "8 B 7 B 9",
+   "B 9 8 9 B"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   6,
+   3,
+   1
+  ]
+ },
+ {
+  "blocco": 8,
+  "prova": 1,
+  "classe": "novità",
+  "livelloVero": 701,
+  "ostacoli": "Dl",
+  "mosse": 16,
+  "attento": 48,
+  "istinto": 75,
+  "caso": 33,
+  "obiettivi": [
+   {
+    "lanterna": true
+   },
+   {
+    "make": 11,
+    "n": 4
+   }
+  ],
+  "mappa": [
+   ". . l . .",
+   "10 8 9 8 10"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   8,
+   4,
+   2
+  ]
+ },
+ {
+  "blocco": 8,
+  "prova": 2,
+  "classe": "normale",
+  "ricetta": "figura sorriso",
+  "ostacoli": "b",
+  "mosse": 19,
+  "stima": 18.1,
+  "densita": 0.88,
+  "carico": 0.84,
+  "vinceUtente": 62,
+  "vinceUtenteDensita": 91,
+  "attento": 65,
+  "istinto": 43,
+  "caso": 2,
+  "par": 10,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "bush": true
+   }
+  ],
+  "mappa": [
+   "8 B 9 B10 10",
+   "10 8 10 8 9",
+   "B 10 B 10 B",
+   "8 B B B 9"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "blocco": 8,
+  "prova": 3,
+  "classe": "difficile",
+  "ricetta": "lanterne4",
+  "ostacoli": "Dbl",
+  "mosse": 24,
+  "stima": 24.2,
+  "densita": 0.86,
+  "carico": 0.86,
+  "vinceUtente": 52,
+  "vinceUtenteDensita": 89,
+  "attento": 49,
+  "istinto": 46,
+  "caso": 3,
+  "par": 12,
+  "fasciaLarga": false,
+  "fasciaRelativa": true,
+  "obiettivi": [
+   {
+    "lanterna": true
+   },
+   {
+    "bush": true
+   },
+   {
+    "make": 12,
+    "n": 1
+   }
+  ],
+  "mappa": [
+   "b10 B B b B",
+   "B B10 l B B",
+   "8 9 8 9 8",
+   "10 8 10 8 10"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "blocco": 8,
+  "prova": 4,
+  "classe": "normale",
+  "ricetta": "lanterne4",
+  "ostacoli": "Dbl",
+  "mosse": 22,
+  "stima": 20.6,
+  "densita": 0.81,
+  "carico": 0.76,
+  "vinceUtente": 64,
+  "vinceUtenteDensita": 99,
+  "attento": 69,
+  "istinto": 61,
+  "caso": 12,
+  "par": 13,
+  "fasciaLarga": true,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "lanterna": true
+   },
+   {
+    "bush": true
+   },
+   {
+    "make": 12,
+    "n": 1
+   }
+  ],
+  "mappa": [
+   "b b b b b",
+   "B B l B b",
+   "9 10 8 10 8",
+   "10 8 9 8 10"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "blocco": 8,
+  "prova": 5,
+  "classe": "normale",
+  "ricetta": "ragnatele4",
+  "ostacoli": "bw",
+  "mosse": 16,
+  "stima": 15.6,
+  "densita": 0.94,
+  "carico": 0.92,
+  "vinceUtente": 59,
+  "vinceUtenteDensita": 74,
+  "attento": 84,
+  "istinto": 50,
+  "caso": 5,
+  "par": 10,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "ragnatela": true
+   },
+   {
+    "bush": true
+   },
+   {
+    "make": 12,
+    "n": 1
+   }
+  ],
+  "mappa": [
+   ". w w w8 .",
+   ". . . . .",
+   "B b B b B",
+   "8 10 9 8 9"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "blocco": 8,
+  "prova": 6,
+  "classe": "normale",
+  "ricetta": "lanterne4",
+  "ostacoli": "Dbl",
+  "mosse": 16,
+  "stima": 15.3,
+  "densita": 0.64,
+  "carico": 0.61,
+  "vinceUtente": 61,
+  "vinceUtenteDensita": 100,
+  "attento": 54,
+  "istinto": 49,
+  "caso": 10,
+  "par": 10,
+  "fasciaLarga": false,
+  "fasciaRelativa": true,
+  "obiettivi": [
+   {
+    "lanterna": true
+   },
+   {
+    "bush": true
+   },
+   {
+    "make": 12,
+    "n": 1
+   }
+  ],
+  "mappa": [
+   "b l b l B",
+   "10 9 8 10 9"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "blocco": 8,
+  "prova": 7,
+  "classe": "difficile",
+  "ricetta": "figura onda",
+  "ostacoli": "b",
+  "mosse": 17,
+  "stima": 16.6,
+  "densita": 1.07,
+  "carico": 1.04,
+  "vinceUtente": 58,
+  "vinceUtenteDensita": 32,
+  "attento": 85,
+  "istinto": 18,
+  "caso": 3,
+  "par": 10,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "make": 12,
+    "n": 1
+   }
+  ],
+  "mappa": [
+   ". . . B .",
+   "B . B 8 B",
+   "8 B 10 9 8",
+   "B9 10 8 10 B"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "blocco": 8,
+  "prova": 8,
+  "classe": "facile",
+  "ricetta": "figura albero",
+  "ostacoli": "b",
+  "mosse": 20,
+  "stima": 15.6,
+  "densita": 0.71,
+  "carico": 0.55,
+  "vinceUtente": 86,
+  "vinceUtenteDensita": 100,
+  "attento": 99,
+  "istinto": 85,
+  "caso": 22,
+  "par": 10,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "bush": true
+   }
+  ],
+  "mappa": [
+   ". . b . .",
+   ". b b b .",
+   "b b10 b b b",
+   "8 10 b 8 10",
+   "10 8 b 10 9"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "blocco": 8,
+  "prova": 9,
+  "classe": "difficile",
+  "ricetta": "chiave3",
+  "ostacoli": "bvz",
+  "mosse": 16,
+  "stima": 16.1,
+  "densita": 1.12,
+  "carico": 1.13,
+  "vinceUtente": 54,
+  "vinceUtenteDensita": 15,
+  "attento": 92,
+  "istinto": 55,
+  "caso": 1,
+  "par": 10,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "zolla": true
+   },
+   {
+    "bush": true
+   },
+   {
+    "vase": true
+   }
+  ],
+  "mappa": [
+   ". v v2 v2 .",
+   "b B b B b",
+   "z10 9 z10 9 z10",
+   "8 10 9 8 9"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "blocco": 8,
+  "prova": 10,
+  "classe": "normale",
+  "ricetta": "figura coppa",
+  "ostacoli": "b",
+  "mosse": 15,
+  "stima": 14.6,
+  "densita": 0.96,
+  "carico": 0.93,
+  "vinceUtente": 59,
+  "vinceUtenteDensita": 70,
+  "attento": 89,
+  "istinto": 37,
+  "caso": 7,
+  "par": 8,
+  "fasciaLarga": false,
+  "fasciaRelativa": false,
+  "obiettivi": [
+   {
+    "bush": true
+   }
+  ],
+  "mappa": [
+   "B . . . B",
+   "9 B . B 9",
+   "10 9 B 9 10",
+   "8 B 8 B 8"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ }
+]

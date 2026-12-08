@@ -149,8 +149,48 @@ function crea(nome, seed, opt) {
   } else if (nome === 'formiche3') {         /* v3, di prova: formiche sopra una fila di cespugli (i giocatori simulati non le sanno giudicare bene) */
     if (!pezzi(0)) return null;
     for (let c = 0; c < C; c++) cesp(1, c, 0.3 + 0.3 * duro);
-    pick([[1, 3], [0, 4], [2], [0, 2, 4]]).forEach(c => { row(2)[c] = 'f'; });
+    const fc3 = pick([[1, 3], [0, 4], [2], [0, 2, 4]]);
+    if (opt.duro !== undefined && duro > 0.65) [0, 1, 2, 3, 4].filter(c => !fc3.includes(c)).forEach(c => cesp(2, c, 0.4));   /* v4, più carico: cespugli anche fra le formiche */
+    fc3.forEach(c => { row(2)[c] = 'f'; });
     goals.push({ ant: true }); goals.push({ bush: true }); if (chance(0.5)) goals.push({ make: top, n: 1 });
+  } else if (nome === 'palude4') {           /* v4 (8/12 notte, «proviamo ogni ostacolo»): palude in fondo, sotto una fila piena di pezzi; sopra, cespugli */
+    /* almeno 3 caselle di palude, con sopra pezzi non piccoli: i più bassi spariscono in poche mosse e il tabellone si svuota */
+    const sc = pick([[0, 2, 4], [1, 2, 3], [0, 1, 3, 4], [0, 2, 4]]);
+    for (let c = 0; c < C; c++) { if (!pezzo(0, c, sc.includes(c) ? [lo + 1, lo + 2] : null)) return null; if (sc.includes(c)) row(0)[c] = 's' + row(0)[c]; }
+    if (!pezzi(1)) return null;
+    if (duro > 0.25) simm.forEach(c => cesp(2, c, 0.3 + 0.5 * duro));
+    if (duro > 0.7 && g.length > 2) simm.filter((_, i) => i % 2 === 0).forEach(c => { row(3)[c] = 'v' + (chance(0.5) ? '2' : ''); });
+    goals.push({ palude: true }); if (g.length > 2) goals.push({ bush: true }); if (g.length > 3) goals.push({ vase: true }); else if (chance(g.length > 2 ? 0.5 : 0.9)) goals.push({ make: top, n: 1 });
+  } else if (nome === 'fuoco4') {            /* v4: cespugli su una fila di pezzi, col fuoco in cima: finché brucia, lì accanto i pezzi spariscono */
+    if (!pezzi(0)) return null;
+    for (let c = 0; c < C; c++) cesp(1, c, 0.3 + 0.4 * duro);
+    const fc = pick([[2], [2], [0, 4], [1, 3]]);
+    [0, 1, 2, 3, 4].filter(c => !fc.includes(c)).forEach(c => { if (chance(0.55)) cesp(2, c, 0.2); });
+    fc.forEach(c => { row(2)[c] = 'x' + pick([5, 6, 7]); });
+    goals.push({ bush: true }); if (chance(0.3)) { [0, 1, 2, 3, 4].filter(c => at(2, c) !== '.' && !fc.includes(c)).filter((_, i) => i % 2 === 0).forEach(c => { row(3)[c] = 'v'; }); if (g.some(rw => rw.includes('v'))) goals.push({ vase: true }); }
+    if (goals.length < 2 || chance(0.4)) goals.push({ make: top, n: 1 });
+  } else if (nome === 'farfalle4') {         /* v4: farfalle sui pezzi della seconda fila, coi cespugli sopra */
+    if (!pezzi(0) || !pezzi(1)) return null;
+    const fc = pick([[0, 4], [1, 3], [0, 2, 4], [2]]);
+    fc.forEach(c => { row(1)[c] += 'y'; });
+    [0, 1, 2, 3, 4].filter(c => !fc.includes(c)).forEach(c => cesp(2, c, 0.3 + 0.4 * duro));
+    if (duro > 0.6) fc.forEach(c => { if (chance(0.5)) cesp(2, c, 0.2); });
+    goals.push({ farfalla: true }); goals.push({ bush: true }); if (chance(0.5)) goals.push({ make: top, n: 1 });
+  } else if (nome === 'ragnatele4') {        /* v4: ragnatele sospese sopra i cespugli: quello che cade lì si ferma */
+    if (!pezzi(0)) return null;
+    for (let c = 0; c < C; c++) cesp(1, c, 0.3 + 0.4 * duro);
+    const wc = pick([[0, 4], [1, 3], [0, 2, 4], [2], [1, 2, 3]]), alto = chance(0.5) ? 3 : 2;   /* con una casella vuota sotto, oppure appoggiate ai cespugli */
+    wc.forEach(c => { row(alto)[c] = 'w' + (chance(0.4) ? pick([lo, lo + 1, lo + 2]) : ''); });
+    if (duro > 0.6 && alto === 3) [0, 1, 2, 3, 4].filter(c => !wc.includes(c)).forEach(c => cesp(2, c, 0.5));   /* più carico: altri cespugli fra le ragnatele */
+    goals.push({ ragnatela: true }); goals.push({ bush: true }); if (chance(0.5)) goals.push({ make: top, n: 1 });
+  } else if (nome === 'lanterne4') {         /* v4: lanterne fra i cespugli, col buio intorno (come lo mette genera.js: fino a 2 passi da ogni lanterna) */
+    if (!pezzi(0)) return null;
+    if (duro > 0.5 && !pezzi(1)) return null;
+    const r = g.length, lc = pick([[1, 3], [2], [0, 4], [0, 2, 4]]);
+    for (let c = 0; c < C; c++) { if (lc.includes(c)) row(r)[c] = 'l'; else cesp(r, c, 0.3 + 0.4 * duro); }
+    if (duro > 0.65) { for (let c = 0; c < C; c++) cesp(r + 1, c, 0.5); }                                  /* più carico: un'altra fila di cespugli sopra */
+    else if (chance(0.5)) [0, 1, 2, 3, 4].filter(c => !lc.includes(c)).forEach(c => { if (chance(0.5)) cesp(r + 1, c, 0.2); });
+    goals.push({ lanterna: true }); goals.push({ bush: true }); if (chance(0.5)) goals.push({ make: top, n: 1 });
   } else return null;
 
   /* niente caselle sospese: pezzi, vasi e formiche cadono, devono poggiare su qualcosa */
@@ -158,6 +198,11 @@ function crea(nome, seed, opt) {
   /* nessun pezzo uguale a un vicino (anche sepolto o regalato): niente coppie già pronte */
   for (let r = 0; r < g.length; r++) for (let c = 0; c < C; c++) { const v = val(g[r][c]); if (v && (v === val(at(r + 1, c)) || v === val(at(r, c + 1)))) return null; }
   const L = { sec: b + 2, sp: 1, spawn: Array(b).fill(0).concat(chance(0.4) ? [6, 3, 1] : [8, 4, 2, 1]), goals, map: g.slice().reverse().map(r => r.join(' ')), ricetta: nome };
+  if (L.map.some(r => /\bl\b/.test(r))) {                              /* il buio intorno alle lanterne */
+    const R7 = 7, off = R7 - L.map.length, lamps = [];
+    L.map.forEach((rw, k) => rw.split(' ').forEach((t, c) => { if (t === 'l') lamps.push([off + k, c]); }));
+    L.dark = []; for (let r = 0; r < R7; r++) { let q = ''; for (let c = 0; c < C; c++) q += lamps.some(([a2, b2]) => Math.abs(a2 - r) + Math.abs(b2 - c) <= 2) ? '#' : '.'; L.dark.push(q); }
+  }
   /* il pezzo da fare non cade mai e non sta sul tabellone */
   const mk = goals.filter(q => q.make).map(q => q.make);
   if (mk.length) { const m = Math.min(...mk), sp = L.spawn.slice(0, m - 1); if (sp.some(x => x > 0)) L.spawn = sp; }
@@ -165,4 +210,7 @@ function crea(nome, seed, opt) {
 }
 const NOMI = ['siepe', 'sepolto', 'zolle', 'formiche', 'massi', 'vasi', 'chiave', 'giardino'];
 const NOMI3 = ['serra3', 'chiave3', 'siepe3', 'massi3', 'formiche3'];   /* versione 3 (8/12 sera): più pieni, con le dipendenze e un pezzo alto da fare */
-module.exports = { crea, NOMI, NOMI3, rngOf };
+/* versione 4 (8/12 notte): una ricetta per ogni ostacolo che arriva dal blocco 4 in su (i rovi li fa già bene genera.js); NOVITA4[blocco] = la ricetta della novità */
+const NOMI4 = ['palude4', 'fuoco4', 'farfalle4', 'ragnatele4', 'lanterne4'];
+const NOVITA4 = [null, 'formiche3', null, 'palude4', 'fuoco4', 'farfalle4', 'ragnatele4', 'lanterne4'];
+module.exports = { crea, NOMI, NOMI3, NOMI4, NOVITA4, rngOf };

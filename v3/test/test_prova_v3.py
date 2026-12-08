@@ -37,7 +37,7 @@ with sync_playwright() as p:
     pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(BASE + 'index.html?fast=1&prova=3'); pg.wait_for_timeout(2000)
     ok(pg.locator('#ov.on .prB').count() == 10 and pg.locator('#ov.on h2').inner_text() == 'Prove: versione 3', '?prova=3: elenco delle 10 prove della versione 3')
-    ok(pg.locator('#ov.on .prSw').count() == 2 and pg.locator('#ov.on .prSw[data-s="n"]').count() == 1 and pg.locator('#ov.on .prSw[data-s="r"]').count() == 1, 'in fondo i pulsanti per le altre due serie')
+    ok(pg.locator('#ov.on .prSw').count() == 3 and pg.locator('#ov.on .prSw[data-s="n"]').count() == 1 and pg.locator('#ov.on .prSw[data-s="r"]').count() == 1 and pg.locator('#ov.on .prSw[data-s^="4."]').count() == 1, 'in fondo i pulsantini per le altre due serie e per la versione 4')
     def gioca(k, vinci):
         pg.locator(f'#ov.on .prB[data-k="{k}"]').click(); pg.wait_for_timeout(500)
         if not vinci:   # finisci le mosse sempre nella stessa colonna possibile: di solito si perde

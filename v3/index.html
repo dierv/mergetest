@@ -449,6 +449,10 @@
   .prB b { font: 900 22px var(--fd); color: var(--navy); width: 26px; text-align: center; flex: none; } .prB small { font-size: 11.5px; font-weight: 700; line-height: 1.15; }
   .prB.w { background: #e3f6d4; border-color: #7cb85a; } .prB.l { background: #ffe4dc; border-color: #d98a76; }
   textarea.prT { width: 100%; height: 220px; font-size: 13px; border-radius: 10px; padding: 8px; }   /* prove di difficoltà (8/12) */
+  /* 8/12 notte: le serie di prove sono tante (versione 4: 8 blocchi): pulsantini in fila al posto dei pulsanti grandi */
+  .prSwR { display: flex; gap: 4px; margin: 6px 0; } .prSwR .prSw { flex: 1; min-width: 0; padding: 7px 1px; border-radius: 10px; border: 2px solid #c9b48a; background: #fff8e6; color: #6b5030; font-weight: 800; font-size: 12px; line-height: 1; }
+  .chP[hidden] { display: none; }
+  .prSwR .prSw.p { background: #fff1c2; border-color: #e0b040; } .prSwR .prSw.w { background: #e3f6d4; border-color: #7cb85a; } .prSwR .prSw.on { background: var(--navy); border-color: var(--navy); color: #fff; }
   .chP.small { font-size: 13px; margin-top: 2px; } img.chG { width: 22px; height: 22px; vertical-align: -6px; margin-right: 2px; }   /* sfide a tempo (8/12) */
   img.chG.big { display: block; width: 64px; height: 64px; margin: 0 auto 4px; } .chBig small { display: block; font-size: 15px; }
   .chP { font-size: 15px; } .chBig { font: 900 34px var(--fd); color: var(--navy); margin: 6px 0; }
@@ -1039,7 +1043,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261208-1731</p>
+    <p class="ver" id="ver">versione 20261208-1859</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -1072,19 +1076,20 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261208-1731"></script>
-<script src="lingua.js?v=20261208-1731"></script>
-<script src="../v2/suoni.js?v=20261208-1731"></script>
-<script src="musica.js?v=20261208-1731"></script>
-<script src="logica.js?v=20261208-1731"></script>
-<script src="livelli.js?v=20261208-1731"></script>
-<script src="serra.js?v=20261208-1731"></script>
-<script src="puzzle.js?v=20261208-1731"></script>
-<script src="mondo.js?v=20261208-1731"></script>
-<script src="minigioco.js?v=20261208-1731"></script>
-<script src="prova.js?v=20261208-1731"></script>
-<script src="prova_regole.js?v=20261208-1731"></script>
-<script src="prova_v3.js?v=20261208-1731"></script>
+<script src="lingua_en.js?v=20261208-1859"></script>
+<script src="lingua.js?v=20261208-1859"></script>
+<script src="../v2/suoni.js?v=20261208-1859"></script>
+<script src="musica.js?v=20261208-1859"></script>
+<script src="logica.js?v=20261208-1859"></script>
+<script src="livelli.js?v=20261208-1859"></script>
+<script src="serra.js?v=20261208-1859"></script>
+<script src="puzzle.js?v=20261208-1859"></script>
+<script src="mondo.js?v=20261208-1859"></script>
+<script src="minigioco.js?v=20261208-1859"></script>
+<script src="prova.js?v=20261208-1859"></script>
+<script src="prova_regole.js?v=20261208-1859"></script>
+<script src="prova_v3.js?v=20261208-1859"></script>
+<script src="prova_v4.js?v=20261208-1859"></script>
 <script>
 (function () {
   'use strict';
@@ -4203,8 +4208,17 @@
      due restano, perché le prova anche sua moglie): prova_v3.js, ?prova=3. Ogni serie ha il suo elenco e i suoi risultati; in fondo a ogni
      elenco i pulsanti per passare alle altre. Nei risultati ora ci sono anche i tentativi uno per uno e se la prova è piaciuta. */
   const PSERIE = [{ id: 'n', L: PROVA, set: PSET, key: PRK }, { id: 'r', L: window.V3_PROVA_R || [], set: 'R', key: 'semeV3.provaR' }, { id: '3', L: window.V3_PROVA_V3 || [], set: 'V3', key: 'semeV3.provaV3' }].filter(x => x.L.length);
-  function prUse(id) { const x = PSERIE.find(y => y.id === id) || PSERIE[0]; if (!x) return; PROVA = x.L; PSET = x.set; PRK = x.key; }
-  const prTitOf = set => set === 'R' ? T('Prove: regole nuove') : set === 'V3' ? T('Prove: versione 3') : T('Prove di difficoltà') + (set > 1 ? ' ' + set : '');
+  /* 8/12 notte, versione 4 (l'utente: "preparamene 80. riassumendone 10 per ogni 100 livelli, cosi proviamo ogni ostacolo"): prova_v4.js ha
+     8 elenchi da 10 prove, uno per blocco di 100 livelli; ognuno è una serie a sé coi suoi risultati (?prova=4, oppure ?prova=4.3 per il
+     blocco 3). In cima all'elenco i pulsantini dei blocchi (1, 101 … 701: gialli se cominciati, verdi se vinti tutti), in fondo quelli delle
+     altre serie. La prima prova di ogni blocco è il livello vero che presenta la novità, con la sua spiegazione (`hint`). */
+  const P4K = 'semeV3.provaV4', is4 = set => typeof set === 'string' && set.slice(0, 3) === 'V4.';
+  (window.V3_PROVA_V4 || []).forEach((Lb, b) => { if (Lb && Lb.length) PSERIE.push({ id: '4.' + (b + 1), L: Lb, set: 'V4.' + (b + 1), key: P4K + '.' + (b + 1) }); });
+  if (LANG === 'en') (window.V3_PROVA_V4 || []).forEach(Lb => Lb.forEach(l => { if (l.hint) l.hint = enHint(l.hint); }));
+  const pr4Last = () => { let v = ''; try { v = localStorage.getItem(P4K + '.ultimo') || ''; } catch (e) { /* niente */ } return PSERIE.some(x => x.id === v) ? v : '4.1'; };
+  function prUse(id) { const x = PSERIE.find(y => y.id === id) || PSERIE[0]; if (!x) return; PROVA = x.L; PSET = x.set; PRK = x.key; if (is4(x.set)) { try { localStorage.setItem(P4K + '.ultimo', x.id); } catch (e) { /* pieno */ } } }
+  const prTitOf = set => is4(set) ? T('Prove') + ' 4 · ' + ((+set.slice(3) - 1) * 100 + 1) + '–' + (+set.slice(3) * 100) : set === 'R' ? T('Prove: regole nuove') : set === 'V3' ? T('Prove: versione 3') : T('Prove di difficoltà') + (set > 1 ? ' ' + set : '');
+  const prCorto = set => set === 'R' ? T('Regole') : set === 'V3' ? 'V3' : T('Serie') + ' ' + set;
   const prTit = () => prTitOf(PSET);
   const VOTI ={ facile: T('facile'), giusta: T('giusta'), difficile: T('difficile') };
   const prGet = () => { try { return JSON.parse(localStorage.getItem(PRK) || '{}') || {}; } catch (e) { return {}; } };
@@ -4221,11 +4235,15 @@
   function prVote(k, v, key) { const o = prGet(); if (!o[k]) return; o[k][key || 'voto'] = v; try { localStorage.setItem(PRK, JSON.stringify(o)); } catch (e) { /* pieno */ } }
   function prList() {
     const o = prGet();
-    const c = ov(`<h2>${prTit()}</h2><p class="chP">${typeof PSET === 'string' || PSET > 1 ? T('Gioca le 10 prove: niente vite, niente poteri. Alla fine di ognuna tocca com\'era: facile, giusta o difficile. Poi copia i risultati e mandali a Claude.') : T('Gioca le 10 prove: niente vite, niente poteri. Poi scrivi a Claude l\'ordine dalla più facile alla più difficile (per esempio 4, 9, 1…) e incolla i risultati.')}</p>` +
+    const c = ov(`<h2>${prTit()}</h2><p class="chP"${is4(PSET) ? ' hidden' : ''}>${typeof PSET === 'string' || PSET > 1 ? T('Gioca le 10 prove: niente vite, niente poteri. Alla fine di ognuna tocca com\'era: facile, giusta o difficile. Poi copia i risultati e mandali a Claude.') : T('Gioca le 10 prove: niente vite, niente poteri. Poi scrivi a Claude l\'ordine dalla più facile alla più difficile (per esempio 4, 9, 1…) e incolla i risultati.')}</p>` +
       `<div class="prL">${PROVA.map((Lp, k) => `<button class="prB${o[k] ? (o[k].w ? ' w' : ' l') : ''}" data-k="${k}"><b>${k + 1}</b><small>${prTxt(o[k])}</small></button>`).join('')}</div>` +
       `<button class="bt" id="prCopy">${T('Copia i risultati')}</button>` +
-      PSERIE.filter(x => x.set !== PSET).map(x => `<button class="bt alt prSw" data-s="${x.id}">${prTitOf(x.set)}</button>`).join('') +
+      `<div class="prSwR">${PSERIE.filter(x => !is4(x.set) && x.set !== PSET).map(x => `<button class="prSw" data-s="${x.id}">${prCorto(x.set)}</button>`).join('')}${!is4(PSET) && PSERIE.some(x => is4(x.set)) ? `<button class="prSw" data-s="${pr4Last()}">V4</button>` : ''}</div>` +
       `<button class="bt lite" id="nBtn">${T('Chiudi')}</button>`);
+    if (is4(PSET)) {                                                  /* i blocchi della versione 4, in cima */
+      const st4 = x => { let q = {}; try { q = JSON.parse(localStorage.getItem(x.key) || '{}') || {}; } catch (e) { /* niente */ } const ks = Object.keys(q); return ks.filter(k => q[k].w).length >= x.L.length ? ' w' : ks.length ? ' p' : ''; };
+      c.querySelector('.prL').insertAdjacentHTML('beforebegin', `<div class="prSwR">${PSERIE.filter(x => is4(x.set)).map(x => `<button class="prSw${x.set === PSET ? ' on' : st4(x)}" data-s="${x.id}">${(+x.id.slice(2) - 1) * 100 + 1}</button>`).join('')}</div>`);
+    }
     c.querySelectorAll('.prB').forEach(b => b.onclick = () => { snd('tasto'); closeOv(); prGo(+b.dataset.k); });
     c.querySelectorAll('.prSw').forEach(b => b.onclick = () => { snd('tasto'); prUse(b.dataset.s); closeOv(); prList(); });
     c.querySelector('#prCopy').onclick = () => {
@@ -4242,6 +4260,7 @@
     $('lvName').textContent = T('Prova') + ' ' + (k + 1);
     busy = false; aimCol = Math.floor(s.C / 2); pwMode = null;
     renderPowers(); fit(); drawAll(); drawGoals(); drawMoves(); drawNext(); showAim();
+    if (Lp.hint && !prGet()[k]) { const c = ov(tl`<h2>Prova ${k + 1}</h2><p>${Lp.hint}</p><button class="bt" id="okBtn">Ho capito!</button>`); c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); }; }   /* la novità del blocco, la prima volta */
   }
   function prEnd(k, win) {
     prRun = null;
@@ -4258,6 +4277,7 @@
     c.querySelector('#nBtn').onclick = () => { snd('tasto'); closeOv(); goHome(); prList(); };
   }
   if (Q.get('prova') === 'regole') prUse('r'); else if (Q.get('prova') === '3') prUse('3');   /* ?prova=regole: le prove con le regole nuove; ?prova=3: la versione 3 */
+  else if (/^4(\.[1-8])?$/.test(Q.get('prova') || '')) prUse(Q.get('prova') === '4' ? pr4Last() : Q.get('prova'));   /* ?prova=4: la versione 4, dal blocco dove eri rimasto; ?prova=4.3: il blocco 3 */
   if (Q.has('prova') && PROVA.length) setTimeout(prList, 900);
   async function chRetry() { const o = P.chOut || {}; for (const id of Object.keys(o)) { try { await db(`chal/${id}/r${o[id][0]}`, 'PUT', o[id][1]); delete o[id]; save(); } catch (e) { return; } } }
   async function chDecline(id) {
