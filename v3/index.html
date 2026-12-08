@@ -1033,7 +1033,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261208-0847</p>
+    <p class="ver" id="ver">versione 20261208-1020</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -1066,16 +1066,16 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261208-0847"></script>
-<script src="lingua.js?v=20261208-0847"></script>
+<script src="lingua_en.js?v=20261208-1020"></script>
+<script src="lingua.js?v=20261208-1020"></script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261208-0847"></script>
-<script src="logica.js?v=20261208-0847"></script>
-<script src="livelli.js?v=20261208-0847"></script>
-<script src="serra.js?v=20261208-0847"></script>
-<script src="puzzle.js?v=20261208-0847"></script>
-<script src="mondo.js?v=20261208-0847"></script>
-<script src="minigioco.js?v=20261208-0847"></script>
+<script src="musica.js?v=20261208-1020"></script>
+<script src="logica.js?v=20261208-1020"></script>
+<script src="livelli.js?v=20261208-1020"></script>
+<script src="serra.js?v=20261208-1020"></script>
+<script src="puzzle.js?v=20261208-1020"></script>
+<script src="mondo.js?v=20261208-1020"></script>
+<script src="minigioco.js?v=20261208-1020"></script>
 <script>
 (function () {
   'use strict';
@@ -1110,7 +1110,7 @@
   /* cariche della Serra (3/12, l'utente: "massimo 10 cariche"): 1 per oggetto; ne torna 1 ogni 12 minuti fino a 10 (tempo scelto da Claude).
      Premi e minigioco le danno tutte, anche oltre 10 ("il punteggio del minigioco si divide per dieci (52 frutte diventano 5 energie)").
      Minigioco «Taglia la frutta» (dalla v2): un giro gratis ogni 2 ore. */
-  const chMax = () => PRO_ON ? 15 : 10, CH_MS = 12 * 60e3, MG_WAIT = 2 * 3600e3, MG_PRICE = 150;   /* MG_PRICE: rigiocare subito al minigioco (3/12, l'utente: "monete per rigiocare al minigioco subito") */
+  const chMax = () => PRO_ON ? 15 : 10, CH_MS = 12 * 60e3, MG_WAIT = 2 * 3600e3, MG_PRICE = 900;   /* MG_PRICE: rigiocare subito al minigioco (3/12, l'utente: "monete per rigiocare al minigioco subito"; 8/12: "rigiocare con i minigiochi deve costare 900", prima 150) */
   const POWERS = [
     /* 6/12, l'utente: "se fai un pezzo più grande dell'oggetto richiesto, non deve andare in missione, aggiungerei quindi il potere cesoie per dividerlo" (dal livello 4) */
     { id: 'cesoie', name: T('Cesoie'), img: ART + 'ui/cesoie.webp', at: 3, desc: T('Dividono un pezzo in due pezzi di un gradino inferiore. Uno resta sul tabellone, l\'altro puoi posarlo senza usare mosse.'), hint: T('Tocca il pezzo da tagliare') },

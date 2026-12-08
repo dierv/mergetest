@@ -764,7 +764,7 @@ with sync_playwright() as pw:
     c0 = P(pg, 'P.coins'); a0 = P(pg, 'P.mgAt')
     pg.locator('[data-mg="pay"]').click()
     pg.wait_for_timeout(300)
-    ok(pg.evaluate('__v3.mg.playing()') and P(pg, 'P.coins') == c0 - 150 and P(pg, 'P.mgAt') == a0, 'minigioco rigiocato subito per 150 monete (il giro gratis resta dov\'era)')
+    ok(pg.evaluate('__v3.mg.playing()') and P(pg, 'P.coins') == c0 - 900 and P(pg, 'P.mgAt') == a0, 'minigioco rigiocato subito per 900 monete (il giro gratis resta dov\'era)')
     pg.evaluate('__v3.mg.score(0)')
     pg.wait_for_selector('[data-mg="take"]', timeout=8000)
     pg.locator('[data-mg="take"]').click()
