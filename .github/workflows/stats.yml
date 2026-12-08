@@ -1,0 +1,39 @@
+# Statistiche vere dei livelli (8/12/2026): legge il registro del gioco come amministratore (segreto FIREBASE_SA) e scrive nel log
+# le partite per livello CIFRATE con tools/stats_chiave.pub (il repository è pubblico; in chiaro solo i totali). Serve alla taratura
+# di facili e difficili. Parte quando cambia tools/stats_livelli.py, o a mano (Actions > Statistiche livelli > Run workflow).
+name: Statistiche livelli
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/stats_livelli.py', '.github/workflows/stats.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      HAS_SA: ${{ secrets.FIREBASE_SA != '' }}
+    steps:
+      - uses: actions/checkout@v5
+        if: env.HAS_SA == 'true'
+        with:
+          sparse-checkout: |
+            tools/stats_livelli.py
+            tools/stats_chiave.pub
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        if: env.HAS_SA == 'true'
+        with:
+          python-version: '3.12'
+      - name: Statistiche
+        if: env.HAS_SA == 'true'
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+        run: |
+          pip install -q --disable-pip-version-check cryptography google-auth requests
+          python3 tools/stats_livelli.py
