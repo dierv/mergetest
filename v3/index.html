@@ -1040,7 +1040,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261208-1118</p>
+    <p class="ver" id="ver">versione 20261208-1159</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -1073,17 +1073,18 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261208-1118"></script>
-<script src="lingua.js?v=20261208-1118"></script>
-<script src="../v2/suoni.js?v=20261208-1118"></script>
-<script src="musica.js?v=20261208-1118"></script>
-<script src="logica.js?v=20261208-1118"></script>
-<script src="livelli.js?v=20261208-1118"></script>
-<script src="serra.js?v=20261208-1118"></script>
-<script src="puzzle.js?v=20261208-1118"></script>
-<script src="mondo.js?v=20261208-1118"></script>
-<script src="minigioco.js?v=20261208-1118"></script>
-<script src="prova.js?v=20261208-1118"></script>
+<script src="lingua_en.js?v=20261208-1159"></script>
+<script src="lingua.js?v=20261208-1159"></script>
+<script src="../v2/suoni.js?v=20261208-1159"></script>
+<script src="musica.js?v=20261208-1159"></script>
+<script src="logica.js?v=20261208-1159"></script>
+<script src="livelli.js?v=20261208-1159"></script>
+<script src="serra.js?v=20261208-1159"></script>
+<script src="puzzle.js?v=20261208-1159"></script>
+<script src="mondo.js?v=20261208-1159"></script>
+<script src="minigioco.js?v=20261208-1159"></script>
+<script src="prova.js?v=20261208-1159"></script>
+<script src="prova_regole.js?v=20261208-1159"></script>
 <script>
 (function () {
   'use strict';
@@ -4180,8 +4181,13 @@
      dal più facile al più difficile, così ti rendi conto della mia considerazione"). I 10 livelli sono in prova.js (tools/prova.js: tutti al
      45% per il giocatore medio simulato). ?prova apre l'elenco (anche dal menu Debug). Niente vite, stelle, progressi o poteri; i risultati
      restano su questo telefono e si copiano per mandarli a Claude insieme all'ordine. ---------- */
-  const PROVA = window.V3_PROVA || [], PSET = window.V3_PROVA_SET || 1, PRK = 'semeV3.prova' + (PSET > 1 ? PSET : '');   /* ogni serie i suoi risultati */
-  const VOTI = { facile: T('facile'), giusta: T('giusta'), difficile: T('difficile') };
+  let PROVA = window.V3_PROVA || [], PSET = window.V3_PROVA_SET || 1, PRK = 'semeV3.prova' + (PSET > 1 ? PSET : '');   /* ogni serie i suoi risultati */
+  /* 8/12, prove «regole nuove» (l'utente, sulle regole proposte per generare i livelli: "no, dammene 10 di prova"): 10 livelli fatti con le
+     regole di tools/regole.js (prova_regole.js), accanto alla serie in corso: ?prova=regole, o il pulsante in fondo all'elenco. Risultati a parte. */
+  const PROVA_N = PROVA, PSET_N = PSET, PRK_N = PRK, PROVA_R = window.V3_PROVA_R || [];
+  function prUse(r) { if (r && PROVA_R.length) { PROVA = PROVA_R; PSET = 'R'; PRK = 'semeV3.provaR'; } else { PROVA = PROVA_N; PSET = PSET_N; PRK = PRK_N; } }
+  const prTit = () => PSET === 'R' ? T('Prove: regole nuove') : T('Prove di difficoltà') + (PSET > 1 ? ' ' + PSET : '');
+  const VOTI ={ facile: T('facile'), giusta: T('giusta'), difficile: T('difficile') };
   const prGet = () => { try { return JSON.parse(localStorage.getItem(PRK) || '{}') || {}; } catch (e) { return {}; } };
   function prSet(k, r) {
     const o = prGet(), x = o[k] || { n: 0, w: 0, best: -1 };
@@ -4193,12 +4199,15 @@
   function prVote(k, v) { const o = prGet(); if (!o[k]) return; o[k].voto = v; try { localStorage.setItem(PRK, JSON.stringify(o)); } catch (e) { /* pieno */ } }
   function prList() {
     const o = prGet();
-    const c = ov(`<h2>${T('Prove di difficoltà')}${PSET > 1 ? ' ' + PSET : ''}</h2><p class="chP">${PSET > 1 ? T('Gioca le 10 prove: niente vite, niente poteri. Alla fine di ognuna tocca com\'era: facile, giusta o difficile. Poi copia i risultati e mandali a Claude.') : T('Gioca le 10 prove: niente vite, niente poteri. Poi scrivi a Claude l\'ordine dalla più facile alla più difficile (per esempio 4, 9, 1…) e incolla i risultati.')}</p>` +
+    const c = ov(`<h2>${prTit()}</h2><p class="chP">${PSET === 'R' || PSET > 1 ? T('Gioca le 10 prove: niente vite, niente poteri. Alla fine di ognuna tocca com\'era: facile, giusta o difficile. Poi copia i risultati e mandali a Claude.') : T('Gioca le 10 prove: niente vite, niente poteri. Poi scrivi a Claude l\'ordine dalla più facile alla più difficile (per esempio 4, 9, 1…) e incolla i risultati.')}</p>` +
       `<div class="prL">${PROVA.map((Lp, k) => `<button class="prB${o[k] ? (o[k].w ? ' w' : ' l') : ''}" data-k="${k}"><b>${k + 1}</b><small>${prTxt(o[k])}</small></button>`).join('')}</div>` +
-      `<button class="bt" id="prCopy">${T('Copia i risultati')}</button><button class="bt lite" id="nBtn">${T('Chiudi')}</button>`);
+      `<button class="bt" id="prCopy">${T('Copia i risultati')}</button>` +
+      (PROVA_R.length && PROVA_N.length ? `<button class="bt alt" id="prSw">${PSET === 'R' ? T('Prove di difficoltà') + (PSET_N > 1 ? ' ' + PSET_N : '') : T('Prove: regole nuove')}</button>` : '') +
+      `<button class="bt lite" id="nBtn">${T('Chiudi')}</button>`);
     c.querySelectorAll('.prB').forEach(b => b.onclick = () => { snd('tasto'); closeOv(); prGo(+b.dataset.k); });
+    const sw = c.querySelector('#prSw'); if (sw) sw.onclick = () => { snd('tasto'); prUse(PSET !== 'R'); closeOv(); prList(); };
     c.querySelector('#prCopy').onclick = () => {
-      snd('tasto'); const t = T('Prove di difficoltà') + (PSET > 1 ? ' ' + PSET : '') + '\n' + PROVA.map((Lp, k) => `${k + 1}: ${prTxt(prGet()[k])}`).join('\n');
+      snd('tasto'); const t = prTit() + '\n' + PROVA.map((Lp, k) => `${k + 1}: ${prTxt(prGet()[k])}`).join('\n');
       const box = () => { const c2 = ov(`<h2>${T('Risultati')}</h2><textarea class="prT" readonly>${esc(t)}</textarea><button class="bt" id="okBtn">OK</button>`); const ta = c2.querySelector('textarea'); ta.focus(); ta.select(); c2.querySelector('#okBtn').onclick = () => { closeOv(); prList(); }; };
       try { navigator.clipboard.writeText(t).then(() => toast(T('Risultati copiati'))).catch(box); } catch (e) { box(); }
     };
@@ -4223,6 +4232,7 @@
     c.querySelector('#againBtn').onclick = () => { snd('tasto'); closeOv(); prGo(k); };
     c.querySelector('#nBtn').onclick = () => { snd('tasto'); closeOv(); goHome(); prList(); };
   }
+  if (Q.get('prova') === 'regole') prUse(true);                       /* ?prova=regole: le prove con le regole nuove */
   if (Q.has('prova') && PROVA.length) setTimeout(prList, 900);
   async function chRetry() { const o = P.chOut || {}; for (const id of Object.keys(o)) { try { await db(`chal/${id}/r${o[id][0]}`, 'PUT', o[id][1]); delete o[id]; save(); } catch (e) { return; } } }
   async function chDecline(id) {

@@ -1,0 +1,389 @@
+[
+ {
+  "prova": 1,
+  "classe": "difficile",
+  "ricetta": "siepe",
+  "mosse": 15,
+  "istinto": 25,
+  "attento": 81,
+  "esperto": 90,
+  "caso": 2,
+  "servono": {
+   "ist": 18,
+   "att": 13,
+   "esp": 13,
+   "cas": 32
+  },
+  "par": 10,
+  "persaPerPoco": 82,
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "vase": true
+   }
+  ],
+  "mappa": [
+   "v2 . v . v",
+   "b b b B B",
+   "3 2 4 3 2"
+  ],
+  "spawn": [
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "prova": 2,
+  "classe": "difficile",
+  "ricetta": "figura albero",
+  "mosse": 14,
+  "istinto": 29,
+  "attento": 88,
+  "esperto": 95,
+  "caso": 4,
+  "servono": {
+   "ist": 18,
+   "att": 12,
+   "esp": 12,
+   "cas": 27
+  },
+  "par": 7,
+  "persaPerPoco": 76,
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "vase": true
+   }
+  ],
+  "mappa": [
+   ". . b . .",
+   ". b b b .",
+   "b b b3 b4 b4",
+   "3 2 v 3 2",
+   "4 3 v 2 4"
+  ],
+  "spawn": [
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "prova": 3,
+  "classe": "difficile",
+  "ricetta": "chiave",
+  "mosse": 17,
+  "istinto": 13,
+  "attento": 94,
+  "esperto": 100,
+  "caso": 1,
+  "servono": {
+   "ist": 22,
+   "att": 16,
+   "esp": 14,
+   "cas": 38
+  },
+  "par": 11,
+  "persaPerPoco": 71,
+  "obiettivi": [
+   {
+    "zolla": true
+   },
+   {
+    "bush": true
+   },
+   {
+    "vase": true
+   }
+  ],
+  "mappa": [
+   "v v . v2 v",
+   "b b B B B",
+   "z3 4 z3 4 z3"
+  ],
+  "spawn": [
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "prova": 4,
+  "classe": "facile",
+  "ricetta": "sepolto",
+  "mosse": 17,
+  "istinto": 92,
+  "attento": 100,
+  "esperto": 100,
+  "caso": 15,
+  "servono": {
+   "ist": 12,
+   "att": 11,
+   "esp": 6,
+   "cas": 27
+  },
+  "par": 6,
+  "persaPerPoco": 78,
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "make": 6,
+    "n": 1
+   }
+  ],
+  "mappa": [
+   "3 4 2 4 3",
+   "B B b b B2"
+  ],
+  "spawn": [
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "prova": 5,
+  "classe": "difficile",
+  "ricetta": "siepe",
+  "mosse": 17,
+  "istinto": 15,
+  "attento": 70,
+  "esperto": 73,
+  "caso": 0,
+  "servono": {
+   "ist": 21,
+   "att": 15,
+   "esp": 17,
+   "cas": 36
+  },
+  "par": 12,
+  "persaPerPoco": 65,
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "vase": true
+   },
+   {
+    "make": 6,
+    "n": 1
+   }
+  ],
+  "mappa": [
+   "v2 v2 . v v2",
+   "b B B b b",
+   "2 4 2 4 3"
+  ],
+  "spawn": [
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "prova": 6,
+  "classe": "normale",
+  "ricetta": "giardino",
+  "mosse": 16,
+  "istinto": 70,
+  "attento": 97,
+  "esperto": 95,
+  "caso": 7,
+  "servono": {
+   "ist": 13,
+   "att": 13,
+   "esp": 15,
+   "cas": 30
+  },
+  "par": 6,
+  "persaPerPoco": 77,
+  "obiettivi": [
+   {
+    "bush": true
+   },
+   {
+    "zolla": true
+   }
+  ],
+  "mappa": [
+   "2 b 3 B 2",
+   "B 4 B 2 B4",
+   "2 3 z2 4 3"
+  ],
+  "spawn": [
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "prova": 7,
+  "classe": "normale",
+  "ricetta": "zolle",
+  "mosse": 14,
+  "istinto": 76,
+  "attento": 93,
+  "esperto": 85,
+  "caso": 6,
+  "servono": {
+   "ist": 12,
+   "att": 12,
+   "esp": 12,
+   "cas": 24
+  },
+  "par": 7,
+  "persaPerPoco": 81,
+  "obiettivi": [
+   {
+    "zolla": true
+   },
+   {
+    "bush": true
+   }
+  ],
+  "mappa": [
+   "B4 . B . B",
+   "z3 4 z3 4 z3",
+   "4 2 4 3 2"
+  ],
+  "spawn": [
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "prova": 8,
+  "classe": "normale",
+  "ricetta": "massi",
+  "mosse": 12,
+  "istinto": 69,
+  "attento": 99,
+  "esperto": 100,
+  "caso": 12,
+  "servono": {
+   "ist": 11,
+   "att": 8,
+   "esp": 7,
+   "cas": 17
+  },
+  "par": 7,
+  "persaPerPoco": 69,
+  "obiettivi": [
+   {
+    "bush": true
+   }
+  ],
+  "mappa": [
+   ". B . B .",
+   "b2 m b m 4",
+   "3 2 4 2 3"
+  ],
+  "spawn": [
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "prova": 9,
+  "classe": "facile",
+  "ricetta": "vasi",
+  "mosse": 17,
+  "istinto": 94,
+  "attento": 100,
+  "esperto": 100,
+  "caso": 14,
+  "servono": {
+   "ist": 13,
+   "att": 11,
+   "esp": 9,
+   "cas": 25
+  },
+  "par": 8,
+  "persaPerPoco": 75,
+  "obiettivi": [
+   {
+    "vase": true
+   },
+   {
+    "make": 6,
+    "n": 1
+   }
+  ],
+  "mappa": [
+   ". v3 v v3 .",
+   "4 3 2 4 3",
+   "3 2 4 3 2"
+  ],
+  "spawn": [
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "prova": 10,
+  "classe": "normale",
+  "ricetta": "vasi",
+  "mosse": 18,
+  "istinto": 69,
+  "attento": 98,
+  "esperto": 100,
+  "caso": 12,
+  "servono": {
+   "ist": 17,
+   "att": 13,
+   "esp": 14,
+   "cas": 29
+  },
+  "par": 9,
+  "persaPerPoco": 76,
+  "obiettivi": [
+   {
+    "vase": true
+   },
+   {
+    "bush": true
+   }
+  ],
+  "mappa": [
+   ". v2 v3 v .",
+   "B 2 3 4 B",
+   "4 3 2 3 4"
+  ],
+  "spawn": [
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ }
+]

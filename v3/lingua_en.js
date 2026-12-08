@@ -545,6 +545,7 @@ window.V3_EN_DICT = {
 "persa 1 volta": "lost once",
 "persa {0} volte": "lost {0} times",
 "Prove di difficoltà": "Difficulty tests",
+"Prove: regole nuove": "Tests: new rules",
 "Gioca le 10 prove: niente vite, niente poteri. Poi scrivi a Claude l'ordine dalla più facile alla più difficile (per esempio 4, 9, 1…) e incolla i risultati.": "Play the 10 test levels: no lives, no powers. Then tell Claude the order from easiest to hardest (for example 4, 9, 1…) and paste the results.",
 "Copia i risultati": "Copy the results",
 "Risultati": "Results",
