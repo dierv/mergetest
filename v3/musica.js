@@ -33,7 +33,13 @@
   const active = () => on && !silent && !held && !document.hidden && !!want;
 
   async function bytes(name) {
-    if (!raw[name]) raw[name] = fetch(T[name].f + '?v=' + VER).then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.arrayBuffer(); });
+    /* 8/12, l'utente: "non mi parte la musica quando si apre l'app, solo i suoni". Nell'app per iPhone e iPad i file audio arrivano dal gestore
+       dei file di Capacitor senza risposta HTTP (WebViewAssetHandler, file multimediali): fetch dà status 0 e ok = false, ma il file c'è tutto.
+       Prima qui si fermava («http 0») e la musica non partiva mai; i suoni, fatti dal codice, sì. */
+    if (!raw[name]) raw[name] = fetch(T[name].f + '?v=' + VER).then(async r => {
+      if (!r.ok && r.status !== 0) throw new Error('http ' + r.status);
+      const b = await r.arrayBuffer(); if (!b.byteLength) throw new Error('file vuoto'); return b;
+    });
     try { return await raw[name]; } catch (e) { delete raw[name]; throw e; }
   }
   async function buffer(name) {

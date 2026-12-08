@@ -55,6 +55,15 @@ with sync_playwright() as p:
     pg.evaluate("(() => { const o = JSON.parse(localStorage.getItem('semeV3.gioco')); o.mute = true; delete o.muteMus; localStorage.setItem('semeV3.gioco', JSON.stringify(o)); })()")
     pg.reload(); pg.wait_for_timeout(1500)
     ok(pg.evaluate('__v3.P().muteMus') is True and pg.evaluate('__v3.P().mute') is True,'salvataggio di prima con «Suoni e musica» spento: restano spenti entrambi')
+    # 8/12: nell'app per iPhone i file audio arrivano con status 0 (ok = false) dal gestore dei file di Capacitor: la musica deve partire lo stesso
+    c2=br.new_context(locale='it-IT', viewport={'width':400,'height':860})
+    c2.add_init_script("""(() => { const f = window.fetch.bind(window);
+      window.fetch = (u, o) => String(u).includes('musica/') ? f(u, o).then(r => r.arrayBuffer()).then(b => ({ ok: false, status: 0, arrayBuffer: async () => b })) : f(u, o); })()""")
+    q=c2.new_page(); q.on('pageerror',lambda e: errs.append(str(e)))
+    q.goto(BASE+'index.html'); q.wait_for_timeout(1500); q.mouse.click(200,300)
+    try: q.wait_for_function("__v3.mus().playing === 'menu'", timeout=15000); good=True
+    except Exception: good=False
+    ok(good and not q.evaluate('__v3.mus().err'), f"app per iPhone (status 0): la musica parte {q.evaluate('__v3.mus()')}")
     ok(not errs, f'nessun errore {errs}')
     print(f'tutte {N} le prove vanno' if not BAD else f'{BAD} prove su {N} NON vanno')
     br.close()
