@@ -2,19 +2,46 @@
    proponimeli e poi li scelgo". Per ogni momento del gioco 3 versioni (A, B, C): si ascoltano in v2/suoni.html.
    Uso: SUONI.play('merge', 'B', { g: 5 }); SUONI.volume(0.7); */
 (() => {
-  let ctx = null, master = null, vol = 0.7, noiseBuf = null;
+  let ctx = null, master = null, vol = 0.7, noiseBuf = null, stuckAt = 0;
+  const onNew = [];                                                    /* chi usa lo stesso AudioContext (la musica): avvisati quando cambia */
+  function make() {
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+    const c = ctx = new C(); master = c.createGain(); master.gain.value = vol; master.connect(c.destination);
+    /* 8/12, l'utente: "a volte quando cambio schermata, spariscono anche i suoni": sull'iPhone l'audio si può fermare da solo (interrupted:
+       una notifica, una chiamata, un'altra app). Appena succede si riprova a ripartire, e di nuovo a ogni suono e a ogni tocco. */
+    c.onstatechange = () => {
+      if (c !== ctx) return;
+      if (c.state === 'running') { stuckAt = 0; return; }
+      if ((c.state === 'suspended' || c.state === 'interrupted') && !document.hidden) setTimeout(() => { if (c === ctx) wake(); }, 300);
+    };
+    noiseBuf = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
+    const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    return c;
+  }
+  function wake() {                                                    /* prova a far ripartire l'audio fermo */
+    if (!ctx || ctx.state === 'running' || ctx.state === 'closed' || document.hidden) return;
+    if (!stuckAt) stuckAt = Date.now();
+    try { ctx.resume().then(() => { if (ctx && ctx.state === 'running') stuckAt = 0; }).catch(() => {}); } catch (e) { /* ci riprova al prossimo tocco */ }
+  }
+  /* 8/12, l'utente: "musica e suono funzionano solo se apro l'app, appena non è in primo piano si ferma e non riparte" e "il suono si ferma
+     ancora e non riparte mai più se cambio schermata". Sull'iPhone, tornando all'app, l'audio può restare fermo (interrupted o suspended) e
+     resume() non lo fa più ripartire. Al primo tocco, se è fermo da più di mezzo secondo, se ne fa uno nuovo: creato dentro un tocco, iOS lo
+     fa partire. Chi lo usa (la musica) viene avvisato e riparte su quello nuovo. */
+  function revive() {
+    if (!ctx || ctx.state === 'running' || document.hidden) return;
+    if (ctx.state !== 'closed' && !(stuckAt && Date.now() - stuckAt > 500)) { wake(); return; }
+    const old = ctx; ctx = null; master = null; stuckAt = 0;
+    try { old.onstatechange = null; old.close().catch(() => {}); } catch (e) { /* già chiuso */ }
+    const c = make(); if (!c) return;
+    if (c.state !== 'running') { try { c.resume().catch(() => {}); } catch (e) {} }
+    onNew.forEach(f => { try { f(c); } catch (e) { /* niente */ } });
+  }
+  ['touchend', 'pointerup', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, revive, { capture: true, passive: true }));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
+  window.addEventListener('pageshow', () => wake());
   function ac() {
-    if (!ctx) {
-      const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
-      ctx = new C(); master = ctx.createGain(); master.gain.value = vol; master.connect(ctx.destination);
-      /* 8/12, l'utente: "a volte quando cambio schermata, spariscono anche i suoni": sull'iPhone l'audio si può fermare da solo (interrupted:
-         una notifica, una chiamata, un'altra app). Appena succede si riprova a ripartire, e di nuovo a ogni suono e a ogni tocco. */
-      ctx.onstatechange = () => { if ((ctx.state === 'suspended' || ctx.state === 'interrupted') && !document.hidden)
-        setTimeout(() => { if (ctx.state !== 'running' && ctx.state !== 'closed' && !document.hidden) { try { ctx.resume().catch(() => {}); } catch (e) {} } }, 300); };
-      noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
-      const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    }
-    if (ctx.state === 'suspended' || ctx.state === 'interrupted') { try { ctx.resume().catch(() => {}); } catch (e) {} }   /* interrupted: iPhone dopo una chiamata o un'altra app */
+    if (!ctx && !make()) return null;
+    if (ctx.state === 'suspended' || ctx.state === 'interrupted') wake();   /* interrupted: iPhone dopo una chiamata o un'altra app */
     return ctx;
   }
   function env(g, t0, a, d, v) { g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + a); g.gain.exponentialRampToValueAtTime(0.0001, t0 + a + d); }
@@ -305,6 +332,7 @@
     play(ev, v = 'A', p) { const s = S[ev] && S[ev][v]; if (s) try { s(p || {}); } catch (e) { /* niente audio: si gioca lo stesso */ } },
     volume(x) { vol = x; if (master) master.gain.value = x; },
     unlock: ac, list: LIST, variants: ['A', 'B', 'C'],
+    onNewCtx: f => onNew.push(f), ctxState: () => ctx ? ctx.state : null,   /* l'audio rifatto dopo un blocco dell'iPhone (8/12) */
     /* musica del minigioco: start('A', { dur: 30 }) parte, stop() la ferma subito; info() dice a che punto è (per le prove) */
     music: { start: (v, o) => { try { musicStart(v, o); } catch (e) { /* niente audio: si gioca lo stesso */ } }, stop: musicStop, playing: () => !!mus,
       info: () => mus ? { v: mus.v, x: +mus.x.toFixed(3), bpm: Math.round(mus.bpm), level: mus.level, steps: mus.k } : null, variants: Object.keys(MUSICA) }

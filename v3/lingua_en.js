@@ -527,7 +527,14 @@ window.V3_EN_DICT = {
 "Hai le vite infinite: i cuori si prendono quando finiscono ❤️": "You have infinite lives: take the hearts when they end ❤️",
 "Ricariche": "Refills",
 "quando finisci le vite": "when you run out of lives",
-"quando finisci le cariche": "when you run out of charges"
+"quando finisci le cariche": "when you run out of charges",
+"Hai unito <b>3 pezzi uguali</b> ed è arrivata un'<b>Ape</b>!<br>Vola da sola e dà la precedenza agli obiettivi.<br>Toglie un livello a un ostacolo (un cespuglio fitto diventa rado) o, se non trova un bersaglio, fa crescere un pezzo.<br>Unisci <b>4 pezzi</b> in una sola fusione per ottenere <b>2 Api</b>!": "You merged <b>3 equal pieces</b> and a <b>Bee</b> arrived!<br>It flies by itself and goes for the goals first.<br>It takes one layer off an obstacle (a thick bush becomes thin) or, if it finds no target, grows a piece.<br>Merge <b>4 pieces</b> in a single merge to get <b>2 Bees</b>!",
+"Stessi pezzi per tutti e due, 1 minuto: vince chi fa per primo…": "Same pieces for both of you, 1 minute: the winner is the first to make…",
+"Se nessuno ci arriva, vince il pezzo più alto fatto con meno mosse.": "If nobody gets there, the highest piece made in fewer moves wins.",
+"Hai 1 minuto: se nessuno ci arriva, vince il pezzo più alto fatto con meno mosse.": "You have 1 minute: if nobody gets there, the highest piece made in fewer moves wins.",
+"Tempo scaduto!": "Time's up!",
+"Conta il pezzo più alto che hai fatto.": "Your highest piece counts.",
+"in {0} mosse": "in {0} moves"
 };
 window.V3_EN_HINTS = {
 "Il cespuglio <b>fitto</b> va colpito due volte.": "The <b>thick</b> bush must be hit twice.",

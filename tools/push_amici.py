@@ -58,7 +58,12 @@ def winner(c):
     if bool(A.get('ok')) != bool(B.get('ok')):
         return 'a' if A.get('ok') else 'b'
     if not A.get('ok'):
-        return ''
+        if not c.get('tl'):
+            return ''                                   # sfide di prima: nessuno dei due = pari
+        # 8/12, sfide a tempo: il pezzo più alto, poi meno mosse, poi meno tempo
+        ka = (-(A.get('bg') or 0), A.get('bmv') or 0, A.get('bms') or 0)
+        kb = (-(B.get('bg') or 0), B.get('bmv') or 0, B.get('bms') or 0)
+        return 'a' if ka < kb else 'b' if kb < ka else ''
     if c.get('crit') == 'mv' and A.get('mv') != B.get('mv'):
         return 'a' if (A.get('mv') or 0) < (B.get('mv') or 0) else 'b'
     ma, mb = A.get('ms') or 0, B.get('ms') or 0

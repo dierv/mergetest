@@ -58,6 +58,9 @@ ok(PA.winner({'mode': 'mg', 'ra': {'sc': 5}, 'rb': {'sc': 5}}) == '', 'minigioco
 ok(PA.winner({'mode': 'lv', 'ra': {'ok': False}, 'rb': {'ok': True, 'ms': 9}}) == 'b', 'caduta: chi arriva all\'oggetto vince')
 ok(PA.winner({'mode': 'lv', 'crit': 'mv', 'ra': {'ok': True, 'mv': 12, 'ms': 9}, 'rb': {'ok': True, 'mv': 10, 'ms': 99}}) == 'b', 'caduta, meno mosse')
 ok(PA.winner({'mode': 'lv', 'crit': 'ms', 'ra': {'ok': True, 'mv': 12, 'ms': 9}, 'rb': {'ok': True, 'mv': 10, 'ms': 99}}) == 'a', 'caduta, meno tempo')
+ok(PA.winner({'mode': 'lv', 'tl': 60, 'ra': {'ok': False, 'bg': 7, 'bmv': 30}, 'rb': {'ok': False, 'bg': 7, 'bmv': 25}}) == 'b', 'caduta a tempo (8/12): a pari pezzo, meno mosse')
+ok(PA.winner({'mode': 'lv', 'tl': 60, 'ra': {'ok': False, 'bg': 8, 'bmv': 50}, 'rb': {'ok': False, 'bg': 7, 'bmv': 5}}) == 'a', 'caduta a tempo: il pezzo più alto')
+ok(PA.winner({'mode': 'lv', 'ra': {'ok': False, 'bg': 8}, 'rb': {'ok': False, 'bg': 7}}) == '', 'caduta di prima, nessuno finisce: pari')
 ok(PA.winner({'mode': 'lv', 'ra': {'ok': False}, 'rb': {'ok': False}}) == '', 'nessuno arriva: pari')
 
 # sfida nuova: avviso a Marco, una volta sola

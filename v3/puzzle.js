@@ -30,7 +30,11 @@
 
     /* ---------- suoni (sintetizzati come nella demo, niente file) ---------- */
     let AC = null;
-    function audio() { if (cfg.muted() || SPD < 1) return null; if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } } if (AC && AC.state === 'suspended') AC.resume(); return AC; }
+    function audio() {
+      if (cfg.muted() || SPD < 1) return null;
+      if (window.SUONI && SUONI.unlock) return SUONI.unlock();          /* 8/12: lo stesso audio dei suoni, che riparte da solo dopo un blocco dell'iPhone */
+      if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } } if (AC && AC.state === 'suspended') AC.resume(); return AC;
+    }
     function tone(f0, f1, dur, type = 'sine', vol = .18, when = 0) {
       const a = audio(); if (!a) return; const t = a.currentTime + when, o = a.createOscillator(), g = a.createGain();
       o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);

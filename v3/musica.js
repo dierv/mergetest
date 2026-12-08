@@ -78,6 +78,11 @@
     cur = { name, src, g, t0: t - p };
   }
 
+  /* 8/12: se i suoni rifanno l'AudioContext (iPhone fermo dopo essere uscito dall'app), la musica riparte su quello nuovo, da dove era */
+  if (window.SUONI && SUONI.onNewCtx) SUONI.onNewCtx(c => {
+    if (cur) { const m = cur; try { pos[m.name] = ((ctx.currentTime - m.t0) % T[m.name].len + T[m.name].len) % T[m.name].len; } catch (e) {} }
+    ctx = c; cur = null; dec = null; token++; sync();
+  });
   /* l'audio si sblocca col primo tocco (iPhone: serve un tocco vero, non basta il pointerdown) */
   const kick = () => { if (on && !silent && want) { const c = ac(); if (c && c.state === 'running' && !cur) sync(); } };
   ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, kick, { capture: true, passive: true }));

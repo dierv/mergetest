@@ -265,14 +265,15 @@ ok(r.ape === 1 && !r.special && r.steps.some(x => x.t === 'merge' && x.special =
 ok(s.goals[0].got === 1 && !s.grid.some(x => x && x.bush) && s.cur === nx && s.moves === 49 && s.grid[31].g === 3, 'il cespuglio sparisce, un gradino solo, una mossa sola, in mano il pezzo che era il prossimo');
 s = game(['. . . . .', '. . . . b', '2 . 2 v3 B'], [{ bush: true }, { vase: true }], { sp: 1 });
 s.cur = 2; r = V.drop(s, 1);                 /* ostacoli: vaso da 3, cespuglio fitto, cespuglio rado → il vaso da 3 (il più duro) */
-ok(r.ape && s.goals[1].got === 1 && s.grid.some(x => x && x.bush === 2), 'l\'Ape toglie l\'ostacolo più duro: il vaso da 3 colpi, tutto intero');
+/* 8/12, l'utente: "l'ape deve togliere solo un livello degli ostacoli" */
+ok(r.ape && s.goals[1].got === 0 && s.grid.some(x => x && x.vase === 2) && s.grid.some(x => x && x.bush === 2), 'l\'Ape va sull\'ostacolo più duro e gli toglie un livello: il vaso da 3 colpi ne ha 2');
 s = game(['. . . . .', '. . . 5 .', '1 2 . 2 .'], [{ make: 12, n: 1 }], { sp: 1 });
 s.cur = 2; r = V.drop(s, 2);                 /* niente ostacoli: il pezzo da solo più in basso (l'1) cresce, il 3 appena fatto no */
 ok(r.ape && s.grid[30].g === 2 && s.grid[32].g === 3 && s.grid.filter(x => x && x.g).length === 3, 'senza ostacoli l\'Ape non toglie niente: fa crescere il pezzo da solo più in basso');
 s = game(['. . . . .', '. . . . b', '3 . 3 . B', '1 3 2 . v3'], [{ bush: true }, { vase: true }], { sp: 1 });
 nx = s.next; s.cur = 3; r = V.drop(s, 1);    /* il 3 tocca tre 3 (sotto e ai lati): quattro insieme → 4 e 2 Api (6/12: niente più Bomba) */
 ok(r.ape === 2 && r.steps.filter(x => x.t === 'ape').length === 2 && s.cur === nx && s.grid[31].g === 4, '4 pezzi insieme: partono 2 Api');
-ok(!s.grid.some(x => x && x.vase) && s.grid.filter(x => x && x.bush).length === 1, 'le 2 Api tolgono i 2 ostacoli più duri (vaso da 3, cespuglio fitto)');
+ok(s.grid.some(x => x && x.vase === 2) && s.grid.filter(x => x && x.bush === 1).length === 2 && !s.grid.some(x => x && x.bush === 2), 'le 2 Api colpiscono i 2 ostacoli più duri, un livello ciascuno: il vaso da 3 ne ha 2, il cespuglio fitto diventa rado (8/12)');
 { /* 8/12, l'utente: "le due api devono essere generate insieme e andare insieme ai propri obiettivi, non una alla volta" */
   const ap = r.steps.filter(x => x.t === 'ape'), a0 = ap[0], a1 = ap[1];
   ok(a0.more && a0.more.length === 1 && a0.more[0].to && String(a0.more[0].to) !== String(a0.to) && String(a0.more[0].from) === String(a0.from), '2 Api: nascono insieme e volano insieme, verso due bersagli diversi ' + JSON.stringify(ap.map(x => ({ to: x.to, more: x.more, landed: x.landed }))));
@@ -386,6 +387,10 @@ ok(s.goals[0].got === 1 && s.sw[30] === 0 && r.steps.some(x => x.t === 'swclean'
 s = game(['. . . . .', '. . . . .', 's . 2 . .'], [{ palude: true }, { make: 12, n: 1 }], { sp: 1 });
 s.cur = 2; s.grid[31] = null; s.grid[33] = { id: 990, g: 2 }; r = V.drop(s, 2);   /* 2 _ 2 2: tre insieme → l'Ape pulisce la palude */
 ok(s.goals[0].got === 1 && s.sw[30] === 0, 'palude: l\'Ape la pulisce');
+/* 8/12, l'utente: "se cespuglio pesante o rovo pesante devono farli leggeri, non toglierli del tutto, li tolgono solo se già leggeri" */
+s = game(['. . . . .', '. . . . .', '. . B . .'], [{ bush: true }]);
+r = V.apeFly(s, [0, 0]); ok(s.grid[32] && s.grid[32].bush === 1 && s.goals[0].got === 0, 'Ape: il cespuglio fitto diventa rado');
+r = V.apeFly(s, [0, 0]); ok(!s.grid.some(x => x && x.bush) && s.goals[0].got === 1, 'Ape: il cespuglio rado sparisce');
 /* 6/12, l'utente: "l'ape non toglie il rovo spesso. toglie quello leggero o fa diventare il pesante leggero" */
 s = game(['. . . . .', '. . . . .', '. . r3 . .'], [{ rovo: true }]);
 r = V.apeFly(s, [0, 0]);

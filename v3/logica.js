@@ -572,7 +572,10 @@
       settle(s, steps, act0);
       return { steps, combo: resolve(s, [...act0], steps, 0) };
     }
-    const res = blast(s, [t], x && x.rovo ? 1 : Infinity);            /* 6/12, l'utente: "l'ape non toglie il rovo spesso. toglie quello leggero o fa diventare il pesante leggero" */
+    /* 6/12, l'utente: "l'ape non toglie il rovo spesso. toglie quello leggero o fa diventare il pesante leggero"; 8/12, per tutti: "l'ape deve
+       togliere solo un livello degli ostacoli. se cespuglio pesante o rovo pesante devono farli leggeri, non toglierli del tutto, li tolgono
+       solo se già leggeri" (anche il vaso: un colpo) */
+    const res = blast(s, [t], 1);
     res.steps.unshift({ t: 'ape', from, to: t });
     return res;
   }

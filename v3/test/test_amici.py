@@ -97,22 +97,25 @@ with sync_playwright() as p:
        f'Giulia: il regalo (1 cuore e 5 cariche) entra nella Scacchiera, regalo tolto ({n0} → {n1})')
     g.evaluate('__v3.home()'); g.locator('#tabs [data-tab="rankScr"]').click(); g.wait_for_timeout(300)
     g.locator('.rkTabs [data-rk="fr"]').click(); g.wait_for_timeout(500)
-    # Giulia sfida Marco: caduta, meno mosse, Fiore
+    # Giulia sfida Marco: caduta, meno mosse, Cespuglietto fiorito (8/12: dal Cespuglietto fiorito, di 2 in 2, 1 minuto)
     co = P(g, 'P.coins')
     g.locator('.rk.fr [data-fa="vs"]').click(); g.wait_for_timeout(300)
     ok(g.locator('#ov.on .chOpt').count() == 3, 'sfida: modo, oggetto, chi vince')
-    g.locator('#ov.on .chOpt[data-o="g"] button[data-v="4"]').click(); g.locator('#ov.on .chOpt[data-o="crit"] button[data-v="mv"]').click()
+    gs = g.evaluate("[...document.querySelectorAll('#ov.on .chOpt[data-o=\"g\"] button')].map(b => +b.dataset.v)")
+    ok(gs == [6, 8, 10] and 'Cespuglietto fiorito' in g.locator('#ov.on .chOpt[data-o="g"]').inner_text(), 'sfida: oggetti dal Cespuglietto fiorito, di 2 in 2 ' + str(gs))
+    g.locator('#ov.on .chOpt[data-o="g"] button[data-v="6"]').click(); g.locator('#ov.on .chOpt[data-o="crit"] button[data-v="mv"]').click()
     g.screenshot(path='/tmp/v3shots/c2_sfida.png')
     g.locator('#ov.on #okBtn').click(); g.wait_for_timeout(700)
     chs = get(['v2', 'chal']) or {}; cid = list(chs)[0] if chs else None; ch = chs.get(cid, {})
     ok(cid and all(x not in cid for x in '.#$[]'), 'id della sfida valido per Firebase: ' + str(cid))
-    ok(cid and ch.get('a') == 'u1' and ch.get('b') == 'u2' and ch.get('crit') == 'mv' and ch.get('g') == 4 and get(['v2', 'chin', 'u2', cid]), 'sfida scritta (e nella lista di Marco)')
+    ok(cid and ch.get('a') == 'u1' and ch.get('b') == 'u2' and ch.get('crit') == 'mv' and ch.get('g') == 6 and ch.get('tl') == 60 and get(['v2', 'chin', 'u2', cid]), 'sfida scritta, 1 minuto (e nella lista di Marco)')
     ok(P(g, 'P.coins') == co - 40 and g.locator('#game.on').count() == 1 and g.evaluate('!!__v3.ch.run()'), 'Giulia paga 40 e gioca subito')
-    # Giulia gioca davvero: pezzi uguali per tutti e due, fino al Fiore
+    # Giulia gioca davvero: pezzi uguali per tutti e due, fino al Cespuglietto fiorito
     seq_g = []
     for k in range(70):
         if not g.evaluate('!!__v3.ch.run()'): break
         seq_g.append(g.evaluate('__v3.state().cur'))
+        g.evaluate("(() => { const r = __v3.ch.run(); if (r) r.t0 = Math.max(r.t0, Date.now() - 30000); })()")   # il minuto (8/12) non deve dipendere dalla velocità della prova
         g.evaluate("""(() => { const s = __v3.state(), V = window.V3; let best = -1, bv = -1e9;
           for (let c = 0; c < s.C; c++) { if (!V.canDrop(s, c)) continue; const t = V.clone(s); const r = V.act(t, c, s.cur);
             const v = r.steps.filter(x => x.t === 'merge').length * 10 + t.best * 30 - (s.R - V.landRow(t, c)) + Math.random(); if (v > bv) { bv = v; best = c; } }
@@ -141,10 +144,22 @@ with sync_playwright() as p:
     ok(P(m, 'P.coins') == cm - 40 and m.locator('#game.on').count() == 1, 'Marco paga 40 e gioca')
     first = m.evaluate('__v3.state().cur')
     ok(first == seq_g[0], f'stesso primo pezzo per tutti e due ({first} = {seq_g[0]})')
-    m.evaluate(f"__v3.ch.done({{ ok: true, mv: {ra.get('mv', 0) + 5}, ms: 99000 }})"); m.wait_for_timeout(600)
+    # Marco fa una mossa, poi il minuto finisce (8/12): conta il pezzo più alto, con le mosse di quando l'ha fatto
+    m.evaluate('__v3.drop(0)'); m.wait_for_timeout(600)
+    m.evaluate("window.__toasts = []; new MutationObserver(() => window.__toasts.push(document.getElementById('toast').textContent)).observe(document.getElementById('toast'), { childList: true, characterData: true, subtree: true })")
+    m.evaluate('__v3.ch.run().t0 -= 61000')
+    m.wait_for_function('!__v3.ch.run()', timeout=8000); m.wait_for_timeout(400)
+    rb = get(['v2', 'chal', cid, 'rb']) or {}
+    ok(not rb.get('ok') and rb.get('bg', 0) >= 1 and rb.get('ms') == 60000 and 'bmv' in rb and any('Tempo scaduto' in t for t in m.evaluate('window.__toasts')), 'Marco: finito il minuto, risultato col pezzo più alto ' + json.dumps(rb))
     ok('Giulia' in m.locator('#ov.on').inner_text(), 'Marco: «Ha vinto Giulia.» ' + m.locator('#ov.on').inner_text().replace('\n', ' '))
     close_all(m)
     ok(P(m, 'P.coins') == cm - 40, 'Marco perde: niente monete')
+    W = lambda c: m.evaluate('c => __v3.ch.win(c)', c)
+    ok(W({'mode': 'lv', 'tl': 60, 'ra': {'ok': False, 'bg': 7, 'bmv': 30}, 'rb': {'ok': False, 'bg': 6, 'bmv': 9}}) == 'a', 'a tempo: vince il pezzo più alto')
+    ok(W({'mode': 'lv', 'tl': 60, 'ra': {'ok': False, 'bg': 7, 'bmv': 30}, 'rb': {'ok': False, 'bg': 7, 'bmv': 25}}) == 'b', 'a tempo: a pari pezzo, meno mosse')
+    ok(W({'mode': 'lv', 'tl': 60, 'ra': {'ok': False, 'bg': 7, 'bmv': 25, 'bms': 40000}, 'rb': {'ok': False, 'bg': 7, 'bmv': 25, 'bms': 41000}}) == 'a', 'a tempo: a pari mosse, meno tempo')
+    ok(W({'mode': 'lv', 'tl': 60, 'ra': {'ok': True, 'mv': 40, 'ms': 59000}, 'rb': {'ok': False, 'bg': 7, 'bmv': 5}}) == 'a', 'a tempo: chi fa l\'oggetto vince sempre')
+    ok(W({'mode': 'lv', 'ra': {'ok': False}, 'rb': {'ok': False}}) == '', 'sfide di prima: nessuno dei due finisce = pari')
     # 7/12 notte: Marco ha giocato per secondo e ha visto chi ha vinto (w): la notifica push (tools/push_amici.py) va solo a Giulia
     rb = get(['v2', 'chal', cid, 'rb']) or {}
     ok(rb.get('w') == 1 and 'w' not in ra, 'Marco ha visto chi ha vinto (w), Giulia no')

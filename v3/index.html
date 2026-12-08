@@ -113,6 +113,7 @@
   .movesbox { width: 76px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #3d7f2a; color: #fff; border-radius: 16px; box-shadow: 0 3px 0 rgba(0,0,0,.2), inset 0 0 0 3px rgba(255,255,255,.25); }
   .movesbox small { font-size: 12px; font-weight: 800; opacity: .9; }
   .movesbox b { font-size: 34px; line-height: 1; font-weight: 900; }
+  .movesbox .mvSub { font-size: 11px; font-weight: 800; font-style: normal; line-height: 1.1; margin-top: 2px; opacity: .95; }   /* sfida da 1 minuto: le mosse fatte (8/12) */
   .movesbox.low { background: #c8372d; animation: pulse .8s ease-in-out infinite; }
   .movesbox.tick b { animation: bump .25s ease-out; }
   @keyframes pulse { 50% { transform: scale(1.05); } }
@@ -445,6 +446,8 @@
   .chOpt { display: flex; gap: 6px; margin: 8px 0; } .chOpt button { flex: 1; padding: 8px 4px; border-radius: 12px; border: 2px solid #c9b48a; background: #fff8e6; color: #6b5030; font-weight: 900; font-size: 15px; }
   .chOpt button.on { background: linear-gradient(#ffd85c, #f5b21c); border-color: #b5790d; color: #5a3500; }
   .chOpt.gs button img { display: block; width: 42px; height: 42px; margin: 0 auto 2px; } .chOpt.gs small { font-size: 11px; line-height: 1.1; display: block; }
+  .chP.small { font-size: 13px; margin-top: 2px; } img.chG { width: 22px; height: 22px; vertical-align: -6px; margin-right: 2px; }   /* sfide a tempo (8/12) */
+  img.chG.big { display: block; width: 64px; height: 64px; margin: 0 auto 4px; } .chBig small { display: block; font-size: 15px; }
   .chP { font-size: 15px; } .chBig { font: 900 34px var(--fd); color: var(--navy); margin: 6px 0; }
   .frIn { width: 100%; box-sizing: border-box; margin: 6px 0 10px; padding: 12px; border-radius: 12px; border: 2px solid #c9b48a; font: 900 26px var(--fd); text-align: center; letter-spacing: 4px; text-transform: uppercase; }
   .lvhard.chT { background: linear-gradient(#ff8f8f, #e0344a); }
@@ -1033,7 +1036,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261208-1020</p>
+    <p class="ver" id="ver">versione 20261208-1044</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -1066,16 +1069,16 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261208-1020"></script>
-<script src="lingua.js?v=20261208-1020"></script>
-<script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261208-1020"></script>
-<script src="logica.js?v=20261208-1020"></script>
-<script src="livelli.js?v=20261208-1020"></script>
-<script src="serra.js?v=20261208-1020"></script>
-<script src="puzzle.js?v=20261208-1020"></script>
-<script src="mondo.js?v=20261208-1020"></script>
-<script src="minigioco.js?v=20261208-1020"></script>
+<script src="lingua_en.js?v=20261208-1044"></script>
+<script src="lingua.js?v=20261208-1044"></script>
+<script src="../v2/suoni.js?v=20261208-1044"></script>
+<script src="musica.js?v=20261208-1044"></script>
+<script src="logica.js?v=20261208-1044"></script>
+<script src="livelli.js?v=20261208-1044"></script>
+<script src="serra.js?v=20261208-1044"></script>
+<script src="puzzle.js?v=20261208-1044"></script>
+<script src="mondo.js?v=20261208-1044"></script>
+<script src="minigioco.js?v=20261208-1044"></script>
 <script>
 (function () {
   'use strict';
@@ -1806,10 +1809,20 @@
   }
   function bumpGoal(k) { drawGoals(); const el = $('goals').querySelector(`[data-k="${k}"]`); if (el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); } }
   function drawMoves(tick) {
+    const mb = $('movesBox'); let sub = mb.querySelector('.mvSub');
     if (chRun && !chRun.mg) {                                          /* sfida: mosse fatte o tempo che passa */
-      const t = chRun.c.crit === 'mv'; $('movesBox').querySelector('small').textContent = t ? T('Mosse') : T('Tempo');
-      $('moves').textContent = t ? s.used : Math.floor((now() - chRun.t0) / 1000); $('movesBox').classList.remove('low'); return;
+      const c = chRun.c, t = c.crit === 'mv';
+      if (c.tl) {                                                      /* 8/12, sfida da 1 minuto: grande il tempo che resta, sotto le mosse fatte */
+        const left = Math.max(0, Math.ceil((c.tl * 1000 - (now() - chRun.t0)) / 1000));
+        if (!sub) { sub = document.createElement('i'); sub.className = 'mvSub'; mb.appendChild(sub); }
+        mb.querySelector('small').textContent = T('Tempo'); $('moves').textContent = left; sub.textContent = tl`${s.used} mosse`;
+        mb.classList.toggle('low', left <= 10); return;
+      }
+      if (sub) sub.remove();
+      mb.querySelector('small').textContent = t ? T('Mosse') : T('Tempo');
+      $('moves').textContent = t ? s.used : Math.floor((now() - chRun.t0) / 1000); mb.classList.remove('low'); return;
     }
+    if (sub) sub.remove();
     $('movesBox').querySelector('small').textContent = T('Mosse');
     $('moves').textContent = s.moves;
     const b = $('movesBox'); b.classList.toggle('low', s.moves <= 5);   /* rosse da 5 in giù fino alla fine (3/12, l'utente: "perché tornano blu?") */
@@ -1906,11 +1919,12 @@
   $('stage').addEventListener('pointercancel', () => { pressing = false; showAim(); });
 
   async function doDrop(c) {
-    if (busy || s.done) return;
+    if (busy || s.done || (chRun && chRun.over)) return;
     if (!V.canDrop(s, c)) { aimEl.classList.remove('shake'); void aimEl.offsetWidth; aimEl.classList.add('shake'); snd('errore'); return; }
     busy = true;
     aimEl.style.visibility = 'hidden';
     const res = V.drop(s, c); lvSave(); if (!s.adMoves && s.moves <= 3) adPreload('mosse');   /* il video delle mosse si carica prima */
+    if (chRun && !chRun.mg) chMark();
     drawMoves(true); renderPowers();
     await play(res.steps);
     if (res.special) await gotSpecial(res.special, res.specialAt);
@@ -1918,7 +1932,7 @@
     pop(aimEl.firstChild, res.special ? 1.6 : 1.25); drawNext();
     /* la prima volta che compare uno speciale, la spiegazione (6/12, l'utente: "appena compaiono c'é la spiegazione") */
     const seen = P.spSeen || (P.spSeen = {});
-    const nk = res.ape && !seen.ape ? 'ape' : res.special && !seen[res.special] ? res.special : null;
+    const nk = chRun ? null : res.ape && !seen.ape ? 'ape' : res.special && !seen[res.special] ? res.special : null;   /* in sfida il tempo corre: niente spiegazioni */
     if (nk) { seen[nk] = 1; save(); await spExplain(nk); }
     busy = false; lvSave();
     drawMoves();
@@ -1926,7 +1940,7 @@
   }
 
   const SP_TXT = {
-    ape: T('Hai unito <b>3 pezzi uguali</b> ed è arrivata un\'<b>Ape</b>!<br>Vola da sola e dà la precedenza agli obiettivi.<br>Può rompere un ostacolo o, se non trova un bersaglio, far crescere un pezzo.<br>Unisci <b>4 pezzi</b> in una sola fusione per ottenere <b>2 Api</b>!')
+    ape: T('Hai unito <b>3 pezzi uguali</b> ed è arrivata un\'<b>Ape</b>!<br>Vola da sola e dà la precedenza agli obiettivi.<br>Toglie un livello a un ostacolo (un cespuglio fitto diventa rado) o, se non trova un bersaglio, fa crescere un pezzo.<br>Unisci <b>4 pezzi</b> in una sola fusione per ottenere <b>2 Api</b>!')
   };
   function spExplain(kind) {
     return new Promise(done => {
@@ -2314,7 +2328,7 @@
   }
   async function finish() {
     await wait(350);
-    if (chRun && !chRun.mg) { snd(s.done === 'win' ? 'fine' : 'errore'); chDone({ ok: s.done === 'win', mv: s.used, ms: Math.round(now() - chRun.t0) }); return; }   /* sfida: niente premi del livello */
+    if (chRun && !chRun.mg) { snd(s.done === 'win' ? 'fine' : 'errore'); chDone(Object.assign({ ok: s.done === 'win', mv: s.used, ms: chRun.endMs || Math.round(now() - chRun.t0) }, chBest())); return; }   /* sfida: niente premi del livello */
     if (s.done === 'win') {
       const coins = L[lvI].hard ? WIN_HARD : WIN_COINS;
       if (dbgRun) { snd('fine'); const c = ov(tl`<h2>Livello ${lvI + 1} superato!</h2><p>Livello di prova: niente stella, niente progressi.</p><button class="bt" id="okBtn">Continua</button>`); c.querySelector('#okBtn').onclick = () => { snd('tasto'); goHome(); }; return; }
@@ -2359,8 +2373,8 @@
   $('backBtn').onclick = () => {
     if (busy) return; snd('tasto');
     if (s && s.done === 'win') { goHome(); return; }
-    if (chRun && !chRun.mg) { const c2 = ov(`<h2>${T('Vuoi arrenderti?')}</h2><p>${T('La sfida conta come non finita.')}</p><button class="bt alt" id="yBtn">${T('Arrenditi')}</button><button class="bt lite" id="nBtn">${T('Resta')}</button>`);
-      c2.querySelector('#yBtn').onclick = () => { closeOv(); chDone({ ok: false, mv: s.used, ms: Math.round(now() - chRun.t0) }); }; c2.querySelector('#nBtn').onclick = () => closeOv(); return; }
+    if (chRun && !chRun.mg) { const c2 = ov(`<h2>${T('Vuoi arrenderti?')}</h2><p>${chRun.c.tl ? T('Conta il pezzo più alto che hai fatto.') : T('La sfida conta come non finita.')}</p><button class="bt alt" id="yBtn">${T('Arrenditi')}</button><button class="bt lite" id="nBtn">${T('Resta')}</button>`);
+      c2.querySelector('#yBtn').onclick = () => { closeOv(); if (chRun) chDone(Object.assign({ ok: false, mv: s.used, ms: Math.round(now() - chRun.t0) }, chBest())); }; c2.querySelector('#nBtn').onclick = () => closeOv(); return; }
     const c = ov(tl`<h2>Vuoi uscire dal livello?</h2>${P.inLv ? T('<p>Perderai una vita.</p>') : ''}<button class="bt alt" id="yBtn">Esci</button><button class="bt lite" id="nBtn">Resta</button>`);
     c.querySelector('#yBtn').onclick = () => { if (!dbgRun) EV('lq', lvI + 1, lvSec(), s.moves, goalPct()); payLife(); lvDrop(); goHome(); };
     c.querySelector('#nBtn').onclick = () => closeOv();
@@ -2791,13 +2805,15 @@
      nella scalata mensile dei 30 premi base, in parte la scalata pro, sbloccabile 9,99€ per avere il massimo di 8 vite, 15 energie, cornice
      oro per un mese. (come royal match)") ---------- */
   const PASS_N = 30, PASS_EUR = '9,99 €', GOLD_FRAME = 2;
-  const passNeed = k => 30 + 2 * k;                                   /* fusioni per il gradino k+1: 30, 32 … 88 (in tutto 1.770) */
+  /* fusioni per il gradino k+1: 60, 64 … 176 (in tutto 3.540). 8/12, l'utente: "raddoppia i punti che servono per salire la scalata di
+     dicembre, attualmente son troppo pochi e si scala in una giornata" (prima 30, 32 … 88, in tutto 1.770) */
+  const passNeed = k => 60 + 4 * k;
   const passAt = k => { let t = 0; for (let j = 0; j < k; j++) t += passNeed(j); return t; };
   const passTier = pts => { let k = 1; while (k < PASS_N && pts >= passAt(k)) k++; return k; };   /* 6/12 notte, l'utente: "la scalata parte sempre da 1 con il primo regalo gratis, mai da zero" */
   /* cassaforte (6/12 notte, l'utente: "a fine scalata bisogna mettere la cassaforte, 100 monete per step aggiuntivo, per un massimo di 3000 monete.
      si prendono solo a fine evento se eravamo pro"): dopo l'ultimo gradino ogni VAULT_STEP fusioni mettono 100 monete; a fine mese, con la Pro,
      arrivano da sole (P.vaultPay per la finestra). Gli scrigni dell'ultimo gradino si aprono toccandoli: prima si vede cosa c'è dentro. */
-  const VAULT_STEP = 88, VAULT_COIN = 100, VAULT_MAX = 3000, VAULT_IMG = MY + 'cassaforte.webp', CHEST_IMG = MY + 'scrigno.webp', CHEST_PRO = MY + 'scrigno_pro.webp';   /* disegni dell'utente, 6/12 notte */
+  const VAULT_STEP = passNeed(PASS_N - 1), VAULT_COIN = 100, VAULT_MAX = 3000, VAULT_IMG = MY + 'cassaforte.webp', CHEST_IMG = MY + 'scrigno.webp', CHEST_PRO = MY + 'scrigno_pro.webp';   /* disegni dell'utente, 6/12 notte */
   const vaultOf = pts => Math.min(VAULT_MAX, VAULT_COIN * Math.floor(Math.max(0, pts - passAt(PASS_N - 1)) / VAULT_STEP));
   /* 8/12, l'utente: "nessun evento o scalata, MAI deve dare le stelle, le stelle devono arrivare solo con i livelli!! altrimenti finiamo prima il
      mondo dei livelli di quel mondo!": al posto delle stelle, poteri (jolly o +1 a ogni potere) */
@@ -3758,7 +3774,11 @@
      mosse, selezionabile da chi crea la sfida»; amici con link d'invito + codice; un regalo al giorno a ogni amico; pareggio e sfida scaduta
      o rifiutata: monete restituite. Dati in Firebase (regole in v3/firebase/regole_amici.json): fcode, friends, fgift, chal, chin ("gifts" è già della v2). */
   const FC_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', CH_STAKE = 40, CH_WIN = 80,   /* 8/12, l'utente: "la sfida facciamola diventare 40 monete che diventano 80" */
-    CH_DAYS = 3, CH_MAXMV = 60;
+    CH_DAYS = 3, CH_MAXMV = 60,
+    /* 8/12, l'utente: "le sfide devono andare dal cespuglietto fiorito in poi. magari saltando di 2 in 2. il fiore si fa con una mossa....
+       tempo massimo 1 minuto, finito il tempo conta l'oggetto più alto fatto con meno mosse". Le sfide nuove hanno tl = 60 (secondi);
+       quelle di prima (senza tl) restano con le regole di prima (60 mosse, chi non finisce perde, nessuno dei due = pari). */
+    CH_TIME = 60, CH_GS = [6, 8, 10];
   const SITE = 'https://dierv.github.io/mergetest/v3/';
   const fcodeOf = (uid, salt) => { let h = 2166136261; const t = uid + (salt ? ':' + salt : ''); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
     let c = ''; for (let k = 0; k < 6; k++) c += FC_ABC[(h >>> (5 * k)) & 31]; return c; };
@@ -3845,9 +3865,19 @@
     const A = c.ra, B = c.rb;
     if (c.mode === 'mg') return A.sc > B.sc ? 'a' : B.sc > A.sc ? 'b' : '';
     if (!!A.ok !== !!B.ok) return A.ok ? 'a' : 'b';
-    if (!A.ok) return '';
+    if (!A.ok) {
+      if (!c.tl) return '';                                            /* sfide di prima: nessuno dei due = pari */
+      const ga = A.bg || 0, gb = B.bg || 0, ma = A.bmv || 0, mb = B.bmv || 0, ta = A.bms || 0, tb = B.bms || 0;   /* il pezzo più alto, poi meno mosse, poi meno tempo */
+      return ga !== gb ? (ga > gb ? 'a' : 'b') : ma !== mb ? (ma < mb ? 'a' : 'b') : ta !== tb ? (ta < tb ? 'a' : 'b') : '';
+    }
     if (c.crit === 'mv' && A.mv !== B.mv) return A.mv < B.mv ? 'a' : 'b';
     return A.ms < B.ms ? 'a' : B.ms < A.ms ? 'b' : '';
+  }
+  const chBest = () => chRun && chRun.c.tl ? { bg: chRun.bg || 0, bmv: chRun.bmv || 0, bms: chRun.bms || 0 } : {};
+  function chMark() {                                                 /* a ogni mossa: il pezzo più alto, con mosse e tempo di quando è nato */
+    const r = chRun, ms = Math.round(now() - r.t0);
+    if (s.best > (r.bg || 0)) { r.bg = s.best; r.bmv = s.used; r.bms = ms; }
+    if (s.done === 'win' && !r.endMs) r.endMs = ms;
   }
   /* 7/12 sera, l'utente: "a sfida vinta il premio lo deve prendere il vincitore, con un pulsante regalo o reclama vincita. così vede
      l'animazione delle monete e il cuore che vanno nella topbar": il premio (o le monete restituite) si ritira dalla riga della sfida */
@@ -4005,7 +4035,7 @@
   function chRes(c, side) {
     const r = c['r' + side]; if (!r) return '—';
     if (c.mode === 'mg') return tl`${r.sc} punti`;
-    if (!r.ok) return T('non finita');
+    if (!r.ok) return c.tl && r.bg ? `<img class="chG" src="${pic(r.bg)}" alt="">` + tl`${r.bmv} mosse` : T('non finita');
     return c.crit === 'mv' ? tl`${r.mv} mosse` : (r.ms / 1000).toFixed(1) + ' s';
   }
   async function renderFriends(force) {
@@ -4052,12 +4082,13 @@
   /* una sfida nuova: modo (caduta o minigioco), per la caduta l'oggetto da fare e chi vince (meno mosse o meno tempo) */
   function newChal(f) {
     if (P.coins < CH_STAKE) { snd('errore'); toast(tl`Servono ${CH_STAKE} monete per sfidare`); return; }
-    let mode = 'lv', crit = 'ms', g = 5;
+    let mode = 'lv', crit = 'ms', g = CH_GS[0];
     const c = ov(`<h2>${tl`Sfida ${esc(f.name)}`}</h2><p class="chP">${tl`${CH_STAKE} monete a testa: chi vince prende ${CH_WIN} monete e 1 vita. Ha ${CH_DAYS} giorni per rispondere.`}</p>` +
       `<div class="chOpt" data-o="mode"><button data-v="lv" class="on">${AMI('sfida')}${T('Caduta')}</button><button data-v="mg">${FRUIT}${T('Taglia la frutta')}</button></div>` +
-      `<div id="chLv"><p class="chP">${T('Stessi pezzi per tutti e due: vince chi fa per primo…')}</p>` +
-      `<div class="chOpt gs" data-o="g">${[4, 5, 6].map(k => `<button data-v="${k}"${k === g ? ' class="on"' : ''}><img src="${pic(k)}" alt=""><small>${NAMES[k - 1]}</small></button>`).join('')}</div>` +
-      `<div class="chOpt" data-o="crit"><button data-v="ms" class="on">${AMI('cronometro')}${T('Meno tempo')}</button><button data-v="mv">${AMI('passi')}${T('Meno mosse')}</button></div></div>` +
+      `<div id="chLv"><p class="chP">${T('Stessi pezzi per tutti e due, 1 minuto: vince chi fa per primo…')}</p>` +
+      `<div class="chOpt gs" data-o="g">${CH_GS.map(k => `<button data-v="${k}"${k === g ? ' class="on"' : ''}><img src="${pic(k)}" alt=""><small>${NAMES[k - 1]}</small></button>`).join('')}</div>` +
+      `<div class="chOpt" data-o="crit"><button data-v="ms" class="on">${AMI('cronometro')}${T('Meno tempo')}</button><button data-v="mv">${AMI('passi')}${T('Meno mosse')}</button></div>` +
+      `<p class="chP small">${T('Se nessuno ci arriva, vince il pezzo più alto fatto con meno mosse.')}</p></div>` +
       `<p class="chP" id="chMg" style="display:none">${T('30 secondi, stessa frutta per tutti e due: vince il punteggio più alto.')}</p>` +
       `<button class="bt" id="okBtn">${tl`Sfida · ${CH_STAKE}`} <img src="${ART}ui/moneta.webp" alt=""></button><button class="bt lite" id="nBtn">${T('Annulla')}</button>`);
     c.querySelectorAll('.chOpt').forEach(o => o.onclick = ev => { const b = ev.target.closest('button'); if (!b) return; snd('tasto');
@@ -4071,6 +4102,7 @@
          ha i decimali e "abc.4f" non è una chiave valida per Firebase (errore 400): niente punti nell'id */
       const t0 = Math.floor(now()), id = me.slice(0, 6) + t0.toString(36) + Math.floor(Math.random() * 1296).toString(36);
       const ch = { a: me, b: f.uid, an: P.name || '…', bn: f.name, mode, crit, g, seed: 1 + Math.floor(Math.random() * 2e9), t0 };
+      if (mode === 'lv') ch.tl = CH_TIME;
       try {
         await db('chal/' + id, 'PUT', ch);
         await Promise.all([db(`chin/${me}/${id}`, 'PUT', t0), db(`chin/${f.uid}/${id}`, 'PUT', t0)]);
@@ -4083,7 +4115,7 @@
     const st = chState(c); if (st.k !== 'play') return;
     if (st.side === 'b' && !(P.chPaid || {})[c.id]) {
       if (P.coins < CH_STAKE) { snd('errore'); toast(tl`Servono ${CH_STAKE} monete per accettare`); return; }
-      const o = ov(`<h2>${tl`Sfida di ${esc(c.an)}`}</h2><p class="chP">${c.mode === 'mg' ? T('30 secondi, stessa frutta per tutti e due: vince il punteggio più alto.') : tl`Stessi pezzi: vince chi fa per primo ${NAMES[c.g - 1]}, con ${c.crit === 'mv' ? T('meno mosse') : T('meno tempo')}.`}</p>` +
+      const o = ov(`<h2>${tl`Sfida di ${esc(c.an)}`}</h2><p class="chP">${c.mode === 'mg' ? T('30 secondi, stessa frutta per tutti e due: vince il punteggio più alto.') : tl`Stessi pezzi: vince chi fa per primo ${NAMES[c.g - 1]}, con ${c.crit === 'mv' ? T('meno mosse') : T('meno tempo')}.` + (c.tl ? ' ' + T('Hai 1 minuto: se nessuno ci arriva, vince il pezzo più alto fatto con meno mosse.') : '')}</p>` +
         `<p class="chP">${tl`${CH_STAKE} monete a testa: chi vince prende ${CH_WIN} monete e 1 vita.`}</p>` +
         `<button class="bt" id="okBtn">${tl`Accetta · ${CH_STAKE}`} <img src="${ART}ui/moneta.webp" alt=""></button><button class="bt lite" id="nBtn">${T('Più tardi')}</button>`);
       o.querySelector('#nBtn').onclick = () => { snd('tasto'); closeOv(); };
@@ -4102,13 +4134,19 @@
     }
     /* caduta: tabellone con una fila di pezzi presa dal seme, i pezzi che cadono uguali per tutti e due */
     const r = V.rngOf(c.seed), row = []; for (let k = 0; k < 5; k++) { let v; do { v = 1 + Math.floor(r() * 3); } while (v === row[k - 1]); row.push(v); }
-    const Lc = { moves: CH_MAXMV, spawn: [6, 3, 1], goals: [{ make: c.g, n: 1 }], map: [row.join(' ')], sp: 1 };
+    const Lc = { moves: c.tl ? 999 : CH_MAXMV, spawn: [6, 3, 1], goals: [{ make: c.g, n: 1 }], map: [row.join(' ')], sp: 1 };   /* col tempo niente tetto di mosse */
     chRun = { c, side, t0: now() }; lvI = 0; lvLive = false; dbgRun = false; P.inLv = 0;
-    s = V.newGame(Lc, c.seed); show('game');
+    s = V.newGame(Lc, c.seed); show('game'); chRun.bg = s.best; chRun.bmv = 0; chRun.bms = 0;
     $('lvName').innerHTML = tl`Sfida con ${esc(side === 'a' ? c.bn : c.an)}` + `<span class="lvhard chT">${c.crit === 'mv' ? T('meno mosse') : T('meno tempo')}</span>`;
     busy = false; aimCol = Math.floor(s.C / 2); pwMode = null;
     renderPowers(); fit(); drawAll(); drawGoals(); drawMoves(); drawNext(); showAim();
-    clearInterval(chTick); chTick = setInterval(() => { if (chRun && !chRun.mg && $('game').classList.contains('on')) drawMoves(); else clearInterval(chTick); }, 250);
+    clearInterval(chTick); chTick = setInterval(() => {
+      if (!(chRun && !chRun.mg && $('game').classList.contains('on'))) { clearInterval(chTick); return; }
+      drawMoves();
+      const r = chRun; if (!r.c.tl) return;
+      if (!r.over && now() - r.t0 >= r.c.tl * 1000) { r.over = true; aimEl.style.visibility = 'hidden'; }   /* tempo finito: niente più mosse */
+      if (r.over && !busy && !s.done) { closeOv(); snd('errore'); toast(T('Tempo scaduto!')); chDone(Object.assign({ ok: false, mv: s.used, ms: r.c.tl * 1000 }, chBest())); }
+    }, 250);
   }
   async function chDone(res) {                                        /* il mio risultato: si scrive e si torna agli amici */
     const r = chRun; if (!r) return; chRun = null; clearInterval(chTick);
@@ -4118,7 +4156,8 @@
     try { await db(`chal/${r.c.id}/r${r.side}`, 'PUT', out); } catch (e) { P.chOut = P.chOut || {}; P.chOut[r.c.id] = [r.side, out]; save(); }   /* senza rete: si riprova dopo */
     EV('cr', r.c.mode, res.ok ? 1 : 0, res.mv || res.sc || 0);
     const st = chState(r.c), other = r.side === 'a' ? r.c.bn : r.c.an;
-    const txt = r.c.mode === 'mg' ? tl`${res.sc} punti` : res.ok ? (r.c.crit === 'mv' ? tl`${res.mv} mosse` : (res.ms / 1000).toFixed(1) + ' s') : T('Non ce l\'hai fatta');
+    const txt = r.c.mode === 'mg' ? tl`${res.sc} punti` : res.ok ? (r.c.crit === 'mv' ? tl`${res.mv} mosse` : (res.ms / 1000).toFixed(1) + ' s')
+      : r.c.tl && res.bg ? `<img class="chG big" src="${pic(res.bg)}" alt="">${NAMES[res.bg - 1]}<small>${tl`in ${res.bmv} mosse`}</small>` : T('Non ce l\'hai fatta');
     const c = ov(`<h2>${T('Sfida giocata!')}</h2><p class="chBig">${txt}</p><p class="chP">${st.k === 'done' ? (st.win === st.side ? T('Hai vinto la sfida!') : st.win ? tl`Ha vinto ${esc(other)}.` : T('Pareggio!')) : tl`Vedrai chi ha vinto quando gioca ${esc(other)}.`}</p><button class="bt" id="okBtn">OK</button>`);
     c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); rkMode = 'fr'; show('rankScr'); chSettle(); renderFriends(true); };
   }
