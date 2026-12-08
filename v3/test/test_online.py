@@ -66,7 +66,7 @@ with sync_playwright() as p:
     ok(True, 'ora del server presa dal gettone d\'accesso (un\'ora avanti rispetto al telefono)')
     pg.evaluate("__v3.tab('questScr')")
     ok(pg.locator('#questBody .qt').count() == 4, 'online: missioni del giorno e forziere disponibili')
-    ok(pg.evaluate("document.getElementById('mgSt').textContent") == 'GRATIS', 'online: minigioco disponibile')
+    ok(pg.evaluate("document.getElementById('mgSt').textContent") in ('GRATIS', 'a 0 ⚡'), 'online: minigioco disponibile (8/12: con le cariche aspetta di finirle)')
     pg.evaluate("(() => { window.NO_NET = true; Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); })()")
     pg.evaluate("(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => false }); document.dispatchEvent(new Event('visibilitychange')); })()")
     pg.wait_for_function("document.getElementById('mgSt').textContent === 'offline'", timeout=8000)
@@ -147,9 +147,9 @@ with sync_playwright() as p:
             d = pg.evaluate('Date.now()')
             iso_ms = lambda x: datetime.datetime.fromisoformat(x.replace('Z', '+00:00')).timestamp() * 1000
             got = {n['id']: iso_ms(n['schedule']['at']) - d for n in sch[0][2]['notifications']} if sch else {}
-            want = {1: 80 * 60e3, 2: 58 * 60e3, 3: 60 * 60e3}
+            want = {1: 80 * 60e3, 2: 58 * 60e3}                       # 3 (minigioco di nuovo gratis) tolta l'8/12: si gioca solo con le cariche finite
             evn = {k: v for k, v in got.items() if k >= 20}; got = {k: v for k, v in got.items() if k < 20}
-            ok(sch and set(got) == {1, 2, 3} and all(abs(got[k] - want[k]) < 5000 for k in want), f'uscendo dall\'app: notifiche vite piene (80 min), cariche piene (58 min), minigioco (60 min) {got}')
+            ok(sch and set(got) == {1, 2} and all(abs(got[k] - want[k]) < 5000 for k in want), f'uscendo dall\'app: notifiche vite piene (80 min) e cariche piene (58 min) {got}')
             ok(len(evn) <= 12 and all(evn[k] > 0 for k in evn) and list(evn) == sorted(evn, key=lambda k: evn[k]), f'notifiche degli eventi del mese (id 20–31) nel futuro e in ordine: {len(evn)}')
             pg.evaluate(hide + "(false)"); pg.wait_for_timeout(300)
             ok(pg.evaluate("window.__noti.slice(-2).some(c => c[1] === 'cancel')"), 'tornando nell\'app le notifiche si tolgono')
