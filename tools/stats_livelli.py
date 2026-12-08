@@ -5,6 +5,9 @@ Legge come amministratore il registro del gioco (v2/an/ev/<giorno>/<uid>/<blocco
 livello conta: giocatori, partite (ls), vinte (lw, con le mosse avanzate), perse (lf), lasciate (lq), tentativi prima della prima vittoria.
 Il repository è pubblico: il risultato esce nel log CIFRATO con la chiave pubblica tools/stats_chiave.pub (la privata è solo di Claude);
 in chiaro solo i totali. Lo avvia .github/workflows/stats.yml quando cambia questo file (o a mano).
+8/12 (taratura nuova: "quelli che son difficili per me sono facili per l'algoritmo e viceversa"): anche le partite una per una
+(«plays»: giocatore anonimo, versione del gioco, ora, evento) per confrontare i giocatori simulati con quelli veri, livello per livello
+e versione per versione. Chiave nuova (la privata è solo nella sessione di Claude che legge il log).
 Uso: FIREBASE_SA=… python3 tools/stats_livelli.py"""
 import base64, gzip, json, os, sys
 
@@ -37,6 +40,7 @@ def main():
     import hashlib
     ECO = {'iap', 'buy', 'ps', 'pro', 'cw', 'fgc', 'evs', 'pk', 'mg', 'q', 'wk', 'acc', 'bye', 'set', 'pz'}
     eco = {}
+    plays = []                                                # 8/12: ogni partita con la versione del gioco (i livelli sono cambiati più volte)
     for d in days:
         users = get(f'v2/an/ev/{d}') or {}
         for u, batches in users.items():
@@ -45,6 +49,8 @@ def main():
                 for e in b.get('e') or []:
                     if len(e) >= 2 and e[1] in ECO:
                         eco.setdefault(hashlib.sha256(u.encode()).hexdigest()[:8], []).append([t0 + (e[0] or 0) * 1000, b.get('v', '')] + e[1:])
+                    if len(e) >= 3 and e[1] in ('ls', 'lw', 'lf', 'lq', 'lr', 'm5', 'pw', 'pwb'):
+                        plays.append([hashlib.sha256(u.encode()).hexdigest()[:8], b.get('v', ''), t0 + (e[0] or 0) * 1000] + e[1:])
                     if len(e) < 3 or e[1] not in ('ls', 'lw', 'lf', 'lq'):
                         continue
                     nev += 1
@@ -78,7 +84,7 @@ def main():
     for v in eco.values():
         v.sort(key=lambda x: x[0])
     pls = {hashlib.sha256(u.encode()).hexdigest()[:8]: x for u, x in (get('v2/an/pl') or {}).items()}
-    data = gzip.compress(json.dumps({'days': len(days), 'events': nev, 'levels': out, 'eco': eco, 'pl': pls}, separators=(',', ':')).encode())
+    data = gzip.compress(json.dumps({'days': len(days), 'events': nev, 'levels': out, 'eco': eco, 'pl': pls, 'plays': plays}, separators=(',', ':')).encode())
     from cryptography.hazmat.primitives import hashes, serialization
     from cryptography.hazmat.primitives.asymmetric import padding
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
