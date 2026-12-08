@@ -678,6 +678,7 @@ with sync_playwright() as pw:
     ok(pg.locator('#passBody .psR').count() == 60 and pg.locator('#passBody .psR.ok').count() == 3 and pg.locator('#passBody .psR.zero').count() == 1, 'Scalata: 60 premi, 3 da prendere; le 5 cariche quando le finisci (8/12)')
     ch0 = P(pg, 'P.ch'); pg.locator('#passBody .psR.zero').first.click(force=True); pg.wait_for_timeout(300)
     ok(P(pg, 'P.ch') == ch0 and 'quando le finisci' in pg.locator('#toast').inner_text(), 'Scalata: le cariche con le cariche in tasca non si prendono')
+    ok('a 0' in pg.locator('#passBody .psR.zero').first.inner_text(), 'Scalata: sulle cariche da prendere a zero c\'è scritto «a 0 ⚡»')
     pg.evaluate("document.querySelectorAll('#passHead > *, #passBody .psRow').forEach(e => { e._old = 1; })")
     c0 = P(pg, 'P.coins'); pg.locator('#passBody .psR.ok').first.click(force=True); pg.wait_for_timeout(300)
     ok(P(pg, 'P.coins') == c0 + 50 and pg.locator('#passBody .psR.got').count() == 1, 'Scalata: primo premio, +50 monete')

@@ -442,6 +442,7 @@
   .chI { font-size: 26px; width: 34px; text-align: center; }
   .si .snote { display: block; font-size: 11.5px; font-weight: 700; color: #8a7a6c; }   /* negozio: «quando finisci le vite» (8/12) */
   .psR.zero { filter: saturate(.55); opacity: .8; }                    /* Scalata: cariche da prendere quando le finisci (8/12) */
+  .psR .zl { position: absolute; top: 6px; right: 8px; font: 900 13px var(--fd); color: #fff; background: rgba(60, 30, 10, .55); border-radius: 9px; padding: 2px 7px; }
   .apeHov { animation: apeHov .5s ease-in-out infinite alternate; } @keyframes apeHov { from { transform: translateY(-6%) rotate(-6deg); } to { transform: translateY(6%) rotate(6deg); } } .chS { font-weight: 900; color: #6b5030; white-space: nowrap; } .chS.win { color: #2f9a1c; } .chS.lose { color: #c0392b; }
   .chOpt { display: flex; gap: 6px; margin: 8px 0; } .chOpt button { flex: 1; padding: 8px 4px; border-radius: 12px; border: 2px solid #c9b48a; background: #fff8e6; color: #6b5030; font-weight: 900; font-size: 15px; }
   .chOpt button.on { background: linear-gradient(#ffd85c, #f5b21c); border-color: #b5790d; color: #5a3500; }
@@ -1040,7 +1041,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261208-1159</p>
+    <p class="ver" id="ver">versione 20261208-1635</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -1073,18 +1074,18 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261208-1159"></script>
-<script src="lingua.js?v=20261208-1159"></script>
-<script src="../v2/suoni.js?v=20261208-1159"></script>
-<script src="musica.js?v=20261208-1159"></script>
-<script src="logica.js?v=20261208-1159"></script>
-<script src="livelli.js?v=20261208-1159"></script>
-<script src="serra.js?v=20261208-1159"></script>
-<script src="puzzle.js?v=20261208-1159"></script>
-<script src="mondo.js?v=20261208-1159"></script>
-<script src="minigioco.js?v=20261208-1159"></script>
-<script src="prova.js?v=20261208-1159"></script>
-<script src="prova_regole.js?v=20261208-1159"></script>
+<script src="lingua_en.js?v=20261208-1635"></script>
+<script src="lingua.js?v=20261208-1635"></script>
+<script src="../v2/suoni.js?v=20261208-1635"></script>
+<script src="musica.js?v=20261208-1635"></script>
+<script src="logica.js?v=20261208-1635"></script>
+<script src="livelli.js?v=20261208-1635"></script>
+<script src="serra.js?v=20261208-1635"></script>
+<script src="puzzle.js?v=20261208-1635"></script>
+<script src="mondo.js?v=20261208-1635"></script>
+<script src="minigioco.js?v=20261208-1635"></script>
+<script src="prova.js?v=20261208-1635"></script>
+<script src="prova_regole.js?v=20261208-1635"></script>
 <script>
 (function () {
   'use strict';
@@ -1097,6 +1098,12 @@
   const pic = g => ART + 'mondo1/A' + g + '.webp';
   /* 8/12: i disegni dei pezzi pronti in memoria da subito (sull'iPhone un'immagine nuova resta vuota finché non è decodificata) */
   const PIC_KEEP = []; for (let g = 1; g <= 12; g++) { const im = new Image(); im.src = pic(g); if (im.decode) im.decode().catch(() => {}); PIC_KEEP.push(im); }
+  /* 8/12, l'utente: "un'ape una volta non si è vista, ha alzato il livello di un oggetto senza vedersi": la striscia dell'Ape è uno sfondo CSS
+     che l'iPhone carica solo quando serve, e la prima volta può arrivare a volo finito. Si carica e decodifica all'avvio; la prima Ape la
+     aspetta (al massimo mezzo secondo). */
+  const SPR_READY = Promise.all(['ape_anim', 'formica_anim'].map(n => { const im = new Image(); im.src = MY + n + '.webp'; PIC_KEEP.push(im);
+    return (im.decode ? im.decode() : new Promise(ok => { im.onload = im.onerror = ok; })).catch(() => {}); }));
+  let sprOk = false; SPR_READY.then(() => { sprOk = true; });
   const JOLLY = MY + 'jolly.webp';
   const NAMES = [T('Seme'), T('Germoglio'), T('Piantina'), T('Fiore'), T('Pianta fiorita'), T('Cespuglietto fiorito'), T('Cespuglio fiorito'), T('Alberello in fiore'), T('Albero in fiore'), T('Grande albero in fiore'), T('Casetta sull\'albero'), T('Albero delle stelle')];
   const ART_F = ['il', 'il', 'la', 'il', 'la', 'il', 'il', "l'", "l'", 'il', 'la', "l'"];   /* articoli: "Hai scoperto la Pianta fiorita" */
@@ -2263,6 +2270,7 @@
           if (t[0] !== st.from[0] || t[1] !== st.from[1]) { snd('vespa'); await flyArc2(el, st.from, t, 380, 1); }
           hit(t); gone(el, t); await wait(120); continue;
         }
+        if (!sprOk) await Promise.race([SPR_READY, wait(500)]);       /* la striscia dell'Ape pronta, se no vola invisibile */
         snd('vespa');
         const f0 = st.from || [-1, st.c], bees = [{ from: f0, to: st.to }, ...(st.more || [])];   /* tutte le Api dell'ondata, ognuna dalla sua fusione */
         const els = bees.map(b => makePiece(null, 0, b.from[0], b.from[1], 'spfly', 'spr:ape'));
@@ -2882,7 +2890,8 @@
     const card = (r, k, pro) => {
       const [im0, n] = passIcon(r), im = r[0] === 'chest' ? (pro ? CHEST_PRO : CHEST_IMG) : im0, reached = k < t, got = (pro ? p.gotP : p.got).includes(k), zero = r[0] === 'ch' && P.ch > 0, can = reached && !got && (!pro || p.pro) && !zero;
       return `<div class="psR${pro ? ' pro' : ''}${can ? ' ok' : ''}${reached && !got && zero && (!pro || p.pro) ? ' zero' : ''}${got ? ' got' : ''}${r[0] === 'chest' ? ' chest' : ''}" data-k="${k}" data-pro="${pro ? 1 : 0}"><img class="ic" src="${im}" alt="">` +
-        (n !== '' ? `<span class="n">${n}</span>` : '') + (got ? '<span class="ck">✔</span>' : pro && !p.pro ? `<img class="lk" src="${MY}lucchetto.webp" alt="">` : '') + '</div>';
+        (n !== '' ? `<span class="n">${n}</span>` : '') + (got ? '<span class="ck">✔</span>' : pro && !p.pro ? `<img class="lk" src="${MY}lucchetto.webp" alt="">` : '') +
+        (reached && !got && zero && (!pro || p.pro) ? `<span class="zl">${T('a 0 ⚡')}</span>` : '') + '</div>';   /* 8/12: si vede perché non si prende */
     };
     const cut = `<div class="psCut"><img src="${MY}lucchetto.webp" alt=""></div>`;   /* la riga d'oro col lucchetto: fin qui sei arrivato */
     /* 7/12, l'utente: "anche qui ad ogni click, viene ridisegnata l'intera pagina facendo l'effetto sbarbellio": si rifà solo la riga che
