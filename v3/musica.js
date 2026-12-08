@@ -27,7 +27,7 @@
       if (window.SUONI && SUONI.unlock) ctx = SUONI.unlock();         /* stesso AudioContext dei suoni */
       if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ctx = new C(); }
     }
-    if (ctx.state !== 'running' && !document.hidden) { try { ctx.resume(); } catch (e) { /* ci riprova al prossimo tocco */ } }
+    if (ctx.state !== 'running' && ctx.state !== 'closed' && !document.hidden) { try { ctx.resume().catch(() => {}); } catch (e) { /* ci riprova al prossimo tocco */ } }
     return ctx;
   }
   const active = () => on && !silent && !held && !document.hidden && !!want;

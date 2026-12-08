@@ -271,7 +271,7 @@
   #mgBtn .dot { position: absolute; top: -5px; right: -5px; width: 14px; height: 14px; border-radius: 50%; background: #e33; display: none; }
   #mgBtn.ready .dot { display: block; }
   #mgBtn.ready { animation: pulse 1.2s ease-in-out infinite; }
-  #mgBtn.net img { filter: grayscale(1); opacity: .55; } #mgBtn.net b { opacity: .7; }
+  #mgBtn.net img, #mgBtn.lock img { filter: grayscale(1); opacity: .55; } #mgBtn.net b, #mgBtn.lock b { opacity: .7; }
   #genBtn { position: relative; width: 84px; height: 84px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #8be070, #3f9b2c 60%, #2a6b1d); box-shadow: 0 0 0 4px #f4c542, 0 6px 0 #1f5a14; display: grid; place-items: center; }
   #genBtn img { width: 60px; height: 60px; filter: drop-shadow(0 3px 2px rgba(0,0,0,.3)); }
   @media (max-height: 640px) { #genBtn { width: 64px; height: 64px; } #genBtn img { width: 46px; height: 46px; } #genN { min-width: 26px; height: 26px; font-size: 15px; } #mgBtn img { width: 32px; height: 32px; } .sfoot { margin-top: 8px; } .sfoot small { font-size: 11.5px; } }
@@ -1030,7 +1030,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261208-0730</p>
+    <p class="ver" id="ver">versione 20261208-0741</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -1063,16 +1063,16 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261208-0730"></script>
-<script src="lingua.js?v=20261208-0730"></script>
+<script src="lingua_en.js?v=20261208-0741"></script>
+<script src="lingua.js?v=20261208-0741"></script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261208-0730"></script>
-<script src="logica.js?v=20261208-0730"></script>
-<script src="livelli.js?v=20261208-0730"></script>
-<script src="serra.js?v=20261208-0730"></script>
-<script src="puzzle.js?v=20261208-0730"></script>
-<script src="mondo.js?v=20261208-0730"></script>
-<script src="minigioco.js?v=20261208-0730"></script>
+<script src="musica.js?v=20261208-0741"></script>
+<script src="logica.js?v=20261208-0741"></script>
+<script src="livelli.js?v=20261208-0741"></script>
+<script src="serra.js?v=20261208-0741"></script>
+<script src="puzzle.js?v=20261208-0741"></script>
+<script src="mondo.js?v=20261208-0741"></script>
+<script src="minigioco.js?v=20261208-0741"></script>
 <script>
 (function () {
   'use strict';
@@ -1200,8 +1200,9 @@
     const gq = SB && SB.queue && SB.queue.length ? SB.queue : null, gi = gq ? (gq[0].g ? pic(gq[0].g) : prizeImg(gq[0].rw, gq[0].t)) : ART + 'ui/fulmine.webp';
     $('genN').textContent = gq ? gq.length : P.ch; $('genBtn').classList.toggle('empty', !gq && P.ch <= 0); $('genBtn').classList.toggle('queue', !!gq);   /* in coda: il prossimo pezzo e quanti sono */
     if ($('genImg').getAttribute('src') !== gi) $('genImg').setAttribute('src', gi);
-    const mr = !!SRV && mgFree(); $('mgBtn').classList.toggle('ready', mr); $('mgBtn').classList.toggle('net', !SRV); $('serraDot').classList.toggle('on', mr);
-    $('mgSt').textContent = !SRV ? (srvFail ? T('offline') : '…') : mr ? T('GRATIS') : hmmss(P.mgAt - now());
+    const mr = !!SRV && mgOk() && mgFree(); $('mgBtn').classList.toggle('ready', mr); $('mgBtn').classList.toggle('net', !SRV); $('serraDot').classList.toggle('on', mr);
+    $('mgBtn').classList.toggle('lock', !!SRV && !mgOk());
+    $('mgSt').textContent = !SRV ? (srvFail ? T('offline') : '…') : !mgOk() ? T('a 0 ⚡') : mr ? T('GRATIS') : hmmss(P.mgAt - now());
     fitBar();
   }
   /* i contatori in alto non si stringono più del loro testo: se non ci stanno (monete a 5–6 cifre, due timer insieme, telefono stretto)
@@ -1216,6 +1217,7 @@
   }
   const hmmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 3600) + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
   const mgFree = () => now() >= (P.mgAt || 0);
+  const mgOk = () => (P.ch || 0) <= 0;                                 /* 8/12, l'utente: "tagliofrutta solo se energie finite" */
   const bumpBar = id => { const e = $(id); e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); };
   setInterval(() => { renderBar(); if ($('home').classList.contains('on')) renderPlay(); }, 1000);
 
@@ -2512,6 +2514,7 @@
   /* il minigioco «Taglia la frutta»: le cariche arrivano tutte, anche oltre il massimo */
   function openMg() {
     if (!SRV) { snd('errore'); toast(srvFail ? T('📡 Serve internet') : '⏳'); syncTime(); return; }
+    regen(); if (!mgOk()) { snd('errore'); toast(T('Taglia la frutta si gioca quando finisci le cariche ⚡')); return; }
     MINIGIOCO.open({ free: mgFree(), wait: hmmss(P.mgAt - now()), dur: Q.has('fast') ? 2 : 30,
       onPlay: paid => { if (!paid) P.mgAt = now() + MG_WAIT; daily('mg'); EV('mg', paid ? 1 : 0); save(); renderBar(); },
       price: MG_PRICE, onPay: () => { if (P.coins < MG_PRICE) { toast(T('Monete: ') + fmt(P.coins) + ' / ' + MG_PRICE); return false; } P.coins -= MG_PRICE; save(); renderBar(); return true; },
@@ -2745,12 +2748,14 @@
      arrivano da sole (P.vaultPay per la finestra). Gli scrigni dell'ultimo gradino si aprono toccandoli: prima si vede cosa c'è dentro. */
   const VAULT_STEP = 88, VAULT_COIN = 100, VAULT_MAX = 3000, VAULT_IMG = MY + 'cassaforte.webp', CHEST_IMG = MY + 'scrigno.webp', CHEST_PRO = MY + 'scrigno_pro.webp';   /* disegni dell'utente, 6/12 notte */
   const vaultOf = pts => Math.min(VAULT_MAX, VAULT_COIN * Math.floor(Math.max(0, pts - passAt(PASS_N - 1)) / VAULT_STEP));
-  const PASS_FREE = [['coins', 50], ['ch', 5], ['pw', 'cesoie'], ['coins', 75], ['inf', 15], ['ch', 8], ['coins', 100], ['pw', 'hammer'], ['stars', 2], ['coins', 120],
-    ['ch', 10], ['pw', 'broom'], ['coins', 150], ['inf', 30], ['ch', 12], ['coins', 175], ['pw', 'jolly'], ['stars', 3], ['coins', 200], ['ch', 15],
-    ['pw', 'cesoie'], ['coins', 225], ['inf', 45], ['pw', 'hammer'], ['coins', 250], ['ch', 20], ['pw', 'broom'], ['stars', 5], ['coins', 300], ['chest', 1]];
-  const PASS_PRO = [['coins', 150], ['inf', 30], ['pw', 'hammer'], ['ch', 15], ['coins', 200], ['pw', 'jolly'], ['stars', 3], ['coins', 250], ['inf', 60], ['pw', 'broom'],
-    ['coins', 300], ['ch', 20], ['pw', 'cesoie'], ['coins', 350], ['stars', 5], ['inf', 90], ['coins', 400], ['pw', 'all'], ['ch', 25], ['coins', 450],
-    ['inf', 120], ['pw', 'jolly'], ['coins', 500], ['stars', 8], ['ch', 30], ['coins', 600], ['pw', 'all'], ['inf', 180], ['coins', 800], ['chest', 2]];
+  /* 8/12, l'utente: "nessun evento o scalata, MAI deve dare le stelle, le stelle devono arrivare solo con i livelli!! altrimenti finiamo prima il
+     mondo dei livelli di quel mondo!": al posto delle stelle, poteri (jolly o +1 a ogni potere) */
+  const PASS_FREE = [['coins', 50], ['ch', 5], ['pw', 'cesoie'], ['coins', 75], ['inf', 15], ['ch', 8], ['coins', 100], ['pw', 'hammer'], ['pw', 'jolly'], ['coins', 120],
+    ['ch', 10], ['pw', 'broom'], ['coins', 150], ['inf', 30], ['ch', 12], ['coins', 175], ['pw', 'jolly'], ['pw', 'all'], ['coins', 200], ['ch', 15],
+    ['pw', 'cesoie'], ['coins', 225], ['inf', 45], ['pw', 'hammer'], ['coins', 250], ['ch', 20], ['pw', 'broom'], ['pw', 'all'], ['coins', 300], ['chest', 1]];
+  const PASS_PRO = [['coins', 150], ['inf', 30], ['pw', 'hammer'], ['ch', 15], ['coins', 200], ['pw', 'jolly'], ['pw', 'all'], ['coins', 250], ['inf', 60], ['pw', 'broom'],
+    ['coins', 300], ['ch', 20], ['pw', 'cesoie'], ['coins', 350], ['pw', 'all'], ['inf', 90], ['coins', 400], ['pw', 'all'], ['ch', 25], ['coins', 450],
+    ['inf', 120], ['pw', 'jolly'], ['coins', 500], ['pw', 'all'], ['ch', 30], ['coins', 600], ['pw', 'all'], ['inf', 180], ['coins', 800], ['chest', 2]];
   const PCHEST = { 1: { coins: 500, pw: 1 }, 2: { coins: 1500, pw: 2, inf: 180 } };
   const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'].map(m => T(m));
   const monthKey = () => { const d = new Date(now()); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0'); };
@@ -2782,7 +2787,7 @@
     if (k === 'coins') { P.coins += v; fly(IC.coins, 'cCoins'); }
     else if (k === 'ch') { P.ch += v; fly(IC.ch, 'cCh'); }
     else if (k === 'inf') { P.inf = Math.max(P.inf, now()) + v * 60e3; fly(IC.inf, 'cLives'); }
-    else if (k === 'stars') { P.stars += v; fly(ART + 'ui/stella.webp', 'cStars'); }
+    /* stelle: mai fuori dai livelli (8/12, l'utente: "le stelle devono arrivare solo con i livelli!!") */
     else if (k === 'pw') { if (v === 'all') pws(1); else P.pw[v] = (P.pw[v] || 0) + 1; toast(v === 'all' ? T('+1 a ogni potere') : '+1 ' + POWERS.find(p => p.id === v).name); }
     else if (k === 'chest') { const c = PCHEST[v]; P.coins += c.coins; pws(c.pw); if (c.inf) P.inf = Math.max(P.inf, now()) + c.inf * 60e3; fly(IC.coins, 'cCoins'); snd('forziere'); }
     snd('monete'); sparks(x, y, 14, 50);
@@ -3221,7 +3226,7 @@
     const t = now(), at = g => new Date(Date.now() + (g - t)), L = [];   /* ora del gioco (server) → ora del telefono */
     if (P.lives < livesMax()) L.push({ id: 1, title: T('❤️ Vite piene!'), body: T('Torna a giocare'), schedule: { at: at(P.livesAt + (livesMax() - P.lives) * LIFE_MS) } });
     if (P.ch < chMax()) L.push({ id: 2, title: T('⚡ Cariche piene!'), body: T('La Scacchiera ti aspetta'), schedule: { at: at(P.chAt + (chMax() - P.ch) * CH_MS) } });
-    if (P.mgAt > t) L.push({ id: 3, title: T('🍑 Taglia la frutta'), body: T('Puoi giocare di nuovo gratis!'), schedule: { at: at(P.mgAt) } });
+    /* id 3 (Taglia la frutta di nuovo gratis): tolta l'8/12, ora si gioca solo con le cariche a zero */
     /* 7/12, l'utente: "metti anche la notifica alle 09:00 quando inizia l'evento del natale": alle 9 (ora del telefono) del primo giorno
        di ogni evento acceso che deve ancora cominciare */
     Object.keys(EVENTS).forEach((id, k) => {

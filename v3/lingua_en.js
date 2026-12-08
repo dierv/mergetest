@@ -512,7 +512,9 @@ window.V3_EN_DICT = {
 "{0} ha vinto la sfida": "{0} won the challenge",
 "Pareggio con {0}": "Draw with {0}",
 "Gli altri pezzi aspettano sul pulsante: escono gratis.": "The other pieces wait on the button: they come out for free.",
-"Amici e sfide": "Friends and challenges"
+"Amici e sfide": "Friends and challenges",
+"a 0 ⚡": "at 0 ⚡",
+"Taglia la frutta si gioca quando finisci le cariche ⚡": "Slice the fruit opens when you run out of charges ⚡"
 };
 window.V3_EN_HINTS = {
 "Il cespuglio <b>fitto</b> va colpito due volte.": "The <b>thick</b> bush must be hit twice.",

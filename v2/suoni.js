@@ -7,10 +7,14 @@
     if (!ctx) {
       const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
       ctx = new C(); master = ctx.createGain(); master.gain.value = vol; master.connect(ctx.destination);
+      /* 8/12, l'utente: "a volte quando cambio schermata, spariscono anche i suoni": sull'iPhone l'audio si può fermare da solo (interrupted:
+         una notifica, una chiamata, un'altra app). Appena succede si riprova a ripartire, e di nuovo a ogni suono e a ogni tocco. */
+      ctx.onstatechange = () => { if ((ctx.state === 'suspended' || ctx.state === 'interrupted') && !document.hidden)
+        setTimeout(() => { if (ctx.state !== 'running' && ctx.state !== 'closed' && !document.hidden) { try { ctx.resume().catch(() => {}); } catch (e) {} } }, 300); };
       noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
       const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
-    if (ctx.state === 'suspended' || ctx.state === 'interrupted') ctx.resume();   /* interrupted: iPhone dopo una chiamata o un'altra app */
+    if (ctx.state === 'suspended' || ctx.state === 'interrupted') { try { ctx.resume().catch(() => {}); } catch (e) {} }   /* interrupted: iPhone dopo una chiamata o un'altra app */
     return ctx;
   }
   function env(g, t0, a, d, v) { g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + a); g.gain.exponentialRampToValueAtTime(0.0001, t0 + a + d); }
