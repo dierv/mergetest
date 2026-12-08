@@ -13,6 +13,9 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 BASE = f'http://127.0.0.1:{srv.server_port}/v3/?fast=1'
 HOST = 'https://mergetest-65a4e-default-rtdb.europe-west1.firebasedatabase.app'
 N = BAD = 0
+
+SB_CNT = """(() => { const s = __v3.serra.get(), all = s.grid.concat(s.queue || []); return [all.filter(x => x && x.rw === 'C' && x.t === 1).length, all.filter(x => x && x.rw === 'E' && x.t === 3).length, all.filter(x => x && x.rw === 'M' && x.t === 3).length]; })()"""   # premi sulla Scacchiera (anche in coda): [cuori ×1, cariche ×5, monete ×80]
+
 def ok(c, msg):
     global N, BAD
     N += 1
@@ -85,10 +88,15 @@ with sync_playwright() as p:
     g.evaluate("document.querySelectorAll('#ov.on').forEach(o => o.classList.remove('on'))")
     g.locator('#tabs [data-tab="rankScr"]').click(); g.wait_for_timeout(300)
     g.locator('.rkTabs [data-rk="fr"]').click(); g.wait_for_timeout(600)
-    l0, c0 = P(g, 'P.lives'), P(g, 'P.ch')
+    l0, c0, n0 = P(g, 'P.lives'), P(g, 'P.ch'), g.evaluate(SB_CNT)
     ok(g.locator('.frGift').count() == 1, 'Giulia: «1 regalo dagli amici»')
-    g.locator('.frGift [data-fa="take"]').click(); g.wait_for_timeout(500)
-    ok(P(g, 'P.lives') == l0 + 1 and P(g, 'P.ch') == c0 + 5 and not get(['v2', 'fgift', 'u1', 'u2']), 'Giulia: +1 vita e +5 energie, regalo tolto')
+    g.locator('.frGift [data-fa="take"]').click(); g.wait_for_timeout(900)
+    # 8/12, l'utente: "ritiri e vanno nel tabellone con un'animazione": 1 cuore e 5 cariche diventano premi della Scacchiera
+    n1 = g.evaluate(SB_CNT)
+    ok(P(g, 'P.lives') == l0 and P(g, 'P.ch') == c0 and n1[0] == n0[0] + 1 and n1[1] == n0[1] + 1 and g.locator('#serraScr.on').count() == 1 and not get(['v2', 'fgift', 'u1', 'u2']),
+       f'Giulia: il regalo (1 cuore e 5 cariche) entra nella Scacchiera, regalo tolto ({n0} → {n1})')
+    g.evaluate('__v3.home()'); g.locator('#tabs [data-tab="rankScr"]').click(); g.wait_for_timeout(300)
+    g.locator('.rkTabs [data-rk="fr"]').click(); g.wait_for_timeout(500)
     # Giulia sfida Marco: caduta, meno mosse, Fiore
     co = P(g, 'P.coins')
     g.locator('.rk.fr [data-fa="vs"]').click(); g.wait_for_timeout(300)
@@ -99,7 +107,7 @@ with sync_playwright() as p:
     chs = get(['v2', 'chal']) or {}; cid = list(chs)[0] if chs else None; ch = chs.get(cid, {})
     ok(cid and all(x not in cid for x in '.#$[]'), 'id della sfida valido per Firebase: ' + str(cid))
     ok(cid and ch.get('a') == 'u1' and ch.get('b') == 'u2' and ch.get('crit') == 'mv' and ch.get('g') == 4 and get(['v2', 'chin', 'u2', cid]), 'sfida scritta (e nella lista di Marco)')
-    ok(P(g, 'P.coins') == co - 50 and g.locator('#game.on').count() == 1 and g.evaluate('!!__v3.ch.run()'), 'Giulia paga 50 e gioca subito')
+    ok(P(g, 'P.coins') == co - 40 and g.locator('#game.on').count() == 1 and g.evaluate('!!__v3.ch.run()'), 'Giulia paga 40 e gioca subito')
     # Giulia gioca davvero: pezzi uguali per tutti e due, fino al Fiore
     seq_g = []
     for k in range(70):
@@ -130,39 +138,42 @@ with sync_playwright() as p:
     ok(m.locator('.rk.ch.play').count() == 1, 'Marco: «Gioca» sulla sfida di Giulia')
     cm = P(m, 'P.coins'); m.locator('.rk.ch.play [data-fa="play"]').click(); m.wait_for_timeout(300)
     m.locator('#ov.on #okBtn').click(); m.wait_for_timeout(500)
-    ok(P(m, 'P.coins') == cm - 50 and m.locator('#game.on').count() == 1, 'Marco paga 50 e gioca')
+    ok(P(m, 'P.coins') == cm - 40 and m.locator('#game.on').count() == 1, 'Marco paga 40 e gioca')
     first = m.evaluate('__v3.state().cur')
     ok(first == seq_g[0], f'stesso primo pezzo per tutti e due ({first} = {seq_g[0]})')
     m.evaluate(f"__v3.ch.done({{ ok: true, mv: {ra.get('mv', 0) + 5}, ms: 99000 }})"); m.wait_for_timeout(600)
     ok('Giulia' in m.locator('#ov.on').inner_text(), 'Marco: «Ha vinto Giulia.» ' + m.locator('#ov.on').inner_text().replace('\n', ' '))
     close_all(m)
-    ok(P(m, 'P.coins') == cm - 50, 'Marco perde: niente monete')
+    ok(P(m, 'P.coins') == cm - 40, 'Marco perde: niente monete')
     # 7/12 notte: Marco ha giocato per secondo e ha visto chi ha vinto (w): la notifica push (tools/push_amici.py) va solo a Giulia
     rb = get(['v2', 'chal', cid, 'rb']) or {}
     ok(rb.get('w') == 1 and 'w' not in ra, 'Marco ha visto chi ha vinto (w), Giulia no')
     tnow = int(time.time() * 1000)
     jobs = [j for j in PA.plan(get(['v2', 'chal']), {cid: {'nb': 1}}, {'u1': {'i1': {'t': 'T1', 'p': 'ios', 'l': 'it', 'at': tnow}}}, tnow)[0] if j['id'] == cid]
     ok(len(jobs) == 1 and jobs[0]['uid'] == 'u1' and jobs[0]['kind'] == 'w' and jobs[0]['other'] == 'Marco', 'notifica: «Hai vinto la sfida con Marco!» solo a Giulia ' + json.dumps([{k: j[k] for k in ('uid', 'kind', 'other')} for j in jobs]))
-    # Giulia vede il risultato: +100 monete e +1 vita
-    c1v, l1v = P(g, 'P.coins'), P(g, 'P.lives')
+    # Giulia vede il risultato: 80 monete e 1 cuore, che entrano nella Scacchiera (8/12)
+    c1v, l1v, n0 = P(g, 'P.coins'), P(g, 'P.lives'), g.evaluate(SB_CNT)
     g.locator('.rkTabs [data-rk="wk"]').click(); g.wait_for_timeout(200); g.locator('.rkTabs [data-rk="fr"]').click(); g.wait_for_timeout(800)
     ok(P(g, 'P.coins') == c1v and g.locator('.rk.ch [data-fa="claim"]').count() == 1, 'Giulia vince: il premio aspetta il pulsante «Ritira la vincita»')
     ok(P(g, "P.chSeen['" + cid + "']") == 'd', 'Giulia: avviso «Hai vinto la sfida»')
     g.evaluate("window.__fly = []; new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.classList && n.classList.contains('fly')) window.__fly.push(n.src.split('/').pop()); }))).observe(document.body, { childList: true })")
     g.locator('.rk.ch [data-fa="claim"]').click(force=True); g.wait_for_timeout(900)
     flying = g.evaluate('window.__fly')
-    ok(P(g, 'P.coins') == c1v + 100 and P(g, 'P.lives') == l1v + 1 and 'moneta.webp' in flying and 'vita.webp' in flying, f'«Ritira»: +100 monete e +1 vita che volano in alto ({flying})')
+    n1 = g.evaluate(SB_CNT)
+    ok(P(g, 'P.coins') == c1v and P(g, 'P.lives') == l1v and n1[2] == n0[2] + 1 and n1[0] == n0[0] + 1 and g.locator('#serraScr.on').count() == 1 and 'premio_m3.webp' in flying and 'cuori1.webp' in flying,
+       f'«Ritira»: 80 monete e 1 cuore entrano volando nella Scacchiera ({flying})')
     ok(g.locator('.rk.ch [data-fa="claim"]').count() == 0 and g.locator('.rk.ch .chS.win').count() == 1, 'dopo il ritiro: «Vinta!»')
+    g.evaluate('__v3.home()'); g.locator('#tabs [data-tab="rankScr"]').click(); g.wait_for_timeout(300)
     g.locator('.rkTabs [data-rk="wk"]').click(); g.wait_for_timeout(200); g.locator('.rkTabs [data-rk="fr"]').click(); g.wait_for_timeout(600)
-    ok(P(g, 'P.coins') == c1v + 100, 'il premio si prende una volta sola')
-    # sfida scaduta: Giulia ne lancia una che Marco non gioca per 3 giorni → 50 restituite
+    ok(P(g, 'P.coins') == c1v and g.evaluate(SB_CNT) == n1, 'il premio si prende una volta sola')
+    # sfida scaduta: Giulia ne lancia una che Marco non gioca per 3 giorni → 40 restituite
     put(['v2', 'chal', 'old1'], {'a': 'u1', 'b': 'u2', 'an': 'Giulia', 'bn': 'Marco', 'mode': 'mg', 'crit': 'ms', 'g': 5, 'seed': 7, 't0': int(time.time() * 1000) - 4 * 864e5, 'ra': {'sc': 20, 't': 1}})
     put(['v2', 'chin', 'u1', 'old1'], 1)
     g.evaluate("__v3.P().chPaid.old1 = 1"); cg = P(g, 'P.coins')
     g.locator('.rkTabs [data-rk="wk"]').click(); g.wait_for_timeout(200); g.locator('.rkTabs [data-rk="fr"]').click(); g.wait_for_timeout(800)
-    ok(P(g, 'P.coins') == cg and g.locator('.rk.ch [data-fa="claim"]').count() == 1, 'sfida scaduta dopo 3 giorni: «Ritira 50»')
+    ok(P(g, 'P.coins') == cg and g.locator('.rk.ch [data-fa="claim"]').count() == 1, 'sfida scaduta dopo 3 giorni: «Ritira 40»')
     g.locator('.rk.ch [data-fa="claim"]').click(force=True); g.wait_for_timeout(800)
-    ok(P(g, 'P.coins') == cg + 50 and 'Scaduta' in g.locator('#rankBody').inner_text(), 'sfida scaduta: 50 monete restituite')
+    ok(P(g, 'P.coins') == cg + 40 and 'Scaduta' in g.locator('#rankBody').inner_text(), 'sfida scaduta: 40 monete restituite, subito in tasca')
     # minigioco: Marco sfida Giulia a Taglia la frutta
     m.locator('.rk.fr [data-fa="vs"]').click(); m.wait_for_timeout(300)
     m.locator('#ov.on .chOpt[data-o="mode"] button[data-v="mg"]').click(); m.locator('#ov.on #okBtn').click(); m.wait_for_timeout(600)

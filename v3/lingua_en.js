@@ -516,7 +516,18 @@ window.V3_EN_DICT = {
 "a 0 ⚡": "at 0 ⚡",
 "Taglia la frutta si gioca quando finisci le cariche ⚡": "Slice the fruit opens when you run out of charges ⚡",
 "Diventa uguale al pezzo che tocca e si unisce con lui.": "Becomes the same as the piece it touches and merges with it.",
-"{0} Api!": "{0} Bees!"
+"{0} Api!": "{0} Bees!",
+"Scacchiera piena: i premi aspettano sul fulmine ⚡": "Board full: the prizes wait on the lightning ⚡",
+"Il regalo è sulla Scacchiera: toccalo due volte": "The gift is on the Board: tap it twice",
+"{0} regali sulla Scacchiera: toccali due volte": "{0} gifts on the Board: tap them twice",
+"La vincita è sulla Scacchiera: toccala due volte": "Your winnings are on the Board: tap them twice",
+"Le cariche sono sulla Scacchiera ⚡": "The charges are on the Board ⚡",
+"Le cariche si prendono quando le finisci ⚡": "You can take charges when you run out ⚡",
+"I cuori si prendono quando finisci le vite ❤️": "You can take hearts when you run out of lives ❤️",
+"Hai le vite infinite: i cuori si prendono quando finiscono ❤️": "You have infinite lives: take the hearts when they end ❤️",
+"Ricariche": "Refills",
+"quando finisci le vite": "when you run out of lives",
+"quando finisci le cariche": "when you run out of charges"
 };
 window.V3_EN_HINTS = {
 "Il cespuglio <b>fitto</b> va colpito due volte.": "The <b>thick</b> bush must be hit twice.",

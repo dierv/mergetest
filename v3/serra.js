@@ -20,20 +20,23 @@
   const C = 5, R = 6;
   const RW = { E: [1, 2, 5, 12], C: [1, 2, 4, 8], M: [10, 30, 80, 200] };   /* valore dei premi per gradino: cariche, cuori (vite), monete
      (monete ×10 il 3/12, con l'economia di Royal Match: +5 mosse = 900) */
-  const PRIZE_P = 0.1, PRIZE_KINDS = ['E', 'C', 'M'];                  /* dal pulsante: il 10% un premio, un terzo per tipo */
+  /* 8/12, l'utente: "nel tabellone le energie danno solo oggetti o energie, niente cuori e niente monete, quelle arrivano solo completando la
+     scalata corrente". Dal pulsante: pezzi, o un premio di cariche con la stessa frequenza di prima (1 tocco su 30; prima il 10% era un premio,
+     un terzo per tipo). Cuori e monete sulla Scacchiera ora arrivano solo da fuori: regali degli amici e vincite delle sfide. */
+  const PRIZE_P = 1 / 30, PRIZE_KINDS = ['E'], BOARD_RW = 'E';
   const halving = n => Array.from({ length: n }, (_, j) => 2 ** (n - 1 - j));   /* n gradini: pesi 2^(n-1) … 2, 1 */
 
   /* i tabelloni della Serra, uno per sezione: obiettivo = gradino del pezzo nuovo; cover = caselle del cespuglio (dall'alto);
-     hidden = [gradino, quanti] dei pezzi nascosti; prizes = premi 1× nascosti ('C' cuore, 'M' moneta).
+     hidden = [gradino, quanti] dei pezzi nascosti; prizes = premi 1× nascosti (dall'8/12 solo 'E', cariche; prima 'C' cuore e 'M' moneta).
      Dal pulsante (k = sezione − 1): pezzi fino al gradino obiettivo − 4, premi fino al gradino k + 1 (massimo 4), pesi che si dimezzano.
      I primi tabelloni sono corti per natura (la Pianta fiorita vale 16 Semi, il Cespuglietto 32): ~8 e ~12 tocchi (simulatore). */
   const BOARDS = [
-    { goal: 5, cover: 10, hidden: [[1, 5], [2, 1]], prizes: ['C', 'M', 'C'] },
-    { goal: 6, cover: 15, hidden: [[1, 7], [2, 2], [3, 1]], prizes: ['C', 'M', 'C'] }
+    { goal: 5, cover: 10, hidden: [[1, 5], [2, 1]], prizes: ['E', 'E', 'E'] },
+    { goal: 6, cover: 15, hidden: [[1, 7], [2, 2], [3, 1]], prizes: ['E', 'E', 'E'] }
   ];
   /* 5/12, mondo da 800 livelli: una tavola per blocco da 100, fino all'Albero delle stelle (12º gradino). Dalla terza in poi tutto sale
      di un gradino a tavola (pezzi dal pulsante, nascosti e di riempimento), così ogni tavola chiede più o meno lo stesso lavoro della seconda. */
-  for (let k = 2; k < 8; k++) BOARDS.push({ goal: 5 + k, cover: 15, hidden: [[k, 7], [k + 1, 2], [k + 2, 1]], prizes: ['C', 'M', 'C'], fill: k });
+  for (let k = 2; k < 8; k++) BOARDS.push({ goal: 5 + k, cover: 15, hidden: [[k, 7], [k + 1, 2], [k + 2, 1]], prizes: ['E', 'E', 'E'], fill: k });
   BOARDS.forEach((B, k) => { B.spawn = k < 2 ? halving(Math.max(1, B.goal - 4)) : Array(k - 1).fill(0).concat([2, 1]); B.prizeT = halving(Math.min(4, k + 1)); });
   const pick = (w, u) => { let tot = 0; w.forEach(x => tot += x); u *= tot; for (let k = 0; k < w.length; k++) { u -= w[k]; if (u < 0) return k + 1; } return w.length; };
 
@@ -59,7 +62,7 @@
      in coda sul pulsante ed escono prima loro, gratis (v2: "devono essere impilati in coda sul pulsante energia"). Un pezzo grande come
      l'obiettivo o di più (solo tornando a una tavola di prima) diventa un premio da 1, come l'obiettivo rifatto. Restituisce le caselle. */
   function place(s, carry) {
-    const items = (carry || []).map(p => p.g && p.g >= s.goal ? { rw: s.rng() < 0.5 ? 'C' : 'M', t: 1 } : p);
+    const items = (carry || []).map(p => p.g && p.g >= s.goal ? { rw: BOARD_RW, t: 1 } : p);
     const objs = items.filter(p => p.g).sort((a, b) => b.g - a.g), rws = items.filter(p => p.rw).sort((a, b) => b.t - a.t);
     const all = objs.concat(rws), free = freeCells(s), cells = [];
     all.forEach((p, n) => { if (n < free.length) { s.grid[free[n]] = Object.assign({ id: s.nid++ }, p); cells.push(free[n]); } });
@@ -106,7 +109,7 @@
     const f = freeCells(s); if (!f.length) return -1;
     const i = f[0], r = rnd || s.rng, B = BOARDS[s.k];
     if (s.queue && s.queue.length) { s.grid[i] = Object.assign({ id: s.nid++ }, s.queue.shift()); return i; }   /* prima i pezzi in coda, gratis */
-    if (r() < PRIZE_P) s.grid[i] = { id: s.nid++, rw: PRIZE_KINDS[Math.min(2, Math.floor(r() * 3))], t: pick(B.prizeT, r()) };
+    if (r() < PRIZE_P) s.grid[i] = { id: s.nid++, rw: PRIZE_KINDS[Math.min(PRIZE_KINDS.length - 1, Math.floor(r() * PRIZE_KINDS.length))], t: pick(B.prizeT, r()) };
     else s.grid[i] = { id: s.nid++, g: pick(B.spawn, r()) };
     s.taps++;
     return i;
@@ -123,7 +126,7 @@
     return null;
   }
   /* esegue la mossa; restituisce { kind, i, x (il pezzo risultante), popped (premi usciti), goal (obiettivo appena fatto),
-     bonus (l'obiettivo rifatto, diventato un premio: 'C' o 'M') } */
+     bonus (l'obiettivo rifatto, diventato un premio: dall'8/12 'E', cariche; prima 'C' o 'M') } */
   function move(s, a, b) {
     const k = plan(s, a, b); if (!k) return null;
     const x = at(s, a);
@@ -135,7 +138,7 @@
     /* il pezzo nuovo appena nato (unendo o liberando, non spostandolo) diventa subito un premio, anche il primo */
     if (k !== 'move' && res.x.g === s.goal) {
       if (!s.done) { s.done = true; res.goal = true; }
-      const y = { id: s.nid++, rw: s.rng() < 0.5 ? 'C' : 'M', t: 1 }; s.grid[res.i] = y; res.x = y; res.bonus = y.rw;
+      const y = { id: s.nid++, rw: BOARD_RW, t: 1 }; s.grid[res.i] = y; res.x = y; res.bonus = y.rw;
     }
     return res;
   }

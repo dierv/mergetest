@@ -148,15 +148,15 @@ ok(SE.RW.C.join() === '1,2,4,8' && SE.RW.M.join() === '10,30,80,200' && SE.RW.E.
   for (let n = 0; n < 3000; n++) { const b = SE.newBoard(k, 9); b.grid.fill(null); const i = SE.tap(b, rnd); const x = b.grid[i];
     if (x.g) cnt.g[x.g] = (cnt.g[x.g] || 0) + 1; else { cnt.rw[x.rw] = (cnt.rw[x.rw] || 0) + 1; cnt.t[x.t] = (cnt.t[x.t] || 0) + 1; } }
   const nPr = Object.values(cnt.rw).reduce((a, b) => a + b, 0);
-  ok(nPr > 230 && nPr < 370, 'Serra ' + (k + 1) + ': dal pulsante circa il 10% premi (' + nPr + '/3000)');
-  ok(['E', 'C', 'M'].every(t => cnt.rw[t] > 60), 'Serra ' + (k + 1) + ': escono cariche, cuori e monete ' + JSON.stringify(cnt.rw));
+  ok(nPr > 70 && nPr < 130, 'Serra ' + (k + 1) + ': dal pulsante circa 1 premio ogni 30 tocchi (' + nPr + '/3000)');
+  ok(Object.keys(cnt.rw).join() === 'E', 'Serra ' + (k + 1) + ': escono solo cariche, mai cuori o monete (8/12) ' + JSON.stringify(cnt.rw));
   if (k === 0) ok(Object.keys(cnt.g).join() === '1' && Object.keys(cnt.t).join() === '1', 'Serra 1: dal pulsante solo Semi e premi 1× ' + JSON.stringify(cnt));
-  else ok(Object.keys(cnt.g).join() === '1,2' && cnt.g[2] > 700 && cnt.g[2] < 1100 && Object.keys(cnt.t).join() === '1,2' && cnt.t[2] > 60,
+  else ok(Object.keys(cnt.g).join() === '1,2' && cnt.g[2] > 700 && cnt.g[2] < 1100 && Object.keys(cnt.t).join() === '1,2' && cnt.t[2] > 20,
     'Serra 2: anche Germogli (1 su 3) e premi 2× ' + JSON.stringify(cnt));
 });
 /* l'obiettivo rifatto diventa 1 cuore o 1 moneta (50/50) */
 {
-  const seen = { C: 0, M: 0 };
+  const seen = { C: 0, M: 0, E: 0 };
   for (let n = 0; n < 200; n++) {
     const b = SE.newBoard(0, n + 1); b.grid.fill(null);
     b.grid[29] = { id: 990, g: 4 }; b.grid[28] = { id: 991, g: 4 };
@@ -168,7 +168,12 @@ ok(SE.RW.C.join() === '1,2,4,8' && SE.RW.M.join() === '10,30,80,200' && SE.RW.E.
     seen[r1.bonus]++; seen[r2.bonus]++;
     if (n === 0) { b.grid[20] = { id: 994, g: 5 }; const r3 = SE.move(b, 20, 15); ok(r3.kind === 'move' && !r3.bonus && b.grid[15].g === 5, 'spostare un pezzo non lo trasforma'); }
   }
-  ok(seen.C > 150 && seen.M > 150 && seen.C + seen.M === 400, 'premio dell\'obiettivo rifatto: metà cuori, metà monete ' + JSON.stringify(seen));
+  ok(seen.E === 400 && !seen.C && !seen.M, 'premio dell\'obiettivo rifatto: sempre cariche, mai cuori o monete (8/12) ' + JSON.stringify(seen));
+  /* 8/12, l'utente: "nel tabellone le energie danno solo oggetti o energie, niente cuori e niente monete" */
+  { const got = { E: 0, C: 0, M: 0, g: 0 }; for (let n = 0; n < 40; n++) { const b = SE.newBoard(3, n + 1); b.grid.fill(null); for (let k = 0; k < 30; k++) { const i = SE.tap(b); const x = b.grid[i]; if (x.rw) got[x.rw]++; else got.g++; b.grid[i] = null; } }
+    ok(!got.C && !got.M && got.E > 10 && got.E < 90 && got.g > 1000, 'dal pulsante solo pezzi e cariche (1 su 30 circa): ' + JSON.stringify(got)); }
+  ok(SE.BOARDS.every(B => B.prizes.every(r => r === 'E')), 'sotto il cespuglio solo cariche');
+  ok(SE.carryOf({ grid: [{ id: 1, g: 9 }], queue: [] }).length === 1 && (() => { const b = SE.newBoard(0, 3, [{ g: 9 }]); return b.grid.some(x => x && x.rw === 'E' && x.t === 1); })(), 'pezzo grande portato in una tavola: diventa cariche');
 }
 
 /* 7/12: passando alla tavola dopo i pezzi vengono con te (liberi, sotto il cespuglio e in coda); quelli che non ci stanno in coda, gratis */
@@ -270,9 +275,14 @@ ok(r.ape === 2 && r.steps.filter(x => x.t === 'ape').length === 2 && s.cur === n
 ok(!s.grid.some(x => x && x.vase) && s.grid.filter(x => x && x.bush).length === 1, 'le 2 Api tolgono i 2 ostacoli più duri (vaso da 3, cespuglio fitto)');
 { /* 8/12, l'utente: "le due api devono essere generate insieme e andare insieme ai propri obiettivi, non una alla volta" */
   const ap = r.steps.filter(x => x.t === 'ape'), a0 = ap[0], a1 = ap[1];
-  ok(a0.more && a0.more.length === 1 && a0.more[0] && String(a0.more[0]) !== String(a0.to), '2 Api: volano insieme, verso due bersagli diversi ' + JSON.stringify(ap.map(x => ({ to: x.to, more: x.more, landed: x.landed }))));
-  ok(a1.landed && String(a1.from) === String(a0.more[0]), 'la seconda colpisce dal suo bersaglio (già lì, senza un altro volo dalla fusione)');
+  ok(a0.more && a0.more.length === 1 && a0.more[0].to && String(a0.more[0].to) !== String(a0.to) && String(a0.more[0].from) === String(a0.from), '2 Api: nascono insieme e volano insieme, verso due bersagli diversi ' + JSON.stringify(ap.map(x => ({ to: x.to, more: x.more, landed: x.landed }))));
+  ok(a1.landed && String(a1.from) === String(a0.more[0].to), 'la seconda colpisce dal suo bersaglio (già lì, senza un altro volo dalla fusione)');
 }
+/* 8/12: "se devono nascere 3, 4 api e oltre, sono tutte generate nello stesso istante": 5 pezzi insieme → 3 Api, tutte nella stessa ondata */
+s = game(['. . . . .', '. . . . .', '. . . . .', '. . 3 . .', '3 . 3 . .', '1 3 2 . .', 'B b B b B'], [{ bush: true }], { sp: 1 });
+s.cur = 3; r = V.drop(s, 1);
+{ const ap = r.steps.filter(x => x.t === 'ape'), tg = [ap[0].to, ...(ap[0].more || []).map(m => m.to)].filter(Boolean).map(String);
+  ok(ap.length >= 2 && ap[0].more && ap[0].more.length === ap.length - 1 && new Set(tg).size === tg.length && ap.slice(1).every(x => x.landed), 'tante Api: nascono e volano tutte insieme, bersagli tutti diversi ' + JSON.stringify(tg)); }
 s = game(['. . . . .', '. . . . .', '3 . 3 . .', '1 3 2 . .'], [{ make: 12, n: 1 }], { sp: 1 });
 s.cur = 3; r = V.drop(s, 1);                 /* 2 Api senza ostacoli: fanno crescere due pezzi diversi */
 { const ap = r.steps.filter(x => x.t === 'ape'); ok(ap.length === 2 && ap[0].grow && ap[1].grow && ap[0].id !== ap[1].id, '2 Api senza ostacoli: due pezzi diversi crescono ' + JSON.stringify(ap.map(x => [x.to, x.id]))); }

@@ -44,9 +44,12 @@ SOLVE_SERRA = """() => {
   let best = null;
   for (let i = 0; i < 30; i++) { const x = g.grid[i]; if (!x || !x.g) continue; for (let j = i + 1; j < 30; j++) { const y = g.grid[j]; if (y && y.g === x.g && (!best || x.g > best[2])) best = [i, j, x.g]; } }
   if (best) { __v3.serra.move(best[0], best[1]); return 'merge'; }
-  for (let i = 0; i < 30; i++) { const x = g.grid[i]; if (x && x.rw) { __v3.serra.cash(i); return 'cash'; } }
+  for (let i = 0; i < 30; i++) { const x = g.grid[i]; if (x && x.rw) {   /* 8/12: cuori e cariche si incassano solo a zero: qui si azzera un attimo */
+    const P = __v3.P(), keep = [P.ch, P.lives, P.inf]; P.ch = 0; P.lives = 0; P.inf = 0; __v3.serra.cash(i); P.ch += keep[0]; P.lives += keep[1]; P.inf = keep[2]; return 'cash'; } }
   __v3.serra.tap(); return 'tap'; }"""
 
+
+SB_E = """(() => { const s = __v3.serra.get(); return s.grid.concat(s.queue || []).filter(x => x && x.rw === 'E').reduce((a, x) => a + [1, 2, 5, 12][x.t - 1], 0); })()"""   # cariche in premi sulla Scacchiera
 
 SPIEGATI = []                                                         # spiegazioni degli speciali comparse (la prima volta)
 
@@ -226,7 +229,16 @@ with sync_playwright() as pw:
     lives0, ch0 = P(pg, 'P.lives'), P(pg, 'P.ch')
     pg.evaluate("(() => { const g = __v3.serra.get(); const i = g.grid.findIndex(x => !x); g.grid[i] = { id: 999, rw: 'C', t: 2 }; __v3.serra.cash(i); })()")
     pg.evaluate("(() => { const g = __v3.serra.get(); const i = g.grid.findIndex(x => !x); g.grid[i] = { id: 998, rw: 'E', t: 3 }; __v3.serra.cash(i); })()")
-    ok(P(pg, 'P.lives') == lives0 + 2 and P(pg, 'P.ch') == ch0 + 5, 'incassati 2 cuori (+2 vite) e 5 cariche')
+    # 8/12, l'utente: "le vite e i cuori si possono prendere solo quando sei a zero … idem con le energie"
+    ok(P(pg, 'P.lives') == lives0 and P(pg, 'P.ch') == ch0 and pg.evaluate('__v3.serra.get().grid.filter(x => x && (x.id === 999 || x.id === 998)).length') == 2,
+       'con vite e cariche i cuori e le cariche restano sulla Scacchiera')
+    pg.evaluate('(() => { const P = __v3.P(); P.lives = 0; P.livesAt = __v3.now(); P.ch = 0; P.chAt = __v3.now(); P.inf = __v3.now() + 600e3; })()')
+    pg.evaluate("(() => { const g = __v3.serra.get(), i = g.grid.findIndex(x => x && x.id === 999); __v3.serra.cash(i); })()")
+    ok(P(pg, 'P.lives') == 0 and pg.evaluate('__v3.serra.get().grid.some(x => x && x.id === 999)'), 'con le vite infinite i cuori restano sulla Scacchiera')
+    pg.evaluate('(() => { const P = __v3.P(); P.inf = 0; })()')
+    pg.evaluate("(() => { const g = __v3.serra.get(); [999, 998].forEach(id => { const i = g.grid.findIndex(x => x && x.id === id); if (i >= 0) __v3.serra.cash(i); }); })()")
+    ok(P(pg, 'P.lives') == 2 and P(pg, 'P.ch') == 5, 'a zero: incassati 2 cuori (+2 vite) e 5 cariche')
+    pg.evaluate(f'(() => {{ const P = __v3.P(); P.lives = {lives0}; P.ch = {ch0}; P.livesAt = P.chAt = __v3.now(); __v3.time(0); }})()')
     pg.evaluate("(() => { const g = __v3.serra.get(); const e = g.grid.map((x, i) => x ? -1 : i).filter(i => i >= 0); g.grid[e[0]] = { id: 997, rw: 'E', t: 4 }; g.grid[e[1]] = { id: 996, rw: 'C', t: 3 }; __v3.serra.open(); })()")
     ok(pg.locator('#sboard img.p.rw.max').count() == 1, 'premio all\'ultimo gradino: pulsa (uno solo, quello al massimo)')
     pg.evaluate("(() => { const g = __v3.serra.get(); g.grid.forEach((x, i) => { if (x && (x.id === 997 || x.id === 996)) g.grid[i] = null; }); __v3.serra.open(); })()")
@@ -281,11 +293,11 @@ with sync_playwright() as pw:
     pg.locator('#serraBtn').click()
     pg.wait_for_selector('#serraScr.on')
     pg.wait_for_timeout(300)
-    # rifatta la Pianta fiorita: diventa 1 cuore o 1 moneta
+    # rifatta la Pianta fiorita: diventa 1 carica (8/12: niente cuori o monete dalla Scacchiera)
     pg.evaluate("(() => { const g = __v3.serra.get(); g.grid.forEach((x, i) => { if (x && !x.bush && x.g !== 5) g.grid[i] = null; }); g.grid[29] = { id: 980, g: 4 }; g.grid[28] = { id: 981, g: 4 }; __v3.serra.move(29, 28); })()")
     ok("Creane un'altra per ottenere un premio" in txt('sGoal') and 'livello 101' in txt('sGoal'), 'tavola finita: «Creane un\'altra per ottenere un premio» e il prossimo obiettivo: ' + txt('sGoal'))
     bonus = pg.evaluate('(() => { const x = __v3.serra.get().grid[28]; return x && x.rw ? x.rw + x.t : String(x && x.g); })()')
-    ok(bonus in ('C1', 'M1') and pg.evaluate('__v3.serra.get().grid.filter(x => x && x.g === 5).length') == 0, 'Pianta fiorita rifatta: diventa ' + bonus)
+    ok(bonus == 'E1' and pg.evaluate('__v3.serra.get().grid.filter(x => x && x.g === 5).length') == 0, 'Pianta fiorita rifatta: diventa cariche (8/12) ' + bonus)
     pg.wait_for_timeout(300)
     pg.screenshot(path=f'{SHOTS}/a6b_serra_premio.png')
     pg.locator('#sBack').click()
@@ -633,24 +645,24 @@ with sync_playwright() as pw:
     ok(pg.evaluate("document.querySelector('#tabs [data-tab=questScr]').classList.contains('badge')"), 'pallino su Missioni quando c\'è un premio')
     pg.evaluate("__v3.tab('questScr')")
     pg.screenshot(path=f'{SHOTS}/b1_missioni.png')
-    c0, ch0 = P(pg, 'P.coins'), P(pg, 'P.ch')
+    c0, ch0, e0 = P(pg, 'P.coins'), P(pg, 'P.ch'), pg.evaluate(SB_E)
     pg.locator('#questBody [data-q="0"]').click(force=True)
-    ok(P(pg, 'P.coins') + P(pg, 'P.ch') > c0 + ch0 and pg.evaluate('__v3.dailyState().tasks[0].got'), 'premio della missione del giorno preso')
+    ok((P(pg, 'P.coins') > c0 or pg.evaluate(SB_E) > e0) and P(pg, 'P.ch') == ch0 and pg.evaluate('__v3.dailyState().tasks[0].got'), 'premio della missione del giorno preso (le cariche sulla Scacchiera, 8/12)')
     ok(pg.locator('#questBody .qt.bonus img.chest[src*="forziere.webp"]').count() == 1 and pg.locator('#questBody .qt.bonus button[disabled]').count() == 1, 'forziere del giorno chiuso finché mancano missioni')
     for i in (1, 2):
         t = pg.evaluate(f'__v3.dailyState().tasks[{i}]'); pg.evaluate(f"__v3.daily('{t['id']}', {t['n']})")
         pg.evaluate("__v3.tab('questScr')"); pg.locator(f'#questBody [data-q="{i}"]').click(force=True)
     ok(pg.locator('#questBody .qt.bonus.ready [data-q="b"]').count() == 1, 'forziere pronto con le 3 missioni prese')
     pg.screenshot(path=f'{SHOTS}/b1b_forziere.png')
-    c0 = P(pg, 'P.coins'); pg.locator('#questBody [data-q="b"]').click(force=True)
-    ok(P(pg, 'P.coins') == c0 + 100 and pg.evaluate('__v3.dailyState().bonus') and pg.locator('#questBody img.chest[src*="forziere_aperto"]').count() == 1, 'forziere aperto: +100 monete (e +5 cariche)')
+    c0, e0 = P(pg, 'P.coins'), pg.evaluate(SB_E); pg.locator('#questBody [data-q="b"]').click(force=True)
+    ok(P(pg, 'P.coins') == c0 + 100 and pg.evaluate(SB_E) == e0 + 5 and pg.evaluate('__v3.dailyState().bonus') and pg.locator('#questBody img.chest[src*="forziere_aperto"]').count() == 1, 'forziere aperto: +100 monete e 5 cariche sulla Scacchiera')
     pg.locator('#tabs [data-tab="collScr"]').click()
     pg.locator('#collBody [data-ct="obj"]').click()
     ok(pg.locator('#collBody .cg div').count() == 12 and pg.locator('#collBody .cg div:not(.no)').count() >= 5, 'collezione, Oggetti: 12 pezzi (scoperti fino alla Pianta fiorita)')
     pg.locator('#collBody [data-ct="sp"]').click()
     ok(pg.locator('#collBody .cg div').count() == 12 and pg.locator('#collBody h3').count() == 3, 'collezione, Speciali: cuori, fulmini e monete (12 premi)')
     # Scalata del mese (6/12): ogni fusione conta, 30 premi base e 30 Pro; il Pro dà 8 vite e 15 cariche
-    pg.evaluate("(() => { const P = __v3.P(); P.pass = null; __v3.save(); __v3.home(); })()"); pg.wait_for_timeout(300)
+    pg.evaluate("(() => { const P = __v3.P(); P.pass = null; P.ch = 3; __v3.save(); __v3.home(); })()"); pg.wait_for_timeout(300)
     ok(txt('passN') == '1' and pg.locator('#passDot.on').count() == 1, 'Scalata: si parte dal gradino 1 col primo premio da prendere: ' + txt('passN'))
     pg.evaluate("(() => { const P = __v3.P(); P.pass.pts = 100; __v3.home(); })()"); pg.wait_for_timeout(300)
     ok(txt('passN') == '4' and pg.locator('#passDot.on').count() == 1, 'Scalata: 100 fusioni = gradino 4, pallino rosso: ' + txt('passN'))
@@ -661,7 +673,9 @@ with sync_playwright() as pw:
     pg.screenshot(path=f'{SHOTS}/b2a_scalata_info.png')
     pg.locator('#psInfo').click(); pg.wait_for_timeout(200)
     ok(pg.locator('#psInfo.on').count() == 0, 'Scalata: un tocco chiude la spiegazione')
-    ok(pg.locator('#passBody .psR').count() == 60 and pg.locator('#passBody .psR.ok').count() == 4, 'Scalata: 60 premi, 4 da prendere')
+    ok(pg.locator('#passBody .psR').count() == 60 and pg.locator('#passBody .psR.ok').count() == 3 and pg.locator('#passBody .psR.zero').count() == 1, 'Scalata: 60 premi, 3 da prendere; le 5 cariche quando le finisci (8/12)')
+    ch0 = P(pg, 'P.ch'); pg.locator('#passBody .psR.zero').first.click(force=True); pg.wait_for_timeout(300)
+    ok(P(pg, 'P.ch') == ch0 and 'quando le finisci' in pg.locator('#toast').inner_text(), 'Scalata: le cariche con le cariche in tasca non si prendono')
     pg.evaluate("document.querySelectorAll('#passHead > *, #passBody .psRow').forEach(e => { e._old = 1; })")
     c0 = P(pg, 'P.coins'); pg.locator('#passBody .psR.ok').first.click(force=True); pg.wait_for_timeout(300)
     ok(P(pg, 'P.coins') == c0 + 50 and pg.locator('#passBody .psR.got').count() == 1, 'Scalata: primo premio, +50 monete')
@@ -672,7 +686,11 @@ with sync_playwright() as pw:
     ok(pg.locator('#ov.on #psPay').count() == 1, 'Scalata: Attiva mostra la Pro col prezzo')
     pg.screenshot(path=f'{SHOTS}/b2c_scalata_pro.png')
     pg.locator('#psPay').click(); pg.wait_for_timeout(300); close_ov(pg)
-    ok(P(pg, 'P.pass.pro') and P(pg, 'P.lives') == 8 and P(pg, 'P.ch') >= 15 and pg.locator('#passBody .psR.pro.ok').count() == 4, 'Scalata Pro: 8 vite, 15 cariche, premi Pro sbloccati')
+    ok(P(pg, 'P.pass.pro') and P(pg, 'P.lives') == 8 and P(pg, 'P.ch') >= 15 and pg.locator('#passBody .psR.pro.ok').count() == 3, 'Scalata Pro: 8 vite, 15 cariche, premi Pro sbloccati (le cariche quando le finisci)')
+    pg.evaluate("(() => { const P = __v3.P(); P.ch = 0; P.chAt = __v3.now(); document.getElementById('passBtn').click(); })()"); pg.wait_for_timeout(300)
+    ok(pg.locator('#passBody .psR.ok[data-k="1"][data-pro="0"]').count() == 1 and pg.locator('#passBody .psR.zero').count() == 0, 'Scalata: a 0 cariche le cariche si possono prendere')
+    pg.locator('#passBody .psR[data-k="1"][data-pro="0"]').click(force=True); pg.wait_for_timeout(300)
+    ok(P(pg, 'P.ch') == 5, 'Scalata: a 0 cariche le 5 cariche si prendono: ' + str(P(pg, 'P.ch')))
     # scrigno dell'ultimo gradino: toccandolo si vede cosa c'è dentro; cassaforte piena a fine mese con la Pro
     pg.evaluate("document.querySelector('#passBody .psR.chest.pro').click()"); pg.wait_for_timeout(300)
     ok('Scrigno Pro' in pg.evaluate('__v3.ov()') and '1.500' in pg.evaluate('__v3.ov()') and 'Mancano' in pg.evaluate('__v3.ov()'), 'Scalata: lo scrigno mostra cosa contiene: ' + pg.evaluate('__v3.ov()'))
@@ -689,12 +707,20 @@ with sync_playwright() as pw:
     pg.evaluate("(() => { const P = __v3.P(); P.lives = 5; __v3.save(); })()")
     pg.screenshot(path=f'{SHOTS}/b2_collezione.png')
     pg.locator('#tabs [data-tab="shopScr"]').click()
-    ok(pg.locator('#shopBody .si').count() == 14, 'shop: 14 offerte')
+    heads = pg.evaluate("[...document.querySelectorAll('#shopBody h3')].map(e => e.textContent)")
+    ok(pg.locator('#shopBody .si').count() == 13 and 'Ricariche' in heads and 'Vite' not in heads and 'Cariche' not in heads and pg.locator('[data-s="e2"]').count() == 0,
+       'shop: 13 offerte, vite e cariche insieme in «Ricariche», niente +30 (8/12) ' + str(heads))
+    ok(pg.locator('[data-s="e1"][disabled]').count() == 1 and pg.locator('[data-s="v5"][disabled]').count() == 1, 'Ricariche: con vite e cariche non si comprano')
     pg.screenshot(path=f'{SHOTS}/b3_shop.png')
     c0 = P(pg, 'P.coins'); pg.locator('[data-s="m1"]').click()
     ok(P(pg, 'P.coins') == c0 + 1000, 'shop: 1.000 monete (soldi veri finti, gratis nella prova)')
+    pg.evaluate("(() => { const P = __v3.P(); P.ch = 0; P.chAt = __v3.now(); P.lives = 0; P.livesAt = __v3.now(); P.inf = 0; })()")
+    pg.locator('#tabs [data-tab="collScr"]').click(); pg.locator('#tabs [data-tab="shopScr"]').click()
+    ok('+5' in pg.evaluate("document.querySelector('[data-s=\"v5\"]').closest('.si').innerText") and pg.locator('[data-s="v5"]:not([disabled])').count() == 1, 'Ricariche: a 0 vite la ricarica (+5) si compra')
+    c0 = P(pg, 'P.coins'); pg.locator('[data-s="v5"]').click()
+    ok(P(pg, 'P.lives') == 5 and P(pg, 'P.coins') < c0 and pg.locator('[data-s="v5"][disabled]').count() == 1, 'Ricariche: +5 vite, poi il pulsante si spegne')
     ch0, c0 = P(pg, 'P.ch'), P(pg, 'P.coins'); pg.locator('[data-s="e1"]').click()
-    ok(P(pg, 'P.ch') == ch0 + 10 and P(pg, 'P.coins') == c0 - 300, 'kit energia: +10 cariche per 300 monete')
+    ok(P(pg, 'P.ch') == ch0 + 10 and P(pg, 'P.coins') == c0 - 300, 'kit energia: a 0 cariche +10 cariche per 300 monete')
     j0 = P(pg, 'P.pw.jolly'); pg.locator('[data-s="b1"]').click()
     ok(P(pg, 'P.pw.jolly') == j0 + 1 and P(pg, 'P.inf') > pg.evaluate('__v3.now()'), 'pacchetto: monete, poteri, vite infinite')
     pg.locator('#tabs [data-tab="rankScr"]').click()

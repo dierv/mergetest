@@ -475,25 +475,24 @@
     if (!free) { s.used++; s.moves--; }
     res.free = free;
     /* le Api partono subito, ognuna dalla casella della sua fusione (anche quelle nate dalle fusioni delle Api). 8/12, l'utente: "quando faccio
-       un'unione di quattro pezzi, le due api devono essere generate insieme e andare insieme ai propri obiettivi, non generarne una alla volta":
-       le Api della stessa fusione scelgono bersagli diversi sullo stesso tabellone e volano insieme (passo 'ape' con `more`); poi colpiscono
-       una dopo l'altra (passi 'ape' con `landed`: l'Ape è già sul bersaglio, e se il bersaglio è caduto lo segue) */
+       un'unione di quattro pezzi, le due api devono essere generate insieme e andare insieme ai propri obiettivi, non generarne una alla volta" e
+       "se devono nascere 3, 4 api e oltre, sono tutte comunque generate nello stesso istante e vanno agli obiettivi insieme": tutte le Api nate
+       nella stessa ondata (la mossa, poi le fusioni fatte dalle Api) scelgono bersagli diversi sullo stesso tabellone e volano insieme (passo
+       'ape' con `more` = [{ from, to }]); poi colpiscono una dopo l'altra (passi 'ape' con `landed`: l'Ape è già sul bersaglio, e se il
+       bersaglio è caduto lo segue) */
     for (let k = 0; k < s.earn.length && k < 30;) {
-      const e = s.earn[k]; let n = 1;
-      while (k + n < s.earn.length && s.earn[k + n].id === e.id && s.earn[k + n].r === e.r && s.earn[k + n].c === e.c) n++;
-      k += n;
+      const wave = s.earn.slice(k, 30); k += wave.length;
       if (won(s)) break;
-      if (n === 1) { const ap = apeFly(s, [e.r, e.c], e.id); res.steps.push(...ap.steps); res.ape = (res.ape || 0) + 1; continue; }
-      const skip = new Set(), aims = [];                               /* bersagli scelti tutti adesso, diversi fra loro */
-      for (let j = 0; j < n; j++) {
-        const t = apeTarget(s, e.id, skip); if (!t) { aims.push(null); continue; }
+      const skip = new Set(), aims = wave.map(e => {                  /* bersagli scelti tutti adesso, diversi fra loro */
+        const t = apeTarget(s, e.id, skip); if (!t) return null;
         const i = t[0] * s.C + t[1], x = s.grid[i]; skip.add(i);
-        aims.push({ t, x: x && !(s.web && s.web[i] && !isObstacle(x)) && !(s.sw && s.sw[i] && !isObstacle(x)) ? x : null, i });
-      }
-      for (let j = 0; j < n; j++) {
-        const a = aims[j];
+        return { t, i, x: x && !(s.web && s.web[i] && !isObstacle(x)) && !(s.sw && s.sw[i] && !isObstacle(x)) ? x : null };
+      });
+      for (let j = 0; j < wave.length; j++) {
+        const e = wave[j], a = aims[j];
         if (j === 0) {
-          const ap = apeFly(s, [e.r, e.c], e.id, a && a.t); ap.steps[0].more = aims.slice(1).map(b => b && b.t);
+          const ap = apeFly(s, [e.r, e.c], e.id, a && a.t);
+          if (wave.length > 1) ap.steps[0].more = wave.slice(1).map((e2, q) => ({ from: [e2.r, e2.c], to: aims[q + 1] ? aims[q + 1].t : null }));
           res.steps.push(...ap.steps); res.ape = (res.ape || 0) + 1; continue;
         }
         if (!a) continue;                                              /* niente bersaglio: è volata via insieme alle altre */

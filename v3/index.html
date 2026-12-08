@@ -439,6 +439,8 @@
   .ami { width: 24px; height: 24px; vertical-align: -6px; margin-right: 3px; } .frB .ami { width: 32px; height: 32px; display: block; margin: 0 auto; vertical-align: 0; }
   .frGift .ami { width: 46px; height: 46px; margin: -6px 0; flex: none; } .chOpt .ami { width: 26px; height: 26px; vertical-align: -7px; } .chI img { display: block; width: 34px; height: 34px; }
   .chI { font-size: 26px; width: 34px; text-align: center; }
+  .si .snote { display: block; font-size: 11.5px; font-weight: 700; color: #8a7a6c; }   /* negozio: «quando finisci le vite» (8/12) */
+  .psR.zero { filter: saturate(.55); opacity: .8; }                    /* Scalata: cariche da prendere quando le finisci (8/12) */
   .apeHov { animation: apeHov .5s ease-in-out infinite alternate; } @keyframes apeHov { from { transform: translateY(-6%) rotate(-6deg); } to { transform: translateY(6%) rotate(6deg); } } .chS { font-weight: 900; color: #6b5030; white-space: nowrap; } .chS.win { color: #2f9a1c; } .chS.lose { color: #c0392b; }
   .chOpt { display: flex; gap: 6px; margin: 8px 0; } .chOpt button { flex: 1; padding: 8px 4px; border-radius: 12px; border: 2px solid #c9b48a; background: #fff8e6; color: #6b5030; font-weight: 900; font-size: 15px; }
   .chOpt button.on { background: linear-gradient(#ffd85c, #f5b21c); border-color: #b5790d; color: #5a3500; }
@@ -1031,7 +1033,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261208-0748</p>
+    <p class="ver" id="ver">versione 20261208-0818</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -1064,16 +1066,16 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261208-0748"></script>
-<script src="lingua.js?v=20261208-0748"></script>
+<script src="lingua_en.js?v=20261208-0818"></script>
+<script src="lingua.js?v=20261208-0818"></script>
 <script src="../v2/suoni.js"></script>
-<script src="musica.js?v=20261208-0748"></script>
-<script src="logica.js?v=20261208-0748"></script>
-<script src="livelli.js?v=20261208-0748"></script>
-<script src="serra.js?v=20261208-0748"></script>
-<script src="puzzle.js?v=20261208-0748"></script>
-<script src="mondo.js?v=20261208-0748"></script>
-<script src="minigioco.js?v=20261208-0748"></script>
+<script src="musica.js?v=20261208-0818"></script>
+<script src="logica.js?v=20261208-0818"></script>
+<script src="livelli.js?v=20261208-0818"></script>
+<script src="serra.js?v=20261208-0818"></script>
+<script src="puzzle.js?v=20261208-0818"></script>
+<script src="mondo.js?v=20261208-0818"></script>
+<script src="minigioco.js?v=20261208-0818"></script>
 <script>
 (function () {
   'use strict';
@@ -1190,12 +1192,15 @@
     save(); return infinite() ? 0 : n;
   }
   const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  /* 8/12, l'utente: "ho sbloccato il pro e dovrei avere circa 4 ore di vita, invece ho 190h": erano 190 minuti scritti «190:12»; da un'ora in su
+     si scrive in ore e minuti («3h 10m»), da un giorno in su in giorni e ore («2g 5h») */
+  const durTxt = ms => { const m = Math.max(0, Math.ceil(ms / 60e3)); return m < 60 ? mmss(ms) : m < 1440 ? Math.floor(m / 60) + 'h ' + String(m % 60).padStart(2, '0') + 'm' : Math.floor(m / 1440) + T('g') + ' ' + Math.floor(m % 1440 / 60) + 'h'; };
   function renderBar() {
     regen();
     const inf = infinite();
     { const li = MY + (inf ? 'vite_infinite' : 'vita') + '.webp'; if ($('livesImg').getAttribute('src') !== li) $('livesImg').setAttribute('src', li); }
     $('livesN').textContent = inf ? '∞' : P.lives;
-    $('livesT').textContent = inf ? mmss(P.inf - now()) : P.lives >= livesMax() ? T('piene') : '+1 · ' + mmss(LIFE_MS - (now() - P.livesAt));
+    $('livesT').textContent = inf ? durTxt(P.inf - now()) : P.lives >= livesMax() ? T('piene') : '+1 · ' + mmss(LIFE_MS - (now() - P.livesAt));
     $('coinsN').textContent = fmt(P.coins); $('starsN').textContent = P.stars;
     $('chN').textContent = P.ch; $('chT').textContent = P.ch >= chMax() ? T('piene') : '+1 · ' + mmss(CH_MS - (now() - P.chAt));
     const gq = SB && SB.queue && SB.queue.length ? SB.queue : null, gi = gq ? (gq[0].g ? pic(gq[0].g) : prizeImg(gq[0].rw, gq[0].t)) : ART + 'ui/fulmine.webp';
@@ -2232,14 +2237,15 @@
           hit(t); gone(el, t); await wait(120); continue;
         }
         snd('vespa');
-        const [fr, fc] = st.from || [-1, st.c], aims = [st.to, ...(st.more || [])];
-        const els = aims.map(() => makePiece(null, 0, fr, fc, 'spfly', 'spr:ape'));
+        const f0 = st.from || [-1, st.c], bees = [{ from: f0, to: st.to }, ...(st.more || [])];   /* tutte le Api dell'ondata, ognuna dalla sua fusione */
+        const els = bees.map(b => makePiece(null, 0, b.from[0], b.from[1], 'spfly', 'spr:ape'));
         if (st.from) {
-          const [x, y] = cellXY(fr, fc); ftxt(x, y - cs * .5, aims.length > 1 ? tl`${aims.length} Api!` : T('Ape!'), true); sparks(x, y, 14 * aims.length, cs);
-          await Promise.all(els.map((el, j) => anim(el.firstChild, [{ transform: 'scale(.2)' }, { transform: 'scale(1.35)', offset: .6 }, { transform: 'scale(1)' }], 260, 'ease-out')));
+          const at = {}; bees.forEach(b => { const k = b.from.join(); at[k] = (at[k] || 0) + 1; });   /* «Ape!», «2 Api!»… una scritta per casella */
+          Object.entries(at).forEach(([k, n]) => { const [r, c] = k.split(',').map(Number), [x, y] = cellXY(r, c); ftxt(x, y - cs * .5, n > 1 ? tl`${n} Api!` : T('Ape!'), true); sparks(x, y, 14 * n, cs); });
+          await Promise.all(els.map(el => anim(el.firstChild, [{ transform: 'scale(.2)' }, { transform: 'scale(1.35)', offset: .6 }, { transform: 'scale(1)' }], 260, 'ease-out')));
         }
-        await Promise.all(els.map((el, j) => aims[j] ? flyArc2(el, [fr, fc], aims[j], 620, j % 2 ? -1 : 1) : away(el, fr, fc)));
-        for (let j = 1; j < els.length; j++) if (aims[j]) { els[j].firstChild.classList.add('apeHov'); apeWait.push(els[j]); }   /* aspettano il loro turno */
+        await Promise.all(els.map((el, j) => bees[j].to ? flyArc2(el, bees[j].from, bees[j].to, 620, j % 2 ? -1 : 1) : away(el, bees[j].from[0], bees[j].from[1])));
+        for (let j = 1; j < els.length; j++) if (bees[j].to) { els[j].firstChild.classList.add('apeHov'); apeWait.push(els[j]); }   /* aspettano il loro turno */
         if (!st.to) continue;
         hit(st.to); gone(els[0], st.to);
         await wait(120);
@@ -2375,10 +2381,24 @@
     SB = S.newBoard(k, Q.has('seed') ? +Q.get('seed') : undefined, carry);
     if (P.serra && P.serra.k === k) { SB.grid = P.serra.grid; SB.nid = P.serra.nid; SB.done = P.serra.done; SB.taps = P.serra.taps; SB.queue = Array.isArray(P.serra.queue) ? P.serra.queue : []; }
     if ((P.sk || 0) > k) SB.done = true;                                /* pezzo già scoperto (salvataggi di prima): rifarlo dà solo il premio */
-    SB.grid.forEach((x, i) => { if (x && x.g === SB.goal) SB.grid[i] = { id: SB.nid++, rw: Math.random() < 0.5 ? 'C' : 'M', t: 1 }; });   /* salvataggi di prima: il pezzo nuovo rimasto diventa un premio */
+    SB.grid.forEach((x, i) => { if (x && x.g === SB.goal) SB.grid[i] = { id: SB.nid++, rw: 'E', t: 1 }; });   /* 8/12: cariche, niente cuori o monete dalla Scacchiera */   /* salvataggi di prima: il pezzo nuovo rimasto diventa un premio */
     if (old) { SB.arrive = SB.carried || []; save(); }                /* i pezzi portati entrano dal pulsante quando si apre la Scacchiera */
     return SB;
   }
+  /* 8/12, l'utente (regali degli amici e vincite delle sfide): "ritiri e vanno nel tabellone con un'animazione … (se tabellone pieno, rimangono
+     in mano sul fulmine)": diventano premi della Scacchiera (cuori, cariche, monete) da incassare là con due tocchi; i cuori solo a 0 vite e le
+     cariche solo a 0 cariche (l'utente: "le vite e i cuori si possono prendere solo quando sei a zero … idem con le energie") */
+  function toSerra(items) {
+    const g = getSerra(), cells = []; g.queue = g.queue || [];
+    items.forEach(p => { const i = g.grid.findIndex(x => !x); if (i >= 0) { g.grid[i] = Object.assign({ id: g.nid++ }, p); cells.push(i); } else g.queue.push(Object.assign({}, p)); });
+    save(); return cells;
+  }
+  function serraShow(cells) {                                         /* si va sulla Scacchiera e i premi entrano dal fulmine */
+    const full = !cells.length;
+    if ($('serraScr').classList.contains('on')) { SB.arrive = cells; renderSerra(); arrive(); } else { const g = getSerra(); g.arrive = (g.arrive || []).concat(cells); openSerra(); }
+    if (full) setTimeout(() => toast(T('Scacchiera piena: i premi aspettano sul fulmine ⚡')), 400 * SPD);
+  }
+  const chItems = n => { const out = []; [12, 5, 2, 1].forEach((v, j) => { while (n >= v) { out.push({ rw: 'E', t: 4 - j }); n -= v; } }); return out; };   /* cariche → premi della Scacchiera (12, 5, 2, 1) */
   function openSerra() { getSerra(); if (P.sbSeen !== SB.k) { P.sbSeen = SB.k; save(); } show('serraScr'); renderSerra(); fitSerra(); renderBar(); arrive(); }   /* prima il testo in alto, poi le misure */
   /* tavola nuova coi pezzi della vecchia: entrano dal pulsante uno dopo l'altro (nella v2 uscivano dalla cesta) */
   function arrive() {
@@ -2470,6 +2490,10 @@
   }
   function cashPrize(i) {
     const g = getSerra(), ce = cellEl(i), b = ce ? ce.getBoundingClientRect() : null, x = g.grid[i];
+    regen();
+    /* 8/12: solo a zero; con le vite infinite no (finirebbero nascosti sotto ∞: l'utente pensava che il codice mischiasse cuori e tempo) */
+    if (x && x.rw === 'C' && (P.lives > 0 || infinite())) { snd('errore'); toast(infinite() ? T('Hai le vite infinite: i cuori si prendono quando finiscono ❤️') : T('I cuori si prendono quando finisci le vite ❤️')); return; }
+    if (x && x.rw === 'E' && P.ch > 0) { snd('errore'); toast(T('Le cariche si prendono quando le finisci ⚡')); return; }
     const src = prizeImg(x.rw, x.t);
     const c = S.cash(g, i); if (!c) return;
     if (c.rw === 'C') P.lives += c.val; else if (c.rw === 'E') P.ch += c.val; else P.coins += c.val;
@@ -2596,7 +2620,7 @@
     if (b) b.classList.toggle('badge', D.tasks.some(t => t.have >= t.n && !t.got) || (D.tasks.every(t => t.got) && !D.bonus));
   }
   const rwHtml = ([k, n]) => `+${fmt(n)} ${k === 'coins' ? coinIc : chIc}`;
-  const give = (k, n) => { if (k === 'coins') P.coins += n; else if (k === 'ch') P.ch += n; };
+  const give = (k, n) => { if (k === 'coins') P.coins += n; else if (k === 'ch') toSerra(chItems(n)); };   /* 8/12: le cariche sulla Scacchiera */
   function renderQuest() {
     if (!SRV) {
       $('questBody').innerHTML = tl`<div class="pane"><h3>Missioni del giorno</h3><div class="qnet"><b>${srvFail ? '📡' : '⏳'}</b>${srvFail ? T('<span>Serve internet</span><button class="go" id="qRetry">Riprova</button>') : ''}</div></div>`;
@@ -2626,8 +2650,8 @@
     save(); snd('monete'); const b = btn.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2; sparks(x, y, 14, 50);
     /* 6/12, l'utente: "le monete o fulmini ottenuti devono volare come nei tabelloni verso la topbar" */
     got.forEach(([k, n], j) => setTimeout(() => {
-      const bar = k === 'coins' ? 'cCoins' : 'cCh';
-      flyTo(ART + 'ui/' + (k === 'coins' ? 'moneta' : 'fulmine') + '.webp', x, y, 48, $(bar), () => { renderBar(); bumpBar(bar); });
+      const bar = k === 'coins' ? 'cCoins' : 'cCh', to = k === 'coins' ? $(bar) : document.querySelector('#tabs [data-tab="home"]');   /* le cariche: verso la Scacchiera (Home) */
+      flyTo(ART + 'ui/' + (k === 'coins' ? 'moneta' : 'fulmine') + '.webp', x, y, 48, to, () => { renderBar(); if (k === 'coins') bumpBar(bar); else toast(T('Le cariche sono sulla Scacchiera ⚡')); });
       ftxt(Math.min(Math.max(x, 100), innerWidth - 100), b.top - j * 36, '+' + rwTxt(k === 'coins' ? 'M' : 'E', n));   /* due premi: uno sopra l'altro, dentro lo schermo */
     }, j * 200 * SPD));
     renderBar(); renderQuest();
@@ -2667,9 +2691,11 @@
   const IC = { coins: ART + 'ui/moneta.webp', hammer: ART + 'ui/martello.webp', broom: MY + 'scopa.webp', jolly: MY + 'jolly.webp', inf: MY + 'vite_infinite.webp', ch: ART + 'ui/fulmine.webp' };
   /* 6/12, l'utente: "lo shop, prima le cose che si pagano con le monete, poi con i soldi veri" */
   const SHOP = [
-    { sec: T('Vite'), id: 'v5', name: T('Ricarica completa'), img: MY + 'vita.webp', coins: LIFE_REFILL, gain: { lives: true }, ok: () => !infinite() && P.lives < livesMax() },
-    { sec: T('Cariche'), id: 'e1', name: '+10', img: ART + 'ui/fulmine.webp', coins: 300, gain: { ch: 10 } },
-    { sec: T('Cariche'), id: 'e2', name: '+30', img: ART + 'ui/cassetta_fulmini.webp', coins: 750, gain: { ch: 30 } },
+    /* 8/12, l'utente: "negozio rimuovi le cariche +30 e lascia solo quelle da 10. puoi comprare la ricarica cuori solo quando li hai finiti, sono
+       +5 normale o +8 se hai sbloccato il mese pro. anche le energie puoi comprare la ricarica da 10 solo se sei a zero. unisci le due sezioni
+       in una e dagli il titolo «ricariche»" */
+    { sec: T('Ricariche'), id: 'v5', name: () => '+' + livesMax(), note: T('quando finisci le vite'), img: MY + 'vita.webp', coins: LIFE_REFILL, gain: { lives: true }, ok: () => (regen(), P.lives <= 0 && !infinite()) },
+    { sec: T('Ricariche'), id: 'e1', name: '+10', note: T('quando finisci le cariche'), img: ART + 'ui/fulmine.webp', coins: 300, gain: { ch: 10 }, ok: () => (regen(), P.ch <= 0) },
     { sec: T('Pacchetti'), id: 'b1', name: T('Pacchetto piccolo'), img: ART + 'ui/kit1.webp', eur: '2,99 €', gain: { coins: 1500, pw: 1, infMin: 60, ch: 10 } },
     { sec: T('Pacchetti'), id: 'b2', name: T('Pacchetto grande'), img: ART + 'ui/kit2.webp', eur: '9,99 €', gain: { coins: 6000, pw: 3, infMin: 180, ch: 30 }, tag: T('Popolare') },
     /* 6/12 notte, l'utente: "prepara pacchetti shop più corposi anche" (con le foto del negozio di Royal Match, fino a 99,99 €) */
@@ -2691,7 +2717,8 @@
     $('shopBody').innerHTML = SHOP.map(it => {
       const h = it.sec !== sec0 ? `${sec0 ? '</div>' : ''}<div class="pane"><h3>${it.sec}</h3>` : ''; sec0 = it.sec;
       const btn = it.coins ? `<button class="buy c" data-s="${it.id}"${P.coins >= it.coins && (!it.ok || it.ok()) ? '' : ' disabled'}>${fmt(it.coins)} ${coinIc}</button>` : `<button class="buy" data-s="${it.id}">${priceOf(it.id, it.eur)}${IAPP ? '' : T('<small>prova</small>')}</button>`;
-      return h + `<div class="si${it.tag ? ' tagd' : ''}">${it.tag ? `<span class="rib">${it.tag}</span>` : ''}<img class="p" src="${it.img}" alt=""><span class="tx"><b>${it.name}</b>${it.gain.pw ? icRow(it.gain) : ''}</span>${btn}</div>`;
+      const nm = typeof it.name === 'function' ? it.name() : it.name;
+      return h + `<div class="si${it.tag ? ' tagd' : ''}">${it.tag ? `<span class="rib">${it.tag}</span>` : ''}<img class="p" src="${it.img}" alt=""><span class="tx"><b>${nm}</b>${it.note ? `<small class="snote">${it.note}</small>` : ''}${it.gain.pw ? icRow(it.gain) : ''}</span>${btn}</div>`;
     }).join('') + '</div>';
     $('shopBody').querySelectorAll('[data-s]').forEach(b => b.onclick = () => buy(b.dataset.s, b));
   }
@@ -2709,7 +2736,7 @@
     if (g.lives) { P.lives = livesMax(); P.livesAt = now(); }
     save(); snd('acquisto'); renderBar(); if (g.coins) bumpBar('cCoins'); if (g.infMin) bumpBar('cLives');
     if (btn) { const b = btn.getBoundingClientRect(); sparks(b.left + b.width / 2, b.top + b.height / 2, 14, 50); }
-    toast('✓ ' + it.name); if ($('shopScr').classList.contains('on')) renderShop();
+    toast('✓ ' + (typeof it.name === 'function' ? it.name() : it.name)); if ($('shopScr').classList.contains('on')) renderShop();
   }
 
   /* ---------- acquisti veri (6/12): plugin @capgo/native-purchases (StoreKit 2 su iPhone, Google Play Billing su Android).
@@ -2796,10 +2823,10 @@
     return P.pass;
   }
   function passAdd(n) { const p = passState(); p.pts += n; }
-  const passClaimable = p => { const t = passTier(p.pts); for (let k = 0; k < t; k++) { if (!p.got.includes(k)) return true; if (p.pro && !p.gotP.includes(k)) return true; } return false; };
+  const passClaimable = p => { const t = passTier(p.pts), ok = r => !(r[0] === 'ch' && P.ch > 0); for (let k = 0; k < t; k++) { if (!p.got.includes(k) && ok(PASS_FREE[k])) return true; if (p.pro && !p.gotP.includes(k) && ok(PASS_PRO[k])) return true; } return false; };   /* le cariche: solo a 0 (8/12) */
   function passIcon(r) {
     const [k, v] = r;
-    if (k === 'coins') return [IC.coins, fmt(v)]; if (k === 'ch') return [IC.ch, v]; if (k === 'inf') return [IC.inf, v >= 60 ? v / 60 + 'h' : v + '′'];
+    if (k === 'coins') return [IC.coins, fmt(v)]; if (k === 'ch') return [IC.ch, v]; if (k === 'inf') return [IC.inf, v < 60 ? v + '′' : v % 60 ? Math.floor(v / 60) + 'h' + v % 60 + '′' : v / 60 + 'h'];   /* 90 → 1h30′ (prima «1.5h») */
     if (k === 'stars') return [ART + 'ui/stella.webp', v]; if (k === 'chest') return [CHEST_IMG, ''];
     if (v === 'all') return [IC.hammer, '×4'];
     const pw = POWERS.find(x => x.id === v); return [pw ? pw.img : IC.hammer, 1];
@@ -2821,8 +2848,8 @@
     const lo = passAt(t - 1), hi = t < PASS_N ? passAt(t) : lo, pct = t < PASS_N ? (p.pts - lo) / (hi - lo) * 100 : 100;
     const days = Math.floor(left / 864e5), hrs = Math.floor(left % 864e5 / 36e5);
     const card = (r, k, pro) => {
-      const [im0, n] = passIcon(r), im = r[0] === 'chest' ? (pro ? CHEST_PRO : CHEST_IMG) : im0, reached = k < t, got = (pro ? p.gotP : p.got).includes(k), can = reached && !got && (!pro || p.pro);
-      return `<div class="psR${pro ? ' pro' : ''}${can ? ' ok' : ''}${got ? ' got' : ''}${r[0] === 'chest' ? ' chest' : ''}" data-k="${k}" data-pro="${pro ? 1 : 0}"><img class="ic" src="${im}" alt="">` +
+      const [im0, n] = passIcon(r), im = r[0] === 'chest' ? (pro ? CHEST_PRO : CHEST_IMG) : im0, reached = k < t, got = (pro ? p.gotP : p.got).includes(k), zero = r[0] === 'ch' && P.ch > 0, can = reached && !got && (!pro || p.pro) && !zero;
+      return `<div class="psR${pro ? ' pro' : ''}${can ? ' ok' : ''}${reached && !got && zero && (!pro || p.pro) ? ' zero' : ''}${got ? ' got' : ''}${r[0] === 'chest' ? ' chest' : ''}" data-k="${k}" data-pro="${pro ? 1 : 0}"><img class="ic" src="${im}" alt="">` +
         (n !== '' ? `<span class="n">${n}</span>` : '') + (got ? '<span class="ck">✔</span>' : pro && !p.pro ? `<img class="lk" src="${MY}lucchetto.webp" alt="">` : '') + '</div>';
     };
     const cut = `<div class="psCut"><img src="${MY}lucchetto.webp" alt=""></div>`;   /* la riga d'oro col lucchetto: fin qui sei arrivato */
@@ -2868,6 +2895,7 @@
         if (!e.classList.contains('ok')) {
           if (e.classList.contains('got')) return;
           if (pro && !p2.pro) { snd('tasto'); proAsk(); } else if (k >= passTier(p2.pts)) { snd('errore'); const m = passAt(k) - p2.pts; toast(m === 1 ? T('Manca 1 fusione') : tl`Mancano ${m} fusioni`); }
+          else if (e.classList.contains('zero')) { snd('errore'); toast(T('Le cariche si prendono quando le finisci ⚡')); }
           return;
         }
         (pro ? p2.gotP : p2.got).push(k); EV('ps', k + 1, pro ? 1 : 0); passGive((pro ? PASS_PRO : PASS_FREE)[k], e); save(); renderBar(); renderPass();
@@ -3729,7 +3757,8 @@
      100 monete e 1 cuore. sfida in differita di massimo 3 giorni, se non viene fatta dall'altro, decade". Scelte: vince «meno tempo o meno
      mosse, selezionabile da chi crea la sfida»; amici con link d'invito + codice; un regalo al giorno a ogni amico; pareggio e sfida scaduta
      o rifiutata: monete restituite. Dati in Firebase (regole in v3/firebase/regole_amici.json): fcode, friends, fgift, chal, chin ("gifts" è già della v2). */
-  const FC_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', CH_STAKE = 50, CH_WIN = 100, CH_DAYS = 3, CH_MAXMV = 60;
+  const FC_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', CH_STAKE = 40, CH_WIN = 80,   /* 8/12, l'utente: "la sfida facciamola diventare 40 monete che diventano 80" */
+    CH_DAYS = 3, CH_MAXMV = 60;
   const SITE = 'https://dierv.github.io/mergetest/v3/';
   const fcodeOf = (uid, salt) => { let h = 2166136261; const t = uid + (salt ? ':' + salt : ''); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
     let c = ''; for (let k = 0; k < 6; k++) c += FC_ABC[(h >>> (5 * k)) & 31]; return c; };
@@ -3836,7 +3865,14 @@
   }
   function chClaim(id, el) {
     const c = FR.chals.find(x => x.id === id), pr = c && chPrize(c); if (!pr) return;
-    P.chDone[id] = 1; P.coins += pr.coins; P.lives += pr.lives; save(); EV('cw', pr.coins, pr.lives);
+    P.chDone[id] = 1; EV('cw', pr.coins, pr.lives);
+    if (pr.lives) {                                                    /* vinta: 80 monete e 1 cuore vanno sulla Scacchiera */
+      save(); snd('monete'); renderFriends(); frBadge();
+      serraShow(toSerra([{ rw: 'M', t: 3 }, { rw: 'C', t: 1 }]));
+      setTimeout(() => toast(T('La vincita è sulla Scacchiera: toccala due volte')), 900 * SPD);
+      return;
+    }
+    P.coins += pr.coins; save();
     const b = el.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
     for (let k = 0; k < 5; k++) setTimeout(() => flyTo(IC.coins, x + (k - 2) * 14, y, 40, $('cCoins'), () => { renderBar(); bumpBar('cCoins'); }), k * 90 * SPD);
     if (pr.lives) setTimeout(() => flyTo(MY + 'vita.webp', x, y, 48, $('cLives'), () => { renderBar(); bumpBar('cLives'); }), 220 * SPD);
@@ -3942,8 +3978,10 @@
     let n = 0;
     for (const f of from) { try { await db(`fgift/${me}/${f}`, 'DELETE'); n++; delete FR.gifts[f]; } catch (e) { break; } }
     if (!n) { toast(T('📡 Serve internet')); return; }
-    P.lives += n; P.ch += 5 * n; save(); renderBar(); bumpBar('cLives'); bumpBar('cCh'); snd('monete'); EV('fgc', n);
-    toast(tl`+${n} vite e +${5 * n} energie dagli amici`); renderFriends();
+    const items = []; for (let k = 0; k < n; k++) items.push({ rw: 'C', t: 1 }, { rw: 'E', t: 3 });   /* 1 cuore e 5 cariche per regalo */
+    EV('fgc', n); snd('monete'); renderFriends(); frBadge();
+    serraShow(toSerra(items));
+    setTimeout(() => toast(n === 1 ? T('Il regalo è sulla Scacchiera: toccalo due volte') : tl`${n} regali sulla Scacchiera: toccali due volte`), 900 * SPD);
   }
   const AMI = n => `<img class="ami" src="${MY}amici/${n}.webp" alt="">`, FRUIT = `<img class="ami" src="${ART}mondo1/minigioco/frutto1.webp" alt="">`;
   function friendRow(f) {
