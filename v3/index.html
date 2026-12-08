@@ -1053,7 +1053,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261208-2051</p>
+    <p class="ver" id="ver">versione 20261208-2149</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -1086,20 +1086,21 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261208-2051"></script>
-<script src="lingua.js?v=20261208-2051"></script>
-<script src="../v2/suoni.js?v=20261208-2051"></script>
-<script src="musica.js?v=20261208-2051"></script>
-<script src="logica.js?v=20261208-2051"></script>
-<script src="livelli.js?v=20261208-2051"></script>
-<script src="serra.js?v=20261208-2051"></script>
-<script src="puzzle.js?v=20261208-2051"></script>
-<script src="mondo.js?v=20261208-2051"></script>
-<script src="minigioco.js?v=20261208-2051"></script>
-<script src="prova.js?v=20261208-2051"></script>
-<script src="prova_regole.js?v=20261208-2051"></script>
-<script src="prova_v3.js?v=20261208-2051"></script>
-<script src="prova_v4.js?v=20261208-2051"></script>
+<script src="lingua_en.js?v=20261208-2149"></script>
+<script src="lingua.js?v=20261208-2149"></script>
+<script src="../v2/suoni.js?v=20261208-2149"></script>
+<script src="musica.js?v=20261208-2149"></script>
+<script src="logica.js?v=20261208-2149"></script>
+<script src="livelli.js?v=20261208-2149"></script>
+<script src="serra.js?v=20261208-2149"></script>
+<script src="puzzle.js?v=20261208-2149"></script>
+<script src="mondo.js?v=20261208-2149"></script>
+<script src="minigioco.js?v=20261208-2149"></script>
+<script src="prova.js?v=20261208-2149"></script>
+<script src="prova_regole.js?v=20261208-2149"></script>
+<script src="prova_v3.js?v=20261208-2149"></script>
+<script src="prova_v4.js?v=20261208-2149"></script>
+<script src="prova_v5.js?v=20261208-2149"></script>
 <script>
 (function () {
   'use strict';
@@ -4296,10 +4297,14 @@
   const P4K = 'semeV3.provaV4', is4 = set => typeof set === 'string' && set.slice(0, 3) === 'V4.';
   (window.V3_PROVA_V4 || []).forEach((Lb, b) => { if (Lb && Lb.length) PSERIE.push({ id: '4.' + (b + 1), L: Lb, set: 'V4.' + (b + 1), key: P4K + '.' + (b + 1) }); });
   if (LANG === 'en') (window.V3_PROVA_V4 || []).forEach(Lb => Lb.forEach(l => { if (l.hint) l.hint = enHint(l.hint); }));
+  /* 8/12 notte, versione 5 (l'utente, dopo le 80 prove: "mischia di piu gli ostacoli! … sarebbe forte anche avere 3 4 5 ostacoli diversi
+     per livello", "proponimene solo altri 10 misti di test, indicami quali sarebbero facili, normali e difficili"): prova_v5.js, 10 prove
+     miste; ?prova=5 o il pulsantino «V5» in fondo agli altri elenchi. Le classi stanno in tools/prova5_dati.json (e nella risposta a lui). */
+  if ((window.V3_PROVA_V5 || []).length) PSERIE.push({ id: '5', L: window.V3_PROVA_V5, set: 'V5', key: 'semeV3.provaV5' });
   const pr4Last = () => { let v = ''; try { v = localStorage.getItem(P4K + '.ultimo') || ''; } catch (e) { /* niente */ } return PSERIE.some(x => x.id === v) ? v : '4.1'; };
   function prUse(id) { const x = PSERIE.find(y => y.id === id) || PSERIE[0]; if (!x) return; PROVA = x.L; PSET = x.set; PRK = x.key; if (is4(x.set)) { try { localStorage.setItem(P4K + '.ultimo', x.id); } catch (e) { /* pieno */ } } }
-  const prTitOf = set => is4(set) ? T('Prove') + ' 4 · ' + ((+set.slice(3) - 1) * 100 + 1) + '–' + (+set.slice(3) * 100) : set === 'R' ? T('Prove: regole nuove') : set === 'V3' ? T('Prove: versione 3') : T('Prove di difficoltà') + (set > 1 ? ' ' + set : '');
-  const prCorto = set => set === 'R' ? T('Regole') : set === 'V3' ? 'V3' : T('Serie') + ' ' + set;
+  const prTitOf = set => is4(set) ? T('Prove') + ' 4 · ' + ((+set.slice(3) - 1) * 100 + 1) + '–' + (+set.slice(3) * 100) : set === 'R' ? T('Prove: regole nuove') : set === 'V3' ? T('Prove: versione 3') : set === 'V5' ? T('Prove') + ' 5 · ' + T('miste') : T('Prove di difficoltà') + (set > 1 ? ' ' + set : '');
+  const prCorto = set => set === 'R' ? T('Regole') : set === 'V3' || set === 'V5' ? set : T('Serie') + ' ' + set;
   const prTit = () => prTitOf(PSET);
   const VOTI ={ facile: T('facile'), giusta: T('giusta'), difficile: T('difficile') };
   const prGet = () => { try { return JSON.parse(localStorage.getItem(PRK) || '{}') || {}; } catch (e) { return {}; } };
@@ -4316,10 +4321,10 @@
   function prVote(k, v, key) { const o = prGet(); if (!o[k]) return; o[k][key || 'voto'] = v; try { localStorage.setItem(PRK, JSON.stringify(o)); } catch (e) { /* pieno */ } }
   function prList() {
     const o = prGet();
-    const c = ov(`<h2>${prTit()}</h2><p class="chP"${is4(PSET) ? ' hidden' : ''}>${typeof PSET === 'string' || PSET > 1 ? T('Gioca le 10 prove: niente vite, niente poteri. Alla fine di ognuna tocca com\'era: facile, giusta o difficile. Poi copia i risultati e mandali a Claude.') : T('Gioca le 10 prove: niente vite, niente poteri. Poi scrivi a Claude l\'ordine dalla più facile alla più difficile (per esempio 4, 9, 1…) e incolla i risultati.')}</p>` +
+    const c = ov(`<h2>${prTit()}</h2><p class="chP"${is4(PSET) || PSET === 'V5' ? ' hidden' : ''}>${typeof PSET === 'string' || PSET > 1 ? T('Gioca le 10 prove: niente vite, niente poteri. Alla fine di ognuna tocca com\'era: facile, giusta o difficile. Poi copia i risultati e mandali a Claude.') : T('Gioca le 10 prove: niente vite, niente poteri. Poi scrivi a Claude l\'ordine dalla più facile alla più difficile (per esempio 4, 9, 1…) e incolla i risultati.')}</p>` +
       `<div class="prL">${PROVA.map((Lp, k) => `<button class="prB${o[k] ? (o[k].w ? ' w' : ' l') : ''}" data-k="${k}"><b>${k + 1}</b><small>${prTxt(o[k])}</small></button>`).join('')}</div>` +
       `<button class="bt" id="prCopy">${T('Copia i risultati')}</button>` +
-      `<div class="prSwR">${PSERIE.filter(x => !is4(x.set) && x.set !== PSET).map(x => `<button class="prSw" data-s="${x.id}">${prCorto(x.set)}</button>`).join('')}${!is4(PSET) && PSERIE.some(x => is4(x.set)) ? `<button class="prSw" data-s="${pr4Last()}">V4</button>` : ''}</div>` +
+      `<div class="prSwR">${PSERIE.filter(x => !is4(x.set) && x.set !== 'V5' && x.set !== PSET).map(x => `<button class="prSw" data-s="${x.id}">${prCorto(x.set)}</button>`).join('')}${!is4(PSET) && PSERIE.some(x => is4(x.set)) ? `<button class="prSw" data-s="${pr4Last()}">V4</button>` : ''}${PSET !== 'V5' && PSERIE.some(x => x.set === 'V5') ? `<button class="prSw" data-s="5">V5</button>` : ''}</div>` +
       `<button class="bt lite" id="nBtn">${T('Chiudi')}</button>`);
     if (is4(PSET)) {                                                  /* i blocchi della versione 4, in cima */
       const st4 = x => { let q = {}; try { q = JSON.parse(localStorage.getItem(x.key) || '{}') || {}; } catch (e) { /* niente */ } const ks = Object.keys(q); return ks.filter(k => q[k].w).length >= x.L.length ? ' w' : ks.length ? ' p' : ''; };
@@ -4357,7 +4362,7 @@
     c.querySelector('#againBtn').onclick = () => { snd('tasto'); closeOv(); prGo(k); };
     c.querySelector('#nBtn').onclick = () => { snd('tasto'); closeOv(); goHome(); prList(); };
   }
-  if (Q.get('prova') === 'regole') prUse('r'); else if (Q.get('prova') === '3') prUse('3');   /* ?prova=regole: le prove con le regole nuove; ?prova=3: la versione 3 */
+  if (Q.get('prova') === 'regole') prUse('r'); else if (Q.get('prova') === '3') prUse('3'); else if (Q.get('prova') === '5') prUse('5');   /* ?prova=regole: le prove con le regole nuove; ?prova=3: la versione 3; ?prova=5: le 10 miste */
   else if (/^4(\.[1-8])?$/.test(Q.get('prova') || '')) prUse(Q.get('prova') === '4' ? pr4Last() : Q.get('prova'));   /* ?prova=4: la versione 4, dal blocco dove eri rimasto; ?prova=4.3: il blocco 3 */
   if (Q.has('prova') && PROVA.length) setTimeout(prList, 900);
   async function chRetry() { const o = P.chOut || {}; for (const id of Object.keys(o)) { try { await db(`chal/${id}/r${o[id][0]}`, 'PUT', o[id][1]); delete o[id]; save(); } catch (e) { return; } } }

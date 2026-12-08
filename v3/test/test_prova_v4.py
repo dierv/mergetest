@@ -92,7 +92,7 @@ with sync_playwright() as p:
     ok(pg.locator('#ov.on h2').inner_text() == 'Prove 4 · 1–100' and pg.locator('#ov.on .prSw[data-s="4.3"].p').count() == 1 and pg.locator('#ov.on .prB.w, #ov.on .prB.l').count() == 0, 'blocco 1: niente giocato; il pulsantino del blocco 3 è segnato come cominciato')
     # le altre serie, e ritorno
     pg.locator('#ov.on .prSw[data-s="3"]').click(); pg.wait_for_timeout(400)
-    ok(pg.locator('#ov.on h2').inner_text() == 'Prove: versione 3' and pg.locator('#ov.on .prSw[data-s^="4."]').count() == 1 and pg.locator('#ov.on .prSw').count() == 3, 'versione 3: in fondo le altre due serie e la versione 4')
+    ok(pg.locator('#ov.on h2').inner_text() == 'Prove: versione 3' and pg.locator('#ov.on .prSw[data-s^="4."]').count() == 1 and pg.locator('#ov.on .prSw').count() == 4, 'versione 3: in fondo le altre due serie, la versione 4 e la 5')
     pg.locator('#ov.on .prSw[data-s^="4."]').click(); pg.wait_for_timeout(400)
     ok(pg.locator('#ov.on h2').inner_text() == 'Prove 4 · 1–100', 'dalla versione 3 si torna alla versione 4, al blocco di prima')
     # blocco 8: il buio si vede

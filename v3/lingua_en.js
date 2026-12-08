@@ -549,6 +549,7 @@ window.V3_EN_DICT = {
 "Prove: regole nuove": "Tests: new rules",
 "Prove: versione 3": "Tests: version 3",
 "Prove": "Tests",
+"miste": "mixed",
 "Regole": "Rules",
 "Serie": "Series",
 "<h2>Prova {0}</h2><p>{1}</p><button class=\"bt\" id=\"okBtn\">Ho capito!</button>": "<h2>Test {0}</h2><p>{1}</p><button class=\"bt\" id=\"okBtn\">Got it!</button>",

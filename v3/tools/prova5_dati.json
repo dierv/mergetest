@@ -1,0 +1,466 @@
+[
+ {
+  "prova": 1,
+  "classe": "normale",
+  "blocco": 4,
+  "ricetta": "misto5",
+  "ostacoli": "bfvz",
+  "tipi": 4,
+  "mosse": 20,
+  "stima": 18.2,
+  "rapporto": 1.1,
+  "vinceUtente": 68,
+  "attento": 98,
+  "istinto": 48,
+  "caso": 8,
+  "par": 10,
+  "lavoro": 13,
+  "lanterne": false,
+  "obiettivi": [
+   {
+    "ant": true
+   },
+   {
+    "vase": true
+   },
+   {
+    "bush": true
+   }
+  ],
+  "mappa": [
+   "v2 . f . v2",
+   "B . B . B",
+   "4 5 z6 5 4",
+   "5 4 5 4 5"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "prova": 2,
+  "classe": "difficile",
+  "blocco": 4,
+  "ricetta": "misto5",
+  "ostacoli": "brsvz",
+  "tipi": 5,
+  "mosse": 23,
+  "stima": 26.5,
+  "rapporto": 0.87,
+  "vinceUtente": 32,
+  "attento": 57,
+  "istinto": 28,
+  "caso": 0,
+  "par": 14,
+  "lavoro": 20,
+  "lanterne": false,
+  "obiettivi": [
+   {
+    "rovo": true
+   },
+   {
+    "palude": true
+   },
+   {
+    "bush": true
+   }
+  ],
+  "mappa": [
+   "v b . b v",
+   "r5 B B B r5",
+   "4 z6 4 z6 4",
+   "s5 4 s6 5 s6"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   6,
+   3,
+   1
+  ]
+ },
+ {
+  "prova": 3,
+  "classe": "facile",
+  "blocco": 5,
+  "ricetta": "misto5",
+  "ostacoli": "brsv",
+  "tipi": 4,
+  "mosse": 20,
+  "stima": 13.4,
+  "rapporto": 1.49,
+  "vinceUtente": 96,
+  "attento": 93,
+  "istinto": 61,
+  "caso": 9,
+  "par": 9,
+  "lavoro": 15,
+  "lanterne": false,
+  "obiettivi": [
+   {
+    "rovo": true
+   },
+   {
+    "palude": true
+   },
+   {
+    "bush": true
+   }
+  ],
+  "mappa": [
+   ". v . v .",
+   "b r6 . r7 B",
+   "7 5 7 6 7",
+   "5 s7 s6 s7 5"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   6,
+   3,
+   1
+  ]
+ },
+ {
+  "prova": 4,
+  "classe": "difficile",
+  "blocco": 5,
+  "ricetta": "misto5",
+  "ostacoli": "bmsx",
+  "tipi": 4,
+  "mosse": 16,
+  "stima": 19.2,
+  "rapporto": 0.83,
+  "vinceUtente": 27,
+  "attento": 31,
+  "istinto": 7,
+  "caso": 2,
+  "par": 11,
+  "lavoro": 13,
+  "lanterne": false,
+  "obiettivi": [
+   {
+    "palude": true
+   },
+   {
+    "bush": true
+   }
+  ],
+  "mappa": [
+   "x6 . . . x7",
+   "B5 B . B b",
+   "7 m 7 m 5",
+   "s6 7 s6 5 s6"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   6,
+   3,
+   1
+  ]
+ },
+ {
+  "prova": 5,
+  "classe": "normale",
+  "blocco": 6,
+  "ricetta": "misto5",
+  "ostacoli": "bvy",
+  "tipi": 3,
+  "mosse": 19,
+  "stima": 17.2,
+  "rapporto": 1.11,
+  "vinceUtente": 69,
+  "attento": 93,
+  "istinto": 65,
+  "caso": 10,
+  "par": 13,
+  "lavoro": 13,
+  "lanterne": false,
+  "obiettivi": [
+   {
+    "farfalla": true
+   },
+   {
+    "vase": true
+   },
+   {
+    "bush": true
+   }
+  ],
+  "mappa": [
+   ". . v . .",
+   "b b B B B",
+   "6y 7 6 8 6y",
+   "8 6 8 6 7"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   6,
+   3,
+   1
+  ]
+ },
+ {
+  "prova": 6,
+  "classe": "facile",
+  "blocco": 6,
+  "ricetta": "misto5",
+  "ostacoli": "brxz",
+  "tipi": 4,
+  "mosse": 18,
+  "stima": 12.2,
+  "rapporto": 1.47,
+  "vinceUtente": 95,
+  "attento": 97,
+  "istinto": 78,
+  "caso": 5,
+  "par": 8,
+  "lavoro": 9,
+  "lanterne": false,
+  "obiettivi": [
+   {
+    "rovo": true
+   },
+   {
+    "bush": true
+   },
+   {
+    "zolla": true
+   }
+  ],
+  "mappa": [
+   ". . x5 . .",
+   ". r8 b r8 .",
+   "8 6 z8 6 8",
+   "6 8 7 8 7"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "prova": 7,
+  "classe": "difficile",
+  "blocco": 7,
+  "ricetta": "misto5",
+  "ostacoli": "bsvxy",
+  "tipi": 5,
+  "mosse": 22,
+  "stima": 26,
+  "rapporto": 0.85,
+  "vinceUtente": 28,
+  "attento": 49,
+  "istinto": 10,
+  "caso": 0,
+  "par": 17,
+  "lavoro": 19,
+  "lanterne": false,
+  "obiettivi": [
+   {
+    "farfalla": true
+   },
+   {
+    "palude": true
+   },
+   {
+    "bush": true
+   }
+  ],
+  "mappa": [
+   "v2 . x6 . v2",
+   "B B9 B B b",
+   "9 7y 9 8y 7",
+   "s8 9 s8 9 s8"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "prova": 8,
+  "classe": "normale",
+  "blocco": 7,
+  "ricetta": "misto5",
+  "ostacoli": "brwyz",
+  "tipi": 5,
+  "mosse": 16,
+  "stima": 15.1,
+  "rapporto": 1.06,
+  "vinceUtente": 64,
+  "attento": 97,
+  "istinto": 57,
+  "caso": 9,
+  "par": 8,
+  "lavoro": 10,
+  "lanterne": false,
+  "obiettivi": [
+   {
+    "farfalla": true
+   },
+   {
+    "ragnatela": true
+   },
+   {
+    "bush": true
+   }
+  ],
+  "mappa": [
+   ". w . w .",
+   ". . b . .",
+   "B r8 B7 r9 b",
+   "z8 7 9y 7 z8",
+   "7 9 8 9 7"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "prova": 9,
+  "classe": "facile",
+  "blocco": 8,
+  "ricetta": "misto5",
+  "ostacoli": "Dblw",
+  "tipi": 3,
+  "mosse": 21,
+  "stima": 13.7,
+  "rapporto": 1.53,
+  "vinceUtente": 96,
+  "attento": 97,
+  "istinto": 91,
+  "caso": 13,
+  "par": 10,
+  "lavoro": 10,
+  "lanterne": true,
+  "obiettivi": [
+   {
+    "lanterna": true
+   },
+   {
+    "ragnatela": true
+   },
+   {
+    "bush": true
+   }
+  ],
+  "mappa": [
+   ". w . w .",
+   "B b l B B8",
+   "9 10 9 8 10",
+   "10 9 8 10 9"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   8,
+   4,
+   2,
+   1
+  ],
+  "buio": [
+   ".....",
+   ".....",
+   "..#..",
+   ".###.",
+   "#####",
+   ".###.",
+   "..#.."
+  ]
+ },
+ {
+  "prova": 10,
+  "classe": "normale",
+  "blocco": 8,
+  "ricetta": "misto5",
+  "ostacoli": "bwz",
+  "tipi": 3,
+  "mosse": 20,
+  "stima": 18.7,
+  "rapporto": 1.07,
+  "vinceUtente": 64,
+  "attento": 76,
+  "istinto": 41,
+  "caso": 4,
+  "par": 11,
+  "lavoro": 16,
+  "lanterne": false,
+  "obiettivi": [
+   {
+    "ragnatela": true
+   },
+   {
+    "zolla": true
+   },
+   {
+    "bush": true
+   }
+  ],
+  "mappa": [
+   "w . . . w",
+   ". B . B .",
+   "b B10 B B b8",
+   "9 8 z9 10 9",
+   "8 9 8 9 10"
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   8,
+   4,
+   2,
+   1
+  ]
+ }
+]

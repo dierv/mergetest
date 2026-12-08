@@ -5,7 +5,7 @@ import datetime, os, re
 f = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'index.html')
 v = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d-%H%M')
 s = open(f, encoding='utf-8').read()
-s = re.sub(r'(logica|livelli|serra|mondo|minigioco|puzzle|musica|lingua|lingua_en|suoni|prova_regole|prova_v3|prova_v4|prova)\.js\?v=[\d-]+', lambda m: f'{m.group(1)}.js?v={v}', s)
+s = re.sub(r'(logica|livelli|serra|mondo|minigioco|puzzle|musica|lingua|lingua_en|suoni|prova_regole|prova_v3|prova_v4|prova_v5|prova)\.js\?v=[\d-]+', lambda m: f'{m.group(1)}.js?v={v}', s)
 s = re.sub(r'versione \d{8}-\d{4}', 'versione ' + v, s)
 open(f, 'w', encoding='utf-8').write(s)
 print('versione', v)
