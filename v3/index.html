@@ -446,6 +446,10 @@
   .chOpt { display: flex; gap: 6px; margin: 8px 0; } .chOpt button { flex: 1; padding: 8px 4px; border-radius: 12px; border: 2px solid #c9b48a; background: #fff8e6; color: #6b5030; font-weight: 900; font-size: 15px; }
   .chOpt button.on { background: linear-gradient(#ffd85c, #f5b21c); border-color: #b5790d; color: #5a3500; }
   .chOpt.gs button img { display: block; width: 42px; height: 42px; margin: 0 auto 2px; } .chOpt.gs small { font-size: 11px; line-height: 1.1; display: block; }
+  .prL { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; } .prB { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 12px; border: 2px solid #c9b48a; background: #fff8e6; color: #6b5030; text-align: left; }
+  .prB b { font: 900 22px var(--fd); color: var(--navy); width: 26px; text-align: center; flex: none; } .prB small { font-size: 11.5px; font-weight: 700; line-height: 1.15; }
+  .prB.w { background: #e3f6d4; border-color: #7cb85a; } .prB.l { background: #ffe4dc; border-color: #d98a76; }
+  textarea.prT { width: 100%; height: 220px; font-size: 13px; border-radius: 10px; padding: 8px; }   /* prove di difficoltà (8/12) */
   .chP.small { font-size: 13px; margin-top: 2px; } img.chG { width: 22px; height: 22px; vertical-align: -6px; margin-right: 2px; }   /* sfide a tempo (8/12) */
   img.chG.big { display: block; width: 64px; height: 64px; margin: 0 auto 4px; } .chBig small { display: block; font-size: 15px; }
   .chP { font-size: 15px; } .chBig { font: 900 34px var(--fd); color: var(--navy); margin: 6px 0; }
@@ -1036,7 +1040,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261208-1044</p>
+    <p class="ver" id="ver">versione 20261208-1053</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -1069,16 +1073,17 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261208-1044"></script>
-<script src="lingua.js?v=20261208-1044"></script>
-<script src="../v2/suoni.js?v=20261208-1044"></script>
-<script src="musica.js?v=20261208-1044"></script>
-<script src="logica.js?v=20261208-1044"></script>
-<script src="livelli.js?v=20261208-1044"></script>
-<script src="serra.js?v=20261208-1044"></script>
-<script src="puzzle.js?v=20261208-1044"></script>
-<script src="mondo.js?v=20261208-1044"></script>
-<script src="minigioco.js?v=20261208-1044"></script>
+<script src="lingua_en.js?v=20261208-1053"></script>
+<script src="lingua.js?v=20261208-1053"></script>
+<script src="../v2/suoni.js?v=20261208-1053"></script>
+<script src="musica.js?v=20261208-1053"></script>
+<script src="logica.js?v=20261208-1053"></script>
+<script src="livelli.js?v=20261208-1053"></script>
+<script src="serra.js?v=20261208-1053"></script>
+<script src="puzzle.js?v=20261208-1053"></script>
+<script src="mondo.js?v=20261208-1053"></script>
+<script src="minigioco.js?v=20261208-1053"></script>
+<script src="prova.js?v=20261208-1053"></script>
 <script>
 (function () {
   'use strict';
@@ -1663,7 +1668,7 @@
   let aimEl = null, ghostEl = null;
 
   var dbgNext = false, dbgRun = false, lvT0 = 0;
-  var chRun = null, chTick = 0;                                      /* sfida in corso (amici, 7/12 sera) */              /* livello di prova dal menu Debug (solo sul web) */
+  var chRun = null, chTick = 0, prRun = null;                         /* prRun: prova di difficoltà in corso (8/12) */                                      /* sfida in corso (amici, 7/12 sera) */              /* livello di prova dal menu Debug (solo sul web) */
   function start(i, any) {                                           /* any: solo le prove (__v3.start) aprono un livello qualsiasi come vero */
     /* 7/12, Giulia al livello 202 con 1 stella: un livello di prova del menu Debug (201 · Rovi), perso e rigiocato con «Riprova», diventava
        un livello vero e alla vittoria portava il livello raggiunto a 201. Ora «Riprova» resta di prova e, per sicurezza, un livello oltre
@@ -1832,7 +1837,7 @@
 
   /* ---------- poteri ---------- */
   function renderPowers() {
-    if (chRun && !chRun.mg) { $('pws').innerHTML = ''; $('pws')._pk = null; return; }   /* in sfida niente poteri: conta solo la bravura */
+    if ((chRun && !chRun.mg) || prRun) { $('pws').innerHTML = ''; $('pws')._pk = null; return; }   /* in sfida niente poteri: conta solo la bravura */
     patch($('pws'), POWERS.map(p => {
       if (!P.pwOn[p.id]) return tl`<button class="pw lock" data-p="${p.id}"><img class="i" src="${p.img}" alt=""><img class="lk" src="${MY}lucchetto.webp" alt=""><b>liv. ${p.at + 1}</b></button>`;
       const n = P.pw[p.id] || 0;
@@ -1932,7 +1937,7 @@
     pop(aimEl.firstChild, res.special ? 1.6 : 1.25); drawNext();
     /* la prima volta che compare uno speciale, la spiegazione (6/12, l'utente: "appena compaiono c'é la spiegazione") */
     const seen = P.spSeen || (P.spSeen = {});
-    const nk = chRun ? null : res.ape && !seen.ape ? 'ape' : res.special && !seen[res.special] ? res.special : null;   /* in sfida il tempo corre: niente spiegazioni */
+    const nk = chRun || prRun ? null : res.ape && !seen.ape ? 'ape' : res.special && !seen[res.special] ? res.special : null;   /* in sfida il tempo corre: niente spiegazioni */
     if (nk) { seen[nk] = 1; save(); await spExplain(nk); }
     busy = false; lvSave();
     drawMoves();
@@ -2328,6 +2333,7 @@
   }
   async function finish() {
     await wait(350);
+    if (prRun) { const k = prRun.k, win = s.done === 'win'; snd(win ? 'fine' : 'errore'); prSet(k, { win, left: s.moves }); prEnd(k, win); return; }   /* prova di difficoltà */
     if (chRun && !chRun.mg) { snd(s.done === 'win' ? 'fine' : 'errore'); chDone(Object.assign({ ok: s.done === 'win', mv: s.used, ms: chRun.endMs || Math.round(now() - chRun.t0) }, chBest())); return; }   /* sfida: niente premi del livello */
     if (s.done === 'win') {
       const coins = L[lvI].hard ? WIN_HARD : WIN_COINS;
@@ -2373,6 +2379,8 @@
   $('backBtn').onclick = () => {
     if (busy) return; snd('tasto');
     if (s && s.done === 'win') { goHome(); return; }
+    if (prRun) { const k = prRun.k, c2 = ov(`<h2>${T('Lasci la prova?')}</h2><button class="bt alt" id="yBtn">${T('Lascia')}</button><button class="bt lite" id="nBtn">${T('Resta')}</button>`);
+      c2.querySelector('#yBtn').onclick = () => { closeOv(); prSet(k, { quit: true }); prRun = null; goHome(); prList(); }; c2.querySelector('#nBtn').onclick = () => closeOv(); return; }
     if (chRun && !chRun.mg) { const c2 = ov(`<h2>${T('Vuoi arrenderti?')}</h2><p>${chRun.c.tl ? T('Conta il pezzo più alto che hai fatto.') : T('La sfida conta come non finita.')}</p><button class="bt alt" id="yBtn">${T('Arrenditi')}</button><button class="bt lite" id="nBtn">${T('Resta')}</button>`);
       c2.querySelector('#yBtn').onclick = () => { closeOv(); if (chRun) chDone(Object.assign({ ok: false, mv: s.used, ms: Math.round(now() - chRun.t0) }, chBest())); }; c2.querySelector('#nBtn').onclick = () => closeOv(); return; }
     const c = ov(tl`<h2>Vuoi uscire dal livello?</h2>${P.inLv ? T('<p>Perderai una vita.</p>') : ''}<button class="bt alt" id="yBtn">Esci</button><button class="bt lite" id="nBtn">Resta</button>`);
@@ -3165,11 +3173,11 @@
   /* menu Debug: solo sul web */
   if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) $('dbgTab').hidden = true;
   const DBG_QUICK = [[1, 'Inizio'], [8, T('Martello')], [20, T('Ape')], [25, 'Vasi'], [101, 'Formiche'], [201, 'Rovi'], [301, 'Palude'], [401, 'Fuoco'], [501, 'Farfalle'], [601, 'Ragnatele'], [701, 'Buio'], [800, 'Ultimo']];
-  $('dbgQuick').innerHTML = DBG_QUICK.map(([n, t]) => `<button data-l="${n}">${n}${t ? ' · ' + t : ''}</button>`).join('');
+  $('dbgQuick').innerHTML = DBG_QUICK.map(([n, t]) => `<button data-l="${n}">${n}${t ? ' · ' + t : ''}</button>`).join('') + `<button data-prova="1">${T('Prove di difficoltà')}</button>`;
   const dbgN = () => Math.max(1, Math.min(L.length, Math.floor(+$('dbgN').value || 1)));
   function dbgPlay(n) { closeSet(); dbgNext = true; start(n - 1); }
   $('dbgGo').onclick = () => { snd('tasto'); dbgPlay(dbgN()); };
-  $('dbgQuick').addEventListener('click', ev => { const b = ev.target.closest('[data-l]'); if (b) { snd('tasto'); $('dbgN').value = b.dataset.l; dbgPlay(+b.dataset.l); } });
+  $('dbgQuick').addEventListener('click', ev => { if (ev.target.closest('[data-prova]')) { snd('tasto'); closeSet(); prList(); return; } const b = ev.target.closest('[data-l]'); if (b) { snd('tasto'); $('dbgN').value = b.dataset.l; dbgPlay(+b.dataset.l); } });
   /* 7/12: «Porta» rinnova anche l'epoch, come «Ricomincia da capo»: abbassando il livello, il salvataggio online più avanti non lo riporta
      indietro (prima, riaprendo il gioco, vinceva il cloud: Giulia restava a 202). Si manda subito online. */
   $('dbgSet').onclick = () => { snd('tasto'); P.lvl = dbgN() - 1; P.inLv = 0; P.epoch = now(); lvDrop(); save(); pushCloud(); renderHome(); toast(T('Livello raggiunto: ') + dbgN()); };
@@ -4161,6 +4169,47 @@
     const c = ov(`<h2>${T('Sfida giocata!')}</h2><p class="chBig">${txt}</p><p class="chP">${st.k === 'done' ? (st.win === st.side ? T('Hai vinto la sfida!') : st.win ? tl`Ha vinto ${esc(other)}.` : T('Pareggio!')) : tl`Vedrai chi ha vinto quando gioca ${esc(other)}.`}</p><button class="bt" id="okBtn">OK</button>`);
     c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); rkMode = 'fr'; show('rankScr'); chSettle(); renderFriends(true); };
   }
+  /* ---------- Prove di difficoltà (8/12, l'utente: "generiamo una decina di livelli test con varie caratteristiche, e te li metto in ordine
+     dal più facile al più difficile, così ti rendi conto della mia considerazione"). I 10 livelli sono in prova.js (tools/prova.js: tutti al
+     45% per il giocatore medio simulato). ?prova apre l'elenco (anche dal menu Debug). Niente vite, stelle, progressi o poteri; i risultati
+     restano su questo telefono e si copiano per mandarli a Claude insieme all'ordine. ---------- */
+  const PROVA = window.V3_PROVA || [], PRK = 'semeV3.prova';
+  const prGet = () => { try { return JSON.parse(localStorage.getItem(PRK) || '{}') || {}; } catch (e) { return {}; } };
+  function prSet(k, r) {
+    const o = prGet(), x = o[k] || { n: 0, w: 0, best: -1 };
+    x.n++; if (r.win) { x.w++; x.best = Math.max(x.best, r.left); } x.last = r.win ? 'win' : r.quit ? 'quit' : 'lose'; o[k] = x;
+    try { localStorage.setItem(PRK, JSON.stringify(o)); } catch (e) { /* pieno: pazienza */ }
+  }
+  const prTxt = x => !x ? T('da giocare') : x.w ? (x.n === 1 ? T('vinta al primo tentativo') : tl`vinta, ${x.n} tentativi`) + ' · ' + (x.best === 1 ? T('1 mossa avanzata') : tl`${x.best} mosse avanzate`) : (x.n === 1 ? T('persa 1 volta') : tl`persa ${x.n} volte`);
+  function prList() {
+    const o = prGet();
+    const c = ov(`<h2>${T('Prove di difficoltà')}</h2><p class="chP">${T('Gioca le 10 prove: niente vite, niente poteri. Poi scrivi a Claude l\'ordine dalla più facile alla più difficile (per esempio 4, 9, 1…) e incolla i risultati.')}</p>` +
+      `<div class="prL">${PROVA.map((Lp, k) => `<button class="prB${o[k] ? (o[k].w ? ' w' : ' l') : ''}" data-k="${k}"><b>${k + 1}</b><small>${prTxt(o[k])}</small></button>`).join('')}</div>` +
+      `<button class="bt" id="prCopy">${T('Copia i risultati')}</button><button class="bt lite" id="nBtn">${T('Chiudi')}</button>`);
+    c.querySelectorAll('.prB').forEach(b => b.onclick = () => { snd('tasto'); closeOv(); prGo(+b.dataset.k); });
+    c.querySelector('#prCopy').onclick = () => {
+      snd('tasto'); const t = T('Prove di difficoltà') + '\n' + PROVA.map((Lp, k) => `${k + 1}: ${prTxt(prGet()[k])}`).join('\n');
+      const box = () => { const c2 = ov(`<h2>${T('Risultati')}</h2><textarea class="prT" readonly>${esc(t)}</textarea><button class="bt" id="okBtn">OK</button>`); const ta = c2.querySelector('textarea'); ta.focus(); ta.select(); c2.querySelector('#okBtn').onclick = () => { closeOv(); prList(); }; };
+      try { navigator.clipboard.writeText(t).then(() => toast(T('Risultati copiati'))).catch(box); } catch (e) { box(); }
+    };
+    c.querySelector('#nBtn').onclick = () => { snd('tasto'); closeOv(); };
+  }
+  function prGo(k) {
+    const Lp = PROVA[k]; if (!Lp) return;
+    prRun = { k }; chRun = null; lvI = 0; lvLive = false; dbgRun = true; P.inLv = 0;
+    s = V.newGame(Lp, Lp.seed); show('game');
+    $('lvName').textContent = T('Prova') + ' ' + (k + 1);
+    busy = false; aimCol = Math.floor(s.C / 2); pwMode = null;
+    renderPowers(); fit(); drawAll(); drawGoals(); drawMoves(); drawNext(); showAim();
+  }
+  function prEnd(k, win) {
+    prRun = null;
+    const c = ov(`<h2>${win ? tl`Prova ${k + 1} vinta!` : tl`Prova ${k + 1} persa`}</h2><p class="chP">${prTxt(prGet()[k])}</p>` +
+      `<button class="bt" id="againBtn">${T('Riprova')}</button><button class="bt lite" id="nBtn">${T('Elenco delle prove')}</button>`);
+    c.querySelector('#againBtn').onclick = () => { snd('tasto'); closeOv(); prGo(k); };
+    c.querySelector('#nBtn').onclick = () => { snd('tasto'); closeOv(); goHome(); prList(); };
+  }
+  if (Q.has('prova') && PROVA.length) setTimeout(prList, 900);
   async function chRetry() { const o = P.chOut || {}; for (const id of Object.keys(o)) { try { await db(`chal/${id}/r${o[id][0]}`, 'PUT', o[id][1]); delete o[id]; save(); } catch (e) { return; } } }
   async function chDecline(id) {
     try { await db(`chal/${id}/st`, 'PUT', 'no'); const c = FR.chals.find(x => x.id === id); if (c) c.st = 'no'; snd('tasto'); chSettle(); renderFriends(); } catch (e) { toast(T('📡 Serve internet')); }

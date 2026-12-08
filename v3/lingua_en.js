@@ -534,7 +534,26 @@ window.V3_EN_DICT = {
 "Hai 1 minuto: se nessuno ci arriva, vince il pezzo più alto fatto con meno mosse.": "You have 1 minute: if nobody gets there, the highest piece made in fewer moves wins.",
 "Tempo scaduto!": "Time's up!",
 "Conta il pezzo più alto che hai fatto.": "Your highest piece counts.",
-"in {0} mosse": "in {0} moves"
+"in {0} mosse": "in {0} moves",
+"Lasci la prova?": "Leave the test level?",
+"Lascia": "Leave",
+"da giocare": "to play",
+"vinta al primo tentativo": "won on the first try",
+"vinta, {0} tentativi": "won, {0} tries",
+"1 mossa avanzata": "1 move left",
+"{0} mosse avanzate": "{0} moves left",
+"persa 1 volta": "lost once",
+"persa {0} volte": "lost {0} times",
+"Prove di difficoltà": "Difficulty tests",
+"Gioca le 10 prove: niente vite, niente poteri. Poi scrivi a Claude l'ordine dalla più facile alla più difficile (per esempio 4, 9, 1…) e incolla i risultati.": "Play the 10 test levels: no lives, no powers. Then tell Claude the order from easiest to hardest (for example 4, 9, 1…) and paste the results.",
+"Copia i risultati": "Copy the results",
+"Risultati": "Results",
+"Risultati copiati": "Results copied",
+"Prova": "Test",
+"Prova {0} vinta!": "Test {0} won!",
+"Prova {0} persa": "Test {0} lost",
+"Elenco delle prove": "List of tests",
+"Riprova": "Try again"
 };
 window.V3_EN_HINTS = {
 "Il cespuglio <b>fitto</b> va colpito due volte.": "The <b>thick</b> bush must be hit twice.",
