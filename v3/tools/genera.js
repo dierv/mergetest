@@ -78,7 +78,8 @@ const easyAfter = n => kOf(n) > 1 && (kOf(n) - 1) % 6 === 0;                    
 const ROWS = {
   b: ['b b b b b', 'b . b . b', '. b . b .', 'b . . . b', 'b b . b b', '. b b b .'],
   B: ['B B B B B', 'B . B . B', '. B . B .', 'B b B b B', 'b B b B b', 'B b b b B', 'b B B B b'],
-  p: ['1 2 3 2 1', '3 1 2 1 3', '2 . 1 . 2', '1 3 . 3 1', '2 1 . 1 2', '3 . . . 3', '1 2 . 2 1'],
+  /* 8/12, l'utente (prova 7: "il livello è orribile, in poche mosse il tabellone è già vuoto"): righe di pezzi piene, senza colonne vuote */
+  p: ['1 2 3 2 1', '3 1 2 1 3', '2 3 1 3 2', '1 3 2 3 1', '3 2 1 2 3', '2 1 3 1 2'],
   v: ['v . v . v', '. v . v .', 'v v . v v', 'v2 . v . v2', '. v2 . v2 .', 'v . v2 . v'],   /* vasi (dal 25): cadono, 1–3 strati */
   /* 6/12: ostacoli nuovi, uno per blocco: formiche (101), rovi (201), palude (301), fuoco (401) */
   q: ['1 2 3 2 1', '3 1 2 1 3', '2 3 1 3 2', '1 3 2 3 1', '3 2 1 2 3', '2 1 3 1 2'],          /* file piene (sotto le formiche) */
@@ -209,9 +210,14 @@ function make(n, seed, opt = {}) {
     if (!first && lvl >= 2) goals.push({ make: top - 1, n: 1 + Math.floor(lvl / 2) });
   } else if (kind === 'Z') {                                          /* zolle: pezzi sepolti nella terra, sopra una fila di pezzi (7/12) */
     const novel = n === 50;
-    rows.push(upRow(pick(novel ? ['1 2 3 2 1', '3 1 2 1 3'] : ROWS.p, rnd)));
     const nr = novel ? 1 : 1 + (lvl >= 3 ? 1 : 0);
-    for (let k = 0; k < nr; k++) rows.push(upRow(pick(novel ? ['z . z . z'] : ROWS.z, rnd).split(' ').map(t => t === 'z' ? 'z' + (1 + Math.floor(rnd() * 3)) : t).join(' ')));
+    /* 8/12, l'utente (prova 8: "la terra è praticamente inutile, in una mossa viene rimossa"): le zolle stanno in basso, coperte da una fila
+       di pezzi, e il pezzo sepolto è più alto (2–4 invece di 1–3): per toglierle bisogna scavare e portargli accanto il pezzo giusto */
+    if (novel) { rows.push(upRow('1 2 3 2 1')); rows.push(upRow('z1 . z2 . z3')); }
+    else {
+      for (let k = 0; k < nr; k++) rows.push(upRow(pick(ROWS.z, rnd).split(' ').map(t => t === 'z' ? 'z' + (2 + Math.floor(rnd() * 3)) : String(1 + Math.floor(rnd() * 3))).join(' ')));
+      rows.push(upRow(pick(ROWS.p, rnd)));
+    }
     goals.push({ zolla: true });
     if (!novel && lvl >= 2) goals.push({ make: top - 1, n: 1 + Math.floor(lvl / 2) });
   } else if (kind === 'M') {                                          /* massi: fermi per sempre, si gioca intorno (7/12) */
@@ -314,7 +320,7 @@ function compose(n, obs, lvl, hard, top, sh, rnd) {
   const tok = (k, i, c, w) => {
     if (k === 'B') return bt[w] + (rnd() < 0.15 ? String(2 + Math.floor(rnd() * 3)) : '');
     if (k === 'R') return 'r' + pc();
-    if (k === 'Z') return 'z' + pc();
+    if (k === 'Z') return 'z' + (2 + Math.floor(rnd() * 3));                /* 8/12: sepolto 2–4, non si toglie con la prima mossa */
     if (k === 'V') return 'v' + (rnd() < thick * 0.6 ? (rnd() < 0.4 ? '3' : '2') : '');
     if (k === 'S') return 's' + pc();
     if (k === 'Y') return pc() + 'y';
@@ -392,7 +398,7 @@ function mix(rows, goals, obs, sh, lvl, rnd) {
   if (k === 'Z') {                                                    /* 7/12: una o due zolle in cima alle colonne */
     const cols = [0, 1, 2, 3, 4].filter(c => height(c) >= 1 && height(c) < 5).sort(() => rnd() - 0.5).slice(0, 1 + (lvl >= 2 ? 1 : 0));
     if (!cols.length) return rows;
-    cols.forEach(c => put(height(c), c, 'z' + pc()));
+    cols.forEach(c => put(height(c), c, 'z' + (2 + Math.floor(rnd() * 3) + sh)));   /* 8/12: sepolto un gradino più su (2–4) */
     goals.push({ zolla: true });
   }
   if (k === 'M') {                                                    /* 7/12: uno o due massi in cima alle colonne basse */
@@ -464,6 +470,28 @@ function capGoal(L) {
   }
   L.map = g.map(r => r.join(' '));
 }
+/* 8/12, l'utente (prove 7 e 8): "in poche mosse il tabellone è già vuoto", "la terra è praticamente inutile, in una mossa viene rimossa".
+   Si scartano i livelli in cui, con i pezzi veri del livello, le prime mosse dei giocatori simulati tolgono metà degli ostacoli (in 2
+   mosse) o svuotano il tabellone (in 4 mosse restano meno di 3 pezzi su 4). */
+function hpOf(s) {                                                    /* colpi che restano, per tipo di ostacolo */
+  const o = { bush: 0, zolla: 0, vase: 0, sw: 0, web: 0 };
+  s.grid.forEach(x => { if (!x) return; if (x.vase) o.vase += x.vase; else if (x.bush) o[x.zolla ? 'zolla' : 'bush'] += x.bush; });
+  if (s.sw) o.sw = s.sw.filter(Boolean).length; if (s.web) o.web = s.web.filter(Boolean).length;
+  return o;
+}
+const pcsOf = s => s.grid.filter(x => x && x.g).length;
+function earlyBad(L, kind, k) {
+  const s = V.newGame(Object.assign({}, L, { moves: 99 }), L.seed !== undefined ? L.seed : 7), rnd = V.rngOf(900 + k * 37);
+  const hp0 = hpOf(s), p0 = pcsOf(s);
+  let hp2 = hp0;
+  for (let m = 0; m < 4 && !s.done; m++) { const c = T.choose(s, kind, rnd); if (c < 0) break; V.drop(s, c); if (m === 1) hp2 = hpOf(s); }
+  return Object.keys(hp0).some(t => hp0[t] >= 1 && hp2[t] <= hp0[t] * 0.5) || (p0 >= 4 && pcsOf(s) < p0 * 0.75);   /* un tipo di ostacolo dimezzato in 2 mosse */
+}
+function solidStart(L) {
+  if (earlyBad(L, 'bravo', 0)) return false;
+  let bad = 0; for (let k = 0; k < 4; k++) if (earlyBad(L, 'medio', k + 1)) bad++;
+  return bad <= 1;
+}
 function hasPairs(L) {
   const VV = require('../logica.js'), t = VV.newGame(Object.assign({}, L, { moves: 9 }), 3);
   for (let r = 0; r < t.R; r++) for (let c = 0; c < t.C; c++) { const x = VV.at(t, r, c); if (!x || !x.g) continue;
@@ -508,6 +536,7 @@ function gen(n, prev, prev2) {                                      /* un livell
     L.seed = 1000 + n * 7919;                                         /* 6/12: si tara con la stessa sequenza di pezzi del gioco */
     if (prev && prev2 && sameKind(L, prev) && sameKind(L, prev2)) continue;   /* mai tre di fila uguali */
     if (hasPairs(L)) continue;                                        /* niente coppie già pronte nella mappa */
+    if (!solidStart(L)) continue;                                     /* 8/12: niente tabelloni che si svuotano o ostacoli tolti subito */
     if (L.goals.some(g => g.zolla) && !(L.map || []).some(r => /\bz\d/.test(r))) continue;   /* 7/12: obiettivo zolle con le zolle tolte da stack */
     let qb;                                                           /* prima, di corsa: quante mosse servono al bravo */
     try { qb = T.need(L, 12, 'bravo')[6]; } catch (e) { continue; }
@@ -530,7 +559,7 @@ function gen(n, prev, prev2) {                                      /* un livell
   best.L.moves = Math.max(10, best.L.dark ? Math.round(best.r.m * 1.15) : best.r.m); delete best.L.n; delete best.L.seed;   /* al buio il simulatore vede tutto, il giocatore no: +15% */
   return best;
 }
-if (require.main !== module) { module.exports = { nameOf, make, capGoal, hasPairs, tune, okMoves, rinforza, MIN_BRAVO, gen }; return; }
+if (require.main !== module) { module.exports = { nameOf, make, capGoal, hasPairs, solidStart, tune, okMoves, rinforza, MIN_BRAVO, gen }; return; }
 if (process.argv.includes('--unisci')) {                              /* scrive i pezzi già fatti, in ordine */
   const parts = process.argv.slice(process.argv.indexOf('--unisci') + 1).filter(x => x.endsWith('.json'));
   writeLevels([].concat(...parts.map(f => JSON.parse(fs.readFileSync(f, 'utf8')))));

@@ -1040,7 +1040,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261208-1053</p>
+    <p class="ver" id="ver">versione 20261208-1118</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -1073,17 +1073,17 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261208-1053"></script>
-<script src="lingua.js?v=20261208-1053"></script>
-<script src="../v2/suoni.js?v=20261208-1053"></script>
-<script src="musica.js?v=20261208-1053"></script>
-<script src="logica.js?v=20261208-1053"></script>
-<script src="livelli.js?v=20261208-1053"></script>
-<script src="serra.js?v=20261208-1053"></script>
-<script src="puzzle.js?v=20261208-1053"></script>
-<script src="mondo.js?v=20261208-1053"></script>
-<script src="minigioco.js?v=20261208-1053"></script>
-<script src="prova.js?v=20261208-1053"></script>
+<script src="lingua_en.js?v=20261208-1118"></script>
+<script src="lingua.js?v=20261208-1118"></script>
+<script src="../v2/suoni.js?v=20261208-1118"></script>
+<script src="musica.js?v=20261208-1118"></script>
+<script src="logica.js?v=20261208-1118"></script>
+<script src="livelli.js?v=20261208-1118"></script>
+<script src="serra.js?v=20261208-1118"></script>
+<script src="puzzle.js?v=20261208-1118"></script>
+<script src="mondo.js?v=20261208-1118"></script>
+<script src="minigioco.js?v=20261208-1118"></script>
+<script src="prova.js?v=20261208-1118"></script>
 <script>
 (function () {
   'use strict';
@@ -1094,6 +1094,8 @@
   const SPD = Q.has('fast') ? 0.05 : 1;                               /* prove automatiche: animazioni quasi istantanee */
   const ART = '../v2/art/', MY = 'art/';
   const pic = g => ART + 'mondo1/A' + g + '.webp';
+  /* 8/12: i disegni dei pezzi pronti in memoria da subito (sull'iPhone un'immagine nuova resta vuota finché non è decodificata) */
+  const PIC_KEEP = []; for (let g = 1; g <= 12; g++) { const im = new Image(); im.src = pic(g); if (im.decode) im.decode().catch(() => {}); PIC_KEEP.push(im); }
   const JOLLY = MY + 'jolly.webp';
   const NAMES = [T('Seme'), T('Germoglio'), T('Piantina'), T('Fiore'), T('Pianta fiorita'), T('Cespuglietto fiorito'), T('Cespuglio fiorito'), T('Alberello in fiore'), T('Albero in fiore'), T('Grande albero in fiore'), T('Casetta sull\'albero'), T('Albero delle stelle')];
   const ART_F = ['il', 'il', 'la', 'il', 'la', 'il', 'il', "l'", "l'", 'il', 'la', "l'"];   /* articoli: "Hai scoperto la Pianta fiorita" */
@@ -2065,6 +2067,11 @@
       const st = steps[i];
       if (st.t === 'drop') {
         const el = makePiece(st.id, st.g, -1, st.c, '', st.jolly ? JOLLY : null);
+        /* 8/12, l'utente: "ogni tanto succede che l'oggetto che cade non si vede cadere, poi ricompare": sull'iPhone un'immagine appena
+           creata resta vuota finché non è pronta, e la caduta dura meno. Il pezzo che cade prende l'immagine della mira, già disegnata;
+           la mira (nascosta durante la mossa) prende quella nuova. */
+        const ai = aimEl && aimEl.firstChild, ni = el.firstChild;
+        if (ai && ni && ai.tagName === 'IMG' && ni.tagName === 'IMG' && ai.getAttribute('src') === ni.getAttribute('src')) { el.replaceChild(ai, ni); aimEl.insertBefore(ni, aimEl.firstChild); }
         const nx = steps[i + 1], into = nx && nx.t === 'merge' && nx.id === st.id && nx.r > st.r && nx.c === st.c;
         if (into) { await moveTo(el, nx.r, nx.c, 70 + 38 * (nx.r + 1), 'cubic-bezier(.5,0,.9,.6)'); snd('spawn'); }
         else if (st.r >= 0) { await moveTo(el, st.r, st.c, 70 + 38 * (st.r + 1), 'cubic-bezier(.5,0,.9,.6)'); snd('spawn'); squash(el.firstChild); await wait(40); }
@@ -4173,22 +4180,25 @@
      dal più facile al più difficile, così ti rendi conto della mia considerazione"). I 10 livelli sono in prova.js (tools/prova.js: tutti al
      45% per il giocatore medio simulato). ?prova apre l'elenco (anche dal menu Debug). Niente vite, stelle, progressi o poteri; i risultati
      restano su questo telefono e si copiano per mandarli a Claude insieme all'ordine. ---------- */
-  const PROVA = window.V3_PROVA || [], PRK = 'semeV3.prova';
+  const PROVA = window.V3_PROVA || [], PSET = window.V3_PROVA_SET || 1, PRK = 'semeV3.prova' + (PSET > 1 ? PSET : '');   /* ogni serie i suoi risultati */
+  const VOTI = { facile: T('facile'), giusta: T('giusta'), difficile: T('difficile') };
   const prGet = () => { try { return JSON.parse(localStorage.getItem(PRK) || '{}') || {}; } catch (e) { return {}; } };
   function prSet(k, r) {
     const o = prGet(), x = o[k] || { n: 0, w: 0, best: -1 };
     x.n++; if (r.win) { x.w++; x.best = Math.max(x.best, r.left); } x.last = r.win ? 'win' : r.quit ? 'quit' : 'lose'; o[k] = x;
     try { localStorage.setItem(PRK, JSON.stringify(o)); } catch (e) { /* pieno: pazienza */ }
   }
-  const prTxt = x => !x ? T('da giocare') : x.w ? (x.n === 1 ? T('vinta al primo tentativo') : tl`vinta, ${x.n} tentativi`) + ' · ' + (x.best === 1 ? T('1 mossa avanzata') : tl`${x.best} mosse avanzate`) : (x.n === 1 ? T('persa 1 volta') : tl`persa ${x.n} volte`);
+  const prTxt = x => (!x ? T('da giocare') : x.w ? (x.n === 1 ? T('vinta al primo tentativo') : tl`vinta, ${x.n} tentativi`) + ' · ' + (x.best === 1 ? T('1 mossa avanzata') : tl`${x.best} mosse avanzate`) : (x.n === 1 ? T('persa 1 volta') : tl`persa ${x.n} volte`))
+    + (x && x.voto ? ' · ' + VOTI[x.voto] : '');
+  function prVote(k, v) { const o = prGet(); if (!o[k]) return; o[k].voto = v; try { localStorage.setItem(PRK, JSON.stringify(o)); } catch (e) { /* pieno */ } }
   function prList() {
     const o = prGet();
-    const c = ov(`<h2>${T('Prove di difficoltà')}</h2><p class="chP">${T('Gioca le 10 prove: niente vite, niente poteri. Poi scrivi a Claude l\'ordine dalla più facile alla più difficile (per esempio 4, 9, 1…) e incolla i risultati.')}</p>` +
+    const c = ov(`<h2>${T('Prove di difficoltà')}${PSET > 1 ? ' ' + PSET : ''}</h2><p class="chP">${PSET > 1 ? T('Gioca le 10 prove: niente vite, niente poteri. Alla fine di ognuna tocca com\'era: facile, giusta o difficile. Poi copia i risultati e mandali a Claude.') : T('Gioca le 10 prove: niente vite, niente poteri. Poi scrivi a Claude l\'ordine dalla più facile alla più difficile (per esempio 4, 9, 1…) e incolla i risultati.')}</p>` +
       `<div class="prL">${PROVA.map((Lp, k) => `<button class="prB${o[k] ? (o[k].w ? ' w' : ' l') : ''}" data-k="${k}"><b>${k + 1}</b><small>${prTxt(o[k])}</small></button>`).join('')}</div>` +
       `<button class="bt" id="prCopy">${T('Copia i risultati')}</button><button class="bt lite" id="nBtn">${T('Chiudi')}</button>`);
     c.querySelectorAll('.prB').forEach(b => b.onclick = () => { snd('tasto'); closeOv(); prGo(+b.dataset.k); });
     c.querySelector('#prCopy').onclick = () => {
-      snd('tasto'); const t = T('Prove di difficoltà') + '\n' + PROVA.map((Lp, k) => `${k + 1}: ${prTxt(prGet()[k])}`).join('\n');
+      snd('tasto'); const t = T('Prove di difficoltà') + (PSET > 1 ? ' ' + PSET : '') + '\n' + PROVA.map((Lp, k) => `${k + 1}: ${prTxt(prGet()[k])}`).join('\n');
       const box = () => { const c2 = ov(`<h2>${T('Risultati')}</h2><textarea class="prT" readonly>${esc(t)}</textarea><button class="bt" id="okBtn">OK</button>`); const ta = c2.querySelector('textarea'); ta.focus(); ta.select(); c2.querySelector('#okBtn').onclick = () => { closeOv(); prList(); }; };
       try { navigator.clipboard.writeText(t).then(() => toast(T('Risultati copiati'))).catch(box); } catch (e) { box(); }
     };
@@ -4204,8 +4214,12 @@
   }
   function prEnd(k, win) {
     prRun = null;
-    const c = ov(`<h2>${win ? tl`Prova ${k + 1} vinta!` : tl`Prova ${k + 1} persa`}</h2><p class="chP">${prTxt(prGet()[k])}</p>` +
+    const x = prGet()[k] || {};
+    const c = ov(`<h2>${win ? tl`Prova ${k + 1} vinta!` : tl`Prova ${k + 1} persa`}</h2><p class="chP">${prTxt(x)}</p>` +
+      `<p class="chP">${T('Com\'era?')}</p><div class="chOpt" data-o="voto">${Object.keys(VOTI).map(v => `<button data-v="${v}"${x.voto === v ? ' class="on"' : ''}>${VOTI[v][0].toUpperCase() + VOTI[v].slice(1)}</button>`).join('')}</div>` +
       `<button class="bt" id="againBtn">${T('Riprova')}</button><button class="bt lite" id="nBtn">${T('Elenco delle prove')}</button>`);
+    c.querySelector('[data-o="voto"]').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; snd('tasto'); prVote(k, b.dataset.v);
+      c.querySelectorAll('[data-o="voto"] button').forEach(e => e.classList.toggle('on', e === b)); c.querySelector('.chP').textContent = prTxt(prGet()[k]); };
     c.querySelector('#againBtn').onclick = () => { snd('tasto'); closeOv(); prGo(k); };
     c.querySelector('#nBtn').onclick = () => { snd('tasto'); closeOv(); goHome(); prList(); };
   }

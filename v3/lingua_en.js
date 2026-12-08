@@ -553,7 +553,11 @@ window.V3_EN_DICT = {
 "Prova {0} vinta!": "Test {0} won!",
 "Prova {0} persa": "Test {0} lost",
 "Elenco delle prove": "List of tests",
-"Riprova": "Try again"
+"Riprova": "Try again",
+"facile": "easy",
+"giusta": "just right",
+"Com'era?": "How was it?",
+"Gioca le 10 prove: niente vite, niente poteri. Alla fine di ognuna tocca com'era: facile, giusta o difficile. Poi copia i risultati e mandali a Claude.": "Play the 10 test levels: no lives, no powers. After each one, tap how it was: easy, just right or hard. Then copy the results and send them to Claude."
 };
 window.V3_EN_HINTS = {
 "Il cespuglio <b>fitto</b> va colpito due volte.": "The <b>thick</b> bush must be hit twice.",

@@ -1,0 +1,410 @@
+[
+ {
+  "prova": 1,
+  "kind": "vasi",
+  "from": 120,
+  "moves": 14,
+  "medio": 40,
+  "bravo": 88,
+  "caso": 12,
+  "f": {
+   "goals": 2,
+   "make": 0,
+   "makeMax": 0,
+   "makeN": 0,
+   "obst": "bush+vase",
+   "thick": 2,
+   "thin": 3,
+   "vasi": 3,
+   "zolle": 0,
+   "massi": 0,
+   "formiche": 0,
+   "righe": 2,
+   "figura": false,
+   "pezzi": 0
+  },
+  "goals": [
+   {
+    "bush": true
+   },
+   {
+    "vase": true
+   }
+  ],
+  "map": [
+   "v . v2 . v",
+   "b B b4 B b"
+  ]
+ },
+ {
+  "prova": 2,
+  "kind": "cespugli fitti",
+  "from": 121,
+  "moves": 14,
+  "medio": 50,
+  "bravo": 87,
+  "caso": 8,
+  "f": {
+   "goals": 1,
+   "make": 0,
+   "makeMax": 0,
+   "makeN": 0,
+   "obst": "bush",
+   "thick": 5,
+   "thin": 0,
+   "vasi": 0,
+   "zolle": 0,
+   "massi": 1,
+   "formiche": 0,
+   "righe": 4,
+   "figura": false,
+   "pezzi": 8
+  },
+  "goals": [
+   {
+    "bush": true
+   }
+  ],
+  "map": [
+   ". . B . .",
+   ". B 4 B .",
+   "B 4 m 2 B",
+   "3 2 4 3 2"
+  ]
+ },
+ {
+  "prova": 3,
+  "kind": "figura difficile 2",
+  "from": 148,
+  "moves": 28,
+  "medio": 47,
+  "bravo": 100,
+  "caso": 7,
+  "f": {
+   "goals": 3,
+   "make": 1,
+   "makeMax": 6,
+   "makeN": 1,
+   "obst": "bush+zolla",
+   "thick": 9,
+   "thin": 0,
+   "vasi": 0,
+   "zolle": 2,
+   "massi": 0,
+   "formiche": 0,
+   "righe": 5,
+   "figura": true,
+   "pezzi": 8
+  },
+  "goals": [
+   {
+    "bush": true
+   },
+   {
+    "zolla": true
+   },
+   {
+    "make": 6,
+    "n": 1
+   }
+  ],
+  "map": [
+   ". . B . .",
+   ". B B B .",
+   "B B B B B",
+   "3 4 z2 3 2",
+   "4 2 z3 2 3"
+  ]
+ },
+ {
+  "prova": 4,
+  "kind": "figura difficile",
+  "from": 130,
+  "moves": 20,
+  "medio": 44,
+  "bravo": 100,
+  "caso": 10,
+  "f": {
+   "goals": 3,
+   "make": 1,
+   "makeMax": 6,
+   "makeN": 1,
+   "obst": "bush+zolla",
+   "thick": 8,
+   "thin": 0,
+   "vasi": 0,
+   "zolle": 1,
+   "massi": 0,
+   "formiche": 0,
+   "righe": 5,
+   "figura": true,
+   "pezzi": 10
+  },
+  "goals": [
+   {
+    "bush": true
+   },
+   {
+    "zolla": true
+   },
+   {
+    "make": 6,
+    "n": 1
+   }
+  ],
+  "map": [
+   ". . B . .",
+   ". B 2 B .",
+   "B 4 z3 2 B",
+   "2 B 4 B 4",
+   "3 2 B 2 3"
+  ]
+ },
+ {
+  "prova": 5,
+  "kind": "formiche",
+  "from": 127,
+  "moves": 16,
+  "medio": 47,
+  "bravo": 100,
+  "caso": 12,
+  "f": {
+   "goals": 2,
+   "make": 0,
+   "makeMax": 0,
+   "makeN": 0,
+   "obst": "zolla+ant",
+   "thick": 0,
+   "thin": 0,
+   "vasi": 0,
+   "zolle": 2,
+   "massi": 0,
+   "formiche": 1,
+   "righe": 2,
+   "figura": false,
+   "pezzi": 4
+  },
+  "goals": [
+   {
+    "zolla": true
+   },
+   {
+    "ant": true
+   }
+  ],
+  "map": [
+   "f z4 . z2 .",
+   "2 3 . 3 2"
+  ]
+ },
+ {
+  "prova": 6,
+  "kind": "pezzo grande",
+  "from": 136,
+  "moves": 17,
+  "medio": 43,
+  "bravo": 100,
+  "caso": 10,
+  "f": {
+   "goals": 3,
+   "make": 1,
+   "makeMax": 6,
+   "makeN": 2,
+   "obst": "bush+vase",
+   "thick": 4,
+   "thin": 0,
+   "vasi": 1,
+   "zolle": 0,
+   "massi": 0,
+   "formiche": 0,
+   "righe": 5,
+   "figura": true,
+   "pezzi": 10
+  },
+  "goals": [
+   {
+    "bush": true
+   },
+   {
+    "vase": true
+   },
+   {
+    "make": 6,
+    "n": 2
+   }
+  ],
+  "map": [
+   "B . . . .",
+   "4 B . . .",
+   "3 4 B . .",
+   "4 2 4 B .",
+   "3 4 2 4 v"
+  ]
+ },
+ {
+  "prova": 7,
+  "kind": "solo pezzi",
+  "from": 144,
+  "moves": 32,
+  "medio": 41,
+  "bravo": 85,
+  "caso": 12,
+  "f": {
+   "goals": 2,
+   "make": 2,
+   "makeMax": 5,
+   "makeN": 8,
+   "obst": "nessuno",
+   "thick": 0,
+   "thin": 0,
+   "vasi": 0,
+   "zolle": 0,
+   "massi": 0,
+   "formiche": 0,
+   "righe": 3,
+   "figura": false,
+   "pezzi": 6
+  },
+  "goals": [
+   {
+    "make": 5,
+    "n": 4
+   },
+   {
+    "make": 4,
+    "n": 4
+   }
+  ],
+  "map": [
+   "3 . . . 3",
+   "2 . . . 2",
+   "3 . . . 3"
+  ]
+ },
+ {
+  "prova": 8,
+  "kind": "tre obiettivi",
+  "from": 132,
+  "moves": 18,
+  "medio": 44,
+  "bravo": 98,
+  "caso": 5,
+  "f": {
+   "goals": 3,
+   "make": 1,
+   "makeMax": 6,
+   "makeN": 1,
+   "obst": "bush+zolla",
+   "thick": 4,
+   "thin": 6,
+   "vasi": 0,
+   "zolle": 2,
+   "massi": 0,
+   "formiche": 0,
+   "righe": 4,
+   "figura": false,
+   "pezzi": 4
+  },
+  "goals": [
+   {
+    "bush": true
+   },
+   {
+    "make": 6,
+    "n": 1
+   },
+   {
+    "zolla": true
+   }
+  ],
+  "map": [
+   ". z2 z3 . .",
+   "b B b B5 b4",
+   "B3 b5 b b B",
+   "3 2 . 2 3"
+  ]
+ },
+ {
+  "prova": 9,
+  "kind": "zolle",
+  "from": 129,
+  "moves": 10,
+  "medio": 53,
+  "bravo": 100,
+  "caso": 15,
+  "f": {
+   "goals": 2,
+   "make": 1,
+   "makeMax": 5,
+   "makeN": 3,
+   "obst": "zolla",
+   "thick": 0,
+   "thin": 0,
+   "vasi": 0,
+   "zolle": 10,
+   "massi": 1,
+   "formiche": 0,
+   "righe": 4,
+   "figura": false,
+   "pezzi": 6
+  },
+  "goals": [
+   {
+    "zolla": true
+   },
+   {
+    "make": 5,
+    "n": 3
+   }
+  ],
+  "map": [
+   "z4 . . . z3",
+   "z3 z4 m z2 z3",
+   "4 z3 4 z2 4",
+   "z2 4 2 3 z2"
+  ]
+ },
+ {
+  "prova": 10,
+  "kind": "massi",
+  "from": 139,
+  "moves": 17,
+  "medio": 38,
+  "bravo": 88,
+  "caso": 2,
+  "f": {
+   "goals": 3,
+   "make": 1,
+   "makeMax": 5,
+   "makeN": 4,
+   "obst": "bush+zolla",
+   "thick": 0,
+   "thin": 3,
+   "vasi": 0,
+   "zolle": 1,
+   "massi": 2,
+   "formiche": 0,
+   "righe": 4,
+   "figura": false,
+   "pezzi": 2
+  },
+  "goals": [
+   {
+    "bush": true
+   },
+   {
+    "make": 5,
+    "n": 4
+   },
+   {
+    "zolla": true
+   }
+  ],
+  "map": [
+   "z3 . . . .",
+   "b . b . b",
+   "2 . . . 2",
+   "m . . . m"
+  ]
+ }
+]
