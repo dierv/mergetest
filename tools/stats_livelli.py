@@ -33,12 +33,18 @@ def main():
     days = sorted((get('v2/an/ev', shallow='true') or {}).keys())
     per = {}                                                  # (giocatore, livello) → lista di partite in ordine
     nev = 0
+    # 8/12, l'utente: "ho sbloccato il pro e dovrei avere circa 4 ore di vita, invece ho 190h": gli eventi che danno premi, per giocatore (cifrati)
+    import hashlib
+    ECO = {'iap', 'buy', 'ps', 'pro', 'cw', 'fgc', 'evs', 'pk', 'mg', 'q', 'wk', 'acc', 'bye', 'set', 'pz'}
+    eco = {}
     for d in days:
         users = get(f'v2/an/ev/{d}') or {}
         for u, batches in users.items():
             for b in (batches or {}).values():
                 t0 = b.get('t0') or 0
                 for e in b.get('e') or []:
+                    if len(e) >= 2 and e[1] in ECO:
+                        eco.setdefault(hashlib.sha256(u.encode()).hexdigest()[:8], []).append([t0 + (e[0] or 0) * 1000, b.get('v', '')] + e[1:])
                     if len(e) < 3 or e[1] not in ('ls', 'lw', 'lf', 'lq'):
                         continue
                     nev += 1
@@ -69,7 +75,10 @@ def main():
                     o['secW'].append(a[1])
         if not won:
             o['first'].append(-max(1, tries))                  # mai vinto: tentativi fatti (negativo)
-    data = gzip.compress(json.dumps({'days': len(days), 'events': nev, 'levels': out}, separators=(',', ':')).encode())
+    for v in eco.values():
+        v.sort(key=lambda x: x[0])
+    pls = {hashlib.sha256(u.encode()).hexdigest()[:8]: x for u, x in (get('v2/an/pl') or {}).items()}
+    data = gzip.compress(json.dumps({'days': len(days), 'events': nev, 'levels': out, 'eco': eco, 'pl': pls}, separators=(',', ':')).encode())
     from cryptography.hazmat.primitives import hashes, serialization
     from cryptography.hazmat.primitives.asymmetric import padding
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
