@@ -18,7 +18,7 @@
 (function (root) {
   'use strict';
   const C = 5, R = 6;
-  const RW = { E: [1, 2, 5, 10], C: [1, 2, 4, 8], M: [10, 30, 80, 200] };   /* 8/12, l'utente: oggetti energia «da 1 2 5 10» (prima l'ultimo 12) */
+  const RW = { E: [1, 2, 5, 12], C: [1, 2, 4, 8], M: [10, 30, 80, 200] };   /* 8/12, l'utente: "se valeva 12 lascialo 12" (nella 1647 era 10 per poco) */
     /* valore dei premi per gradino: cariche, cuori (vite), monete
      (monete ×10 il 3/12, con l'economia di Royal Match: +5 mosse = 900) */
   /* 8/12, l'utente: "nel tabellone le energie danno solo oggetti o energie, niente cuori e niente monete, quelle arrivano solo completando la

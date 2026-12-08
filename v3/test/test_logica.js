@@ -141,7 +141,7 @@ const free1 = sb.grid.findIndex(x => !x); SE.tap(sb, () => .9);
 ok(SE.plan(sb, free0, free1) === 'merge' && SE.move(sb, free0, free1).x.g === 2, 'due Semi si uniscono in un Germoglio');
 sb.grid[29] = { id: 900, rw: 'C', t: 1 }; sb.grid[28] = { id: 901, rw: 'C', t: 1 };
 ok(SE.move(sb, 29, 28).x.t === 2 && SE.cash(sb, 28).val === 2, 'due cuori da 1 fanno 2 cuori; due tocchi = incasso');
-ok(SE.RW.C.join() === '1,2,4,8' && SE.RW.M.join() === '10,30,80,200' && SE.RW.E.join() === '1,2,5,10', 'valori dei premi: cariche 1·2·5·10 (8/12, prima 12), cuori 1·2·4·8, monete 10·30·80·200');
+ok(SE.RW.C.join() === '1,2,4,8' && SE.RW.M.join() === '10,30,80,200' && SE.RW.E.join() === '1,2,5,12', 'valori dei premi: cariche 1·2·5·12, cuori 1·2·4·8, monete 10·30·80·200');
 /* dal pulsante: pezzi e premi che salgono di sezione in sezione, sempre a caso */
 [0, 1].forEach(k => {
   const cnt = { g: {}, rw: {}, t: {} }; const rnd = SE.rngOf(77 + k);

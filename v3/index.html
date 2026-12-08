@@ -1039,7 +1039,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261208-1647</p>
+    <p class="ver" id="ver">versione 20261208-1658</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -1072,18 +1072,18 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261208-1647"></script>
-<script src="lingua.js?v=20261208-1647"></script>
-<script src="../v2/suoni.js?v=20261208-1647"></script>
-<script src="musica.js?v=20261208-1647"></script>
-<script src="logica.js?v=20261208-1647"></script>
-<script src="livelli.js?v=20261208-1647"></script>
-<script src="serra.js?v=20261208-1647"></script>
-<script src="puzzle.js?v=20261208-1647"></script>
-<script src="mondo.js?v=20261208-1647"></script>
-<script src="minigioco.js?v=20261208-1647"></script>
-<script src="prova.js?v=20261208-1647"></script>
-<script src="prova_regole.js?v=20261208-1647"></script>
+<script src="lingua_en.js?v=20261208-1658"></script>
+<script src="lingua.js?v=20261208-1658"></script>
+<script src="../v2/suoni.js?v=20261208-1658"></script>
+<script src="musica.js?v=20261208-1658"></script>
+<script src="logica.js?v=20261208-1658"></script>
+<script src="livelli.js?v=20261208-1658"></script>
+<script src="serra.js?v=20261208-1658"></script>
+<script src="puzzle.js?v=20261208-1658"></script>
+<script src="mondo.js?v=20261208-1658"></script>
+<script src="minigioco.js?v=20261208-1658"></script>
+<script src="prova.js?v=20261208-1658"></script>
+<script src="prova_regole.js?v=20261208-1658"></script>
 <script>
 (function () {
   'use strict';
@@ -2434,7 +2434,7 @@
     if ($('serraScr').classList.contains('on')) { SB.arrive = cells; renderSerra(); arrive(); } else { const g = getSerra(); g.arrive = (g.arrive || []).concat(cells); openSerra(); }
     if (full) setTimeout(() => toast(T('Scacchiera piena: i premi aspettano sul fulmine ⚡')), 400 * SPD);
   }
-  const chItems = n => { const out = []; [10, 5, 2, 1].forEach((v, j) => { while (n >= v) { out.push({ rw: 'E', t: 4 - j }); n -= v; } }); return out; };   /* cariche → oggetti energia della Scacchiera (10, 5, 2, 1) */
+  const chItems = n => { const out = []; [12, 5, 2, 1].forEach((v, j) => { while (n >= v) { out.push({ rw: 'E', t: 4 - j }); n -= v; } }); return out; };   /* cariche → oggetti energia della Scacchiera (12, 5, 2, 1) */
   function openSerra() { getSerra(); if (P.sbSeen !== SB.k) { P.sbSeen = SB.k; save(); } show('serraScr'); renderSerra(); fitSerra(); renderBar(); arrive(); }   /* prima il testo in alto, poi le misure */
   /* tavola nuova coi pezzi della vecchia: entrano dal pulsante uno dopo l'altro (nella v2 uscivano dalla cesta) */
   function arrive() {
@@ -2841,13 +2841,13 @@
      mondo dei livelli di quel mondo!": al posto delle stelle, poteri (jolly o +1 a ogni potere) */
   /* 8/12, l'utente: "come premio metti solo oggetti energia che se reclami vanno nel tabellone, da 1 2 5 10. i cuori invece lasciali come sono
      adesso visto che sono infiniti a tempo". Al posto delle cariche (prima 5, 8, 10, 12, 15, 20 e Pro 15, 20, 25, 30) un oggetto energia
-     della Scacchiera ('en', valore 1/2/5/10): si prende sempre e va sulla Scacchiera, dove si incassa quando le cariche sono finite. */
+     della Scacchiera ('en', valore 1/2/5/12; poi l'utente: "se valeva 12 lascialo 12"): si prende sempre e va sulla Scacchiera, dove si incassa quando le cariche sono finite. */
   const PASS_FREE = [['coins', 50], ['en', 2], ['pw', 'cesoie'], ['coins', 75], ['inf', 15], ['en', 5], ['coins', 100], ['pw', 'hammer'], ['pw', 'jolly'], ['coins', 120],
-    ['en', 5], ['pw', 'broom'], ['coins', 150], ['inf', 30], ['en', 10], ['coins', 175], ['pw', 'jolly'], ['pw', 'all'], ['coins', 200], ['en', 10],
-    ['pw', 'cesoie'], ['coins', 225], ['inf', 45], ['pw', 'hammer'], ['coins', 250], ['en', 10], ['pw', 'broom'], ['pw', 'all'], ['coins', 300], ['chest', 1]];
+    ['en', 5], ['pw', 'broom'], ['coins', 150], ['inf', 30], ['en', 12], ['coins', 175], ['pw', 'jolly'], ['pw', 'all'], ['coins', 200], ['en', 12],
+    ['pw', 'cesoie'], ['coins', 225], ['inf', 45], ['pw', 'hammer'], ['coins', 250], ['en', 12], ['pw', 'broom'], ['pw', 'all'], ['coins', 300], ['chest', 1]];
   const PASS_PRO = [['coins', 150], ['inf', 30], ['pw', 'hammer'], ['en', 5], ['coins', 200], ['pw', 'jolly'], ['pw', 'all'], ['coins', 250], ['inf', 60], ['pw', 'broom'],
-    ['coins', 300], ['en', 10], ['pw', 'cesoie'], ['coins', 350], ['pw', 'all'], ['inf', 90], ['coins', 400], ['pw', 'all'], ['en', 10], ['coins', 450],
-    ['inf', 120], ['pw', 'jolly'], ['coins', 500], ['pw', 'all'], ['en', 10], ['coins', 600], ['pw', 'all'], ['inf', 180], ['coins', 800], ['chest', 2]];
+    ['coins', 300], ['en', 12], ['pw', 'cesoie'], ['coins', 350], ['pw', 'all'], ['inf', 90], ['coins', 400], ['pw', 'all'], ['en', 12], ['coins', 450],
+    ['inf', 120], ['pw', 'jolly'], ['coins', 500], ['pw', 'all'], ['en', 12], ['coins', 600], ['pw', 'all'], ['inf', 180], ['coins', 800], ['chest', 2]];
   const enT = v => Math.max(1, S.RW.E.indexOf(v) + 1);                /* valore dell'oggetto energia → gradino del premio della Scacchiera */
   const PCHEST = { 1: { coins: 500, pw: 1 }, 2: { coins: 1500, pw: 2, inf: 180 } };
   const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'].map(m => T(m));
