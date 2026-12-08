@@ -134,8 +134,10 @@
   #rowhl { position: absolute; left: 0; width: 100%; height: var(--cs); background: rgba(255,214,60,.45); border-radius: 8px; display: none; pointer-events: none; }
   .lay { position: absolute; inset: 0; pointer-events: none; }
   /* 6/12: farfalle, ragnatele, buio e lanterne (disegni dell utente: farfalla_anim, ragnatela, ragn_p1-5, lanterna, lanterna_accesa) */
-  .piece .bfly { position: absolute; width: 54%; height: 54%; right: -8%; top: -10%; background: url(art/farfalla_anim.webp) 0 0 / 400% 100% no-repeat; pointer-events: none;
-    filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); animation: spr4 .42s steps(4) infinite; transform: rotate(12deg); }   /* 6/12: disegno dell'utente, 4 fotogrammi */
+  .piece .bfly { position: absolute; width: 54%; height: 54%; left: -8%; top: -10%; background: url(art/farfalla_anim.webp) 0 0 / 400% 100% no-repeat; pointer-events: none;
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); animation: spr4 .42s steps(4) infinite; transform: rotate(-12deg); }   /* 6/12: disegno dell'utente, 4 fotogrammi */
+  /* 8/12, l'utente: "le farfalle azzurre mettile nell'angolo in alto a sinistra del pezzo, altrimenti a destra si sovrappongono ad ape e/o
+     farfalla gialla e quindi non rendono riconoscibile l'oggetto sotto" (l'Ape del pezzo 7, la farfalla gialla del 6): prima stavano a destra */
   .webc { position: absolute; left: 0; top: 0; width: var(--cs); height: var(--cs); background: url(art/ragnatela.webp) center / 104% no-repeat; filter: drop-shadow(0 0 1.2px rgba(30,40,70,.75)); }   /* disegno dell'utente (6/12) */
   .dkc { position: absolute; left: 0; top: 0; width: calc(var(--cs) + 1px); height: calc(var(--cs) + 1px); opacity: .9;
     background: url(art/buio.webp) 0 0 / calc(var(--cs) * 5) calc(var(--cs) * 5) repeat; }   /* cielo di notte dell'utente (6/12): un solo cielo su tutto il buio */
@@ -1051,7 +1053,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261208-1949</p>
+    <p class="ver" id="ver">versione 20261208-2022</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -1084,20 +1086,20 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261208-1949"></script>
-<script src="lingua.js?v=20261208-1949"></script>
-<script src="../v2/suoni.js?v=20261208-1949"></script>
-<script src="musica.js?v=20261208-1949"></script>
-<script src="logica.js?v=20261208-1949"></script>
-<script src="livelli.js?v=20261208-1949"></script>
-<script src="serra.js?v=20261208-1949"></script>
-<script src="puzzle.js?v=20261208-1949"></script>
-<script src="mondo.js?v=20261208-1949"></script>
-<script src="minigioco.js?v=20261208-1949"></script>
-<script src="prova.js?v=20261208-1949"></script>
-<script src="prova_regole.js?v=20261208-1949"></script>
-<script src="prova_v3.js?v=20261208-1949"></script>
-<script src="prova_v4.js?v=20261208-1949"></script>
+<script src="lingua_en.js?v=20261208-2022"></script>
+<script src="lingua.js?v=20261208-2022"></script>
+<script src="../v2/suoni.js?v=20261208-2022"></script>
+<script src="musica.js?v=20261208-2022"></script>
+<script src="logica.js?v=20261208-2022"></script>
+<script src="livelli.js?v=20261208-2022"></script>
+<script src="serra.js?v=20261208-2022"></script>
+<script src="puzzle.js?v=20261208-2022"></script>
+<script src="mondo.js?v=20261208-2022"></script>
+<script src="minigioco.js?v=20261208-2022"></script>
+<script src="prova.js?v=20261208-2022"></script>
+<script src="prova_regole.js?v=20261208-2022"></script>
+<script src="prova_v3.js?v=20261208-2022"></script>
+<script src="prova_v4.js?v=20261208-2022"></script>
 <script>
 (function () {
   'use strict';
@@ -2363,14 +2365,14 @@
         await wait(120);
       } else if (st.t === 'flyfree') {                                /* la farfalla vola libera all'obiettivo (6/12) */
         const el = pcs.get(st.id), b = el && el.querySelector('.bfly'); if (b) b.remove();
-        const [x, y] = cellXY(st.r, st.c); snd('nuovo'); sparks(x, y - cs * .2, 10, cs * .7);
+        const [x, y] = cellXY(st.r, st.c); snd('nuovo'); sparks(x - cs * .25, y - cs * .2, 10, cs * .7);   /* parte da dov'era: in alto a sinistra */
         const gEl = st.goal >= 0 && $('goals').querySelector(`[data-k="${st.goal}"] .ic`);
-        if (gEl) flyTo(FLY_IMG, x, y - cs * .25, cs * .6, gEl, () => bumpGoal(st.goal)); else if (st.goal >= 0) bumpGoal(st.goal);
+        if (gEl) flyTo(FLY_IMG, x - cs * .25, y - cs * .25, cs * .6, gEl, () => bumpGoal(st.goal)); else if (st.goal >= 0) bumpGoal(st.goal);
         await wait(170);
       } else if (st.t === 'flyhop') {                                 /* farfalla non presa: cambia pezzo */
         const a = pcs.get(st.from), b0 = a && a.querySelector('.bfly'); if (b0) b0.remove();
         const [x0, y0] = cellXY(st.fr, st.fc), [x1, y1] = cellXY(st.tr, st.tc);
-        await flyArc(FLY_IMG, x0 + cs * .25, y0 - cs * .3, x1 + cs * .25, y1 - cs * .3, cs * .5);
+        await flyArc(FLY_IMG, x0 - cs * .25, y0 - cs * .3, x1 - cs * .25, y1 - cs * .3, cs * .5);   /* da angolo in alto a sinistra ad angolo in alto a sinistra */
         addFly(pcs.get(st.to));
       } else if (st.t === 'web') {                                    /* ragnatela strappata */
         snd('cesoie');
