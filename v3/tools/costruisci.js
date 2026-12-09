@@ -90,19 +90,20 @@ function scegliTipi(n, cl, rnd, uso) {
 }
 function candidato(n, j, uso) {
   const b = blocco(n), cl = classe(n), rnd = RIC.rngOf(n * 7919 + j * 104729 + 17), pick = a => a[Math.floor(rnd() * a.length)];
-  const u = rnd(), w = cl === 'I' ? [1, 0] : cl === 'D' ? [0.70, 0.18] : [0.70, 0.15];
+  const u = rnd(), w = cl === 'I' ? [1, 0] : [0.60, 0.25];
   let fonte = u < w[0] ? 'misto' : u < w[0] + w[1] ? 'figura' : 'ricetta', L = null;
   try {
     if (fonte === 'misto') {
       const tp = scegliTipi(n, cl, rnd, uso);
       const forma = cl === 'I' || cl === 'F' ? pick([0, 0, 1]) : cl === 'N' ? pick([0, 1, 1, 2]) : pick([0, 1, 2, 2]);
       const duro = cl === 'I' ? 0.1 * rnd() : cl === 'F' ? 0.1 + 0.3 * rnd() : cl === 'N' ? 0.3 + 0.5 * rnd() : 0.6 + 0.4 * rnd();
-      L = RIC.crea('misto5', n * 1000 + j, { blocco: b, tipi: tp, forma, duro });
+      const sagoma = cl === 'I' ? pick([0, 0, 2, 3]) : cl === 'D' ? pick([0, 0, 0, 1, 2, 3, 4]) : pick([0, 0, 1, 2, 3, 4]);   /* tabelloni non sempre rettangolari */
+      L = RIC.crea('misto5', n * 1000 + j, { blocco: b, tipi: tp, forma, duro, sagoma });
     } else if (fonte === 'figura') {
       L = GEN.make(n, 700000 + n * 100 + j);
       if (L && L.comp) fonte = 'figura ' + L.comp; else fonte = 'genera';
     } else {
-      const nomi = ['siepe3'].concat(n >= 50 ? ['serra3', 'chiave3'] : [], n >= 75 ? ['massi3'] : [], b >= 1 ? ['formiche3'] : [], b >= 3 ? ['palude4'] : [],
+      const nomi = ['siepe3', 'sepolto', 'giardino'].concat(n >= 50 ? ['zolle'] : [], n >= 50 ? ['serra3', 'chiave3'] : [], n >= 75 ? ['massi3'] : [], b >= 1 ? ['formiche3'] : [], b >= 3 ? ['palude4'] : [],
         b >= 4 ? ['fuoco4'] : [], b >= 5 ? ['farfalle4'] : [], b >= 6 ? ['ragnatele4'] : [], b >= 7 ? ['lanterne4'] : []);
       const nv = RIC.NOVITA4[b], nome = nv && rnd() < 0.5 ? nv : pick(nomi);
       L = RIC.crea(nome, n * 1000 + 500 + j, { blocco: b, duro: cl === 'D' ? 0.6 + 0.4 * rnd() : cl === 'F' ? 0.3 * rnd() : 0.3 + 0.5 * rnd() });
@@ -177,6 +178,11 @@ function misura(L, n, cl, ril) {
   return { m, N: s.N, N0: s.N0, par: p, W, att: vA, ist: vI, caso: vC, coda: cd, utente: R.pVince(m, s.N) };
 }
 
+/* quanto due tabelloni si somigliano: righe con gli stessi ostacoli negli stessi posti (dal basso, senza le righe di soli pezzi) e
+   la stessa sagoma (altezza delle colonne) */
+const righe = L => L.map.slice().reverse().map(r => r.split(' ').map(cosa).join(''));
+const altezze = L => { const rr = righe(L); return [0, 1, 2, 3, 4].map(c => { let h = 0; rr.forEach((r, i) => { if (r[c] !== '.') h = i + 1; }); return h; }).join(''); };
+function simile(a, b) { const ra = righe(a), rb = righe(b); let n = 0; ra.forEach((r, i) => { if (r !== 'ppppp' && r === rb[i]) n++; }); return n + (altezze(a) === altezze(b) ? 1 : 0); }
 /* ---- quale tenere fra i buoni ---- */
 function voto(c, r, st, fatti, n, cl) {
   const L = c.L, fam = c.fam, prev = fatti[fatti.length - 1], k = kOf(n), nov = novita(n);
@@ -190,6 +196,7 @@ function voto(c, r, st, fatti, n, cl) {
     if (prev.info.fonte === c.fonte && c.fonte !== 'misto') v -= 0.4;
   }
   if (c.comp && fatti.slice(-10).some(f => f.info.figura === c.comp)) v -= 0.8;
+  [0.5, 0.3, 0.15].forEach((p, i) => { const f = fatti[fatti.length - 1 - i]; if (f && f.L.map) v -= p * simile(L, f.L); });   /* mai noiosi: diverso dai livelli appena prima */
   return v;
 }
 
@@ -200,8 +207,8 @@ function livello(n, fatti) {
   const buoni = [], scarti = {};
   let provati = 0;
   for (const ril of [0, 1]) {
-    for (let j = ril * 1000; j < ril * 1000 + 260 && buoni.length < 2; j++) {
-      if (buoni.length && j - ril * 1000 >= 70) break;
+    for (let j = ril * 1000; j < ril * 1000 + 260 && buoni.length < 3; j++) {
+      if (buoni.length && j - ril * 1000 >= 80) break;
       const c = candidato(n, j, uso); if (!c) continue;
       if (tipi(c.fam) < minTipi(n, cl, fatti) - ril) continue;
       const st = strutturale(c.L, n, cl); if (typeof st === 'string') { scarti[st] = (scarti[st] || 0) + 1; continue; }
