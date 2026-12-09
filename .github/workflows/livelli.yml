@@ -1,0 +1,45 @@
+# Costruisce i livelli veri dal 31 all'800 con tools/costruisci.js (9/12/2026, l'utente: "io direi che ora possiamo costruitre e fare
+# tutti i livello"). 8 blocchi in parallelo, 4 pezzi per blocco (i 4 processori della macchina). Ogni blocco salva i suoi livelli sul
+# ramo costruisci-uscita-bN; poi si uniscono con: node v3/tools/costruisci.js unisci uscita/*.json
+name: Costruisci livelli
+on:
+  push:
+    branches: [costruisci-livelli]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  blocco:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        b: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Livelli del blocco
+        run: |
+          B=${{ matrix.b }}
+          if [ "$B" = 1 ]; then DA=31; else DA=$(( (B - 1) * 100 + 1 )); fi
+          A=$(( B * 100 )); N=$(( A - DA + 1 )); Q=$(( (N + 3) / 4 ))
+          mkdir -p uscita
+          for i in 0 1 2 3; do
+            d=$(( DA + i * Q )); a=$(( d + Q - 1 )); [ $a -gt $A ] && a=$A
+            node v3/tools/costruisci.js parte $d $a uscita/p$B-$i.json > uscita/p$B-$i.log 2>&1 &
+          done
+          wait
+          for f in uscita/*.log; do echo "== $f"; tail -n 2 "$f"; done
+      - name: Salva
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan costruisci-uscita-b${{ matrix.b }}
+          git rm -rq --cached .
+          git add -f uscita
+          git commit -q -m "Livelli del blocco ${{ matrix.b }}"
+          git push -qf origin costruisci-uscita-b${{ matrix.b }}
