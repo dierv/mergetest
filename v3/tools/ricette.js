@@ -153,6 +153,26 @@ function crea(nome, seed, opt) {
     if (opt.duro !== undefined && duro > 0.65) [0, 1, 2, 3, 4].filter(c => !fc3.includes(c)).forEach(c => cesp(2, c, 0.4));   /* v4, più carico: cespugli anche fra le formiche */
     fc3.forEach(c => { row(2)[c] = 'f'; });
     goals.push({ ant: true }); goals.push({ bush: true }); if (chance(0.5)) goals.push({ make: top, n: 1 });
+  } else if (nome === 'formiche5') {         /* 9/12 (livelli veri): formiche sopra una siepe bassa con un varco, su una sola fila di pezzi
+                                                (zolle fra i pezzi, massi in fondo al varco, vasi accanto alle formiche). Più in fondo i
+                                                giocatori simulati ci mettevano 40–140 mosse a farle scendere. Mai formiche sopra un masso
+                                                (non scendono più) o sopra una zolla */
+    const K = opt.tipi || ['b', 'f'], ha = k => K.includes(k), A = [0, 4], B = [1, 3], Cn = [2], gruppi = [A, B, Cn];
+    const varco = pick(gruppi), mc = ha('m') ? varco : [];
+    const zc = ha('z') ? pick(gruppi.filter(x => x !== varco)) : [];
+    const fOpz = gruppi.filter(x => x !== varco && x !== zc); if (!fOpz.length) return null;
+    const fc = pick(fOpz);
+    for (const c of mc) row(0)[c] = 'm';
+    for (const c of zc) { const o = [lo + 1, lo + 2].filter(v => !near(0, c).includes(v)); if (!o.length) return null; row(0)[c] = 'z' + pick(o); }
+    for (let c = 0; c < C; c++) if (!zc.includes(c) && !mc.includes(c) && !pezzo(0, c)) return null;
+    for (let c = 0; c < C; c++) if (!varco.includes(c)) { if (fc.includes(c)) row(1)[c] = 'b'; else cesp(1, c, 0.3 + 0.5 * duro); }   /* sotto le formiche un cespuglio rado, senza regali */
+    fc.forEach(c => { row(2)[c] = 'f'; });
+    /* sotto ogni formica, in fondo, un pezzo con accanto almeno un altro pezzo (non masso né zolla): se no non si toglie e la formica resta lì */
+    if (fc.some(c => ![c - 1, c + 1].some(d => d >= 0 && d < C && /^\d+$/.test(row(0)[d])))) return null;
+    if (ha('v')) { const vc = gruppi.filter(x => x !== varco && x !== fc); if (vc.length) pick(vc).forEach(c => { row(2)[c] = 'v' + (chance(0.3 + 0.4 * duro) ? '2' : ''); }); }
+    goals.push({ ant: true });
+    ['z', 'v', 'b'].filter(k => ha(k) && (k !== 'v' || g.some(rw => rw.some(t => /^v/.test(t))))).sort(() => rnd() - 0.5).slice(0, 2).forEach(k => goals.push({ [{ z: 'zolla', v: 'vase', b: 'bush' }[k]]: true }));
+    if (goals.length < 3 && chance(0.4)) goals.push({ make: top, n: 1 });
   } else if (nome === 'palude4') {           /* v4 (8/12 notte, «proviamo ogni ostacolo»): palude in fondo, sotto una fila piena di pezzi; sopra, cespugli */
     /* almeno 3 caselle di palude, con sopra pezzi non piccoli: i più bassi spariscono in poche mosse e il tabellone si svuota */
     const sc = pick([[0, 2, 4], [1, 2, 3], [0, 1, 3, 4], [0, 2, 4]]);
@@ -233,9 +253,20 @@ function crea(nome, seed, opt) {
       const q = posti.splice(i, 1)[0], alto = k === 'w' && (q === varco ? true : chance(0.5));   /* la ragnatela: tutta sospesa o tutta appoggiata */
       q.forEach(c => { if (k === 'v') row(3)[c] = 'v' + (chance(0.3 + 0.4 * duro) ? '2' : ''); else if (k === 'f') row(3)[c] = 'f'; else if (alto) row(q === varco ? 3 : 4)[c] = 'w'; else row(3)[c] = 'w'; }); }
     if (forma === 2) posti.filter(g => g !== varco && (!ha('x') || g === B ? !ha('x') : false)).slice(0, 1).forEach(g => g.forEach(c => { if (at(3, c) === '.' && at(4, c) === '.') cesp(3, c, 0.2); }));   /* più carico: altri cespugli in cima (mai accanto al fuoco) */
+    /* sagoma (9/12, l'utente: "livelli fatti bene, calibrati e mai noiosi"): si taglia la cima di qualche colonna, così il tabellone
+       non è sempre un rettangolo. opt.sagoma: 1 = scala, 2 = coppa (bordi alti), 3 = monte (centro alto), 4 = denti. Le zolle restano
+       coperte e la lanterna al suo posto; gli obiettivi contano solo gli ostacoli rimasti. */
+    const sag = opt.sagoma || 0;
+    if (sag) {
+      const T = { 1: [5, 4, 3, 3, 2], 2: [5, 3, 2, 3, 5], 3: [2, 3, 5, 3, 2], 4: [5, 2, 5, 2, 5] }[sag].slice();
+      if (sag === 1 && chance(0.5)) T.reverse();
+      for (let c = 0; c < C; c++) { const k = /^z/.test(at(1, c)) || at(2, c) === 'l' ? Math.max(3, T[c]) : T[c]; for (let r = k; r < g.length; r++) g[r][c] = '.'; }
+      while (g.length && g[g.length - 1].every(t => t === '.')) g.pop();
+    }
+    const resta = k => g.some(rw => rw.some(t => t !== '.' && (k === 'y' ? /y$/.test(t) : t[0].toLowerCase() === k)));
     /* obiettivi: al massimo 3, prima gli ostacoli speciali */
     const OB = { s: 'palude', r: 'rovo', y: 'farfalla', w: 'ragnatela', l: 'lanterna', f: 'ant', z: 'zolla', v: 'vase', b: 'bush' };
-    const spec = ['s', 'r', 'y', 'w', 'l', 'f'].filter(ha).map(k => [k === 'l' ? -1 : rnd(), k]).sort((p, q) => p[0] - q[0]).map(v => v[1]).slice(0, 2), base = ['z', 'v', 'b'].filter(ha).sort(() => rnd() - 0.5);   /* la lanterna, se c'è, è sempre un obiettivo */
+    const spec = ['s', 'r', 'y', 'w', 'l', 'f'].filter(k => ha(k) && resta(k)).map(k => [k === 'l' ? -1 : rnd(), k]).sort((p, q) => p[0] - q[0]).map(v => v[1]).slice(0, 2), base = ['z', 'v', 'b'].filter(k => ha(k) && resta(k)).sort(() => rnd() - 0.5);   /* la lanterna, se c'è, è sempre un obiettivo */
     spec.concat(base).slice(0, 3).forEach(k => goals.push({ [OB[k]]: true }));
     if (goals.length < 3 && chance(0.45)) goals.push({ make: top, n: 1 });
   } else return null;
