@@ -288,9 +288,12 @@
       const from = nb.map(([r, c]) => { const x = at(s, r, c); s.grid[r * s.C + c] = null; act.delete(x.id); return { id: x.id, r, c, g: x.g }; });
       s.grid[p[0] * s.C + p[1]] = null; s.grid[L[0] * s.C + L[1]] = me;   /* il pezzo che resta va nella casella della fusione */
       combo++;
+      let waved = false;
       if (me.g >= 12) {                                               /* due Alberi delle stelle: esplodono */
         s.grid[L[0] * s.C + L[1]] = null; act.delete(me.id);
-        steps.push({ t: 'stars', id: me.id, r: L[0], c: L[1], fr: p[0], fc: p[1], from, combo }); flySweep(s, steps);
+        steps.push({ t: 'stars', id: me.id, r: L[0], c: L[1], fr: p[0], fc: p[1], from, combo });
+        starWave(s, L[0], L[1], steps, act); waved = true;              /* 9/12: e parte l'onda d'urto */
+        flySweep(s, steps);
       } else {
         /* sempre un gradino (6/12: niente salti con più pezzi insieme; 8/12: anche col Jolly) */
         const g0 = me.g; me.g = Math.min(12, me.g + 1);
@@ -307,7 +310,7 @@
         steps.push({ t: 'swclean', r: L[0], c: L[1], goal: s.goals.indexOf(pg) });
       }
       tearWebs(s, torn, steps);
-      hitBush(s, L[0], L[1], steps, act);
+      if (!waved) hitBush(s, L[0], L[1], steps, act);                  /* dopo l'onda niente colpo in più accanto: un colpo solo */
       collect(s, steps, act);
       flySweep(s, steps);
       settle(s, steps, act);
@@ -411,6 +414,39 @@
       st.hits.push(h);
     });
     steps.push(st);
+  }
+
+  /* 9/12, l'utente: "quando esce stella perché faccio il merge di due alberi stella vorrei che si crei una sorta di onda d'urto che pulisce
+     tutto il tabellone dagli ostacoli (1 solo colpo, non deve toglierlo completamente) con un'animazione carina, come quando si fondono due
+     palle colorate di royalmatch". Ogni ostacolo prende un colpo, come quello dell'Ape: cespuglio fitto → rado e rado via (il regalo resta),
+     rovo spesso → leggero e leggero via (il pezzo dentro resta), zolla via (il pezzo sepolto resta), vaso un colpo, ragnatela strappata,
+     palude pulita, lanterna accesa, farfalla libera. Formiche, fuoco e massi restano. Davanti ai colpi un passo 'wave' (n = quanti passi
+     dopo sono dell'onda): la pagina li fa partire insieme, ognuno quando l'onda arriva alla sua casella (wd = distanza in caselle). */
+  function starWave(s, r0, c0, steps, act) {
+    const k0 = steps.length, cells = [];
+    s.grid.forEach((x, i) => { if (x && (x.bush || x.vase || x.lamp || (isPiece(x) && x.fly))) cells.push(i); });
+    [s.web, s.sw].forEach(m => (m || []).forEach((w, i) => { if (w && !isObstacle(s.grid[i]) && !cells.includes(i)) cells.push(i); }));
+    cells.forEach(i => {
+      const r = Math.floor(i / s.C), c = i % s.C, x = s.grid[i], k = steps.length;
+      if (x && x.bush) {
+        x.bush--; if (x.rovo) s.rovoHit = true;
+        const h = { id: x.id, r, c, hp: x.bush, hide: x.hide, rovo: !!x.rovo }; if (x.zolla) h.zolla = true;
+        if (x.bush <= 0) {
+          const bg = s.goals.find(g => g.type === (x.zolla ? 'zolla' : x.rovo ? 'rovo' : 'bush')); if (bg) bg.got++;
+          if (x.hide) { const np = { id: s.nid++, g: x.hide }; s.grid[i] = np; h.free = np.id; if (act) act.add(np.id); if (np.g > s.best) s.best = np.g; }
+          else s.grid[i] = null;
+        }
+        steps.push({ t: 'bush', hits: [h] });
+      } else if (x && x.vase) hitVases(s, [[r, c, x]], 1, steps);
+      else if (x && x.lamp) lightLamps(s, [[r, c, x]], steps);
+      else {
+        if (s.web && s.web[i]) tearWebs(s, [[r, c]], steps);
+        if (s.sw && s.sw[i]) { s.sw[i] = 0; const pg = s.goals.find(g => g.type === 'palude'); if (pg) pg.got++; steps.push({ t: 'swclean', r, c, goal: s.goals.indexOf(pg) }); }
+        const y = s.grid[i]; if (isPiece(y) && y.fly) flyFree(s, y, r, c, steps);
+      }
+      for (let j = k; j < steps.length; j++) steps[j].wd = Math.round(Math.hypot(r - r0, c - c0) * 100) / 100;
+    });
+    steps.splice(k0, 0, { t: 'wave', r: r0, c: c0, n: steps.length - k0 });
   }
 
   /* i pezzi che fanno un obiettivo volano via. 5/12, l'utente sceglie «vale quanto vale» (prima un pezzo più grande contava 1, anche per

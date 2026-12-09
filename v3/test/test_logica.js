@@ -410,6 +410,16 @@ ok(!s.grid.some(x => x && x.rovo) && s.goals[0].got === 1 && s.grid[32] && s.gri
   ok(V.landRow(s, 2) === 3, 'pezzo si ferma nella ragnatela (riga ' + V.landRow(s, 2) + ')');
   s.cur = 1; V.drop(s, 2); ok(V.at(s, 3, 2) && V.at(s, 3, 2).g === 1 && !V.at(s, 6, 2), 'resta lì anche se sotto è vuoto');
   s.cur = 1; const r = V.drop(s, 2); ok(s.goals[0].got === 1 && !s.web[3 * 5 + 2] && r.steps.some(x => x.t === 'web'), 'fusione nella ragnatela la strappa'); }
+// 9/12, l'utente: "quando esce stella perché faccio il merge di due alberi stella vorrei che si crei una sorta di onda d'urto che pulisce tutto il
+// tabellone dagli ostacoli (1 solo colpo, non deve toglierlo completamente)"
+{ const s = V.newGame({ moves: 20, spawn: [1], goals: [{ make: 11, n: 1 }], map: ['. B 3y w v2', '. b4 r5 z3 s', '12 1 l m x6'] }, 5);
+  s.cur = 12; const r = V.drop(s, 0), W = r.steps.find(x => x.t === 'wave'), wi = r.steps.indexOf(W), find = f => s.grid.filter(x => x && f(x));
+  ok(r.steps.some(x => x.t === 'stars') && W && W.n >= 9 && r.steps.slice(wi + 1, wi + 1 + W.n).every(x => typeof x.wd === 'number'), 'due Alberi delle stelle: onda d\'urto su tutto il tabellone');
+  ok(find(x => x.bush === 1 && !x.rovo && !x.zolla && !x.hide).length === 1 && !find(x => x.bush === 2).length, 'onda: cespuglio fitto → rado (non sparisce), rado col regalo → via');
+  ok(find(x => x.rovo && x.bush === 1 && x.hide === 5).length === 1 && !find(x => x.zolla).length, 'onda: rovo spesso → leggero, zolla via');
+  ok(find(x => x.vase === 1).length === 1 && !s.web.some(Boolean) && !s.sw.some(Boolean), 'onda: vaso un colpo, ragnatela strappata, palude pulita');
+  ok(!find(x => x.lamp).length && !find(x => x.fly).length && find(x => x.fire).length === 1 && find(x => x.rock).length === 1, 'onda: lanterna accesa, farfalla libera; fuoco e masso restano');
+  ok(find(x => x.g === 4).length === 1 && find(x => x.g === 3).length === 2 && !find(x => x.g === 12).length, 'onda: regalo e pezzo sepolto restano sul tabellone'); }
 // ragnatela: una fusione accanto non la strappa (8/12, l'utente: "ragnatela si rompe solo con il merge interno, non con quelli a fianco")
 { const s = V.newGame({ moves: 20, spawn: [1], goals: [{ ragnatela: true }], map: ['w 2 . . .', '. 3 . . .'] }, 5);
   const wi = s.web.indexOf(1); s.cur = 2; const r = V.drop(s, 1);

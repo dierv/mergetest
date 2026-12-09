@@ -290,6 +290,12 @@
   /* ---------- effetti ---------- */
   #fx { position: fixed; inset: 0; pointer-events: none; z-index: 50; overflow: hidden; }
   .spark { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: radial-gradient(circle, #fff 0 25%, #ffe36b 45%, rgba(255,200,40,0) 70%); }
+  /* 9/12: onda d'urto della Stella (due Alberi delle stelle): lampo, due anelli che attraversano il tabellone, bagliore sulle caselle */
+  .swave { position: absolute; border-radius: 50%; border: 8px solid rgba(255, 238, 150, .95); box-shadow: 0 0 26px 10px rgba(255, 210, 70, .7), inset 0 0 26px 10px rgba(255, 255, 255, .7); }
+  .swave.b { border-width: 4px; border-color: rgba(255, 255, 255, .95); box-shadow: 0 0 18px 6px rgba(170, 215, 255, .75), inset 0 0 14px 4px rgba(170, 215, 255, .5); }
+  .sflash { position: absolute; border-radius: 50%; background: radial-gradient(circle, #fff 0 12%, rgba(255, 246, 190, .95) 26%, rgba(255, 214, 80, .5) 48%, rgba(255, 214, 80, 0) 70%); }
+  .cglow { position: absolute; left: 0; top: 0; width: var(--cs); height: var(--cs); pointer-events: none; z-index: 7; opacity: 0; border-radius: 24%; mix-blend-mode: screen;
+    background: radial-gradient(circle, rgba(255, 252, 220, .95) 0%, rgba(255, 222, 110, .6) 45%, rgba(255, 222, 110, 0) 74%); }
   .leaf { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; }
   .ftxt { position: absolute; transform: translate(-50%, -50%); font-weight: 900; font-size: 27px; color: #ffe14d; white-space: nowrap; -webkit-text-stroke: 1px #7a3300;
     text-shadow: 0 2px 0 #7a3300, 0 -2px 0 #7a3300, 2px 0 0 #7a3300, -2px 0 0 #7a3300, 2px 2px 0 #7a3300, -2px 2px 0 #7a3300, 0 5px 8px rgba(0,0,0,.4); }
@@ -1053,7 +1059,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261208-2149</p>
+    <p class="ver" id="ver">versione 20261209-1405</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -1086,21 +1092,21 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261208-2149"></script>
-<script src="lingua.js?v=20261208-2149"></script>
-<script src="../v2/suoni.js?v=20261208-2149"></script>
-<script src="musica.js?v=20261208-2149"></script>
-<script src="logica.js?v=20261208-2149"></script>
-<script src="livelli.js?v=20261208-2149"></script>
-<script src="serra.js?v=20261208-2149"></script>
-<script src="puzzle.js?v=20261208-2149"></script>
-<script src="mondo.js?v=20261208-2149"></script>
-<script src="minigioco.js?v=20261208-2149"></script>
-<script src="prova.js?v=20261208-2149"></script>
-<script src="prova_regole.js?v=20261208-2149"></script>
-<script src="prova_v3.js?v=20261208-2149"></script>
-<script src="prova_v4.js?v=20261208-2149"></script>
-<script src="prova_v5.js?v=20261208-2149"></script>
+<script src="lingua_en.js?v=20261209-1405"></script>
+<script src="lingua.js?v=20261209-1405"></script>
+<script src="../v2/suoni.js?v=20261209-1405"></script>
+<script src="musica.js?v=20261209-1405"></script>
+<script src="logica.js?v=20261209-1405"></script>
+<script src="livelli.js?v=20261209-1405"></script>
+<script src="serra.js?v=20261209-1405"></script>
+<script src="puzzle.js?v=20261209-1405"></script>
+<script src="mondo.js?v=20261209-1405"></script>
+<script src="minigioco.js?v=20261209-1405"></script>
+<script src="prova.js?v=20261209-1405"></script>
+<script src="prova_regole.js?v=20261209-1405"></script>
+<script src="prova_v3.js?v=20261209-1405"></script>
+<script src="prova_v4.js?v=20261209-1405"></script>
+<script src="prova_v5.js?v=20261209-1405"></script>
 <script>
 (function () {
   'use strict';
@@ -2143,6 +2149,28 @@
     anim(d, [{ transform: 'translate(-50%,-50%) scale(.4)', opacity: 0 }, { transform: 'translate(-50%,-80%) scale(1.15)', opacity: 1, offset: .25 },
       { transform: 'translate(-50%,-110%) scale(1)', opacity: 1, offset: .7 }, { transform: 'translate(-50%,-150%) scale(1)', opacity: 0 }], 1000, 'ease-out').then(() => d.remove());
   }
+  /* 9/12, l'utente: "un'onda d'urto che pulisce tutto il tabellone… con un'animazione carina, come quando si fondono due palle colorate di
+     royalmatch": lampo nel punto dell'esplosione, scintille, un anello dorato e uno bianco che attraversano il tabellone a velocità costante
+     (WAVE_MS per casella, come i colpi agli ostacoli) e un bagliore su ogni casella quando l'onda ci passa. */
+  const WAVE_MS = 80;
+  function waveFx(r, c) {
+    const [x, y] = cellXY(r, c), b = $('stage').getBoundingClientRect();
+    const R = Math.max(...[[b.left, b.top], [b.right, b.top], [b.left, b.bottom], [b.right, b.bottom]].map(([px, py]) => Math.hypot(x - px, y - py))) + cs * .5;
+    const ms = R / cs * WAVE_MS;
+    snd('potere'); shakeStage(10); sparks(x, y, 34, cs * 3.5);
+    const mk = cls => { const d = document.createElement('div'); d.className = cls; Object.assign(d.style, { left: x - R + 'px', top: y - R + 'px', width: 2 * R + 'px', height: 2 * R + 'px' }); $('fx').appendChild(d); return d; };
+    const fl = mk('sflash'), w1 = mk('swave'), w2 = mk('swave b'); w2.style.opacity = 0;
+    const all = [
+      anim(fl, [{ transform: 'scale(.04)', opacity: 1 }, { transform: 'scale(.32)', opacity: .95, offset: .3 }, { transform: 'scale(.55)', opacity: 0 }], 560, 'ease-out').then(() => fl.remove()),
+      anim(w1, [{ transform: 'scale(.03)', opacity: 1 }, { transform: 'scale(.8)', opacity: .8, offset: .8 }, { transform: 'scale(1)', opacity: 0 }], ms, 'linear').then(() => w1.remove()),
+      wait(130).then(() => anim(w2, [{ transform: 'scale(.03)', opacity: .9 }, { transform: 'scale(1)', opacity: 0 }], ms, 'linear')).then(() => w2.remove()),
+    ];
+    for (let rr = 0; rr < s.R; rr++) for (let cc = 0; cc < s.C; cc++) {
+      const g = document.createElement('div'); g.className = 'cglow'; g.style.transform = tf(rr, cc); $('stage').appendChild(g);
+      all.push(wait(Math.hypot(rr - r, cc - c) * WAVE_MS).then(() => anim(g, [{ opacity: 0, transform: tf(rr, cc) + ' scale(.6)' }, { opacity: .95, transform: tf(rr, cc) + ' scale(1.08)', offset: .3 }, { opacity: 0, transform: tf(rr, cc) }], 380, 'ease-out')).then(() => g.remove()));
+    }
+    return Promise.all(all);
+  }
   function shakeStage(px) { anim($('stage'), [{ transform: 'translate(0,0)' }, { transform: `translate(${-px}px,${px * .5}px)` }, { transform: `translate(${px}px,${-px * .5}px)` }, { transform: `translate(${-px * .5}px,0)` }, { transform: 'translate(0,0)' }], 260); }
   /* un'icona che vola da un punto dello schermo a un elemento (premi verso la barra, pezzi verso gli obiettivi) */
   function flyTo(src, x, y, size, toEl, then) {
@@ -2155,7 +2183,7 @@
 
   const COMBO_W = ['', '', '', T('Bello!'), T('Super!'), T('Fantastico!')];
   let apeWait = [];                                                   /* Api della stessa fusione che aspettano sul loro bersaglio (8/12) */
-  async function play(steps) {
+  async function play(steps, inner) {
     for (let i = 0; i < steps.length; i++) {
       const st = steps[i];
       if (st.t === 'drop') {
@@ -2403,9 +2431,16 @@
         const [x, y] = cellXY(st.r, st.c);
         [st.id].concat(st.from.map(f => f.id)).forEach(id => { const e = pcs.get(id); if (e) { e.remove(); pcs.delete(id); } });
         sparks(x, y, 40, cs * 3); ftxt(x, y, T('Stelle!'), true); snd('stelle'); shakeStage(8);
-        await wait(500);
+        await wait(steps[i + 1] && steps[i + 1].t === 'wave' ? 300 : 500);
+      } else if (st.t === 'wave') {
+        /* 9/12: onda d'urto della Stella: i colpi agli ostacoli partono insieme, ognuno quando l'onda arriva alla sua casella */
+        const grp = steps.slice(i + 1, i + 1 + st.n); i += st.n;
+        const fx = waveFx(st.r, st.c);
+        await Promise.all(grp.map(g => wait((g.wd || 0) * WAVE_MS).then(() => play([g], true))));
+        await fx;
       }
     }
+    if (inner) return;                                                /* un passo dell'onda, giocato insieme agli altri: i controlli li fa il giro principale */
     apeWait.splice(0).forEach(el => anim(el, [{ opacity: 1 }, { opacity: 0, transform: el.style.transform + ' scale(.4)' }], 300).then(() => el.remove()));   /* livello vinto prima del loro colpo */
     /* sicurezza: il disegno combacia con lo stato */
     let ok = true;

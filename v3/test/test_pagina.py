@@ -523,6 +523,20 @@ with sync_playwright() as pw:
         if k == 'massi': ok(pg.locator('#bushLay .rock').count() == 2, 'massi: dopo le mosse sono ancora lì')
         close_ov(pg); close_ov(pg, '#giveBtn'); close_ov(pg, '#homeBtn')
 
+    # 9/12, l'utente: "quando esce stella perché faccio il merge di due alberi stella vorrei che si crei una sorta di onda d'urto che pulisce tutto
+    # il tabellone dagli ostacoli (1 solo colpo, non deve toglierlo completamente)": anelli e bagliori, un colpo a ogni ostacolo, disegno a posto
+    pg.evaluate("__v3.custom({ spawn: [1], goals: [{ bush: true }], map: ['. . v2 B b', '. B s . v', '. 4y B w b', '. b2 r5 z3 B', '12 1 v m 2'] })"); pg.wait_for_timeout(300)
+    pg.evaluate("(() => { __v3.state().cur = 12; __v3.redraw(); })()"); pg.wait_for_timeout(200)
+    pg.evaluate("""(() => { window.__wv = 0; window.__keep = [...document.querySelectorAll('#bushLay .bush')].filter(e => !e.classList.contains('rado') && !e.classList.contains('rovo') && !e.classList.contains('zolla'));
+      new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.classList && n.classList.contains('swave')) __wv++; }))).observe(document.getElementById('fx'), { childList: true }); })()""")
+    pg.evaluate('__v3.drop(0)'); idle(pg)
+    wv = pg.evaluate("""(() => { const s = __v3.state(); return [__wv, __keep.length, __keep.every(e => document.contains(e) && e.classList.contains('rado')), s.grid.filter(x => x && x.bush === 2).length,
+      document.querySelectorAll('#fx .swave, #fx .sflash, #stage .cglow').length, s.grid.some(x => x && x.g === 12)]; })()""")
+    ok(wv[0] >= 1 and wv[1] == 4 and wv[2] and wv[3] == 0 and wv[4] == 0 and not wv[5], f'Stella: onda d\'urto, i cespugli fitti diventano radi (un colpo solo, stessi disegni) {wv}')
+    ok(pg.evaluate('__v3.check()') == [], 'Stella: disegno a posto dopo l\'onda ' + str(pg.evaluate('__v3.check()')))
+    pg.screenshot(path=f'{SHOTS}/a11g_onda_stella.png')
+    close_ov(pg); close_ov(pg, '#giveBtn'); close_ov(pg, '#homeBtn')
+
     # vasi (livello 25): sulla lastra di pietra, crepe a ogni colpo, obiettivo in alto
     pg.evaluate('__v3.start(24)')
     close_ov(pg)
