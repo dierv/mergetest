@@ -1,0 +1,26 @@
+376 normale   bmsvz   mosse 25 stima  23.8 par 11 lui  61% att  76% ist  45% misto            s v z        | v2 . . . v / B B . B B / z6 m 4 m z6 / s5 6 s5 6 s5  provati 9 
+377 normale   bs      mosse 12 stima  11.2 par  6 lui  66% att  74% ist  30% palude4          s b 1×8      | . b b b . / 6 4 6 4 6 / s5 6 s5 6 s5  provati 2 
+378 difficile bfvz    mosse 14 stima  16.5 par  9 lui  30% att  62% ist  55% formiche5        f z b        | v2 . f . v2 / b . b . B / z6 5 4 5 z6  provati 24 {"lunghezza":18,"coppie pronte o si svuota":12,"mosse esatte":1,"o la va o la spacca":1,"a caso":1,"fortuna":1}
+379 facile    brz     mosse 20 stima  13.7 par  7 lui  95% att  98% ist  62% misto            r b z        | r4 b . B r6 / z5 4 6 4 z5 / 4 6 4 5 6  provati 19 {"lunghezza":14,"coppie pronte o si svuota":20,"o la va o la spacca":1,"fortuna":1}
+380 normale   bms     mosse 16 stima  14.9 par 11 lui  66% att  63% ist  30% misto            s b 1×8      | . B b4 b6 B / m 4 6 5 m / s5 6 s5 6 s5  provati 1 
+381 normale   bsz     mosse 17 stima  16.3 par 10 lui  61% att  78% ist  43% misto            s z b        | B b B B B / z5 6 4 6 z5 / 6 s5 s6 s5 6  provati 3 
+382 normale   bs      mosse 19 stima  18.2 par 11 lui  61% att  59% ist  25% misto            s b 1×8      | . B B B . / 4 6 5 6 4 / 6 s5 s6 s5 6  provati 3 
+383 normale   bmvz    mosse 15 stima  14.2 par  8 lui  63% att  81% ist  73% misto            v b z        | v . . . v2 / B . B . B / 6 m z6 m 5 / 5 4 5 4 6  provati 8 
+384 difficile bfmv    mosse 21 stima  24.8 par 14 lui  28% att  65% ist   7% formiche5        f b v        | v2 f . f v2 / B b . b b / 5 6 m 5 4  provati 11 
+385 facile    bms     mosse 17 stima  11.3 par  7 lui  96% att  97% ist  83% misto            s b          | b . B . b / m 6 4 6 m / 6 s5 s6 s5 6  provati 2 
+386 normale   bm      mosse 23 stima  21.5 par 12 lui  64% att  84% ist  53% massi3           b 1×8        | b b . B B / B b m B b / 4 6 4 6 5 / 6 4 6 5 4  provati 19 {"coppie pronte o si svuota":108,"lunghezza":12,"a caso":4,"classe":1,"leggero":1}
+387 normale   bfv     mosse 17 stima  16.5 par  9 lui  60% att  96% ist  70% formiche5        f b v        | . v2 f v . / . b b b . / 4 5 6 4 5  provati 8 
+388 normale   bsz     mosse 14 stima  13.0 par  7 lui  66% att  67% ist  28% misto            s z b        | B B . b b / z6 4 6 5 z6 / s5 6 s5 6 s5  provati 3 
+389 normale   bsv     mosse 14 stima  13.0 par  8 lui  66% att  86% ist  47% misto            s v b        | . . v . . / . b5 B B . / 4 6 5 6 4 / 6 s5 s6 s5 6  provati 6 
+390 difficile bmvz    mosse 18 stima  21.5 par 13 lui  27% att  60% ist  33% misto            b v z        | v b . B6 v / B B B b B / z6 4 m 6 z5 / 5 6 5 4 6  provati 38 {"coppie pronte o si svuota":49,"lunghezza":21,"a caso":4,"mosse esatte":3,"o la va o la spacca":4,"classe":3,"leggero":2,"la prima mossa fa 67% di un obiettivo":1}
+391 facile    bsz     mosse 16 stima  10.8 par  8 lui  96% att 100% ist  80% misto            s z b        | b b . b b / 4 z6 4 z6 4 / 6 s5 s6 s5 6  provati 10 
+392 normale   bsv     mosse 18 stima  17.2 par 11 lui  61% att  57% ist  23% misto            s b v        | . v2 . v . / B B . b B / 5 6 4 6 5 / 6 s5 s6 s5 6  provati 3 
+393 normale   bm      mosse 22 stima  20.5 par 12 lui  65% att  95% ist  65% genera           b 2×8        | . . . . m / b b b5 b b6 / B b B b B / 6 5 4 5 6  provati 18 {"a caso":1,"coppie pronte o si svuota":37,"lunghezza":12,"regalo che fa da solo il pezzo dell'obiettivo":1,"leggero":1,"fortuna":1,"pezzi da fare: 1×7":1,"o la va o la spacca":1}
+394 normale   bfvz    mosse 17 stima  16.2 par  9 lui  62% att  82% ist  32% formiche5        f z v        | v f . f v / b6 b . b b / z5 6 4 5 z6  provati 12 
+395 normale   bsz     mosse 18 stima  17.3 par 12 lui  61% att  72% ist  23% misto            s z b        | B . . . B / B b6 b B b / 4 z5 4 z5 6 / s5 4 s5 6 s5 (rilassato) provati 20 {"coppie pronte o si svuota":104,"lunghezza":13,"fortuna":2,"due mosse fanno 67% di un obiettivo":1,"la prima mossa fa 67% di un obiettivo":1,"classe":1,"a caso":1,"zolla scoperta":1}
+396 difficile bsv     mosse 15 stima  18.2 par 11 lui  26% att  35% ist  25% palude4          s b v        | . v . v2 . / . B B B . / 4 5 6 5 6 / s5 6 s5 6 s5  provati 2 
+397 facile    bs      mosse 20 stima  13.5 par  8 lui  95% att  94% ist  73% misto            s b          | . b b b B / 6 5 6 5 4 / s5 6 s5 6 s5  provati 11 
+398 normale   bsz     mosse 19 stima  17.7 par 12 lui  65% att  82% ist  50% misto            s z b        | . . b . . / b B B B B / 6 4 z6 4 6 / s5 6 s5 6 s5  provati 7 
+399 normale   bfmv    mosse 17 stima  16.2 par  9 lui  62% att  92% ist  60% formiche5        f v b        | . v f v2 . / . b b b . / m 4 5 6 m  provati 15 {"coppie pronte o si svuota":21,"lunghezza":11,"mosse esatte":1,"o la va o la spacca":1,"regalo che fa da solo il pezzo dell'obiettivo":1}
+400 difficile bmsz    mosse 12 stima  14.9 par  8 lui  24% att  41% ist   8% misto            s z b        | b . . . b / b . B . B5 / 6 m z6 m 6 / s5 4 s5 6 s5  provati 9 
+fatto 376–400 in 464 s
