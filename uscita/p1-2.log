@@ -1,0 +1,19 @@
+ 67 facile    bvz     mosse 20 stima  13.2 par  7 lui  96% att 100% ist  92% chiave3          z b v        | v . . . v2 / B b b b b / z3 1 3 2 z3 / 1 3 1 3 2  provati 6 
+ 68 normale   bz      mosse 13 stima  12.1 par  8 lui  66% att  87% ist  62% misto            z b          | b b . B B / z2 1 2 1 z2 / 3 2 1 2 1  provati 6 
+ 69 normale   bvz     mosse 19 stima  17.8 par 11 lui  64% att  82% ist  45% chiave3          z b v        | v v2 . v v / B b b B b / z3 1 z2 1 z2 / 2 3 1 3 1  provati 6 
+ 70 normale   bvz     mosse 18 stima  16.3 par 10 lui  69% att  94% ist  78% misto            b v z        | v . . . v2 / b3 B B2 B B / 1 z2 1 z2 3 / 3 1 2 3 2  provati 7 
+ 71 normale   bvz     mosse 17 stima  15.2 par  8 lui  71% att  95% ist  67% misto            v b z        | . . . . v2 / . b B b B2 / 1 z3 2 z3 1 / 3 1 3 1 3  provati 4 
+ 72 difficile bvz     mosse 23 stima  26.8 par 14 lui  30% att  51% ist  25% misto            z v b        | . B v2 b . / b B B B B / z2 3 1 3 z2 / 3 2 3 2 3  provati 8 
+ 73 facile    bz      mosse 16 stima  10.8 par  9 lui  96% att 100% ist  97% misto            z b 1×5      | b B . b1 b / 3 z2 1 z2 3 / 2 1 2 1 2  provati 4 
+ 74 normale   bvz     mosse 20 stima  18.3 par 14 lui  67% att  90% ist  65% misto            v b z        | . . v2 . . / B B B B B1 / z3 2 3 2 z3 / 1 3 1 3 2  provati 3 
+ 75 novità    bmv     mosse 21 stima  14.2 par  9 lui  95% att 100% ist  93% misto            b v          | v2 . . . v2 / b b3 b b B3 / 3 1 m 2 1 / 1 2 3 1 3  provati 8 
+ 76 normale   bmvz    mosse 20 stima  18.3 par 11 lui  67% att  96% ist  68% misto            z v b        | . v2 . v . / B b . B B2 / z2 1 m 1 z3 / 1 3 1 2 1  provati 3 
+ 77 normale   bm      mosse 22 stima  20.5 par 10 lui  65% att  89% ist  57% massi3           b 2×5        | . . . b b / m B B b m / 3 1 2 3 2  provati 4 
+ 78 difficile bmvz    mosse 15 stima  17.3 par 11 lui  33% att  49% ist  23% misto            z v b        | . v2 b v . / B b b B B / 1 z2 m z3 2 / 3 1 3 2 3  provati 17 {"lunghezza":6,"coppie pronte o si svuota":5,"mosse esatte":2,"classe":6}
+ 79 facile    bmvz    mosse 16 stima  10.5 par  7 lui  97% att 100% ist  82% misto            b v z        | . . v . . / B . B . b / z3 m 2 m z3 / 1 3 1 3 2  provati 4 
+ 80 normale   bmvz    mosse 13 stima  12.2 par  6 lui  66% att  78% ist  63% misto            v z b        | . v . v2 . / . b2 B b . / m 3 z2 3 m / 3 2 3 1 2  provati 3 
+ 81 normale   bmz     mosse 19 stima  17.3 par 12 lui  68% att  97% ist  38% misto            b z 1×5      | B B . B3 b / 3 z2 m z2 3 / 1 3 2 3 1  provati 20 {"a caso":8,"regalo che fa da solo il pezzo dell'obiettivo":1,"coppie pronte o si svuota":31,"leggero":3,"zolla scoperta":1,"mosse esatte":3,"lunghezza":3}
+ 82 normale   bmvz    mosse 19 stima  17.3 par  9 lui  68% att  99% ist  72% misto            z v b        | . b v b2 . / B b B B b / 2 m z2 m 2 / 3 2 3 1 3  provati 11 
+ 83 normale   bv      mosse 20 stima  18.3 par 12 lui  67% att  93% ist  52% siepe3           b v 1×5      | . v . . . / . b . B . / B B1 B B B / 1 3 1 2 3  provati 5 
+ 84 difficile bmvz    mosse 15 stima  17.8 par 11 lui  29% att  62% ist  38% misto            z b v        | v2 . . . v2 / B . B . B2 / 3 m z3 m 3 / 2 3 2 3 2  provati 4 
+fatto 67–84 in 191 s

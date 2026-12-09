@@ -1,0 +1,17 @@
+ 85 facile    bmz     mosse 21 stima  13.7 par 11 lui  96% att 100% ist  93% misto            z b 1×5      | B b b b b / m 3 z2 1 m / 3 2 1 3 1  provati 8 
+ 86 normale   bmvz    mosse 19 stima  17.7 par 10 lui  65% att  99% ist  58% misto            b z v        | v2 . . . v2 / B B . B b / 1 z2 m z2 3 / 2 3 2 1 2  provati 5 
+ 87 normale   bmvz    mosse 21 stima  19.4 par 10 lui  66% att  85% ist  53% misto            v z b        | . b v b . / b B B b2 B / 1 m z2 m 3 / 2 3 1 3 2  provati 4 
+ 88 normale   bmv     mosse 19 stima  17.8 par  9 lui  64% att 100% ist  53% misto            b v          | . v . v2 . / B2 B . B b / 1 m 1 m 2 / 3 1 2 1 3  provati 3 
+ 89 normale   bmz     mosse 23 stima  21.0 par 13 lui  68% att  93% ist  48% misto            z b 1×5      | B B b B B / z2 m 1 m z3 / 3 1 3 1 2  provati 8 
+ 90 difficile bmvz    mosse 17 stima  19.4 par 11 lui  34% att  72% ist  33% misto            b v z        | v . b . v2 / B . b . B / z2 m 1 m z2 / 3 2 3 2 1  provati 14 {"coppie pronte o si svuota":12,"lunghezza":5,"a caso":3,"mosse esatte":2,"classe":1}
+ 91 facile    bmz     mosse 19 stima  12.7 par  9 lui  96% att 100% ist  93% misto            z b 1×5      | . B b B2 . / m z3 1 z3 m / 3 1 2 1 3  provati 7 
+ 92 normale   bmvz    mosse 17 stima  15.8 par 10 lui  66% att  96% ist  60% misto            b v z        | v2 . . . . / B B . b B / z3 m 3 m z2 / 1 3 1 2 1  provati 5 
+ 93 normale   bmvz    mosse 20 stima  18.3 par 12 lui  68% att  98% ist  57% misto            z v b        | v . . . v2 / B B b B B2 / z3 1 m 2 z3 / 1 2 3 1 2  provati 8 
+ 94 normale   bz      mosse 13 stima  12.3 par  8 lui  64% att  75% ist  30% giardino         b z 1×5      | 3 B 3 B 3 / b 1 B 1 b / z1 2 1 3 2  provati 3 
+ 95 normale   bmvz    mosse 14 stima  12.6 par  9 lui  71% att  99% ist  40% misto            z v b        | . b v b . / B B b b b / m z3 2 z3 m / 3 1 3 2 3  provati 3 
+ 96 difficile bvz     mosse 16 stima  18.8 par 12 lui  30% att  65% ist  17% chiave3          z b v        | v2 . . . v / B B B B B / z2 1 z2 1 z3 / 1 3 1 3 1  provati 3 
+ 97 facile    bm      mosse 25 stima  16.8 par 11 lui  95% att 100% ist  95% misto            b 1×5        | . B B b . / 1 m 1 m 1 / 2 1 3 2 3  provati 6 
+ 98 normale   bmvz    mosse 16 stima  14.8 par  8 lui  67% att  90% ist  73% misto            z v b        | . . . v . / b1 B b b b / z2 m 2 m z2 / 1 3 1 3 1  provati 4 
+ 99 normale   bmz     mosse 16 stima  14.8 par  9 lui  67% att  92% ist  75% misto            b z          | b B . b B / z3 1 m 3 z2 / 1 2 3 1 3  provati 7 
+100 difficile bmvz    mosse 15 stima  17.3 par 11 lui  33% att  66% ist  37% misto            v b z        | . . . b v / . B b B3 B / m 1 z3 1 m / 3 2 1 3 2  provati 5 
+fatto 85–100 in 160 s
