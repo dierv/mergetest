@@ -72,13 +72,16 @@ const senzaBuio = L => { const o = Object.assign({}, L); delete o.dark; return o
 const cosa = t => t === '.' ? '.' : /^\d+$/.test(t) ? 'p' : /^\d+y$/.test(t) ? 'y' : t[0].toLowerCase();
 const specchio = L => { let tot = 0, ok = 0; (L.map || []).forEach(r => { const c = r.split(' '); for (let i = 0; i < 2; i++) { tot++; if (cosa(c[i]) === cosa(c[4 - i])) ok++; } }); return tot ? ok / tot : 0; };
 
+/* la novità del blocco (formiche, rovi, palude…): in quali livelli deve esserci per forza. Nel primo terzo del blocco 7 volte su 10,
+   poi 45 su 100 (nella prima costruzione, senza obbligo, le formiche erano solo in 9 livelli su 100) */
+const vuoleNovita = n => blocco(n) >= 1 && kOf(n) > 1 && RIC.rngOf(n * 31 + 7)() < (kOf(n) <= 33 ? 0.7 : 0.45);
 /* ---- un tabellone candidato per il livello n (j = quale tentativo) ---- */
-function scegliTipi(n, cl, rnd, uso) {
+function scegliTipi(n, cl, rnd, uso, vuole) {
   const disp = dispo(n), nov = novita(n), k = kOf(n);
   if (cl === 'I') return ['b', nov].concat(n === 75 ? ['v'] : []);
   const q = Math.min(disp.length, (cl === 'F' ? [2, 3, 3, 3, 4] : cl === 'N' ? [3, 3, 4, 4, 5] : [3, 4, 4, 5, 5])[Math.floor(rnd() * 5)]);
   const out = ['b'];
-  if (nov && rnd() < (k <= 20 ? 0.8 : k <= 50 ? 0.6 : 0.45)) out.push(nov);
+  if (nov && (vuole || rnd() < (k <= 20 ? 0.8 : k <= 50 ? 0.6 : 0.45))) out.push(nov);
   const resto = disp.filter(x => !out.includes(x));
   while (out.length < q && resto.length) {                            /* gli ostacoli usati meno finora tornano più spesso */
     const w = resto.map(x => (SPEC.includes(x) ? 1.3 : 1) / (1 + 4 * (uso[x] || 0)));
@@ -88,25 +91,28 @@ function scegliTipi(n, cl, rnd, uso) {
   }
   return out;
 }
-function candidato(n, j, uso) {
+function candidato(n, j, uso, vuole) {
   const b = blocco(n), cl = classe(n), rnd = RIC.rngOf(n * 7919 + j * 104729 + 17), pick = a => a[Math.floor(rnd() * a.length)];
   const u = rnd(), w = cl === 'I' ? [1, 0] : [0.60, 0.25];
   let fonte = u < w[0] ? 'misto' : u < w[0] + w[1] ? 'figura' : 'ricetta', L = null;
+  if (vuole && b === 2 && fonte === 'ricetta') fonte = 'misto';         /* i rovi non hanno una ricetta loro: li fanno i tabelloni misti */
   try {
     if (fonte === 'misto') {
-      const tp = scegliTipi(n, cl, rnd, uso);
+      const tp = scegliTipi(n, cl, rnd, uso, vuole);
       const forma = cl === 'I' || cl === 'F' ? pick([0, 0, 1]) : cl === 'N' ? pick([0, 1, 1, 2]) : pick([0, 1, 2, 2]);
       const duro = cl === 'I' ? 0.1 * rnd() : cl === 'F' ? 0.1 + 0.3 * rnd() : cl === 'N' ? 0.3 + 0.5 * rnd() : 0.6 + 0.4 * rnd();
       const sagoma = cl === 'I' ? pick([0, 0, 2, 3]) : cl === 'D' ? pick([0, 0, 0, 1, 2, 3, 4]) : pick([0, 0, 1, 2, 3, 4]);   /* tabelloni non sempre rettangolari */
-      L = RIC.crea('misto5', n * 1000 + j, { blocco: b, tipi: tp, forma, duro, sagoma });
+      if (tp.includes('f')) {                                          /* con le formiche: la loro ricetta (in fondo ai tabelloni misti non scendono) */
+        L = RIC.crea('formiche5', n * 1000 + j, { blocco: b, tipi: tp.filter(x => 'bfvzm'.includes(x)), duro }); fonte = 'formiche5';
+      } else L = RIC.crea('misto5', n * 1000 + j, { blocco: b, tipi: tp, forma, duro, sagoma });
     } else if (fonte === 'figura') {
       L = GEN.make(n, 700000 + n * 100 + j);
       if (L && L.comp) fonte = 'figura ' + L.comp; else fonte = 'genera';
     } else {
-      const nomi = ['siepe3', 'sepolto', 'giardino'].concat(n >= 50 ? ['zolle'] : [], n >= 50 ? ['serra3', 'chiave3'] : [], n >= 75 ? ['massi3'] : [], b >= 1 ? ['formiche3'] : [], b >= 3 ? ['palude4'] : [],
+      const nomi = ['siepe3', 'sepolto', 'giardino'].concat(n >= 50 ? ['zolle'] : [], n >= 50 ? ['serra3', 'chiave3'] : [], n >= 75 ? ['massi3'] : [], b >= 1 ? ['formiche5'] : [], b >= 3 ? ['palude4'] : [],
         b >= 4 ? ['fuoco4'] : [], b >= 5 ? ['farfalle4'] : [], b >= 6 ? ['ragnatele4'] : [], b >= 7 ? ['lanterne4'] : []);
-      const nv = RIC.NOVITA4[b], nome = nv && rnd() < 0.5 ? nv : pick(nomi);
-      L = RIC.crea(nome, n * 1000 + 500 + j, { blocco: b, duro: cl === 'D' ? 0.6 + 0.4 * rnd() : cl === 'F' ? 0.3 * rnd() : 0.3 + 0.5 * rnd() });
+      const nv = b === 1 ? 'formiche5' : RIC.NOVITA4[b], nome = nv && (vuole || rnd() < 0.5) ? nv : pick(nomi);
+      L = RIC.crea(nome, n * 1000 + 500 + j, { blocco: b, duro: cl === 'D' ? 0.6 + 0.4 * rnd() : cl === 'F' ? 0.3 * rnd() : 0.3 + 0.5 * rnd(), tipi: nome === 'formiche5' ? ['b', 'f'].concat(dispo(n).filter(x => 'vzm'.includes(x) && rnd() < 0.5)) : undefined });
       fonte = nome;
     }
   } catch (e) { return null; }
@@ -204,12 +210,13 @@ function voto(c, r, st, fatti, n, cl) {
 function livello(n, fatti) {
   const cl = classe(n), prev = fatti[fatti.length - 1], prev2 = fatti[fatti.length - 2];
   const uso = {}; fatti.forEach(f => [...new Set(f.info.ostacoli)].forEach(x => { uso[x] = (uso[x] || 0) + 1 / fatti.length; }));
-  const buoni = [], scarti = {};
+  const buoni = [], scarti = {}, vuole = vuoleNovita(n), nov = novita(n);
   let provati = 0;
   for (const ril of [0, 1]) {
     for (let j = ril * 1000; j < ril * 1000 + 260 && buoni.length < 3; j++) {
       if (buoni.length && j - ril * 1000 >= 80) break;
-      const c = candidato(n, j, uso); if (!c) continue;
+      const c = candidato(n, j, uso, vuole && j - ril * 1000 < 200); if (!c) continue;
+      if (vuole && !ril && j < 200 && !c.fam.includes(nov)) continue;   /* qui ci vuole la novità del blocco */
       if (tipi(c.fam) < minTipi(n, cl, fatti) - ril) continue;
       const st = strutturale(c.L, n, cl); if (typeof st === 'string') { scarti[st] = (scarti[st] || 0) + 1; continue; }
       if (prev && prev2 && sameKind(c.L, prev.L) && sameKind(c.L, prev2.L)) continue;   /* mai tre di fila con gli stessi obiettivi */
