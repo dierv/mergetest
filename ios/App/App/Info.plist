@@ -25,7 +25,12 @@
 	<key>GIDClientID</key>
 	<string>337657993290-6i5vfo4sgsk5g74a4k6ctkcfqcmhv3qf.apps.googleusercontent.com</string>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>it</string>
+	<string>en</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>it</string>
+	</array>
 	<key>CFBundleDisplayName</key>
         <string>Stelladrop</string>
 	<key>CFBundleExecutable</key>

@@ -9,6 +9,18 @@ import Capacitor
 class StelladropViewController: CAPBridgeViewController {
     private var lastJS = ""
 
+    /* 10/12, l'utente: "se telefono italiano la lingua predefinita è italiano, altrimenti inglese". Nel WKWebView navigator.language segue
+       le lingue dell'app (fino alla build 31 solo «it»: anche i telefoni in inglese vedevano l'italiano). Prima che la pagina parta le si
+       passano le lingue vere del telefono (Locale.preferredLanguages, che tiene conto anche della lingua scelta per l'app nelle Impostazioni):
+       window.__natLangs, letta da lingua.js. */
+    override func webViewConfiguration(for instanceConfiguration: InstanceConfiguration) -> WKWebViewConfiguration {
+        let conf = super.webViewConfiguration(for: instanceConfiguration)
+        let langs = Locale.preferredLanguages.prefix(6).map { "'" + $0.filter { $0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" } + "'" }
+        let js = "window.__natLangs=[" + langs.joined(separator: ",") + "];"
+        conf.userContentController.addUserScript(WKUserScript(source: js, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        return conf
+    }
+
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         pushInsets()

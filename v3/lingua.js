@@ -7,7 +7,11 @@
   let q = null, saved = null;
   try { q = new URLSearchParams(location.search).get('lang'); } catch (e) { /* senza location */ }
   try { saved = localStorage.getItem('semeV3.lingua'); } catch (e) { /* niente storage */ }
-  const nav = (typeof navigator !== 'undefined' && ((navigator.languages && navigator.languages[0]) || navigator.language)) || 'it';
+  /* 10/12, l'utente: "se telefono italiano la lingua predefinita è italiano, altrimenti inglese". Nell'app per iPhone navigator.language
+     segue le lingue dichiarate dall'app (fino alla build 31 solo «it»: anche i telefoni in inglese vedevano l'italiano), quindi l'app
+     passa le lingue vere del telefono in window.__natLangs (SceneDelegate.swift); sul sito e su Android vale navigator. Senza niente: inglese. */
+  const natL = typeof window !== 'undefined' && Array.isArray(window.__natLangs) && window.__natLangs[0];
+  const nav = natL || (typeof navigator !== 'undefined' && ((navigator.languages && navigator.languages[0]) || navigator.language)) || 'en';
   const LANG = String(q || saved || nav).slice(0, 2).toLowerCase() === 'it' ? 'it' : 'en';
   const EN = root.V3_EN_DICT || {};
   const MISS = new Set();

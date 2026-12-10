@@ -797,6 +797,7 @@
   .lgBtn { display: flex; align-items: center; justify-content: center; gap: 8px; height: 46px; border-radius: 12px; font: 600 17px -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif; }
   .lgBtn.apple { background: #000; color: #fff; } .lgBtn.apple .lgI { font-size: 20px; line-height: 1; margin-top: -3px; }
   .lgBtn.google { background: #fff; color: #1f1f1f; border: 1px solid #747775; } .lgBtn .lgI { display: grid; place-items: center; }
+  .lgBtn.out { background: #fff; color: #1f1f1f; border: 1px solid #747775; }   /* «Scollega» (10/12), come il pulsante di Google */
   .psPerks { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 8px 0 4px; font: 900 22px var(--fd); color: var(--navy); }
   .psPerks span { display: flex; align-items: center; gap: 2px; } .psPerks img { width: 40px; height: 40px; }
   .psPerks2 { display: grid; gap: 6px; margin: 8px 0 4px; text-align: left; }
@@ -1050,7 +1051,7 @@
 <div id="set"><div class="setBox">
   <div class="setHead"><b>Impostazioni</b><button id="setX" aria-label="Chiudi">✕</button></div>
   <div class="setTabs"><button data-st="prof" class="on">Profilo</button><button data-st="snd">Suoni</button><button data-st="info">Info</button><button data-st="dbg" id="dbgTab">Debug</button></div>
-  <div class="setSec on" data-sec="prof"><div id="profBox"></div><p class="danger"><button class="sbtn alt" id="resetBtn">Ricomincia da capo</button></p><p class="danger del"><button class="sbtn alt" id="delAccBtn">Elimina account</button></p></div>
+  <div class="setSec on" data-sec="prof"><div id="profBox"></div><p class="danger del"><button class="sbtn alt" id="delAccBtn">Elimina account</button></p></div>
   <div class="setSec" data-sec="snd"><div class="setRow"><span class="lbl"><i>🔊</i>Suoni</span><button class="sw" id="sndBtn" role="switch" aria-checked="true" aria-label="Suoni"></button></div>
     <div class="setRow"><span class="lbl"><i>🎵</i>Musica</span><button class="sw" id="musBtn" role="switch" aria-checked="true" aria-label="Musica"></button></div>
     <div class="setRow" id="notiRow" hidden><span class="lbl"><i>🔔</i>Notifiche</span><button class="sw" id="notiBtn" role="switch" aria-checked="true" aria-label="Notifiche"></button></div>
@@ -1065,7 +1066,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261210-1854</p>
+    <p class="ver" id="ver">versione 20261210-1945</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -1098,21 +1099,21 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261210-1854"></script>
-<script src="lingua.js?v=20261210-1854"></script>
-<script src="../v2/suoni.js?v=20261210-1854"></script>
-<script src="musica.js?v=20261210-1854"></script>
-<script src="logica.js?v=20261210-1854"></script>
-<script src="livelli.js?v=20261210-1854"></script>
-<script src="serra.js?v=20261210-1854"></script>
-<script src="puzzle.js?v=20261210-1854"></script>
-<script src="mondo.js?v=20261210-1854"></script>
-<script src="minigioco.js?v=20261210-1854"></script>
-<script src="prova.js?v=20261210-1854"></script>
-<script src="prova_regole.js?v=20261210-1854"></script>
-<script src="prova_v3.js?v=20261210-1854"></script>
-<script src="prova_v4.js?v=20261210-1854"></script>
-<script src="prova_v5.js?v=20261210-1854"></script>
+<script src="lingua_en.js?v=20261210-1945"></script>
+<script src="lingua.js?v=20261210-1945"></script>
+<script src="../v2/suoni.js?v=20261210-1945"></script>
+<script src="musica.js?v=20261210-1945"></script>
+<script src="logica.js?v=20261210-1945"></script>
+<script src="livelli.js?v=20261210-1945"></script>
+<script src="serra.js?v=20261210-1945"></script>
+<script src="puzzle.js?v=20261210-1945"></script>
+<script src="mondo.js?v=20261210-1945"></script>
+<script src="minigioco.js?v=20261210-1945"></script>
+<script src="prova.js?v=20261210-1945"></script>
+<script src="prova_regole.js?v=20261210-1945"></script>
+<script src="prova_v3.js?v=20261210-1945"></script>
+<script src="prova_v4.js?v=20261210-1945"></script>
+<script src="prova_v5.js?v=20261210-1945"></script>
 <script>
 (function () {
   'use strict';
@@ -1645,11 +1646,7 @@
     c.querySelector('#goSerra').onclick = () => { snd('tasto'); openSerra(); };
     c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); };
   }
-  $('resetBtn').onclick = () => {
-    const c = ov(T('<h2>Ricominciare da capo?</h2><p>Ricomincerai da zero con livelli, stelle, puzzle, monete e Scacchiera, anche online. Manterrai il nome e l\'icona.</p><button class="bt alt" id="yBtn">Sì, ricomincia</button><button class="bt lite" id="nBtn">No</button>'));
-    c.querySelector('#yBtn').onclick = () => { const k = { an: P.an, mute: P.mute, muteMus: P.muteMus, name: P.name, nameKey: P.nameKey, icon: P.icon }; P = Object.assign(fresh(), k, { epoch: now() }); SB = null; save(); pushCloud(); closeOv(); closeSet(); renderHome(); PZ.layout(true); };
-    c.querySelector('#nBtn').onclick = () => closeOv();
-  };
+  /* 10/12, l'utente: "togli il ricomincia da capo" (c'era qui: si ripartiva da zero tenendo nome e icona) */
   /* Elimina account (6/12, per Apple: chi crea un account nell'app deve poterlo cancellare dall'app): nome, classifiche, foto e salvataggio
      online si cancellano, poi l'utente di Firebase; sul telefono si riparte da zero (senza riprendere il nome della v2) */
   $('delAccBtn').onclick = () => {
@@ -3815,6 +3812,29 @@
       nameRetry();
     }
   }
+  /* 10/12, l'utente: "dobbiamo mettere anche il tasto scollega, non per forza elimina". «Scollega» esce dall'account Apple o Google su
+     questo telefono: i progressi restano salvati online con quell'account (si ritrovano con «Accedi con …»), qui il gioco riparte da zero
+     con un account ospite nuovo. Prima si salva online (senza internet non si scollega). L'epoch del salvataggio nuovo resta 0: rientrando,
+     il salvataggio online vince sempre (cloudWins). */
+  function askUnlink() {
+    if (!AUTH || !authUser || authUser.isAnonymous) return;
+    const who = provName();
+    const c = ov(`<h2>${tl`Scollegare ${who}?`}</h2><p>${tl`I tuoi progressi restano salvati con ${who}: per ritrovarli tocca di nuovo «Accedi con ${who}». Su questo telefono il gioco riparte da zero.`}</p>` +
+      `<button class="bt alt" id="yBtn">${T('Sì, scollega')}</button><button class="bt lite" id="nBtn">${T('No')}</button>`);
+    c.querySelector('#nBtn').onclick = () => { snd('tasto'); closeOv(); };
+    c.querySelector('#yBtn').onclick = async () => {
+      const b = c.querySelector('#yBtn'); b.disabled = true; b.textContent = '…';
+      netErr = ''; await pushCloud();
+      if (!cloudOk || netErr) { b.disabled = false; b.textContent = T('Sì, scollega'); toast(T('Serve internet per scollegare l\'account')); return; }
+      EV('out', who); await regFlush().catch(() => {});
+      RESTORING = true;
+      try { localStorage.setItem(KEY, JSON.stringify(Object.assign(fresh(), { noV2: true, mute: P.mute, muteMus: P.muteMus }))); localStorage.removeItem(KEY + '.cloud'); } catch (e) { /* niente spazio */ }
+      const sl = SL();
+      if (sl) try { await slStart(); await sl.logout({ provider: who === 'Apple' ? 'apple' : 'google' }); } catch (e) { /* già fuori */ }
+      try { await AUTH.A.signOut(AUTH.auth); } catch (e) { /* già fuori */ }
+      location.reload();
+    };
+  }
   const provName = () => authUser && (authUser.providerData || []).some(x => x.providerId === 'apple.com') ? 'Apple' : 'Google';
   const G_LOGO = '<svg viewBox="0 0 48 48" width="20" height="20"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
   function renderProfLine() {
@@ -3835,7 +3855,7 @@
         `<button data-fr="${k}" class="${k === fr ? 'on' : ''}" title="${f.n}">${avHtml(pick, k, P.pic, 44)}</button>`).join('')}</div>` +
       (ownMasc().length ? tl`<h4 class="pfH">Mascotte</h4><div class="pfMs"><button data-ms="" class="${mc ? '' : 'on'}">✕</button>${ownMasc().map(id => `<button data-ms="${id}" class="${id === mc ? 'on' : ''}"><img src="${mascOf(id).img}" alt=""></button>`).join('')}</div>` : '') +
       `<p class="pfAcc">${linked ? tl`Progressi salvati con ${provName()} (${esc(authUser.email || authUser.displayName || 'account')}).` : T('I tuoi progressi sono salvati su questo telefono. Collega un account per ritrovarli anche su un altro dispositivo.')}</p>` +
-      (linked ? '' : `<div class="lgBtns">${IS_IOS ? `<button class="lgBtn apple" id="pfApple"><span class="lgI"></span>${T('Accedi con Apple')}</button>` : ''}` +
+      (linked ? `<div class="lgBtns"><button class="lgBtn out" id="pfOut">${T('Scollega')}</button></div>` : `<div class="lgBtns">${IS_IOS ? `<button class="lgBtn apple" id="pfApple"><span class="lgI"></span>${T('Accedi con Apple')}</button>` : ''}` +
         `<button class="lgBtn google" id="pfGoogle"><span class="lgI">${G_LOGO}</span>${T('Accedi con Google')}</button></div>`) + `<p class="pfLine" id="profLine"></p>` +
       (Object.keys(P.blk || {}).length ? `<h4 class="pfH">${T('Giocatori bloccati')}</h4><div class="pfBlk">` +
         Object.entries(P.blk).map(([u, n]) => `<div><span>${esc(nmOf(n))}</span><button class="sbtn lite" data-unblk="${esc(u)}">${T('Sblocca')}</button></div>`).join('') + '</div>' : '');
@@ -3853,6 +3873,7 @@
     if (mb) { snd('tasto'); P.masc = mb.dataset.ms; save(); if (P.name) { pushRow(); pushWeek(); } renderProf(); return; }
     if (ev.target.closest('#pfGoogle')) { snd('tasto'); googleLogin(); return; }
     if (ev.target.closest('#pfApple')) { snd('tasto'); nativeLogin('apple'); return; }
+    if (ev.target.closest('#pfOut')) { snd('tasto'); askUnlink(); return; }
     if (!ev.target.closest('#pfSave') || claiming) return;
     const name = $('pfName').value.normalize('NFC').trim().replace(/\s+/g, ' '), icon = $('profBox').dataset.icon || ICONS[0];
     if (!nameOk(name)) { toast(T('Usa da 3 a 16 caratteri. Sono ammessi lettere, numeri, spazi, trattini e trattini bassi.')); return; }

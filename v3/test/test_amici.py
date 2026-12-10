@@ -253,6 +253,34 @@ with sync_playwright() as p:
     l.locator('#delAccBtn').click(); l.wait_for_timeout(150); l.locator('#ov.on #yBtn').click(); l.wait_for_timeout(1500)
     ok(not get(['v2', 'friends', 'u1', 'u3']) and 'v2/friends/u3/u1' in DELS and f'v2/fcode/{lcode}' in DELS and not get(['v2', 'push', 'u3']) and not get(['v2', 'players', 'u3']),
        'Elimina account: via amici (le due parti), codice amico, notifiche e classifica ' + str(DELS[:12]))
+    # 10/12, l'utente: "dobbiamo mettere anche il tasto scollega, non per forza elimina" e "togli il ricomincia da capo"
+    LINKED = """(() => { const out = sessionStorage.getItem('so'), tok = { getIdToken: async () => 'tok', getIdTokenResult: async () => ({ claims: { iat: Math.floor(Date.now() / 1000) } }) };
+      window.semeAuth = { auth: {}, A: {
+        onAuthStateChanged: (a, cb) => setTimeout(() => cb(out ? Object.assign({ uid: 'u8b', isAnonymous: true, providerData: [] }, tok)
+          : Object.assign({ uid: 'u8', isAnonymous: false, email: 'prova@example.com', providerData: [{ providerId: 'apple.com' }] }, tok)), 50),
+        signOut: async () => { sessionStorage.setItem('so', '1'); },
+        signInAnonymously: async () => {}, GoogleAuthProvider: function () {}, OAuthProvider: function () {} } }; })();"""
+    c8 = br.new_context(locale='it-IT', viewport={'width': 390, 'height': 844}, device_scale_factor=1, is_mobile=True, has_touch=True)
+    c8.add_init_script(LINKED); c8.route(HOST + '/**', route)
+    a = c8.new_page(); a.on('pageerror', lambda e: errs.append('u8 ' + str(e)))
+    a.goto(BASE); a.wait_for_selector('#home.on'); a.wait_for_timeout(1500)
+    close_all(a); a.evaluate("document.querySelectorAll('#ov.on').forEach(o => o.classList.remove('on'))")
+    a.evaluate("(() => { const P = __v3.P(); P.lvl = 7; P.stars = 9; })()")
+    a.locator('#gear').click(); a.wait_for_timeout(300)
+    ok('Progressi salvati con Apple' in a.locator('.pfAcc').inner_text() and a.locator('#pfOut').count() == 1 and a.locator('#pfGoogle').count() == 0,
+       'account collegato: «Scollega», niente «Accedi»')
+    ok(a.locator('#resetBtn').count() == 0 and 'Ricomincia' not in a.locator('#set').inner_text(), '«Ricomincia da capo» tolto')
+    a.screenshot(path='/tmp/v3shots/c10_scollega.png')
+    a.locator('#pfOut').click(); a.wait_for_timeout(200)
+    ok('Scollegare Apple?' in a.evaluate('__v3.ov()'), 'Scollega: chiede conferma')
+    a.locator('#ov.on #yBtn').click(); a.wait_for_timeout(1800)
+    sv = get(['v2', 'saves', 'u8']) or {}
+    ok(sv and json.loads(sv.get('data') or '{}').get('lvl') == 7, 'Scollega: prima i progressi vanno online (livello 7 nel salvataggio di Apple)')
+    a.wait_for_selector('#home.on'); a.wait_for_timeout(1200)
+    ok(P(a, 'P.lvl') == 0 and a.evaluate("sessionStorage.getItem('so')") == '1' and get(['v2', 'saves', 'u8']), 'Scollega: uscito, sul telefono si riparte da zero, il salvataggio online resta')
+    close_all(a); a.evaluate("document.querySelectorAll('#ov.on').forEach(o => o.classList.remove('on'))")
+    a.locator('#gear').click(); a.wait_for_timeout(300)
+    ok(a.locator('#pfGoogle').count() == 1 and a.locator('#pfOut').count() == 0, 'dopo Scollega: si può accedere di nuovo')
     ok(not errs, 'nessun errore ' + str(errs[:3]))
     br.close()
 print(f'{N - BAD} su {N} prove vanno' if BAD else f'tutte {N} le prove vanno')
