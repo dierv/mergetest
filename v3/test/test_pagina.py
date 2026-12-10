@@ -1007,7 +1007,7 @@ with sync_playwright() as pw:
     pg.wait_for_selector('#ov.on .gifts img[src*=moneta]', timeout=8000)   # «Traguardo raggiunto: 3 fiocchi di neve!»
     pg.locator('#ov.on #okBtn').click(); pg.wait_for_timeout(300)
     ok(P(pg, 'P.coins') == c0 + 100 and not P(pg, 'P.evPend.length'), 'evento: sulla Home il premio del traguardo (100 monete)')
-    pg.evaluate("(() => { const P = __v3.P(); P.ev.natale.n = 80; P.evPend = [{ id: 'natale', k: 4 }, { id: 'natale', k: 11 }]; __v3.home(); })()")
+    pg.evaluate("(() => { const P = __v3.P(); P.ev.natale.n = 80; P.evPend = [{ id: 'natale', k: 7 }, { id: 'natale', k: 11 }]; __v3.home(); })()")
     pg.wait_for_selector('#ov.on .unl .av', timeout=8000)              # «Nuova cornice!»
     pg.locator('#ov.on #okBtn').click()
     pg.wait_for_selector('#ov.on .unl img.bigpic', timeout=8000)       # «Nuova mascotte!»

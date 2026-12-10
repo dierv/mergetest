@@ -1059,7 +1059,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261209-1557</p>
+    <p class="ver" id="ver">versione 20261210-0755</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -1092,21 +1092,21 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261209-1557"></script>
-<script src="lingua.js?v=20261209-1557"></script>
-<script src="../v2/suoni.js?v=20261209-1557"></script>
-<script src="musica.js?v=20261209-1557"></script>
-<script src="logica.js?v=20261209-1557"></script>
-<script src="livelli.js?v=20261209-1557"></script>
-<script src="serra.js?v=20261209-1557"></script>
-<script src="puzzle.js?v=20261209-1557"></script>
-<script src="mondo.js?v=20261209-1557"></script>
-<script src="minigioco.js?v=20261209-1557"></script>
-<script src="prova.js?v=20261209-1557"></script>
-<script src="prova_regole.js?v=20261209-1557"></script>
-<script src="prova_v3.js?v=20261209-1557"></script>
-<script src="prova_v4.js?v=20261209-1557"></script>
-<script src="prova_v5.js?v=20261209-1557"></script>
+<script src="lingua_en.js?v=20261210-0755"></script>
+<script src="lingua.js?v=20261210-0755"></script>
+<script src="../v2/suoni.js?v=20261210-0755"></script>
+<script src="musica.js?v=20261210-0755"></script>
+<script src="logica.js?v=20261210-0755"></script>
+<script src="livelli.js?v=20261210-0755"></script>
+<script src="serra.js?v=20261210-0755"></script>
+<script src="puzzle.js?v=20261210-0755"></script>
+<script src="mondo.js?v=20261210-0755"></script>
+<script src="minigioco.js?v=20261210-0755"></script>
+<script src="prova.js?v=20261210-0755"></script>
+<script src="prova_regole.js?v=20261210-0755"></script>
+<script src="prova_v3.js?v=20261210-0755"></script>
+<script src="prova_v4.js?v=20261210-0755"></script>
+<script src="prova_v5.js?v=20261210-0755"></script>
 <script>
 (function () {
   'use strict';
@@ -3161,8 +3161,10 @@
      giorni interi, ora italiana). Senza rete vale l'ultima lettura. I gettoni restano: se l'evento si riaccende si riparte da lì; i premi
      raggiunti arrivano sempre, anche a evento finito. Il fiocco è il disegno dell'utente (7/12). */
   /* traguardi uguali per tutti: la cornice a 20 gettoni, la mascotte a 80 */
-  const evSteps = (fr, ms) => [[3, ['coins', 100]], [6, ['pw', 'all']], [10, ['inf', 30]], [15, ['coins', 300]], [20, ['frame', fr]], [25, ['pw', 'all']],
-    [30, ['inf', 60]], [40, ['coins', 500]], [50, ['pw', 'all']], [60, ['inf', 120]], [70, ['coins', 1000]], [80, ['masc', ms]]];
+  /* 10/12, l'utente: "cornice dell'evento di natale deve essere al livello 40, non 25": la cornice a 40 fiocchi (prima a 20) e le 500 monete
+     al suo posto a 20. La tabella è la stessa per tutti gli eventi del mese. */
+  const evSteps = (fr, ms) => [[3, ['coins', 100]], [6, ['pw', 'all']], [10, ['inf', 30]], [15, ['coins', 300]], [20, ['coins', 500]], [25, ['pw', 'all']],
+    [30, ['inf', 60]], [40, ['frame', fr]], [50, ['pw', 'all']], [60, ['inf', 120]], [70, ['coins', 1000]], [80, ['masc', ms]]];
   /* 7/12, l'utente: "12 cornici e 12 mascotte per i 12 mesi, a tema. il primo lo farei a tema inverno (dal 10 al 10 gennaio) poi
      befana o san valentino o carnevale, primavera, pasqua, estate, halloween…": uno al mese, dall'11 al 10 del mese dopo
      (Natale dal 10/12). Disegni dell'utente: cornici 10–21, mascotte I–T, gettoni in art/eventi/. */
