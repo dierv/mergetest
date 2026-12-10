@@ -1066,7 +1066,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261210-2021</p>
+    <p class="ver" id="ver">versione 20261210-2058</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -1099,7 +1099,7 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261210-2021"></script>
+<script src="lingua_en.js?v=20261210-2058"></script>
 <script>/* 10/12: il vocabolario della lingua del gioco (tedesco, francese, spagnolo, portoghese, giapponese), come la sceglie lingua.js;
    l'inglese c'è sempre e fa da riserva */
 (function () {
@@ -1107,22 +1107,22 @@
   try { q = new URLSearchParams(location.search).get('lang'); } catch (e) { /* niente */ }
   try { s = localStorage.getItem('semeV3.lingua'); } catch (e) { /* niente */ }
   var l = String(q || s || n).slice(0, 2).toLowerCase();
-  if (['de', 'fr', 'es', 'pt', 'ja'].indexOf(l) >= 0) document.write('<script src="lingua_' + l + '.js?v=20261210-2021"><\/script>');
+  if (['de', 'fr', 'es', 'pt', 'ja'].indexOf(l) >= 0) document.write('<script src="lingua_' + l + '.js?v=20261210-2058"><\/script>');
 })();</script>
-<script src="lingua.js?v=20261210-2021"></script>
-<script src="../v2/suoni.js?v=20261210-2021"></script>
-<script src="musica.js?v=20261210-2021"></script>
-<script src="logica.js?v=20261210-2021"></script>
-<script src="livelli.js?v=20261210-2021"></script>
-<script src="serra.js?v=20261210-2021"></script>
-<script src="puzzle.js?v=20261210-2021"></script>
-<script src="mondo.js?v=20261210-2021"></script>
-<script src="minigioco.js?v=20261210-2021"></script>
-<script src="prova.js?v=20261210-2021"></script>
-<script src="prova_regole.js?v=20261210-2021"></script>
-<script src="prova_v3.js?v=20261210-2021"></script>
-<script src="prova_v4.js?v=20261210-2021"></script>
-<script src="prova_v5.js?v=20261210-2021"></script>
+<script src="lingua.js?v=20261210-2058"></script>
+<script src="../v2/suoni.js?v=20261210-2058"></script>
+<script src="musica.js?v=20261210-2058"></script>
+<script src="logica.js?v=20261210-2058"></script>
+<script src="livelli.js?v=20261210-2058"></script>
+<script src="serra.js?v=20261210-2058"></script>
+<script src="puzzle.js?v=20261210-2058"></script>
+<script src="mondo.js?v=20261210-2058"></script>
+<script src="minigioco.js?v=20261210-2058"></script>
+<script src="prova.js?v=20261210-2058"></script>
+<script src="prova_regole.js?v=20261210-2058"></script>
+<script src="prova_v3.js?v=20261210-2058"></script>
+<script src="prova_v4.js?v=20261210-2058"></script>
+<script src="prova_v5.js?v=20261210-2058"></script>
 <script>
 (function () {
   'use strict';
@@ -1687,7 +1687,20 @@
       if (myCode()) await gone('fcode/' + myCode());
       await gone('push/' + uid);
     } catch (e) { return false; }
-    try { await AUTH.A.deleteUser(authUser); } catch (e) { try { await AUTH.A.signOut(AUTH.auth); } catch (e2) { /* già fuori */ } }   /* Google da poco non collegato: si esce */
+    try { await AUTH.A.deleteUser(authUser); }
+    catch (e) {
+      /* 10/12 sera: Firebase cancella l'utente solo con un accesso recente. Prima qui si usciva soltanto: l'account Apple restava legato a
+         un utente vuoto e «Accedi con Apple» poi trovava quella partita. Ora si conferma con Apple o Google e si cancella davvero. */
+      let gone2 = false;
+      if (e.code === 'auth/requires-recent-login' && (authUser.providerData || []).length) try {
+        const who = provName(), A = AUTH.A;
+        if (NATIVE) { toast(tl`Conferma con ${who} per eliminare l'account`); await A.reauthenticateWithCredential(authUser, who === 'Apple' ? await appleCred() : await googleCred()); }
+        else if (who === 'Google') await A.reauthenticateWithPopup(authUser, new A.GoogleAuthProvider());
+        else throw e;
+        await A.deleteUser(authUser); gone2 = true;
+      } catch (e2) { /* annullato o non riuscito: i dati online sono già cancellati, si esce */ }
+      if (!gone2) try { await AUTH.A.signOut(AUTH.auth); } catch (e2) { /* già fuori */ }
+    }
     return true;
   }
   $('serraBtn').onclick = () => { if (PZ.busy()) return; snd('tasto'); openSerra(); };
@@ -3765,6 +3778,23 @@
     }
     return h.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
   }
+  /* 10/12 sera, l'utente: "perche con la 32 adesso non riesco piu ad accedere???". Per Firebase un gettone di Apple vale una volta
+     sola (c'è il «nonce»): se il collegamento all'account ospite fallisce perché l'account Apple ha già una partita (dopo «Scollega»,
+     su un telefono nuovo, dopo un'eliminazione rimasta a metà), riusarlo dava «Duplicate credential received»
+     (auth/missing-or-invalid-nonce). Ora per entrare se ne chiede uno nuovo, con un nonce nuovo. Quello di Google si può riusare. */
+  async function appleCred() {
+    await slStart();
+    const raw = [...crypto.getRandomValues(new Uint8Array(24))].map(x => x.toString(16).padStart(2, '0')).join('');
+    const r = await SL().login({ provider: 'apple', options: { scopes: ['email', 'name'], nonce: await sha256(raw) } });
+    const tok = r && r.result && r.result.idToken; if (!tok) throw new Error('no-token');
+    return new AUTH.A.OAuthProvider('apple.com').credential({ idToken: tok, rawNonce: raw });
+  }
+  async function googleCred() {
+    await slStart();
+    const r = await SL().login({ provider: 'google', options: {} });
+    const tok = r && r.result && r.result.idToken; if (!tok) throw new Error('no-token');
+    return AUTH.A.GoogleAuthProvider.credential(tok);
+  }
   /* collega l'account (Google o Apple) a quello anonimo; se esiste già si entra in quello e si riprende la sua partita se è più avanti */
   async function linkCred(cred, kind) {
     const { auth, A } = AUTH, P2 = kind === 'apple' ? A.OAuthProvider : A.GoogleAuthProvider, who = kind === 'apple' ? 'Apple' : 'Google';
@@ -3772,7 +3802,8 @@
     try { await A.linkWithCredential(auth.currentUser, cred); authUser = auth.currentUser; EV('acc', kind); toast(tl`Account ${who} collegato: progressi al sicuro`); renderProf(); pushCloud(); return; }
     catch (e) {
       if (e.code !== 'auth/credential-already-in-use' && e.code !== 'auth/email-already-in-use') throw e;
-      cred = P2.credentialFromError(e) || cred;
+      if (kind === 'apple') { toast(T('Bentornato! Conferma ancora con Apple per entrare')); cred = await appleCred(); }   /* quello di prima non vale più */
+      else cred = P2.credentialFromError(e) || cred;
     }
     if (P.nameKey) await db('names/' + encodeURIComponent(P.nameKey), 'DELETE').catch(() => {});
     await db('players/' + auth.currentUser.uid, 'DELETE').catch(() => {});
@@ -3783,22 +3814,10 @@
   }
   async function nativeLogin(kind) {
     if (!AUTH) { toast(T('Serve internet per accedere')); return; }
-    const sl = SL(); if (!sl) { toast(T('Accesso non disponibile')); return; }
-    const { A } = AUTH;
+    if (!SL()) { toast(T('Accesso non disponibile')); return; }
     try {
       await slStart();
-      let cred;
-      if (kind === 'apple') {
-        const raw = [...crypto.getRandomValues(new Uint8Array(24))].map(x => x.toString(16).padStart(2, '0')).join('');
-        const r = await sl.login({ provider: 'apple', options: { scopes: ['email', 'name'], nonce: await sha256(raw) } });
-        const tok = r && r.result && r.result.idToken; if (!tok) throw new Error('no-token');
-        cred = new A.OAuthProvider('apple.com').credential({ idToken: tok, rawNonce: raw });
-      } else {
-        const r = await sl.login({ provider: 'google', options: {} });
-        const tok = r && r.result && r.result.idToken; if (!tok) throw new Error('no-token');
-        cred = A.GoogleAuthProvider.credential(tok);
-      }
-      await linkCred(cred, kind);
+      await linkCred(kind === 'apple' ? await appleCred() : await googleCred(), kind);
     } catch (e) {
       const m = String(e && (e.code || e.message) || e || '');
       if (/cancel|1001|12501/i.test(m)) return;                          /* chiuso dal giocatore */

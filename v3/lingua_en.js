@@ -8,6 +8,8 @@ window.V3_EN_DICT = {
 "I tuoi progressi restano salvati con {0}: per ritrovarli tocca di nuovo «Accedi con {1}». Su questo telefono il gioco riparte da zero.": "Your progress stays saved with {0}: to get it back, tap “Sign in with {1}” again. On this phone the game starts over.",
 "Sì, scollega": "Yes, sign out",
 "Serve internet per scollegare l'account": "You need internet to sign out",
+"Bentornato! Conferma ancora con Apple per entrare": "Welcome back! Confirm with Apple once more to sign in",
+"Conferma con {0} per eliminare l'account": "Confirm with {0} to delete the account",
 "Giocatore": "Player",
 "Giocatore bloccato": "Blocked player",
 "Questo nome non si può usare: scegline un altro.": "This name can't be used: choose another one.",

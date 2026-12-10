@@ -17,6 +17,9 @@ EXTRA = {   # chiavi nuove dopo dict_590 (chiave italiana)
     'mai': ('nie', 'jamais', 'nunca', 'nunca', 'なし'),
     '{0} g {1} h': ('{0} T {1} Std.', '{0} j {1} h', '{0} d {1} h', '{0} d {1} h', '{0}日{1}時間'),
     '{0} h {1} min': ('{0} Std. {1} Min.', '{0} h {1} min', '{0} h {1} min', '{0} h {1} min', '{0}時間{1}分'),
+    # 10/12 sera: accesso con Apple quando l'account ha già una partita, ed eliminazione che chiede di confermare
+    'Bentornato! Conferma ancora con Apple per entrare': ('Willkommen zurück! Bestätige noch einmal mit Apple, um dich anzumelden', 'Bon retour ! Confirme encore une fois avec Apple pour te connecter', '¡Hola de nuevo! Confirma otra vez con Apple para entrar', 'Que bom te ver de novo! Confirme mais uma vez com a Apple para entrar', 'おかえりなさい！もう一度Appleで確認してサインインしてください'),
+    "Conferma con {0} per eliminare l'account": ('Bestätige mit {0}, um das Konto zu löschen', 'Confirme avec {0} pour supprimer le compte', 'Confirma con {0} para eliminar la cuenta', 'Confirme com {0} para excluir a conta', 'アカウントを削除するには{0}で確認してください'),
 }
 def rows(path, section=None):
     out, cur = [], None

@@ -529,7 +529,9 @@ window.V3_ES_DICT = {
 "L'energia è sulla Scacchiera: si prende quando finisci le cariche ⚡": "La energía está en el Tablero: tómala cuando te quedes sin cargas ⚡",
 "mai": "nunca",
 "{0} g {1} h": "{0} d {1} h",
-"{0} h {1} min": "{0} h {1} min"
+"{0} h {1} min": "{0} h {1} min",
+"Bentornato! Conferma ancora con Apple per entrare": "¡Hola de nuevo! Confirma otra vez con Apple para entrar",
+"Conferma con {0} per eliminare l'account": "Confirma con {0} para eliminar la cuenta"
 };
 window.V3_ES_HINTS = {
 "Il cespuglio <b>fitto</b> va colpito due volte.": "El arbusto <b>espeso</b> hay que golpearlo dos veces.",

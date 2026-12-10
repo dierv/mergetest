@@ -529,7 +529,9 @@ window.V3_JA_DICT = {
 "L'energia è sulla Scacchiera: si prende quando finisci le cariche ⚡": "エネルギーはボードにあります：チャージが切れたら受け取ろう ⚡",
 "mai": "なし",
 "{0} g {1} h": "{0}日{1}時間",
-"{0} h {1} min": "{0}時間{1}分"
+"{0} h {1} min": "{0}時間{1}分",
+"Bentornato! Conferma ancora con Apple per entrare": "おかえりなさい！もう一度Appleで確認してサインインしてください",
+"Conferma con {0} per eliminare l'account": "アカウントを削除するには{0}で確認してください"
 };
 window.V3_JA_HINTS = {
 "Il cespuglio <b>fitto</b> va colpito due volte.": "<b>しげった</b>しげみは2回こわす必要があります。",

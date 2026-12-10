@@ -529,7 +529,9 @@ window.V3_DE_DICT = {
 "L'energia è sulla Scacchiera: si prende quando finisci le cariche ⚡": "Die Energie ist auf dem Spielbrett: Nimm sie, wenn deine Ladungen leer sind ⚡",
 "mai": "nie",
 "{0} g {1} h": "{0} T {1} Std.",
-"{0} h {1} min": "{0} Std. {1} Min."
+"{0} h {1} min": "{0} Std. {1} Min.",
+"Bentornato! Conferma ancora con Apple per entrare": "Willkommen zurück! Bestätige noch einmal mit Apple, um dich anzumelden",
+"Conferma con {0} per eliminare l'account": "Bestätige mit {0}, um das Konto zu löschen"
 };
 window.V3_DE_HINTS = {
 "Il cespuglio <b>fitto</b> va colpito due volte.": "Der <b>dichte</b> Busch muss zweimal getroffen werden.",
