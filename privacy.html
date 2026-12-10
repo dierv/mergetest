@@ -18,7 +18,7 @@
 </head>
 <body>
 <main>
-  <header><img src="icon-192.png" alt=""><div><h1>Stelladrop</h1><small>Privacy · aggiornata il 7 dicembre 2026</small></div></header>
+  <header><img src="icon-192.png" alt=""><div><h1>Stelladrop</h1><small>Privacy · aggiornata il 10 dicembre 2026</small></div></header>
   <p class="lang"><a href="#it">Italiano</a><a href="#en">English</a></p>
 
   <section id="it">
@@ -31,9 +31,10 @@
       <li><b>Account</b>: all'avvio il gioco crea un account anonimo (un codice casuale, senza nome né email). Se scegli di collegare il tuo account Google o Apple, riceviamo da quel servizio un identificativo e l'indirizzo email, usati solo per ritrovare i tuoi progressi.</li>
       <li><b>Nome e immagine del profilo</b>: il nome che scegli, l'avatar e la cornice (disegni del gioco). Nome, avatar e cornice sono <b>pubblici</b> nelle classifiche del gioco.</li>
       <li><b>Classifiche</b>: livello raggiunto e stelle della settimana, insieme al nome e all'avatar.</li>
+      <li><b>Amici e sfide</b>: il tuo codice amico, l'elenco dei tuoi amici, i regali e le sfide che vi mandate, con il risultato di ognuno (oggetto fatto, mosse, tempo). I tuoi amici vedono il tuo nome, l'avatar e il livello.</li>
       <li><b>Acquisti</b>: li gestisce Apple (App Store) o Google (Google Play). Noi non vediamo mai i dati di pagamento: riceviamo solo la conferma dell'acquisto.</li>
       <li><b>Statistiche di gioco</b>: cosa succede nel gioco (livelli iniziati, vinti, persi o lasciati, poteri usati, acquisti, schermate aperte, ultima azione prima di chiudere), legato al codice dell'account e non al nome. Ci serve per capire dove il gioco è troppo difficile e migliorarlo. Restano nel nostro database (Google Firebase) e non le usiamo per la pubblicità.</li>
-      <li><b>Notifiche</b> (solo nell'app, se le permetti): sono notifiche locali programmate sul telefono (vite piene, cariche piene, minigioco); non passano da nessun server.</li>
+      <li><b>Notifiche</b> (solo nell'app, se le permetti): quelle di vite piene, cariche piene e minigioco sono locali, programmate sul telefono. Quelle degli amici (regali e sfide) arrivano tramite il servizio di notifiche di Apple o Google: per mandarle salviamo il codice di notifica del telefono, il sistema (iPhone o Android) e la lingua, legati al tuo account. Se spegni le notifiche nel gioco, il codice si cancella.</li>
     </ul>
     <p>Il gioco non ha pubblicità. Non usiamo i dati per profilarti, non li vendiamo e non li condividiamo con altri.</p>
 
@@ -47,7 +48,8 @@
     <h3>Servizi esterni</h3>
     <ul>
       <li><b>Google Firebase</b> (Google Ireland Ltd): account, salvataggi online, classifiche, statistiche di gioco.</li>
-      <li><b>Apple</b> e <b>Google Play</b>: download dell'app e acquisti.</li>
+      <li><b>Apple</b> e <b>Google Play</b>: download dell'app, acquisti e consegna delle notifiche.</li>
+      <li><b>GitHub</b> (GitHub Inc.): il programma automatico che manda le notifiche degli amici.</li>
     </ul>
     <p>Questi servizi possono trattare dati anche fuori dall'Unione Europea, con le garanzie previste dal GDPR (clausole contrattuali standard e decisioni di adeguatezza).</p>
 
@@ -77,9 +79,10 @@
       <li><b>Account</b>: on first launch the game creates an anonymous account (a random code, no name or email). If you choose to link your Google or Apple account, we receive an identifier and the email address from that service, used only to restore your progress.</li>
       <li><b>Profile name and picture</b>: the name you choose, your avatar and frame (game drawings). Name, avatar and frame are <b>public</b> in the game leaderboards.</li>
       <li><b>Leaderboards</b>: level reached and stars of the week, with your name and avatar.</li>
+      <li><b>Friends and challenges</b>: your friend code, your friends list, the gifts and challenges you send each other, with each result (item made, moves, time). Your friends see your name, avatar and level.</li>
       <li><b>Purchases</b>: handled by Apple (App Store) or Google (Google Play). We never see payment details: we only receive the purchase confirmation.</li>
       <li><b>Game statistics</b>: what happens in the game (levels started, won, lost or left, boosters used, purchases, screens opened, last action before closing), linked to the account code and not to your name. We use them to understand where the game is too hard and to improve it. They stay in our database (Google Firebase) and are not used for advertising.</li>
-      <li><b>Notifications</b> (app only, if you allow them): local notifications scheduled on your device (lives full, charges full, mini-game); they do not go through any server.</li>
+      <li><b>Notifications</b> (app only, if you allow them): lives full, charges full and mini-game notifications are local, scheduled on your device. Friend notifications (gifts and challenges) are delivered by Apple's or Google's notification service: to send them we store your device's notification token, its system (iPhone or Android) and its language, linked to your account. If you turn notifications off in the game, the token is deleted.</li>
     </ul>
     <p>The game has no ads. We do not profile you, we do not sell your data and we do not share it with anyone else.</p>
 
@@ -93,7 +96,8 @@
     <h3>Third-party services</h3>
     <ul>
       <li><b>Google Firebase</b> (Google Ireland Ltd): accounts, cloud saves, leaderboards, game statistics.</li>
-      <li><b>Apple</b> and <b>Google Play</b>: app download and purchases.</li>
+      <li><b>Apple</b> and <b>Google Play</b>: app download, purchases and notification delivery.</li>
+      <li><b>GitHub</b> (GitHub Inc.): the automated program that sends friend notifications.</li>
     </ul>
     <p>These services may process data outside the European Union with the safeguards required by the GDPR (standard contractual clauses and adequacy decisions).</p>
 
