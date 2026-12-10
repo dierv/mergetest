@@ -4,12 +4,15 @@ Legge come amministratore (segreto FIREBASE_SA), senza cambiare niente:
   - i provider di accesso (anonimo, Google, Apple) e, per Apple, Services ID e bundle accettati;
   - le app iOS registrate nel progetto Firebase.
 Nei log (repository pubblico) solo cose non segrete: bundle, Services ID, sì/no. Mai la chiave privata di Apple.
-Uso: FIREBASE_SA=… python3 tools/firebase_accesso.py
+Con MODO=bundle (solo col permesso dell'utente) aggiunge il bundle dell'app iPhone a quelli accettati da «Accedi con Apple»
+(appleSignInConfig.bundleIds), poi rilegge. Il 10/12 mancava: Firebase rifiutava il gettone di Apple (auth/invalid-credential).
+Uso: FIREBASE_SA=… [MODO=bundle] python3 tools/firebase_accesso.py
 """
 import json, os, sys
 
 PROJECT = 'mergetest-65a4e'
 IDT = f'https://identitytoolkit.googleapis.com/admin/v2/projects/{PROJECT}'
+BUNDLE = 'com.diervsoft.mergeheim'
 FB = f'https://firebase.googleapis.com/v1beta1/projects/{PROJECT}'
 
 
@@ -36,6 +39,17 @@ def main():
             print(f'  errore {r.status_code} {err.get("status", "")}: {str(err.get("message", ""))[:160]}')
             return None
         return body
+
+    if os.environ.get('MODO') == 'bundle':
+        print('Aggiungo il bundle dell\'app iPhone ad «Accedi con Apple»:')
+        cur = get(IDT + '/defaultSupportedIdpConfigs/apple.com') or {}
+        have = list((cur.get('appleSignInConfig') or {}).get('bundleIds') or [])
+        if BUNDLE in have:
+            print('  c\'era già')
+        else:
+            r = s.patch(IDT + '/defaultSupportedIdpConfigs/apple.com', params={'updateMask': 'appleSignInConfig.bundleIds'},
+                        json={'appleSignInConfig': {'bundleIds': have + [BUNDLE]}}, timeout=30)
+            print('  fatto' if r.status_code == 200 else f'  errore {r.status_code}: {r.text[:200]}')
 
     print('Accessi (config del progetto):')
     c = get(IDT + '/config')

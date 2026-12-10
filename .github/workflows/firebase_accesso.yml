@@ -5,6 +5,11 @@ name: Controllo accessi Firebase
 
 on:
   workflow_dispatch:
+    inputs:
+      modo:
+        description: "vuoto = solo lettura; bundle = aggiunge il bundle dell'app iPhone ad «Accedi con Apple»"
+        required: false
+        type: string
   push:
     branches: [fb-accesso]
 
@@ -28,6 +33,7 @@ jobs:
       - name: Controllo
         env:
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          MODO: ${{ inputs.modo }}
         run: |
           pip install -q --disable-pip-version-check cryptography google-auth requests
           python3 tools/firebase_accesso.py
