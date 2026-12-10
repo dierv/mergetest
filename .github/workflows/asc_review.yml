@@ -1,0 +1,40 @@
+# Stelladrop: stato della versione per l'App Store e invio alla revisione di Apple (10/12/2026), con tools/asc_review.py.
+# Si avvia mandando il ramo asc-review (git push -f origin HEAD:asc-review); cosa fare lo dice tools/asc/review.json.
+# La chiave resta un segreto: nei log solo stati e sì/no, niente dati personali.
+name: App Store Connect - revisione
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [asc-review]
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    env:
+      ASC_KEY_ID: BL99N42GV4
+      ASC_ISSUER_ID: 3c661954-d245-4369-9440-1d52d3096d13
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pyjwt cryptography requests
+      - name: Chiave di App Store Connect
+        env:
+          KEY: ${{ secrets.ASC_KEY_P8_BASE64 }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          F="$RUNNER_TEMP/keys/AuthKey.p8"
+          if printf '%s' "$KEY" | grep -q 'BEGIN PRIVATE KEY'; then printf '%s\n' "$KEY" | tr -d '\r' > "$F"
+          else
+            B=$(printf '%s' "$KEY" | tr -d ' \r\n\t')
+            printf '%s' "$B" | base64 --decode > "$F" 2>/dev/null || true
+            if ! head -1 "$F" | grep -q 'BEGIN PRIVATE KEY'; then
+              { echo '-----BEGIN PRIVATE KEY-----'; printf '%s' "$B" | fold -w 64; echo; echo '-----END PRIVATE KEY-----'; } > "$F"
+            fi
+          fi
+          if ! head -1 "$F" | grep -q 'BEGIN PRIVATE KEY'; then echo "::error::chiave non valida"; exit 1; fi
+          echo "ASC_KEY_FILE=$F" >> "$GITHUB_ENV"
+      - name: Stato o invio alla revisione
+        run: python3 tools/asc_review.py
