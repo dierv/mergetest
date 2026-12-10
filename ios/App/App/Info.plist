@@ -30,6 +30,12 @@
 	<array>
 		<string>en</string>
 		<string>it</string>
+		<string>de</string>
+		<string>fr</string>
+		<string>es</string>
+		<string>pt-BR</string>
+		<string>pt-PT</string>
+		<string>ja</string>
 	</array>
 	<key>CFBundleDisplayName</key>
         <string>Stelladrop</string>

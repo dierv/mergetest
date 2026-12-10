@@ -18,11 +18,18 @@ def ok(c, msg):
 CASES = [  # (lingua del browser, lingue del telefono passate dall'app, scelta salvata, parametro, attesa, cosa)
     ('it-IT', None, None, '', 'it', 'telefono in italiano'),
     ('en-US', None, None, '', 'en', 'telefono in inglese'),
-    ('de-DE', None, None, '', 'en', 'telefono in tedesco: inglese'),
-    ('es-ES', None, None, '', 'en', 'telefono in spagnolo: inglese'),
+    ('de-DE', None, None, '', 'de', 'telefono in tedesco'),
+    ('fr-FR', None, None, '', 'fr', 'telefono in francese'),
+    ('es-MX', None, None, '', 'es', 'telefono in spagnolo (Messico)'),
+    ('pt-BR', None, None, '', 'pt', 'telefono in portoghese (Brasile)'),
+    ('pt-PT', None, None, '', 'pt', 'telefono in portoghese (Portogallo)'),
+    ('ja-JP', None, None, '', 'ja', 'telefono in giapponese'),
+    ('ko-KR', None, None, '', 'en', 'telefono in coreano: inglese'),
+    ('zh-TW', None, None, '', 'en', 'telefono in cinese: inglese'),
+    ('it-IT', ['de-AT', 'it-IT'], None, '', 'de', 'app su iPhone in tedesco (Austria)'),
     ('en-US', ['it-IT', 'en-US'], None, '', 'it', 'app su iPhone in italiano (navigator dice inglese)'),
     ('it-IT', ['en-GB'], None, '', 'en', 'app su iPhone in inglese (navigator dice italiano, come fino alla build 31)'),
-    ('it-IT', ['fr-FR', 'it-IT'], None, '', 'en', 'app: conta la prima lingua del telefono'),
+    ('it-IT', ['sv-SE', 'it-IT'], None, '', 'en', 'app: conta la prima lingua del telefono (svedese: inglese)'),
     ('it-IT', None, 'en', '', 'en', 'scelta salvata nelle Impostazioni'),
     ('en-US', None, None, '&lang=it', 'it', 'parametro ?lang'),
 ]
@@ -37,6 +44,10 @@ with sync_playwright() as p:
         pg = c.new_page(); pg.goto(BASE + q); pg.wait_for_function('window.LANG')
         got = pg.evaluate('window.LANG')
         ok(got == want, f'{what}: {got} (attesa {want})')
+        if want not in ('it', 'en'):
+            t = pg.evaluate("T('Negozio')")
+            ok(t == {'de': 'Shop', 'fr': 'Boutique', 'es': 'Tienda', 'pt': 'Loja', 'ja': 'ショップ'}[want] and pg.evaluate(f"!!window.V3_{want.upper()}_DICT"),
+               f'{what}: vocabolario caricato («Negozio» = {t})')
         c.close()
     br.close()
 print(f'{N - BAD} su {N} prove vanno' if BAD else f'tutte {N} le prove vanno')

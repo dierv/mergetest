@@ -482,7 +482,7 @@
     background: #fffdf7; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,.35); display: flex; flex-direction: column; overflow: hidden; }
   .setHead { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 6px; } .setHead b { font-size: 20px; }
   #setX { width: 36px; height: 36px; border-radius: 50%; background: #efe6d6; font-size: 18px; font-weight: 900; }
-  .setTabs { display: flex; gap: 6px; padding: 4px 12px 8px; } .setTabs button { flex: 1; border-radius: 12px; padding: 9px 4px; font-weight: 800; font-size: 14px; background: #efe6d6; color: #7a6a5c; }
+  .setTabs { display: flex; gap: 6px; padding: 4px 12px 8px; } .setTabs button { flex: 1 1 auto; white-space: nowrap; border-radius: 12px; padding: 9px 4px; font-weight: 800; font-size: 14px; background: #efe6d6; color: #7a6a5c; }
   .setTabs button.on { background: #3fae45; color: #fff; }
   #dbgN { width: 80px; font: inherit; font-weight: 900; font-size: 18px; padding: 6px 8px; border-radius: 10px; border: 2px solid #c9b48a; text-align: center; }
   .dbgQuick { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 12px 8px; }
@@ -498,7 +498,7 @@
   .sw::after { content: ''; position: absolute; top: 4px; left: 4px; width: 30px; height: 30px; border-radius: 50%; background: #fff; box-shadow: 0 2px 0 rgba(0,0,0,.22); transition: transform .15s; }
   .sw[aria-checked="true"] { background: #3fae45; } .sw[aria-checked="true"]::after { transform: translateX(28px); }
   .sw:focus-visible { outline: 3px solid #2a6b1d; outline-offset: 2px; }
-  .setSec .langs { display: flex; gap: 6px; } .setSec .langs .on { background: #3f9b2c; color: #fff; box-shadow: 0 3px 0 #2a6b1d; }
+  .setRow.lgRow { flex-wrap: wrap; } .setSec .langs { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; flex: 1 1 100%; } .setSec .langs .sbtn { padding: 9px 4px; white-space: nowrap; }   /* 10/12: 7 lingue in griglia */ .setSec .langs .on { background: #3f9b2c; color: #fff; box-shadow: 0 3px 0 #2a6b1d; }
   .setSec .links { margin: 16px 0 0; text-align: center; font-weight: 800; } .setSec .links a { color: var(--navy); }
   .setSec .danger { margin-top: 26px; text-align: center; } .setSec .danger.del { margin-top: 10px; } #delAccBtn.sbtn.alt { border-color: #8e2219; background: linear-gradient(#ff8a7a, #e8493c 55%, #c9342a); box-shadow: inset 0 3px 0 rgba(255,255,255,.45), inset 0 -3px 0 rgba(0,0,0,.1), 0 4px 0 #8e2219; --o: #8e2219; }
   .ver { color: #8a7a6c; font-size: 12.5px !important; }
@@ -1055,7 +1055,7 @@
   <div class="setSec" data-sec="snd"><div class="setRow"><span class="lbl"><i>🔊</i>Suoni</span><button class="sw" id="sndBtn" role="switch" aria-checked="true" aria-label="Suoni"></button></div>
     <div class="setRow"><span class="lbl"><i>🎵</i>Musica</span><button class="sw" id="musBtn" role="switch" aria-checked="true" aria-label="Musica"></button></div>
     <div class="setRow" id="notiRow" hidden><span class="lbl"><i>🔔</i>Notifiche</span><button class="sw" id="notiBtn" role="switch" aria-checked="true" aria-label="Notifiche"></button></div>
-    <div class="setRow"><span class="lbl"><i>🌍</i>Lingua</span><span class="langs"><button class="sbtn lite" data-lang="it">Italiano</button><button class="sbtn lite" data-lang="en">English</button></span></div></div>
+    <div class="setRow lgRow"><span class="lbl"><i>🌍</i>Lingua</span><span class="langs"><button class="sbtn lite" data-lang="it">Italiano</button><button class="sbtn lite" data-lang="en">English</button><button class="sbtn lite" data-lang="de">Deutsch</button><button class="sbtn lite" data-lang="fr">Français</button><button class="sbtn lite" data-lang="es">Español</button><button class="sbtn lite" data-lang="pt">Português</button><button class="sbtn lite" data-lang="ja">日本語</button></span></div></div>
   <div class="setSec" data-sec="info">
     <div class="infoList">
       <div><img src="art/vita.webp" alt=""><span id="infLives"></span></div>
@@ -1066,7 +1066,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261210-1945</p>
+    <p class="ver" id="ver">versione 20261210-2021</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -1099,21 +1099,30 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261210-1945"></script>
-<script src="lingua.js?v=20261210-1945"></script>
-<script src="../v2/suoni.js?v=20261210-1945"></script>
-<script src="musica.js?v=20261210-1945"></script>
-<script src="logica.js?v=20261210-1945"></script>
-<script src="livelli.js?v=20261210-1945"></script>
-<script src="serra.js?v=20261210-1945"></script>
-<script src="puzzle.js?v=20261210-1945"></script>
-<script src="mondo.js?v=20261210-1945"></script>
-<script src="minigioco.js?v=20261210-1945"></script>
-<script src="prova.js?v=20261210-1945"></script>
-<script src="prova_regole.js?v=20261210-1945"></script>
-<script src="prova_v3.js?v=20261210-1945"></script>
-<script src="prova_v4.js?v=20261210-1945"></script>
-<script src="prova_v5.js?v=20261210-1945"></script>
+<script src="lingua_en.js?v=20261210-2021"></script>
+<script>/* 10/12: il vocabolario della lingua del gioco (tedesco, francese, spagnolo, portoghese, giapponese), come la sceglie lingua.js;
+   l'inglese c'è sempre e fa da riserva */
+(function () {
+  var q = null, s = null, n = (window.__natLangs && window.__natLangs[0]) || (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
+  try { q = new URLSearchParams(location.search).get('lang'); } catch (e) { /* niente */ }
+  try { s = localStorage.getItem('semeV3.lingua'); } catch (e) { /* niente */ }
+  var l = String(q || s || n).slice(0, 2).toLowerCase();
+  if (['de', 'fr', 'es', 'pt', 'ja'].indexOf(l) >= 0) document.write('<script src="lingua_' + l + '.js?v=20261210-2021"><\/script>');
+})();</script>
+<script src="lingua.js?v=20261210-2021"></script>
+<script src="../v2/suoni.js?v=20261210-2021"></script>
+<script src="musica.js?v=20261210-2021"></script>
+<script src="logica.js?v=20261210-2021"></script>
+<script src="livelli.js?v=20261210-2021"></script>
+<script src="serra.js?v=20261210-2021"></script>
+<script src="puzzle.js?v=20261210-2021"></script>
+<script src="mondo.js?v=20261210-2021"></script>
+<script src="minigioco.js?v=20261210-2021"></script>
+<script src="prova.js?v=20261210-2021"></script>
+<script src="prova_regole.js?v=20261210-2021"></script>
+<script src="prova_v3.js?v=20261210-2021"></script>
+<script src="prova_v4.js?v=20261210-2021"></script>
+<script src="prova_v5.js?v=20261210-2021"></script>
 <script>
 (function () {
   'use strict';
@@ -1136,7 +1145,7 @@
   const NAMES = [T('Seme'), T('Germoglio'), T('Piantina'), T('Fiore'), T('Pianta fiorita'), T('Cespuglietto fiorito'), T('Cespuglio fiorito'), T('Alberello in fiore'), T('Albero in fiore'), T('Grande albero in fiore'), T('Casetta sull\'albero'), T('Albero delle stelle')];
   const ART_F = ['il', 'il', 'la', 'il', 'la', 'il', 'il', "l'", "l'", 'il', 'la', "l'"];   /* articoli: "Hai scoperto la Pianta fiorita" */
   const L = window.V3_LEVELS, V = window.V3, S = window.SERRA, W = window.V3_WORLD;
-  if (LANG === 'en') {                                                /* nomi dei livelli, suggerimenti, mondo e puzzle in inglese (lingua.js) */
+  if (LANG !== 'it') {                                                /* nomi dei livelli, suggerimenti, mondo e puzzle nella lingua del gioco (lingua.js) */
     L.forEach(l => { l.name = enLevelName(l.name); if (l.hint) l.hint = enHint(l.hint); });
     W.name = T(W.name); W.puzzles.forEach(q => { q.name = T(q.name); });
   }
@@ -1152,7 +1161,7 @@
      Scelte di Claude sulla stessa scala (900 = un "salvataggio"): poteri 3 per 900, livello difficile 100, partenza 1.000 monete. */
   const COINS_START = 1000, WIN_COINS = 50, WIN_HARD = 100, PLUS5 = 900, PLUS5_STEP = 1000, LIFE_REFILL = 900, PW_PRICE = 900, PW_PACK = 3, PW_GIFT = 2;
   const SEC_GIFT = { coins: 500, infMin: 30 };                          /* puzzle finito (prima: sezione finita): 500 monete e 30 minuti di vite infinite */
-  const fmt = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, LANG === 'en' ? ',' : '.');   /* 1.000, 1.800 (l'italiano del telefono non mette il punto sotto 10.000) */
+  const fmt = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, NUM_SEP);   /* 1.000, 1.800 (l'italiano del telefono non mette il punto sotto 10.000) */
   /* cariche della Serra (3/12, l'utente: "massimo 10 cariche"): 1 per oggetto; ne torna 1 ogni 12 minuti fino a 10 (tempo scelto da Claude).
      Premi e minigioco le danno tutte, anche oltre 10 ("il punteggio del minigioco si divide per dieci (52 frutte diventano 5 energie)").
      Minigioco «Taglia la frutta» (dalla v2): un giro gratis ogni 2 ore. */
@@ -3204,6 +3213,16 @@
     ['castagne', T('Castagne'), T('Evento delle Castagne'), 'castagna', T('castagne'), '2027-11-11', '2027-12-09', ['#a8642e', '#4a2410'], 21, 'T',
       [T('🌰 È iniziato l\'evento delle Castagne!'), T('Vinci i livelli e raccogli le castagne: in palio una cornice e una mascotte!')]]];
   const EVENTS = {};
+  /* 10/12: nomi lunghi nelle altre lingue (Weihnachten, Sternschnuppen, Valentine's Day…): su due righe o più piccoli, così non escono dallo schermo */
+  function evLbFit() {
+    const el = $('evLb'), s = el.textContent.trim(), MAX = 82; el.style.cssText = ''; if (!s) return;
+    let m = evLbFit.m; if (!m) { m = evLbFit.m = document.createElement('span'); m.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap;font:900 14px/19px var(--fd)'; document.body.appendChild(m); }
+    const w = t => { m.textContent = t; return m.offsetWidth; };
+    if (w(s) <= MAX) return;
+    const two = /\s/.test(s), lw = Math.max(...s.split(/\s+/).map(w)), fs = Math.max(10, Math.min(two ? 13 : 14, Math.floor(14 * MAX / lw)));
+    el.style.cssText = `font-size:${fs}px;line-height:${fs + 2}px;white-space:${two ? 'normal' : 'nowrap'};max-width:${MAX + 14}px;text-align:center;padding:2px 6px`;
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { try { evLbFit(); } catch (e) {} });
   EV12.forEach(([id, n, title, tok, tokN, from, to, c, fr, ms, noti]) => { EVENTS[id] = { on: true, n, title, tok: MY + 'eventi/' + tok + '.webp', tokN, from, to, c, noti, steps: evSteps(fr, ms) }; });
   const EVK = 'semeV3.evcfg';
   let EVCFG = (() => { try { return JSON.parse(localStorage.getItem(EVK) || '{}') || {}; } catch (e) { return {}; } })(), evPendT = 0;
@@ -3247,7 +3266,7 @@
     if (k === 'masc') { const m = mascOf(v); return T('Mascotte ') + (m ? T(m.n) : ''); }
     return '';
   }
-  const evDay = e => +e.to.slice(8, 10) + ' ' + MESI[+e.to.slice(5, 7) - 1];
+  const evDay = e => dayMonth(+e.to.slice(8, 10), MESI[+e.to.slice(5, 7) - 1]);
   /* i gettoni del livello vinto volano dal pulsante Gioca all'evento e il numero sale uno alla volta */
   async function evFlyGo(f) {
     const b = $('evBtn'), from = $('playBtn'), e = evNow(); if (!e || !b.offsetParent || !from || !from.offsetParent) return;
@@ -3259,7 +3278,7 @@
   }
   function renderEvBtn() {
     const e = evNow(), b = $('evBtn'); b.classList.toggle('on', !!e); if (!e) return;
-    setSrc($('evIc'), e.tok); $('evN').textContent = evSt(e.id).n; $('evLb').textContent = e.n;
+    setSrc($('evIc'), e.tok); $('evN').textContent = evSt(e.id).n; $('evLb').textContent = e.n; evLbFit();
   }
   function openEv() {
     const e = evNow(); if (!e) { renderEvBtn(); return; }
@@ -3839,7 +3858,7 @@
   const G_LOGO = '<svg viewBox="0 0 48 48" width="20" height="20"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
   function renderProfLine() {
     const el = $('profLine'); if (!el) return;
-    const at = +(localStorage.getItem(KEY + '.cloud') || 0), when = at ? new Date(at).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'mai';
+    const at = +(localStorage.getItem(KEY + '.cloud') || 0), when = at ? new Date(at).toLocaleString({ it: 'it-IT', en: 'en-GB', de: 'de-DE', fr: 'fr-FR', es: 'es-ES', pt: 'pt-BR', ja: 'ja-JP' }[LANG] || 'en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : T('mai');
     el.textContent = !AUTH ? (authFailed ? T('Servizi online non disponibili. Controlla la connessione e riapri il gioco.') : T('Collegamento in corso…')) : tl`Salvataggio online: ${when}.` + (netErr ? tl` Ultimo tentativo non riuscito: ${netErr}.` : '') + (rowErr ? tl` Classifica non aggiornata: ${rowErr}.` : '');
   }
   function renderProf() {
@@ -3901,7 +3920,7 @@
       rankErr = ''; rankAt = now();
     } catch (e) { rankErr = errText(e); }
   }
-  function dhm(ms) { const m = Math.max(0, Math.floor(ms / 60e3)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60); return d ? `${d} g ${h} h` : `${h} h ${m % 60} min`; }
+  function dhm(ms) { const m = Math.max(0, Math.floor(ms / 60e3)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60); return d ? tl`${d} g ${h} h` : tl`${h} h ${m % 60} min`; }
   /* 6/12, l'utente: "classifica settimanale e totale… poche scritte, ma mostra. quindi 3 scrigni per il podio e le monete per gli altri" */
   const CHEST = [null, 'oro', 'argento', 'bronzo'];
   function podium(list, mine) {                                       /* settimana: 3 carte (2°, 1°, 3°), avatar sopra, scrigno, punti */
@@ -4455,7 +4474,7 @@
      altre serie. La prima prova di ogni blocco è il livello vero che presenta la novità, con la sua spiegazione (`hint`). */
   const P4K = 'semeV3.provaV4', is4 = set => typeof set === 'string' && set.slice(0, 3) === 'V4.';
   (window.V3_PROVA_V4 || []).forEach((Lb, b) => { if (Lb && Lb.length) PSERIE.push({ id: '4.' + (b + 1), L: Lb, set: 'V4.' + (b + 1), key: P4K + '.' + (b + 1) }); });
-  if (LANG === 'en') (window.V3_PROVA_V4 || []).forEach(Lb => Lb.forEach(l => { if (l.hint) l.hint = enHint(l.hint); }));
+  if (LANG !== 'it') (window.V3_PROVA_V4 || []).forEach(Lb => Lb.forEach(l => { if (l.hint) l.hint = enHint(l.hint); }));
   /* 8/12 notte, versione 5 (l'utente, dopo le 80 prove: "mischia di piu gli ostacoli! … sarebbe forte anche avere 3 4 5 ostacoli diversi
      per livello", "proponimene solo altri 10 misti di test, indicami quali sarebbero facili, normali e difficili"): prova_v5.js, 10 prove
      miste; ?prova=5 o il pulsantino «V5» in fondo agli altri elenchi. Le classi stanno in tools/prova5_dati.json (e nella risposta a lui). */
@@ -4547,7 +4566,7 @@
     isSp: () => V.isSpecial(s.cur),
     unlock: (k, id) => unlockItem(k, id),
     fakeRank: (wk, all) => { wkRows = wk; rankRows = all; wkAt = rankAt = now(); renderRank(); },   /* prove: classifica finta */
-    nameBad: n => nameBad(n), nameCheck: () => nameCheck(),
+    nameBad: n => nameBad(n), nameCheck: () => nameCheck(), evLbFit: t => { $('evLb').textContent = t; evLbFit(); const r = $('evLb').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), innerWidth, getComputedStyle($('evLb')).fontSize]; },
     pz: { st: pzState, open: () => PZ.openPack(), place: id => PZ.place(id), fill: n => PZ.fill(n), busy: () => PZ.busy(), cell: () => PZ.cell(), layout: () => PZ.layout(true), star: n => PZ.flyStar($('playBtn'), n) },
     serra: { get: getSerra, open: openSerra, tap: () => $('genBtn').click(), move: serraMove, cash: cashPrize },
     tab: showTab, buy: id => buy(id, null), daily: (id, k) => daily(id, k), dailyState, set: openSet,

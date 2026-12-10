@@ -1,5 +1,8 @@
 /* Stelladrop — vocabolario inglese (6/12/2026). Chiave = testo italiano esatto (con {0}, {1} al posto dei valori). Lo usa lingua.js. */
 window.V3_EN_DICT = {
+"mai": "never",
+"{0} g {1} h": "{0} d {1} h",
+"{0} h {1} min": "{0} h {1} min",
 "Scollega": "Sign out",
 "Scollegare {0}?": "Sign out of {0}?",
 "I tuoi progressi restano salvati con {0}: per ritrovarli tocca di nuovo «Accedi con {1}». Su questo telefono il gioco riparte da zero.": "Your progress stays saved with {0}: to get it back, tap “Sign in with {1}” again. On this phone the game starts over.",
