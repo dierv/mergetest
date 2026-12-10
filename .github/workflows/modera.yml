@@ -1,0 +1,40 @@
+# Togli un nome offensivo segnalato dai giocatori (10/12/2026, per Apple: regola 1.2 sui contenuti degli utenti).
+# Le segnalazioni si vedono in v3/analisi.html («Nomi segnalati»); Apple chiede di guardarle entro 24 ore.
+# Actions > «Togli un nome» > Run workflow: scrivi il nome come si vede in classifica. Il giocatore dovrà sceglierne un altro.
+# Segreto FIREBASE_SA (Settings > Secrets and variables > Actions), mai nel repository né in chat. Nei log niente nomi né uid.
+name: Togli un nome
+
+on:
+  workflow_dispatch:
+    inputs:
+      nome:
+        description: 'Nome da togliere (come si vede in classifica)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  modera:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            tools/modera.py
+            tools/push_amici.py
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Togli il nome
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          NOME: ${{ inputs.nome }}
+        run: |
+          pip install -q --disable-pip-version-check cryptography google-auth requests
+          python3 tools/modera.py

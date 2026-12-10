@@ -36,6 +36,7 @@ def put(path, val):
     if val is None: d.pop(path[-1], None)
     else: d[path[-1]] = val
 DENY = set()
+DELS = []                                                             # percorsi cancellati (prova di «Elimina account»)
 def route(r):
     u = urllib.parse.urlparse(r.request.url)
     path = [urllib.parse.unquote(x) for x in u.path[:-5].strip('/').split('/')]
@@ -46,7 +47,7 @@ def route(r):
         r.fulfill(status=401, content_type='application/json', body=json.dumps({'error': 'Permission denied'}), headers={'Access-Control-Allow-Origin': '*'}); return
     if m == 'GET': body = get(path)
     elif m == 'PUT': body = json.loads(r.request.post_data); put(path, body)
-    elif m == 'DELETE': put(path, None); body = None
+    elif m == 'DELETE': put(path, None); body = None; DELS.append('/'.join(path))
     else: body = None
     r.fulfill(status=200, content_type='application/json', body=json.dumps(body), headers={'Access-Control-Allow-Origin': '*'})
 def auth(uid, name, icon):
@@ -220,6 +221,38 @@ with sync_playwright() as p:
     # nell'app: il link stelladrop://amico/CODICE aggiunge l'amico
     l.evaluate(f"__v3.ch.url('stelladrop://amico/{m.evaluate('__v3.ch.code()')}')"); l.wait_for_timeout(900)
     ok(get(['v2', 'friends', 'u3', 'u2']), 'link dell\'app stelladrop://amico/…: amico aggiunto')
+    # 10/12 (Apple, regola 1.2): Luca blocca Marco toccandolo tra gli amici → amicizia tolta dalle due parti, Marco sparisce
+    l.evaluate("document.querySelectorAll('#ov.on').forEach(o => o.classList.remove('on'))")
+    l.locator('#tabs [data-tab="rankScr"]').click(); l.wait_for_timeout(300)
+    l.locator('.rkTabs [data-rk="fr"]').click(); l.wait_for_timeout(900)
+    ok(l.locator('.rk.fr').count() == 2, 'Luca: due amici (Giulia e Marco)')
+    l.locator('.rk.fr[data-pl="u2"] .nm').click(); l.wait_for_timeout(250)
+    ok('Marco' in l.evaluate('__v3.ov()'), 'tocco su un amico: la sua scheda')
+    l.locator('#ov.on #blkBtn').click(); l.wait_for_timeout(150); l.locator('#ov.on #yBtn').click(); l.wait_for_timeout(700)
+    ok(not get(['v2', 'friends', 'u3', 'u2']) and not get(['v2', 'friends', 'u2', 'u3']) and l.locator('.rk.fr').count() == 1 and l.locator('.rk.fr[data-pl="u2"]').count() == 0,
+       'Luca blocca Marco: amicizia tolta dalle due parti, Marco sparisce')
+    lcode = l.evaluate('__v3.ch.code()')
+    m.evaluate(f"__v3.ch.add('{lcode}')"); m.wait_for_timeout(600)
+    ok(get(['v2', 'friends', 'u3', 'u2']), 'Marco ri-aggiunge Luca col codice')
+    l.locator('.rkTabs [data-rk="wk"]').click(); l.wait_for_timeout(200); l.locator('.rkTabs [data-rk="fr"]').click(); l.wait_for_timeout(900)
+    ok(l.locator('.rk.fr[data-pl="u2"]').count() == 0 and not get(['v2', 'friends', 'u3', 'u2']) and not get(['v2', 'friends', 'u2', 'u3']),
+       'per Luca Marco resta bloccato: l\'amicizia si toglie di nuovo')
+    # nome tolto dopo le segnalazioni (tools/modera.py scrive names/<nome> = "#bloccato"): il gioco chiede di sceglierne un altro
+    l.evaluate('__v3.home()'); l.wait_for_timeout(300)
+    ok(P(l, 'P.name') == 'Luca' and get(['v2', 'names', 'luca']) == 'u3', 'Luca ha il suo nome')
+    put(['v2', 'names', 'luca'], '#bloccato')
+    l.evaluate('__v3.nameCheck()'); l.wait_for_timeout(700)
+    ok(P(l, 'P.name') == '' and 'Nome tolto' in l.evaluate('__v3.ov()'), 'nome tolto: «Nome tolto», e il nome non c\'è più')
+    l.screenshot(path='/tmp/v3shots/c9_nome_tolto.png')
+    l.locator('#ov.on #okBtn').click(); l.wait_for_timeout(300)
+    ok(l.locator('#set.on').count() == 1 and l.locator('#pfName').count() == 1, '«Scegli un nome» apre il Profilo')
+    # Elimina account: via anche amici (le due parti), regali, sfide ricevute, codice amico e indirizzi per le notifiche
+    put(['v2', 'push', 'u3'], {'k1': {'t': 'tok', 'p': 'ios', 'l': 'it', 'at': 1}})
+    ok(get(['v2', 'friends', 'u1', 'u3']) and get(['v2', 'fcode', lcode]) == 'u3', 'prima: Luca amico di Giulia, codice amico registrato')
+    DELS.clear()
+    l.locator('#delAccBtn').click(); l.wait_for_timeout(150); l.locator('#ov.on #yBtn').click(); l.wait_for_timeout(1500)
+    ok(not get(['v2', 'friends', 'u1', 'u3']) and 'v2/friends/u3/u1' in DELS and f'v2/fcode/{lcode}' in DELS and not get(['v2', 'push', 'u3']) and not get(['v2', 'players', 'u3']),
+       'Elimina account: via amici (le due parti), codice amico, notifiche e classifica ' + str(DELS[:12]))
     ok(not errs, 'nessun errore ' + str(errs[:3]))
     br.close()
 print(f'{N - BAD} su {N} prove vanno' if BAD else f'tutte {N} le prove vanno')

@@ -146,6 +146,7 @@
           else { if (rnd() < 0.3) e.push([t += 50, 'm5', n, 900]); e.push([t += 60, 'lf', n, 60, 0, 0, 70, 0]); }
           if (rnd() < 0.1) e.push([t += 5, 'adv', pick(['vita', 'mosse']), 1, n]);
           if (rnd() < 0.05) { e.push([t += 5, 'iap', pick(['m1', 'b1', 'pro']), '1,99 €']); buy++; }
+          if (rnd() < 0.01) e.push([t += 3, 'rep', pick(['u7', 'u9']), pick(['Nome brutto', 'Altro nome'])]);   /* segnalazioni finte */
           e.push([t += 2, 'scr', 'home']);
         }
         if (rnd() < 0.4) e.push([t += 3, 'scr', pick(['serraScr', 'shopScr', 'passScr', 'questScr'])]);
@@ -183,6 +184,14 @@
     let h = '<div class="cards">' + card(fmt(P.length), 'giocatori in tutto') + card(fmt(active7), 'attivi negli ultimi 7 giorni') + card(fmt(newP), `nuovi negli ultimi ${N} giorni`) +
       card(fmt(stuck.length), 'fermi da più di 3 giorni') + card(fmt(opens), 'aperture del gioco') + card(fmt(ls.length), 'livelli iniziati') +
       card(pct(lw.length, ls.length) + '%', 'livelli vinti') + card(fmt(iap.length), 'acquisti veri') + card(fmt(adv.length), 'video premio guardati') + '</div>';
+
+    /* 10/12/2026: nomi segnalati dai giocatori (Segnala nome, regola 1.2 di Apple: vanno guardati entro 24 ore) */
+    const reps = {}; for (const e of ev('rep')) { const u = String(e.a[0] || ''); if (!u) continue;
+      const r = reps[u] = reps[u] || { name: '', by: new Set(), t: 0 }; r.name = String(e.a[1] || r.name).slice(0, 16); r.by.add(e.uid); r.t = Math.max(r.t, e.t); }
+    const repL = Object.values(reps).sort((a, b) => b.by.size - a.by.size || b.t - a.t);
+    h += `<section><h2>Nomi segnalati${repL.length ? ` (${repL.length})` : ''}</h2><p class="sub">Apple chiede di guardarli entro 24 ore. Per togliere un nome: GitHub → Actions → «Togli un nome» → Run workflow, e scrivi il nome. Il giocatore dovrà sceglierne un altro.</p>` +
+      (repL.length ? bars(repL.map(r => [r.name || '—', r.by.size, `${r.by.size} · ${new Date(r.t).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}`]), 'r')
+        : '<p class="sub">Nessuna segnalazione nel periodo.</p>') + '</section>';
 
     /* giorni */
     const perDay = days.map(d => new Set(all.filter(e => e.d === d).map(e => e.uid)).size), newDay = days.map(d => P.filter(p => p.d0 === d).length);

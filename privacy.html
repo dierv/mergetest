@@ -32,6 +32,7 @@
       <li><b>Nome e immagine del profilo</b>: il nome che scegli, l'avatar e la cornice (disegni del gioco). Nome, avatar e cornice sono <b>pubblici</b> nelle classifiche del gioco.</li>
       <li><b>Classifiche</b>: livello raggiunto e stelle della settimana, insieme al nome e all'avatar.</li>
       <li><b>Amici e sfide</b>: il tuo codice amico, l'elenco dei tuoi amici, i regali e le sfide che vi mandate, con il risultato di ognuno (oggetto fatto, mosse, tempo). I tuoi amici vedono il tuo nome, l'avatar e il livello.</li>
+      <li><b>Segnalazioni e blocchi</b>: toccando un altro giocatore puoi segnalarne il nome o bloccarlo. La segnalazione (il nome segnalato e chi l'ha fatta, con il codice dell'account) arriva solo a noi, che la controlliamo entro 24 ore e togliamo i nomi offensivi. L'elenco dei giocatori che hai bloccato resta nel tuo salvataggio. I nomi con parole offensive non si possono scegliere.</li>
       <li><b>Acquisti</b>: li gestisce Apple (App Store) o Google (Google Play). Noi non vediamo mai i dati di pagamento: riceviamo solo la conferma dell'acquisto.</li>
       <li><b>Statistiche di gioco</b>: cosa succede nel gioco (livelli iniziati, vinti, persi o lasciati, poteri usati, acquisti, schermate aperte, ultima azione prima di chiudere), legato al codice dell'account e non al nome. Ci serve per capire dove il gioco è troppo difficile e migliorarlo. Restano nel nostro database (Google Firebase) e non le usiamo per la pubblicità.</li>
       <li><b>Notifiche</b> (solo nell'app, se le permetti): quelle di vite piene, cariche piene e minigioco sono locali, programmate sul telefono. Quelle degli amici (regali e sfide) arrivano tramite il servizio di notifiche di Apple o Google: per mandarle salviamo il codice di notifica del telefono, il sistema (iPhone o Android) e la lingua, legati al tuo account. Se spegni le notifiche nel gioco, il codice si cancella.</li>
@@ -41,7 +42,7 @@
     <h3>Perché (basi giuridiche)</h3>
     <ul>
       <li>Far funzionare il gioco, i salvataggi online e le classifiche: esecuzione del servizio che hai chiesto.</li>
-      <li>Sicurezza ed evitare abusi (per esempio nomi doppi o classifiche falsate): legittimo interesse.</li>
+      <li>Sicurezza ed evitare abusi (per esempio nomi doppi o offensivi, classifiche falsate): legittimo interesse.</li>
       <li>Statistiche di gioco per migliorare livelli e difficoltà: legittimo interesse.</li>
     </ul>
 
@@ -57,7 +58,7 @@
     <p>I dati restano finché usi il gioco. I risultati delle classifiche settimanali restano nell'archivio delle settimane precedenti finché non elimini l'account. Le statistiche di gioco restano al massimo 2 anni.</p>
 
     <h3>Eliminare i dati</h3>
-    <p>Nel gioco: <b>Impostazioni (⚙️) › Profilo › Elimina account</b>. Si cancellano subito nome, righe delle classifiche, salvataggio online, riepilogo delle statistiche e account (le statistiche già raccolte restano senza più legame con nessun account); sul telefono il gioco riparte da zero. Gli acquisti già fatti non vengono rimborsati. Puoi anche chiederlo per email.</p>
+    <p>Nel gioco: <b>Impostazioni (⚙️) › Profilo › Elimina account</b>. Si cancellano subito nome, righe delle classifiche, salvataggio online, amici (anche dalle liste degli altri), regali, sfide ricevute, codice amico, codici per le notifiche, riepilogo delle statistiche e account (le statistiche già raccolte restano senza più legame con nessun account); sul telefono il gioco riparte da zero. Gli acquisti già fatti non vengono rimborsati. Puoi anche chiederlo per email.</p>
 
     <h3>I tuoi diritti</h3>
     <p>Puoi chiedere di vedere, correggere, cancellare o portare altrove i tuoi dati, limitarne l'uso o opporti, scrivendo all'indirizzo sopra. Puoi anche rivolgerti al Garante per la protezione dei dati personali (<a href="https://www.garanteprivacy.it">garanteprivacy.it</a>).</p>
@@ -80,6 +81,7 @@
       <li><b>Profile name and picture</b>: the name you choose, your avatar and frame (game drawings). Name, avatar and frame are <b>public</b> in the game leaderboards.</li>
       <li><b>Leaderboards</b>: level reached and stars of the week, with your name and avatar.</li>
       <li><b>Friends and challenges</b>: your friend code, your friends list, the gifts and challenges you send each other, with each result (item made, moves, time). Your friends see your name, avatar and level.</li>
+      <li><b>Reports and blocking</b>: by tapping another player you can report their name or block them. The report (the reported name and who sent it, with the account code) reaches only us: we review it within 24 hours and remove offensive names. The list of players you blocked stays in your save. Names with offensive words cannot be chosen.</li>
       <li><b>Purchases</b>: handled by Apple (App Store) or Google (Google Play). We never see payment details: we only receive the purchase confirmation.</li>
       <li><b>Game statistics</b>: what happens in the game (levels started, won, lost or left, boosters used, purchases, screens opened, last action before closing), linked to the account code and not to your name. We use them to understand where the game is too hard and to improve it. They stay in our database (Google Firebase) and are not used for advertising.</li>
       <li><b>Notifications</b> (app only, if you allow them): lives full, charges full and mini-game notifications are local, scheduled on your device. Friend notifications (gifts and challenges) are delivered by Apple's or Google's notification service: to send them we store your device's notification token, its system (iPhone or Android) and its language, linked to your account. If you turn notifications off in the game, the token is deleted.</li>
@@ -89,7 +91,7 @@
     <h3>Why (legal bases)</h3>
     <ul>
       <li>Running the game, cloud saves and leaderboards: performance of the service you asked for.</li>
-      <li>Security and preventing abuse (for example duplicate names or cheated leaderboards): legitimate interest.</li>
+      <li>Security and preventing abuse (for example duplicate or offensive names, cheated leaderboards): legitimate interest.</li>
       <li>Game statistics to improve levels and difficulty: legitimate interest.</li>
     </ul>
 
@@ -105,7 +107,7 @@
     <p>Data is kept while you use the game. Weekly leaderboard rows stay as an archive of past weeks until you delete your account. Game statistics are kept for at most 2 years.</p>
 
     <h3>Deleting your data</h3>
-    <p>In the game: <b>Settings (⚙️) › Profile › Delete account</b>. Your name, leaderboard rows, cloud save, statistics summary and account are deleted immediately (statistics already collected are no longer linked to any account), and the game restarts from scratch on your device. Purchases already made are not refunded. You can also ask by email.</p>
+    <p>In the game: <b>Settings (⚙️) › Profile › Delete account</b>. Your name, leaderboard rows, cloud save, friends (also from the other players' lists), gifts, received challenges, friend code, notification codes, statistics summary and account are deleted immediately (statistics already collected are no longer linked to any account), and the game restarts from scratch on your device. Purchases already made are not refunded. You can also ask by email.</p>
 
     <h3>Your rights</h3>
     <p>You can ask to access, correct, delete or port your data, restrict its use or object to it, by writing to the address above. You can also lodge a complaint with your data protection authority (in Italy: <a href="https://www.garanteprivacy.it">garanteprivacy.it</a>).</p>

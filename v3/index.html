@@ -529,6 +529,12 @@
   .card .bt.alt, .sbtn.alt, .si .buy.c, #mgCard .btn.pay { border-color: #b26300; background: linear-gradient(#ffe06a, #ffb31f 55%, #f39200); box-shadow: inset 0 3px 0 rgba(255,255,255,.55), inset 0 -3px 0 rgba(0,0,0,.1), 0 4px 0 #b26300; --o: #9a5200; color: #fff; }
   .card .bt.lite, .sbtn.lite, #mgCard .btn:not(.go):not(.pay) { border-color: #1f5bb0; background: linear-gradient(#9fd6ff, #5aa6f2 55%, #3d86e0); box-shadow: inset 0 3px 0 rgba(255,255,255,.5), inset 0 -3px 0 rgba(0,0,0,.1), 0 4px 0 #1f5bb0; --o: #1f4f9a; color: #fff; }
   .card .bt[disabled], .si .buy[disabled] { filter: grayscale(1); opacity: .7; }
+  /* Segnala e Blocca (10/12) */
+  .card .bt.red { border-color: #9b1c12; background: linear-gradient(#ff9a8a, #f05a46 55%, #d63a28); box-shadow: inset 0 3px 0 rgba(255,255,255,.5), inset 0 -3px 0 rgba(0,0,0,.1), 0 4px 0 #9b1c12; --o: #8a1a10; color: #fff; }
+  .card .plTop { display: flex; justify-content: center; margin: 2px 0 8px; }
+  .pfBlk > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #efe9dd; border-radius: 12px; padding: 6px 8px 6px 12px; margin-top: 6px; font-weight: 800; }
+  .pfBlk > div span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [data-pl] { cursor: pointer; }
   .card .bt { font-size: 22px; padding: 11px; }
   #playBtn { font-size: 27px; } #playBtn.off { filter: grayscale(.9); } #playBtn small { font-family: var(--fd); display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 15px; } #playBtn small img { width: 20px; height: 20px; }
   /* livello difficile come Royal Match (5/12, l'utente: "metti difficile come scritta oltre che livello e cambia colore al bottone"): rosso, «Difficile» sotto */
@@ -1059,7 +1065,7 @@
       <div><img src="art/uovo.webp" alt="">Scopri nuovi pezzi sulla Scacchiera.</div>
     </div>
     <p class="links"><a href="https://dierv.github.io/mergetest/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://dierv.github.io/mergetest/supporto.html" target="_blank" rel="noopener">Supporto</a></p>
-    <p class="ver" id="ver">versione 20261210-0755</p>
+    <p class="ver" id="ver">versione 20261210-1854</p>
   </div>
   <!-- 6/12, l'utente: "sul web fammi sempre il menu debug, dove posso scegliere che livello fare" (nell'app non c'è) -->
   <div class="setSec" data-sec="dbg">
@@ -1092,21 +1098,21 @@
     } catch (e) { window.dispatchEvent(new Event('seme-auth-failed')); }
   }
 </script>
-<script src="lingua_en.js?v=20261210-0755"></script>
-<script src="lingua.js?v=20261210-0755"></script>
-<script src="../v2/suoni.js?v=20261210-0755"></script>
-<script src="musica.js?v=20261210-0755"></script>
-<script src="logica.js?v=20261210-0755"></script>
-<script src="livelli.js?v=20261210-0755"></script>
-<script src="serra.js?v=20261210-0755"></script>
-<script src="puzzle.js?v=20261210-0755"></script>
-<script src="mondo.js?v=20261210-0755"></script>
-<script src="minigioco.js?v=20261210-0755"></script>
-<script src="prova.js?v=20261210-0755"></script>
-<script src="prova_regole.js?v=20261210-0755"></script>
-<script src="prova_v3.js?v=20261210-0755"></script>
-<script src="prova_v4.js?v=20261210-0755"></script>
-<script src="prova_v5.js?v=20261210-0755"></script>
+<script src="lingua_en.js?v=20261210-1854"></script>
+<script src="lingua.js?v=20261210-1854"></script>
+<script src="../v2/suoni.js?v=20261210-1854"></script>
+<script src="musica.js?v=20261210-1854"></script>
+<script src="logica.js?v=20261210-1854"></script>
+<script src="livelli.js?v=20261210-1854"></script>
+<script src="serra.js?v=20261210-1854"></script>
+<script src="puzzle.js?v=20261210-1854"></script>
+<script src="mondo.js?v=20261210-1854"></script>
+<script src="minigioco.js?v=20261210-1854"></script>
+<script src="prova.js?v=20261210-1854"></script>
+<script src="prova_regole.js?v=20261210-1854"></script>
+<script src="prova_v3.js?v=20261210-1854"></script>
+<script src="prova_v4.js?v=20261210-1854"></script>
+<script src="prova_v5.js?v=20261210-1854"></script>
 <script>
 (function () {
   'use strict';
@@ -1667,6 +1673,13 @@
       await fetch(`${DB}/v2/an/pl/${uid}.json?auth=${encodeURIComponent(await token())}`, { method: 'DELETE' }).catch(() => {});
       const wks = await db('weeks', 'GET', undefined, { pub: true, q: 'shallow=true' }).catch(() => null);
       for (const w of Object.keys(wks || {})) await gone(`weeks/${w}/${uid}`);
+      /* 10/12: anche amici (le due parti), regali, sfide ricevute, codice amico e indirizzi del telefono per le notifiche */
+      const mine = async p => Object.keys(await db(p).catch(() => null) || {});
+      for (const f of await mine('friends/' + uid)) { await gone(`friends/${uid}/${f}`); await gone(`friends/${f}/${uid}`); }
+      for (const f of await mine('fgift/' + uid)) await gone(`fgift/${uid}/${f}`);
+      for (const id of await mine('chin/' + uid)) await gone(`chin/${uid}/${id}`);
+      if (myCode()) await gone('fcode/' + myCode());
+      await gone('push/' + uid);
     } catch (e) { return false; }
     try { await AUTH.A.deleteUser(authUser); } catch (e) { try { await AUTH.A.signOut(AUTH.auth); } catch (e2) { /* già fuori */ } }   /* Google da poco non collegato: si esce */
     return true;
@@ -3484,6 +3497,30 @@
   var rankRows = null, rankErr = '', rankAt = 0, claiming = false, nameBusy = false;
   const nameKey = n => n.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
   const nameOk = n => /^[\p{L}\p{N} _-]{3,16}$/u.test(n);
+  /* 10/12/2026, Apple (regola 1.2, contenuti degli utenti): i nomi si vedono in classifica, nel torneo e tra gli amici → niente nomi
+     offensivi. Non si possono scegliere, e quelli che ci fossero già si vedono come «Giocatore». Il nome si guarda senza accenti, coi
+     numeri letti come lettere (c4zz0, cu1o) e con le lettere ripetute (fuuuck). BAD_IN vale anche dentro un nome («=»: scritta proprio
+     così), BAD_W solo come parola intera, per non fermare Massimo, Cassandra, Figaro, Penelope, Scopa, Fagotto, Yamashita… */
+  const BAD_IN = ('=cazz =minchi puttan stronz fancul merd coglion bastard froci ricchion mignott pompin porcodio diocan dioporc porcamadon ' +
+    'dioboia pedofil stupr handicappat mongoloid ritardat leccacul fuck bitch cunt pussy whore slut =faggot =nigg retard porn =penis vagin ' +
+    'dildo asshole wanker twat jerkoff blowjob handjob bullshit shithead hitler mussolin scheiss hurensohn fotze wichser mierd pendej ' +
+    'cabron maricon gilipoll joder connard encule putain').split(' ');
+  const BAD_W = ('culo culi culone figa fica fighe troia troie zoccola zoccole sega seghe pene tette zinne scopami scopare negro negra puta ' +
+    'puto duce nazi nazis nazista nazisti naziste sesso salope ass dick cock fag rape rapist anal tits boobs cum shit sex kkk').split(' ');
+  const BAD_RE = BAD_IN.map(w => w[0] === '=' ? null : new RegExp(w.replace(/(.)\1*/g, '$1+'))), LEET = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', 8: 'b' };
+  function nameBad(n) {
+    const raw = String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), two = x => x.replace(/([a-z])\1{2,}/g, '$1$1');
+    for (const v of [raw, raw.replace(/[0-9]/g, d => LEET[d] || d), raw.replace(/[0-9]/g, d => d === '1' ? 'l' : LEET[d] || d)]) {
+      const c = two(v.replace(/[^a-z]/g, ''));
+      if (BAD_IN.some((w, k) => w[0] === '=' ? c.includes(w.slice(1)) : BAD_RE[k].test(c))) return true;
+      if (BAD_W.includes(c) || v.split(/[^a-z]+/).some(t => BAD_W.includes(t) || BAD_W.includes(two(t)))) return true;
+    }
+    return false;
+  }
+  const nmOf = n => nameBad(n) ? T('Giocatore') : String(n || '…');   /* il nome come si vede agli altri */
+  const NAME_BAN = '#bloccato';                                       /* names/<nome> tolto dopo le segnalazioni (tools/modera.py) */
+  /* giocatori bloccati (10/12, Apple regola 1.2): P.blk = { uid: nome }; non si vedono più in classifica, nel torneo, tra gli amici e nelle sfide */
+  const isBlk = uid => !!(uid && P.blk && P.blk[uid]);
   const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const errText = e => (e && console.warn('[online]', e.status || '', e.message || e),   /* il dettaglio tecnico resta nel log */
     !e ? T('errore') : e.status === 401 || e.status === 403 ? T('accesso ai dati negato') : e.status ? tl`errore ${e.status}` : e.message === 'noauth' ? T('accesso in corso') : T('nessun collegamento'));
@@ -3610,13 +3647,14 @@
   addEventListener('seme-auth-ready', initAuth);
   srvWatch(15e3);                                                    /* se in 15 s l'ora del server non arriva: «Serve internet» e «Riprova» */
   addEventListener('seme-auth-failed', () => { authFailed = true; srvFail = true; srvRender(); renderProf(); });
-  async function afterAuth() { renderProf(); syncTime(); await pullCloud(); await dropPic(); await nameRetry(); pushCloud(); pushWeek(); wkClaim(); frInit().then(chRetry).catch(() => {}); pushReg(); if ($('rankScr').classList.contains('on')) renderRank(true); }
+  async function afterAuth() { renderProf(); syncTime(); await pullCloud(); await dropPic(); await nameCheck(); await nameRetry(); pushCloud(); pushWeek(); wkClaim(); frInit().then(chRetry).catch(() => {}); pushReg(); if ($('rankScr').classList.contains('on')) renderRank(true); }
   /* 6/12, l'utente: "non chiedermi il nome se l'ho già messo… la schermata deve aggiornarsi subito": appena il nome c'è (o si riprende) la classifica si rifà */
   let nameFail = false;
   const askName = () => !P.name && (!P.nameAgain || nameFail);
   function nameShown() { if ($('rankScr').classList.contains('on')) renderRank(); }
   async function nameRetry() {
     if (nameBusy || !authUser || !cloudOk || P.name || !P.nameAgain) return false;
+    if (nameBad(P.nameAgain)) { delete P.nameAgain; save(); nameShown(); return false; }
     nameBusy = true;
     try { const n = P.nameAgain, r = await claimName(n); if (r === 'ok' && !P.name && P.nameAgain === n) { P.name = n; P.nameKey = nameKey(n); delete P.nameAgain; save(); renderProf(); pushRow(); rankAt = 0; nameShown(); return true; }
       if (r === 'taken') { nameFail = true; nameShown(); } }
@@ -3798,10 +3836,14 @@
       (ownMasc().length ? tl`<h4 class="pfH">Mascotte</h4><div class="pfMs"><button data-ms="" class="${mc ? '' : 'on'}">✕</button>${ownMasc().map(id => `<button data-ms="${id}" class="${id === mc ? 'on' : ''}"><img src="${mascOf(id).img}" alt=""></button>`).join('')}</div>` : '') +
       `<p class="pfAcc">${linked ? tl`Progressi salvati con ${provName()} (${esc(authUser.email || authUser.displayName || 'account')}).` : T('I tuoi progressi sono salvati su questo telefono. Collega un account per ritrovarli anche su un altro dispositivo.')}</p>` +
       (linked ? '' : `<div class="lgBtns">${IS_IOS ? `<button class="lgBtn apple" id="pfApple"><span class="lgI"></span>${T('Accedi con Apple')}</button>` : ''}` +
-        `<button class="lgBtn google" id="pfGoogle"><span class="lgI">${G_LOGO}</span>${T('Accedi con Google')}</button></div>`) + `<p class="pfLine" id="profLine"></p>`;
+        `<button class="lgBtn google" id="pfGoogle"><span class="lgI">${G_LOGO}</span>${T('Accedi con Google')}</button></div>`) + `<p class="pfLine" id="profLine"></p>` +
+      (Object.keys(P.blk || {}).length ? `<h4 class="pfH">${T('Giocatori bloccati')}</h4><div class="pfBlk">` +
+        Object.entries(P.blk).map(([u, n]) => `<div><span>${esc(nmOf(n))}</span><button class="sbtn lite" data-unblk="${esc(u)}">${T('Sblocca')}</button></div>`).join('') + '</div>' : '');
     renderProfLine();
   }
   $('profBox').addEventListener('click', async ev => {
+    const ub = ev.target.closest('[data-unblk]');
+    if (ub) { snd('tasto'); if (P.blk) delete P.blk[ub.dataset.unblk]; save(); pushSoon(); renderProf(); return; }
     const ic = ev.target.closest('[data-ic]');
     if (ic) { snd('tasto'); $('profBox').dataset.icon = ic.dataset.ic; if (P.name) { P.icon = ic.dataset.ic; save(); pushRow(); pushWeek(); } renderProf(); return; }
     const fb = ev.target.closest('[data-fr]');
@@ -3814,6 +3856,7 @@
     if (!ev.target.closest('#pfSave') || claiming) return;
     const name = $('pfName').value.normalize('NFC').trim().replace(/\s+/g, ' '), icon = $('profBox').dataset.icon || ICONS[0];
     if (!nameOk(name)) { toast(T('Usa da 3 a 16 caratteri. Sono ammessi lettere, numeri, spazi, trattini e trattini bassi.')); return; }
+    if (nameBad(name)) { snd('errore'); toast(T('Questo nome non si può usare: scegline un altro.')); return; }
     if (name === P.name && icon === P.icon) { toast(T('Nome già salvato')); return; }
     if (!authUser) { toast(authFailed ? T('Serve internet per scegliere il nome') : T('Collegamento in corso, riprova tra un attimo')); return; }
     claiming = true; renderProf();
@@ -3843,15 +3886,15 @@
   function podium(list, mine) {                                       /* settimana: 3 carte (2°, 1°, 3°), avatar sopra, scrigno, punti */
     return '<div class="podium">' + [1, 0, 2].map(k => {
       const r = list[k], pos = k + 1, me = k === mine, sz = k ? 64 : 76;
-      return `<div class="pd pd${pos}${me ? ' me' : ''}${r ? '' : ' vuoto'}"><span class="avm">${r ? rowAv(r, sz, me) + rowMasc(r, 30, me) : avHtml('❔', 0, null, sz)}</span>` +
-        `<b class="nm">${r ? esc(r.name) : '—'}</b><button class="chest c${pos}" data-gift="${pos}"><img src="${MY}podio/scrigno_${CHEST[pos]}.webp" alt=""></button>` +
+      return `<div class="pd pd${pos}${me ? ' me' : ''}${r ? '' : ' vuoto'}"${r && !me ? ` data-pl="${esc(r.uid)}"` : ''}><span class="avm">${r ? rowAv(r, sz, me) + rowMasc(r, 30, me) : avHtml('❔', 0, null, sz)}</span>` +
+        `<b class="nm">${r ? esc(nmOf(r.name)) : '—'}</b><button class="chest c${pos}" data-gift="${pos}"><img src="${MY}podio/scrigno_${CHEST[pos]}.webp" alt=""></button>` +
         `<span class="pts">${r ? r.pts : 0}<img src="${ART}ui/stella.webp" alt=""></span><span class="pdPos">${pos}</span></div>`;
     }).join('') + '</div>';
   }
   function rkRows(list, mine, wk) {
     return list.slice(wk ? 3 : 0).map((r, j) => {
       const k = j + (wk ? 3 : 0), pos = k + 1, me = k === mine;
-      return `<div class="rk${me ? ' me' : ''}">${pos <= 3 ? `<b class="medal m${pos}">${pos}</b>` : `<b class="pos">${pos}</b>`}${rowAv(r, 48, me)}${rowMasc(r, 34, me)}<span class="nm">${esc(r.name)}</span>` +
+      return `<div class="rk${me ? ' me' : ''}"${me ? '' : ` data-pl="${esc(r.uid)}"`}>${pos <= 3 ? `<b class="medal m${pos}">${pos}</b>` : `<b class="pos">${pos}</b>`}${rowAv(r, 48, me)}${rowMasc(r, 34, me)}<span class="nm">${esc(nmOf(r.name))}</span>` +
         (wk ? (wkPrize(pos) ? `<button class="coinP" data-gift="${pos}"><img src="${ART}ui/moneta.webp" alt="">+${fmt(wkPrize(pos))}</button>` : '') + tl`<span class="big"><small>Punti</small>${r.pts}</span>`
           : tl`<span class="st">${r.st}<img src="${ART}ui/stella.webp" alt=""></span><span class="big"><small>Livello</small>${Math.min(L.length, r.lvl + 1)}</span>`) + '</div>';
     }).join('');
@@ -3864,7 +3907,7 @@
     let shown = [];
     const rows = () => {
       if (!wkRows) return podium([], -1) + `<p class="rkMsg">${wkErr ? (/40[13]/.test(wkErr) ? T('Il torneo non è ancora attivo online.') : T('Senza internet')) : authFailed ? T('Senza internet') : '…'}</p>`;
-      let list = wkRows.slice(), mine = list.findIndex(r => r.uid === me);
+      let list = wkRows.filter(r => !isBlk(r.uid)), mine = list.findIndex(r => r.uid === me);
       if (P.name && me && P.wkPts > 0) { const r = { uid: me, name: P.name, pts: P.wkPts, at: 0 };
         if (mine >= 0) list[mine] = Object.assign(list[mine], r); else list.push(r);
         list.sort((a, b) => b.pts - a.pts || a.at - b.at); }
@@ -3890,7 +3933,7 @@
     let shown = [];
     const rows = () => {
       if (!rankRows) return `<p class="rkMsg">${rankErr || authFailed ? T('Senza internet') : '…'}</p>`;
-      let list = rankRows.slice(), mine = list.findIndex(r => r.uid === me);
+      let list = rankRows.filter(r => !isBlk(r.uid)), mine = list.findIndex(r => r.uid === me);
       if (P.name && me) { const r = { uid: me, name: P.name, lvl: P.lvl || 0, st: P.st || 0 };
         if (mine >= 0) list[mine] = Object.assign(list[mine], r); else list.push(r); list.sort(rkSort); }
       list = rkOne(list, me); mine = list.findIndex(x => x.uid === me);
@@ -3912,6 +3955,8 @@
       const c = ov(`<h2>${pos}°</h2><img class="bigpic" src="${pos <= 3 ? `${MY}podio/scrigno_${CHEST[pos]}_aperto.webp` : `${ART}ui/sacchetto_monete.webp`}" alt=""><div class="gifts">${giftHtml(g)}</div><button class="bt" id="okBtn">OK</button>`);
       c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); }; return; }
     const t = ev.target.closest('[data-rk="wk"],[data-rk="all"],[data-rk="fr"]'); if (t && t.dataset.rk !== rkMode) { snd('tasto'); rkMode = t.dataset.rk; renderRank(rkMode === 'fr'); return; }
+    const pl = ev.target.closest('[data-pl]');                       /* un altro giocatore (non i pulsanti della riga): Segnala o Blocca */
+    if (pl && !ev.target.closest('button')) { plCard(pl.dataset.pl); return; }
     const fa = ev.target.closest('[data-fa]'); if (!fa) return;                /* amici: invita, aggiungi, regali, sfide */
     const a = fa.dataset.fa, f = FR.list && FR.list.find(x => x.uid === fa.dataset.u), ch = FR.chals.find(x => x.id === fa.dataset.c);
     if (a === 'inv') invite(); else if (a === 'add') { snd('tasto'); askCode(); } else if (a === 'take') claimGifts();
@@ -3920,6 +3965,61 @@
     else if (a === 'claim' && ch) chClaim(ch.id, fa);
     else if (a === 'fold') { snd('tasto'); P.frFold = P.frFold || {}; P.frFold[fa.dataset.s] = !P.frFold[fa.dataset.s]; save(); renderFriends(); }
   });
+  /* ================= Segnala e Blocca (10/12/2026, per Apple: regola 1.2 sui contenuti degli utenti) =================
+     Toccando un altro giocatore (classifica, torneo, amici) si apre la sua scheda. «Segnala nome» manda la segnalazione nel registro
+     delle partite (la vede solo l'utente, in v3/analisi.html; Apple chiede di guardarle entro 24 ore, il nome si toglie con
+     tools/modera.py). «Blocca» lo nasconde ovunque, toglie l'amicizia e rifiuta le sfide in corso con lui. Si sblocca dal Profilo. */
+  const plFind = uid => (rankRows || []).concat(wkRows || [], FR.list || []).find(r => r.uid === uid) || null;
+  function plCard(uid) {
+    const r = plFind(uid); if (!r || (authUser && uid === authUser.uid)) return;
+    snd('tasto');
+    const c = ov(`<div class="plTop"><span class="avm">${avHtml(r.icon, r.frame, null, 96)}${mascHtml(r.masc, 52)}</span></div><h2>${esc(nmOf(r.name))}</h2>` +
+      `<button class="bt alt" id="repBtn">${T('Segnala nome')}</button><button class="bt red" id="blkBtn">${T('Blocca')}</button><button class="bt lite" id="nBtn">${T('Chiudi')}</button>`);
+    c.querySelector('#nBtn').onclick = () => { snd('tasto'); closeOv(); };
+    c.querySelector('#repBtn').onclick = () => {
+      snd('tasto'); EV('rep', uid, String(r.name || '').slice(0, 16)); regFlush();
+      P.rep = P.rep || {}; P.rep[uid] = 1; save(); closeOv(); toast(T('Segnalazione inviata. Grazie!'));
+    };
+    c.querySelector('#blkBtn').onclick = () => {
+      snd('tasto'); const n = nmOf(r.name);
+      const k = ov(`<h2>${tl`Bloccare ${esc(n)}?`}</h2><p>${T('Non lo vedrai più in classifica, nel torneo e tra gli amici, e non potrà sfidarti. Puoi sbloccarlo dal Profilo.')}</p>` +
+        `<button class="bt red" id="yBtn">${T('Blocca')}</button><button class="bt lite" id="nBtn">${T('Annulla')}</button>`);
+      k.querySelector('#nBtn').onclick = () => { snd('tasto'); closeOv(); };
+      k.querySelector('#yBtn').onclick = () => { snd('tasto'); blockPl(uid, r.name); closeOv(); toast(tl`${n} è bloccato`); renderRank(); };
+    };
+  }
+  function blockPl(uid, name) {
+    P.blk = P.blk || {}; P.blk[uid] = String(name || '…').slice(0, 16); save(); EV('blk'); pushSoon();
+    const me = authUser && authUser.uid;
+    if (me) { db(`friends/${me}/${uid}`, 'DELETE').catch(() => {}); db(`friends/${uid}/${me}`, 'DELETE').catch(() => {}); }
+    blkClean();
+  }
+  /* i bloccati: via dalla lista degli amici (e l'amicizia si toglie di nuovo, se l'altro ci ha ri-aggiunti col codice), via i suoi regali;
+     le sfide in corso con lui si rifiutano (le monete tornano a chi le ha messe) e restano solo se c'è qualcosa da ritirare */
+  function blkClean() {
+    const me = authUser && authUser.uid; if (!me || !P.blk) return;
+    if (FR.list) FR.list = FR.list.filter(f => { if (!isBlk(f.uid)) return true;
+      db(`friends/${me}/${f.uid}`, 'DELETE').catch(() => {}); db(`friends/${f.uid}/${me}`, 'DELETE').catch(() => {}); return false; });
+    for (const u of Object.keys(FR.gifts || {})) if (isBlk(u)) { delete FR.gifts[u]; db(`fgift/${me}/${u}`, 'DELETE').catch(() => {}); }
+    FR.chals = FR.chals.filter(c => {
+      if (!isBlk(c.a === me ? c.b : c.a)) return true;
+      const k = chState(c).k;
+      if ((k === 'play' || k === 'wait') && c.st !== 'no') { c.st = 'no'; db(`chal/${c.id}/st`, 'PUT', 'no').catch(() => {}); }
+      return !!chPrize(c);
+    });
+  }
+  async function nameCheck() {                                         /* il mio nome è stato tolto dopo le segnalazioni? se ne sceglie un altro */
+    if (!authUser || !P.name || !P.nameKey) return;
+    let v; try { v = await db('names/' + encodeURIComponent(P.nameKey), 'GET', undefined, { pub: true }); } catch (e) { return; }
+    if (v !== NAME_BAN) return;
+    P.name = ''; P.nameKey = ''; delete P.nameAgain; save(); renderProf(); nameShown(); EV('ban');
+    const say = () => {
+      if ($('ov').classList.contains('on') || !$('home').classList.contains('on')) { setTimeout(say, 2000); return; }
+      const c = ov(`<h2>${T('Nome tolto')}</h2><p>${T('Il tuo nome è stato segnalato da altri giocatori e non si vede più. Scegline un altro.')}</p><button class="bt" id="okBtn">${T('Scegli un nome')}</button>`);
+      c.querySelector('#okBtn').onclick = () => { snd('tasto'); closeOv(); openSet('prof'); };
+    };
+    say();
+  }
   /* ================= Amici, regali e sfide (7/12 sera) =================
      L'utente: "mi piacerebbe fare anche una sezione per invitare gli amici e vederli. per regalarsi 1 cuore e 5 energie al giorno. magari
      anche lanciare una sfida per «gara di velocità» stessi pezzi che cadono, il primo che arriva all'oggetto x vince il premio … oppure la
@@ -3985,7 +4085,7 @@
       if (uid === me) { if (!quiet) toast(T('Questo è il tuo codice')); return false; }
       await db(`friends/${me}/${uid}`, 'PUT', now()); await db(`friends/${uid}/${me}`, 'PUT', now());
       const pl = await db('players/' + uid, 'GET', undefined, { pub: true }).catch(() => null);
-      snd('acquisto'); toast(tl`Ora sei amico di ${pl && pl.name ? pl.name : code}!`); EV('fa');
+      snd('acquisto'); toast(tl`Ora sei amico di ${pl && pl.name ? nmOf(pl.name) : code}!`); EV('fa');
       FR.at = 0; if ($('rankScr').classList.contains('on') && rkMode === 'fr') renderFriends(true);
       return true;
     } catch (e) { toast(T('📡 Serve internet')); return false; }
@@ -4004,6 +4104,7 @@
     FR.gifts = gf || {};
     const cids = Object.keys(ci || {}).sort((a, b) => (ci[b] || 0) - (ci[a] || 0)).slice(0, 30);
     FR.chals = (await Promise.all(cids.map(id => db('chal/' + id).then(c => c && Object.assign({ id }, c)).catch(() => null)))).filter(Boolean);
+    blkClean();
     FR.err = ''; FR.at = now();
   }
   /* stato di una sfida: play = tocca a me giocare, wait = aspetto l'altro, void = rifiutata o scaduta, done = finita */
@@ -4077,7 +4178,7 @@
   function frNotify() {
     P.chSeen = P.chSeen || {};
     FR.chals.forEach(c => {
-      const st = chState(c), other = st.side === 'a' ? c.bn : c.an, was = P.chSeen[c.id];
+      const st = chState(c), other = nmOf(st.side === 'a' ? c.bn : c.an), was = P.chSeen[c.id];
       if (st.k === 'play' && st.side === 'b' && !was) { P.chSeen[c.id] = 'p'; frNoteQ.push(tl`${other} ti ha sfidato!`); }
       else if (st.k === 'done' && was !== 'd') { P.chSeen[c.id] = 'd'; frNoteQ.push(st.win === st.side ? tl`Hai vinto la sfida con ${other}! Ritira il premio` : st.win ? tl`${other} ha vinto la sfida` : tl`Pareggio con ${other}`); }
     });
@@ -4170,12 +4271,12 @@
   const AMI = n => `<img class="ami" src="${MY}amici/${n}.webp" alt="">`, FRUIT = `<img class="ami" src="${ART}mondo1/minigioco/frutto1.webp" alt="">`;
   function friendRow(f) {
     const sent = giftSent(f.uid);
-    return `<div class="rk fr">${rowAv(f, 48)}${rowMasc(f, 34)}<span class="nm">${esc(f.name)}<small>${T('Livello ')}${Math.min(L.length, f.lvl + 1)}</small></span>` +
+    return `<div class="rk fr" data-pl="${esc(f.uid)}">${rowAv(f, 48)}${rowMasc(f, 34)}<span class="nm">${esc(nmOf(f.name))}<small>${T('Livello ')}${Math.min(L.length, f.lvl + 1)}</small></span>` +
       `<button class="frB gift${sent ? ' done' : ''}" data-fa="gift" data-u="${f.uid}"${sent ? ' disabled' : ''}>${sent ? '✔' : AMI('regalo')}</button>` +
       `<button class="frB vs" data-fa="vs" data-u="${f.uid}">${AMI('sfida')}</button></div>`;
   }
   function chRow(c) {
-    const st = chState(c), other = st.side === 'a' ? c.bn : c.an, what = c.mode === 'mg' ? T('Taglia la frutta') : tl`Primo ${NAMES[c.g - 1]}`;
+    const st = chState(c), other = isBlk(st.side === 'a' ? c.b : c.a) ? T('Giocatore bloccato') : nmOf(st.side === 'a' ? c.bn : c.an), what = c.mode === 'mg' ? T('Taglia la frutta') : tl`Primo ${NAMES[c.g - 1]}`;
     let right = '', cls = st.k;
     if (st.k === 'play') right = `<button class="sbtn" data-fa="play" data-c="${c.id}">${T('Gioca')}</button>` + (st.side === 'b' ? `<button class="sbtn lite" data-fa="no" data-c="${c.id}">✕</button>` : '');
     else if (st.k === 'wait') right = `<span class="chS">${AMI('clessidra')}${dhm(c.t0 + CH_DAYS * 864e5 - now())}</span>`;
@@ -4237,7 +4338,7 @@
   function newChal(f) {
     if (P.coins < CH_STAKE) { snd('errore'); toast(tl`Servono ${CH_STAKE} monete per sfidare`); return; }
     let mode = 'lv', crit = 'ms', g = CH_GS[0];
-    const c = ov(`<h2>${tl`Sfida ${esc(f.name)}`}</h2><p class="chP">${tl`${CH_STAKE} monete a testa: chi vince prende ${CH_WIN} monete e 1 vita. Ha ${CH_DAYS} giorni per rispondere.`}</p>` +
+    const c = ov(`<h2>${tl`Sfida ${esc(nmOf(f.name))}`}</h2><p class="chP">${tl`${CH_STAKE} monete a testa: chi vince prende ${CH_WIN} monete e 1 vita. Ha ${CH_DAYS} giorni per rispondere.`}</p>` +
       `<div class="chOpt" data-o="mode"><button data-v="lv" class="on">${AMI('sfida')}${T('Caduta')}</button><button data-v="mg">${FRUIT}${T('Taglia la frutta')}</button></div>` +
       `<div id="chLv"><p class="chP">${T('Stessi pezzi per tutti e due, 1 minuto: vince chi fa per primo…')}</p>` +
       `<div class="chOpt gs" data-o="g">${CH_GS.map(k => `<button data-v="${k}"${k === g ? ' class="on"' : ''}><img src="${pic(k)}" alt=""><small>${NAMES[k - 1]}</small></button>`).join('')}</div>` +
@@ -4425,6 +4526,7 @@
     isSp: () => V.isSpecial(s.cur),
     unlock: (k, id) => unlockItem(k, id),
     fakeRank: (wk, all) => { wkRows = wk; rankRows = all; wkAt = rankAt = now(); renderRank(); },   /* prove: classifica finta */
+    nameBad: n => nameBad(n), nameCheck: () => nameCheck(),
     pz: { st: pzState, open: () => PZ.openPack(), place: id => PZ.place(id), fill: n => PZ.fill(n), busy: () => PZ.busy(), cell: () => PZ.cell(), layout: () => PZ.layout(true), star: n => PZ.flyStar($('playBtn'), n) },
     serra: { get: getSerra, open: openSerra, tap: () => $('genBtn').click(), move: serraMove, cash: cashPrize },
     tab: showTab, buy: id => buy(id, null), daily: (id, k) => daily(id, k), dailyState, set: openSet,
