@@ -1,0 +1,33 @@
+# Controllo degli accessi di Firebase (10/12/2026: nell'app «Accedi con Apple» dice auth/invalid-credential).
+# Solo lettura: provider di accesso, Services ID e bundle di Apple, app iOS e Android registrate. Nei log niente di segreto.
+# Parte con: git push -f origin HEAD:fb-accesso   (o Actions > Controllo accessi Firebase > Run workflow)
+name: Controllo accessi Firebase
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [fb-accesso]
+
+permissions:
+  contents: read
+
+jobs:
+  controllo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: tools/firebase_accesso.py
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Controllo
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+        run: |
+          pip install -q --disable-pip-version-check cryptography google-auth requests
+          python3 tools/firebase_accesso.py
