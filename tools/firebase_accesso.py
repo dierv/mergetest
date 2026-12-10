@@ -6,6 +6,8 @@ Legge come amministratore (segreto FIREBASE_SA), senza cambiare niente:
 Nei log (repository pubblico) solo cose non segrete: bundle, Services ID, sì/no. Mai la chiave privata di Apple.
 Con MODO=bundle (solo col permesso dell'utente) aggiunge il bundle dell'app iPhone a quelli accettati da «Accedi con Apple»
 (appleSignInConfig.bundleIds), poi rilegge. Il 10/12 mancava: Firebase rifiutava il gettone di Apple (auth/invalid-credential).
+Con MODO=servizio (solo col permesso dell'utente) mette il bundle anche come «Services ID» del provider, se è vuoto: il gettone
+arriva dall'SDK JavaScript di Firebase dentro la pagina, che non manda il bundle; coi soli bundleIds l'errore restava.
 Uso: FIREBASE_SA=… [MODO=bundle] python3 tools/firebase_accesso.py
 """
 import json, os, sys
@@ -49,6 +51,20 @@ def main():
         else:
             r = s.patch(IDT + '/defaultSupportedIdpConfigs/apple.com', params={'updateMask': 'appleSignInConfig.bundleIds'},
                         json={'appleSignInConfig': {'bundleIds': have + [BUNDLE]}}, timeout=30)
+            print('  fatto' if r.status_code == 200 else f'  errore {r.status_code}: {r.text[:200]}')
+
+    if os.environ.get('MODO') == 'servizio':
+        # 10/12 sera, col sì dell'utente: coi soli bundleIds l'errore restava. Il gettone di Apple arriva a Firebase dal suo SDK
+        # JavaScript dentro la pagina, che non dice a Firebase il bundle dell'app: Firebase lo confronta col «Services ID» del
+        # provider. Rimedio noto delle app Expo: «Services ID» = bundle dell'app. Solo se è vuoto, per non toccare un Services ID vero.
+        print('«Services ID» di Accedi con Apple = bundle dell\'app iPhone:')
+        cur = get(IDT + '/defaultSupportedIdpConfigs/apple.com') or {}
+        if cur.get('clientId') == BUNDLE:
+            print('  c\'era già')
+        elif cur.get('clientId'):
+            print('  c\'è già un altro Services ID: non lo tocco')
+        else:
+            r = s.patch(IDT + '/defaultSupportedIdpConfigs/apple.com', params={'updateMask': 'clientId'}, json={'clientId': BUNDLE}, timeout=30)
             print('  fatto' if r.status_code == 200 else f'  errore {r.status_code}: {r.text[:200]}')
 
     print('Accessi (config del progetto):')

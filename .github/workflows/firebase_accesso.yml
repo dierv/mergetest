@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       modo:
-        description: "vuoto = solo lettura; bundle = aggiunge il bundle dell'app iPhone ad «Accedi con Apple»"
+        description: "vuoto = solo lettura; bundle = bundle dell'app iPhone tra quelli accettati da «Accedi con Apple»; servizio = bundle anche come Services ID"
         required: false
         type: string
   push:
