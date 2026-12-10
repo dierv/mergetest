@@ -1,5 +1,5 @@
 /* Stelladrop — vocabolario giapponese (10/12/2026). Chiave = testo italiano esatto (con {0}, {1} al posto dei valori). Lo usa lingua.js;
-   le frasi che mancano (menu di prova) restano in inglese. Generato da /home/claude/i18n/build.py: le correzioni vanno fatte là. */
+   le frasi che mancano (menu di prova) restano in inglese. Generato da v3/tools/lingue/build.py: le correzioni vanno fatte là (tr1–tr5.py). */
 window.V3_JA_DICT = {
 "Scollega": "サインアウト",
 "Scollegare {0}?": "{0}からサインアウトしますか？",
