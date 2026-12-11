@@ -1,0 +1,12 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>@font-face{font-family:'Nunito';font-weight:900;src:url(Nunito-Black.woff2) format('woff2')}
+html,body{margin:0;width:1024px;height:500px;overflow:hidden}
+body{background:linear-gradient(180deg,#4b56d8 0%,#6f8fe6 30%,#7fb6f0 55%,#8fd27a 78%,#5aa83c 100%);position:relative;font-family:'Nunito',sans-serif}
+.glow{position:absolute;left:-60px;top:-80px;width:620px;height:620px;background:radial-gradient(circle,rgba(255,236,150,.55),rgba(255,236,150,0) 60%)}
+.ic{position:absolute;left:70px;top:85px;width:330px;height:330px;border-radius:60px;overflow:hidden;box-shadow:0 10px 0 rgba(0,0,0,.18),0 0 0 6px rgba(255,255,255,.55)}
+.ic img{width:100%;height:100%;display:block}
+.t{position:absolute;left:440px;top:150px;font-weight:900;font-size:92px;line-height:1;letter-spacing:-1px;paint-order:stroke fill;-webkit-text-stroke:14px #6b3510}
+.t .a{color:#ffd23a}.t .b{color:#1e7be8}
+.s{position:absolute;left:444px;top:282px;width:540px;font-weight:900;font-size:40px;line-height:1.22;color:#fff;paint-order:stroke fill;-webkit-text-stroke:9px #24215e}
+html[lang=ja] .s{font-family:"Nunito","Noto Sans CJK JP Black","Noto Sans CJK JP",sans-serif}</style></head><body><div class="glow"></div><div class="ic"><img src="../../ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png"></div>
+<div class="t"><span class="a">Stella</span><span class="b">drop</span></div><div class="s" id="s"></div>
+<script>document.documentElement.lang=new URLSearchParams(location.search).get("l")||"it";document.getElementById('s').innerHTML=decodeURIComponent(location.hash.slice(1))</script></body></html>

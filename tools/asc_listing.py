@@ -1,4 +1,7 @@
-"""Scheda di Stelladrop su App Store Connect (6/12/2026): testi in italiano e inglese, categorie, copyright e schermate.
+"""Scheda di Stelladrop su App Store Connect (6/12/2026): testi, categorie, copyright e schermate.
+11/12: anche tedesco, francese, spagnolo, portoghese e giapponese, più le varianti che servono nei vari App Store
+(inglese UK/Australia/Canada, francese del Canada, spagnolo del Messico per l'America Latina, portoghese del Portogallo).
+Se non c'è una versione modificabile e in scheda.json c'è "version" (es. "1.0.1"), la crea: la scheda nuova esce con quella versione.
 
 Lo usa il workflow .github/workflows/asc.yml. Testi in tools/scheda.json, schermate in tools/asc/scheda/
 (iphone_<lingua>_<n>.jpg 1290×2796 e ipad_<lingua>_<n>.jpg 2048×2732). Le schermate già caricate vengono sostituite.
@@ -11,7 +14,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from asc_iap import call, all_pages, BUNDLE, HERE
 
 S = json.load(open(os.path.join(HERE, 'scheda.json')))
-LOC = {'it': 'it', 'en': 'en-US'}
+# (testi in scheda.json, lingua di App Store Connect, schermate) — una riga per ogni lingua della scheda
+LOC = [('it', 'it', 'it'), ('en', 'en-US', 'en'), ('en', 'en-GB', 'en'), ('en', 'en-AU', 'en'), ('en', 'en-CA', 'en'),
+       ('de', 'de-DE', 'de'), ('fr', 'fr-FR', 'fr'), ('fr', 'fr-CA', 'fr'), ('es', 'es-ES', 'es'), ('es-MX', 'es-MX', 'es'),
+       ('pt', 'pt-BR', 'pt'), ('pt-PT', 'pt-PT', 'pt'), ('ja', 'ja', 'ja')]
 SETS = {'iphone': 'APP_IPHONE_67', 'ipad': 'APP_IPAD_PRO_3GEN_129'}
 EDIT = {'PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED', 'WAITING_FOR_REVIEW', 'INVALID_BINARY'}
 bad = 0
@@ -28,11 +34,21 @@ def step(name, fn):
 
 app = call('GET', f'/v1/apps?filter[bundleId]={BUNDLE}')['data'][0]
 app_id = app['id']
-print('App', app['attributes']['name'], app_id)
+print('App', app['attributes']['name'], app_id, 'lingua principale:', app['attributes'].get('primaryLocale'))
+
+# ---------- versione nuova, se serve (la scheda di una versione già in vendita non si cambia) ----------
+def editable(v):
+    return v['attributes'].get('appStoreState') in EDIT or v['attributes'].get('appVersionState') in EDIT
+vers = call('GET', f'/v1/apps/{app_id}/appStoreVersions?filter[platform]=IOS&limit=20')['data']
+if not any(editable(v) for v in vers) and S.get('version'):
+    nv = call('POST', '/v1/appStoreVersions', {'data': {'type': 'appStoreVersions', 'attributes': {'platform': 'IOS', 'versionString': S['version']},
+        'relationships': {'app': {'data': {'type': 'apps', 'id': app_id}}}}})['data']
+    print('Versione nuova creata:', nv['attributes']['versionString'])
 
 # ---------- informazioni dell'app: nome, sottotitolo, privacy, categorie ----------
 infos = call('GET', f'/v1/apps/{app_id}/appInfos')['data']
-info = next((i for i in infos if (i['attributes'].get('appStoreState') or i['attributes'].get('state')) in EDIT | {'PREPARE_FOR_SUBMISSION', 'READY_FOR_DISTRIBUTION'}), infos[0])
+ist = lambda i: i['attributes'].get('appStoreState') or i['attributes'].get('state')
+info = next((i for i in infos if ist(i) in EDIT), None) or next((i for i in infos if ist(i) == 'READY_FOR_DISTRIBUTION'), infos[0])
 print('appInfo', info['id'], info['attributes'].get('appStoreState') or info['attributes'].get('state'))
 step('categorie', lambda: call('PATCH', f'/v1/appInfos/{info["id"]}', {'data': {'type': 'appInfos', 'id': info['id'], 'relationships': {
     'primaryCategory': {'data': {'type': 'appCategories', 'id': 'GAMES'}},
@@ -40,7 +56,7 @@ step('categorie', lambda: call('PATCH', f'/v1/appInfos/{info["id"]}', {'data': {
     'primarySubcategoryTwo': {'data': {'type': 'appCategories', 'id': 'GAMES_CASUAL'}}}}}))
 have = {l['attributes']['locale']: l for l in call('GET', f'/v1/appInfos/{info["id"]}/appInfoLocalizations')['data']}
 print('lingue (info):', ', '.join(have))
-for k, loc in LOC.items():
+for k, loc, _ in LOC:
     t = S[k]
     attrs = {'name': t['name'], 'subtitle': t['subtitle'], 'privacyPolicyUrl': S['privacy_url']}
     if loc in have:
@@ -113,7 +129,7 @@ step('età', age)
 
 # ---------- versione: copyright, testi, schermate ----------
 vers = call('GET', f'/v1/apps/{app_id}/appStoreVersions?filter[platform]=IOS&limit=20')['data']
-ver = next((v for v in vers if v['attributes'].get('appStoreState') in EDIT or v['attributes'].get('appVersionState') in EDIT), None)
+ver = next((v for v in vers if editable(v)), None)
 if not ver:
     sys.exit('Nessuna versione iOS modificabile: ' + ', '.join(f"{v['attributes']['versionString']} {v['attributes'].get('appStoreState')}" for v in vers))
 print('Versione', ver['attributes']['versionString'], ver['attributes'].get('appStoreState'))
@@ -154,9 +170,12 @@ def upload_set(loc_id, kind, lang):
     print(f'  schermate {kind} {lang}: {n}')
 
 
-for k, loc in LOC.items():
+first = ver['attributes']['versionString'] in ('1.0', '1.0.0')
+for k, loc, shots in LOC:
     t = S[k]
     attrs = {'description': t['description'], 'keywords': t['keywords'], 'promotionalText': t['promo'], 'supportUrl': S['support_url']}
+    if not first and t.get('whats_new'):
+        attrs['whatsNew'] = t['whats_new']                             # «Novità» obbligatorie dagli aggiornamenti in poi
     try:
         if loc in vl:
             call('PATCH', f'/v1/appStoreVersionLocalizations/{vl[loc]["id"]}', {'data': {'type': 'appStoreVersionLocalizations', 'id': vl[loc]['id'], 'attributes': attrs}})
@@ -166,7 +185,7 @@ for k, loc in LOC.items():
                 'relationships': {'appStoreVersion': {'data': {'type': 'appStoreVersions', 'id': ver['id']}}}}})['data']['id']
         print('  testi', loc, 'ok')
         for kind in SETS:
-            step(f'schermate {kind} {loc}', lambda: upload_set(lid, kind, k))
+            step(f'schermate {kind} {loc}', lambda: upload_set(lid, kind, shots))
     except RuntimeError as e:
         bad += 1
         print('  ERRORE testi', loc, '→', e)
