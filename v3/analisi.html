@@ -197,6 +197,19 @@
     const perDay = days.map(d => new Set(all.filter(e => e.d === d).map(e => e.uid)).size), newDay = days.map(d => P.filter(p => p.d0 === d).length);
     h += `<section><h2>Giocatori al giorno</h2><div class="leg"><span><i style="background:var(--blue)"></i>attivi</span><span><i style="background:var(--gold)"></i>nuovi</span></div>${cols(perDay, days.map(dayLabel), newDay)}</section>`;
 
+    /* 11/12/2026: per la prova di pubblicità con Apple Ads (10 € al giorno per 2 settimane): nuovi giocatori per piattaforma,
+       quanti tornano il giorno dopo e quanti hanno fatto un acquisto vero. Installazioni e costo li dà Apple Ads. */
+    const nextDay = d => new Date(Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8) + 1)).toISOString().slice(0, 10).replace(/-/g, '');
+    const nuRows = days.slice().reverse().map(d => {
+      const nu = P.filter(p => p.d0 === d), n2 = nextDay(d), by = k => nu.filter(p => (p.p || 'web') === k).length;
+      const ios = nu.filter(p => p.p === 'ios'), came = l => l.filter(p => (byU[p.uid] || []).some(e => e.d === n2)).length;
+      const paid = nu.filter(p => (p.buy || 0) > 0 || (byU[p.uid] || []).some(e => e.c === 'iap')).length;
+      const ret = l => n2 > t ? '—' : l.length ? `${came(l)} (${pct(came(l), l.length)}%)` : '—';
+      return `<tr><td>${dayLabel(d)}</td><td>${nu.length}</td><td>${by('ios')}</td><td>${by('android')}</td><td>${by('web')}</td><td>${ret(nu)}</td><td>${ret(ios)}</td><td>${paid}</td></tr>`;
+    });
+    h += `<section><h2>Nuovi giocatori: tornano il giorno dopo?</h2><p class="sub">Per la prova con Apple Ads: guarda i nuovi su iPhone e quanti tornano il giorno dopo. Installazioni e costo per installazione sono su Apple Ads. «Hanno comprato»: nuovi di quel giorno che hanno fatto almeno un acquisto vero.</p>` +
+      `<div class="scroll"><table><thead><tr><th>Giorno</th><th>Nuovi</th><th>iPhone</th><th>Android</th><th>Sito</th><th>Tornati il giorno dopo</th><th>Tornati (iPhone)</th><th>Hanno comprato</th></tr></thead><tbody>${nuRows.join('')}</tbody></table></div></section>`;
+
     /* dove si fermano */
     const lvlOf = p => (+p.lvl || 0) + 1;
     const stuckLv = count(stuck, lvlOf).sort((a, b) => b[1] - a[1]).slice(0, 15).map(([l, n]) => ['Livello ' + l, n]);
