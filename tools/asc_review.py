@@ -3,6 +3,8 @@
 Lo usa .github/workflows/asc_review.yml (git push -f origin HEAD:asc-review). Legge tools/asc/review.json:
   {"mode": "status"}                       solo guardare (non cambia niente)
   {"mode": "submit", "build": "30"}        collega la build alla versione, manda gli acquisti in-app e invia alla revisione
+  {"mode": "prepare", "build": "33"}       (11/12) collega la build, mette le Note per la revisione (tools/asc/note_revisione.txt)
+                                           e «contenuti degli utenti» = sì nella classificazione per età; non invia niente
 Il repository è pubblico: nei log solo stati e sì/no, mai dati personali (telefono, email) né chiavi.
 Uso: ASC_KEY_FILE=… ASC_KEY_ID=… ASC_ISSUER_ID=… python3 tools/asc_review.py
 """
@@ -79,6 +81,35 @@ print('acquisti in-app:', len(iaps), cnt)
 for r in call('GET', f'/v1/reviewSubmissions?filter[app]={app_id}&limit=10').get('data', []):
     print('invio', r['id'], r['attributes'].get('state'), r['attributes'].get('submittedDate'))
 
+if MODE == 'prepare':
+    # 11/12: dopo il video dell'utente (risposta ad Apple, 2.1 Information Needed). L'invio lo fa l'utente dal sito, insieme alla risposta col video.
+    want = str(CFG['build'])
+    bl = call('GET', f'/v1/builds?filter[app]={app_id}&filter[version]={want}')['data']
+    if not bl or bl[0]['attributes'].get('processingState') != 'VALID':
+        sys.exit(f'build {want} non pronta')
+    call('PATCH', f'/v1/appStoreVersions/{vid}/relationships/build', {'data': {'type': 'builds', 'id': bl[0]['id']}})
+    b = call('GET', f'/v1/appStoreVersions/{vid}/build').get('data')
+    print('build collegata ora:', b['attributes']['version'] if b else 'nessuna')
+    note = open(os.path.join(HERE, 'asc', 'note_revisione.txt'), encoding='utf-8').read().strip()
+    if len(note) > 4000:
+        sys.exit(f'note troppo lunghe: {len(note)} caratteri')
+    if not rd:
+        sys.exit('dati per la revisione mancanti')
+    call('PATCH', f'/v1/appStoreReviewDetails/{rd["id"]}', {'data': {'type': 'appStoreReviewDetails', 'id': rd['id'], 'attributes': {'notes': note}}})
+    a = call('GET', f'/v1/appStoreVersions/{vid}/appStoreReviewDetail')['data']['attributes']
+    print('note per la revisione ora:', len(a.get('notes') or ''), 'caratteri (uguali al file:', (a.get('notes') or '').strip() == note, ')')
+    for inf in call('GET', f'/v1/apps/{app_id}/appInfos')['data']:
+        st = inf['attributes'].get('appStoreState') or inf['attributes'].get('state')
+        if st not in EDIT and st not in ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_ACTION_NEEDED'):
+            continue
+        ar = call('GET', f'/v1/appInfos/{inf["id"]}/ageRatingDeclaration')['data']
+        before = ar['attributes'].get('userGeneratedContent')
+        if before is not True:
+            call('PATCH', f'/v1/ageRatingDeclarations/{ar["id"]}', {'data': {'type': 'ageRatingDeclarations', 'id': ar['id'], 'attributes': {'userGeneratedContent': True}}})
+        after = call('GET', f'/v1/appInfos/{inf["id"]}/ageRatingDeclaration')['data']['attributes'].get('userGeneratedContent')
+        again = call('GET', f'/v1/appInfos/{inf["id"]}')['data']['attributes']
+        print('età: contenuti degli utenti', before, '→', after, '· classificazione', again.get('appStoreAgeRating'))
+    sys.exit(0)
 if MODE != 'submit':
     sys.exit(0)
 
