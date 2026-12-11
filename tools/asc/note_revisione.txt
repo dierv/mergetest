@@ -1,14 +1,13 @@
 Hello,
 
-Thank you for your message. Here is the information you asked for.
+Version 1.0.1 adds App Store pages in German, French, Spanish, Portuguese and Japanese (the game itself was already translated in 1.0) and fixes a small layout issue in Spanish. Everything else works as in 1.0: the screen recording sent with version 1.0 still shows all the flows (sign in, account deletion, report and block, purchases).
 
-1. Screen recording
-Attached, recorded on iPhone with the latest iOS. It first shows the iOS version (Settings > General > About), then starts from launching the app and shows: playing a level, a purchase in the Shop (sandbox), Climb Pro, the Ranking, friends, reporting and blocking a player, Sign in with Apple and account deletion.
+For reference, the information sent with version 1.0:
 
-2. Purpose and audience
+1. Purpose and audience
 Stelladrop is a casual puzzle game for all ages (4+). Pieces drop onto a board and two equal pieces merge into the next one, from a seed up to a star tree. Each level has goals, a limited number of moves and obstacles to clear. It offers short, relaxing sessions: 800 levels, a picture puzzle to complete with stars, daily missions, monthly events, a weekly tournament and challenges between friends. No ads and no tracking.
 
-3. How to use it
+2. How to use it
 No login is needed: an anonymous account is created at launch. Tap "Level 1" on Home to play.
 - Optional login, to keep progress on another device: Settings (gear, top right) > Profile > Sign in with Apple or Google.
 - Sign out (the account is kept): Settings > Profile > Sign out.
@@ -20,20 +19,20 @@ No login is needed: an anonymous account is created at launch. Tap "Level 1" on 
 
 User-generated content: the only text written by users is the player name (3 to 16 characters), shown in the rankings and to friends. A word filter blocks offensive names. Tapping any other player opens a card with "Report name" and "Block". Reports reach the developer, who reviews them within 24 hours and removes offensive names. Blocked players disappear from rankings, friends and challenges. Contact: Settings > Info > Support.
 
-4. External services
+3. External services
 - Google Firebase: Authentication (anonymous, Sign in with Apple, Google Sign-In) and Realtime Database (cloud save, rankings, friends, challenges, game statistics).
 - Apple In-App Purchase.
 - Apple Push Notification service, for friend notifications, sent by a scheduled GitHub Actions job.
 - GitHub Pages: privacy policy and support page.
 No ad networks, no AI services, no third-party analytics or tracking SDKs.
 
-5. Regions
+4. Regions
 The app works the same in every region where it is available (it is not offered in China mainland). Only the language and the local prices change.
 
-6. Regulated industry and third-party material
+5. Regulated industry and third-party material
 Not applicable. All graphics were made for this game by the developer, partly with generative AI tools whose terms allow commercial use. Music and sound effects were composed by the developer in code, using the FluidR3 GM sound samples (MIT license).
 
-7. In-App Purchases (all consumable)
+6. In-App Purchases (all consumable)
 - Coins: 1,000 / 2,750 / 6,000 / 13,000 / 35,000 / 75,000. Coins buy boosters, lives and +5 moves.
 - Packs (Small, Big, Giant, Royal chest, Star treasure): coins plus boosters, lives and energy charges.
 - Climb Pro: the Pro rewards of the monthly Climb and 8 lives, until the end of the current month.
